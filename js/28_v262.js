@@ -50,8 +50,10 @@ document.addEventListener('click', e => {
      maintenant le livre 3D avec la bonne liste, puisque ces boutons n'y sont plus. */
 const HID62 = {spine: ['#bIdent', '#bLoupe', '#bQuad', '#bStraight', '#bSplit', '#bOrigPhoto', '#bZone', '#bSpinePrevious', '#bSeriesSize24'], cover: ['#bCoverOpen', '#bBackOpen', '#bCoverCheck21', '#bBackFlip']};
 async function zoomMenu62(grp) {
-  if (typeof zoom61 === 'function') await zoom61();
-  else { await fiche51('#b3v'); try { openZoom55(); } catch (e) {} await wait51(200); }
+  if (typeof fiche61 === 'function') await fiche61(null, grp === 'spine'); else await fiche51('#b3v');   // un livre avec tranche photo pour les outils de tranche
+  try { if (!Z55.open) openZoom55(); } catch (e) {}
+  if (Z55.open && typeof H61 !== 'undefined') { H61.zoom = true; document.documentElement.classList.add('h61z'); }   // l'aide (V2.61) passe au-dessus du zoom et le referme
+  await wait51(200);
   const t = $(`#zoom55.on .z60-tab[data-grp60="${grp}"]`) || $('#zoom55.on .z60-tab'); if (t) openMenu60(t);
   await wait51(150);
 }
