@@ -288,7 +288,7 @@ function autoQuadV1(img, B, tHint = null) {
   return {quad, tilt: t};
 }
 /* Redresse le quadrilatère (pixels) en une tranche verticale */
-function extractQuad(img, Q, maxH = 340) {
+function extractQuad(img, Q, maxH = SPINE_H) {
   const IW = imgW(img), IH = imgH(img), dd = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   const hpx = (dd(Q[0], Q[3]) + dd(Q[1], Q[2])) / 2, wpx = (dd(Q[0], Q[1]) + dd(Q[3], Q[2])) / 2;
   const oh = Math.round(clamp(hpx, 40, maxH)), ow = Math.max(3, Math.round(wpx * oh / Math.max(1, hpx)));
@@ -519,7 +519,7 @@ async function restoreOrigin() {
   function warp(img, Q, outH) {
     const IW = img.naturalWidth, IH = img.naturalHeight, dd = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
     const hpx = (dd(Q[0], Q[3]) + dd(Q[1], Q[2])) / 2, wpx = (dd(Q[0], Q[1]) + dd(Q[3], Q[2])) / 2;
-    const oh = Math.round(CL(outH || hpx, 40, 900)), ow = Math.max(3, Math.round(wpx * oh / Math.max(1, hpx)));
+    const oh = Math.round(CL(outH || hpx, 40, outH ? 900 : SPINE_H)), ow = Math.max(3, Math.round(wpx * oh / Math.max(1, hpx)));
     const xs = Q.map(p => p[0]), ys = Q.map(p => p[1]);
     const sx0 = CL(Math.floor(Math.min(...xs)) - 2, 0, IW - 1), sy0 = CL(Math.floor(Math.min(...ys)) - 2, 0, IH - 1);
     const sx1 = CL(Math.ceil(Math.max(...xs)) + 2, sx0 + 1, IW), sy1 = CL(Math.ceil(Math.max(...ys)) + 2, sy0 + 1, IH);
