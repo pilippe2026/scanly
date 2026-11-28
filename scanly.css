@@ -1063,3 +1063,6 @@ html[data-mode29=dark] .desc{color:#e6ebf5}
 #zoom55 .z58-b.z60-item:active{background:rgba(224,192,143,.28);transform:none}
 @media (max-height:500px){#zoom55 .z58-tools.z60-tools{margin-top:6px;max-width:420px}#zoom55 .z60-tab{min-height:44px;font-size:14px}#zoom55 .z58-b.z60-item{min-height:40px}#zoom55 .z60-menu{gap:0;padding:6px}}
 @media (prefers-reduced-motion:reduce){#zoom55 .z60-menu{animation:none}}
+/* ---------- V2.61 : aide à jour — badge « Nouveau », démonstration du livre 3D ---------- */
+#help51 .h61-new{display:inline-block;vertical-align:1px;margin-left:4px;padding:1px 7px;border-radius:9px;background:var(--gold,#c9a66b);color:#14244b;font:700 10px/1.5 var(--fB);letter-spacing:.03em;text-transform:uppercase}
+html.h61z #tuto41{z-index:1200}
