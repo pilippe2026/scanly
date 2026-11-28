@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '2.49';
+const VERSION = '2.50';
 const TYPES = ['Roman','BD','Manga','Comics','Essai','Jeunesse','Beau livre','Pratique','Revue','Autre'];
 function loadTypes20() { try { const saved = JSON.parse(localStorage.getItem('scanly_types') || 'null'); if (Array.isArray(saved) && saved.length) TYPES.splice(0, TYPES.length, ...[...new Set(saved.filter(s => typeof s === 'string' && s.trim()).map(s => s.trim()))]); } catch (e) {} if (!TYPES.includes('Autre')) TYPES.push('Autre'); }
 loadTypes20(); // V2.20 : types renommés / ajoutés par l'utilisateur
@@ -280,11 +280,14 @@ function resize(img, max, q) {
   const w = img.naturalWidth || img.videoWidth || img.width, h = img.naturalHeight || img.videoHeight || img.height, s = Math.min(1, max / Math.max(w, h));
   const c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', q);
 }
+/* V2.50 : hauteur maximale d'une tranche enregistrée (avant : 280 à 340 px, flou dès qu'on zoome dans la pièce 3D).
+   720 px suffisent pour lire une tranche de BD en gros plan ; au-delà, le gain est invisible et le poids augmente. */
+const SPINE_H = 720;
 /* Découpe la tranche dans la photo + couleur dominante réelle (et non estimée) */
 function spineData(img, box) {
   const W = img.naturalWidth, H = img.naturalHeight;
   const x0 = box[1] / 1000 * W, x1 = box[3] / 1000 * W, y0 = box[0] / 1000 * H, y1 = box[2] / 1000 * H;
-  const w = Math.max(2, x1 - x0), h = Math.max(2, y1 - y0), k = Math.min(1.5, 280 / Math.max(w, h));
+  const w = Math.max(2, x1 - x0), h = Math.max(2, y1 - y0), k = Math.min(1.5, SPINE_H / Math.max(w, h));
   const c = document.createElement('canvas'); c.width = Math.max(4, Math.round(w * k)); c.height = Math.max(4, Math.round(h * k));
   const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(img, x0, y0, w, h, 0, 0, c.width, c.height);
   const sx = Math.floor(c.width * .12), sy = Math.floor(c.height * .06), sw = Math.max(1, Math.floor(c.width * .76)), sh = Math.max(1, Math.floor(c.height * .88));
@@ -292,7 +295,7 @@ function spineData(img, box) {
   for (let i = 0; i < d.length; i += 8) { const key = (d[i] >> 4) << 8 | (d[i + 1] >> 4) << 4 | (d[i + 2] >> 4); const e = bins.get(key) || [0, 0, 0, 0]; e[0]++; e[1] += d[i]; e[2] += d[i + 1]; e[3] += d[i + 2]; bins.set(key, e); }
   let best = [1, 128, 128, 128]; bins.forEach(e => { if (e[0] > best[0]) best = e; });
   const color = '#' + [1, 2, 3].map(j => Math.round(best[j] / best[0]).toString(16).padStart(2, '0')).join('');
-  return {crop: c.toDataURL('image/jpeg', .8), color, wpx: w, hpx: h};
+  return {crop: c.toDataURL('image/jpeg', .86), color, wpx: w, hpx: h};
 }
 
 /* ---------- Reconnaissance des tranches ---------- */
