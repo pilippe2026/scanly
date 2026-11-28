@@ -1,0 +1,25 @@
+SCANEBOOK V2.51 – Aide par thème
+================================
+
+Le bouton « ? » (en haut à droite) ouvre maintenant l'AIDE DE SCANEBOOK :
+
+- Une barre de recherche : tapez un mot (« prêt », « photo », « sauvegarde »…),
+  la liste des sujets se réduit à chaque lettre. Accents et majuscules ne comptent
+  pas, plusieurs mots se combinent, et la recherche marche aussi dans la langue
+  choisie (anglais, espagnol, coréen, allemand). Sur ordinateur, Entrée montre le
+  premier sujet trouvé.
+- 37 sujets classés en 8 thèmes : Premiers pas, Ajouter des livres, Ranger et
+  organiser, Rechercher, Lecture/prêts/souhaits, Apparence, Sauvegarde et
+  appareils, Réglages. Les puces en haut filtrent par thème.
+- Toucher un sujet le MONTRE dans l'application : le halo doré du guide se pose sur
+  le vrai bouton, la vraie fiche ou le vrai réglage. SCANEBOOK ouvre au besoin le
+  menu, la fiche d'un livre, l'onglet Ajouter ou la bonne section des Paramètres.
+- « Retour à l'aide » revient à la liste (votre recherche est gardée) ; tout ce qui
+  a été ouvert pour la démonstration est refermé et la vue d'origine remise.
+- La visite guidée complète reste en tête de l'aide (et toujours proposée à la
+  première ouverture).
+
+Fonctionne sur iPhone (debout et couché), iPad, Mac et PC. Panneau léger, sans
+effet de flou : pas de surcharge mémoire sur Safari.
+
+Tests : SCANLY_TESTS/test_v251.js (6 écrans + bibliothèque vide).

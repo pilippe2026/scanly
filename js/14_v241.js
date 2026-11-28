@@ -31,7 +31,7 @@ function steps41() {
     {t: 'Les vues', x: 'Passez de la pièce 3D au catalogue, à la liste, aux séries ou au tableau de bord.', sel: ['#viewCompact19', '#viewSeg']},
     {t: 'Annuler, zoomer, ranger', x: '↶ annule, ↷ rétablit. « Comme sur les photos » remet chaque livre à sa place d’origine.', sel: '#camBar'},
     {t: 'Profil et paramètres', x: 'Langue, clé IA, synchronisation entre appareils et sauvegardes.', sel: ['#tabs29 [data-tab="me"]', '#hSet', '#hMenu']},
-    {t: 'Ce guide, à tout moment', x: 'Touchez ce bouton « ? » pour revoir le guide quand vous voulez.', sel: '#hHelp41', last: true}
+    {t: 'L’aide, à tout moment', x: 'Touchez « ? » : sujets classés par thème, recherche, et cette visite guidée. Chaque sujet vous est montré directement dans l’application.', sel: '#hHelp41', last: true}
   ].filter(s => !s.need || vis41(s.sel));
 }
 function ui41() {
@@ -44,7 +44,7 @@ function ui41() {
   document.body.appendChild(o);
   o.addEventListener('click', e => {
     const b = e.target.closest('[data-act41]'); if (!b) return; const a = b.dataset.act41;
-    if (a === 'next') go41(TUTO41.i + 1); else if (a === 'prev') go41(TUTO41.i - 1); else if (a === 'start') go41(1); else endTuto41(false);
+    if (a === 'next') go41(TUTO41.i + 1); else if (a === 'prev') go41(TUTO41.i - 1); else if (a === 'start') go41(1); else if (a === 'back') endTuto41(true); else endTuto41(false);
   });
   o.querySelector('#t41Off').onchange = e => tutoSet41(e.target.checked ? 'off' : (TUTO41.done ? 'done' : ''));
   return o;
@@ -67,14 +67,19 @@ function place41(rect, pad) {
   top = Math.max(m, Math.min(top, H - ch - m)); card.style.top = top + 'px'; card.style.left = Math.max(m, Math.min(W - cw - m, x + w / 2 - cw / 2)) + 'px';
 }
 async function go41(i) {
-  const S = TUTO41.steps; if (i < 0) i = 0; if (i >= S.length) return endTuto41(true);
+  const S = TUTO41.steps, tp = TUTO41.topic; if (i < 0) i = 0; if (i >= S.length) return endTuto41(true);
+  const tok = TUTO41.tok = (TUTO41.tok || 0) + 1; // V2.51 : un clic rapide sur « Suivant » annule l'étape en cours de préparation
   unscale41(); TUTO41.i = i; const s = S[i], o = ui41(), card = o.querySelector('.t41-card');
-  o.querySelector('.t41-n').textContent = i ? `${i} / ${S.length - 1}` : '';
+  o.classList.toggle('t41-topic', !!tp);
+  o.querySelector('.t41-n').textContent = tp ? T28(tp.theme) + (S.length > 1 ? ` · ${i + 1} / ${S.length}` : '') : i ? `${i} / ${S.length - 1}` : '';
   o.querySelector('.t41-t').textContent = T28(s.t); o.querySelector('.t41-x2').textContent = T28(s.x);
   const prev = o.querySelector('#t41A'), next = o.querySelector('#t41B');
-  if (i === 0) { prev.dataset.act41 = 'close'; prev.textContent = T28('Plus tard'); next.dataset.act41 = 'start'; next.textContent = T28('Commencer la visite'); }
+  if (tp) { prev.disabled = false; prev.dataset.act41 = i ? 'prev' : 'close'; prev.textContent = T28(i ? 'Précédent' : 'Fermer');
+    const last = i === S.length - 1; next.dataset.act41 = last ? 'back' : 'next'; next.textContent = T28(last ? 'Retour à l’aide' : 'Suivant'); }
+  else if (i === 0) { prev.dataset.act41 = 'close'; prev.textContent = T28('Plus tard'); next.dataset.act41 = 'start'; next.textContent = T28('Commencer la visite'); }
   else { prev.dataset.act41 = 'prev'; prev.textContent = T28('Précédent'); prev.disabled = i === 1; next.dataset.act41 = 'next'; next.textContent = T28(s.last ? 'Terminer' : 'Suivant'); }
   if (i === 0) prev.disabled = false;
+  if (tp && typeof prep51 === 'function') { o.classList.add('on'); try { await prep51(s); } catch (e) { console.warn('SCANEBOOK aide', e); } if (tok !== TUTO41.tok) return; }
   o.querySelector('#t41Off').checked = tutoPref41() === 'off'; o.classList.add('on'); // visible avant la mesure de la fiche
   let el = s.sel ? vis41(s.sel) : null;
   if ((s.room || s.grip) && $('#unit .book') && typeof zoomToBox === 'function') {
@@ -82,10 +87,10 @@ async function go41(i) {
     if (!TUTO41.view) TUTO41.view = {...VIEW, cam: CAM.view, camLS: localStorage.getItem('scanly_cam')};
     try { const g = $('#unit .rowgrp'), els = s.grip ? [...(g ? g.querySelectorAll('.book') : [])].slice(0, 3) : [...$$('#unit .book')].slice(0, 6);
       const box = stageBox(els); if (s.grip) { box.x0 -= 90; box.y1 += 40; } zoomToBox(box, .8, s.grip ? .45 : .5); if (VIEW.z > 3) { VIEW.z = 3; const sc = VIEW.k * 3; VIEW.px = -((box.x0 + box.x1) / 2 - 768 * VIEW.R) * sc; VIEW.py = -((box.y0 + box.y1) / 2 - 512 * VIEW.R) * sc; applyView(); } applyCam(); } catch (e) { console.warn('SCANEBOOK guide', e); }
-    await new Promise(r => setTimeout(r, 420)); el = vis41(s.sel);
+    await new Promise(r => setTimeout(r, 420)); if (tok !== TUTO41.tok) return; el = vis41(s.sel);
     // petit écran : on dézoome par paliers jusqu'à voir le rond en entier
     for (let k = 0; s.grip && k < 6; k++) { const gr = el && el.getBoundingClientRect(); if (gr && gr.left >= 4 && gr.right <= innerWidth - 4) break;
-      VIEW.z = Math.max(typeof zMin === 'function' ? zMin() : .2, VIEW.z * .78); applyView(); applyCam(); await new Promise(r => setTimeout(r, 120)); el = vis41(s.sel); }
+      VIEW.z = Math.max(typeof zMin === 'function' ? zMin() : .2, VIEW.z * .78); applyView(); applyCam(); await new Promise(r => setTimeout(r, 120)); if (tok !== TUTO41.tok) return; el = vis41(s.sel); }
     if (s.grip && !el) place41(null);
     else if (s.grip) { const a = el.getBoundingClientRect(), t = el.closest('.rowgrp')?.querySelector('.rowtag37')?.getBoundingClientRect(); place41(t ? {left: Math.min(a.left, t.left), top: Math.min(a.top, t.top), right: Math.max(a.right, t.right), bottom: Math.max(a.bottom, t.bottom)} : a, 10); }
     else { const L = [...$$('#unit .book')].slice(0, 6).map(b => b.getBoundingClientRect()).filter(r => r.width); place41(L.length ? {left: Math.min(...L.map(r => r.left)), top: Math.min(...L.map(r => r.top)), right: Math.max(...L.map(r => r.right)), bottom: Math.max(...L.map(r => r.bottom))} : null, 14); }
@@ -94,7 +99,7 @@ async function go41(i) {
     if (el) { // zoom sur le détail : l'élément réel grossit dans le halo
       const r = el.getBoundingClientRect(), k = Math.max(1, Math.min(1.6, 220 / r.width, 96 / r.height));
       const ox = r.left < 60 ? 'left' : r.right > innerWidth - 60 ? 'right' : 'center', oy = r.top < 90 ? 'top' : r.bottom > innerHeight - 90 ? 'bottom' : 'center';
-      if (k > 1.04 && !el.closest('#unit')) { TUTO41.scaled = {el, t: el.style.transform, o: el.style.transformOrigin, tr: el.style.transition, z: el.style.zIndex};
+      if (k > 1.04 && !el.closest('#unit,#mbox,#drawer')) { TUTO41.scaled = {el, t: el.style.transform, o: el.style.transformOrigin, tr: el.style.transition, z: el.style.zIndex};
         el.style.transition = 'transform .35s cubic-bezier(.2,.8,.3,1)'; el.style.transformOrigin = `${ox} ${oy}`; el.style.transform = `scale(${k})`; el.classList.add('t41-zoom'); }
       const ax = ox === 'left' ? r.left : ox === 'right' ? r.right : (r.left + r.right) / 2, ay = oy === 'top' ? r.top : oy === 'bottom' ? r.bottom : (r.top + r.bottom) / 2, kk = TUTO41.scaled ? k : 1;
       place41({left: ax + (r.left - ax) * kk, right: ax + (r.right - ax) * kk, top: ay + (r.top - ay) * kk, bottom: ay + (r.bottom - ay) * kk}, 8);
@@ -103,15 +108,17 @@ async function go41(i) {
   o.classList.add('on'); card.focus({preventScroll: true});
 }
 function running41(on) { try { if (on) sessionStorage.setItem('scanly_tuto41_run', '1'); else sessionStorage.removeItem('scanly_tuto41_run'); localStorage.setItem('scanly_tuto41_run', on ? String(Date.now()) : ''); } catch (e) {} }
-function startTuto41() { running41(true);
+function startTuto41() { if (TUTO41.topic) endTuto41(false); running41(true);
   if ($('#modal')?.classList.contains('on')) try { closeModal(); } catch (e) {}
   if (document.body.classList.contains('search29')) $('#qClose29')?.click();
   if (!$('#v-lib')?.classList.contains('on')) try { setView('lib'); } catch (e) {}
   TUTO41.steps = steps41(); TUTO41.done = tutoPref41() === 'done'; go41(1);
 }
-function proposeTuto41() { running41(true); TUTO41.steps = steps41(); TUTO41.done = false; go41(0); }
-function endTuto41(finished) { running41(false);
-  unscale41(); restoreView41(); const o = $('#tuto41'); if (o) o.classList.remove('on');
+function proposeTuto41() { TUTO41.topic = null; running41(true); TUTO41.steps = steps41(); TUTO41.done = false; go41(0); }
+function endTuto41(finished) { TUTO41.tok = (TUTO41.tok || 0) + 1;
+  unscale41(); restoreView41(); const o = $('#tuto41'); if (o) o.classList.remove('on', 't41-topic');
+  const tp = TUTO41.topic; if (tp) { TUTO41.topic = null; try { endTopic51(finished); } catch (e) { console.warn('SCANEBOOK aide', e); } return; } // V2.51 : sujet de l'aide
+  running41(false);
   if (finished && tutoPref41() !== 'off') { tutoSet41('done'); TUTO41.done = true; }
 }
 function initAI42() {
@@ -120,8 +127,8 @@ function initAI42() {
   ai.classList.add('ai42'); ai.title = 'Assistant IA'; ai.setAttribute('aria-label', 'Assistant IA');
 }
 function initTuto41() { try { initAI42(); } catch (e) { console.warn('SCANEBOOK assistant', e); }
-  if (!$('#hHelp41')) { const b = document.createElement('button'); b.type = 'button'; b.id = 'hHelp41'; b.className = 'hbtn help41'; b.title = 'Guide de SCANEBOOK'; b.setAttribute('aria-label', 'Guide de SCANEBOOK'); b.textContent = '?';
-    const r = $('header .hright'); if (r) r.insertBefore(b, $('#hSync') || r.firstChild); b.onclick = e => { e.stopPropagation(); startTuto41(); }; }
+  if (!$('#hHelp41')) { const b = document.createElement('button'); b.type = 'button'; b.id = 'hHelp41'; b.className = 'hbtn help41'; b.title = 'Aide de SCANEBOOK'; b.setAttribute('aria-label', 'Aide de SCANEBOOK'); b.textContent = '?';
+    const r = $('header .hright'); if (r) r.insertBefore(b, $('#hSync') || r.firstChild); b.onclick = e => { e.stopPropagation(); if (typeof openHelp51 === 'function') openHelp51(); else startTuto41(); }; }
   document.addEventListener('keydown', e => { const o = $('#tuto41'); if (!o || !o.classList.contains('on')) return;
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); endTuto41(false); }
     else if (e.key === 'ArrowRight' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); go41(TUTO41.i + 1); }
