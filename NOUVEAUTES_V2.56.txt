@@ -1,0 +1,23 @@
+SCANEBOOK V2.56 – Le zoom du livre passe en 3D
+==============================================
+
+Nouveau : dans la fiche ouvrage, toucher (ou cliquer) le livre l'affiche maintenant
+en grand ET en volume, comme un vrai livre posé devant vous.
+- Glissez le doigt (ou la souris) pour le faire tourner dans tous les sens : couverture,
+  tranche, dos du livre, pages, dessus et dessous.
+- Sur Mac et PC, les flèches du clavier le font aussi tourner.
+- Un simple toucher / clic sans glisser ramène à la fiche, exactement comme elle était.
+  Échap aussi sur Mac et PC.
+- Le livre s'ouvre dans la position où il était dans la fiche, à la taille de l'écran
+  (sous l'encoche et au-dessus de la barre d'accueil, iPhone debout et couché).
+- Un livre sans couverture montre sa face colorée avec le titre et l'auteur en grand.
+
+Léger, l'application n'est pas alourdie :
+- On réutilise les images déjà chargées pour le petit livre de la fiche : rien n'est
+  téléchargé, recalculé ni ajouté au stockage.
+- Seulement 6 faces, qui n'existent que pendant le zoom et disparaissent à la fermeture.
+  Aucune animation permanente (juste une ouverture de 0,2 s) : mode économie V2.52 respecté.
+- Aucun fichier ou bibliothèque 3D en plus (le petit fichier ajouté fait environ 6 Ko).
+
+Vérifié sur iPhone debout et couché, iPad, Android, Mac/PC, en thème clair et sombre
+(test SCANLY_TESTS/test_v256.js). iOS 14.5 minimum, comme avant. Textes traduits dans les 5 langues.
