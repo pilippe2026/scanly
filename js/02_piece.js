@@ -213,7 +213,7 @@ function bookend3D(x, yBottom, s) {
   const w = 10 * s, h = 92 * s, d = 70 * s;
   const c = rt === 'futur' ? ['#9eeaff', '#2b394c', '#0c131d'] : rt === 'magie' ? ['#e2c27e', '#9c7a3c', '#6b4e22'] : rt === 'bnf' ? ['#eef0f3', '#b8bdc5', '#6b717a'] : ['#e8cc98', '#c9a46e', '#9c7a48'];
   return `<div class="bookend" style="left:${x}px;top:${yBottom - h}px;width:${w}px;height:${h}px">
-    <i style="inset:0;transform:translateZ(${d}px);background:linear-gradient(90deg,${c[0]},${c[1]} 50%,${c[2]});border-radius:2px 6px 0 0;${rt === 'futur' ? 'box-shadow:0 0 10px rgba(80,200,255,.8)' : ''}"></i>
+    <i style="top:0;right:0;bottom:0;left:0;inset:0;transform:translateZ(${d}px);background:linear-gradient(90deg,${c[0]},${c[1]} 50%,${c[2]});border-radius:2px 6px 0 0;${rt === 'futur' ? 'box-shadow:0 0 10px rgba(80,200,255,.8)' : ''}"></i>
     <i style="left:0;top:0;width:${d}px;height:${h}px;transform-origin:left;transform:rotateY(-90deg);background:linear-gradient(90deg,${c[2]},${c[1]})"></i>
     <i style="left:0;top:0;width:${w}px;height:${d}px;transform-origin:top;transform:rotateX(90deg);background:${c[0]}"></i></div>`;
 }
@@ -221,13 +221,13 @@ function stackFlat(x, yB, s, cols, topper) {
   let h = '', y = yB;
   cols.forEach((c, i) => { const w = (120 - i * 12) * s, t = (16 - i * 2) * s, d = 80 * s; y -= t;
     h += `<div class="bookend" style="left:${x + i * 5 * s}px;top:${y}px;width:${w}px;height:${t}px">
-      <i style="inset:0;transform:translateZ(${d}px);background:linear-gradient(180deg,${shade(c, 1.15)},${c});border-radius:1px"></i>
+      <i style="top:0;right:0;bottom:0;left:0;inset:0;transform:translateZ(${d}px);background:linear-gradient(180deg,${shade(c, 1.15)},${c});border-radius:1px"></i>
       <i style="left:0;top:0;width:${w}px;height:${d}px;transform-origin:top;transform:rotateX(90deg);background:${shade(c, 1.2)}"></i>
       <i style="left:${w}px;top:0;width:${d}px;height:${t}px;transform-origin:left;transform:translateZ(${d}px) rotateY(90deg);background:repeating-linear-gradient(180deg,#f4ecdc 0 1px,#d8cbb0 1px 2px)"></i></div>`; });
   return h + topper(x + 40 * s, y, s);
 }
 function decor3D(kind, xEnd, yB, s) {
-  const Z = z => `transform:translateZ(${z * s}px)`, ball = cls => (x, y, s2) => `<div class="decor" style="left:${x}px;top:${y - 32 * s2}px;width:${32 * s2}px;height:${32 * s2}px;transform:translateZ(${50 * s2}px)"><i class="${cls}" style="inset:0"></i></div>`;
+  const Z = z => `transform:translateZ(${z * s}px)`, ball = cls => (x, y, s2) => `<div class="decor" style="left:${x}px;top:${y - 32 * s2}px;width:${32 * s2}px;height:${32 * s2}px;transform:translateZ(${50 * s2}px)"><i class="${cls}" style="top:0;right:0;bottom:0;left:0;inset:0"></i></div>`;
   if (rt === 'futur') {
     if (kind === 0) { const w = 64 * s; return `<div class="decor" style="left:${xEnd - w - 20 * s}px;top:${yB - 120 * s}px;width:${w}px;height:${120 * s}px;${Z(55)}"><i class="pedestal" style="left:0;right:0;bottom:0;height:${18 * s}px"></i><i class="beam" style="left:${10 * s}px;right:${10 * s}px;bottom:${18 * s}px;height:${90 * s}px"></i><i class="holo" style="left:${14 * s}px;top:${18 * s}px;width:${36 * s}px;height:${36 * s}px"></i></div>`; }
     if (kind === 1) { const w = 56 * s; return `<div class="decor" style="left:${xEnd - w - 20 * s}px;top:${yB - 96 * s}px;width:${w}px;height:${96 * s}px;${Z(55)}"><i class="pedestal" style="left:${6 * s}px;right:${6 * s}px;bottom:0;height:${24 * s}px;border-radius:4px"></i><i class="orb" style="left:${8 * s}px;top:${10 * s}px;width:${40 * s}px;height:${40 * s}px"></i></div>`; }
@@ -238,18 +238,18 @@ function decor3D(kind, xEnd, yB, s) {
       [[0, 70], [30, 95], [60, 60]].forEach(([dx, h], i) => { c += `<i class="candle" style="left:${dx * s}px;bottom:${8 * s}px;width:${14 * s}px;height:${h * s}px"></i><i class="flame" style="left:${(dx + 2) * s}px;bottom:${(h + 6) * s}px;transform:scale(${s});animation-delay:${i * .07}s"></i>`; });
       return `<div class="decor" style="left:${xEnd - w - 20 * s}px;top:${yB - 130 * s}px;width:${w}px;height:${130 * s}px;${Z(60)}">${c}<i class="brass" style="left:${-6 * s}px;right:0;bottom:0;height:${9 * s}px"></i></div>`; }
     if (kind === 1) { const w = 64 * s; return `<div class="decor" style="left:${xEnd - w - 20 * s}px;top:${yB - 80 * s}px;width:${w}px;height:${80 * s}px;${Z(55)}"><i class="brass" style="left:${8 * s}px;right:${8 * s}px;bottom:0;height:${20 * s}px"></i><i class="cball" style="left:${4 * s}px;top:0;width:${56 * s}px;height:${56 * s}px"></i></div>`; }
-    return stackFlat(xEnd - 130 * s, yB, s, ['#5e1a1a', '#2c4a2c', '#6b4423'], (x, y, s2) => `<div class="decor" style="left:${x + 10 * s2}px;top:${y - 44 * s2}px;width:${12 * s2}px;height:${44 * s2}px;transform:translateZ(${50 * s2}px)"><i class="candle" style="inset:0"></i><i class="flame" style="left:${s2}px;top:${-17 * s2}px;transform:scale(${s2})"></i></div>`);
+    return stackFlat(xEnd - 130 * s, yB, s, ['#5e1a1a', '#2c4a2c', '#6b4423'], (x, y, s2) => `<div class="decor" style="left:${x + 10 * s2}px;top:${y - 44 * s2}px;width:${12 * s2}px;height:${44 * s2}px;transform:translateZ(${50 * s2}px)"><i class="candle" style="top:0;right:0;bottom:0;left:0;inset:0"></i><i class="flame" style="left:${s2}px;top:${-17 * s2}px;transform:scale(${s2})"></i></div>`);
   }
   if (rt === 'bnf') {
     if (kind === 0) { const w = 80 * s, h = 120 * s; return `<div class="decor" style="left:${xEnd - w - 20 * s}px;top:${yB - h}px;width:${w}px;height:${h}px;${Z(55)}"><i class="brass" style="left:${22 * s}px;width:${36 * s}px;bottom:0;height:${8 * s}px"></i><i class="brass" style="left:${37 * s}px;width:${6 * s}px;bottom:${8 * s}px;height:${78 * s}px;border-radius:2px"></i><i class="lshade" style="left:0;right:0;top:0;height:${34 * s}px"></i></div>`; }
-    if (kind === 1) { const w = 104 * s, h = 132 * s; return `<div class="decor" style="left:${xEnd - w}px;top:${yB - h}px;width:${w}px;height:${h}px;transform:translateZ(${30 * s}px) rotateX(-6deg);transform-origin:bottom"><i class="frame" style="inset:0;border-color:#8d939c"><img src="assets/symbole.png" alt=""></i></div>`; }
+    if (kind === 1) { const w = 104 * s, h = 132 * s; return `<div class="decor" style="left:${xEnd - w}px;top:${yB - h}px;width:${w}px;height:${h}px;transform:translateZ(${30 * s}px) rotateX(-6deg);transform-origin:bottom"><i class="frame" style="top:0;right:0;bottom:0;left:0;inset:0;border-color:#8d939c"><img src="assets/symbole.png" alt=""></i></div>`; }
     return stackFlat(xEnd - 130 * s, yB, s, ['#7a2a1e', '#c3c8cf', '#0B1F44'], ball('steel'));
   }
-  if (kind === 0) { const w = 104 * s, h = 132 * s; return `<div class="decor" style="left:${xEnd - w}px;top:${yB - h}px;width:${w}px;height:${h}px;transform:translateZ(${30 * s}px) rotateX(-6deg);transform-origin:bottom"><i class="frame" style="inset:0"><img src="assets/symbole.png" alt=""></i></div>`; }
+  if (kind === 0) { const w = 104 * s, h = 132 * s; return `<div class="decor" style="left:${xEnd - w}px;top:${yB - h}px;width:${w}px;height:${h}px;transform:translateZ(${30 * s}px) rotateX(-6deg);transform-origin:bottom"><i class="frame" style="top:0;right:0;bottom:0;left:0;inset:0"><img src="assets/symbole.png" alt=""></i></div>`; }
   if (kind === 1) { const w = 70 * s, h = 92 * s; let leaves = '';
     for (let k = 0; k < 7; k++) { const a = -50 + k * 17, len = (60 + (k % 3) * 18) * s;
       leaves += `<i class="stem" style="left:${w / 2}px;bottom:${h - 4}px;height:${len}px;transform:rotate(${a}deg)"><i class="leaf" style="left:-10px;top:-6px;transform:rotate(${a < 0 ? 200 : -20}deg) scale(${s})"></i></i>`; }
-    return `<div class="decor" style="left:${xEnd - w - 10 * s}px;top:${yB - h}px;width:${w}px;height:${h}px;${Z(55)}">${leaves}<i class="vase" style="inset:0"></i></div>`; }
+    return `<div class="decor" style="left:${xEnd - w - 10 * s}px;top:${yB - h}px;width:${w}px;height:${h}px;${Z(55)}">${leaves}<i class="vase" style="top:0;right:0;bottom:0;left:0;inset:0"></i></div>`; }
   return stackFlat(xEnd - 130 * s, yB, s, ['#0B1F44', '#D4AF7C', '#64748B'], ball('sphere'));
 }
 /* V2.37 : numéro d'étagère sur le chant de la tablette (vue 3D) */
@@ -265,7 +265,7 @@ function shelf3D(y, x, w, key) {
 function divider3D(x, top, h) {
   const w = 10, D = U.D;
   return `<div class="divider" style="left:${x - w / 2}px;top:${top}px;width:${w}px;height:${h}px">
-    <i style="inset:0;transform:translateZ(${D}px);background:var(--div);box-shadow:0 0 8px rgba(0,0,0,.4)"></i>
+    <i style="top:0;right:0;bottom:0;left:0;inset:0;transform:translateZ(${D}px);background:var(--div);box-shadow:0 0 8px rgba(0,0,0,.4)"></i>
     <i style="left:0;top:0;width:${D}px;height:${h}px;transform-origin:left;transform:translateZ(${D}px) rotateY(90deg);background:var(--shBot);opacity:.9"></i>
     <i style="left:${w}px;top:0;width:${D}px;height:${h}px;transform-origin:left;transform:translateZ(${D}px) rotateY(90deg);background:var(--shBot);opacity:.7"></i></div>`;
 }
