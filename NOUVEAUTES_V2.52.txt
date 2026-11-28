@@ -1,5 +1,5 @@
-SCANEBOOK V2.52 – Fluidité et compatibilité (iPhone, iPad, anciens iOS)
-=====================================================================
+SCANEBOOK V2.52 – Fluidité et compatibilité sur tous les appareils
+=================================================================
 
 Retours des bêta-testeurs : lenteurs, téléphone qui chauffe, soucis sur certains
 iPhone / versions d'iOS. Mesures faites avant de corriger (400 livres, écran iPhone) :
@@ -14,12 +14,15 @@ iPhone / versions d'iOS. Mesures faites avant de corriger (400 livres, écran iP
 
 Ce qui change :
 
-1. MODE ÉCONOMIE, automatique sur iPhone, iPad, écrans tactiles et ordinateurs
-   peu puissants : la pièce est dessinée en « bas-relief » (une seule face par
+1. MODE ÉCONOMIE, automatique sur iPhone, iPad, téléphones et tablettes Android
+   (Chrome, Samsung Internet…), écrans tactiles et ordinateurs peu puissants : la pièce est dessinée en « bas-relief » (une seule face par
    livre, mêmes couleurs, mêmes tranches photo). 2 600 calques -> 200 environ,
    déplacement 5 fois plus fluide, processeur au repos à 2 %.
    Paramètres › Confort et sécurité › « Affichage de la pièce 3D » :
    Automatique (recommandé) / Économie / Qualité maximale (livres en volume).
+1 bis. GARDE-FOU sur tous les appareils (Windows, Linux, Mac, Android, Firefox, Edge…) :
+   en mode Automatique, l'app mesure la fluidité quand on déplace la pièce. Si elle
+   tombe sous ~25 images/seconde, l'affichage allégé s'active tout seul (message affiché).
 2. Les animations décoratives s'arrêtent après 20 secondes sans toucher l'écran,
    et dès que l'app passe en arrière-plan. Elles repartent au premier geste.
 3. « À vérifier » : mêmes alertes et mêmes doublons qu'avant, mais calculés avec
@@ -33,9 +36,12 @@ Ce qui change :
    - Import Excel / Word / Numbers / Pages avant iOS 16.4 : il échouait, il marche.
    - Faces cachées des livres, sélection de texte pendant un glisser : préfixes Safari ajoutés.
    - Hauteur de l'écran avec la barre d'onglets avant iOS 15.4 : corrigée.
-   - iPhone trop ancien (iOS 13 et avant) : au lieu d'un écran vide, un message
-     explique comment mettre à jour (Réglages › Général › Mise à jour logicielle).
+   - Les mêmes corrections valent pour les vieux Android (Chrome avant 87) et Firefox.
+   - Appareil trop ancien (iOS 13, Chrome/Android de 2019 et avant) : au lieu d'un écran vide, un message
+     explique comment mettre à jour (iPhone : Réglages › Général › Mise à jour logicielle ; Android : mettre à jour
+     Chrome ou installer Firefox depuis le Play Store).
      Tous les iPhone depuis l'iPhone 6s (2015) peuvent installer une version compatible.
 
-Tests : SCANLY_TESTS/test_v252.js (5 écrans, pause des animations, « À vérifier »
+Tests : SCANLY_TESTS/test_v252.js (iPhone, iPad, Android Chrome, Samsung Internet,
+Firefox et Edge sur PC, Mac, PC ; garde-fou appareil lent ; pause des animations, « À vérifier »
 identique sur 1 500 livres, décompression ZIP sans iOS 16.4, message appareil ancien).

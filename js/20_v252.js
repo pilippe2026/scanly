@@ -22,8 +22,10 @@ function perfAuto52() {
   const coarse = mm('(pointer:coarse)') || (navigator.maxTouchPoints > 0 && !mm('(pointer:fine)'));
   const cores = navigator.hardwareConcurrency || 0, mem = navigator.deviceMemory || 0;
   const many = typeof books !== 'undefined' && books.length > 900;
-  const why = ios ? 'iPhone / iPad' : coarse ? 'écran tactile' : mm('(prefers-reduced-motion: reduce)') ? 'animations réduites (réglage du système)'
-    : (cores && cores <= 4) || (mem && mem <= 4) ? 'ordinateur peu puissant' : many ? 'très grande bibliothèque' : '';
+  let slow = false; try { slow = localStorage.getItem('scanly_slow52') === '1'; } catch (e) {}
+  const android = /Android/.test(ua);
+  const why = ios ? 'iPhone / iPad' : android ? 'téléphone ou tablette Android' : coarse ? 'écran tactile' : mm('(prefers-reduced-motion: reduce)') ? 'animations réduites (réglage du système)'
+    : (cores && cores <= 4) || (mem && mem <= 4) ? 'ordinateur peu puissant' : slow ? 'affichage lent mesuré sur cet appareil' : many ? 'très grande bibliothèque' : '';
   return {eco: !!why, why};
 }
 function applyPerf52() {
@@ -36,6 +38,18 @@ function applyPerf52() {
 applyPerf52();
 // la parallaxe reste coupée en mode économie, même si on la réactive depuis le menu Vue
 { const o = applyCam; applyCam = function () { if (PERF52.eco && CAM.move) { CAM.move = false; CAM.mx = CAM.my = 0; } return o.apply(this, arguments); }; }
+
+/* ---------- 1 bis. Garde-fou : appareil lent repéré en mesurant la fluidité (tout navigateur, tout système) ----------
+   En mode Automatique, si la pièce se déplace à moins de ~25 images/seconde (médiane mesurée pendant les gestes),
+   l'économie s'active d'elle-même, une fois pour toutes sur cet appareil (réglable dans les Paramètres). */
+{ let ts = [], last = 0, raf = 0, on = false, stop = 0;
+  const loop = t => { if (last) ts.push(t - last); last = t; if (on) raf = requestAnimationFrame(loop); else { raf = 0; last = 0; } };
+  const judge = () => { if (ts.length < 45) return; const s = ts.slice().sort((a, b) => a - b), med = s[s.length >> 1]; ts = [];
+    if (med > 40 && PERF52.mode === 'auto' && !PERF52.eco) { try { localStorage.setItem('scanly_slow52', '1'); } catch (e) {} applyPerf52();
+      toast(T28('Affichage allégé activé : cet appareil peinait à animer la pièce 3D (réglable dans les Paramètres).'), 6000); } };
+  const move = () => { if (PERF52.mode !== 'auto' || PERF52.eco || document.visibilityState === 'hidden') return; on = true; clearTimeout(stop);
+    stop = setTimeout(() => { on = false; judge(); }, 250); if (!raf) raf = requestAnimationFrame(loop); };
+  const vp = $('#viewport'); if (vp) ['pointermove', 'wheel', 'touchmove'].forEach(ev => vp.addEventListener(ev, move, {passive: true})); }
 
 /* ---------- 2. Animations en pause quand personne ne regarde ---------- */
 { const H = document.documentElement; let t = 0;
