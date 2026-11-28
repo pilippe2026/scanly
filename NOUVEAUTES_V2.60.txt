@@ -1,0 +1,23 @@
+SCANEBOOK V2.60 – Outils du livre 3D : deux boutons, une liste au choix
+======================================================================
+
+Correction : sur iPhone, la barre d'outils sous le livre agrandi en 3D débordait de
+l'écran (« Redresser » coupé, il fallait faire défiler sur le côté sans le savoir).
+
+Nouveau fonctionnement, plus simple :
+- Sous le livre, il n'y a plus que deux gros boutons : « Tranche » et « Couverture ».
+- Touchez-en un : la liste de ses outils s'ouvre juste au-dessus. Choisissez l'outil.
+  · Tranche : Agrandir, Ajuster le détourage, Redresser auto, Reprendre sur la photo
+    d'origine (ou Rescanner une zone s'il n'y a pas encore de tranche photographiée).
+  · Couverture : Ajouter / Modifier la couverture, Ajouter / Modifier le dos du livre,
+    Couverture incorrecte ?
+- Toucher l'autre bouton bascule sur ses outils. Retoucher le même bouton, toucher
+  ailleurs ou Échap referme la liste sans quitter le zoom.
+- Le bouton de la face que vous regardez a un contour doré.
+- Tout tient à l'écran sur iPhone debout et couché, et le livre garde plus de place.
+
+Aide intégrée (?) : nouveau sujet « Voir un livre en grand, en 3D » dans Premiers pas.
+
+Vérifié sur iPhone debout et couché, iPad, Android, Mac/PC, en thème clair et sombre
+(tests SCANLY_TESTS/test_v260.js et test_v260_aide.js). Toujours léger : aucun calque ni
+animation permanente en plus. Textes traduits dans les 5 langues.

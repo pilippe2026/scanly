@@ -1042,3 +1042,24 @@ html[data-mode29=dark] .desc{color:#e6ebf5}
 #zoom55 .z58-b:active{transform:scale(.97)}
 @media (max-width:640px){#zoom55 .z58-tools{flex-direction:column;align-items:stretch;gap:6px;width:100%}#zoom55 .z58-grp{justify-content:flex-start}#zoom55 .z58-b{min-height:40px;padding:0 12px;font-size:12.5px}}
 @media (max-height:500px){#zoom55 .z58-tools{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;margin-top:6px}#zoom55 .z58-b{min-height:38px}}
+
+/* ---------- V2.60 : deux boutons Tranche / Couverture, chacun ouvre la liste de ses outils ---------- */
+#zoom55 .z58-tools.z60-tools{position:relative;display:block;width:100%;max-width:440px;margin-top:12px;overflow:visible}
+#zoom55 .z60-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
+#zoom55 .z60-tab{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 12px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(20,36,75,.94);color:#F3F5FA;font:700 15px var(--fB);cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap;min-width:0}
+#zoom55 .z60-tab span{overflow:hidden;text-overflow:ellipsis}
+#zoom55 .z60-tab.face60{border-color:#e0c08f}
+#zoom55 .z60-tab.on{background:#e0c08f;color:#0B1F44;border-color:#e0c08f}
+#zoom55 .z60-tab.on svg{stroke:#0B1F44}
+#zoom55 .z60-car{font-size:11px;opacity:.8;transition:transform .15s}
+#zoom55 .z60-tab.on .z60-car{transform:rotate(180deg)}
+#zoom55 .z60-tools svg{width:20px;height:20px;flex:none;fill:none;stroke:#e0c08f;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#zoom55 .z60-menu{position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:2;display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:16px;background:rgba(12,25,54,.98);border:1px solid rgba(224,192,143,.45);box-shadow:0 14px 34px rgba(0,0,0,.55);max-height:calc(100vh - 160px - env(safe-area-inset-top) - env(safe-area-inset-bottom));max-height:calc(100dvh - 160px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;animation:z60up .15s ease-out;cursor:default}
+#zoom55 .z60-menu[hidden]{display:none}
+@keyframes z60up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#zoom55 .z60-mt{color:#e0c08f;font:700 11px var(--fB);letter-spacing:.06em;text-transform:uppercase;padding:2px 6px 4px}
+#zoom55 .z58-b.z60-item{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 12px;border-radius:10px;border:0;background:transparent;color:#F3F5FA;font:600 14.5px var(--fB);text-align:left;white-space:normal}
+#zoom55 .z58-b.z60-item:hover,#zoom55 .z58-b.z60-item:focus{background:rgba(224,192,143,.16);outline:none}
+#zoom55 .z58-b.z60-item:active{background:rgba(224,192,143,.28);transform:none}
+@media (max-height:500px){#zoom55 .z58-tools.z60-tools{margin-top:6px;max-width:420px}#zoom55 .z60-tab{min-height:44px;font-size:14px}#zoom55 .z58-b.z60-item{min-height:40px}#zoom55 .z60-menu{gap:0;padding:6px}}
+@media (prefers-reduced-motion:reduce){#zoom55 .z60-menu{animation:none}}
