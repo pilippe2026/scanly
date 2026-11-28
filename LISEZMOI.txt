@@ -1,3 +1,61 @@
+SCANEBOOK V2.51 – Aide par thème
+================================
+
+Le bouton « ? » (en haut à droite) ouvre maintenant l'AIDE DE SCANEBOOK :
+
+- Une barre de recherche : tapez un mot (« prêt », « photo », « sauvegarde »…),
+  la liste des sujets se réduit à chaque lettre. Accents et majuscules ne comptent
+  pas, plusieurs mots se combinent, et la recherche marche aussi dans la langue
+  choisie (anglais, espagnol, coréen, allemand). Sur ordinateur, Entrée montre le
+  premier sujet trouvé.
+- 37 sujets classés en 8 thèmes : Premiers pas, Ajouter des livres, Ranger et
+  organiser, Rechercher, Lecture/prêts/souhaits, Apparence, Sauvegarde et
+  appareils, Réglages. Les puces en haut filtrent par thème.
+- Toucher un sujet le MONTRE dans l'application : le halo doré du guide se pose sur
+  le vrai bouton, la vraie fiche ou le vrai réglage. SCANEBOOK ouvre au besoin le
+  menu, la fiche d'un livre, l'onglet Ajouter ou la bonne section des Paramètres.
+- « Retour à l'aide » revient à la liste (votre recherche est gardée) ; tout ce qui
+  a été ouvert pour la démonstration est refermé et la vue d'origine remise.
+- La visite guidée complète reste en tête de l'aide (et toujours proposée à la
+  première ouverture).
+
+Fonctionne sur iPhone (debout et couché), iPad, Mac et PC. Panneau léger, sans
+effet de flou : pas de surcharge mémoire sur Safari.
+
+Tests : SCANLY_TESTS/test_v251.js (6 écrans + bibliothèque vide).
+
+-----------------------------------------------------------------
+
+SCANEBOOK V2.50 - TRANCHES PLUS NETTES ET LIVRE QUI SORT DE LA BIBLIOTHÈQUE
+Base exclusive : SCANEBOOK V2.49.
+
+Tranches plus nettes (pièce 3D et fiche ouvrage)
+- Cause du flou : après un recadrage (Ajuster le détourage, Reprendre sur la photo d'origine,
+  recadrage dans la vérification…), la tranche était enregistrée en 340 px de haut au plus
+  (280 px pour certaines). Dès qu'on zoomait dans la pièce, l'image était étirée.
+- Désormais toutes les tranches sont enregistrées jusqu'à 720 px de haut (JPEG qualité 86 %).
+  Au-delà, le gain n'est plus visible même zoomé : environ 5 à 10 Ko de plus par livre.
+- Paramètres > « Rendre les tranches plus nettes » : redécoupe les tranches déjà enregistrées
+  dans la photo d'origine conservée, avec exactement le même cadre (taille du livre, couleur
+  et position inchangées). Seules les tranches qui y gagnent sont remplacées ; un point de
+  restauration est créé avant. Une photo est traitée à la fois (mémoire de l'iPhone).
+- Fiche ouvrage : la « Tranche photographiée » s'affiche plus grande (300 px, 240 px sur iPhone) ;
+  un livre sans couverture s'ouvre tourné vers sa tranche ; la tranche du livre 3D est un peu plus large.
+
+Le livre sort de la bibliothèque
+- Quand on ouvre la fiche d'un livre depuis n'importe quel onglet (Catalogue, Liste, Séries,
+  Tableau de bord, À vérifier, Souhaits affichés en fantôme, recherche, assistant) ou depuis la pièce,
+  la pièce 3D s'affiche, le bon meuble est choisi, la vue se centre sur l'étagère et le livre
+  sort de son rang (avancé, surélevé, halo doré et flèche ▼).
+- Mac, PC, iPad paysage : la pièce reste visible à gauche de la fiche.
+  iPhone et iPad portrait : la fiche est abaissée (40 % de l'écran) pour voir la pièce au-dessus.
+- Les flèches ‹ › de la fiche font sortir le livre suivant / précédent.
+- En fermant la fiche, le livre se range, et l'on revient à l'onglet, au meuble et au zoom d'avant.
+  « Voir dans la pièce » garde son comportement (on reste dans la pièce).
+- Vérifié sur iPhone, iPad, Mac et PC (tests test_v250.js).
+
+-----------------------------------------------------------------
+
 SCANEBOOK V2.49 - « IDENTIFIER AVEC L'IA » FIABLE SUR LES TRANCHES FINES
 Base exclusive : SCANEBOOK V2.48.
 
