@@ -1,3 +1,34 @@
+SCANEBOOK V2.61 – L'aide à jour de toutes les nouveautés
+=======================================================
+
+L'aide « ? » et la visite guidée n'avaient pas suivi les dernières versions. Elles
+expliquent maintenant tout ce qui est arrivé depuis la V2.48, et chaque sujet se MONTRE
+dans l'application (halo doré sur le vrai bouton, comme avant).
+
+Nouveau thème « La fiche du livre »
+- Voir le livre en 3D : la démonstration ouvre vraiment le livre en grand et montre
+  comment le faire tourner (V2.55 à V2.57).
+- Outils sous le livre 3D : boutons « Tranche » et « Couverture » (V2.58, V2.60).
+- Agrandir la fiche : la poignée en haut de la fiche sur iPhone et iPad (V2.53).
+- Le livre sort de l'étagère, flèches ‹ › (V2.50).
+- Fenêtres plein écran : la croix ✕, pincer / glisser / toucher deux fois (V2.54).
+
+Nouveau thème « Tranches photographiées »
+- Agrandir ou ajuster une tranche, Redresser une tranche selon son propre angle (V2.59),
+  Redresser toutes les tranches, Rendre les tranches plus nettes (V2.50),
+  Reprendre sur la photo d'origine / Rescanner une zone, Séparer en plusieurs livres.
+
+Ajouts dans les thèmes existants
+- Ajouter des livres : « Confirmer le meuble et l'étagère » avant d'ajouter un scan (V2.48).
+- Réglages : « Affichage de la pièce 3D » (mode économie) et « Appareil ancien » (V2.52).
+- Visite guidée : nouvelle étape « Le livre en 3D ».
+
+Badge « Nouveau » sur les sujets récents ; tapez « nouveau » dans la recherche de l'aide
+pour les voir tous. 51 sujets en 10 thèmes, traduits dans les 5 langues.
+
+
+----------------------------------------------------------------------
+
 SCANEBOOK V2.59 – Chaque tranche redressée selon son propre angle
 =================================================================
 
