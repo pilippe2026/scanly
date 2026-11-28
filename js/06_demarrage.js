@@ -124,7 +124,7 @@ function applyIsbn(b, r) {
 /* Fenêtre de lecture du code-barres : webcam (détection auto ou lecture IA), photo, ou saisie */
 function openBarcode(onCode, title = 'Scanner le code-barres ISBN') {
   openModal(`<div class="dhead"><h3>${esc(title)}</h3><button class="x" data-close>×</button></div><div class="mbody">
-    <div class="camwrap" style="aspect-ratio:16/9"><video id="bcVid" autoplay playsinline muted></video><div class="camframe" style="inset:22% 14%"><i></i><i></i><i></i><i></i></div>
+    <div class="camwrap" style="aspect-ratio:16/9"><video id="bcVid" autoplay playsinline muted></video><div class="camframe" style="top:22%;right:14%;bottom:22%;left:14%;inset:22% 14%"><i></i><i></i><i></i><i></i></div>
       <div class="camoff" id="bcOff">${I('isbn')}<div>Activation de la caméra…</div></div></div>
     <div class="btns"><button class="btn p" id="bcRead">Lire le code (IA)</button><label class="btn s" style="cursor:pointer">${I('img')} Photo du code-barres<input type="file" id="bcFile" accept="image/*" hidden></label><span class="hint" id="bcMsg" style="align-self:center">Présente le code-barres (au dos du livre) dans le cadre…</span></div>
     <label class="l" style="margin-top:14px">Ou saisis l'ISBN</label>

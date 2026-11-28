@@ -660,7 +660,7 @@ function addManual() {
     <div id="aRes"></div>
     <div class="step" style="margin-top:20px"><i>3</i>Ou par code-barres / ISBN</div>
     <div style="display:flex;gap:8px"><input class="fld" id="aIsbn" placeholder="978…"><button class="btn p" id="aGo">Rechercher</button><button class="btn s" id="aCam">Webcam</button></div>
-    <div id="bcWrap" style="display:none;margin-top:12px"><div class="camwrap" style="aspect-ratio:16/9"><video id="bcVid" autoplay playsinline muted></video><div class="camframe" style="inset:22% 14%"><i></i><i></i><i></i><i></i></div></div>
+    <div id="bcWrap" style="display:none;margin-top:12px"><div class="camwrap" style="aspect-ratio:16/9"><video id="bcVid" autoplay playsinline muted></video><div class="camframe" style="top:22%;right:14%;bottom:22%;left:14%;inset:22% 14%"><i></i><i></i><i></i><i></i></div></div>
       <div class="btns"><button class="btn p" id="bcRead">Lire le code</button><span class="hint" id="bcMsg" style="align-self:center">Présente le code-barres (au dos du livre) dans le cadre…</span></div></div>
   </div>`, 'sm');
   const fromItem = it => { const b = newBook({caseId: defaultCase()}); applyGB(b, it, true); b.title = it.volumeInfo?.title || ''; if (it.volumeInfo?.subtitle && !/tome/i.test(b.title)) b.subtitle = it.volumeInfo.subtitle; closeModal(); openBook(b, true); };

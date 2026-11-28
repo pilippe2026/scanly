@@ -41,7 +41,7 @@ function openRafale27() {
   const R = {items: [], seen: new Set(), done: false};
   openModal(`<div class="dhead"><h3>Scanner plusieurs livres</h3><button class="x" data-close>×</button></div><div class="mbody">
     <p class="hint" style="margin-top:0">Présente les codes-barres l'un après l'autre : chaque code lu fait un bip et s'ajoute à la liste. Range tout à la fin.</p>
-    <div class="camwrap" style="aspect-ratio:16/9"><video id="bcVid" autoplay playsinline muted></video><div class="camframe" style="inset:22% 14%"><i></i><i></i><i></i><i></i></div>
+    <div class="camwrap" style="aspect-ratio:16/9"><video id="bcVid" autoplay playsinline muted></video><div class="camframe" style="top:22%;right:14%;bottom:22%;left:14%;inset:22% 14%"><i></i><i></i><i></i><i></i></div>
       <div class="camoff" id="bcOff">${I('isbn')}<div>Activation de la caméra…</div></div></div>
     <div class="btns"><button class="btn p" id="rfRead">Lire le code (IA)</button><span class="hint" id="rfMsg" style="align-self:center"></span></div>
     <div style="display:flex;gap:8px;margin-top:8px"><input class="fld" id="rfIn" placeholder="Ou tape un ISBN puis Entrée" inputmode="numeric"><button class="btn g" id="rfAdd">Ajouter</button></div>

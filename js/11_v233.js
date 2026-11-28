@@ -19,7 +19,8 @@ async function unzip33(buf) {
     const name = dec.decode(u8.subarray(p + 46, p + 46 + nl));
     files.set(name, async () => { const start = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true), raw = u8.slice(start, start + size);
       if (method === 0) return raw;
-      if (method !== 8 || typeof DecompressionStream === 'undefined') throw new Error('deflate');
+      if (method !== 8) throw new Error('deflate');
+      if (typeof DecompressionStream === 'undefined') return inflateRaw52(raw); // V2.52 : iPhone/iPad avant iOS 16.4
       return new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); });
     p += 46 + nl + xl + cl;
   }
