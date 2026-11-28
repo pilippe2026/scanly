@@ -31,15 +31,21 @@ function build56(o) {
   const d = Z56.dims, st = o.querySelector('.z56-stage'); if (!d || !st) return;
   const r = room56(o), k = Math.max(.5, Math.min(r.w / Math.hypot(d.W, d.D) * .92, r.h / (d.H * 1.22)));
   const W = Math.round(d.W * k), H = Math.round(d.H * k), D = Math.max(8, Math.round(d.D * k)), F = d.F;
-  const f = (cls, w, h, tf) => F[cls] ? `<i class="fc ${cls}" style="width:${w}px;height:${h}px;left:${(W - w) / 2}px;top:${(H - h) / 2}px;transform:${tf};background:${F[cls].bg}">${F[cls].html}</i>` : '';
+  /* V2.57 : volume toujours fermé. Les 6 faces se rejoignent exactement (plus de jour aux arêtes) ;
+     une face absente reçoit une couleur de secours. Couverture / dos du livre / tranche photographiée
+     s'affichent quand ils ont été ajoutés, sinon la face reste pleine (couleur du livre). */
+  const PAGES = 'repeating-linear-gradient(90deg,#f6efdf 0 1px,#e0d4bb 1px 2px)', PAGESH = 'repeating-linear-gradient(180deg,#f6efdf 0 1px,#e0d4bb 1px 2px)';
+  const FALL = {front: '#53627f', back: '#46546f', spine: '#3c4860', pages: PAGES, top: PAGESH, bottom: PAGESH};
+  const f = (cls, w, h, tf) => { const x = F[cls] || {bg: '', html: ''}, bg = x.bg || FALL[cls];
+    return `<i class="fc ${cls}" style="width:${w + 1}px;height:${h + 1}px;left:${(W - w - 1) / 2}px;top:${(H - h - 1) / 2}px;transform:${tf};background:${esc(bg)}">${x.html}</i>`; };
   st.style.width = W + 'px'; st.style.height = H + 'px'; st.style.setProperty('--k56', k.toFixed(3)); st.style.margin = Math.round(H * .05) + 'px 0'; st.style.perspective = st.style.webkitPerspective = Math.round(H * 3.5) + 'px';
   st.innerHTML = `<div class="z56-shadow"></div><div class="bx" style="width:${W}px;height:${H}px">`
     + f('front', W, H, `translateZ(${D / 2}px)`)
     + f('back', W, H, `rotateY(180deg) translateZ(${D / 2}px)`)
     + f('spine', D, H, `rotateY(-90deg) translateZ(${W / 2}px)`)
-    + f('pages', D, H - Math.round(6 * k), `rotateY(90deg) translateZ(${W / 2 - 3 * k}px)`)
-    + f('top', W - Math.round(6 * k), D, `rotateX(90deg) translateZ(${H / 2 - 3 * k}px)`)
-    + f('bottom', W - Math.round(6 * k), D, `rotateX(-90deg) translateZ(${H / 2 - 3 * k}px)`) + '</div>';
+    + f('pages', D, H, `rotateY(90deg) translateZ(${W / 2}px)`)
+    + f('top', W, D, `rotateX(90deg) translateZ(${H / 2}px)`)
+    + f('bottom', W, D, `rotateX(-90deg) translateZ(${H / 2}px)`) + '</div>';
   st.querySelectorAll('img').forEach(im => { im.onerror = () => im.remove(); });
   setT56(o);
 }

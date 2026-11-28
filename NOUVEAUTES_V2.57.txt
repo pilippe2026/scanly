@@ -1,0 +1,15 @@
+SCANEBOOK V2.57 – Livre 3D du zoom complet et fermé
+===================================================
+
+Corrections du zoom en 3D (V2.56), dans la fiche ouvrage :
+- La tranche photographiée s'affiche maintenant sur le livre en grand. Elle manquait à
+  cause d'un caractère mal recopié dans l'adresse de l'image.
+- La couverture et le dos du livre (4e de couverture) s'affichent dès qu'ils ont été
+  ajoutés. Sinon, la face reste pleine, à la couleur du livre.
+- Le volume est toujours fermé : les 6 faces (couverture, dos, tranche, pages, dessus,
+  dessous) se rejoignent exactement. Plus aucun vide visible aux arêtes, quel que soit
+  l'angle choisi pour tourner le livre.
+
+Vérifié sur iPhone debout et couché, iPad, Android, Mac/PC, en thème clair et sombre
+(test SCANLY_TESTS/test_v257.js). Toujours léger : 6 faces seulement, présentes uniquement
+pendant le zoom, et aucune animation permanente.
