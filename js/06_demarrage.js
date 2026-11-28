@@ -646,16 +646,44 @@ async function restoreOrigin() {
         for (let d = -1.5; d <= 1.5; d += .25) { const tn = Math.tan((t0 + d) * Math.PI / 180);
           for (let dx = -r0; dx <= r0; dx++) { const x = c + dx; if (x <= lo || x >= hi) continue; const v = lineSc(x, tn) * (1 - .03 * Math.abs(d) - .02 * Math.abs(dx) / r0); if (v > best * 1.02) { best = v; bc = x; bt = tn; } } }
         cuts[i] = bc; cutT.set(bc, bt); } }
+    // V2.59 : REDRESSEMENT LIVRE PAR LIVRE. L'inclinaison venait de fenêtres larges lissées entre voisines : un livre penché
+    // au milieu de livres droits recevait l'angle des voisins (vignette de travers). Chaque livre cherche ici ses deux bords,
+    // parallèles, avec sa propre inclinaison (jusqu'à ±12°), retenus seulement s'ils sont nettement mieux marqués.
+    const F58 = Object.assign({r: 12, dmin: 2.5, ratio: .75, med: .75, wa: .08, cd: 90}, window.F58 || {}), yF = Math.round(hk * .2), LB = [];
+    const lineSc = (x, tn) => { LB.length = 0; for (let y = yF; y < yb; y += 3) { const xs = Math.round(x + (y - ym) * tn); if (xs < 2 || xs >= wk - 2) { LB.push(0); continue; } const o = y * wk;
+        let v = 0; for (let j = -1; j <= 1; j++) { const q = Math.abs(gx[o + xs + j]); if (q > .8 * Math.abs(gy[o + xs + j]) && q > v) v = q; } LB.push(v); } if (LB.length < 20) return 0; LB.sort((p, q) => p - q); return LB[Math.floor(LB.length * .3)] + LB[Math.floor(LB.length * .5)]; };
+    let px58 = null, med58 = 0;
+    const own58 = (a, b, tA, tB) => { const wS = b - a, base = lineSc(a, tA) + lineSc(b, tB), t0 = Math.atan((tA + tB) / 2) * 180 / Math.PI; let best = null;
+      // recherche grossière au degré, puis affinage au quart de degré autour du meilleur
+      const pair = (d, l0, l1, r0, r1) => { const tn = Math.tan((t0 + d) * Math.PI / 180); let bl = -1, xl = a, br = -1, xr = b;
+        for (let x = Math.round(l0); x <= Math.round(l1); x++) { const v = lineSc(x, tn); if (v > bl) { bl = v; xl = x; } }
+        for (let x = Math.round(r0); x <= Math.round(r1); x++) { const v = lineSc(x, tn); if (v > br) { br = v; xr = x; } }
+        if (xr - xl < Math.max(minW * .6, wS * .2)) return; const v = (bl + br) * (1 - .004 * Math.abs(d)); if (!best || v > best.v) best = {v, xl, xr, tn, d}; };
+      for (let d = -F58.r; d <= F58.r; d += 1) if (Math.abs(d) >= F58.dmin) pair(d, a - wS * .3, a + wS * .6, b - wS * .6, b + wS * .3);
+      if (best) { const c = best; for (const d of [c.d - .5, c.d - .25, c.d + .25, c.d + .5]) if (Math.abs(d) >= F58.dmin) pair(d, c.xl - 2, c.xl + 2, c.xr - 2, c.xr + 2); }
+      if (!best || best.v < Math.max(base * F58.ratio, med58 * F58.med)) return null;
+      // le livre penché laisse de part et d'autre des coins d'une autre couleur (fond, livre voisin) ; sur un livre droit mal lu,
+      // ces coins ont la couleur de la tranche elle-même
+      if (!px58) px58 = cx.getImageData(0, 0, wk, hk).data;
+      const In = [0, 0, 0, 0], Wd = [0, 0, 0, 0], add = (S, x, y) => { const i = (y * wk + x) * 4; S[0] += px58[i]; S[1] += px58[i + 1]; S[2] += px58[i + 2]; S[3]++; };
+      for (let y = yF; y < yb; y += 3) { const L = best.xl + (y - ym) * best.tn, R = best.xr + (y - ym) * best.tn, A = a + (y - ym) * tA, Bx = b + (y - ym) * tB, m = (R - L) * .15;
+        for (let x = Math.max(1, Math.round(Math.min(A, L))); x <= Math.min(wk - 2, Math.round(Math.max(Bx, R))); x++) {
+          if (x > L + m && x < R - m) add(In, x, y); else if ((x < L - 1 || x > R + 1) && x >= A && x <= Bx) add(Wd, x, y); } }
+      const nb = Math.max(1, (b - a) * (yb - yF) / 3), dc = In[3] && Wd[3] ? Math.hypot(...[0, 1, 2].map(j => In[j] / In[3] - Wd[j] / Wd[3])) : 0;
+      if (Wd[3] < nb * F58.wa || dc < F58.cd) return null;
+      return {a: best.xl, b: best.xr, tA: best.tn, tB: best.tn, d: best.d}; };
     const out = [], pend = [], toImg = (x, y) => [B.x0 + x / k, B.y0 + y / k];
+    if (SEG44 && F58.r && cuts.length > 2) med58 = 2 * med(cuts.map(c => lineSc(c, cutT.has(c) ? cutT.get(c) : tanX[c])));
     for (let i = 0; i < cuts.length - 1; i++) {
-      const a = cuts[i], b = cuts[i + 1], wS = b - a; if (wS < (B.guided46 ? Math.max(3, minW * .6) : minW) || wS > hk * 1.2) continue;
+      const a0 = cuts[i], b0 = cuts[i + 1], wS = b0 - a0; if (wS < (B.guided46 ? Math.max(3, minW * .6) : minW) || wS > hk * 1.2) continue;
       // V2.47 : interstice entre deux livres de l'IA (côté de couverture vu de biais, fond) : écarté s'il est étroit ;
       // s'il a la largeur d'un livre, il est gardé sauf si la lecture des tranches n'y trouve aucun titre
-      const gap46 = B.guided46 && gapEnd.has(a) && !segG.has(a), gwl = gap46 ? Math.min(gw46, gapEnd.get(a)) : gw46; if (gap46 && wS < gwl * .7) continue;
-      const tA = cutT.has(a) ? cutT.get(a) : tanX[a], tB = cutT.has(b) ? cutT.get(b) : tanX[b], xAt = (c, tn, y) => c + (y - ym) * tn;
-      let e = 0, n = 0; for (let y = ya; y < yb; y += 2) for (let x = Math.round(a + wS * .2); x < b - wS * .2; x++) { const xs = Math.round(x + (y - ym) * (tA + tB) / 2); if (xs < 1 || xs >= wk - 1) continue; const j = y * wk + xs; e += Math.abs(gx[j]) + Math.abs(gy[j]); n++; }
+      const gap46 = B.guided46 && gapEnd.has(a0) && !segG.has(a0), gwl = gap46 ? Math.min(gw46, gapEnd.get(a0)) : gw46; if (gap46 && wS < gwl * .7) continue;
+      let a = a0, b = b0, tA = cutT.has(a0) ? cutT.get(a0) : tanX[a0], tB = cutT.has(b0) ? cutT.get(b0) : tanX[b0]; const xAt = (c, tn, y) => c + (y - ym) * tn;
+      const o58 = SEG44 && F58.r ? own58(a, b, tA, tB) : null; if (o58) { ({a, b, tA, tB} = o58); }
+      let e = 0, n = 0; for (let y = ya; y < yb; y += 2) for (let x = Math.round(a + (b - a) * .2); x < b - (b - a) * .2; x++) { const xs = Math.round(x + (y - ym) * (tA + tB) / 2); if (xs < 1 || xs >= wk - 1) continue; const j = y * wk + xs; e += Math.abs(gx[j]) + Math.abs(gy[j]); n++; }
       if (!n || e / n < 13) continue;   // V2.33 : 18 -> 13, les dos unis (peu de texte) ne sont plus écartés
-      let top = 0, bv = -1; const mid = (a + b) / 2, half = Math.max(1, wS * .3);
+      let top = 0, bv = -1; const mid = (a + b) / 2, half = Math.max(1, (b - a) * .3);
       const rowMean = y => { let s = 0, c = 0; for (let x = Math.round(mid - half); x <= mid + half; x++) { const xs = Math.round(x + (y - ym) * (tA + tB) / 2); if (xs >= 0 && xs < wk) { s += g[y * wk + xs]; c++; } } return c ? s / c : 0; };
       const RM = []; for (let y = 0; y < hk; y++) RM.push(rowMean(y));
       const V = []; for (let y = 6; y < hk * .45; y++) { let up = 0, dn = 0; for (let j = 1; j <= 5; j++) { up += RM[y - j]; dn += RM[y + j]; } V.push([y, Math.abs(dn - up) / 5]); }
@@ -672,7 +700,7 @@ async function restoreOrigin() {
           if (v < 6) continue; const r = mE(y - 14, y - 3) / (mE(y + 3, y + 14) + 3); if (r > 1.4) cb.push({y, v, sc: Math.min(4, r) * Math.sqrt(v)}); }
         // maxima locaux seulement
         for (let q = cb.length - 1; q >= 0; q--) if (cb.some(o => o !== cb[q] && Math.abs(o.y - cb[q].y) <= 3 && o.sc > cb[q].sc)) cb.splice(q, 1); }
-      pend.push({a, b, tA, tB, top, cand, mid, wS, cb, g: segG.get(a), gap46: gap46 && wS < gwl * 1.3});
+      pend.push({a, b, tA, tB, top, cand, mid, wS: b - a, cb, g: segG.get(a0), gap46: gap46 && wS < gwl * 1.3});
     }
     // V2.47 : bas de chaque livre = meilleur candidat, rendu cohérent avec les voisins (même planche, livres plus ou moins enfoncés)
     if (SEG44) { pend.forEach(o => { o.cb.sort((p, q) => q.sc - p.sc); o.b0 = o.cb.length ? o.cb[0].y : null; });

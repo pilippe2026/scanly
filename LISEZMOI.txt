@@ -1,3 +1,29 @@
+SCANEBOOK V2.59 – Chaque tranche redressée selon son propre angle
+=================================================================
+
+Reconnaissance des livres par photo :
+- L'inclinaison d'une tranche était mesurée sur une zone large, qui englobait aussi les
+  livres voisins. Un livre penché au milieu de livres droits recevait donc l'angle de
+  ses voisins, et sa vignette restait de travers.
+- Maintenant, chaque livre cherche ses deux bords avec sa propre inclinaison, jusqu'à
+  14°. Le nouvel angle n'est retenu que s'il est nettement marqué sur la photo. Les
+  coins laissés de part et d'autre (fond, livre voisin) doivent aussi avoir une autre
+  couleur que la tranche. Un dessin sur la tranche ne fait donc pas pencher le cadre.
+- Même correction pour « Redresser » dans la fiche ouvrage et pour « Redresser toutes les
+  tranches » dans les Paramètres. Un livre déjà enregistré avec une vignette de travers
+  peut être corrigé ainsi, sans nouveau scan.
+
+Mesures (test SCANLY_TESTS/test_v259.js, sur iPhone, iPad, Mac et PC) :
+- Étagère de 24 livres, dont 11 penchés de 2° à 9° dans les deux sens : l'écart moyen
+  passe de 1,9° à 0,2°. Aucun livre ne reste à plus de 1,5° de son vrai angle (avant :
+  jusqu'à 9°).
+- Vraie photo de 48 BD : aucun recul. L'écart reste de 0,26° en moyenne, et les cadres
+  à reprendre restent à 4,2 %.
+- Environ 0,3 seconde de calcul en plus par photo sur ordinateur. Aucun effet sur
+  l'affichage de la bibliothèque (mode économie inchangé).
+
+----------------------------------------------------------------------
+
 SCANEBOOK V2.51 – Aide par thème
 ================================
 
