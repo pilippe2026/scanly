@@ -1,0 +1,25 @@
+SCANEBOOK V2.55 – Zoom sur le livre et résumé lisible
+=====================================================
+
+Nouveau : zoom sur le livre dans la fiche ouvrage
+- Touchez (iPhone, iPad, Android) ou cliquez (Mac, PC) sur le livre en haut de la fiche :
+  sa couverture s'affiche en grand, sur toute la place disponible de l'écran.
+- Touchez ou cliquez n'importe où pour revenir à la fiche, exactement comme elle était
+  (même endroit dans la fiche, livre dans la même position). Sur Mac et PC, la touche
+  Échap referme aussi le zoom.
+- Si le livre a été tourné côté dos (bouton « Voir le dos »), c'est le dos du livre qui
+  s'affiche en grand. Un livre sans couverture montre sa face avec le titre et l'auteur.
+- Faire tourner le livre au doigt ou à la souris fonctionne comme avant : le zoom ne
+  s'ouvre que sur un simple toucher / clic.
+- Le zoom reste sous l'heure et la batterie et au-dessus de la barre d'accueil (encoche /
+  Dynamic Island, iPhone debout et couché).
+
+Correction : résumé difficile à lire
+- Le résumé s'affichait en gris foncé sur fond bleu nuit en thème sombre. Il est maintenant
+  en blanc cassé sur un fond bleu nuit translucide, dans les thèmes clair et sombre
+  (contraste d'environ 16 pour 1, bien au-delà du minimum recommandé de 7 pour 1).
+  Texte un peu plus grand (14 points) et interligne plus aéré.
+
+Vérifié sur iPhone debout et couché, iPad, Android, Mac/PC, en thème clair et sombre
+(test SCANLY_TESTS/test_v255.js). Mode économie V2.52 respecté (aucun calque 3D ni
+animation permanente en plus). iOS 14.5 minimum, comme avant. Textes traduits dans les 5 langues.
