@@ -1031,3 +1031,14 @@ html[data-mode29=dark] .desc{color:#e6ebf5}
 #zoom55 .z56-stage .stx{writing-mode:vertical-rl;transform:rotate(180deg);font:600 calc(11px * var(--k56,1)) var(--fT);height:100%;width:100%;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
 #zoom55 .z56-shadow{position:absolute;left:12%;right:12%;bottom:-4%;height:8%;background:radial-gradient(ellipse,rgba(0,0,0,.55),transparent 70%);pointer-events:none}
 @media (prefers-reduced-motion:reduce){#zoom55 .z56-stage{animation:none}}
+
+/* ---------- V2.58 : outils de tranche et de couverture sous le livre 3D ---------- */
+#zoom55 .z58-tools{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px;margin-top:12px;max-width:min(100%,920px);cursor:default}
+#zoom55 .z58-grp{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px}
+#zoom55 .z58-grp::-webkit-scrollbar{display:none}
+#zoom55 .z58-t{flex:none;color:#e0c08f;font:700 11px var(--fB);letter-spacing:.06em;text-transform:uppercase;margin-right:2px}
+#zoom55 .z58-b{flex:none;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(20,36,75,.92);color:#F3F5FA;font:600 13px var(--fB);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#zoom55 .z58-b:hover{background:rgba(40,62,112,.95);border-color:#e0c08f}
+#zoom55 .z58-b:active{transform:scale(.97)}
+@media (max-width:640px){#zoom55 .z58-tools{flex-direction:column;align-items:stretch;gap:6px;width:100%}#zoom55 .z58-grp{justify-content:flex-start}#zoom55 .z58-b{min-height:40px;padding:0 12px;font-size:12.5px}}
+@media (max-height:500px){#zoom55 .z58-tools{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;margin-top:6px}#zoom55 .z58-b{min-height:38px}}

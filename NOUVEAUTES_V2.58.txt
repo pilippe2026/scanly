@@ -1,0 +1,21 @@
+SCANEBOOK V2.58 – Outils de tranche et de couverture dans la vue 3D
+===================================================================
+
+Nouveau : quand le livre est agrandi en 3D (toucher le livre dans la fiche), une barre
+d'outils s'affiche sous lui. Plus besoin de refermer le zoom et de chercher les outils
+dans la fiche.
+- TRANCHE : Agrandir, Ajuster le détourage, Redresser auto, Reprendre sur la photo
+  d'origine. S'il n'y a pas encore de tranche photographiée : Rescanner une zone.
+- COUVERTURE : Ajouter / Modifier la couverture, Ajouter / Modifier le dos du livre,
+  Couverture incorrecte ?
+- Seuls les outils disponibles pour ce livre apparaissent.
+- Le groupe de la face que vous regardez passe en premier : tournez le livre côté
+  tranche, les outils de tranche sont devant.
+- Chaque bouton ouvre exactement le même outil que dans la fiche (mêmes réglages, même
+  enregistrement). En le refermant, vous revenez à la fiche.
+- Boutons faciles à toucher. Sur iPhone, chaque ligne défile sur le côté si elle est
+  trop longue. Toucher la barre à côté d'un bouton ne ferme pas le zoom.
+
+Vérifié sur iPhone debout et couché, iPad, Android, Mac/PC, en thème clair et sombre
+(test SCANLY_TESTS/test_v258.js). Toujours léger : simples boutons, aucun calque ni
+animation en plus. Textes traduits dans les 5 langues.
