@@ -1117,4 +1117,6 @@ window.SCANLY_I18N_EXTRA={"Univers inspiré de la Bibliothèque nationale Franç
 "Cliquez ou appuyez sur Échap pour revenir à la fiche":["Click or press Esc to return to the book page","Haz clic o pulsa Esc para volver a la ficha","클릭하거나 Esc 키를 누르면 책 정보로 돌아갑니다","Klicken oder Esc drücken, um zur Buchseite zurückzukehren"],
 "Livre agrandi":["Enlarged book","Libro ampliado","확대된 책","Vergrößertes Buch"],
 "Glissez pour tourner le livre · touchez pour revenir à la fiche":["Drag to turn the book · tap to return to the book page","Desliza para girar el libro · toca para volver a la ficha","끌어서 책을 돌리기 · 누르면 책 정보로 돌아갑니다","Ziehen, um das Buch zu drehen · tippen, um zur Buchseite zurückzukehren"],
-"Glissez pour tourner le livre · cliquez ou Échap pour revenir à la fiche":["Drag to turn the book · click or Esc to return to the book page","Arrastra para girar el libro · haz clic o Esc para volver a la ficha","끌어서 책을 돌리기 · 클릭하거나 Esc 키로 책 정보로 돌아갑니다","Ziehen, um das Buch zu drehen · klicken oder Esc, um zur Buchseite zurückzukehren"]};
+"Glissez pour tourner le livre · cliquez ou Échap pour revenir à la fiche":["Drag to turn the book · click or Esc to return to the book page","Arrastra para girar el libro · haz clic o Esc para volver a la ficha","끌어서 책을 돌리기 · 클릭하거나 Esc 키로 책 정보로 돌아갑니다","Ziehen, um das Buch zu drehen · klicken oder Esc, um zur Buchseite zurückzukehren"],
+"Tranche":["Spine","Lomo","책등","Buchrücken"],
+"Outils":["Tools","Herramientas","도구","Werkzeuge"]};
