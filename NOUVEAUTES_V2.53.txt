@@ -1,0 +1,20 @@
+SCANEBOOK V2.53 – Fiche ouvrage plus grande sur iPhone
+=====================================================
+
+Sur iPhone (en portrait), quand on ouvre la fiche d'un livre :
+- L'en-tête bleu (logo, recherche, Assistant IA, ?) et la barre « Pièce 3D / Filtres » se replient
+  le temps de la fiche. Ils reviennent dès qu'on la ferme.
+- La pièce 3D ne garde qu'un bandeau étroit en haut de l'écran, où le livre sorti de son étagère
+  reste visible (même s'il est sur l'étagère du bas).
+- La fiche commence donc beaucoup plus haut : environ 55 % de hauteur en plus
+  (512 px au lieu de 331 px sur un iPhone 14 ; 379 px au lieu de 225 px sur un iPhone SE).
+- La couverture est plus compacte, avec le titre, l'auteur et l'emplacement à côté
+  au lieu d'en dessous : les champs à remplir apparaissent tout de suite.
+- Les boutons Enregistrer, Enregistrer et suivant et Supprimer tiennent sur une seule ligne,
+  toujours visibles en bas.
+- Nouvelle petite poignée en haut de la fiche : la toucher (ou glisser vers le haut) met la fiche
+  en plein écran ; un second geste la remet sous le bandeau de la pièce.
+  La poignée existe aussi sur iPad en portrait.
+
+Inchangé : Mac, PC, iPad en paysage et iPhone en paysage (fiche à côté de la pièce ou en plein écran,
+comme avant). Mode économie V2.52 respecté (aucun calque 3D ni animation en plus).
