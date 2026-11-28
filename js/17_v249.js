@@ -1,0 +1,104 @@
+/* =====================================================================
+   SCANEBOOK V2.49 – « IDENTIFIER AVEC L'IA » FIABLE SUR UNE TRANCHE FINE
+   Avant : l'IA recevait la petite vignette de la tranche (quelques dizaines de pixels de large),
+   sans aucun contexte ; sur une BD fine elle ne lisait rien et pouvait inventer un livre
+   (ex. « Terre de Fureur » à 85 % au milieu d'une série Trolls de Troy).
+   Maintenant :
+   - la tranche est reprise sur la photo d'origine en haute définition, agrandie, et envoyée
+     aussi tournée (texte à l'horizontale) ;
+   - une vue de la tranche dans son contexte (encadrée en rouge, avec ses voisins) est jointe ;
+   - les voisins déjà identifiés sont donnés en indice (tome manquant d'une série) ;
+   - l'IA doit recopier le texte qu'elle lit ; une proposition sans texte lu, ou qui contredit
+     les voisins d'une même série, n'est plus appliquée d'office : l'utilisateur choisit.
+   ===================================================================== */
+function neighbors49(b) {
+  const L = books.filter(x => x.id !== b.id && !x.wish && x.caseId === b.caseId && (x.row || 1) === (b.row || 1)).sort((p, q) => (p.position || 0) - (q.position || 0));
+  const pos = b.position || 0, ok = x => !x.unknown && x.title;
+  return {left: L.filter(x => (x.position || 0) < pos).reverse().filter(ok).slice(0, 2), right: L.filter(x => (x.position || 0) > pos).filter(ok).slice(0, 2)};
+}
+// tome manquant entre deux voisins de la même série
+function seriesGuess49(b, nb) {
+  const l = nb.left[0], r = nb.right[0], P = b.position || 0;
+  const one = (o, d) => o && o.series ? {series: o.series, author: o.author || '', publisher: o.publisher || '', type: o.type || '', volume: o.volume ? o.volume + d * Math.abs(P - (o.position || P)) : null} : null;
+  if (l && r && l.series && r.series && norm(l.series) === norm(r.series)) {
+    const g = one(l, 1), vr = r.volume ? r.volume - Math.abs((r.position || P) - P) : null;
+    if (g.volume == null || (vr != null && vr !== g.volume)) g.volume = vr != null && g.volume == null ? vr : (vr === g.volume ? g.volume : null);
+    g.both = true; return g; }
+  const s = one(l, 1) || one(r, -1); if (!s) return null;
+  const same = (nb.left.length >= 2 && nb.left[0].series && nb.left[1].series && norm(nb.left[0].series) === norm(nb.left[1].series)) || (nb.right.length >= 2 && nb.right[0].series && nb.right[1].series && norm(nb.right[0].series) === norm(nb.right[1].series));
+  return same ? {...s, both: false} : null;
+}
+const nbTxt49 = o => `« ${o.title} »${o.series ? ` (série ${o.series}${o.volume ? `, tome ${o.volume}` : ''})` : ''}${o.author ? ` – ${o.author}` : ''}`;
+function canvasOf49(img, w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; return [c, x]; }
+async function spineImages49(b) {
+  const out = []; let sp = null, ctx = null;
+  const imp = typeof origImport === 'function' ? origImport(b) : null, full = imp && (imp.hd?.[b.srcRef?.pi ?? 0] || imp.photos?.[b.srcRef?.pi ?? 0]);
+  if (full && Array.isArray(b.quad) && b.quad.length === 4) { try {
+    const im = await srcToImg(full), IW = imgW(im), IH = imgH(im), Q = quadPx(b.quad, im);
+    sp = await srcToImg(extractQuad(im, Q, 1600).crop);
+    // contexte : la tranche encadrée en rouge, avec un livre ou deux de chaque côté
+    const xs = Q.map(p => p[0]), ys = Q.map(p => p[1]), w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
+    const x0 = clamp(Math.min(...xs) - Math.max(4 * w, .25 * h), 0, IW), x1 = clamp(Math.max(...xs) + Math.max(4 * w, .25 * h), 0, IW), y0 = clamp(Math.min(...ys) - .06 * h, 0, IH), y1 = clamp(Math.max(...ys) + .06 * h, 0, IH);
+    const k = Math.min(2.5, 1400 / Math.max(x1 - x0, y1 - y0)), [c, x] = canvasOf49(im, (x1 - x0) * k, (y1 - y0) * k);
+    x.drawImage(im, x0, y0, x1 - x0, y1 - y0, 0, 0, c.width, c.height); x.strokeStyle = '#ff2030'; x.lineWidth = Math.max(3, c.width / 250); x.beginPath();
+    Q.forEach((p, i) => { const X = (p[0] - x0) * k, Y = (p[1] - y0) * k; i ? x.lineTo(X, Y) : x.moveTo(X, Y); }); x.closePath(); x.stroke();
+    ctx = c.toDataURL('image/jpeg', .9);
+  } catch (e) { console.warn('SCANEBOOK V2.49 photo d\'origine', e); } }
+  if (!sp && b.spineImg) sp = await srcToImg(b.spineImg);
+  if (!sp) return {imgs: out, ctx: false};
+  // tranche agrandie (jusqu’à 160 px de large ou 2000 px de haut)
+  const W = imgW(sp), H = imgH(sp), k = Math.max(1, Math.min(2000 / H, 160 / Math.max(1, W), 6));
+  const [c1, x1] = canvasOf49(sp, W * k, H * k); x1.drawImage(sp, 0, 0, c1.width, c1.height); out.push(c1.toDataURL('image/jpeg', .92));
+  // même tranche tournée d'un quart de tour : le texte vertical se lit à l'horizontale
+  const [c2, x2] = canvasOf49(sp, c1.height, c1.width); x2.translate(c2.width, 0); x2.rotate(Math.PI / 2); x2.drawImage(c1, 0, 0); out.push(c2.toDataURL('image/jpeg', .92));
+  if (ctx) out.push(ctx);
+  return {imgs: out, ctx: !!ctx};
+}
+async function identifySpine49(b) {
+  const nb = neighbors49(b), guess = seriesGuess49(b, nb), {imgs, ctx} = await spineImages49(b);
+  if (!imgs.length) throw new Error('Pas d\'image de la tranche');
+  const vois = [nb.left[0] && 'à gauche ' + nbTxt49(nb.left[0]), nb.right[0] && 'à droite ' + nbTxt49(nb.right[0])].filter(Boolean).join(' ; ');
+  const text = `Identifie UN livre à partir de sa tranche (édition française en priorité).
+Image 1 : la tranche redressée et agrandie (le texte est souvent vertical). Image 2 : la même tranche tournée d'un quart de tour pour lire le texte à l'horizontale (il peut être à l'envers).${ctx ? `
+Image 3 : la tranche dans son contexte sur l'étagère, ENCADRÉE EN ROUGE, avec ses voisins (ne décris que le livre encadré).` : ''}
+${vois ? `Livres voisins déjà identifiés sur la même étagère : ${vois}. Les tomes d'une même série se suivent souvent : un livre au même graphisme que ses voisins est probablement un tome de leur série (vérifie le numéro sur la tranche).` : ''}
+Lis le texte RÉELLEMENT visible sur la tranche (titre, numéro de tome, auteur, éditeur, logo) et recopie-le dans "lu". N'invente rien : si tu ne lis pas le titre, "titre": null (tu peux quand même donner "serie" et "tome" si tu les lis ou les reconnais sans doute possible).
+JSON : {"lu":"texte lu sur la tranche","titre":"… ou null","auteur":"…","serie":"… ou null","tome":nombre ou null,"editeur":"…","type":"un parmi ${TYPES.join(', ')}","confiance":0.0}`;
+  const parts = [{text}, ...imgs.map(u => ({inlineData: {mimeType: 'image/jpeg', data: u.split(',')[1]}}))];
+  const o = await gemini(parts, {json: true, think: 'low'}) || {};
+  const lu = String(o.lu || '').replace(/\s+/g, ' ').trim();
+  const sameSeries = guess && o.serie && (norm(o.serie) === norm(guess.series) || (typeof sim === 'function' && sim(o.serie, guess.series) >= .6));
+  const noRead = lu.length < 3;
+  const contra = !!(guess && guess.both && o.titre && !sameSeries);   // titre proposé hors de la série qui l'entoure
+  const conf = +o.confiance || 0, trust = o.titre && !noRead && !contra;
+  return {o, lu, guess, trust, contra, noRead, conf: trust ? conf : Math.min(conf, .4), nb};
+}
+function fillFields49(f) {
+  const set = (id, v) => { const e = $(id); if (e && v != null && v !== '') { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); } };
+  set('#eTitle', f.titre); set('#eAuthor', f.auteur); set('#eSeries', f.serie); set('#eVol', f.tome); set('#ePub', f.editeur); if (TYPES.includes(f.type)) set('#eType', f.type);
+}
+function guessFields49(g) { return {titre: g.volume ? `${g.series} – Tome ${g.volume}` : g.series, auteur: g.author, serie: g.series, tome: g.volume, editeur: g.publisher, type: g.type}; }
+function bindIdent49(b) {
+  const btn = $('#bIdent'); if (!btn) return;
+  btn.onclick = async e => { e.preventDefault(); e.stopPropagation(); const old = $('#ident49'); if (old) old.remove();
+    btn.disabled = true; btn.innerHTML = '<span class="spin"></span> ' + T28('Lecture…');
+    try {
+      const r = await identifySpine49(b), o = r.o, box = document.createElement('div'); box.id = 'ident49'; box.className = 'ident49';
+      btn.disabled = false; btn.textContent = T28('Identifier avec l\'IA');
+      const pct = v => Math.round(v * 100) + ' %', gTxt = r.guess ? `${r.guess.series}${r.guess.volume ? ' – ' + T28('tome') + ' ' + r.guess.volume : ''}` : '';
+      if (r.trust) { fillFields49(o); btn.textContent = `${T28('Proposé')} (${T28('confiance')} ${pct(r.conf)}) – ${T28('vérifie puis Enregistrer')}`; toast(T28('Champs pré-remplis : vérifie puis clique sur Enregistrer'));
+        if (r.lu) { box.innerHTML = `<span class="hint">${T28('Texte lu sur la tranche')} : « ${esc(r.lu)} »</span>`; btn.closest('.fiche-tools20')?.after(box); }
+        return; }
+      // proposition douteuse ou illisible : l'utilisateur choisit
+      const why = r.contra ? T28('ne correspond pas aux livres voisins') + ` (${esc(gTxt)})` : r.noRead ? T28('aucun texte n\'a été lu sur la tranche') : '';
+      box.innerHTML = `<p class="hint" style="margin:6px 0">${o.titre ? `${T28('L\'IA propose')} « ${esc(o.titre)} »${o.auteur ? ' – ' + esc(o.auteur) : ''}, ${T28('mais')} ${why} : ${T28('proposition non appliquée')}.` : T28('L\'IA ne parvient pas à lire le titre sur cette tranche.')}${r.lu ? ` ${T28('Texte lu')} : « ${esc(r.lu)} ».` : ''}</p>
+        <div class="fiche-tools20">${r.guess ? `<button type="button" class="btn g sm" data-i49="g">${T28('Utiliser')} : ${esc(gTxt)} (${T28('d\'après les voisins')})</button>` : ''}${o.titre ? `<button type="button" class="btn s sm" data-i49="ai">${T28('Utiliser quand même la proposition de l\'IA')}</button>` : ''}</div>`;
+      btn.closest('.fiche-tools20')?.after(box);
+      box.onclick = ev => { const k = ev.target.closest('[data-i49]'); if (!k) return;
+        if (k.dataset.i49 === 'g') { fillFields49(guessFields49(r.guess)); toast(T28('Série et tome pré-remplis d\'après les voisins : « Compléter (bases de livres) » retrouve le titre exact, puis Enregistrer'), 7000); }
+        else { fillFields49(o); toast(T28('Champs pré-remplis : vérifie puis clique sur Enregistrer')); }
+        box.remove(); };
+      if (!o.titre && !r.guess) toast(T28('L\'IA ne parvient pas à lire cette tranche : complète le titre à la main'), 4500);
+    } catch (er) { btn.disabled = false; btn.textContent = T28('Identifier avec l\'IA'); toast(er.message, 4000); } };
+}
+{ const o = openBook; openBook = function (idOrBook, isNew) { const r = o.apply(this, arguments); try { const b = isNew ? idOrBook : books.find(x => x.id === (idOrBook && idOrBook.id || idOrBook)); if (b) bindIdent49(b); } catch (e) { console.warn('SCANEBOOK V2.49', e); } return r; }; }
