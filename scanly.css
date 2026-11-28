@@ -941,7 +941,7 @@ html.calm52 #v-lib *,html.hid52 #v-lib *,html.hid52 #v-lib *::before,html.hid52 
 .grab53{display:none}
 html.p53 .grab53{display:flex;align-items:center;justify-content:center;flex:none;height:18px;width:100%;margin:0;padding:0;border:0;background:var(--navy);cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
 html.p53 .grab53 i{display:block;width:44px;height:5px;border-radius:3px;background:rgba(248,246,240,.55)}
-html.p53 body.peek49 .dhead{padding-top:2px}
+html.p53 body.peek49 #drawer .dhead{padding-top:2px} /* V2.54 : limité à la fiche (touchait aussi les fenêtres plein écran) */
 html.p53 body.peek49 .drawer{overflow:hidden}
 /* téléphone : en-tête et barre de vues repliés, la pièce devient un bandeau étroit */
 html.c53 body>header,html.c53 body>.toolbar,html.c53 #tbToggle{display:none!important}
@@ -960,3 +960,39 @@ html.full53 body.peek49 .drawer{top:0;border-radius:0}
 html.full53 .grab53{padding-top:env(safe-area-inset-top);height:calc(18px + env(safe-area-inset-top))}
 html.c53 #dFoot .btns{padding:8px 10px!important}
 html.c53 #dFoot .btn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- V2.54 : fenêtres plein écran sur iPhone (encoche / Dynamic Island) ---------- */
+/* L'en-tête de toute fenêtre (tranche agrandie, retouches, réglages…) reste sous la barre d'état : titre, ‹ › et ✕ toujours accessibles */
+#mbox>.dhead{padding-top:calc(14px + env(safe-area-inset-top))!important;padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right));flex:none}
+#mbox>.dhead .x{flex:none;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+#mbox>.mbody{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+#editor{padding:calc(16px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.lp54-bar{padding:8px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.lp54-hint{padding:8px 16px;margin:0}
+@media (max-width:900px),(max-height:500px) and (orientation:landscape){
+  .modal{padding:0}.mbox,.mbox.sm{width:100%;max-height:100%;height:100%;border-radius:0}
+  #mbox>.dhead{padding-top:calc(8px + env(safe-area-inset-top))!important;padding-bottom:8px;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(6px,env(safe-area-inset-right))}
+  #mbox>.mbody{flex:1 1 auto;min-height:0;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+  /* tranche agrandie : l'image occupe tout l'espace libre, l'aide reste en bas */
+  #mbox>.mbody.lp54{display:flex;flex-direction:column;padding:0!important;overflow:hidden}
+  .mbody.lp54 #lpW{flex:1 1 0;min-height:0;height:auto!important}
+  .mbody.lp54 .lp54-hint{padding:8px max(16px,env(safe-area-inset-left)) 10px}
+  /* photo d'origine : outils sur une ligne qui défile, la photo prend la place libre */
+  #mbox>.mbody.og54{display:flex;flex-direction:column}
+  .og54>*{flex:none}
+  .og54 .og54-tools{flex-wrap:nowrap!important;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;margin-left:-4px;margin-right:-4px;padding-left:4px;padding-right:4px}
+  .og54 .og54-tools>*{flex:none;white-space:nowrap}
+  .og54 #ogW{flex:1 1 auto!important;height:auto!important;min-height:240px}
+  /* barre d'actions du bas : pas de double marge sous la barre d'accueil, libellés sur une ligne */
+  #mbox .tool-action-dock{padding-bottom:8px}
+  #mbox .tool-action-dock>.tsp{display:none}
+  #mbox .tool-action-dock>button{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #edCan{max-width:100%;max-height:58vh}
+}
+@media (max-height:500px) and (orientation:landscape){.og54 #ogW{min-height:160px}#mbox .tool-action-dock{flex-wrap:nowrap}}
+@media (max-width:600px){
+  /* iPhone debout : boutons d'action en 2 colonnes égales, le dernier seul prend toute la largeur */
+  #mbox .tool-action-dock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  #mbox .tool-action-dock>button{display:block;text-align:center}
+  #mbox .tool-action-dock>button:last-of-type:nth-of-type(odd){grid-column:1 / -1}
+}

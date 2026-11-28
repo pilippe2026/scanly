@@ -1,0 +1,29 @@
+SCANEBOOK V2.54 – La croix ✕ toujours accessible sur iPhone
+==========================================================
+
+Correction : depuis la V2.53, quand une fiche était ouverte sur iPhone, les fenêtres plein écran
+(Agrandir la tranche, Corriger sur la photo d'origine, Ajuster le détourage, Couverture,
+Dos du livre, Paramètres…) remontaient sous l'heure et la batterie : titre, ‹ › et ✕
+étaient cachés et impossibles à toucher. Une règle prévue pour la fiche seule touchait
+aussi ces fenêtres ; elle est maintenant limitée à la fiche.
+
+Toutes les fenêtres plein écran ont été vérifiées une à une (11 fenêtres + la retouche
+de photo du scan) sur iPhone debout et couché (encoche / Dynamic Island), iPad et PC :
+- L'en-tête descend toujours sous la barre d'état, et sur le côté de l'encoche quand
+  l'iPhone est couché. La croix ✕ a une zone de toucher d'au moins 44 × 44 points.
+- Agrandir la tranche : l'image occupe toute la hauteur libre, l'aide est collée en bas
+  (fini le grand vide sous l'image).
+- Corriger sur la photo d'origine : les outils tiennent sur une seule ligne qui défile
+  sur le côté, la photo prend toute la place restante et reste entièrement visible au-dessus des
+  boutons (environ 475 points de haut sur un iPhone 15 au lieu d'environ 210 visibles).
+- Boutons du bas (Fermer, Remplacer, Ajouter, Enregistrer et suivant…) : rangés en deux
+  colonnes égales sur iPhone, un libellé trop long se termine par « … ».
+  Suppression de la double marge blanche sous la barre d'accueil.
+- Retouche de photo (recadrer / redresser) : boutons hors de l'encoche et de la barre
+  d'accueil.
+- Aides adaptées : sur iPhone, iPad et Android, « Pincez : zoom · glissez : déplacer ·
+  touchez deux fois : ajuster » au lieu de « Molette… double-clic » (même chose dans
+  Corriger sur la photo d'origine). Traduites dans les 5 langues.
+
+Inchangé : Mac et PC (fenêtres centrées, aide souris). Mode économie V2.52 respecté
+(aucun calque ni animation en plus). iOS 14.5 minimum, comme avant.
