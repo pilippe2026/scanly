@@ -996,3 +996,24 @@ html.c53 #dFoot .btn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ell
   #mbox .tool-action-dock>button{display:block;text-align:center}
   #mbox .tool-action-dock>button:last-of-type:nth-of-type(odd){grid-column:1 / -1}
 }
+
+/* ---------- V2.55 : résumé lisible + zoom sur le livre de la fiche ---------- */
+.desc{color:#26324a;font-size:14px;line-height:1.5}
+html[data-mode29=dark] .desc{color:#e6ebf5}
+.det-top.hero29 .desc{background:rgba(5,14,36,.62);color:#F3F5FA;border:1px solid rgba(255,255,255,.14);text-align:left;text-shadow:none}
+.b3v{cursor:zoom-in}
+.b3v:active{cursor:grabbing}
+#zoom55{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:1100;display:none;flex-direction:column;align-items:center;justify-content:center;
+  background:rgba(4,10,26,.9);cursor:zoom-out;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none;
+  padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+#zoom55.on{display:flex;animation:z55in .18s ease-out}
+@keyframes z55in{from{opacity:0}to{opacity:1}}
+#zoom55 .z55-img,#zoom55 .z55-flat{max-width:100%;max-height:calc(100vh - 90px - env(safe-area-inset-top) - env(safe-area-inset-bottom));max-height:calc(100dvh - 90px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  border-radius:4px 8px 8px 4px;box-shadow:0 18px 50px rgba(0,0,0,.6);animation:z55pop .2s ease-out}
+#zoom55 .z55-img{width:auto;height:auto;object-fit:contain;min-width:min(200px,100%)}
+#zoom55 .z55-flat{position:relative;width:min(340px,100%);aspect-ratio:2/3;height:auto}
+#zoom55 .z55-flat .ftx{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font:700 26px/1.25 var(--fT)}
+#zoom55 .z55-flat .ftx small{font:500 16px var(--fB);opacity:.85;margin-top:14px}
+#zoom55 .z55-hint{margin-top:14px;color:#dfe5f0;font:500 13px var(--fB);text-align:center;opacity:.9}
+@keyframes z55pop{from{transform:scale(.85)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){#zoom55.on,#zoom55 .z55-img,#zoom55 .z55-flat{animation:none}}
