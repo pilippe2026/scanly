@@ -1,3 +1,27 @@
+SCANEBOOK V2.49 - « IDENTIFIER AVEC L'IA » FIABLE SUR LES TRANCHES FINES
+Base exclusive : SCANEBOOK V2.48.
+
+Le problème (votre tome de Trolls de Troy, étagère 2, position 27) :
+l'IA ne recevait que la petite vignette de la tranche, quelques dizaines de pixels de large,
+sans rien autour. Sur une BD fine elle ne pouvait rien lire et a inventé un autre livre
+(« Terre de Fureur », David Gemmell) avec une confiance affichée de 85 %.
+
+Ce qui change :
+- La tranche est reprise sur la photo d'origine en haute définition, agrandie, et envoyée
+  aussi tournée d'un quart de tour pour que le texte vertical se lise à l'horizontale.
+- Une vue de la tranche dans son contexte (encadrée en rouge, avec ses voisins) est jointe.
+- Les livres voisins déjà identifiés sont donnés en indice : un tome au même graphisme entre
+  deux tomes d'une série est reconnu plus facilement.
+- L'IA doit recopier le texte qu'elle lit. Une proposition sans texte lu, ou qui contredit
+  la série qui l'entoure, n'est plus appliquée d'office : la fiche l'indique et vous choisissez.
+- Tome manquant déduit des voisins : entre Trolls de Troy 8 et 10, la fiche propose
+  « Utiliser : Trolls de Troy – tome 9 (d'après les voisins) », qui remplit série, tome, auteur
+  et éditeur ; « Compléter (bases de livres) » retrouve ensuite le titre exact.
+- Le texte lu sur la tranche est affiché sous le bouton, pour vérifier d'un coup d'œil.
+- Vérifié sur iPhone, iPad, Mac et PC.
+
+----------------------------------------
+
 SCANEBOOK V2.48 - FENÊTRE DE RECONNAISSANCE : CONFIRMATION, RETOUR ARRIÈRE, RECADRAGE
 Base exclusive : SCANEBOOK V2.47.
 
