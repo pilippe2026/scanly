@@ -1,0 +1,39 @@
+SCANIBOOK V2.70 – La flèche ↶ annule toutes les actions, depuis n'importe quelle page
+=====================================================================================
+
+Le problème
+- La flèche ↶ (barre du bas de la pièce 3D) n'annulait que les déplacements de livres.
+  Une fiche modifiée, une couverture changée, un détourage, une séparation, un livre
+  supprimé ou une ambiance choisie par erreur ne pouvaient pas être annulés avec elle.
+- Dans la fiche d'un livre, les outils ou les autres pages, la flèche n'était pas visible.
+
+Ce qui change
+- ↶ annule maintenant la dernière action, quelle qu'elle soit : modification de la fiche,
+  couverture, tranche, dos, détourage, redressement, séparation, livres ajoutés (scan,
+  photo, code-barres, import), supprimés ou déplacés, étagères, meubles (ajout, nom,
+  suppression), ambiance et nuit, séries, types, corbeille…
+- Touchez-la plusieurs fois pour remonter plus loin (40 actions, 20 en mode économie).
+  ↷ rétablit ce que vous venez d'annuler. Un message dit ce qui a été annulé, avec un
+  bouton « ↷ Rétablir ».
+- Hors de la pièce 3D (fiche d'un livre, outils, listes, paramètres, zoom 3D, iPhone
+  couché), la même flèche ↶ apparaît en bas à gauche dès qu'il y a quelque chose à
+  annuler.
+- Au clavier (Mac, PC, iPad avec clavier) : Ctrl+Z / Cmd+Z annule, Ctrl+Y ou
+  Cmd+Maj+Z rétablit. Dans une zone de texte, Ctrl+Z annule la frappe comme d'habitude.
+- Une action = un toucher (ou un clic). Tout ce qu'il déclenche, même quelques secondes
+  plus tard (lecture par l'IA, couvertures trouvées…), est annulé ensemble.
+
+Vos données
+- L'historique est gardé sur l'appareil, même après avoir fermé l'application, dans une
+  base à part : vos livres, meubles et réglages existants ne changent pas de place.
+- Il n'est pas synchronisé. Une annulation, elle, est enregistrée et synchronisée comme
+  n'importe quelle modification.
+- Une synchronisation reçue d'un autre appareil, une restauration ou « Vider la
+  bibliothèque » remettent l'historique à zéro (comme avant). Les points de restauration
+  et les sauvegardes restent là pour les gros retours en arrière.
+- Les images encore nécessaires à une annulation ne sont pas effacées par le ménage
+  automatique des images.
+
+Aide
+- Aide (?) > « Annuler n'importe quelle action » : trois étapes qui montrent la flèche.
+  La visite guidée en parle aussi.
