@@ -603,13 +603,19 @@ async function restoreOrigin() {
           const c = CL(Math.round((a + b) / 2), 0, wk - 1), tn = tanX[c], sl = Math.abs(tn) * (y1 - y0), w0 = b - a, ws = Math.max(w0 * .45, w0 - sl), l = a + Math.max(0, tn) * (ym - y0) + Math.min(0, tn) * (ym - y1);
           const L = CL(l, a, b - ws); return {a: L, b: L + ws, d}; })
         .filter(o => o.b > 0 && o.a < wk).sort((p, q) => (p.a + p.b) - (q.a + q.b));
-      if (Gs.length >= 3 && Gs.length >= (cuts.length - 1) * .5) {
+      // V2.67 : tranches larges et illustrées (romans d'une même série) : le découpage voit des dizaines de « bords » dans les dessins ;
+      // l'IA reste le bon guide si ses livres sont nettement plus larges que les morceaux du découpage
+      const cw67 = cuts.length > 2 ? med(cuts.slice(1).map((c, i) => c - cuts[i])) : 0, gw67 = med(Gs.map(o => o.b - o.a));
+      if (Gs.length >= 3 && (Gs.length >= (cuts.length - 1) * .5 || (gw67 >= cw67 * 1.6 && Gs.length >= (cuts.length - 1) * .25))) {
         const gw = med(Gs.map(o => o.b - o.a)), nc = [], groups = [];
         Gs.forEach((o, i) => { const pv = Gs[i - 1]; if (!pv || o.a - pv.b > gw * .6) groups.push([o]); else groups[groups.length - 1].push(o); });
         // pics du profil de bords = bords possibles
         const pk = []; for (let x = 2; x < wk - 2; x++) if (Ps[x] > .04 && Ps[x] >= Ps[x - 1] && Ps[x] > Ps[x + 1]) pk.push(x);
         groups.forEach((gr, gi) => {
-          if (gi) { const pb = groups[gi - 1][groups[gi - 1].length - 1].b; cuts.filter(c => c > pb + minW && c < gr[0].a - minW).forEach(c => nc.push(c)); }   // livres oubliés par l'IA : on garde l'ancien découpage dans le trou
+          if (gi) { const pb = groups[gi - 1][groups[gi - 1].length - 1].b, hc = cuts.filter(c => c > pb + minW && c < gr[0].a - minW);
+            // V2.67 : dans le trou, on ne garde que les bords qui donnent des livres de largeur plausible (pas les traits du dessin)
+            { const ok = [pb, gr[0].a], mw = gw * .55; hc.sort((p, q) => Ps[q] - Ps[p]).forEach(c => { if (ok.every(o => Math.abs(o - c) >= mw)) ok.push(c); }); ok.slice(2).forEach(c => nc.push(c)); }
+          }   // livres oubliés par l'IA : on garde l'ancien découpage dans le trou
           const N = gr.length, pr = [gr[0].a]; for (let i = 0; i < N - 1; i++) pr.push((gr[i].b + gr[i + 1].a) / 2); pr.push(gr[N - 1].b);
           // alignement : N+1 bords choisis parmi les pics (ou à la place prévue faute de pic), le plus près possible
           // des bords prévus, des largeurs prévues, et sur les bords les plus nets
@@ -700,8 +706,14 @@ async function restoreOrigin() {
           if (v < 6) continue; const r = mE(y - 14, y - 3) / (mE(y + 3, y + 14) + 3); if (r > 1.4) cb.push({y, v, sc: Math.min(4, r) * Math.sqrt(v)}); }
         // maxima locaux seulement
         for (let q = cb.length - 1; q >= 0; q--) if (cb.some(o => o !== cb[q] && Math.abs(o.y - cb[q].y) <= 3 && o.sc > cb[q].sc)) cb.splice(q, 1); }
-      pend.push({a, b, tA, tB, top, cand, mid, wS: b - a, cb, g: segG.get(a0), gap46: gap46 && wS < gwl * 1.3});
+      let lum = 0, nl = 0; for (let y = Math.round(ya); y < yb; y++) { lum += RM[y]; nl++; }
+      pend.push({a, b, tA, tB, top, cand, mid, wS: b - a, cb, g: segG.get(a0), gap46: gap46 && wS < gwl * 1.3, lum: nl ? lum / nl : 0});
     }
+    // V2.67 : côté d'un livre vu de biais (bande sombre étroite entre deux tranches larges) : ce n'est pas un livre
+    if (SEG44) for (let i = pend.length - 1; i >= 0; i--) { const o = pend[i], L = pend[i - 1], R = pend[i + 1];
+      const nb = [L, R].filter(p => p && Math.min(Math.abs(p.b - o.a), Math.abs(o.b - p.a)) <= 3);
+      if (!nb.length) continue; const wN = Math.min(...nb.map(p => p.wS)), lN = Math.min(...nb.map(p => p.lum));
+      if (o.wS < wN * .35 && o.lum < lN * .65) pend.splice(i, 1); }
     // V2.47 : bas de chaque livre = meilleur candidat, rendu cohérent avec les voisins (même planche, livres plus ou moins enfoncés)
     if (SEG44) { pend.forEach(o => { o.cb.sort((p, q) => q.sc - p.sc); o.b0 = o.cb.length ? o.cb[0].y : null; });
       const tol = Math.max(3, hk * .02);
