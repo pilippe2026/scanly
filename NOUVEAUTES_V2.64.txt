@@ -1,0 +1,24 @@
+SCANIBOOK V2.64 – Le livre 3D respecte les proportions des photos
+==================================================================
+
+Le problème
+- Dans le livre 3D (fiche et livre agrandi), le livre avait toujours la même forme :
+  la photo de la tranche était étirée sur une épaisseur devinée. Une tranche fine de BD
+  devenait large et déformée, alors que les outils (détourage, redresser…) la montraient juste.
+
+Ce qui change
+- L'épaisseur du livre 3D suit maintenant le ratio réel de la photo de la tranche
+  (largeur / hauteur) : la tranche s'affiche exactement comme dans les outils, sans être
+  élargie ni écrasée.
+- La largeur de la couverture suit le ratio réel de la photo de couverture (ou, à défaut,
+  du dos du livre) : un album de BD, un manga ou un format à l'italienne gardent leur forme.
+- Sans photo, le livre garde sa forme habituelle.
+- Après un recadrage ou un redressement de la tranche, le livre prend aussitôt sa nouvelle
+  forme, dans la fiche comme dans le livre agrandi.
+- Fonctionne partout (iPhone / iPad en appli ou Safari, Mac, PC) ; léger : les proportions
+  de chaque photo ne sont lues qu'une fois, aucune face ni animation en plus (mode économie
+  respecté).
+
+Aide
+- Aide (?) > « La fiche du livre » > « Voir le livre en 3D » : nouvelle étape expliquant
+  que le livre garde les vraies proportions des photos (aussi dans la visite guidée).
