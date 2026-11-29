@@ -603,12 +603,22 @@ async function openOrigin(b, options = {}) {
     const known = made.filter(m => !m.unknown); if (known.length) bgComplete(known, true, true); };
   await load(src);attachToolEnhance18(b,'origin');
 }
+/* V2.65 : l'image de l'outil « Séparer » garde le ratio réel de la photo (avant : largeur minimale
+   260 px + object-fit:fill = tranche fine étirée et déformée, surtout après une séparation). */
+function fitSplit65(I) {
+  const fit = () => { if (!I.isConnected) { removeEventListener('resize', fit); return; } const nw = I.naturalWidth, nh = I.naturalHeight; if (!nw || !nh) return;
+    const vh = (window.visualViewport && visualViewport.height) || innerHeight, body = I.closest('.mbody'), r = nw / nh;
+    const maxH = Math.max(160, vh * .62), maxW = Math.max(60, Math.min(560, (body ? body.clientWidth - 8 : innerWidth - 40)));
+    let h = maxH, w = h * r; if (w > maxW) { w = maxW; h = w / r; }
+    I.style.width = Math.round(w) + 'px'; I.style.height = Math.round(h) + 'px'; };
+  if (I.complete) fit(); I.addEventListener('load', fit); addEventListener('resize', fit);
+}
 function openSplit(b) {
   openModal(`<div class="dhead"><h3>Séparer en plusieurs livres</h3><button class="x" data-close>×</button></div><div class="mbody">
     <p class="hint" style="margin-top:0">Clique sur la tranche à chaque frontière entre deux livres (clic sur une ligne pour la retirer). Chaque morceau deviendra un livre séparé, à la même place sur l'étagère${cfg.key ? ', puis l\'IA lira son titre' : ''}.</p>
-    <div style="display:flex;justify-content:center"><div id="spW" style="position:relative;display:inline-block;cursor:crosshair;line-height:0"><img id="spI" src="${spineURL(b)}" alt="" style="height:62vh;width:min(560px,max(260px,auto));min-width:260px;object-fit:fill;display:block;user-select:none;box-shadow:0 4px 14px rgba(0,0,0,.3)" draggable="false"></div></div>
+    <div style="display:flex;justify-content:center"><div id="spW" style="position:relative;display:inline-block;cursor:crosshair;line-height:0"><img id="spI" src="${spineURL(b)}" alt="" style="height:62vh;width:auto;max-width:none;display:block;-webkit-user-select:none;user-select:none;box-shadow:0 4px 14px rgba(0,0,0,.3)" draggable="false"></div></div>
     <div class="btns"><span class="hint" id="spN" style="align-self:center">1 livre</span><span class="tsp"></span><button class="btn s" data-close>Annuler</button><button class="btn g" id="spOk" disabled>Séparer</button></div></div>`, 'sm');
-  let cuts = [],splitBusy=false; const W = $('#spW'), I = $('#spI');
+  let cuts = [],splitBusy=false; const W = $('#spW'), I = $('#spI'); fitSplit65(I);
   const guard=()=>!splitBusy&&(!cuts.length||confirm('Les coupures non appliquées seront abandonnées. Continuer ?'));modalLeaveGuard=guard;toolNav(b,'split',guard);
   const draw = () => { $$('#spW .spl').forEach(x => x.remove()); cuts.forEach((f, i) => { const d = document.createElement('div'); d.className = 'spl'; d.dataset.i = i;
       d.style.cssText = `position:absolute;top:0;bottom:0;left:calc(${f * 100}% - 4px);width:8px;cursor:pointer;background:linear-gradient(90deg,transparent 3px,#ff00c8 3px,#ff00c8 5px,transparent 5px)`; W.appendChild(d); });
