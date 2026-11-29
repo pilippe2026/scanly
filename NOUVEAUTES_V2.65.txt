@@ -1,0 +1,23 @@
+SCANIBOOK V2.65 – La tranche n'est plus déformée après « Séparer en plusieurs livres »
+===================================================================================
+
+Le problème
+- Dans l'outil « ✂ Séparer en plusieurs livres », dès qu'on validait la séparation, la
+  tranche apparaissait grossie et étirée en largeur, et restait déformée en passant au
+  livre précédent ou suivant (‹ ›).
+- Cause : l'image de l'outil était forcée à 260 px de large minimum puis étirée pour
+  remplir ce cadre. Une tranche large (plusieurs livres) passait, mais chaque livre
+  obtenu, plus étroit, était élargi.
+
+Ce qui change
+- L'image de l'outil garde maintenant le ratio réel de la photo : la tranche s'affiche
+  exactement comme dans le livre 3D (V2.64) et dans les autres outils, sans étirement.
+- Les coupures se placent toujours au même endroit sur la photo (calcul inchangé).
+- Les photos des nouveaux livres créés par la séparation gardent leurs vraies proportions
+  (découpe au pixel près) : leur livre 3D a la bonne épaisseur.
+- S'adapte à l'écran (iPhone / iPad en appli ou Safari, Mac, PC), y compris en tournant
+  l'appareil ; aucun calcul lourd ni animation en plus (mode économie respecté).
+
+Aide
+- Aide (?) > « Séparer une tranche en plusieurs livres » : nouvelle étape expliquant que la
+  tranche garde ses vraies proportions (aussi dans la visite guidée).
