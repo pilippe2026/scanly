@@ -196,7 +196,8 @@ function renderReview(scroll = false) {
       <td class="hint" style="padding-top:10px">${d.unknown ? '—' : d.confidence != null ? Math.round(d.confidence * 100) + '%' : ''}</td></tr>`).join('')}</table>
     <div class="dest"><b>Ranger dans</b><select id="rCase">${cases.map(c => `<option value="${c.id}" ${c.id === s1 ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}<option value="__new" ${s1 === '__new' ? 'selected' : ''}>＋ Nouveau meuble…</option></select>
       <input id="rNew" placeholder="Nom du nouveau meuble" value="${esc(nm)}" style="display:${s1 === '__new' ? 'block' : 'none'}">
-      <span>la rangée du haut de la photo va sur l'étagère</span><input id="rRow0" type="number" min="1" max="15" value="${REV38.base}" style="width:60px"><span class="hint">(1 = étagère du haut, comme les numéros de la pièce 3D ; la colonne « Étagère » montre où chaque livre sera rangé ; les livres se placent à la suite de ceux déjà présents)</span></div>
+      <span>la rangée du haut de la photo va sur l'étagère</span><input id="rRow0" type="number" min="1" max="15" value="${REV38.base}" style="width:60px"><span class="hint">(1 = étagère du haut, comme les numéros de la pièce 3D ; la colonne « Étagère » montre où chaque livre sera rangé ; les livres se placent à la suite de ceux déjà présents)</span>
+      <label class="hint gap71opt" style="display:flex;gap:6px;align-items:center;flex-basis:100%"><input type="checkbox" id="rGap71" style="accent-color:var(--navy)"> Laisser un espace (serre-livre) entre les livres déjà présents et ces nouveaux livres</label></div>
     <div class="btns"><label class="hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="rGB" checked style="accent-color:var(--navy)"> Compléter via Google Books / Open Library</label>
       <label class="hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="rAI" checked style="accent-color:var(--navy)"> Compléter avec l'IA (genre, résumé, prix estimé)</label></div>
     <div class="btns"><button class="btn g" id="rAdd">Ranger dans ma bibliothèque</button></div>`;
@@ -269,7 +270,7 @@ async function addDetected() {
   { const v = $('#rCase').value, cName = v === '__new' ? ($('#rNew').value || T28('Nouveau meuble')) : (cases.find(c => c.id === v)?.name || '?'), rs = [...new Set(sel.map(d => d.row))].sort((a, b) => a - b);
     const nb = v === '__new' ? 0 : books.filter(b => b.caseId === v && !b.wish && rs.includes(b.row || 1)).length;
     const msg = T28('Êtes-vous sûr de vouloir ajouter ces livres') + ` (${sel.length}) ` + T28('dans') + ` « ${cName} », ` + T28(rs.length > 1 ? 'étagères' : 'étagère') + ' ' + rs.join(', ') + ' ?'
-      + (nb ? '\n' + T28('Ils seront placés à la suite des livres déjà présents') + ` (${nb}).` : '') + '\n' + T28('Vous pourrez annuler avec ↶.');
+      + (nb ? '\n' + T28($('#rGap71')?.checked ? 'Ils seront placés après les livres déjà présents, avec un espace (serre-livre) entre les deux' : 'Ils seront placés à la suite des livres déjà présents') + ` (${nb}).` : '') + '\n' + T28('Vous pourrez annuler avec ↶.');
     if (!confirm(msg)) return; }
   let dest = $('#rCase').value; if (dest === '__new') dest = (await newCase($('#rNew').value || 'Nouveau meuble', maxRow)).id;
   const kc = cases.find(c => c.id === dest); if (kc && (kc.rows || 3) < maxRow) { kc.rows = maxRow; await DB.put('cases', kc); }
@@ -284,6 +285,7 @@ async function addDetected() {
     d.caseId = dest; d.importId = imp.id; d.importOrder = i; d.orig = {caseId: dest, row: d.row, position: d.position}; d.addedAt = Date.now(); });
   await DB.put('imports', imp); imports.push(imp);
   pushUndo(T28('Ajout de livres scannés') + ` (${sel.length})`);   // V2.48 : ↶ retire les livres ajoutés (voir V2.35)
+  if ($('#rGap71')?.checked && typeof gapBeforeAdd71 === 'function') await gapBeforeAdd71(dest, [...rows.keys()]); // V2.71 : espace avant les nouveaux livres (↶ l'enlève aussi)
   await DB.putMany('books', sel); books.push(...sel);
   { const u = UNDO.stack[UNDO.stack.length - 1]; if (u) { u.added = sel.map(d => d.id); persistUndo(); } }
   closeModal(); setView('lib'); curCase = dest; localStorage.setItem('scanly_case', curCase); renderRoom(true); renderAll();

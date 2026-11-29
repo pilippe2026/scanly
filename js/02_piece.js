@@ -274,7 +274,7 @@ function divider3D(x, top, h) {
     <i style="left:${w}px;top:0;width:${D}px;height:${h}px;transform-origin:left;transform:translateZ(${D}px) rotateY(90deg);background:var(--shBot);opacity:.7"></i></div>`;
 }
 const rowsOf = (g, n) => Array.from({length: n}, (_, i) => g.bs.filter(b => (b.row || 1) === i + 1).sort((a, b) => (a.position || 999) - (b.position || 999)));
-const rowWidth = r => r.reduce((s, b) => s + bookDims(b).w + 1, 0);
+const rowWidth = r => r.reduce((s, b) => s + bookDims(b).w + 1 + (b.gapAfter > 0 ? b.gapAfter : 0), 0); // V2.71 : espaces (serre-livres) compris
 
 /* =====================================================================
    PIÈCE 3D (la pièce s'agrandit quand il y a beaucoup de livres)
@@ -317,8 +317,9 @@ function renderRoom(resetView) {
       if (CAM.sel) { const ids = r.filter(b => !b.wish).map(b => b.id), all = ids.length && ids.every(id => SEL.has(id));
         html += `<button class="rowsel${all ? ' on' : ''}" data-rs="${g.id}|${i + 1}" style="left:${zx + 6}px;top:${TOP + i * rowH + 6}px">${all ? '☑' : '☐'} Étagère ${i + 1}${ids.length ? ` (${ids.length})` : ''}</button>`; }
       if (!isAll || zi === 0) html += rowTag37(i + 1, zx + (isAll ? 10 : 24), y, sk46);
-      r.forEach(b => { html += book3D(b, x, y, s, dimmed(b)); x += (bookDims(b).w + 1) * s; });
-      if (r.length && x + 14 * s < zx + zw - 6) html += bookend3D(x + 3, y, s);
+      r.forEach(b => { html += book3D(b, x, y, s, dimmed(b)); x += (bookDims(b).w + 1) * s;
+        if (b.gapAfter > 0 && typeof gap3D71 === 'function') { const gw = b.gapAfter * s; html += gap3D71(b, x, y, s, gw); x += gw; } }); // V2.71 : espace + serre-livre
+      if (r.length && !(r[r.length - 1].gapAfter > 0) && x + 14 * s < zx + zw - 6) html += bookend3D(x + 3, y, s);
       if (!isAll && zx + zw - x > 190 * s) html += decor3D((i + hash(g.id)) % 3, zx + zw - 30, y, s);
       if (!isAll) html += '</div>';
     });
