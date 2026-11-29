@@ -1,4 +1,4 @@
-// SCANEBOOK V2.43 : ouverture de l'assistant IA allégée (plantage Safari iPhone).
+// SCANIBOOK V2.43 : ouverture de l'assistant IA allégée (plantage Safari iPhone).
 // Sur iPhone, Safari ferme la page (« Un problème récurrent est survenu ») quand il manque de mémoire.
 // L'assistant s'ouvre en plein écran par-dessus la pièce 3D : on met la pièce en pause pendant ce temps
 // (Safari libère alors ses images et ses couches 3D), et on n'ouvre plus le clavier tout seul.
@@ -11,7 +11,7 @@ openAI = function () {
   try {
     if (touch43) { const q = $('#aiQ'); if (q && document.activeElement === q) q.blur(); } // pas de clavier automatique
     pauseRoom43(aiFull43());
-  } catch (e) { console.warn('SCANEBOOK assistant', e); }
+  } catch (e) { console.warn('SCANIBOOK assistant', e); }
   return r;
 };
 const closeDrawer42 = closeDrawer;

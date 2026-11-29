@@ -1,5 +1,5 @@
 /* =====================================================================
-   SCANEBOOK V2.56 – ZOOM DU LIVRE EN 3D
+   SCANIBOOK V2.56 – ZOOM DU LIVRE EN 3D
    Le zoom de la V2.55 montre maintenant le livre en volume, en grand :
    on le fait tourner au doigt ou à la souris (couverture, tranche, dos, pages),
    et un simple toucher / clic sans glisser ramène à la fiche (Échap aussi).

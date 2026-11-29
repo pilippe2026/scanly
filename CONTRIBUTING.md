@@ -1,4 +1,4 @@
-# SCANEBOOK – règles pour chaque nouvelle version
+# SCANIBOOK – règles pour chaque nouvelle version
 
 ## 1. L'aide et la visite guidée suivent CHAQUE version (règle depuis la V2.61)
 

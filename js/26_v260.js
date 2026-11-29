@@ -1,5 +1,5 @@
 /* =====================================================================
-   SCANEBOOK V2.60 – DEUX BOUTONS « TRANCHE » ET « COUVERTURE » SOUS LE LIVRE 3D
+   SCANIBOOK V2.60 – DEUX BOUTONS « TRANCHE » ET « COUVERTURE » SOUS LE LIVRE 3D
    La barre d'outils de la V2.58 débordait de l'écran sur iPhone (« Redresser » coupé).
    Il n'y a plus que deux gros boutons sous le livre : « Tranche » et « Couverture ».
    Toucher l'un ouvre la liste de ses outils juste au-dessus ; on choisit l'outil dans la liste.

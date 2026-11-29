@@ -1,0 +1,42 @@
+SCANIBOOK V2.63 – Tout se fait dans le livre 3D
+================================================
+
+La rubrique « Tranche photographiée » disparaît de la fiche : tout se fait maintenant dans
+le livre agrandi en 3D (toucher le livre en haut de la fiche).
+
+Messages de l'IA dans la vue 3D
+- Juste au-dessus des boutons « Tranche » et « Couverture » s'affichent :
+  « Lecture… » pendant l'analyse, la proposition de l'IA avec sa confiance, le texte lu sur
+  la tranche, les choix « d'après les voisins » / « Utiliser quand même la proposition »,
+  et le message des livres non reconnus au scan.
+- « Identifier avec l'IA », « Couverture incorrecte ? », « Revenir à la tranche
+  précédente » et « Même taille que la série » se font sans quitter le livre 3D.
+- Quand une proposition est appliquée, « Vérifier et enregistrer dans la fiche » ramène
+  à la fiche pré-remplie.
+- Les messages courts (bandeau du bas, Annuler) passent au-dessus du livre 3D.
+
+Retour au livre 3D
+- En sortant d'un outil (✕, Fermer, Enregistrer…), on revient au livre 3D, sur la même
+  face (tranche, couverture ou dos). Fermer le livre 3D ramène, lui, à la fiche.
+
+Livre précédent / suivant partout, de la même façon
+- En haut du livre 3D : ‹ titre, n / N ›. Au clavier : PagePréc / PageSuiv. La face
+  regardée est gardée d'un livre à l'autre.
+- En haut de chaque outil : ‹ n / N ›. Ajouté là où il manquait : Couverture, Dos du livre
+  et Rescanner une zone (déjà présent dans Agrandir, Détourage, Redresser, Séparer et
+  Photo d'origine).
+
+Aide intégrée (?) : le sujet « Outils sous le livre 3D » explique ces changements
+(marqué « Nouveau »), et ne parle plus du bouton retiré.
+
+Vérifié sur iPhone debout et couché (encoche simulée), iPad, Mac/PC
+(tests SCANLY_TESTS/test_v263.js et tests des versions 2.49 à 2.62). Mode économie respecté.
+Textes traduits dans les 5 langues.
+
+Nouveau nom : SCANIBOOK
+- L'application s'appelle maintenant SCANIBOOK (logo « Scani » + « Book » doré, titre,
+  nom sur l'écran d'accueil, messages, aide, guide, 5 langues, fichiers de sauvegarde
+  « scanibook_sauvegarde_… »). Les données, réglages et anciennes sauvegardes restent
+  utilisables tels quels (rien n'est renommé dans le stockage).
+- Sur iPhone / iPad, le nom sous l'icône de l'écran d'accueil change après avoir retiré
+  puis rajouté l'app à l'écran d'accueil (iOS garde l'ancien nom sinon).

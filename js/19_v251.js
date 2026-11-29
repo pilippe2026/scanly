@@ -1,5 +1,5 @@
 /* =====================================================================
-   SCANEBOOK V2.51 – BIBLIOTHÈQUE D'AIDE PAR THÈME
+   SCANIBOOK V2.51 – BIBLIOTHÈQUE D'AIDE PAR THÈME
    Le bouton « ? » ouvre l'aide : une barre de recherche (filtre en direct,
    sans accents ni majuscules), des thèmes (puces de filtre) et des sujets.
    Toucher un sujet le MONTRE dans l'application : le même halo doré que la
@@ -70,13 +70,13 @@ function themes51() {
     ]},
     {k: 'add', ic: '📷', t: 'Ajouter des livres', topics: [
       {t: 'Photographier une étagère', s: 'Reconnaissance automatique des tranches', kw: 'photo scanner scan camera appareil tranche reconnaissance ia',
-        steps: [{x: 'Prenez l’étagère de face, bien éclairée : SCANEBOOK reconnaît chaque tranche et range les livres dans l’ordre. Vous vérifiez le résultat avant de l’ajouter.', prep: addSheet51, sel: ['#ad29Cam', '#fabCam', '#hScan']}]},
+        steps: [{x: 'Prenez l’étagère de face, bien éclairée : SCANIBOOK reconnaît chaque tranche et range les livres dans l’ordre. Vous vérifiez le résultat avant de l’ajouter.', prep: addSheet51, sel: ['#ad29Cam', '#fabCam', '#hScan']}]},
       {t: 'Importer des photos', s: 'Depuis la photothèque ou l’ordinateur', kw: 'photo image galerie phototheque fichier glisser deposer',
         steps: [{x: 'Choisissez une ou plusieurs photos d’étagères déjà prises. Sur ordinateur, vous pouvez aussi les glisser-déposer dans la fenêtre.', prep: addSheet51, sel: ['#ad29Imp', '#fabImp']}]},
       {t: 'Scanner des codes-barres', s: 'Plusieurs livres à la suite', kw: 'isbn code barre rafale pile ean',
         steps: [{x: 'Passez les livres un par un devant la caméra : chaque code-barres (ISBN) ajoute le livre avec sa fiche complète.', prep: async () => { if (tabs51()) return addSheet51(); addManual(); H51.modal = true; await wait51(120); $('#aRafale27')?.scrollIntoView({block: 'center'}); await wait51(300); }, sel: ['#ad29Rf', '#aRafale27']}]},
       {t: 'Ajouter un livre à la main', s: 'Par titre, auteur ou ISBN', kw: 'manuel saisie ajouter nouveau livre titre isbn',
-        steps: [{x: 'Tapez un titre ou un ISBN : SCANEBOOK cherche la fiche (couverture, éditeur, année), il ne reste qu’à choisir où ranger le livre.', prep: addSheet51, sel: ['#ad29Man', '#fabAdd']}]},
+        steps: [{x: 'Tapez un titre ou un ISBN : SCANIBOOK cherche la fiche (couverture, éditeur, année), il ne reste qu’à choisir où ranger le livre.', prep: addSheet51, sel: ['#ad29Man', '#fabAdd']}]},
       {t: 'Importer une liste', s: 'Excel, Word, PDF, CSV, Goodreads…', kw: 'import liste excel csv word pdf pages goodreads babelio tableur fichier',
         steps: [{x: 'Importez une liste existante : tableur, document, PDF, export Goodreads / Babelio, ou même la photo d’une liste.', prep: () => tabs51() ? addSheet51() : settings51('#pImport27'), sel: ['#ad29Csv', '#pImport27']}]},
       {t: 'Vérifier une reconnaissance', s: 'Livres à identifier, recadrer, livre oublié', kw: 'verifier identifier erreur corriger recadrer oublie annuler import',
@@ -114,7 +114,7 @@ function themes51() {
       {t: 'Statut de lecture et note', s: 'À lire, en cours, lu, étoiles', kw: 'statut lu lire en cours note etoile lecture',
         steps: [{x: 'Dans la fiche d’un livre : À lire, En cours, Lu… Les étoiles en haut de la fiche donnent votre note.', prep: () => fiche51('#eStatus'), sel: '#eStatus'}]},
       {t: 'Prêter un livre', s: 'À qui, jusqu’à quand, rappels', kw: 'pret preter emprunt rendre retard rappel ami',
-        steps: [{x: 'Indiquez à qui vous prêtez le livre et la date de retour : SCANEBOOK vous rappelle les prêts en retard.', prep: () => fiche51('#eLoan'), sel: '#eLoan'},
+        steps: [{x: 'Indiquez à qui vous prêtez le livre et la date de retour : SCANIBOOK vous rappelle les prêts en retard.', prep: () => fiche51('#eLoan'), sel: '#eLoan'},
           {x: 'L’onglet Prêts liste tous les prêts en cours ; un point rouge signale un retard.', sel: '#tabs29 [data-tab="loan"]', need: true}]},
       {t: 'Liste de souhaits', s: 'Les livres que vous voulez', kw: 'souhait envie acheter cadeau wishlist fantome',
         steps: [{x: 'Notez les livres que vous voulez, avec une priorité. Dans la pièce, le menu Vue › Souhaits les montre en livres fantômes.', prep: async () => { await view51('wish'); if (!tabs51()) await tb51(); }, sel: ['#tabs29 [data-tab="wish"]', '#viewSeg [data-v="wish"]', '#viewCompact19']}]},
@@ -139,7 +139,7 @@ function themes51() {
       {t: 'Synchroniser vos appareils', s: 'iPhone, iPad, Mac et PC', kw: 'synchronisation synchro github appareils iphone ipad mac pc partager',
         steps: [{x: 'Reliez iPhone, iPad, Mac et PC à votre dépôt GitHub privé : la bibliothèque se synchronise automatiquement.', prep: () => settings51('#syOwner'), sel: '#syOwner'}]},
       {t: 'Points de restauration', s: 'Revenir à un état antérieur', kw: 'restauration retour arriere securite erreur perdu',
-        steps: [{x: 'SCANEBOOK garde des points de restauration automatiques : revenez à un état antérieur en cas d’erreur.', prep: () => settings51('#pSafety'), sel: '#pSafety'}]},
+        steps: [{x: 'SCANIBOOK garde des points de restauration automatiques : revenez à un état antérieur en cas d’erreur.', prep: () => settings51('#pSafety'), sel: '#pSafety'}]},
       {t: 'Corbeille', s: 'Récupérer un livre supprimé', kw: 'corbeille supprime efface recuperer restaurer',
         steps: [{x: 'Les livres supprimés restent dans la corbeille : vous pouvez les restaurer.', prep: () => settings51('#pTrash'), sel: '#pTrash'}]},
       {t: 'Exporter', s: 'Excel, image, inventaire PDF', kw: 'export exporter excel csv pdf inventaire assurance image imprimer',
@@ -177,14 +177,14 @@ function ui51() {
 }
 function render51() {
   const o = ui51(), TH = themes51(); H51.data = TH;
-  o.setAttribute('aria-label', T28('Aide de SCANEBOOK'));
-  o.querySelector('.h51-head h3').textContent = T28('Aide de SCANEBOOK');
+  o.setAttribute('aria-label', T28('Aide de SCANIBOOK'));
+  o.querySelector('.h51-head h3').textContent = T28('Aide de SCANIBOOK');
   o.querySelector('.h51-x').setAttribute('aria-label', T28('Fermer l’aide'));
   const q = o.querySelector('#h51Q'); q.placeholder = T28('Rechercher dans l’aide…'); q.setAttribute('aria-label', T28('Rechercher dans l’aide…')); q.value = H51.q;
   o.querySelector('#h51Clr').setAttribute('aria-label', T28('Effacer'));
   const esc51 = s => esc(T28(s));
   o.querySelector('#h51Chips').innerHTML = `<button type="button" data-th51="">${esc51('Tous')}</button>` + TH.map(th => `<button type="button" data-th51="${th.k}"><span aria-hidden="true">${th.ic}</span> ${esc51(th.t)}</button>`).join('');
-  o.querySelector('#h51List').innerHTML = `<button type="button" class="h51-tour"><span class="h51-ic" aria-hidden="true">▶</span><span><b>${esc51('Visite guidée complète')}</b><small>${esc51('L’essentiel de SCANEBOOK en une minute')}</small></span></button>`
+  o.querySelector('#h51List').innerHTML = `<button type="button" class="h51-tour"><span class="h51-ic" aria-hidden="true">▶</span><span><b>${esc51('Visite guidée complète')}</b><small>${esc51('L’essentiel de SCANIBOOK en une minute')}</small></span></button>`
     + TH.map(th => `<section data-k51="${th.k}"><h4><span aria-hidden="true">${th.ic}</span> ${esc51(th.t)} <i></i></h4>${th.topics.map((tp, j) => {
       tp.hay = norm51([tp.t, tp.s, T28(tp.t), T28(tp.s), tp.kw, ...tp.steps.flatMap(s => [s.x, T28(s.x)])].join(' '));
       return `<button type="button" class="h51-t" data-t51="${th.k}.${j}"><span><b>${esc51(tp.t)}</b><small>${esc51(tp.s)}</small></span><span class="h51-go" aria-hidden="true">›</span></button>`; }).join('')}</section>`).join('')

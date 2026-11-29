@@ -1,4 +1,4 @@
-SCANEBOOK V2.61 – L'aide à jour de toutes les nouveautés
+SCANIBOOK V2.61 – L'aide à jour de toutes les nouveautés
 =======================================================
 
 L'aide « ? » et la visite guidée n'avaient pas suivi les dernières versions. Elles
@@ -29,7 +29,7 @@ pour les voir tous. 51 sujets en 10 thèmes, traduits dans les 5 langues.
 
 ----------------------------------------------------------------------
 
-SCANEBOOK V2.59 – Chaque tranche redressée selon son propre angle
+SCANIBOOK V2.59 – Chaque tranche redressée selon son propre angle
 =================================================================
 
 Reconnaissance des livres par photo :
@@ -55,10 +55,10 @@ Mesures (test SCANLY_TESTS/test_v259.js, sur iPhone, iPad, Mac et PC) :
 
 ----------------------------------------------------------------------
 
-SCANEBOOK V2.51 – Aide par thème
+SCANIBOOK V2.51 – Aide par thème
 ================================
 
-Le bouton « ? » (en haut à droite) ouvre maintenant l'AIDE DE SCANEBOOK :
+Le bouton « ? » (en haut à droite) ouvre maintenant l'AIDE DE SCANIBOOK :
 
 - Une barre de recherche : tapez un mot (« prêt », « photo », « sauvegarde »…),
   la liste des sujets se réduit à chaque lettre. Accents et majuscules ne comptent
@@ -69,7 +69,7 @@ Le bouton « ? » (en haut à droite) ouvre maintenant l'AIDE DE SCANEBOOK :
   organiser, Rechercher, Lecture/prêts/souhaits, Apparence, Sauvegarde et
   appareils, Réglages. Les puces en haut filtrent par thème.
 - Toucher un sujet le MONTRE dans l'application : le halo doré du guide se pose sur
-  le vrai bouton, la vraie fiche ou le vrai réglage. SCANEBOOK ouvre au besoin le
+  le vrai bouton, la vraie fiche ou le vrai réglage. SCANIBOOK ouvre au besoin le
   menu, la fiche d'un livre, l'onglet Ajouter ou la bonne section des Paramètres.
 - « Retour à l'aide » revient à la liste (votre recherche est gardée) ; tout ce qui
   a été ouvert pour la démonstration est refermé et la vue d'origine remise.
@@ -83,8 +83,8 @@ Tests : SCANLY_TESTS/test_v251.js (6 écrans + bibliothèque vide).
 
 -----------------------------------------------------------------
 
-SCANEBOOK V2.50 - TRANCHES PLUS NETTES ET LIVRE QUI SORT DE LA BIBLIOTHÈQUE
-Base exclusive : SCANEBOOK V2.49.
+SCANIBOOK V2.50 - TRANCHES PLUS NETTES ET LIVRE QUI SORT DE LA BIBLIOTHÈQUE
+Base exclusive : SCANIBOOK V2.49.
 
 Tranches plus nettes (pièce 3D et fiche ouvrage)
 - Cause du flou : après un recadrage (Ajuster le détourage, Reprendre sur la photo d'origine,
@@ -113,8 +113,8 @@ Le livre sort de la bibliothèque
 
 -----------------------------------------------------------------
 
-SCANEBOOK V2.49 - « IDENTIFIER AVEC L'IA » FIABLE SUR LES TRANCHES FINES
-Base exclusive : SCANEBOOK V2.48.
+SCANIBOOK V2.49 - « IDENTIFIER AVEC L'IA » FIABLE SUR LES TRANCHES FINES
+Base exclusive : SCANIBOOK V2.48.
 
 Le problème (votre tome de Trolls de Troy, étagère 2, position 27) :
 l'IA ne recevait que la petite vignette de la tranche, quelques dizaines de pixels de large,
@@ -137,8 +137,8 @@ Ce qui change :
 
 ----------------------------------------
 
-SCANEBOOK V2.48 - FENÊTRE DE RECONNAISSANCE : CONFIRMATION, RETOUR ARRIÈRE, RECADRAGE
-Base exclusive : SCANEBOOK V2.47.
+SCANIBOOK V2.48 - FENÊTRE DE RECONNAISSANCE : CONFIRMATION, RETOUR ARRIÈRE, RECADRAGE
+Base exclusive : SCANIBOOK V2.47.
 
 - Confirmation avant d'ajouter les livres d'une photo :
   « Êtes-vous sûr de vouloir ajouter ces livres (N) dans « Salon », étagère 2 ? »
@@ -155,8 +155,8 @@ Base exclusive : SCANEBOOK V2.47.
 
 ----------------------------------------
 
-SCANEBOOK V2.47 - DÉTOURAGE DES TRANCHES : PRÉCISION FORTEMENT AMÉLIORÉE
-Base exclusive : SCANEBOOK V2.46.
+SCANIBOOK V2.47 - DÉTOURAGE DES TRANCHES : PRÉCISION FORTEMENT AMÉLIORÉE
+Base exclusive : SCANIBOOK V2.46.
 
 Testé sur votre photo d'étagère (48 BD annotées une à une à la main) :
 - Avec la V2.45, 72 % des cadres étaient à reprendre (décalés, trop hauts, deux livres dans un cadre, livre oublié).
@@ -185,8 +185,8 @@ simulée. Le résultat sur vos prochaines photos dépendra aussi de sa lecture.
 
 ----------------------------------------
 
-SCANEBOOK V2.45 - DÉTOURAGE : BAS DES LIVRES ET CADRES AU VRAI CONTOUR
-Base exclusive : SCANEBOOK V2.44.
+SCANIBOOK V2.45 - DÉTOURAGE : BAS DES LIVRES ET CADRES AU VRAI CONTOUR
+Base exclusive : SCANIBOOK V2.44.
 
 D'après vos photos réelles :
 - Le bas de chaque tranche est maintenant détecté : la planche ou le sol clair sous les livres
@@ -199,8 +199,8 @@ D'après vos photos réelles :
   livres.
 - Vos livres déjà rangés ne sont pas modifiés.
 
-SCANEBOOK V2.44 - DÉCOUPAGE DES TRANCHES BEAUCOUP PLUS PRÉCIS
-Base exclusive : SCANEBOOK V2.43.
+SCANIBOOK V2.44 - DÉCOUPAGE DES TRANCHES BEAUCOUP PLUS PRÉCIS
+Base exclusive : SCANIBOOK V2.43.
 
 La reconnaissance par photo découpait souvent deux tranches dans un même cadre (BD fines,
 séries de la même couleur) ou décalait le cadre d'un demi-livre vers le voisin. Corrigé :
@@ -218,8 +218,8 @@ Mesuré sur des étagères simulées (IA simulée) :
 - étagère mélangée (BD, romans, poches) : 96 %, au lieu de 52 %.
 Même durée de traitement. Vos livres déjà rangés ne sont pas modifiés.
 
-SCANEBOOK V2.43 - ASSISTANT IA SANS PLANTAGE SUR iPHONE
-Base exclusive : SCANEBOOK V2.42.
+SCANIBOOK V2.43 - ASSISTANT IA SANS PLANTAGE SUR iPHONE
+Base exclusive : SCANIBOOK V2.42.
 
 Correction du message Safari « Un problème récurrent est survenu » à l'ouverture de l'assistant IA :
 - Sur iPhone (et iPad en portrait), l'assistant s'ouvre en plein écran. La pièce 3D, cachée
@@ -230,8 +230,8 @@ Correction du message Safari « Un problème récurrent est survenu » à l'ouve
 - Sur Mac et PC, rien ne change : la pièce reste visible à côté de l'assistant.
 - Vos livres, meubles et réglages ne sont pas touchés.
 
-SCANEBOOK V2.42 - STABILITÉ SUR iPHONE ET ASSISTANT IA
-Base exclusive : SCANEBOOK V2.41.
+SCANIBOOK V2.42 - STABILITÉ SUR iPHONE ET ASSISTANT IA
+Base exclusive : SCANIBOOK V2.41.
 
 Correction du message Safari « Un problème récurrent est survenu » sur iPhone :
 - Le voile sombre du guide utilisait une ombre géante qui demandait énormément de mémoire à
@@ -249,8 +249,8 @@ Assistant IA :
   question.
 - Le guide présente maintenant l'assistant IA.
 
-SCANEBOOK V2.41 - GUIDE INTÉGRÉ
-Base exclusive : SCANEBOOK V2.40.
+SCANIBOOK V2.41 - GUIDE INTÉGRÉ
+Base exclusive : SCANIBOOK V2.40.
 
 Un guide pas à pas présente l'application directement sur l'écran (10 étapes) :
 la pièce 3D, les numéros d'étagère, les meubles, le décor, l'ajout de livres, la recherche,
@@ -265,35 +265,35 @@ les vues, annuler et ranger, le profil et les paramètres, puis le bouton « ? �
 - Le guide remet la vue et l'angle exactement comme avant. S'adapte à l'écran (iPhone, iPad,
   Mac, PC, portrait et paysage) et à la langue choisie.
 
-SCANEBOOK V2.40 - LOGO PLUS MODERNE
-Base exclusive : SCANEBOOK V2.39.
+SCANIBOOK V2.40 - LOGO PLUS MODERNE
+Base exclusive : SCANIBOOK V2.39.
 
-Le nom dans l'en-tête s'écrit maintenant « ScaneBook » avec une police moderne (Outfit) :
-« Scane » en blanc, « Book » en doré, à côté du symbole habituel.
+Le nom dans l'en-tête s'écrit maintenant « ScaniBook » avec une police moderne (Outfit) :
+« Scani » en blanc, « Book » en doré, à côté du symbole habituel.
 La police est fournie avec l'application (dossier assets/fonts, licence libre SIL OFL) :
 elle s'affiche à l'identique sur iPhone, iPad, Mac et PC, même hors connexion.
-Le nom de l'application (titre, écran d'accueil, messages) reste SCANEBOOK.
+Le nom de l'application (titre, écran d'accueil, messages) reste SCANIBOOK.
 Aucune donnée modifiée.
 
-SCANEBOOK V2.39 - SCANLY DEVIENT SCANEBOOK
+SCANIBOOK V2.39 - SCANLY DEVIENT SCANIBOOK
 Base exclusive : SCANLY V2.38.
 
-L'application s'appelle désormais SCANEBOOK : en-tête, titre de la page, nom d'installation
+L'application s'appelle désormais SCANIBOOK : en-tête, titre de la page, nom d'installation
 (écran d'accueil), messages, assistant, exports (inventaire, liste de souhaits, image) et
 traductions (anglais, espagnol, coréen, allemand). Les sauvegardes s'appellent
-scanebook_sauvegarde_AAAA-MM-JJ.json.
+scanibook_sauvegarde_AAAA-MM-JJ.json.
 
 Rien ne change pour les données : même base sur l'appareil, mêmes réglages, même adresse
 (https://pilippe2026.github.io/scanly/), même dépôt GitHub, même dossier de synchronisation
 scanly-data. Les anciennes sauvegardes SCANLY s'importent toujours.
 
 iPhone / iPad : l'icône déjà posée sur l'écran d'accueil garde le nom « SCANLY » (iOS ne
-renomme pas une icône existante), mais l'application s'ouvre bien en SCANEBOOK.
+renomme pas une icône existante), mais l'application s'ouvre bien en SCANIBOOK.
 ATTENTION : supprimer cette icône efface aussi la bibliothèque qu'elle contient sur cet appareil.
-Pour avoir le nom SCANEBOOK sous l'icône, sans rien perdre :
+Pour avoir le nom SCANIBOOK sous l'icône, sans rien perdre :
   1. Dans l'ancienne icône : lancer une synchronisation, ou faire « Sauvegarder » (onglet Profil)
      et garder le fichier dans Fichiers / iCloud Drive.
-  2. Dans Safari, ouvrir l'adresse ci-dessus, Partager › « Sur l'écran d'accueil » (nom SCANEBOOK).
+  2. Dans Safari, ouvrir l'adresse ci-dessus, Partager › « Sur l'écran d'accueil » (nom SCANIBOOK).
   3. Ouvrir la nouvelle icône, régler la synchronisation (ou « Ouvrir une sauvegarde… ») et vérifier
      que tous les livres sont là.
   4. Seulement ensuite, supprimer l'ancienne icône SCANLY.

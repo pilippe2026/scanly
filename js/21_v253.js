@@ -1,5 +1,5 @@
 /* =====================================================================
-   SCANEBOOK V2.53 – FICHE OUVRAGE PLUS HAUTE SUR IPHONE
+   SCANIBOOK V2.53 – FICHE OUVRAGE PLUS HAUTE SUR IPHONE
    Sur téléphone en portrait, quand la fiche s'ouvre avec le livre sorti de son étagère (V2.50) :
    - l'en-tête bleu (logo, recherche) et la barre « Pièce 3D / Filtres » se replient ;
    - la pièce 3D ne garde qu'un bandeau étroit en haut, où le livre sorti reste visible ;

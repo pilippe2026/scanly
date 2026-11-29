@@ -1,5 +1,5 @@
 /* =====================================================================
-   SCANEBOOK V2.61 – L'AIDE SUIT CHAQUE VERSION
+   SCANIBOOK V2.61 – L'AIDE SUIT CHAQUE VERSION
    L'aide « ? » (js/19_v251.js) et la visite guidée (js/14_v241.js) couvrent
    désormais tout ce qui est arrivé depuis la V2.48 :
    - nouveau thème « La fiche du livre » : livre en 3D qui tourne (V2.55-2.57),
@@ -40,7 +40,7 @@ async function fiche61(id, spine) {
 async function zoom61() {
   await fiche61(null);
   if (!$('#drawer #b3v') || typeof openZoom55 !== 'function') return;
-  try { openZoom55(); } catch (e) { console.warn('SCANEBOOK aide', e); }
+  try { openZoom55(); } catch (e) { console.warn('SCANIBOOK aide', e); }
   if (typeof Z55 !== 'undefined' && Z55.open) { H61.zoom = true; document.documentElement.classList.add('h61z'); }
   await wait51(200);
 }
@@ -82,13 +82,13 @@ function topics61() {
     ]},
     add: [
       {t: 'Confirmer le meuble et l’étagère', s: 'Avant d’ajouter les livres scannés', v: ['2.48'], kw: 'confirmer meuble etagere destination ajouter scan ou ranger',
-        steps: [{x: 'Avant d’ajouter les livres reconnus, SCANEBOOK demande de confirmer le meuble et les étagères. Ils se placent à la suite des livres déjà présents ; ↶ annule l’ajout.', prep: addSheet51, sel: ['#ad29Cam', '#fabCam', '#hScan']}]}
+        steps: [{x: 'Avant d’ajouter les livres reconnus, SCANIBOOK demande de confirmer le meuble et les étagères. Ils se placent à la suite des livres déjà présents ; ↶ annule l’ajout.', prep: addSheet51, sel: ['#ad29Cam', '#fabCam', '#hScan']}]}
     ],
     set: [
       {t: 'Affichage de la pièce 3D', s: 'Mode économie, fluide sur iPhone', v: ['2.52'], kw: 'economie lent chauffe fluide performance batterie qualite volume 3d',
         steps: [{x: '« Automatique » (recommandé) allège la pièce sur iPhone, iPad et appareils peu puissants : plus fluide, le téléphone ne chauffe plus. « Qualité maximale » dessine les livres en volume.', prep: () => settings51('#pPerf52'), sel: '#pPerf52'}]},
       {t: 'Appareil ancien', s: 'iOS 14.5 au minimum', v: ['2.52'], kw: 'ancien vieux ios mise a jour version iphone android compatible',
-        steps: [{x: 'SCANEBOOK fonctionne à partir d’iOS 14.5 (iPhone 6s et plus récents). Sur un appareil trop ancien, un message explique comment mettre à jour : Réglages › Général › Mise à jour logicielle.'}]}
+        steps: [{x: 'SCANIBOOK fonctionne à partir d’iOS 14.5 (iPhone 6s et plus récents). Sur un appareil trop ancien, un message explique comment mettre à jour : Réglages › Général › Mise à jour logicielle.'}]}
     ]
   };
 }

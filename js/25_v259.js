@@ -1,5 +1,5 @@
 /* =====================================================================
-   SCANEBOOK V2.59 – redressement livre par livre (« Redresser » de la fiche,
+   SCANIBOOK V2.59 – redressement livre par livre (« Redresser » de la fiche,
    « Redresser toutes les tranches » des Paramètres, détourage de secours).
    Avant : l'inclinaison était mesurée sur une zone qui débordait sur les livres
    voisins ; un livre penché entre deux livres droits recevait l'angle des voisins.
@@ -46,5 +46,5 @@ function ownTilt59(img, Q) {
 }
 (() => {
   const prev = autoQuad;
-  autoQuad = function (img, B, tHint = null) { const r = prev(img, B, tHint); try { const o = ownTilt59(img, r.quad); if (o) return o; } catch (e) { console.warn('SCANEBOOK V2.59 redressement', e); } return r; };
+  autoQuad = function (img, B, tHint = null) { const r = prev(img, B, tHint); try { const o = ownTilt59(img, r.quad); if (o) return o; } catch (e) { console.warn('SCANIBOOK V2.59 redressement', e); } return r; };
 })();

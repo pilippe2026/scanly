@@ -1,5 +1,5 @@
 /* =====================================================================
-   SCANEBOOK V2.50 – TRANCHES PLUS NETTES + LIVRE QUI SORT DE LA BIBLIOTHÈQUE
+   SCANIBOOK V2.50 – TRANCHES PLUS NETTES + LIVRE QUI SORT DE LA BIBLIOTHÈQUE
    1. Netteté : les tranches sont désormais enregistrées jusqu'à SPINE_H px de haut (01_base.js),
       au lieu de 280 à 340 px après un recadrage : plus de détails dans la pièce 3D et la fiche.
       « Rendre les tranches plus nettes » (Paramètres) redécoupe les tranches déjà enregistrées
@@ -35,7 +35,7 @@ async function sharpenSpines49(list, btn) {
     for (const [k, G] of groups) {
       const [id, pi] = k.split('|'), imp = imports.find(i => i.id === id);
       let hd = null; try { hd = await srcToImg(imp.hd[+pi]); } catch (e) { done += G.length; continue; }
-      for (const b of G) { try { if (await sharpenOne49(b, hd)) { await DB.put('books', b); n++; } } catch (e) { console.warn('SCANEBOOK netteté', e); }
+      for (const b of G) { try { if (await sharpenOne49(b, hd)) { await DB.put('books', b); n++; } } catch (e) { console.warn('SCANIBOOK netteté', e); }
         done++; if (btn) btn.innerHTML = `<span class="spin"></span> ${done}/${L.length}`; if (done % 6 === 0) await sleep(0); }
       hd.src = ''; hd = null; await sleep(30);   // libère la photo avant la suivante (mémoire iPhone)
     }
@@ -114,7 +114,7 @@ function putBack49() {
 { const o = openBook; openBook = function (idOrBook, isNew = false) {
     const r = o.apply(this, arguments);
     try { if (!isNew && $('#drawer').classList.contains('on')) { const id = typeof idOrBook === 'string' ? idOrBook : idOrBook && idOrBook.id; clearTimeout(OUT49.t); pullOut49(books.find(x => x.id === id)); } }
-    catch (e) { console.warn('SCANEBOOK sortie du livre', e); }
+    catch (e) { console.warn('SCANIBOOK sortie du livre', e); }
     return r; }; }
 /* fermeture de la fiche (×, Retour, voile, Échap, balayage…) : on observe le tiroir lui-même */
 new MutationObserver(() => {

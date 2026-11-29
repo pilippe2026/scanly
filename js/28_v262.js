@@ -1,5 +1,5 @@
 /* =====================================================================
-   SCANEBOOK V2.62 – TOUS LES OUTILS DE TRANCHE ET DE COUVERTURE DANS LE LIVRE 3D
+   SCANIBOOK V2.62 – TOUS LES OUTILS DE TRANCHE ET DE COUVERTURE DANS LE LIVRE 3D
    Les menus « Tranche » et « Couverture » du livre agrandi (V2.60) regroupent maintenant
    TOUS les outils qui étaient aussi en bas de la fiche, et ces boutons du bas sont retirés
    (ils faisaient doublon).
