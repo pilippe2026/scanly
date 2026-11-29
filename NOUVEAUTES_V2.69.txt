@@ -1,0 +1,42 @@
+SCANIBOOK V2.69 – Les couvertures reviennent automatiquement
+============================================================
+
+Le problème
+- Après un scan, les livres n'avaient plus leur vraie couverture : le livre 3D
+  montrait seulement une couverture de couleur avec le titre et l'auteur.
+- Cause : Google Books, la source principale des couvertures, refuse désormais
+  toute recherche faite SANS clé (réponse « quota dépassé », HTTP 429, quel que soit
+  l'appareil). SCANIBOOK ne le signalait pas, et les autres sources (Open Library)
+  ne trouvaient pas les éditions françaises dont l'œuvre porte un titre anglais
+  (ex. « Réminiscences » = « Flashback »).
+- Ce n'était pas une erreur des versions récentes (livre 3D, détection, fiche) :
+  le code des couvertures n'avait pas changé, c'est Google qui a changé ses règles.
+
+Ce qui change
+- Open Library est maintenant interrogé jusqu'aux ÉDITIONS : l'édition française
+  (« Gardiens des Cités perdues - tome 7 Réminiscences ») est reconnue, avec sa
+  couverture et son ISBN.
+- La BnF retrouve l'ISBN de l'édition française (titre + auteur), puis la couverture
+  est cherchée avec cet ISBN.
+- Google Books est utilisé avec une clé :
+  - Paramètres > « Clé Google Books (facultative) » + « Enregistrer et tester » ;
+  - sans clé Google Books, votre clé Gemini est essayée une fois (si Google
+    l'accepte pour Google Books, tout fonctionne comme avant) ;
+  - sans clé valable, Google Books est laissé de côté pendant la session : plus
+    d'attente inutile, et un message l'explique une fois.
+- Rattrapage des livres déjà scannés :
+  - une fois après la mise à jour, SCANIBOOK propose « Chercher » les couvertures
+    manquantes (en arrière-plan, l'application reste utilisable) ;
+  - Paramètres > « Chercher les couvertures manquantes (N) » à tout moment ;
+  - pour un seul livre : touchez le livre en haut de la fiche > « Couverture » >
+    « Chercher la couverture sur Internet ».
+- Si aucune base ne connaît le livre, rien n'est inventé : « Ajouter une
+  couverture » permet toujours de la photographier.
+
+Créer une clé Google Books (gratuit, 2 minutes)
+- console.cloud.google.com > Bibliothèque > « Books API » > Activer,
+  puis Identifiants > Créer des identifiants > Clé API. La coller dans Paramètres.
+
+Aide
+- Aide (?) > Réglages > « Couvertures automatiques » (4 étapes).
+  La visite guidée en parle aussi (Profil et paramètres).
