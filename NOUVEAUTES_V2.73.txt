@@ -1,0 +1,30 @@
+SCANIBOOK V2.73 – Saisie manuelle de l'ISBN réparée
+=====================================================================
+
+Le problème
+- Dans « Ajouter un livre », taper l'ISBN au clavier ne marchait pas : le champ
+  restait vide, quelle que soit la touche (iPhone, iPad, Mac et PC). Seul le collage
+  fonctionnait. Même chose pour le champ « titre / auteur » de cette fenêtre et pour
+  « Ou saisis l'ISBN » dans la fenêtre du code-barres.
+- Cause : une petite erreur de programmation faisait « annuler » chaque touche qui
+  n'était pas Entrée.
+
+Ce qui change
+- Les trois champs acceptent de nouveau la saisie au clavier.
+- Le champ ISBN accepte les tirets, les espaces et le X final des ISBN à 10
+  caractères. Sur iPhone, plus de correction automatique ni de majuscule imposée, et
+  la touche « Rechercher » du clavier lance la recherche.
+- Sous le champ, un message indique en direct : le nombre de chiffres tapés,
+  « ✓ ISBN valide », ou une clé de contrôle incorrecte (vous pouvez continuer quand
+  même si vous êtes sûr du numéro).
+- « Rechercher » montre la recherche en cours. Si les catalogues ne répondent pas, la
+  fiche s'ouvre quand même avec l'ISBN tapé : il ne reste qu'à compléter.
+
+Vos données
+- Aucune modification.
+- Fonctionne sur iPhone (Safari et application installée, aussi iPhone SE), iPad, Mac
+  et PC.
+
+Aide
+- Aide (?) > Ajouter des livres > « Ajouter un livre à la main » (mis à jour, 2 étapes,
+  montre le champ ISBN). La visite guidée le mentionne à l'étape « Ajouter des livres ».
