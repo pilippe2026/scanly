@@ -11,7 +11,7 @@
      ouvre son menu : largeur, déplacer à gauche / à droite, retirer.
    - Menu d'étagère (rond numéroté) : « Espace au bout » et « Espace après un livre… ».
    - Photo d'étagère : case « Laisser un espace » avant d'ajouter (js/04_scan.js addDetected).
-   - ↶ / ↷ : snapPos / applySnap (js/01_base.js) enregistrent aussi gapAfter.
+   - ↶ / ↷ : le journal V2.70 (js/36_v270.js) enregistre toute écriture des livres, donc gapAfter aussi.
    - Si le livre qui porte l'espace quitte sa place (glisser, déplacer, supprimer), l'espace reste
      entre les mêmes groupes : il passe au livre qui le précédait. « Ranger automatiquement »
      retire les espaces des meubles rangés (↶ les remet).
