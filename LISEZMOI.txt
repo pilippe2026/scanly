@@ -1,35 +1,42 @@
-SCANIBOOK V2.71 – Laisser un espace (serre-livre) entre des livres d'une étagère
+SCANIBOOK V2.72 – « À vérifier » simplifié : doublons côte à côte
 =====================================================================
 
 Le problème
-- Sur une étagère, les livres ajoutés après une première série se plaçaient toujours
-  collés aux livres déjà présents. Impossible de laisser une séparation entre les deux.
+- La page « À vérifier » mélangeait toutes les alertes dans une grille de cartes,
+  chacune avec « Corriger », « Agrandir » et « Valider ».
+- Pour un doublon, on ne voyait pas l'autre fiche : impossible de comparer les deux
+  versions ni de savoir où se trouvait chaque exemplaire dans la bibliothèque.
 
 Ce qui change
-- Menu d'étagère (toucher le rond numéroté de l'étagère) :
-  « ＋ Espace au bout (pour les prochains livres) » laisse une place après les livres
-  déjà rangés. Les livres que vous ajouterez ensuite sur cette étagère (photo,
-  code-barres, à la main, import) se placeront après cet espace.
-  « ＋ Espace après un livre… » : touchez ensuite le livre après lequel laisser l'espace.
-- Photo d'étagère : sous « Ranger dans », cochez « Laisser un espace (serre-livre) entre
-  les livres déjà présents et ces nouveaux livres ».
-- L'espace est marqué par un serre-livre dans la pièce 3D. Touchez-le pour :
-  changer sa largeur (petit, moyen, grand), le déplacer d'un livre à gauche ou à droite,
-  ou le retirer. Le menu d'étagère peut aussi retirer tous les espaces de l'étagère.
-- ↶ annule (et ↷ rétablit) l'ajout, le déplacement, le changement de largeur et le
-  retrait d'un espace.
-- Si vous déplacez ou supprimez le livre qui tient le serre-livre, l'espace reste entre
-  les mêmes livres. « Ranger automatiquement » retire les espaces des meubles rangés
-  (↶ les remet).
+- En haut de la page, des puces avec leur nombre : Tout · Doublons · Non reconnus ·
+  Incertains · Sans couverture.
+- « Doublons possibles » : chaque groupe montre les fiches CÔTE À CÔTE (2 colonnes,
+  même sur iPhone SE). Les différences (auteur, éditeur, année, ISBN, notes,
+  couverture…) sont surlignées en doré ; « — » signale une information manquante.
+  La raison du rapprochement est indiquée (même ISBN, même série et tome, même titre
+  et auteur).
+- Sous chaque fiche : son emplacement réel (meuble · étagère · position en partant de
+  la gauche).
+- Un seul geste pour choisir :
+  « ✓ Garder celle-ci » : les autres fiches vont à la corbeille (restaurables).
+  « ⇄ Fusionner en une fiche » : garde la fiche la plus complète, à sa place, et la
+  complète avec ce qui manque dans les autres (notes ajoutées, meilleure note gardée).
+  « Garder les 2 (2 exemplaires) » : vous avez vraiment plusieurs exemplaires ;
+  l'alerte disparaît pour ce groupe (elle revient si un nouvel exemplaire arrive).
+  « ◎ Voir dans la bibliothèque » : la pièce 3D montre les fiches ensemble, numérotées
+  1, 2… (vue « Tous les meubles » si elles sont dans des meubles différents). Le bouton
+  « ↩ À vérifier » ramène à la page.
+- « Livres à compléter » : toucher un livre ouvre DIRECTEMENT sa fiche ouvrage (plus
+  de « Corriger / Agrandir »). « ✓ C'est bon » remplace « Valider ».
+- ↶ annule chaque choix (garder, fusionner, garder les 2, c'est bon).
 
 Vos données
-- Rien ne change pour vos étagères tant que vous n'y ajoutez pas d'espace.
-- L'espace est rangé avec le livre qui le précède : il part dans les sauvegardes et la
-  synchronisation, et se retrouve sur l'iPhone, l'iPad, le Mac et le PC. Un appareil
-  resté sur une ancienne version affiche simplement les livres collés.
-- Fonctionne sur iPhone (Safari et application installée), iPad, Mac et PC, aussi en mode
-  économie.
+- Rien n'est jamais supprimé sans votre geste. « Garder les 2 » ajoute seulement au
+  livre la liste des autres exemplaires acceptés : elle part dans les sauvegardes et la
+  synchronisation. Une ancienne version l'ignore simplement.
+- Fonctionne sur iPhone (Safari et application installée, aussi iPhone SE), iPad, Mac
+  et PC, aussi en mode économie et en mode sombre.
 
 Aide
-- Aide (?) > Ranger et organiser > « Laisser un espace sur une étagère » (nouveau).
-  La visite guidée en parle à l'étape des numéros d'étagère.
+- Aide (?) > Ajouter des livres > « Régler les doublons » (nouveau) et « Vérifier une
+  reconnaissance » (mis à jour). La visite guidée en parle à l'étape « Les vues ».

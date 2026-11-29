@@ -1,0 +1,42 @@
+SCANIBOOK V2.72 – « À vérifier » simplifié : doublons côte à côte
+=====================================================================
+
+Le problème
+- La page « À vérifier » mélangeait toutes les alertes dans une grille de cartes,
+  chacune avec « Corriger », « Agrandir » et « Valider ».
+- Pour un doublon, on ne voyait pas l'autre fiche : impossible de comparer les deux
+  versions ni de savoir où se trouvait chaque exemplaire dans la bibliothèque.
+
+Ce qui change
+- En haut de la page, des puces avec leur nombre : Tout · Doublons · Non reconnus ·
+  Incertains · Sans couverture.
+- « Doublons possibles » : chaque groupe montre les fiches CÔTE À CÔTE (2 colonnes,
+  même sur iPhone SE). Les différences (auteur, éditeur, année, ISBN, notes,
+  couverture…) sont surlignées en doré ; « — » signale une information manquante.
+  La raison du rapprochement est indiquée (même ISBN, même série et tome, même titre
+  et auteur).
+- Sous chaque fiche : son emplacement réel (meuble · étagère · position en partant de
+  la gauche).
+- Un seul geste pour choisir :
+  « ✓ Garder celle-ci » : les autres fiches vont à la corbeille (restaurables).
+  « ⇄ Fusionner en une fiche » : garde la fiche la plus complète, à sa place, et la
+  complète avec ce qui manque dans les autres (notes ajoutées, meilleure note gardée).
+  « Garder les 2 (2 exemplaires) » : vous avez vraiment plusieurs exemplaires ;
+  l'alerte disparaît pour ce groupe (elle revient si un nouvel exemplaire arrive).
+  « ◎ Voir dans la bibliothèque » : la pièce 3D montre les fiches ensemble, numérotées
+  1, 2… (vue « Tous les meubles » si elles sont dans des meubles différents). Le bouton
+  « ↩ À vérifier » ramène à la page.
+- « Livres à compléter » : toucher un livre ouvre DIRECTEMENT sa fiche ouvrage (plus
+  de « Corriger / Agrandir »). « ✓ C'est bon » remplace « Valider ».
+- ↶ annule chaque choix (garder, fusionner, garder les 2, c'est bon).
+
+Vos données
+- Rien n'est jamais supprimé sans votre geste. « Garder les 2 » ajoute seulement au
+  livre la liste des autres exemplaires acceptés : elle part dans les sauvegardes et la
+  synchronisation. Une ancienne version l'ignore simplement.
+- Fonctionne sur iPhone (Safari et application installée, aussi iPhone SE), iPad, Mac
+  et PC, aussi en mode économie et en mode sombre.
+
+Aide
+- Aide (?) > Ajouter des livres > « Régler les doublons » (nouveau) et « Vérifier une
+  reconnaissance » (mis à jour). La visite guidée en parle à l'étape « Les vues ».
