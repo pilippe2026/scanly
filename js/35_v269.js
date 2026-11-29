@@ -63,11 +63,13 @@ window.addEventListener('scanly-gb69', () => {
         <div class="btns"><button type="button" class="btn s" id="pGbTest69">${T28('Enregistrer et tester')}</button><span class="hint" id="pGbMsg69" style="align-self:center">${has ? T28('Clé enregistrée') : ''}</span></div></div>`);
       $('#pGbTest69').onclick = async () => {
         const v = $('#pGbKey69').value.trim(); if (v) localStorage.setItem('scanly_gbkey', v); else localStorage.removeItem('scanly_gbkey');
-        GB69.down = false; GB69.warned = false; GB69.why = ''; const m = $('#pGbMsg69'); m.innerHTML = '<span class="spin"></span> Test…';
+        GB69.down = false; GB69.warned = false; GB69.why = ''; try { localStorage.removeItem('scanly_gb69_gem'); } catch (e) {}   /* la clé Gemini est réessayée (Books API activée depuis ?) */ const m = $('#pGbMsg69'); m.innerHTML = '<span class="spin"></span> Test…';
         const k = gbKey69();
         try { await SCANLY_SOURCES.request('https://www.googleapis.com/books/v1/volumes?q=isbn:9782070612758&maxResults=1', 'json', {force: true, extra: k ? '&key=' + encodeURIComponent(k.k) : ''});
           m.textContent = k ? (k.src === 'books' ? T28('Google Books répond : clé valable') : T28('Google Books accepte votre clé Gemini')) : T28('Google Books répond sans clé');
-        } catch (e) { m.textContent = T28('Google Books refuse') + ' (' + e.message + ')' + (k ? '' : ' – ' + T28('ajoutez une clé')); }
+        } catch (e) { if (k && k.src === 'gemini' && /HTTP 40[03]/.test(e.message)) { try { localStorage.setItem('scanly_gb69_gem', hash69(k.k)); } catch (er) {}
+            m.textContent = T28('Votre clé Gemini n’est pas autorisée pour Google Books : activez « Books API » sur son projet Google Cloud (voir l’aide « Couvertures automatiques »), ou collez une clé Google Books ici.'); }
+          else m.textContent = T28('Google Books refuse') + ' (' + e.message + ')' + (k ? '' : ' – ' + T28('ajoutez une clé')); }
       };
     }
     const cov = $('#pCov');
@@ -128,7 +130,7 @@ if (typeof themes51 === 'function') {
       kw: 'couverture couvertures automatique manquante absente google books cle open library bnf image',
       steps: [
         {x: 'Après un scan, SCANIBOOK cherche seul la couverture de chaque livre (Google Books, Open Library, BnF). Google Books n’accepte plus les recherches sans clé : sans clé, les couvertures viennent d’Open Library et de la BnF, et certaines peuvent manquer.'},
-        {x: 'Pour en trouver beaucoup plus, collez ici une clé Google Books (gratuite) puis « Enregistrer et tester ». Votre clé Gemini est essayée automatiquement si Google l’accepte.', prep: () => settings51('#pGbKey69'), sel: '#pGbKey69'},
+        {x: 'Votre clé Gemini peut aussi servir aux couvertures : sur console.cloud.google.com, choisissez le projet de cette clé, Bibliothèque › « Books API » › Activer ; dans Identifiants, la clé ne doit pas être limitée à la seule « Generative Language API ». Puis touchez ici « Enregistrer et tester » (champ vide = test de la clé Gemini). Vous pouvez aussi coller une clé Google Books à part.', prep: () => settings51('#pGbKey69'), sel: '#pGbKey69'},
         {x: 'Ce bouton cherche en arrière-plan la couverture de tous les livres qui n’en ont pas encore (par exemple ceux scannés récemment).', prep: () => settings51('#pCovMiss69'), sel: '#pCovMiss69'},
         {x: 'Pour un seul livre : touchez le livre en haut de la fiche, puis « Couverture » › « Chercher la couverture sur Internet ». Si rien n’est trouvé, « Ajouter une couverture » permet de la photographier.'}
       ]});

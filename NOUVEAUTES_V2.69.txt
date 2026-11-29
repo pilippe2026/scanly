@@ -40,3 +40,11 @@ Créer une clé Google Books (gratuit, 2 minutes)
 Aide
 - Aide (?) > Réglages > « Couvertures automatiques » (4 étapes).
   La visite guidée en parle aussi (Profil et paramètres).
+
+Correctif (même version 2.69)
+- Votre clé Gemini n'était jamais envoyée à Google Books avant la V2.69 : c'est pour
+  cela que les couvertures manquaient malgré la clé. Depuis la V2.69, elle est essayée ;
+  Google ne l'accepte que si « Books API » est activée sur le projet Google Cloud de la clé.
+- Paramètres > Clé Google Books > « Enregistrer et tester » (champ vide) réessaie
+  maintenant la clé Gemini, même si elle avait été refusée avant, et dit clairement
+  quoi activer si Google la refuse encore.
