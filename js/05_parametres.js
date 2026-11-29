@@ -93,7 +93,7 @@ function openSettings() {
     <div class="btns"><button class="btn s" id="pBiblioClear">Effacer le cache des recherches</button></div>
     <div class="step">Univers général</div>
     <div class="thcards" id="pTheme">${Object.entries(THEMES).map(([k, t]) => `<div class="thcard ${k === theme ? 'on' : ''}" data-th="${k}" title="${esc(t.tip || '')}"><img src="${t.img}" alt=""><b>${I(k)}${t.name}</b></div>`).join('')}</div>
-    <p class="hint">Chaque meuble peut avoir son propre univers : liste ci-dessous, ou bouton épingle en haut à droite de la pièce.</p>
+    <p class="hint">Chaque meuble garde sa propre ambiance : choisissez-la en haut à droite de la pièce quand le meuble est affiché, elle est enregistrée aussitôt. Vous pouvez aussi la changer dans la liste ci-dessous. L'univers général s'applique aux meubles qui n'ont pas encore d'ambiance et à la vue « Tous les meubles ».</p>
     <div class="step" style="margin-top:22px">Intelligence artificielle – Google Gemini</div>
     <p class="hint">Clé gratuite sur <b>aistudio.google.com</b> → « Get API key ». Elle est stockée uniquement sur ce PC.</p>
     <label class="l">Clé API</label><input class="fld" id="pKey" type="password" value="${esc(cfg.key)}" placeholder="AIza…" autocomplete="off">

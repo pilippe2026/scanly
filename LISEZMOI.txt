@@ -1,3 +1,34 @@
+SCANIBOOK V2.68 – Une ambiance par meuble, enregistrée automatiquement
+=====================================================================
+
+Le problème
+- L'univers de la pièce (salon, loft, grande bibliothèque…) était commun à tous les
+  meubles. Pour qu'un meuble garde le sien, il fallait penser à toucher le petit bouton
+  épingle après l'avoir choisi ; sinon, le choix changeait aussi tous les autres meubles.
+
+Ce qui change
+- Quand un meuble est affiché, l'univers choisi en haut à droite de la pièce est
+  enregistré aussitôt pour CE meuble. Aucun autre bouton à toucher. Un message confirme :
+  « Ambiance … enregistrée pour … ».
+- En passant d'un meuble à l'autre, chacun s'affiche avec sa propre ambiance.
+- L'ambiance nuit (☾ Nuit, dans le menu Vue) est elle aussi enregistrée par meuble.
+- « ↺ Univers général », en bas de la liste des univers, rend un meuble à l'univers commun.
+- Vue « Tous les meubles » : l'univers et la nuit choisis restent les réglages généraux,
+  utilisés par les meubles qui n'ont pas encore leur propre ambiance.
+- Paramètres > Meubles : la liste des univers par meuble est toujours là.
+
+Vos données
+- Les meubles existants gardent l'ambiance qu'ils avaient : ceux qui suivaient l'univers
+  général le suivent toujours, jusqu'à ce que vous leur en choisissiez une.
+- L'ambiance est rangée avec le meuble : elle part dans les sauvegardes et la
+  synchronisation, et se retrouve sur l'iPhone, l'iPad, le Mac et le PC.
+
+Aide
+- Aide (?) > « Changer de décor (ambiance par meuble) » : nouvelles étapes. La visite
+  guidée en parle aussi.
+
+----------------------------------------------------------------------
+
 SCANIBOOK V2.67 – Un cadre par livre sur les tranches larges et illustrées
 ==========================================================================
 
