@@ -1,0 +1,35 @@
+SCANIBOOK V2.71 – Laisser un espace (serre-livre) entre des livres d'une étagère
+=====================================================================
+
+Le problème
+- Sur une étagère, les livres ajoutés après une première série se plaçaient toujours
+  collés aux livres déjà présents. Impossible de laisser une séparation entre les deux.
+
+Ce qui change
+- Menu d'étagère (toucher le rond numéroté de l'étagère) :
+  « ＋ Espace au bout (pour les prochains livres) » laisse une place après les livres
+  déjà rangés. Les livres que vous ajouterez ensuite sur cette étagère (photo,
+  code-barres, à la main, import) se placeront après cet espace.
+  « ＋ Espace après un livre… » : touchez ensuite le livre après lequel laisser l'espace.
+- Photo d'étagère : sous « Ranger dans », cochez « Laisser un espace (serre-livre) entre
+  les livres déjà présents et ces nouveaux livres ».
+- L'espace est marqué par un serre-livre dans la pièce 3D. Touchez-le pour :
+  changer sa largeur (petit, moyen, grand), le déplacer d'un livre à gauche ou à droite,
+  ou le retirer. Le menu d'étagère peut aussi retirer tous les espaces de l'étagère.
+- ↶ annule (et ↷ rétablit) l'ajout, le déplacement, le changement de largeur et le
+  retrait d'un espace.
+- Si vous déplacez ou supprimez le livre qui tient le serre-livre, l'espace reste entre
+  les mêmes livres. « Ranger automatiquement » retire les espaces des meubles rangés
+  (↶ les remet).
+
+Vos données
+- Rien ne change pour vos étagères tant que vous n'y ajoutez pas d'espace.
+- L'espace est rangé avec le livre qui le précède : il part dans les sauvegardes et la
+  synchronisation, et se retrouve sur l'iPhone, l'iPad, le Mac et le PC. Un appareil
+  resté sur une ancienne version affiche simplement les livres collés.
+- Fonctionne sur iPhone (Safari et application installée), iPad, Mac et PC, aussi en mode
+  économie.
+
+Aide
+- Aide (?) > Ranger et organiser > « Laisser un espace sur une étagère » (nouveau).
+  La visite guidée en parle à l'étape des numéros d'étagère.
