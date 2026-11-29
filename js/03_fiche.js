@@ -604,29 +604,64 @@ async function openOrigin(b, options = {}) {
   await load(src);attachToolEnhance18(b,'origin');
 }
 /* V2.65 : l'image de l'outil « Séparer » garde le ratio réel de la photo (avant : largeur minimale
-   260 px + object-fit:fill = tranche fine étirée et déformée, surtout après une séparation). */
-function fitSplit65(I) {
-  const fit = () => { if (!I.isConnected) { removeEventListener('resize', fit); return; } const nw = I.naturalWidth, nh = I.naturalHeight; if (!nw || !nh) return;
-    const vh = (window.visualViewport && visualViewport.height) || innerHeight, body = I.closest('.mbody'), r = nw / nh;
+   260 px + object-fit:fill = tranche fine étirée et déformée, surtout après une séparation).
+   V2.66 : zoom proportionnel (jamais déformé) pour placer finement les coupures : boutons − / +,
+   pincement à deux doigts, Ctrl + molette (ou pincement du pavé tactile) ; glisser = se déplacer,
+   toucher sans glisser = placer / retirer une coupure. L'outil repart toujours à la taille initiale
+   (après « Séparer » et en changeant de livre ‹ ›). */
+const ZL66 = [1, 1.5, 2, 3, 4, 6, 8];
+function splitZoom66(I, V, onTap) {
+  const st = {z: 1, w0: 0, h0: 0};
+  const lbl = () => { const l = $('#spZl'); if (l) l.textContent = Math.round(st.z * 100) + ' %'; const o = $('#spZo'), i = $('#spZi'), f = $('#spZf');
+    if (o) o.disabled = st.z <= 1; if (i) i.disabled = st.z >= ZL66[ZL66.length - 1]; if (f) f.disabled = st.z === 1; };
+  const base = () => { const nw = I.naturalWidth, nh = I.naturalHeight; if (!nw || !nh) return false;
+    const vh = (window.visualViewport && visualViewport.height) || innerHeight, body = V.closest('.mbody'), r = nw / nh;
     const maxH = Math.max(160, vh * .62), maxW = Math.max(60, Math.min(560, (body ? body.clientWidth - 8 : innerWidth - 40)));
-    let h = maxH, w = h * r; if (w > maxW) { w = maxW; h = w / r; }
-    I.style.width = Math.round(w) + 'px'; I.style.height = Math.round(h) + 'px'; };
+    let h = maxH, w = h * r; if (w > maxW) { w = maxW; h = w / r; } st.w0 = w; st.h0 = h; st.maxW = maxW; return true; };
+  // applique le zoom z en gardant fixe le point (cx, cy) de la vue (coordonnées dans la vue)
+  const apply = (z, cx, cy) => { if (!st.w0 && !base()) return; z = Math.max(1, Math.min(ZL66[ZL66.length - 1], z));
+    const ow = I.offsetWidth || st.w0, oh = I.offsetHeight || st.h0, vw = V.clientWidth || st.w0, vhh = V.clientHeight || st.h0;
+    if (cx == null) { cx = vw / 2; cy = vhh / 2; }
+    const fx = (V.scrollLeft + cx) / ow, fy = (V.scrollTop + cy) / oh, w = st.w0 * z, h = st.h0 * z;
+    st.z = z; I.style.width = Math.round(w) + 'px'; I.style.height = Math.round(h) + 'px';
+    V.style.width = Math.round(Math.min(Math.max(st.w0, w), st.maxW)) + 'px'; V.style.height = Math.round(st.h0) + 'px';
+    V.style.overflow = z > 1 ? 'auto' : 'hidden'; V.scrollLeft = fx * w - cx; V.scrollTop = fy * h - cy; lbl(); };
+  const fit = () => { if (!V.isConnected) { removeEventListener('resize', fit); return; } if (!base()) return; apply(st.z === 1 ? 1 : st.z); if (st.z === 1) { V.scrollLeft = 0; V.scrollTop = 0; } };
+  const step = d => { const i = ZL66.findIndex(v => v >= st.z - 1e-3); const j = d > 0 ? (ZL66[i] > st.z + 1e-3 ? i : i + 1) : (i > 0 ? i - 1 : 0); apply(ZL66[Math.max(0, Math.min(ZL66.length - 1, j))]); };
+  const reset = () => { apply(1); V.scrollLeft = 0; V.scrollTop = 0; };
+  // gestes : 1 doigt / souris = déplacer (ou toucher = coupure), 2 doigts = zoom
+  const P = new Map(); let moved = false, pinch = null, downTarget = null;
+  const local = (x, y) => { const r = V.getBoundingClientRect(); return [x - r.left, y - r.top]; };
+  V.addEventListener('pointerdown', e => { if (e.button > 0) return; P.set(e.pointerId, {x: e.clientX, y: e.clientY}); try { V.setPointerCapture(e.pointerId); } catch (er) {}
+    if (P.size === 1) { moved = false; downTarget = e.target; } else if (P.size === 2) { const [p, q] = [...P.values()]; pinch = {d: Math.hypot(p.x - q.x, p.y - q.y) || 1, z: st.z}; moved = true; } });
+  V.addEventListener('pointermove', e => { const o = P.get(e.pointerId); if (!o) return; const dx = e.clientX - o.x, dy = e.clientY - o.y;
+    if (P.size >= 2 && pinch) { o.x = e.clientX; o.y = e.clientY; const [p, q] = [...P.values()], [cx, cy] = local((p.x + q.x) / 2, (p.y + q.y) / 2); apply(pinch.z * Math.hypot(p.x - q.x, p.y - q.y) / pinch.d, cx, cy); return; }
+    if (!moved && Math.hypot(dx, dy) < 7) return; moved = true; V.scrollLeft -= dx; V.scrollTop -= dy; o.x = e.clientX; o.y = e.clientY; });
+  const up = e => { if (!P.has(e.pointerId)) return; P.delete(e.pointerId); if (P.size < 2) pinch = null;
+    if (!P.size && !moved && e.type === 'pointerup') onTap(e.clientX, downTarget); if (!P.size) moved = false; };
+  V.addEventListener('pointerup', up); V.addEventListener('pointercancel', up);
+  V.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); const [cx, cy] = local(e.clientX, e.clientY); apply(st.z * Math.exp(-e.deltaY / 200), cx, cy); }, {passive: false});
+  V.addEventListener('gesturestart', e => e.preventDefault());   // Safari : pas de zoom de la page entière
   if (I.complete) fit(); I.addEventListener('load', fit); addEventListener('resize', fit);
+  return {step, reset, get z() { return st.z; }};
 }
 function openSplit(b) {
   openModal(`<div class="dhead"><h3>Séparer en plusieurs livres</h3><button class="x" data-close>×</button></div><div class="mbody">
-    <p class="hint" style="margin-top:0">Clique sur la tranche à chaque frontière entre deux livres (clic sur une ligne pour la retirer). Chaque morceau deviendra un livre séparé, à la même place sur l'étagère${cfg.key ? ', puis l\'IA lira son titre' : ''}.</p>
-    <div style="display:flex;justify-content:center"><div id="spW" style="position:relative;display:inline-block;cursor:crosshair;line-height:0"><img id="spI" src="${spineURL(b)}" alt="" style="height:62vh;width:auto;max-width:none;display:block;-webkit-user-select:none;user-select:none;box-shadow:0 4px 14px rgba(0,0,0,.3)" draggable="false"></div></div>
+    <p class="hint" style="margin-top:0">Touche la tranche à chaque frontière entre deux livres (touche une ligne pour la retirer). Pour viser juste, zoome avec + / − ou en pinçant (Ctrl + molette sur ordinateur) puis fais glisser pour te déplacer : l'image n'est jamais déformée. Chaque morceau deviendra un livre séparé, à la même place sur l'étagère${cfg.key ? ', puis l\'IA lira son titre' : ''}.</p>
+    <div class="sp66bar" style="display:flex;justify-content:center;align-items:center;gap:8px;margin:0 0 8px"><button type="button" class="btn s sm" id="spZo" aria-label="Dézoomer">−</button><span id="spZl" style="min-width:52px;text-align:center;font-variant-numeric:tabular-nums">100 %</span><button type="button" class="btn s sm" id="spZi" aria-label="Zoomer">+</button><button type="button" class="btn s sm" id="spZf">Taille initiale</button></div><div style="display:flex;justify-content:center"><div id="spV" style="position:relative;overflow:hidden;-webkit-overflow-scrolling:touch;touch-action:none;max-width:100%;box-shadow:0 4px 14px rgba(0,0,0,.3)"><div id="spW" style="position:relative;display:inline-block;vertical-align:top;cursor:crosshair;line-height:0"><img id="spI" src="${spineURL(b)}" alt="" style="height:62vh;width:auto;max-width:none;display:block;-webkit-user-select:none;user-select:none" draggable="false"></div></div></div>
     <div class="btns"><span class="hint" id="spN" style="align-self:center">1 livre</span><span class="tsp"></span><button class="btn s" data-close>Annuler</button><button class="btn g" id="spOk" disabled>Séparer</button></div></div>`, 'sm');
-  let cuts = [],splitBusy=false; const W = $('#spW'), I = $('#spI'); fitSplit65(I);
+  let cuts = [],splitBusy=false; const W = $('#spW'), I = $('#spI');
+  const tap = (x, t) => { const l = t && t.closest && t.closest('.spl'); if (l) { cuts.splice(+l.dataset.i, 1); return draw(); } const r = I.getBoundingClientRect(), f = (x - r.left) / r.width; if (f > .03 && f < .97) { cuts.push(f); cuts.sort((a, c) => a - c); draw(); } };
+  const Z = splitZoom66(I, $('#spV'), tap); $('#spZi').onclick = () => Z.step(1); $('#spZo').onclick = () => Z.step(-1); $('#spZf').onclick = () => Z.reset();
+  const zkey = e => { if (!I.isConnected) return document.removeEventListener('keydown', zkey); if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return; if (e.key === '+' || e.key === '=') Z.step(1); else if (e.key === '-') Z.step(-1); else if (e.key === '0') Z.reset(); };
+  document.addEventListener('keydown', zkey);
   const guard=()=>!splitBusy&&(!cuts.length||confirm('Les coupures non appliquées seront abandonnées. Continuer ?'));modalLeaveGuard=guard;toolNav(b,'split',guard);
   const draw = () => { $$('#spW .spl').forEach(x => x.remove()); cuts.forEach((f, i) => { const d = document.createElement('div'); d.className = 'spl'; d.dataset.i = i;
       d.style.cssText = `position:absolute;top:0;bottom:0;left:calc(${f * 100}% - 4px);width:8px;cursor:pointer;background:linear-gradient(90deg,transparent 3px,#ff00c8 3px,#ff00c8 5px,transparent 5px)`; W.appendChild(d); });
     $('#spN').textContent = (cuts.length + 1) + ' livre' + (cuts.length ? 's' : ''); $('#spOk').disabled = !cuts.length; };
-  W.onclick = e => { const l = e.target.closest('.spl'); if (l) { cuts.splice(+l.dataset.i, 1); return draw(); } const r = I.getBoundingClientRect(), f = (e.clientX - r.left) / r.width; if (f > .03 && f < .97) { cuts.push(f); cuts.sort((a, c) => a - c); draw(); } };
   $('#spOk').onclick = async () => {
     if(!await safetyPoint18('Avant séparation de livres'))return;
-    splitBusy=true;$('#spOk').innerHTML = '<span class="spin"></span>'; const im = await srcToImg(b.spineImg), w = im.naturalWidth, h = im.naturalHeight, originalWidth=b.wU, originalQuad=b.quad?b.quad.map(p=>p.slice()):null,originalRef=b.srcRef?{...b.srcRef}:null, fr = [0, ...cuts, 1], made = [];
+    splitBusy=true;Z.reset();$('#spOk').innerHTML = '<span class="spin"></span>'; const im = await srcToImg(b.spineImg), w = im.naturalWidth, h = im.naturalHeight, originalWidth=b.wU, originalQuad=b.quad?b.quad.map(p=>p.slice()):null,originalRef=b.srcRef?{...b.srcRef}:null, fr = [0, ...cuts, 1], made = [];
     pushUndo(`Séparation de « ${dispTitle(b)} »`);
     const row = books.filter(x => x.caseId === b.caseId && (x.row || 1) === (b.row || 1)).sort((p, q) => (p.position || 0) - (q.position || 0)), at = row.indexOf(b);
     for (let j = 0; j < fr.length - 1; j++) { const x0 = Math.round(fr[j] * w), x1 = Math.max(x0 + 2, Math.round(fr[j + 1] * w)), c = document.createElement('canvas'); c.width = x1 - x0; c.height = h; c.getContext('2d').drawImage(im, x0, 0, x1 - x0, h, 0, 0, x1 - x0, h);

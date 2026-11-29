@@ -1,0 +1,25 @@
+SCANIBOOK V2.66 – Zoom précis dans « Séparer en plusieurs livres »
+==================================================================
+
+Le besoin
+- Pour bien placer la ligne de séparation entre deux livres, il faut pouvoir zoomer sur la
+  tranche, sans que l'image soit déformée, puis retrouver la vue normale une fois la
+  séparation faite.
+
+Ce qui change
+- Nouvelle barre de zoom au-dessus de la tranche : − / 100 % / + et « Taille initiale ».
+- Zoom aussi en pinçant à deux doigts (iPhone, iPad) ou avec Ctrl + molette / pincement du
+  pavé tactile (Mac, PC). Touches + / − / 0 au clavier.
+- Le zoom agrandit l'image dans les deux sens à la fois : elle n'est jamais étirée ni déformée
+  (jusqu'à 800 %).
+- Dans l'image zoomée : faire glisser = se déplacer ; toucher (ou cliquer) sans glisser =
+  placer une coupure ; toucher une ligne = la retirer. Les coupures restent exactement au
+  bon endroit quel que soit le zoom.
+- Après « Séparer », et en passant au livre précédent / suivant (‹ ›), l'outil revient
+  automatiquement à la taille initiale de la tranche.
+- Fonctionne partout (iPhone / iPad en appli ou Safari, Mac, PC) ; léger : une seule image
+  redimensionnée, aucune animation (mode économie respecté).
+
+Aide
+- Aide (?) > « Séparer une tranche en plusieurs livres » : nouvelle étape sur le zoom (aussi
+  dans la visite guidée).
