@@ -1,3 +1,46 @@
+SCANIBOOK V2.67 – Un cadre par livre sur les tranches larges et illustrées
+==========================================================================
+
+Le problème
+- Sur une photo d'étagère de romans d'une même série (ici 11 tomes de « Gardiens des
+  Cités Perdues »), la reconnaissance donnait 19 cadres pour 13 livres : beaucoup de
+  tranches étaient coupées en deux, et la bande sombre du côté d'un livre vu de biais
+  devenait un « livre » à part.
+- Cause : le découpage cherche les bords verticaux. Sur une tranche large et illustrée,
+  le dessin en contient des dizaines. L'application ne suivait la lecture de l'IA (qui,
+  elle, compte bien les livres) que si le découpage trouvait à peu près le même nombre de
+  morceaux. Ici il en trouvait trois fois trop, et la lecture de l'IA était ignorée.
+
+Ce qui change
+- La lecture de l'IA guide aussi le découpage quand ses livres sont nettement plus larges
+  que les morceaux trouvés. Chaque bord est ensuite recalé sur le bord net le plus proche.
+- Livre oublié par l'IA : dans le trou, seuls les bords qui donnent des livres de largeur
+  plausible sont gardés, et non plus les traits du dessin.
+- Une bande étroite et sombre entre deux tranches larges (le côté d'un livre vu de biais)
+  n'est plus prise pour un livre.
+
+Mesures (test SCANLY_TESTS/test_v267.js, sur votre photo, 11 tomes annotés à la main)
+- IA précise : 0 % de cadres à reprendre (V2.66 : 236 %, avec 19 cadres pour 13 livres).
+- IA imprécise (boîtes décalées, un livre oublié) : 2,3 % en moyenne (V2.66 : environ
+  200 %). L'objectif est d'au plus 5 %.
+- Ancienne photo de 48 BD : aucun recul (4,2 %).
+
+« Ajuster le détourage » tient dans l'écran
+- La photo prend la place libre au lieu d'une hauteur fixe. Les réglages sont rangés en
+  deux lignes sur iPhone, et en une seule ligne quand le téléphone est couché. Les boutons
+  « Détection automatique » et « Rectangle droit » sont visibles sans faire défiler, sur
+  iPhone (debout, couché, SE), iPad, Mac et PC. Les boutons font au moins 40 px pour le doigt.
+- « Détection automatique » retrouve les bords exacts dès que le cadre couvre le livre.
+  S'il n'en couvre que la moitié (cadres faits avec la V2.66), élargissez-le d'abord à peu
+  près, puis touchez le bouton. Le plus simple pour ces livres est de refaire l'analyse de
+  la photo.
+
+Aide
+- Aide (?) > « Agrandir ou ajuster une tranche » et « Vérifier une reconnaissance » :
+  nouvelles étapes pour ces changements.
+
+----------------------------------------------------------------------
+
 SCANIBOOK V2.61 – L'aide à jour de toutes les nouveautés
 =======================================================
 
