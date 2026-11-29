@@ -137,7 +137,7 @@ function openBarcode(onCode, title = 'Scanner le code-barres ISBN') {
     try { const o = await gemini([{text: 'Lis le code-barres EAN-13 / ISBN visible sur cette image (chiffres imprimés sous le code-barres, ou mention ISBN). Réponds en JSON {"isbn":"chiffres uniquement, ou null"}.'}, {inlineData: {mimeType: 'image/jpeg', data: src.split(',')[1]}}], {json: true});
       const n = cleanIsbn(o.isbn); if (n.length >= 10) found(n); else $('#bcMsg').textContent = 'Code non lu : rapproche le livre, évite les reflets et réessaie.';
     } catch (e) { $('#bcMsg').textContent = e.message; } };
-  $('#bcOk').onclick = () => found($('#bcIn').value); $('#bcIn').onkeydown = e => e.key === 'Enter' && found($('#bcIn').value);
+  $('#bcOk').onclick = () => found($('#bcIn').value); $('#bcIn').onkeydown = e => { if (e.key === 'Enter') found($('#bcIn').value); }; // V2.73
   $('#bcRead').onclick = () => { const v = $('#bcVid'); if (!v || !v.videoWidth) return toast('Caméra non disponible : utilise une photo ou la saisie'); readImg(resize(v, 1280, .92)); };
   $('#bcFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; const u = URL.createObjectURL(f), img = await srcToImg(u); URL.revokeObjectURL(u);
     if ('BarcodeDetector' in window) { try { const r = await new window.BarcodeDetector({formats: ['ean_13', 'ean_8', 'upc_a']}).detect(img); if (r[0]) return found(r[0].rawValue); } catch (er) {} }

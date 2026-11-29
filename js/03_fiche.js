@@ -714,7 +714,7 @@ function addManual() {
     RES = await gBooks(q, 6); $('#aRes').innerHTML = RES.length ? RES.map((it, i) => { const v = it.volumeInfo || {}, im = v.imageLinks?.smallThumbnail;
       return `<div class="res" data-res="${i}">${im ? `<img src="${esc(im.replace('http://', 'https://'))}" alt="">` : '<span class="ph"></span>'}<div><b>${esc(v.title || '')}</b>${v.subtitle ? ' – ' + esc(v.subtitle) : ''}<div class="hint">${esc((v.authors || []).join(', '))} · ${esc(v.publisher || '')} · ${esc((v.publishedDate || '').slice(0, 4))}</div></div></div>`; }).join('')
       : '<p class="hint">Aucun résultat : utilise la saisie manuelle.</p>'; };
-  $('#aSearch').onclick = search; $('#aQ').onkeydown = e => e.key === 'Enter' && search();
+  $('#aSearch').onclick = search; $('#aQ').onkeydown = e => { if (e.key === 'Enter') search(); }; // V2.73 : ne pas renvoyer false (bloquait la saisie)
   $('#aRes').onclick = e => { const r = e.target.closest('[data-res]'); if (r) fromItem(RES[+r.dataset.res]); };
   $('#aQ').focus();
   const go = async () => { const isbn = $('#aIsbn').value.replace(/[^0-9X]/gi, ''); if (isbn.length < 10) return toast('ISBN invalide');
@@ -723,7 +723,7 @@ function addManual() {
     if (items[0]) return fromItem(items[0]);
     const b = newBook({isbn, caseId: defaultCase()}); toast('ISBN introuvable dans Google Books : complète la fiche'); closeModal(); openBook(b, true); };
   const found = code => { stopCam(); $('#aIsbn').value = code; toast('Code lu : ' + code); go(); };
-  $('#aGo').onclick = go; $('#aIsbn').onkeydown = e => e.key === 'Enter' && go();
+  $('#aGo').onclick = go; $('#aIsbn').onkeydown = e => { if (e.key === 'Enter') go(); };
   $('#aMan').onclick = () => { closeModal(); openBook(newBook({caseId: defaultCase()}), true); };
   $('#aCam').onclick = async () => {
     $('#bcWrap').style.display = 'block';
@@ -740,7 +740,7 @@ function addManual() {
     } catch (e) { $('#bcMsg').textContent = e.message; } };
   // V1.6 : recherche ISBN complète (Google Books + Open Library + IA) et lecteur commun
   $('#aGo').onclick = () => { const v = cleanIsbn($('#aIsbn').value); if (v.length !== 10 && v.length !== 13) return toast('ISBN invalide'); newFromIsbn(v); };
-  $('#aIsbn').onkeydown = e => e.key === 'Enter' && $('#aGo').onclick();
+  $('#aIsbn').onkeydown = e => { if (e.key === 'Enter') $('#aGo').onclick(); }; // V2.73 : « && » renvoyait false = touche annulée
   $('#aCam').onclick = () => openBarcode(newFromIsbn);
 }
 
