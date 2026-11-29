@@ -25,8 +25,10 @@ function renderToolbar() {
 function activeTheme() { const c = curCase !== ALL ? cases.find(x => x.id === curCase) : null; return c && THEMES[c.theme] ? c.theme : theme; }
 function renderThemeBar() {
   const kc = curCase !== ALL ? cases.find(c => c.id === curCase) : null;
-  $('#themeBar').innerHTML = `<div class="ddw down right"><button class="ddt" data-dd title="Univers de la pièce">${I(rt)}<span class="lb">${THEMES[rt].short || THEMES[rt].name}</span><span class="car">▾</span></button><div class="dd">` + Object.entries(THEMES).map(([k, t]) => `<button data-theme="${k}" class="${k === rt ? 'on' : ''}" title="${esc(t.tip || 'Univers ' + t.name)}">${I(k)}<span class="lb">${t.short || t.name}</span></button>`).join('') +
-    (kc ? `<span class="sep"></span><button data-pin class="pin${kc.theme ? ' on' : ''}" title="${kc.theme ? 'Ce meuble a son propre univers (clic : suivre l\'univers général)' : 'Garder cet univers pour ce meuble uniquement'}">${I('pin')}</button>` : '') + '</div></div>';
+  // V2.68 : sur un meuble, l'univers choisi est enregistré pour CE meuble, tout de suite (plus besoin de l'épingle)
+  const tip = kc ? `Ambiance du meuble « ${kc.name} » (enregistrée dès que vous la choisissez)` : 'Univers général (meubles sans ambiance propre)';
+  $('#themeBar').innerHTML = `<div class="ddw down right"><button class="ddt" data-dd title="${esc(tip)}">${I(rt)}<span class="lb">${THEMES[rt].short || THEMES[rt].name}</span><span class="car">▾</span></button><div class="dd">` + Object.entries(THEMES).map(([k, t]) => `<button data-theme="${k}" class="${k === rt ? 'on' : ''}" title="${esc(t.tip || 'Univers ' + t.name)}">${I(k)}<span class="lb">${t.short || t.name}</span></button>`).join('') +
+    (kc && kc.theme ? `<span class="sep"></span><button data-pin class="pin68" title="Ce meuble reprend l'univers général">↺ <span class="lb">Univers général</span></button>` : '') + '</div></div>';
 }
 function applyTheme() {
   const T = THEMES[rt], lib = $('#v-lib');
@@ -45,11 +47,13 @@ function applyTheme() {
 }
 $('#themeBar').onclick = async e => {
   const kc = curCase !== ALL ? cases.find(c => c.id === curCase) : null;
-  if (e.target.closest('[data-pin]') && kc) { kc.theme = kc.theme ? null : rt; await DB.put('cases', kc);
-    toast(kc.theme ? `Univers « ${THEMES[rt].name} » réservé à « ${kc.name} »` : `« ${kc.name} » suit l'univers général`); return renderRoom(); }
-  const b = e.target.closest('[data-theme]'); if (!b) return;
-  if (kc && kc.theme) { kc.theme = b.dataset.theme; await DB.put('cases', kc); }
-  else { theme = b.dataset.theme; localStorage.setItem('scanly_theme', theme); }
+  if (e.target.closest('[data-pin]') && kc) { kc.theme = null; await DB.put('cases', kc);
+    toast(`« ${kc.name} » reprend l'univers général`); return renderRoom(); }
+  const b = e.target.closest('[data-theme]'); if (!b) return; const k = b.dataset.theme;
+  if (kc) { // V2.68 : enregistrement automatique sur le meuble affiché (synchronisé avec les meubles)
+    if (kc.theme !== k) { kc.theme = k; await DB.put('cases', kc); }
+    toast(`Ambiance « ${THEMES[k].name} » enregistrée pour « ${kc.name} »`);
+  } else { theme = k; localStorage.setItem('scanly_theme', theme); toast(`Univers général : « ${THEMES[k].name} »`); }
   renderRoom(true);
 };
 
