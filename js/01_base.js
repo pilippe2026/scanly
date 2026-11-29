@@ -321,7 +321,24 @@ async function recognize(urls) {
 }
 
 /* ---------- Enrichissement ---------- */
-async function gBooks(q, max = 5, options = {}) { const C=window.CV21;if(C&&C.force)options={...options,force:true}; try { const d=await SCANLY_SOURCES.request(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}&maxResults=${max}&printType=books`,'json',options);if(C)C.ok++;const items=d.items||[];if(/^isbn:/i.test(q)){const id=q.slice(5).replace(/[^0-9X]/gi,'');return items.filter(it=>(it.volumeInfo?.industryIdentifiers||[]).some(x=>SCANLY_SOURCES.validISBN(x.identifier)&&SCANLY_SOURCES.isbn13(x.identifier)===SCANLY_SOURCES.isbn13(id)));}return items;}catch(e){if(C){C.err++;C.msgs.add('Google Books : '+e.message);}options.onError?.('Google Books : '+e.message);return [];} }
+/* V2.69 : Google Books refuse désormais les recherches SANS clé (quota anonyme ramené à 0 : erreur HTTP 429).
+   C'est pour cela que les couvertures n'arrivaient plus après un scan. On utilise maintenant, dans l'ordre :
+   la clé Google Books des Paramètres (scanly_gbkey), sinon la clé Gemini (même compte Google, si l'API Books y est
+   autorisée ; refusée une fois => on ne la réessaie plus), sinon rien. Sans clé valable, Google Books est mis de côté
+   pour la session (plus d'attente inutile) et les couvertures viennent d'Open Library (éditions) et de la BnF (ISBN). */
+const GB69 = {down: false, warned: false, why: ''};
+const hash69 = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) >>> 0; return h.toString(36); };
+function gbKey69() { const k = (localStorage.getItem('scanly_gbkey') || '').trim(); if (k) return {k, src: 'books'};
+  const g = String(cfg.key || '').trim(); if (g && localStorage.getItem('scanly_gb69_gem') !== hash69(g)) return {k: g, src: 'gemini'}; return null; }
+function gbWarn69() { if (GB69.warned) return; GB69.warned = true; try { window.dispatchEvent(new CustomEvent('scanly-gb69', {detail: GB69.why})); } catch (e) {} }
+async function gBooks(q, max = 5, options = {}) { const C=window.CV21;if(C&&C.force)options={...options,force:true};
+  if (GB69.down) { if (C) { C.err++; C.msgs.add('Google Books : ' + GB69.why); } options.onError?.('Google Books : ' + GB69.why); return []; }
+  const url = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}&maxResults=${max}&printType=books`, key = gbKey69();
+  try { const d=await SCANLY_SOURCES.request(url,'json',{...options,extra:key?'&key='+encodeURIComponent(key.k):''});if(C)C.ok++;GB69.ok=true;const items=d.items||[];if(/^isbn:/i.test(q)){const id=q.slice(5).replace(/[^0-9X]/gi,'');return items.filter(it=>(it.volumeInfo?.industryIdentifiers||[]).some(x=>SCANLY_SOURCES.validISBN(x.identifier)&&SCANLY_SOURCES.isbn13(x.identifier)===SCANLY_SOURCES.isbn13(id)));}return items;}
+  catch(e){ const m = String(e.message || '');
+    if (key && key.src === 'gemini' && /HTTP 40[03]/.test(m)) { try { localStorage.setItem('scanly_gb69_gem', hash69(key.k)); } catch (er) {} return gBooks(q, max, {...options, force: true}); }   // clé Gemini non autorisée pour Books : sans clé
+    if (/HTTP (429|40[03])/.test(m)) { GB69.down = true; GB69.why = /429/.test(m) ? (key ? 'quota de la clé dépassé (HTTP 429)' : 'recherches sans clé refusées par Google (HTTP 429)') : 'clé refusée (' + m + ')'; GB69.src = key ? key.src : ''; gbWarn69(); }
+    if(C){C.err++;C.msgs.add('Google Books : '+m);}options.onError?.('Google Books : '+m);return [];} }
 
 function applyGB(b, it, force) {
   const v = it.volumeInfo || {}, s = it.saleInfo || {};
@@ -333,16 +350,35 @@ function applyGB(b, it, force) {
   const p = s.listPrice || s.retailPrice;
   if (p && p.currencyCode === 'EUR' && (force || b.price == null || b.priceSource === 'Estimation IA')) { b.price = p.amount; b.priceSource = 'Google Books'; }
 }
+/* V2.69 : Open Library cherche aussi dans les ÉDITIONS : l'œuvre « Flashback » contient l'édition française
+   « Gardiens des Cités perdues - tome 7 Réminiscences », avec SA couverture et SON ISBN. Avant, seule l'œuvre
+   (titre anglais) était comparée au titre du livre, donc refusée. Recherche plein texte (q=) en préférant le français. */
+const OLF69 = 'key,title,subtitle,author_name,first_publish_year,publisher,isbn,number_of_pages_median,cover_i,editions,editions.key,editions.title,editions.subtitle,editions.isbn,editions.cover_i,editions.publisher,editions.language';
+function olQ69(b) { const au = b.author ? b.author.split(',')[0].trim() : '', parts = [];
+  if (b.series && b.volume && !norm(b.title).includes(norm(b.series))) parts.push(b.series, b.volume);
+  parts.push(b.title); if (au) parts.push(au); return parts.join(' '); }
+async function olSearch69(b, opt = {}) { const p = new URLSearchParams({q: olQ69(b), lang: 'fr', limit: '10', fields: OLF69});
+  return (await SCANLY_SOURCES.request('https://openlibrary.org/search.json?' + p, 'json', opt)).docs || []; }
+function olPick69(b, docs, used) { let first = null; const v = b.volume;
+  for (const d of docs || []) { const au = (d.author_name || []).join(' '), ed = d.editions?.docs?.[0];
+    const cands = []; if (ed) cands.push({t: ed.title, st: ed.subtitle, cov: ed.cover_i, isbn: ed.isbn, pub: ed.publisher, ed: true});
+    cands.push({t: d.title, st: d.subtitle, cov: d.cover_i, isbn: null, pub: null});
+    for (const c of cands) { if (!c.t || !titleMatch21(b, c.t, c.st, au) || v && !volMatch(c.t + ' ' + (c.st || ''), v)) continue;
+      let u = c.cov ? `https://covers.openlibrary.org/b/id/${c.cov}-M.jpg` : null; if (u && used && used(u)) u = null;
+      const m = {doc: d, ed: !!c.ed, u, isbn: (c.isbn || []).find(i => String(i).length === 13) || (c.isbn || [])[0] || null, publisher: (c.pub || [])[0] || ''};
+      if (u) return first && first.isbn && !m.isbn ? {...m, isbn: first.isbn} : m; if (!first) first = m; } }
+  return first; }
 async function openLib(b) {
-  try { const p = new URLSearchParams({title: b.title, limit: '3', fields: 'title,author_name,first_publish_year,publisher,isbn,number_of_pages_median,cover_i'}); if (b.author) p.set('author', b.author.split(',')[0]);
-    const d = await SCANLY_SOURCES.request('https://openlibrary.org/search.json?' + p);
-    const doc = (d.docs || []).find(x => sim(x.title, b.title) >= .5); if (!doc) return;
+  try { const docs = await olSearch69(b), m = olPick69(b, docs);
+    const doc = m ? m.doc : docs.find(x => sim(x.title, b.title) >= .5); if (!doc) return;
     if (!b.author && doc.author_name) b.author = doc.author_name.join(', ');
     if (!b.year && doc.first_publish_year) b.year = doc.first_publish_year;
+    if (!b.publisher && m && m.publisher) b.publisher = m.publisher;
     if (!b.publisher && doc.publisher) b.publisher = doc.publisher[0];
-    if (!b.isbn && doc.isbn) b.isbn = doc.isbn.find(i => i.length === 13) || doc.isbn[0];
+    if (!b.isbn && m && m.isbn) b.isbn = m.isbn;
+    if (!b.isbn && !m && doc.isbn) b.isbn = doc.isbn.find(i => i.length === 13) || doc.isbn[0];
     if (!b.pages && doc.number_of_pages_median) b.pages = doc.number_of_pages_median;
-    if (!b.cover && !b.coverManual && doc.cover_i && titleMatch21(b, doc.title, '', (doc.author_name || []).join(' ')) && volMatch(doc.title, b.volume)) b.cover = `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg`;
+    if (!b.cover && !b.coverManual && m && m.u) b.cover = m.u;
   } catch (e) {}
 }
 /* V1.9.8 : couverture propre à chaque tome */
@@ -391,11 +427,17 @@ async function coverFor21(b, avoid) {
     if (used(u) || !gbMatch21(b, it)) continue;
     const okVol = !v || volMatch(t, v) || volMatch(b.title, v) && sim(b.title, t) >= .8;
     if (okVol) return u; }
-  // 3. Open Library (recherche)
-  try { const p = new URLSearchParams({q: (ser && v ? ser + ' ' + v : b.title) + (au ? ' ' + au : ''), limit: '10', fields: 'title,subtitle,author_name,cover_i'});
-    const C = window.CV21, rr = await SCANLY_SOURCES.request('https://openlibrary.org/search.json?' + p, 'json', C && C.force ? {force: true} : {}); if (C) C.ok++;
-    for (const d of (rr.docs || [])) { const u = d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg` : null; if (!used(u) && titleMatch21(b, d.title, d.subtitle, (d.author_name || []).join(' ')) && (!v || volMatch(d.title + ' ' + (d.subtitle || ''), v))) return u; }
-  } catch (e) { const C = window.CV21; if (C) { C.err++; C.msgs.add('Open Library : ' + e.message); } }
+  // 3. Open Library (recherche dans les œuvres ET leurs éditions, V2.69)
+  const C69 = window.CV21, f69 = C69 && C69.force ? {force: true} : {};
+  try { const m = olPick69(b, await olSearch69(b, f69), used); if (C69) C69.ok++;
+    if (m && m.u) { if (!b.isbn && m.isbn) b.isbn = m.isbn; return m.u; }
+    if (m && m.isbn && !b.isbn) { const u = await tryIsbn(m.isbn); if (u) { b.isbn = m.isbn; return u; } }
+  } catch (e) { if (C69) { C69.err++; C69.msgs.add('Open Library : ' + e.message); } }
+  // 3b. V2.69 : la BnF retrouve l'ISBN de l'édition française (titre + auteur), puis couverture par cet ISBN
+  if (!b.isbn && b.title) try { const rows = await SCANLY_SOURCES.lookup({title: b.title, author: b.author || ''}, f69); if (C69) C69.ok++;
+    const ok = rows.filter(r => r.isbn && titleMatch21(b, r.title, r.subtitle, r.author) && (volMatch(r.title + ' ' + (r.subtitle || ''), v) || norm(r.title) === norm(b.title)));
+    for (const r of ok.slice(0, 3)) { const u = await tryIsbn(r.isbn); if (u) { b.isbn = r.isbn; return u; } }
+  } catch (e) { if (C69) { C69.err++; C69.msgs.add('BnF : ' + e.message); } }
   // 4. l'IA retrouve l'ISBN de l'édition française de ce tome
   if (cfg.key && (ser || b.title)) { try {
     const o = await gemini([{text: `Donne l'ISBN-13 de l'édition française de : « ${b.title} »${ser ? `, série « ${ser} »` : ''}${v ? `, tome ${v}` : ''}${b.author ? `, ${b.author}` : ''}${b.publisher ? `, éditeur ${b.publisher}` : ''}. Si tu n'es pas sûr, null. JSON : {"isbn":"…"}`}], {json: true, timeout: 60000});

@@ -1,4 +1,4 @@
-/* SCANIBOOK V2.16: cached bibliographic requests and conservative BnF supplement. */
+/* SCANIBOOK V2.16: cached bibliographic requests and conservative BnF supplement. V2.69: options.extra (ex. &key=…) ajouté à l’URL au moment de l’appel seulement, jamais dans le cache. */
 (function(){
 'use strict';
 const KEY='scanly_biblio_cache_v1',TTL=30*86400000,NEG=86400000,MAX=150;
@@ -9,7 +9,7 @@ async function request(url,kind='json',options={}){
  const key=kind+':'+url,old=cache[key];if(!options.force&&old&&Date.now()-old.at<((old.value==null||old.value?.totalItems===0||Array.isArray(old.value?.docs)&&!old.value.docs.length||typeof old.value==='object'&&!Object.keys(old.value||{}).length)?NEG:TTL))return old.value;
  if(!options.force&&failures.has(key)&&Date.now()-failures.get(key)<300000)throw new Error('Service temporairement inaccessible ; réessayer dans quelques minutes');
  if(pending.has(key))return pending.get(key);
- const task=(async()=>{const run=async()=>{const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),8000);try{const r=await fetch(url,{signal:ctrl.signal});if(!r.ok)throw new Error('HTTP '+r.status);const value=kind==='json'?await r.json():await r.text();store(key,value);return value;}finally{clearTimeout(timer);}};
+ const task=(async()=>{const run=async()=>{const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),8000);try{const r=await fetch(url+(options.extra||""),{signal:ctrl.signal});if(!r.ok)throw new Error('HTTP '+r.status);const value=kind==='json'?await r.json():await r.text();store(key,value);return value;}finally{clearTimeout(timer);}};
  if(url.startsWith('https://openlibrary.org/')){const q=olQueue.then(async()=>{const wait=Math.max(0,1100-(Date.now()-lastOL));if(wait)await new Promise(r=>setTimeout(r,wait));lastOL=Date.now();return run();});olQueue=q.catch(()=>{});return q;}return run();})();
  pending.set(key,task);try{return await task;}catch(e){failures.set(key,Date.now());throw e;}finally{pending.delete(key);}
 }
