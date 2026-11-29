@@ -29,17 +29,19 @@ const tr72 = s => T28(s);
 /* ---------- doublons : liste et groupes ---------- */
 function dupsOf72(b) { // fiches de la même édition que b (index V2.52), hors souhaits
   const idx = rvIndex52(), seen = new Set(), out = [];
-  for (const k of [isbnKey52(b), serKey52(b), b.title ? 't:' + tn52(b.title) : '']) { const L = k && idx.get(k); if (!L) continue;
+  for (const k of [isbnKey52(b), serKey52(b), 't:' + tn52(b.title)]) { const L = k && idx.get(k); if (!L) continue;
     for (const o of L) { if (o.id === b.id || seen.has(o)) continue; seen.add(o); if (sameEdition18(o, b)) out.push(o); } }
   return out;
 }
 const accepted72 = (a, o) => (Array.isArray(a.dupOK72) && a.dupOK72.includes(o.id)) || (Array.isArray(o.dupOK72) && o.dupOK72.includes(a.id));
-const openDups72 = b => b.wish ? [] : dupsOf72(b).filter(o => !accepted72(b, o));
+const DC72 = {rc: null, m: new Map(), ok: false}; // cache par rendu (même durée de vie que reviewCache18)
+function dc72() { if (DC72.rc !== reviewCache18) { DC72.rc = reviewCache18; DC72.m = new Map(); DC72.ok = books.some(b => Array.isArray(b.dupOK72) && b.dupOK72.length); } return DC72; }
+const openDups72 = b => { if (b.wish) return []; const C = dc72(); let L = C.m.get(b.id); if (!L) { L = dupsOf72(b).filter(o => !accepted72(b, o)); C.m.set(b.id, L); } return L; };
 
 { const before72 = reviewReasons18; // « Garder les 2 » : l'alerte doublon disparaît pour les exemplaires acceptés
   reviewReasons18 = function (b) {
     const had = reviewCache18.has(b.id), r = before72(b);
-    if (!had && r.includes('duplicate') && !openDups72(b).length) { const k = r.indexOf('duplicate'); r.splice(k, 1); }
+    if (!had && r.includes('duplicate') && dc72().ok && !openDups72(b).length) { const k = r.indexOf('duplicate'); r.splice(k, 1); }
     return r;
   }; }
 
@@ -49,7 +51,9 @@ function dupGroups72() { // groupes (union-find) des livres qui ont l'alerte « 
   for (const b of books) { if (!reviewReasons18(b).includes('duplicate')) continue; if (!par.has(b.id)) par.set(b.id, b.id);
     for (const o of openDups72(b)) { if (!par.has(o.id)) par.set(o.id, o.id); const ra = find(b.id), rb = find(o.id); if (ra !== rb) par.set(rb, ra); } }
   const G = new Map(); for (const id of par.keys()) { const r = find(id); (G.get(r) || G.set(r, []).get(r)).push(byId.get(id)); }
-  return [...G.values()].filter(g => g.length > 1).map(g => sorted(g)).sort((a, b) => textNorm18(dispTitle(a[0])).localeCompare(textNorm18(dispTitle(b[0]))));
+  // au plus 4 fiches comparées à la fois (lisible sur iPhone) : les suivantes forment un autre groupe
+  const out = []; for (const g of G.values()) { if (g.length < 2) continue; const S = sorted(g); for (let i = 0; i < S.length; i += 4) { const p = S.slice(i, i + 4); if (p.length > 1) out.push(p); else out[out.length - 1].push(p[0]); } }
+  return out.sort((a, b) => textNorm18(dispTitle(a[0])).localeCompare(textNorm18(dispTitle(b[0]))));
 }
 function dupWhy72(g) {
   const a = g[0], b = g[1], ia = isbnKey52(a);
