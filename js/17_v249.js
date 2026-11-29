@@ -1,5 +1,5 @@
 /* =====================================================================
-   SCANEBOOK V2.49 – « IDENTIFIER AVEC L'IA » FIABLE SUR UNE TRANCHE FINE
+   SCANIBOOK V2.49 – « IDENTIFIER AVEC L'IA » FIABLE SUR UNE TRANCHE FINE
    Avant : l'IA recevait la petite vignette de la tranche (quelques dizaines de pixels de large),
    sans aucun contexte ; sur une BD fine elle ne lisait rien et pouvait inventer un livre
    (ex. « Terre de Fureur » à 85 % au milieu d'une série Trolls de Troy).
@@ -43,7 +43,7 @@ async function spineImages49(b) {
     x.drawImage(im, x0, y0, x1 - x0, y1 - y0, 0, 0, c.width, c.height); x.strokeStyle = '#ff2030'; x.lineWidth = Math.max(3, c.width / 250); x.beginPath();
     Q.forEach((p, i) => { const X = (p[0] - x0) * k, Y = (p[1] - y0) * k; i ? x.lineTo(X, Y) : x.moveTo(X, Y); }); x.closePath(); x.stroke();
     ctx = c.toDataURL('image/jpeg', .9);
-  } catch (e) { console.warn('SCANEBOOK V2.49 photo d\'origine', e); } }
+  } catch (e) { console.warn('SCANIBOOK V2.49 photo d\'origine', e); } }
   if (!sp && b.spineImg) sp = await srcToImg(b.spineImg);
   if (!sp) return {imgs: out, ctx: false};
   // tranche agrandie (jusqu’à 160 px de large ou 2000 px de haut)
@@ -101,4 +101,4 @@ function bindIdent49(b) {
       if (!o.titre && !r.guess) toast(T28('L\'IA ne parvient pas à lire cette tranche : complète le titre à la main'), 4500);
     } catch (er) { btn.disabled = false; btn.textContent = T28('Identifier avec l\'IA'); toast(er.message, 4000); } };
 }
-{ const o = openBook; openBook = function (idOrBook, isNew) { const r = o.apply(this, arguments); try { const b = isNew ? idOrBook : books.find(x => x.id === (idOrBook && idOrBook.id || idOrBook)); if (b) bindIdent49(b); } catch (e) { console.warn('SCANEBOOK V2.49', e); } return r; }; }
+{ const o = openBook; openBook = function (idOrBook, isNew) { const r = o.apply(this, arguments); try { const b = isNew ? idOrBook : books.find(x => x.id === (idOrBook && idOrBook.id || idOrBook)); if (b) bindIdent49(b); } catch (e) { console.warn('SCANIBOOK V2.49', e); } return r; }; }

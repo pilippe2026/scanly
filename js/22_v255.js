@@ -1,5 +1,5 @@
 /* =====================================================================
-   SCANEBOOK V2.55 – ZOOM SUR LE LIVRE DANS LA FICHE OUVRAGE
+   SCANIBOOK V2.55 – ZOOM SUR LE LIVRE DANS LA FICHE OUVRAGE
    Toucher (ou cliquer) le livre de la fiche l'affiche en grand : la couverture,
    ou le dos du livre s'il est tourné côté dos. Toucher / cliquer n'importe où,
    ou la touche Échap, referme le zoom et rend la fiche exactement comme avant

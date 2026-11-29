@@ -1,5 +1,5 @@
 /* =====================================================================
-   SCANEBOOK V2.58 – OUTILS DE TRANCHE ET DE COUVERTURE DANS LA VUE 3D
+   SCANIBOOK V2.58 – OUTILS DE TRANCHE ET DE COUVERTURE DANS LA VUE 3D
    Sous le livre agrandi en 3D, une barre donne accès directement aux outils de la fiche :
    - Tranche : agrandir, ajuster le détourage, redresser, reprendre sur la photo d'origine
      (ou rescanner une zone s'il n'y a pas encore de tranche photographiée) ;

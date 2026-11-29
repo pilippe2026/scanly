@@ -1,5 +1,5 @@
 /* =====================================================================
-   SCANEBOOK V2.41 – DIDACTICIEL INTÉGRÉ
+   SCANIBOOK V2.41 – DIDACTICIEL INTÉGRÉ
    Visite guidée pas à pas : chaque étape met en lumière un élément réel de
    l'écran et le grossit (zoom sur le détail ; dans la pièce 3D, la vue
    zoome vraiment sur une étagère). Proposé à l'ouverture tant qu'il n'a pas
@@ -19,13 +19,13 @@ function vis41(sel) {
 function steps41() {
   const touch = typeof IS_TOUCH !== 'undefined' && IS_TOUCH, hasBooks = typeof books !== 'undefined' && books.some(b => !b.wish);
   return [
-    {t: 'Bienvenue dans SCANEBOOK', x: 'Votre bibliothèque en 3D, rangée comme chez vous. Ce guide vous montre l’essentiel en une minute.'},
+    {t: 'Bienvenue dans SCANIBOOK', x: 'Votre bibliothèque en 3D, rangée comme chez vous. Ce guide vous montre l’essentiel en une minute.'},
     {t: 'La pièce 3D', x: touch ? 'Pincez avec deux doigts pour zoomer, glissez pour vous déplacer, touchez un livre pour ouvrir sa fiche.' : 'Molette pour zoomer, cliquer-glisser pour vous déplacer, clic sur un livre pour ouvrir sa fiche.',
       room: hasBooks, sel: hasBooks ? () => $('#unit .book') : '#viewport'},
     {t: 'Les numéros d’étagère', x: 'Chaque étagère porte son numéro, 1 = en haut. Touchez le rond pour son menu ; maintenez-le pour déplacer toute l’étagère.', grip: true, sel: '#unit .shgrip', need: true},
     {t: 'Vos meubles', x: 'Choisissez le meuble affiché, ou la vue d’ensemble de toute la bibliothèque.', sel: '#caseBar'},
     {t: 'Le décor', x: 'Changez l’ambiance de la pièce : salon, loft, grande bibliothèque…', sel: '#themeBar'},
-    {t: 'Ajouter des livres', x: 'Photographiez une étagère : SCANEBOOK reconnaît les tranches. Vous pouvez aussi importer des photos, scanner des codes-barres, saisir un livre ou importer une liste.', sel: ['#tabs29 [data-tab="add"]', '#hScan', '#fabCam', '.fab']},
+    {t: 'Ajouter des livres', x: 'Photographiez une étagère : SCANIBOOK reconnaît les tranches. Vous pouvez aussi importer des photos, scanner des codes-barres, saisir un livre ou importer une liste.', sel: ['#tabs29 [data-tab="add"]', '#hScan', '#fabCam', '.fab']},
     {t: 'Rechercher', x: 'Un titre, un auteur, une série… La pièce montre aussitôt où se trouve le livre.', sel: '.hsearch'},
     {t: 'Assistant IA', x: 'Posez une question sur votre bibliothèque : recommandations, tomes manquants, où se trouve un livre… L’assistant peut ensuite montrer les livres dans la pièce.', sel: '#hAI'},
     {t: 'Les vues', x: 'Passez de la pièce 3D au catalogue, à la liste, aux séries ou au tableau de bord.', sel: ['#viewCompact19', '#viewSeg']},
@@ -79,14 +79,14 @@ async function go41(i) {
   else if (i === 0) { prev.dataset.act41 = 'close'; prev.textContent = T28('Plus tard'); next.dataset.act41 = 'start'; next.textContent = T28('Commencer la visite'); }
   else { prev.dataset.act41 = 'prev'; prev.textContent = T28('Précédent'); prev.disabled = i === 1; next.dataset.act41 = 'next'; next.textContent = T28(s.last ? 'Terminer' : 'Suivant'); }
   if (i === 0) prev.disabled = false;
-  if (tp && typeof prep51 === 'function') { o.classList.add('on'); try { await prep51(s); } catch (e) { console.warn('SCANEBOOK aide', e); } if (tok !== TUTO41.tok) return; }
+  if (tp && typeof prep51 === 'function') { o.classList.add('on'); try { await prep51(s); } catch (e) { console.warn('SCANIBOOK aide', e); } if (tok !== TUTO41.tok) return; }
   o.querySelector('#t41Off').checked = tutoPref41() === 'off'; o.classList.add('on'); // visible avant la mesure de la fiche
   let el = s.sel ? vis41(s.sel) : null;
   if ((s.room || s.grip) && $('#unit .book') && typeof zoomToBox === 'function') {
     // zoom réel de la pièce sur le détail (premiers livres de l'étagère 1, ou le rond et sa plaquette)
     if (!TUTO41.view) TUTO41.view = {...VIEW, cam: CAM.view, camLS: localStorage.getItem('scanly_cam')};
     try { const g = $('#unit .rowgrp'), els = s.grip ? [...(g ? g.querySelectorAll('.book') : [])].slice(0, 3) : [...$$('#unit .book')].slice(0, 6);
-      const box = stageBox(els); if (s.grip) { box.x0 -= 90; box.y1 += 40; } zoomToBox(box, .8, s.grip ? .45 : .5); if (VIEW.z > 3) { VIEW.z = 3; const sc = VIEW.k * 3; VIEW.px = -((box.x0 + box.x1) / 2 - 768 * VIEW.R) * sc; VIEW.py = -((box.y0 + box.y1) / 2 - 512 * VIEW.R) * sc; applyView(); } applyCam(); } catch (e) { console.warn('SCANEBOOK guide', e); }
+      const box = stageBox(els); if (s.grip) { box.x0 -= 90; box.y1 += 40; } zoomToBox(box, .8, s.grip ? .45 : .5); if (VIEW.z > 3) { VIEW.z = 3; const sc = VIEW.k * 3; VIEW.px = -((box.x0 + box.x1) / 2 - 768 * VIEW.R) * sc; VIEW.py = -((box.y0 + box.y1) / 2 - 512 * VIEW.R) * sc; applyView(); } applyCam(); } catch (e) { console.warn('SCANIBOOK guide', e); }
     await new Promise(r => setTimeout(r, 420)); if (tok !== TUTO41.tok) return; el = vis41(s.sel);
     // petit écran : on dézoome par paliers jusqu'à voir le rond en entier
     for (let k = 0; s.grip && k < 6; k++) { const gr = el && el.getBoundingClientRect(); if (gr && gr.left >= 4 && gr.right <= innerWidth - 4) break;
@@ -117,7 +117,7 @@ function startTuto41() { if (TUTO41.topic) endTuto41(false); running41(true);
 function proposeTuto41() { TUTO41.topic = null; running41(true); TUTO41.steps = steps41(); TUTO41.done = false; go41(0); }
 function endTuto41(finished) { TUTO41.tok = (TUTO41.tok || 0) + 1;
   unscale41(); restoreView41(); const o = $('#tuto41'); if (o) o.classList.remove('on', 't41-topic');
-  const tp = TUTO41.topic; if (tp) { TUTO41.topic = null; try { endTopic51(finished); } catch (e) { console.warn('SCANEBOOK aide', e); } return; } // V2.51 : sujet de l'aide
+  const tp = TUTO41.topic; if (tp) { TUTO41.topic = null; try { endTopic51(finished); } catch (e) { console.warn('SCANIBOOK aide', e); } return; } // V2.51 : sujet de l'aide
   running41(false);
   if (finished && tutoPref41() !== 'off') { tutoSet41('done'); TUTO41.done = true; }
 }
@@ -126,8 +126,8 @@ function initAI42() {
   if (hs.nextElementSibling !== ai) hs.after(ai); // juste à droite de la loupe / de la barre de recherche
   ai.classList.add('ai42'); ai.title = 'Assistant IA'; ai.setAttribute('aria-label', 'Assistant IA');
 }
-function initTuto41() { try { initAI42(); } catch (e) { console.warn('SCANEBOOK assistant', e); }
-  if (!$('#hHelp41')) { const b = document.createElement('button'); b.type = 'button'; b.id = 'hHelp41'; b.className = 'hbtn help41'; b.title = 'Aide de SCANEBOOK'; b.setAttribute('aria-label', 'Aide de SCANEBOOK'); b.textContent = '?';
+function initTuto41() { try { initAI42(); } catch (e) { console.warn('SCANIBOOK assistant', e); }
+  if (!$('#hHelp41')) { const b = document.createElement('button'); b.type = 'button'; b.id = 'hHelp41'; b.className = 'hbtn help41'; b.title = 'Aide de SCANIBOOK'; b.setAttribute('aria-label', 'Aide de SCANIBOOK'); b.textContent = '?';
     const r = $('header .hright'); if (r) r.insertBefore(b, $('#hSync') || r.firstChild); b.onclick = e => { e.stopPropagation(); if (typeof openHelp51 === 'function') openHelp51(); else startTuto41(); }; }
   document.addEventListener('keydown', e => { const o = $('#tuto41'); if (!o || !o.classList.contains('on')) return;
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); endTuto41(false); }

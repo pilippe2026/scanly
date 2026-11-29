@@ -1,5 +1,5 @@
 /* =====================================================================
-   SCANEBOOK V2.52 – FLUIDITÉ ET COMPATIBILITÉ (iPhone, iPad, anciens iOS)
+   SCANIBOOK V2.52 – FLUIDITÉ ET COMPATIBILITÉ (iPhone, iPad, anciens iOS)
    1. Mode économie (automatique sur iPhone, iPad, téléphones et ordinateurs modestes) :
       la pièce 3D est dessinée en « bas-relief » : chaque livre n'est plus un volume de 5 faces,
       mais une seule face avant. Pour 400 livres : ~2 600 calques graphiques -> ~150.
