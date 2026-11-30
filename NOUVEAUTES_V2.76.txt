@@ -1,0 +1,30 @@
+SCANIBOOK V2.76 – Choisir une série de livres et la déplacer d'un coup
+=====================================================================
+
+Avant : en mode Sélection, il fallait toucher les livres un par un, et un livre choisi
+n'était entouré que d'un fin liseré bleu, presque invisible (surtout sur iPhone). On ne
+savait pas quels livres étaient choisis.
+
+Ce qui change
+- Chaque livre choisi est bien visible : tranche teintée de bleu, grosse coche ✓ et contour
+  lumineux. Les autres livres sont atténués tant qu'une sélection existe.
+- La barre bleue liste les titres choisis. Toucher un titre le retire de la sélection.
+- Trois façons de choisir, en haut de la barre bleue :
+    ☝ Un par un         : toucher un livre le coche ou le décoche (comme avant).
+    ⇥ Du 1er au dernier : toucher le premier livre de la série (repère doré « 1er »), puis le
+                          dernier : tous les livres entre les deux sont choisis, même sur
+                          plusieurs étagères du meuble.
+    ▭ Fenêtre           : glisser le doigt (ou la souris) pour tracer un cadre. Les livres dans
+                          le cadre sont choisis (un « + » les montre pendant le tracé). Un cadre
+                          sur des livres déjà choisis les retire. Deux doigts zooment toujours.
+  Sur ordinateur, Maj+clic choisit aussi tout depuis le dernier livre cliqué.
+- ▾ replie la barre pour voir les étagères (sur iPhone elle se replie seule en mode
+  « Du 1er au dernier » ou « Fenêtre » ; ▴ et le nombre de livres la rouvrent).
+- Déplacer : comme avant, choisir le meuble et l'étagère dans la barre puis « Déplacer ».
+  Toute la sélection change de place d'un coup ; ↶ annule en une fois.
+
+Aide : le sujet « Sélectionner plusieurs livres » (Ranger et organiser) montre les trois façons
+de choisir ; la visite guidée en parle aussi.
+
+Performances : aucun élément 3D ajouté, rien d'animé en continu (règles V2.52 / V2.74).
+Fichier : js/42_v276.js. Test : SCANLY_TESTS/test_v276.js (iPhone + Mac).
