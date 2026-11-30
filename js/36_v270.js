@@ -129,8 +129,7 @@ const J70 = (() => {
     }
     try { if (curCase && curCase !== ALL && !cases.some(c => c.id === curCase)) { curCase = cases[0] ? cases[0].id : ALL; } } catch (e) {}
     try { rt = activeTheme(); applyTheme(); } catch (e) {}
-    try { animateRender(renderAll); } catch (e) { renderAll(); }
-    try { renderRoom(); } catch (e) {}
+    try { animateRender(renderAll); } catch (e) { renderAll(); } // V2.74 : renderAll redessine déjà la pièce (plus de 2e rendu)
     try { if ($('#drawer').classList.contains('on') && NAV.cur) { if (books.some(b => b.id === NAV.cur)) openBook(NAV.cur, false, true); else closeDrawer(); } } catch (e) {}
     try { if (typeof loadTrash === 'function' && $('#modal').classList.contains('on') && $('#mbox [id^="tr"]')) loadTrash(); } catch (e) {}
   }

@@ -1,0 +1,55 @@
+SCANIBOOK V2.74 – Plus de lenteurs ni de blocages d'écran
+=====================================================================
+
+Le problème
+- L'application ralentissait au fil des versions, jusqu'à bloquer l'écran par
+  moments, surtout sur iPhone et iPad avec une grande bibliothèque.
+- Mesures faites sur 600 livres (tranches et couvertures), iPhone simulé avec un
+  processeur ralenti comme un ancien modèle. Causes trouvées :
+  1. Fiche d'un livre ouverte : la petite flèche dorée ▼ au-dessus du livre sorti
+     montait et descendait d'une manière qui obligeait à recalculer TOUTE la pièce 3D
+     60 fois par seconde. Le processeur restait occupé à ~80 % tant que la fiche était
+     ouverte : écran qui rame, téléphone qui chauffe. Même défaut pour les bougies de
+     l'univers « Magie » sur ordinateur.
+  2. Chaque enregistrement (fiche, déplacement, ajout, annulation…) redessinait aussi
+     toutes les vues cachées : Catalogue, Liste, Séries, Tableau de bord, « À vérifier »
+     et Souhaits. Pour 600 livres : ~19 000 éléments à l'écran (dont les couvertures),
+     alors qu'on ne regardait que la pièce.
+  3. Chaque enregistrement réécrivait toutes les images des livres touchés : déplacer un
+     livre réécrivait les tranches et couvertures de toute l'étagère.
+  4. Au démarrage, chaque tranche était convertie deux fois avant d'être affichée.
+  5. La traduction automatique examinait chaque élément ajouté à l'écran, même en
+     français. La flèche ↶ (annuler) redessinait la pièce deux fois.
+
+Ce qui change
+- La flèche ▼ et les bougies bougent exactement comme avant, mais c'est la carte
+  graphique qui s'en charge : fiche ouverte, le processeur ne travaille plus
+  (de ~1 000 ms à ~40 ms de calcul toutes les 5 secondes).
+- Les vues Catalogue, Liste, Séries, Tableau de bord, « À vérifier » et Souhaits se
+  préparent au moment où vous les ouvrez (même contenu, même ordre, vérifié à
+  l'identique), et une seule fois tant que rien ne change. La page est 10 fois plus
+  légère (~2 000 éléments au lieu de ~19 000) et la mémoire utilisée est divisée par 2.
+- Une image déjà rangée sur l'appareil n'est plus réécrite (chaque enregistrement
+  vérifie qu'elle est bien là : rien ne peut manquer).
+- En mode économie (iPhone, iPad, appareils modestes), les faces cachées des livres ne
+  sont plus créées du tout ; en « Qualité maximale », les livres restent en volume.
+- Temps mesurés (iPhone simulé, 600 livres), avant -> après :
+  - démarrage : 1,7 s de blocage -> 0,45 s
+  - enregistrement d'une fiche : 0,8 s -> 0,25 s
+  - déplacer / ranger toute une étagère : 1 s -> 0,3 s
+  - ↶ Annuler : 0,7 s -> 0,2 s
+  - vue « Tous les meubles » : 1,15 s -> 0,65 s
+  - fiche ouverte : plus aucun calcul en continu
+
+Qualité
+- Identique : mêmes images, mêmes livres en volume sur ordinateur, mêmes animations,
+  mêmes univers.
+
+Vos données
+- Aucune modification.
+- Fonctionne sur iPhone (Safari et application installée), iPad, Mac et PC.
+
+Aide
+- Aide (?) > Réglages > « Affichage de la pièce 3D » : nouvelle étape qui explique ces
+  améliorations (et le mode Économie si un appareil reste lent). La visite guidée le
+  mentionne à l'étape « Profil et paramètres ».
