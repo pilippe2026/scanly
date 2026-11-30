@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '2.74';
+const VERSION = '2.75';
 const TYPES = ['Roman','BD','Manga','Comics','Essai','Jeunesse','Beau livre','Pratique','Revue','Autre'];
 function loadTypes20() { try { const saved = JSON.parse(localStorage.getItem('scanly_types') || 'null'); if (Array.isArray(saved) && saved.length) TYPES.splice(0, TYPES.length, ...[...new Set(saved.filter(s => typeof s === 'string' && s.trim()).map(s => s.trim()))]); } catch (e) {} if (!TYPES.includes('Autre')) TYPES.push('Autre'); }
 loadTypes20(); // V2.20 : types renommés / ajoutés par l'utilisateur
@@ -390,7 +390,7 @@ function sharedCovers() {
   const m = new Map(); books.forEach(b => { if (!b.cover || !b.series || !b.volume) return; const k = b.cover.replace(/&zoom=\d/, ''); if (!m.has(k)) m.set(k, new Set()); m.get(k).add(norm(b.series) + '#' + b.volume); });
   const bad = new Set(); m.forEach((v, k) => { if (v.size > 1) bad.add(k); }); return bad;
 }
-const ckey = u => String(u || '').replace(/&zoom=\d/, '');
+let ckey = u => String(u || '').replace(/&zoom=\d/, ''); // V2.75 : « let » pour que js/41_v275.js compare les couvertures enregistrées par leur adresse d'origine
 async function olIsbnCover(isbn) { // Open Library : couverture directe par ISBN (vérifiée)
   const c = String(isbn).replace(/[^0-9X]/gi, ''); if (c.length < 10) return null;
   try { const rr = await SCANLY_SOURCES.request(`https://openlibrary.org/api/books?bibkeys=ISBN:${c}&format=json&jscmd=data`);
