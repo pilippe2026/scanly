@@ -1,0 +1,43 @@
+SCANIBOOK V2.75 – Les couvertures sont enregistrées sur l'appareil
+=====================================================================
+
+Le problème
+- Une couverture trouvée automatiquement (Google Books, Open Library, BnF…) n'était
+  qu'une adresse internet. L'image était rechargée depuis le site à chaque affichage,
+  d'où un petit délai avant son apparition. Sans connexion, ou si le site était bloqué
+  ou en maintenance, elle ne s'affichait pas (couverture de remplacement colorée).
+- Les tranches et les couvertures rognées ou photographiées étaient, elles, déjà
+  enregistrées sur l'appareil.
+
+Ce qui change
+- Chaque couverture trouvée sur Internet est copiée UNE fois sur l'appareil, rangée
+  comme les tranches (une image identique n'est jamais rangée deux fois).
+- Elle s'affiche tout de suite, même hors ligne ou si le site d'origine est en panne.
+- Poids maîtrisé : une couverture déjà légère est gardée telle quelle (aucune perte de
+  qualité) ; une grande image est ramenée à 480 pixels de haut (plus que ce qu'affiche
+  l'écran). Comptez 10 à 40 Ko par couverture, soit environ 10 Mo pour 500 livres.
+- Les couvertures déjà présentes sont récupérées peu à peu, en arrière-plan : une à la
+  fois, seulement quand vous ne touchez pas l'écran, jamais hors connexion. Aucun
+  blocage (mesuré : aucune tâche longue pendant la récupération).
+- Si un site n'autorise pas la copie de ses images, son adresse est gardée comme avant.
+  Un nouvel essai a lieu 3 jours plus tard.
+- Paramètres : sous « Chercher les couvertures manquantes », un compteur indique
+  combien de couvertures sont enregistrées et combien sont encore sur Internet.
+- L'adresse d'origine de chaque couverture est conservée : la revérification des
+  couvertures, les doublons de couverture entre tomes et les validations
+  « À vérifier » fonctionnent comme avant.
+- Ces enregistrements automatiques n'apparaissent pas dans l'historique ↶.
+
+Vitesse
+- Les gains de la V2.74 sont conservés. Avec 300 couvertures enregistrées sur 600
+  livres, le démarrage reste à environ 0,7 s (1,7 s en V2.73).
+
+Vos données
+- Les fiches gardent tout. Seule la couverture passe d'une adresse internet à une
+  image enregistrée. La synchronisation entre appareils envoie ces images une seule
+  fois, comme les tranches.
+- Fonctionne sur iPhone (Safari et application installée), iPad, Mac et PC.
+
+Aide
+- Aide (?) > Réglages > « Couvertures automatiques » : nouvelle étape (montre le
+  compteur). La visite guidée le mentionne à l'étape « Ajouter des livres ».
