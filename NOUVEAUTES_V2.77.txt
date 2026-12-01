@@ -1,0 +1,40 @@
+SCANIBOOK V2.77 – Rafale guidée et fusion des livres vus sur deux photos
+=======================================================================
+
+Avant : une photo par étagère, prise à la main. Pour une bibliothèque moyenne, il fallait
+beaucoup de photos et de manipulations. « Rafale ×4 » prenait 4 photos à l'aveugle avec un
+compte à rebours, et un livre visible sur deux photos assemblées apparaissait deux fois.
+
+Ce qui change
+1. Rafale guidée (bouton « 🎞 Rafale guidée » dans la fenêtre Scanner ; l'ancien bouton
+   « Rafale » l'ouvre aussi)
+   - L'appareil photo reste ouvert en plein écran. On cadre le début de l'étagère (à gauche),
+     d'assez près pour lire les tranches : la 1re photo part toute seule dès que l'image est
+     stable et nette.
+   - On glisse ensuite doucement vers la droite. Un repère doré montre où s'arrête la photo
+     précédente. Quand il atteint la zone verte (environ 70 % d'avance, donc 30 % de
+     chevauchement), la photo suivante part toute seule, seulement si l'image est nette.
+   - Messages : « Ralentis », « Image floue », « Trop loin : reviens un peu en arrière »,
+     « Repère perdu : bouge plus doucement ».
+   - « ⤵ Autre étagère » : on se place devant l'étagère suivante et la photo part sans
+     exiger de chevauchement. Le gros bouton blanc prend une photo tout de suite, ⏸ met en
+     pause, « Terminer » revient à la fenêtre Scanner avec toutes les photos (40 au plus par
+     rafale).
+   - Le mouvement est suivi sur l'appareil, sans IA et sans enregistrer de vidéo. Seules les
+     photos retenues sont analysées, comme des photos normales.
+2. Fusion des chevauchements (photos de la rafale, et photos importées avec la case
+   « Ces photos se chevauchent » cochée)
+   - Chaque photo est lue séparément (il n'y a plus de limite à 8 photos), puis les photos
+     sont recalées entre elles par l'image.
+   - Un livre vu sur deux photos n'est gardé qu'une fois : on garde la vue la plus lisible
+     (titre lu, livre pas coupé au bord), complétée par l'autre (auteur, série, tome…).
+   - Les étagères et les positions sont numérotées sur tout le meuble. Le résultat indique
+     combien de photos ont été assemblées et combien de livres ont été fusionnés.
+
+Aide : nouveau sujet « Rafale guidée » (Ajouter des livres), sujet « Photographier une
+étagère » complété, visite guidée mise à jour. Traductions en, es, ko, de.
+
+Performances : rien n'est ajouté dans la pièce 3D. L'analyse du mouvement (image de 160 px,
+environ 8 fois par seconde) s'arrête dès que la rafale est fermée ou l'application cachée.
+Recalage et fusion : environ 0,1 s pour 3 photos.
+Fichier : js/43_v277.js. Test : SCANLY_TESTS/test_v277.js (iPhone + Mac, caméra simulée).
