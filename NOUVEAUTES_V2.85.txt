@@ -1,0 +1,25 @@
+SCANIBOOK V2.85 – Conseiller un livre par SMS ou e-mail
+=======================================================
+
+NOUVEAU : « Conseiller » un livre à une personne de votre liste
+- Dans la fiche d'un livre, un bouton « Conseiller » apparaît sous le livre.
+  Il est aussi dans le livre 3D › Notice › « Conseiller à quelqu'un (SMS, e-mail) ».
+- Choisissez la personne : vos lecteurs (bibliothèque familiale), les personnes à qui
+  vous avez prêté un livre, celles à qui vous en avez déjà conseillé un… ou tapez un autre prénom.
+- Son téléphone et son e-mail sont retenus (et synchronisés entre vos appareils) :
+  la prochaine fois, il suffit de toucher son prénom. Tutoiement ou vouvoiement retenu aussi.
+- Le message est prêt et modifiable : titre, auteur, série, résumé court, éditeur, année,
+  ISBN, lien vers le livre, lien de la couverture et votre petit mot.
+
+L'envoi s'adapte à l'appareil
+- iPhone / iPad : « SMS » ouvre Messages avec le destinataire et le texte prêts.
+- Android : « SMS » ouvre l'application SMS (format Android).
+- Mac : « E-mail » ouvre votre messagerie, « SMS » ouvre Messages (iMessage).
+- PC : « E-mail » ouvre votre messagerie (pas de SMS, un PC n'en envoie pas).
+- Partout où c'est possible : « Partager… » (WhatsApp, Messenger…, avec l'image de couverture)
+  et « Copier ».
+- La fiche garde la trace : « Déjà conseillé à Léa (05/12/2026) ».
+
+Aide intégrée : nouveau sujet « Conseiller un livre par SMS ou e-mail »
+(Lecture, prêts et souhaits). Traductions en, es, ko, de.
+Test : SCANLY_TESTS/test_v285.js (iPhone, iPhone SE, Android, Mac, PC).
