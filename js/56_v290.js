@@ -1,5 +1,5 @@
 /* =====================================================================
-   SCANIBOOK V2.87 – « COUVERTURE INCORRECTE ? » : NOUVELLE RECHERCHE + PROPOSITIONS
+   SCANIBOOK V2.90 – « COUVERTURE INCORRECTE ? » : NOUVELLE RECHERCHE + PROPOSITIONS
    Signalé : un clic sur « Couverture incorrecte ? » ne faisait rien.
    Cause : le bouton (V2.21, js/03_fiche.js) lisait e.currentTarget APRÈS une attente
    (prepareToolBook) : à ce moment le navigateur l'a déjà remis à null → erreur JavaScript,
@@ -167,7 +167,7 @@ if (typeof themes51 === 'function') {
     if (!all.some(p => p.k87)) {
       const add = T.find(t => t.topics && t.topics.some(p => p.k86)) || T.find(t => t.k === 'add') || T[0];
       const i = add.topics.findIndex(p => p.k86);
-      add.topics.splice(i < 0 ? add.topics.length : i + 1, 0, {k87: true, t: 'Couverture incorrecte', s: 'Refuser une couverture et choisir la bonne', v: ['2.87'],
+      add.topics.splice(i < 0 ? add.topics.length : i + 1, 0, {k87: true, t: 'Couverture incorrecte', s: 'Refuser une couverture et choisir la bonne', v: ['2.90'],
         kw: 'couverture incorrecte fausse mauvaise refuser autre proposition choisir remplacer',
         steps: [
           {x: 'Livre 3D › Couverture › « Couverture incorrecte ? » (ou le même bouton dans la fiche) : la couverture affichée est refusée et ne sera plus proposée pour ce livre.'},

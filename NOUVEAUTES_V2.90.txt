@@ -1,4 +1,5 @@
-SCANIBOOK V2.87 – « Couverture incorrecte ? » : nouvelle recherche et propositions
+SCANIBOOK V2.90 – « Couverture incorrecte ? » : nouvelle recherche et propositions
+(Numérotée 2.90 : les versions 2.88 et 2.89 ont été publiées entre-temps ; elles sont incluses.)
 
 Signalé : un clic sur « Couverture incorrecte ? » ne faisait rien.
 
@@ -24,4 +25,4 @@ Maintenant :
 - Depuis le livre 3D, on revient au livre 3D en fermant la fenêtre.
 - Aide intégrée : nouveau sujet « Couverture incorrecte ».
 
-Test : SCANLY_TESTS/test_v287.js (iPhone portrait + Mac/PC).
+Test : SCANLY_TESTS/test_v290.js (iPhone portrait + Mac/PC).
