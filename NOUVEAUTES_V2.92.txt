@@ -1,0 +1,26 @@
+SCANIBOOK V2.92 – Nouveautés
+============================
+
+« Conseiller » un livre en un seul appui, avec une image 3D du livre
+
+1. Un appui sur « Conseiller » (sous le livre de la fiche, ou livre 3D › Notice › « Conseiller (envoi
+   direct, image 3D) ») ouvre directement la feuille de partage de l'appareil : on choisit Messages ou
+   Mail, puis le destinataire. Plus de fenêtre intermédiaire.
+
+2. Le message contient :
+   - le petit mot (celui écrit dans la fenêtre est retenu pour les envois suivants) ;
+   - un résumé du livre, l'éditeur et l'ISBN, un lien vers le livre ;
+   - une IMAGE du livre en 3D, en perspective : couverture, tranche et pages, d'après les photos du
+     livre (une couverture est dessinée s'il n'y a pas de photo).
+   L'image est préparée dès l'ouverture de la fiche, pour que le partage parte tout de suite.
+
+3. Appui long sur « Conseiller » (ou Notice › « Conseiller… (choisir, petit mot) ») : la fenêtre
+   habituelle, avec en plus l'aperçu de l'image 3D, la case « Image 3D du livre » et la case « Envoi
+   direct au prochain appui » (décochée = l'appui rouvre la fenêtre comme avant).
+
+4. Appareils sans partage de fichiers (Firefox, certains PC) : le SMS (téléphone) ou l'e-mail
+   (ordinateur) s'ouvre avec le texte prêt ; si une seule personne est enregistrée avec un numéro ou une
+   adresse, elle est préremplie.
+
+Aide intégrée et visite guidée mises à jour.
+Tests : SCANLY_TESTS/test_v292.js (PC, iPhone, iPhone couché, iPad) ; test_v285.js et test_v291.js adaptés.
