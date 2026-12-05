@@ -1,0 +1,37 @@
+SCANIBOOK V2.79 – Codes-barres en photo (un ou plusieurs) + recherche en fond
+
+1. Tous les codes-barres sont lus, partout
+   EAN-13, EAN-8, UPC-A/E, QR Code, Code 128, Code 39/93, ITF, Codabar, Data Matrix,
+   PDF417, Aztec, et le petit code prix à 5 chiffres collé à l'EAN.
+   Sur iPhone et iPad (Safari ne lit pas les codes-barres tout seul), un lecteur intégré
+   est chargé à la demande : « Scanner le code-barres » et « Scanner plusieurs livres »
+   détectent maintenant les codes automatiquement, sans appel à l'IA.
+
+2. Fiche d'un livre › touchez le livre › « Notice » › « Photographier les codes-barres »
+   - Une ou plusieurs photos à la suite du même livre : le dos (code-barres, prix, âge),
+     puis la page des mentions (ISBN, dépôt légal, édition).
+   - Les codes sont lus sur l'appareil. Avec votre clé Gemini, l'IA lit aussi le texte
+     imprimé : ISBN, prix, âge conseillé, dépôt légal, édition, collection, résumé.
+   - L'EAN-13 et l'ISBN sont couplés sur une seule photo (ex. EAN « magasin » d'une BD +
+     ISBN imprimé à côté).
+   - Avec l'ISBN, les bases de livres (Google Books, Open Library, BnF) sont interrogées
+     en fond de tâche : vous pouvez « Appliquer à la fiche » tout de suite, la suite
+     arrive toute seule.
+   - Seules les cases vides sont remplies ; le prix imprimé remplace un prix estimé.
+   - Option : garder la photo du dos comme 4e de couverture.
+
+3. Scanner plusieurs livres : « 📸 Photographier » et « Photos… »
+   - Une seule photo peut contenir plusieurs codes (une pile de livres) : chaque ISBN
+     s'ajoute à la liste.
+   - Ce qui est lu sur la photo d'un dos (prix imprimé, âge, dépôt légal…) complète les
+     livres rangés, même si l'analyse se termine après « Ranger ».
+
+4. Fiche › Édition et classement : nouvelles cases Âge conseillé, Dépôt légal / parution,
+   Édition / collection, Autre code (EAN), et la liste des codes lus.
+
+5. Aide intégrée : nouveau sujet « Photographier les codes-barres » (Ajouter des livres),
+   le sujet « Scanner des codes-barres » et la visite guidée sont mis à jour.
+
+Technique : js/45_v279.js ; lecteur ZXing (Apache 2.0) dans js/vendor/zxing.min.js
+(336 Ko, chargé seulement si le navigateur n'a pas de lecteur, mis en cache hors ligne),
+corrigé pour lire le code prix. Test : SCANLY_TESTS/test_v279.js (+ fixtures_v279).
