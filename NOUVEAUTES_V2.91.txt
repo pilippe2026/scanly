@@ -1,22 +1,30 @@
-SCANIBOOK V2.91 – Retour à la fiche ouvrage en sortant de chaque outil
-=======================================================================
+SCANIBOOK V2.91 – Nouveautés
+============================
 
-Demande : quel que soit l'outil utilisé, en sortant de l'outil on revient à la fiche ouvrage.
+1. Retour à la fiche ouvrage en sortant de chaque outil
+   - Quel que soit l'outil (Tranche, Couverture, Notice) et la façon d'en sortir (✕, Fermer, Enregistrer,
+     appui à côté de la fenêtre, Échap), on revient à la fiche ouvrage (avant : au livre 3D).
+   - Si l'outil a modifié le livre, la fiche est redessinée à jour, à la même hauteur.
+   - Sur ordinateur, Échap ferme seulement l'outil (avant : l'outil ET la fiche) ; un 2e Échap ferme la fiche.
+   - Inchangé : ‹ › dans le livre 3D ; après « Enregistrer » dans Couverture, Dos et Séparer, l'outil reste
+     ouvert pour continuer, et on revient à la fiche en le fermant.
 
-Avant :
-- les outils « Tranche » et « Couverture » du livre 3D (agrandir, ajuster le détourage, redresser,
-  séparer, rescanner une zone, couverture, dos du livre…) ramenaient au livre 3D, pas à la fiche ;
-- sur ordinateur, la touche Échap fermait l'outil ET la fiche : on se retrouvait dans la bibliothèque.
+2. Proposition de l'IA dans le livre 3D : bouton « Enregistrer »
+   - Après « Identifier avec l'IA », « Enregistrer » enregistre tout de suite les informations trouvées
+     (titre, auteur, série, tome, éditeur, type) sans quitter le livre 3D ; ‹ › passe au livre suivant.
+   - Contrôle après l'enregistrement : si une information trouvée n'a pas été enregistrée, elle est écrite
+     directement dans le livre.
+   - iPhone tenu à l'horizontale : les boutons de la proposition passent en premier (ils étaient coupés).
 
-Maintenant :
-- en sortant de n'importe quel outil (Tranche, Couverture, Notice), par ✕, Fermer, Enregistrer,
-  un appui à côté de la fenêtre ou Échap, on revient à la fiche ouvrage ;
-- si l'outil a modifié le livre (tranche redressée, couverture, titre…), la fiche est redessinée
-  à jour, à la même hauteur de défilement ;
-- Échap ferme seulement l'outil ; un deuxième Échap ferme la fiche.
-- Inchangé : ‹ › dans le livre 3D (livre précédent / suivant) ; les actions directes du livre 3D
-  (Identifier avec l'IA…) gardent leur message à l'écran ; après « Enregistrer » dans les outils
-  Couverture, Dos et Séparer, l'outil reste ouvert pour continuer (on revient à la fiche en le fermant).
+3. Zoom dans le livre 3D
+   - iPhone, iPad : pincer à deux doigts (jusqu'à 500 %). Mac, PC : molette, pincement du pavé tactile,
+     ou boutons + / − / 1:1 à droite.
+   - Glisser fait toujours tourner le livre ; toucher ailleurs ramène toujours à la fiche.
 
-Aide intégrée (« La fiche d'un livre », « Livre 3D ») et visite guidée mises à jour.
-Tests : SCANLY_TESTS/test_v291.js (PC, iPhone, iPhone couché, iPad).
+4. Meuble vide : le message « Aucun ouvrage sur ce meuble » s'efface tout seul au bout de 3 secondes.
+
+5. « Photographier une étagère » : la fenêtre s'ouvre d'abord sur le choix (Rafale guidée, une photo à la
+   fois, Photos…) ; l'appareil photo ne s'ouvre qu'après ce choix.
+
+Aide intégrée et visite guidée mises à jour.
+Tests : SCANLY_TESTS/test_v291.js et test_v291_zoom.js (PC, iPhone, iPhone couché, iPad).
