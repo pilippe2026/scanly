@@ -1,0 +1,24 @@
+SCANIBOOK V2.83 – Écran d'ouverture animé, doublons reconnus par la tranche, fiche par fiche
+
+1. Ouverture de l'application : plus d'écran vide ni de livres qui surgissent d'un coup.
+   Un écran ScaniBook animé (logo, petits livres qui se rangent sur une étagère) s'affiche
+   dès le lancement, le temps de charger la bibliothèque et le décor de la pièce, puis
+   s'efface en fondu sur la pièce déjà prête (au moins 1 s, jamais plus de 6 s).
+   Animation jouée une seule fois (économie de batterie sur iPhone).
+
+2. « À vérifier » › Doublons : la tranche lue passe avant l'ISBN.
+   Deux fiches sont des doublons si elles ont le même titre (ou la même série et le même
+   tome) et le même auteur. Le même ISBN ne suffit plus : « Charlie et la chocolaterie »
+   (T1) et « Charlie et le grand ascenseur de verre » (T2) au même ISBN ne sont plus
+   groupés ; ils reçoivent l'alerte « ISBN partagé à vérifier ». Sans titre lu, l'ISBN
+   reste le seul indice. La raison affichée précise « · même ISBN » quand c'est le cas.
+
+3. Doublons : passer de fiche en fiche pour comparer.
+   En touchant la couverture d'un doublon, sa fiche s'ouvre avec un bandeau
+   « Doublon 1 / 2 » : « ‹ Précédent » et « Suivant › » restent dans le groupe de
+   doublons, et « ✓ Garder celle-ci » met les autres fiches à la corbeille (↶ annule).
+
+4. Aide intégrée : nouveaux sujets « Comparer et trier les doublons » et « Écran d'ouverture ».
+
+Technique : js/49_v283.js ; écran d'ouverture écrit dans index.html (#splash83).
+Test : SCANLY_TESTS/test_v283.js ; test_v252 adapté (nouvelle alerte ISBN partagé).
