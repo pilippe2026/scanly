@@ -542,6 +542,7 @@ async function restoreOrigin() {
   }
 
   /* ---------- 2. découpage d'une étagère (bande) ---------- */
+  const TOP82 = Object.assign({on: true, h: 10, r: .45, dy: 2}, window.TOP82 || {});
   const HK44 = 420, MW44 = .018, SEG44 = true, TF44 = .08, TP44 = .4, EDGE44 = .18, SPL44 = 1.5, GUIDE46 = true, FIT46 = false;
   function segmentBand(img, B) {
     const hb = B.y1 - B.y0, k = HK44 / hb, wk = Math.max(8, Math.round((B.x1 - B.x0) * k)), hk = Math.round(hb * k);
@@ -692,22 +693,34 @@ async function restoreOrigin() {
       let top = 0, bv = -1; const mid = (a + b) / 2, half = Math.max(1, (b - a) * .3);
       const rowMean = y => { let s = 0, c = 0; for (let x = Math.round(mid - half); x <= mid + half; x++) { const xs = Math.round(x + (y - ym) * (tA + tB) / 2); if (xs >= 0 && xs < wk) { s += g[y * wk + xs]; c++; } } return c ? s / c : 0; };
       const RM = []; for (let y = 0; y < hk; y++) RM.push(rowMean(y));
+      // V2.82 : énergie des bords verticaux, ligne par ligne, autour de la tranche (ses deux bords compris) : forte sur un livre,
+      // faible sur une planche unie ou le fond. Sert au haut (V2.82) et au bas (V2.47) du livre.
+      const x0w = Math.max(1, Math.round(a - 2)), x1w = Math.min(wk - 2, Math.round(b + 2)), Ev = new Float64Array(hk);
+      if (SEG44) for (let y = 0; y < hk; y++) { const xs0 = Math.round((tA + tB) / 2 * (y - ym)); let s = 0, n = 0; for (let x = x0w; x <= x1w; x++) { const xx = x + xs0; if (xx >= 1 && xx < wk - 1) { s += Math.abs(gx[y * wk + xx]); n++; } } Ev[y] = n ? s / n : 0; }
+      const mE = (y0, y1) => { let s = 0, n = 0; for (let y = Math.max(0, y0); y <= Math.min(hk - 1, y1); y++) { s += Ev[y]; n++; } return n ? s / n : 0; };
       const V = []; for (let y = 6; y < hk * .45; y++) { let up = 0, dn = 0; for (let j = 1; j <= 5; j++) { up += RM[y - j]; dn += RM[y + j]; } V.push([y, Math.abs(dn - up) / 5]); }
+      // V2.82 : HAUT DU LIVRE. Étagère serrée : le haut de la tranche est caché par la planche du dessus, et le bord le plus net
+      // était souvent le DESSUS de cette planche (planche claire sur fond sombre) : le cadre prenait la planche. Un vrai haut de
+      // livre a la tranche en dessous (bords verticaux) ; une marche avec une planche ou le fond en dessous est écartée.
+      if (SEG44 && TOP82.on) { const EB = mE(ya, yb), okY = y => mE(y + 3, y + 3 + TOP82.h) >= EB * TOP82.r;
+        const kept = V.filter(([y]) => okY(y)); if (kept.length && Math.max(...kept.map(o => o[1])) >= 12) V.splice(0, V.length, ...kept); }
       V.forEach(([y, v]) => { if (v > bv) { bv = v; top = y; } });
-      const cand = V.filter(([y, v], j) => v >= Math.max(12, bv * .4) && (!V[j - 1] || v >= V[j - 1][1]) && (!V[j + 1] || v >= V[j + 1][1])).map(([y, v]) => ({y: B.y0 + y / k, v}));
-      if (bv < 12) top = 0;
+      const cand = V.filter(([y, v], j) => v >= Math.max(12, bv * .4) && (!V[j - 1] || v >= V[j - 1][1] || V[j - 1][0] !== y - 1) && (!V[j + 1] || v >= V[j + 1][1] || V[j + 1][0] !== y + 1)).map(([y, v]) => ({y: B.y0 + (y - TOP82.dy) / k, v}));
+      if (bv < 12) top = 0; else top = Math.max(0, top - TOP82.dy);
       // V2.47 : bas du livre. Candidats = marches de luminosité dans le bas de la bande ; on garde celles qui ont des
       // tranches au-dessus (bords verticaux) et la planche unie en dessous (peu de bords verticaux).
       const cb = [];
-      if (SEG44) { const x0w = Math.max(1, Math.round(a - 2)), x1w = Math.min(wk - 2, Math.round(b + 2)), Ev = new Float64Array(hk);
-        for (let y = Math.round(hk * .4); y < hk; y++) { const xs0 = Math.round((tA + tB) / 2 * (y - ym)); let s = 0, n = 0; for (let x = x0w; x <= x1w; x++) { const xx = x + xs0; if (xx >= 1 && xx < wk - 1) { s += Math.abs(gx[y * wk + xx]); n++; } } Ev[y] = n ? s / n : 0; }
-        const mE = (y0, y1) => { let s = 0, n = 0; for (let y = Math.max(0, y0); y <= Math.min(hk - 1, y1); y++) { s += Ev[y]; n++; } return n ? s / n : 0; };
+      if (SEG44) {
         for (let y = Math.round(hk * .6); y < hk - 4; y++) { let up = 0, dn = 0; for (let j = 1; j <= 4; j++) { up += RM[y - j]; dn += RM[Math.min(hk - 1, y + j)]; } const v = Math.abs(dn - up) / 4;
           if (v < 6) continue; const r = mE(y - 14, y - 3) / (mE(y + 3, y + 14) + 3); if (r > 1.4) cb.push({y, v, sc: Math.min(4, r) * Math.sqrt(v)}); }
         // maxima locaux seulement
         for (let q = cb.length - 1; q >= 0; q--) if (cb.some(o => o !== cb[q] && Math.abs(o.y - cb[q].y) <= 3 && o.sc > cb[q].sc)) cb.splice(q, 1); }
       let lum = 0, nl = 0; for (let y = Math.round(ya); y < yb; y++) { lum += RM[y]; nl++; }
-      pend.push({a, b, tA, tB, top, cand, mid, wS: b - a, cb, g: segG.get(a0), gap46: gap46 && wS < gwl * 1.3, lum: nl ? lum / nl : 0});
+      // V2.82 : haut donné par l'IA tombé sur la planche du dessus ou le fond : on descend jusqu'au vrai haut de la tranche
+      const fix82 = !(SEG44 && TOP82.on) ? null : yImg => { const y = Math.round((yImg - B.y0) * k), EB = mE(ya, yb), ok = q => q >= 0 && mE(q + 3, q + 3 + TOP82.h) >= EB * TOP82.r;
+        if (y >= hk * .45 || ok(y)) return yImg; const lim = y + hk * .2, c = cand.map(o => Math.round((o.y - B.y0) * k)).filter(q => q > y && q <= lim && ok(q)).sort((p, q) => p - q)[0];
+        if (c != null) return B.y0 + c / k; for (let q = Math.max(0, y + 1); q <= lim && q < hk * .45; q++) if (ok(q)) return B.y0 + (q + 2) / k; return yImg; };
+      pend.push({a, b, tA, tB, top, cand, mid, wS: b - a, cb, g: segG.get(a0), gap46: gap46 && wS < gwl * 1.3, lum: nl ? lum / nl : 0, fix82});
     }
     // V2.67 : côté d'un livre vu de biais (bande sombre étroite entre deux tranches larges) : ce n'est pas un livre
     if (SEG44) for (let i = pend.length - 1; i >= 0; i--) { const o = pend[i], L = pend[i - 1], R = pend[i + 1];
@@ -730,7 +743,7 @@ async function restoreOrigin() {
       const Q = [toImg(xAt(a, tA, top), top), toImg(xAt(b, tB, top), top), toImg(xAt(b, tB, bot), bot), toImg(xAt(a, tA, bot), bot)];
       const Qr = [toImg(xAt(a, tA, 0), 0), toImg(xAt(b, tB, 0), 0), Q[2], Q[3]];
       const topAt = yImg => { const y = CL((yImg - B.y0) * k, 0, hk * .6); return [toImg(xAt(a, tA, y), y), toImg(xAt(b, tB, y), y), Q[2], Q[3]]; };
-      out.push({gap46: o.gap46, Q, Qr, cand, topAt, cx: B.x0 + mid / k, wImg: wS / k, tilt: Math.atan((tA + tB) / 2) * 180 / Math.PI});
+      out.push({gap46: o.gap46, Q, Qr, cand, topAt, fix82: o.fix82, cx: B.x0 + mid / k, wImg: wS / k, tilt: Math.atan((tA + tB) / 2) * 180 / Math.PI});
     }
     return out;
   }
@@ -981,7 +994,7 @@ JSON : {"regroupements":[{"bandes":[8,9,10],"tranche":10}],"vides":[]}  (listes 
         const us = new Set(), ud = new Set(); pairs.sort((p, q) => p.dist - q.dist).forEach(o => { if (us.has(o.s) || ud.has(o.d)) return; us.add(o.s); ud.add(o.d); GM44.set(o.s, o); }); });
       bands.forEach((B, r) => RAW[r].forEach(s => {
         const gm = GM44.get(s);
-        if (gm && s.cand.length) { const gy = gm.d.y0 * H, c = s.cand.reduce((p, q) => Math.abs(q.y - gy) < Math.abs(p.y - gy) ? q : p); if (Math.abs(c.y - gy) < (B.y1 - B.y0) * (SEG44 ? .04 : .25)) s.Q = s.topAt(c.y); else if (SEG44) s.Q = s.topAt(gy); }   // V2.47 : loin de tout bord net, on garde le haut donné par l'IA
+        if (gm && s.cand.length) { const gy = gm.d.y0 * H, c = s.cand.reduce((p, q) => Math.abs(q.y - gy) < Math.abs(p.y - gy) ? q : p); if (Math.abs(c.y - gy) < (B.y1 - B.y0) * (SEG44 ? .04 : .25)) s.Q = s.topAt(c.y); else if (SEG44) s.Q = s.topAt(s.fix82 ? s.fix82(gy) : gy); }   // V2.47 : loin de tout bord net, on garde le haut donné par l'IA
         if (s.spineQ) s.Q = s.spineQ;   // livre vu de biais : on garde la tranche (dos) pour l'étagère
         const sp = warp(img, s.Q), rd = warp(img, s.Qr, scanMode() === 'fast' ? Math.min(460, Math.max(300, sp.hpx * 1.2)) : Math.min(700, Math.max(380, sp.hpx * 1.6)));
         S.push({...s, row: r + 1, sp, read: rd.crop, hint: gm ? gm.d.t + (gm.d.v ? ' (tome ' + gm.d.v + ')' : '') : '', g: gm && gm.d});
