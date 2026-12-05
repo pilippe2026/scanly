@@ -1,0 +1,50 @@
+SCANIBOOK V2.84 – Reconnaissance IA automatique des tranches, moteur bibliographique mondial
+
+1. Les tranches non reconnues sont relues toutes seules par l'IA.
+   Cause du problème : après « Ajouter », le complément en arrière-plan ne traitait que les
+   livres déjà titrés ; une tranche « Non reconnu » attendait qu'on touche « Identifier avec
+   l'IA » dans sa fiche. Maintenant, chaque tranche non reconnue (ou lue avec moins de 60 %
+   de confiance) entre dans une file traitée en arrière-plan, une à la fois, avec la même
+   lecture que le bouton manuel (tranche agrandie, tournée, voisins de l'étagère).
+   Lecture sûre : appliquée, puis la fiche est complétée par le moteur ci-dessous.
+   Lecture douteuse : rien n'est changé, la proposition reste dans la fiche.
+   Quota Gemini respecté : pause entre deux appels ; si le quota du jour est atteint, la
+   file se met en pause et reprend plus tard. Les tranches déjà présentes dans la
+   bibliothèque sont relues au démarrage (40 par ouverture).
+
+2. Moteur bibliographique : toutes les grandes bases, ISBN d'abord.
+   Google Books, Open Library, Wikidata, BnF (catalogue général), data.bnf.fr, Sudoc (ABES),
+   Library of Congress, Deutsche Nationalbibliothek, Internet Archive, Crossref, Europeana ;
+   VIAF et IdRef pour la forme officielle du nom de l'auteur ; WorldCat (clé OCLC payante
+   pour l'accès direct) et les libraires/éditeurs via la recherche web IA.
+   - Toujours l'ISBN d'abord. Sans ISBN : titre + auteur retrouvent l'ISBN, qui est ensuite
+     revérifié dans toutes les bases.
+   - Les notices sont regroupées (doublons), chaque champ est voté selon la fiabilité de la
+     base ; en cas de désaccord, l'IA compare les notices et choisit la plus fiable. Elle ne
+     peut pas inventer : une valeur absente de toutes les notices est refusée.
+   - Chaque champ garde ses sources (provenance).
+   - Une base injoignable depuis le navigateur (CORS, réseau, quota) est mise de côté
+     quelques heures sans bloquer les autres.
+   - Fiche › Notice › « Moteur bibliographique (toutes les bases) » : état de chaque base,
+     fiche la plus fiable, sources de chaque champ, cases à cocher pour remplacer.
+
+3. International : l'ordre des sources suit le pays de l'édition (préfixe ISBN) :
+   BnF / Sudoc / data.bnf.fr en tête pour un livre français, Library of Congress pour un
+   livre anglophone, DNB pour un livre allemand. La recherche web IA classe aussi les sites
+   selon le pays (France : éditeur, Decitre, Fnac, Leslibraires.fr, Cultura, Babelio,
+   Amazon.fr, BnF, WorldCat… ; anglophone : Bookshop.org, Barnes & Noble, Waterstones… ;
+   Allemagne, Espagne, Italie, Portugal/Brésil, Corée, Japon) ; hors de France, le prix est
+   celui du pays de l'édition, converti en euros.
+
+4. Paramètres › « Moteur bibliographique » : reconnaissance IA automatique (oui/non,
+   « Lancer maintenant »), vérification dans toutes les bases, arbitrage IA, ordre des
+   sources (↑ ↓, cases à cocher), « Tester les sources » depuis l'appareil, clé Europeana
+   facultative, liste des sites de recherche web classés du plus au moins pertinent.
+
+5. Aide intégrée : sujets « Reconnaissance IA automatique des tranches » et « Moteur
+   bibliographique mondial » ; traductions en, es, ko, de.
+
+Technique : js/50_v284.js (AUTO84, BIB84, SRC84). enrich() et isbnLookup() passent par le
+moteur ; DB.putMany met en file les tranches non reconnues qui arrivent.
+Test : SCANLY_TESTS/test_v284.js ; harness.js désactive la reconnaissance automatique dans
+les autres tests (start({auto84:true}) pour l'activer) ; test_v280 adapté (menu Notice à 9).
