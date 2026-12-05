@@ -1,0 +1,22 @@
+SCANIBOOK V2.91 – Retour à la fiche ouvrage en sortant de chaque outil
+=======================================================================
+
+Demande : quel que soit l'outil utilisé, en sortant de l'outil on revient à la fiche ouvrage.
+
+Avant :
+- les outils « Tranche » et « Couverture » du livre 3D (agrandir, ajuster le détourage, redresser,
+  séparer, rescanner une zone, couverture, dos du livre…) ramenaient au livre 3D, pas à la fiche ;
+- sur ordinateur, la touche Échap fermait l'outil ET la fiche : on se retrouvait dans la bibliothèque.
+
+Maintenant :
+- en sortant de n'importe quel outil (Tranche, Couverture, Notice), par ✕, Fermer, Enregistrer,
+  un appui à côté de la fenêtre ou Échap, on revient à la fiche ouvrage ;
+- si l'outil a modifié le livre (tranche redressée, couverture, titre…), la fiche est redessinée
+  à jour, à la même hauteur de défilement ;
+- Échap ferme seulement l'outil ; un deuxième Échap ferme la fiche.
+- Inchangé : ‹ › dans le livre 3D (livre précédent / suivant) ; les actions directes du livre 3D
+  (Identifier avec l'IA…) gardent leur message à l'écran ; après « Enregistrer » dans les outils
+  Couverture, Dos et Séparer, l'outil reste ouvert pour continuer (on revient à la fiche en le fermant).
+
+Aide intégrée (« La fiche d'un livre », « Livre 3D ») et visite guidée mises à jour.
+Tests : SCANLY_TESTS/test_v291.js (PC, iPhone, iPhone couché, iPad).
