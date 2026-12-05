@@ -1,0 +1,24 @@
+SCANIBOOK V2.93 – Nouveautés
+============================
+
+Rephotographier une étagère déjà rangée : l'ordre de la photo est respecté, sans doublon
+
+1. Les livres déjà présents sont remis dans l'ordre de la nouvelle photo (avant : ils restaient où ils
+   étaient, et les nouveaux livres se mettaient au bout de l'étagère).
+2. Un livre rangé sur une autre étagère ou dans un autre meuble est déplacé à sa place sur la photo,
+   au lieu d'être ajouté une 2e fois.
+3. Un nouveau livre est inséré à sa place, entre ses voisins de la photo.
+4. Les livres de l'étagère qui ne sont pas sur la photo (photo d'une partie de l'étagère) restent où
+   ils étaient.
+5. Reconnaissance des livres déjà présents : même série et même tome, sinon même titre, tome et
+   auteur. Un livre reconnu sous un autre titre lu (ex. série + tome) est décoché d'office.
+6. Dans le tableau de vérification : « Déjà là · remis en ordre », ou « Vient de Bureau · ét. 1 »
+   pour un livre rangé ailleurs. Cocher une de ces lignes = 2e exemplaire voulu.
+7. Les étagères de la photo tiennent compte des livres déjà présents (avant, une rangée du haut faite
+   uniquement de livres connus décalait les étagères).
+8. Case « Remettre les livres déjà présents dans l'ordre de la photo » (cochée) : décochée, on
+   retrouve l'ancien fonctionnement. Tout s'annule en une fois avec ↶.
+
+Contient aussi la V2.92 (« Conseiller » en un appui avec image 3D) si elle n'est pas encore publiée.
+Aide intégrée (« Rephotographier une étagère déjà rangée ») et visite guidée mises à jour.
+Tests : SCANLY_TESTS/test_v293.js (PC, iPhone, iPad).
