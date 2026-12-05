@@ -1,0 +1,27 @@
+SCANIBOOK V2.86 – Couverture introuvable : recherche sur tout le web
+
+Cas signalés : « La Route du temps » (Philippe Guillemant, Le Temps Présent) et
+« La Quête du Temps, Tome 3 » (Lise Barrow, autoédition) : « Aucune couverture trouvée »
+alors qu'une recherche Google montre la couverture (AbeBooks, La Bourse aux livres,
+site de l'auteur).
+
+Causes :
+- Couverture › « Chercher la couverture sur Internet » n'interrogeait que Google Books,
+  Open Library et la BnF : les petits éditeurs et l'autoédition n'y ont pas d'image.
+- La recherche web IA (V2.80) donnait souvent une adresse d'image reconstituée, qui
+  n'existe pas : elle était refusée, et le livre restait sans couverture.
+
+Maintenant, quand les bases ne trouvent rien :
+1. le moteur bibliographique (V2.84) retrouve l'ISBN et les couvertures des autres bases ;
+2. couvertures par ISBN (Open Library, Amazon) et couverture du catalogue BnF ;
+3. recherche web IA dédiée à la couverture : site de l'éditeur ou de l'auteur, libraires,
+   sites d'occasion (AbeBooks, La Bourse aux livres, Momox, Rakuten, Babelio…). L'IA ouvre les
+   pages et recopie l'adresse exacte de l'image (og:image) ; si aucune image ne s'affiche,
+   un 2e passage relit les pages trouvées ;
+4. chaque image est vérifiée avant d'être gardée (elle s'affiche, taille et format d'une
+   couverture : plus de bandeau ni de logo) ; le site d'origine est noté.
+La recherche en fond (« Chercher sur le web », « Prix réels et couvertures ») profite aussi
+de cette recherche dédiée pour les livres restés sans couverture.
+
+Aide intégrée : sujet « Couverture introuvable » (traduit en, es, ko, de).
+Technique : js/52_v286.js (coverWeb86, imgOk86). Test : SCANLY_TESTS/test_v286.js.
