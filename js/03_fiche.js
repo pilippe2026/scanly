@@ -140,7 +140,7 @@ function openBook(idOrBook, isNew = false, nav = false) {
     const old = {hU: b.hU, wU: b.wU, height: b.height}; b.hU = Math.round(ser.h); b.wU = Math.round(clamp(ser.w, 6, Math.max(8, maxThick24(b.hU, b))));
     await saveBook(b); renderAll(); openBook(b.id, false, true);
     showUndo(`Taille alignée sur ${ser.n} autre(s) tome(s) de la série`, async () => { for (const k in old) if (old[k] == null) delete b[k]; else b[k] = old[k]; await saveBook(b); renderAll(); openBook(b.id, false, true); }); };
-  if ($('#bCoverCheck21')) $('#bCoverCheck21').onclick = async e => { if (!await prepareToolBook()) return; const btn = e.currentTarget; btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Recherche…';
+  if ($('#bCoverCheck21')) $('#bCoverCheck21').onclick = async e => { const btn = e.currentTarget; if (!await prepareToolBook()) return; btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Recherche…';
     const avoid = new Set(books.filter(x => x !== b && x.cover && x.series && norm(x.series) === norm(b.series || '') && x.volume !== b.volume).map(x => ckey(x.cover)));
     const old = b.cover, oldIsbn = b.isbn; avoid.add(ckey(old)); const r = await recheckCover21(b, avoid, true), info = b._cv21 || {}; delete b._cv21;
     if (r === 'unchecked') { btn.disabled = false; btn.textContent = 'Couverture incorrecte ?'; return toast('Aucune base de livres n’a répondu : couverture conservée. Détail : ' + (info.msgs || []).join(' · ') + '. Tu peux aussi utiliser « Ajouter une couverture ».', 9000); }

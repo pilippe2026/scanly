@@ -1,0 +1,28 @@
+SCANIBOOK V2.90 – « Couverture incorrecte ? » : nouvelle recherche et propositions
+(Numérotée 2.90 : les versions 2.88 et 2.89 ont été publiées entre-temps ; elles sont incluses.)
+
+Signalé : un clic sur « Couverture incorrecte ? » ne faisait rien.
+
+Cause : le bouton plantait dès le clic (erreur JavaScript : il relisait le bouton après une
+attente, alors que le navigateur l'avait déjà oublié). Aucune recherche n'était lancée.
+Et même quand elle tournait, l'ancienne revérification remplaçait ou retirait la couverture
+sans rien proposer.
+
+Maintenant :
+- Livre 3D › Couverture › « Couverture incorrecte ? » (ou le même bouton dans la fiche)
+  ouvre la fenêtre « Choisissez la bonne couverture ».
+- La couverture affichée est refusée pour ce livre : elle n'est plus jamais reproposée,
+  ni dans cette fenêtre, ni par les recherches automatiques.
+- La fenêtre se remplit au fur et à mesure : Google Books (ISBN, titre + auteur),
+  Open Library (toutes les éditions), couvertures par ISBN, moteur bibliographique,
+  catalogue BnF. S'il y a moins de 3 propositions et une clé Gemini, la recherche web IA
+  (éditeur, auteur, libraires, occasion) s'ajoute ; elle sait quelles images ont été refusées.
+- Chaque image est vérifiée (elle s'affiche, format de couverture) ; les notices d'un autre
+  livre sont écartées.
+- Toucher une couverture la met en place (↶ pour annuler).
+- Boutons : « Chercher plus sur le web », « Photographier la couverture »,
+  « Retirer la couverture ».
+- Depuis le livre 3D, on revient au livre 3D en fermant la fenêtre.
+- Aide intégrée : nouveau sujet « Couverture incorrecte ».
+
+Test : SCANLY_TESTS/test_v290.js (iPhone portrait + Mac/PC).
