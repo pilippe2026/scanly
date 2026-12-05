@@ -1,0 +1,19 @@
+SCANIBOOK V2.88 – La « Vue d'ensemble » ne fait plus redémarrer l'application
+
+Cause (mesurée sur un profil iPhone : 595 livres, 4 meubles aux ambiances différentes) :
+dans la vue d'ensemble, chaque livre devenait un calque graphique séparé (environ 750
+calques, contre 120 pour un meuble seul), et le voile « nuit » était aussi grand que la
+pièce agrandie. Sur un écran Retina, la mémoire graphique dépassait ce qu'iOS accepte :
+iOS fermait la page, qui se rechargeait. Plus la bibliothèque grandit, plus c'était
+fréquent ; les ambiances par meuble (nuit en particulier) aggravaient le problème.
+
+Correctif (iPhone, iPad et tout écran tactile, ainsi qu'en mode économie) :
+- la vue d'ensemble est dessinée « à plat », comme chaque étagère d'un meuble seul :
+  environ 140 calques au lieu de 750 ;
+- le voile de nuit est un simple calque de la taille de l'écran, retiré quand la nuit
+  est éteinte ;
+- surface graphique de la vue d'ensemble : 86 -> 58 Mpx.
+L'aspect reste le même ; les livres restent touchables et déplaçables.
+
+Aide intégrée : « Changer de décor » mentionne la vue d'ensemble allégée.
+Technique : js/53_v288.js. Test : SCANLY_TESTS/test_v288.js (mesure des calques, CDP).
