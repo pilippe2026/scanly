@@ -1,0 +1,29 @@
+SCANIBOOK V2.80 – Prix réel, couverture et titre complet mieux trouvés
+
+Pourquoi ces informations manquaient (essai « Corée gourmande », ISBN 9782317029752) :
+- Google Books refuse les recherches sans clé ; Open Library et la BnF n'ont ni couverture
+  ni prix pour ce livre récent. L'IA avait donc seulement ESTIMÉ un prix (≈ 25 €) alors que
+  le prix éditeur est 32 €.
+- Le sous-titre (« Voyage culinaire au pays du matin calme ») n'était pas gardé.
+- Le haut de la fiche n'était mis à jour qu'après « Enregistrer » : 25 € en haut, 32 € en bas.
+
+Ce qui change :
+1. Recherche sur le web avec l'IA (votre clé Gemini + recherche Google intégrée à Gemini) :
+   prix public de l'éditeur, couverture de cette édition (page éditeur ou libraire, image
+   vérifiée), sous-titre, date de parution, pages, collection, âge, résumé, avec les sites
+   consultés. Lancée :
+   - dans la fiche : touchez le livre › « Notice » › « Chercher sur le web » ;
+   - toute seule après « Photographier les codes-barres » et « Scanner plusieurs livres » ;
+   - pour toute la bibliothèque : Paramètres › « Prix réels et couvertures (web) »
+     (livres au prix estimé ou sans couverture, en fond).
+   Gratuit jusqu'à 5 000 recherches par mois sur les modèles Gemini 3 et plus récents.
+2. Couverture par l'ISBN (sans IA) : Open Library et Amazon (ISBN-10), vérifiées, utilisées
+   partout (fiche, scans, « Chercher les couvertures manquantes »).
+3. Prix : un seul ordre de confiance partout
+   votre prix > prix imprimé sur le livre > prix éditeur (web) > Google Books > estimation IA (≈).
+   Un prix trouvé remplace l'estimation, jamais un prix saisi à la main.
+   Le haut de la fiche suit le champ Prix en direct.
+4. Sous-titre : nouveau champ dans Identification, affiché sous le titre.
+5. Aide : nouveau sujet « Prix réel, couverture et sous-titre ».
+
+Technique : js/46_v280.js. Test : SCANLY_TESTS/test_v280.js (+ fixtures_v280).
