@@ -1,0 +1,38 @@
+SCANIBOOK V2.78 – Tous les outils dans le livre 3D, fiche plus claire
+====================================================================
+
+Avant : en touchant le livre de la fiche, on trouvait les outils « Tranche » et « Couverture »,
+mais rien ne l'indiquait. Et la fiche gardait encore des boutons visibles (« Compléter ou
+vérifier la notice », « Scanner le code-barres », « Mettre à jour depuis l'ISBN »), au milieu
+d'informations mélangées (prix et statut entre l'ISBN et l'éditeur, couleur et format avec la
+date de lecture…).
+
+Ce qui change
+1. Un texte discret sous le livre, en haut de la fiche : « Touchez le livre pour ses outils »
+   (« Cliquez sur le livre… » sur ordinateur). Toucher ce texte ouvre aussi le livre 3D.
+2. Un 3e bouton « Notice » sous le livre 3D, à côté de « Tranche » et « Couverture » :
+   - Scanner le code-barres
+   - Mettre à jour depuis l'ISBN
+   - Compléter depuis les bases de livres
+   - Choisir une édition
+   - Vérifier avec la BnF
+   - Compléter avec l'IA (résumé, prix…)
+   Ces boutons ne sont plus dans la fiche. Après un outil de notice, on reste sur la fiche pour
+   vérifier puis Enregistrer (les outils de tranche et de couverture ramènent toujours au
+   livre 3D). Sur téléphone, les 3 boutons affichent l'icône au-dessus du texte : la barre ne
+   prend que 6 px de plus, le livre garde pratiquement sa taille.
+3. Informations du livre regroupées par thème :
+   - Identification : titre, auteur(s), série, tome, ISBN (une saisie d'ISBN valide lance
+     toujours la recherche toute seule ; le lien « Notice BnF » reste là) ;
+   - Édition et classement : type, genre, éditeur, année, pages, prix ;
+   - Lecture, suivi et étiquettes : statut, lu le, page en cours, étiquettes… ;
+   - Rangement : meuble, étagère, position, format, couleur de tranche ;
+   - puis Prêt et Notes personnelles, comme avant.
+   Les champs et l'enregistrement sont inchangés.
+4. Aide « ? » : nouveau sujet « La fiche d'un livre » (Premiers pas), et les sujets qui
+   montraient un bouton de notice ouvrent maintenant le livre 3D sur la liste « Notice ».
+   Visite guidée complétée.
+
+Compatibilité : iPhone (debout / couché, Safari et application installée), iPad, Mac, PC.
+Aucun calque ni animation en plus (mode économie V2.52).
+Test : SCANLY_TESTS/test_v278.js (PC, iPhone, iPhone SE, iPhone couché, iPad).
