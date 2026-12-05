@@ -1,0 +1,27 @@
+SCANIBOOK V2.89 – Nouveautés
+============================
+
+1. « Enregistrer » ne ferme plus la fiche ouvrage
+   - Un appui sur « Enregistrer » (ou Ctrl/⌘ + Entrée) enregistre et vous laisse sur la fiche,
+     pour continuer vos modifications. Le bouton devient vert « ✓ Enregistré » un court instant ;
+     la fiche est mise à jour (titre, livre 3D) sans changer de place.
+   - Pour sortir : la croix ✕ en haut, « ‹ Retour », ou un appui à côté de la fiche.
+   - S'il reste des modifications non enregistrées au moment de fermer, SCANIBOOK propose de les
+     enregistrer (OK = enregistrer · Annuler = fermer sans enregistrer).
+   - iPhone tenu à l'horizontale : la fiche laisse maintenant une bande de la pièce visible à gauche,
+     pour pouvoir toucher « à côté ».
+   - Inchangé : « Ajouter à ma bibliothèque » (nouveau livre) et « Enregistrer et suivant ».
+
+2. Le dos du livre (4e de couverture) est cherché avec la couverture
+   - Livre 3D › Couverture › « Chercher la couverture et le dos sur Internet » : si le livre n'a pas
+     encore de dos, l'IA (clé Gemini) cherche une page de l'éditeur, de l'auteur, d'un libraire ou
+     d'un site d'occasion qui montre le verso, et recopie l'adresse exacte de l'image.
+   - Chaque image est vérifiée comme la couverture (elle s'affiche, format de couverture) et doit
+     être différente de la couverture. La page d'origine est notée.
+   - Le dos est ajouté même si aucune couverture n'est trouvée. Un dos photographié par vous n'est
+     jamais remplacé. Sans clé Gemini : comportement inchangé.
+
+3. Aide intégrée et visite guidée mises à jour (« La fiche d'un livre », « Couverture introuvable »).
+
+Tests : SCANLY_TESTS/test_v289.js (fiche : PC, Mac, iPhone, iPhone SE, iPhone couché, iPad)
+et test_v289_dos.js (dos du livre : iPhone, Mac/PC).
