@@ -1414,5 +1414,16 @@ window.SCANLY_I18N_EXTRA={"Univers inspiré de la Bibliothèque nationale Franç
 "Caméra indisponible : utilisez « Photos… ».":["Camera unavailable: use “Photos…”.", "Cámara no disponible: usa «Fotos…».", "카메라를 사용할 수 없음: «사진…»을 사용하세요.", "Kamera nicht verfügbar: „Fotos…“ verwenden."],
 "photo(s) en analyse (codes, texte, IA)…":["photo(s) being analysed (codes, text, AI)…", "foto(s) en análisis (códigos, texto, IA)…", "장 분석 중 (코드, 텍스트, AI)…", "Foto(s) in Analyse (Codes, Text, KI)…"],
 "Livres rangés. Les photos encore en analyse compléteront les fiches en fond.":["Books shelved. Photos still being analysed will complete the records in the background.", "Libros colocados. Las fotos aún en análisis completarán las fichas en segundo plano.", "책을 정리했습니다. 분석 중인 사진이 백그라운드에서 정보를 보완합니다.", "Bücher eingeordnet. Noch analysierte Fotos ergänzen die Datensätze im Hintergrund."],
-"Lecteur de codes-barres non chargé (hors ligne ?)":["Barcode reader not loaded (offline?)", "Lector de códigos no cargado (¿sin conexión?)", "바코드 리더를 불러오지 못함 (오프라인?)", "Strichcodeleser nicht geladen (offline?)"]
+"Lecteur de codes-barres non chargé (hors ligne ?)":["Barcode reader not loaded (offline?)", "Lector de códigos no cargado (¿sin conexión?)", "바코드 리더를 불러오지 못함 (오프라인?)", "Strichcodeleser nicht geladen (offline?)"],
+"Sous-titre":["Subtitle", "Subtítulo", "부제", "Untertitel"],
+"Chercher sur le web (prix éditeur, couverture, sous-titre)":["Search the web (publisher price, cover, subtitle)", "Buscar en la web (precio editorial, portada, subtítulo)", "웹 검색 (출판사 가격, 표지, 부제)", "Im Web suchen (Verlagspreis, Cover, Untertitel)"],
+"Prix éditeur (web)":["Publisher price (web)", "Precio editorial (web)", "출판사 가격 (웹)", "Verlagspreis (Web)"],
+"Prix réels et couvertures (web)":["Real prices and covers (web)", "Precios reales y portadas (web)", "실제 가격과 표지 (웹)", "Echte Preise und Cover (Web)"],
+"Recherche sur le web (éditeur, libraires)…":["Searching the web (publisher, booksellers)…", "Buscando en la web (editorial, librerías)…", "웹 검색 중 (출판사, 서점)…", "Websuche (Verlag, Buchhandlungen)…"],
+"Trouvé sur le web":["Found on the web", "Encontrado en la web", "웹에서 찾음", "Im Web gefunden"],
+"Rien de plus trouvé sur le web pour ce livre.":["Nothing more found on the web for this book.", "No se encontró nada más en la web para este libro.", "이 책에 대해 웹에서 더 찾은 것이 없습니다.", "Nichts Weiteres im Web für dieses Buch gefunden."],
+"Ajoutez votre clé Gemini (Paramètres) pour chercher sur le web.":["Add your Gemini key (Settings) to search the web.", "Añade tu clave Gemini (Ajustes) para buscar en la web.", "웹 검색을 하려면 Gemini 키를 추가하세요 (설정).", "Füge deinen Gemini-Schlüssel hinzu (Einstellungen), um im Web zu suchen."],
+"Recherche web terminée":["Web search finished", "Búsqueda web terminada", "웹 검색 완료", "Websuche beendet"],
+"livre(s) complété(s) par le web":["book(s) completed from the web", "libro(s) completado(s) desde la web", "권 웹으로 보완", "Buch/Bücher aus dem Web ergänzt"],
+"Rien à compléter : prix et couvertures déjà trouvés.":["Nothing to complete: prices and covers already found.", "Nada que completar: precios y portadas ya encontrados.", "보완할 것 없음: 가격과 표지를 이미 찾았습니다.", "Nichts zu ergänzen: Preise und Cover bereits gefunden."]
 };
