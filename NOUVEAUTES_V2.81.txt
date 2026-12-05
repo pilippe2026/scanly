@@ -1,0 +1,25 @@
+SCANIBOOK V2.81 – Modèles Gemini à jour, dos du livre détouré, zoom 800 %
+
+1. Recherche web et IA : plus d'erreur « gemini-2.5-flash-lite is no longer available »
+   Cause : la liste des modèles était écrite dans l'application, et la recherche web
+   (V2.80) s'arrêtait au premier refus (modèle inexistant, réglage « réflexion » ou
+   outil non accepté), puis affichait l'erreur du dernier modèle essayé.
+   - La liste des modèles est maintenant lue chez Google avec VOTRE clé (seulement ceux
+     ouverts pour vous), une fois par jour, le plus récent d'abord.
+   - Un modèle refusé (« no longer available », « not found »…) est retiré tout seul et
+     le suivant prend le relais, partout dans l'application.
+   - Paramètres › Modèle ne propose plus que les modèles disponibles.
+   - La recherche web essaie chaque modèle disponible et montre l'erreur utile.
+
+2. « Photographier les codes-barres » : la photo n'est plus gardée telle quelle comme
+   dos du livre. L'IA donne le cadre du livre sur la photo ; seul le livre détouré est
+   proposé (aperçu + case à cocher). Sans cadre fiable, la photo n'est pas utilisée.
+   Pour un dos déjà enregistré avec le fond : livre 3D › Couverture › outil du dos
+   (recadrer ou remplacer).
+
+3. Vue bibliothèque : zoom jusqu'à 800 % (avant 700 %).
+
+4. Aide intégrée mise à jour (nouveau sujet « Zoomer dans la bibliothèque »).
+
+Technique : js/47_v281.js (+ petites retouches 01_base, 02_piece, 45_v279).
+Test : SCANLY_TESTS/test_v281.js.

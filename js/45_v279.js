@@ -153,7 +153,7 @@ function pair79(codes, t) {
 async function aiRead79(dataUrl, codes) {
   const prompt = `Photo d'un livre (souvent la 4e de couverture, ou la page des mentions légales). Codes-barres déjà décodés sur l'appareil : ${JSON.stringify((codes || []).map(c => c.rawValue + (c.ext ? ' +' + c.ext : '')))}.
 Lis le texte imprimé et identifie l'ouvrage (marché français en priorité). N'invente rien : null si absent, illisible ou incertain.
-JSON : {"isbn":"ISBN imprimé (chiffres, X possible) ou null","ean":"code EAN imprimé sous le code-barres s'il diffère de l'ISBN, ou null","titre":"… ou null","auteur":"Prénom Nom ou null","serie":"… ou null","tome":nombre ou null,"editeur":"… ou null","collection":"… ou null","prix_eur":prix imprimé en euros (15,90 € → 15.9) ou null,"prix_texte":"mention de prix telle qu'imprimée ou null","age":"âge conseillé tel qu'imprimé (Dès 8 ans, 9-12 ans…) ou null","depot_legal":"dépôt légal tel qu'imprimé (mars 2023…) ou null","annee":année de parution ou null,"edition":"mention d'édition ou d'impression (2e édition, achevé d'imprimer en 2022…) ou null","resume":"résumé du texte de 4e de couverture en 1 à 2 phrases sans spoiler, ou null","genre":"genre court ou null","type":"un parmi ${TYPES.join(', ')}, ou null"}`;
+JSON : {"isbn":"ISBN imprimé (chiffres, X possible) ou null","ean":"code EAN imprimé sous le code-barres s'il diffère de l'ISBN, ou null","titre":"… ou null","auteur":"Prénom Nom ou null","serie":"… ou null","tome":nombre ou null,"editeur":"… ou null","collection":"… ou null","prix_eur":prix imprimé en euros (15,90 € → 15.9) ou null,"prix_texte":"mention de prix telle qu'imprimée ou null","age":"âge conseillé tel qu'imprimé (Dès 8 ans, 9-12 ans…) ou null","depot_legal":"dépôt légal tel qu'imprimé (mars 2023…) ou null","annee":année de parution ou null,"edition":"mention d'édition ou d'impression (2e édition, achevé d'imprimer en 2022…) ou null","resume":"résumé du texte de 4e de couverture en 1 à 2 phrases sans spoiler, ou null","genre":"genre court ou null","type":"un parmi ${TYPES.join(', ')}, ou null","livre_cadre":[ymin,xmin,ymax,xmax] cadre de la 4e de couverture ENTIÈRE du livre sur la photo, en millièmes (0-1000) de la hauteur et de la largeur de la photo, ou null si le livre n'est pas entièrement visible}`;
   const o = await gemini([{text: prompt}, {inlineData: {mimeType: 'image/jpeg', data: dataUrl.split(',')[1]}}], {json: true, think: 'off', timeout: 90000});
   return o && typeof o === 'object' && !Array.isArray(o) ? o : {};
 }
@@ -209,7 +209,7 @@ function openCodes79(b, isNew) {
     <div class="btns"><button class="btn p" id="c79Shot">📸 ${esc(t79('Prendre la photo'))}</button><label class="btn s" style="cursor:pointer">${I('img')} ${esc(t79('Photos…'))}<input type="file" id="c79File" accept="image/*" multiple hidden></label></div>
     <p class="hint" id="c79Msg" aria-live="polite">${esc(t79('Les codes-barres sont lus tout seuls dans le cadre.'))}</p>
     <div id="c79Sum" class="sum79"></div>
-    <label class="hint ck79"><input type="checkbox" id="c79Back"> ${esc(t79('Garder la photo du dos comme 4e de couverture'))}</label>
+    <label class="hint ck79" id="c79BackL" hidden><input type="checkbox" id="c79Back"><img alt="" class="bk81"> ${esc(t79('Garder le dos détouré comme 4e de couverture'))}</label>
     <div class="btns"><button class="btn p" id="c79Ok" disabled>${esc(t79('Appliquer à la fiche'))}</button></div></div>`, 'sm');
   const msg = s => { const m = $('#c79Msg'); if (m) m.textContent = s; };
   const draw = () => {
@@ -233,10 +233,13 @@ function openCodes79(b, isNew) {
       const fresh = s.codes.filter(c => !J.seen.has(c.rawValue)); fresh.forEach(c => J.seen.add(c.rawValue));
       if (s.codes.length) beep27(true);
       msg(s.codes.length ? `${s.codes.length} ${t79('code(s) lu(s)')} : ${s.codes.map(c => NAME79[c.format] || c.format).join(', ')}` : t79('Aucun code-barres lu sur cette photo : le texte sera lu par l’IA.'));
-      if (isPhoto) { s.url = shotOf79(src); if (s.codes.some(c => /^97[89]/.test(c.rawValue) || /^(ean|upc)/.test(c.format)) || !J.back) { J.back = s.url; const ck = $('#c79Back'); if (ck && !b.backCover) ck.checked = true; } }
+      if (isPhoto) { s.url = shotOf79(src); if (s.codes.some(c => /^97[89]/.test(c.rawValue) || /^(ean|upc)/.test(c.format)) || !J.backShot) J.backShot = s; }   /* V2.81 : la photo n'est gardée comme dos qu'une fois le livre détouré */
       recompute();
       if (isPhoto && cfg.key) { J.pend++; draw();
-        try { mergeText79(J.text, await aiRead79(s.url, s.codes)); } catch (e) { msg('IA : ' + e.message); }
+        try { const tx = await aiRead79(s.url, s.codes); mergeText79(J.text, tx);
+          if (J.backShot === s && tx && tx.livre_cadre && typeof crop81 === 'function') { const u = await crop81(s.url, tx.livre_cadre);
+            if (u) { J.back = u; const lab = $('#c79BackL'); if (lab) { lab.hidden = false; const im = lab.querySelector('img'); if (im) im.src = u; } const ck = $('#c79Back'); if (ck && !b.backCover) ck.checked = true; if (J.closed && !b.backCover) J.keepBack = true; } } }
+        catch (e) { msg('IA : ' + e.message); }
         finally { J.pend--; recompute(); if (J.closed) finish79(J); } }
       else if (isPhoto && !s.codes.length) msg(t79('Aucun code lu. Ajoutez la clé Gemini (Paramètres) pour lire aussi le texte imprimé.'));
     } catch (e) { msg(e.message); }
