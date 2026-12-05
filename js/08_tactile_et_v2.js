@@ -168,8 +168,12 @@ function autoQuad20(img,B,tHint=null,opts={}){
   let xL=fL.at,xR=fR.at;if(!(xR(bc[1])-xL(bc[1])>wmin*.85)){xL=()=>L;xR=()=>R;}
   const s=Math.max(2,Math.round(.02*hT)),eT=bc[1]-hT/2,eB=bc[1]+hT/2,wy=(local?.08:.16)*hT;
   const Qy=y=>{let q=0,n=0;const a=Math.round(xL(y)),b=Math.round(xR(y)),m=Math.ceil((b-a)*.15);for(let x=a+m;x<=b-m;x++){if(x<1||x>=w-1)continue;q+=M.ey[y*w+x];n++;}return n?q/n:0;};
-  const pickY=(lo,hi,e)=>{let by=e,bv=-1;const vals=[];for(let y=Math.max(s+1,Math.round(lo));y<=Math.min(h-s-2,Math.round(hi));y++)vals.push([y,hStep20(M,xL,xR,y,s)+.15*Qy(y)]);const mxv=Math.max(1,...vals.map(v=>v[1]));vals.forEach(([y,v])=>{const sc=v/mxv*(1-.35*Math.abs(y-e)/Math.max(1,wy));if(sc>bv){bv=sc;by=y;}});return {y:by,v:mxv};};
-  const pt=pickY(eT-(local?.06*hT:wy),eT+(local?.05*hT:wy),eT),pb=pickY(eB-(local?.1*hT:wy),eB+(local?.04:.1)*hT,eB);
+  // V2.82 : haut du livre = tranche en dessous (bords verticaux), pas la planche du dessus ni le fond
+  const Er=y=>{let q=0,n=0;const a=Math.round(xL(y))-2,b=Math.round(xR(y))+2;for(let x=a;x<=b;x++){if(x<1||x>=w-1)continue;q+=M.ex[y*w+x];n++;}return n?q/n:0;},Eb=y=>{let q=0,n=0;const hh=Math.max(4,Math.round(.025*hT));for(let j=3;j<=3+hh;j++){const yy=y+j;if(yy<h){q+=Er(yy);n++;}}return n?q/n:0;};
+  let EB82=0;{const v=[];for(let y=Math.round(ya);y<yb;y+=3)v.push(Er(y));v.sort((p,q)=>p-q);EB82=v.length?v[v.length>>1]:0;}
+  const pickY=(lo,hi,e,top82)=>{let by=e,bv=-1;let vals=[];for(let y=Math.max(s+1,Math.round(lo));y<=Math.min(h-s-2,Math.round(hi));y++)vals.push([y,hStep20(M,xL,xR,y,s)+.15*Qy(y)]);
+    if(top82&&EB82>0){const kept=vals.filter(([y])=>Eb(y)>=EB82*.45);if(kept.length&&Math.max(...kept.map(v=>v[1]))>14)vals=kept;}const mxv=Math.max(1,...vals.map(v=>v[1]));vals.forEach(([y,v])=>{const sc=v/mxv*(1-.35*Math.abs(y-e)/Math.max(1,wy));if(sc>bv){bv=sc;by=y;}});return {y:by,v:mxv};};
+  const pt=pickY(eT-(local?.06*hT:wy),eT+(local?.05*hT:wy),eT,true),pb=pickY(eB-(local?.1*hT:wy),eB+(local?.04:.1)*hT,eB);
   let T=pt.v>14?pt.y:eT,Bt=pb.v>14?pb.y:eB;if(Bt-T<.72*hT||Bt-T>1.3*hT){T=eT;Bt=eB;}
   const dx=.006*(R-L)+.35,dy=.002*(Bt-T);
   const quad=[[xL(T)+dx,T+dy],[xR(T)-dx,T+dy],[xR(Bt)-dx,Bt-dy],[xL(Bt)+dx,Bt-dy]].map(p=>{const q=rot(p,-1);return [rx0+q[0]/k,ry0+q[1]/k];});

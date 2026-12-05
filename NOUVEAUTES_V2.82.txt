@@ -1,0 +1,31 @@
+SCANIBOOK V2.82 – Déplacer un livre sans gêne, détourage sans la planche, vue d'ensemble apaisée
+
+1. Déplacer un livre : le menu des meubles ne recouvre plus la pièce.
+   Pendant le glisser, il devient une fine bande « Déposer dans : » en haut de la pièce,
+   avec seulement vos autres meubles et « Non rangés » (lâchez le livre dessus pour l'y
+   envoyer). Vue d'ensemble, + Meuble, étagères et sélection sont cachés pendant le
+   glisser. S'il n'y a aucun autre meuble, rien n'apparaît.
+
+2. Détourage des tranches : le haut ne prend plus la planche du dessus.
+   Cause : sur une étagère serrée, le haut du livre est caché par la planche ; le bord le
+   plus net était le DESSUS de la planche (bois clair sur fond sombre) et le cadre
+   l'englobait. Un haut de livre doit maintenant avoir la tranche en dessous (bords
+   verticaux) : une marche avec la planche ou le fond en dessous est écartée, même si
+   l'IA place le haut sur la planche. Aussi corrigé dans « Détection automatique ».
+   Mesure (photo d'étagère serrée, 11 livres, 5 lectures IA) : cadres à reprendre
+   100 % -> 2 %. Photos de référence V2.47 / V2.67 : inchangées ou meilleures.
+   Le bas (posé sur la planche ou caché par un rebord) était déjà juste sur ces photos.
+
+3. Vue d'ensemble : plus de conflit d'ambiances.
+   Chaque meuble a son ambiance (V2.68) ; la vue d'ensemble changeait, elle, l'univers
+   GÉNÉRAL, donc l'ambiance de tous les meubles qui n'en ont pas, et la nuit passait
+   d'une vue à l'autre. La vue d'ensemble a maintenant sa propre ambiance (univers +
+   nuit), gardée à part ; sans choix, elle suit l'univers général comme avant.
+   L'univers général (meubles sans ambiance) se règle dans Paramètres.
+
+4. Aide intégrée et visite guidée mises à jour (Déplacer un livre, Changer de décor,
+   Agrandir ou ajuster une tranche).
+
+Technique : js/48_v282.js, js/06_demarrage.js (TOP82 dans segmentBand),
+js/08_tactile_et_v2.js (autoQuad20).
+Test : SCANLY_TESTS/test_v282.js (+ fixtures_v282) ; test_v268 adapté (vue d'ensemble).
