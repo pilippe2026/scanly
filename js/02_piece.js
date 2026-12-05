@@ -69,7 +69,7 @@ function applyView(mode) {
   if (mode === 'reset') { VIEW.z = 1; const sc = VIEW.k;
     if (R > 1.02) { VIEW.px = 70 - Vw / 2 - (T.x * R - 768 * R) * sc; VIEW.py = 30 - Vh / 2 - (T.y * R - 512 * R) * sc; } else { VIEW.px = 0; VIEW.py = 0; } }
   if (mode === 'all') { VIEW.z = zMin(); VIEW.px = 0; VIEW.py = 0; }
-  VIEW.z = clamp(VIEW.z, Math.min(zMin(), 1), 7);
+  VIEW.z = clamp(VIEW.z, Math.min(zMin(), 1), ZMAX81);
   const sc = VIEW.k * VIEW.z, Sw = 1536 * R * sc, Sh = 1024 * R * sc, mx = Math.max(0, (Sw - Vw) / 2), my = Math.max(0, (Sh - Vh) / 2);
   VIEW.px = clamp(VIEW.px, -mx, mx); VIEW.py = clamp(VIEW.py, -my, my);
   const st = $('#stage'); st.style.width = 1536 * R + 'px'; st.style.height = 1024 * R + 'px';
@@ -100,7 +100,7 @@ $('#camBar').onclick = e => {
   else { CAM.view = c; localStorage.setItem('scanly_cam', c); }
   $('#scene').style.transition = 'transform .7s cubic-bezier(.2,.7,.2,1)'; applyCam();
 };
-function zoomAt(f, cx = 0, cy = 0) { const old = VIEW.k * VIEW.z; VIEW.z = clamp(VIEW.z * f, Math.min(zMin(), 1), 7); const nsc = VIEW.k * VIEW.z;
+function zoomAt(f, cx = 0, cy = 0) { const old = VIEW.k * VIEW.z; VIEW.z = clamp(VIEW.z * f, Math.min(zMin(), 1), ZMAX81); const nsc = VIEW.k * VIEW.z;
   VIEW.px = cx - (cx - VIEW.px) * nsc / old; VIEW.py = cy - (cy - VIEW.py) * nsc / old; applyView(); }
 const VP = $('#viewport');
 /* V2.1 : zoom sur un livre ou une étagère (double-clic) */
@@ -113,7 +113,7 @@ function stageBox(els) { const u = $('#unit'), ux = parseFloat(u.style.left) || 
   return {x0: Math.min(...B.map(b => b[0])), y0: Math.min(...B.map(b => b[1])), x1: Math.max(...B.map(b => b[2])), y1: Math.max(...B.map(b => b[3]))}; }
 function zoomToBox(b, fw, fh) {
   const v = VP.getBoundingClientRect(), w = b.x1 - b.x0, h = b.y1 - b.y0;
-  VIEW.z = clamp(Math.min(fw * v.width / (w * VIEW.k), fh * v.height / (h * VIEW.k)), Math.min(zMin(), 1), 7);
+  VIEW.z = clamp(Math.min(fw * v.width / (w * VIEW.k), fh * v.height / (h * VIEW.k)), Math.min(zMin(), 1), ZMAX81);
   const sc = VIEW.k * VIEW.z, R = VIEW.R; VIEW.px = -((b.x0 + b.x1) / 2 - 768 * R) * sc; VIEW.py = -((b.y0 + b.y1) / 2 - 512 * R) * sc;
   if (CAM.view !== 'front') { CAM.view = 'front'; localStorage.setItem('scanly_cam', 'front'); applyCam(); }
   applyView(); }

@@ -1425,5 +1425,10 @@ window.SCANLY_I18N_EXTRA={"Univers inspiré de la Bibliothèque nationale Franç
 "Ajoutez votre clé Gemini (Paramètres) pour chercher sur le web.":["Add your Gemini key (Settings) to search the web.", "Añade tu clave Gemini (Ajustes) para buscar en la web.", "웹 검색을 하려면 Gemini 키를 추가하세요 (설정).", "Füge deinen Gemini-Schlüssel hinzu (Einstellungen), um im Web zu suchen."],
 "Recherche web terminée":["Web search finished", "Búsqueda web terminada", "웹 검색 완료", "Websuche beendet"],
 "livre(s) complété(s) par le web":["book(s) completed from the web", "libro(s) completado(s) desde la web", "권 웹으로 보완", "Buch/Bücher aus dem Web ergänzt"],
-"Rien à compléter : prix et couvertures déjà trouvés.":["Nothing to complete: prices and covers already found.", "Nada que completar: precios y portadas ya encontrados.", "보완할 것 없음: 가격과 표지를 이미 찾았습니다.", "Nichts zu ergänzen: Preise und Cover bereits gefunden."]
+"Rien à compléter : prix et couvertures déjà trouvés.":["Nothing to complete: prices and covers already found.", "Nada que completar: precios y portadas ya encontrados.", "보완할 것 없음: 가격과 표지를 이미 찾았습니다.", "Nichts zu ergänzen: Preise und Cover bereits gefunden."],
+"Garder le dos détouré comme 4e de couverture":["Keep the cropped back as back cover", "Guardar la contraportada recortada", "잘라낸 뒷면을 뒤표지로 저장", "Zugeschnittene Rückseite als Buchrückseite behalten"],
+"Modèle IA":["AI model", "Modelo de IA", "AI 모델", "KI-Modell"],
+"indisponible : SCANIBOOK utilise":["unavailable: SCANIBOOK now uses", "no disponible: SCANIBOOK usa", "사용할 수 없음: SCANIBOOK이 사용하는 모델", "nicht verfügbar: SCANIBOOK verwendet"],
+"Aucun modèle Gemini disponible avec cette clé (Paramètres › Modèle).":["No Gemini model available with this key (Settings › Model).", "Ningún modelo Gemini disponible con esta clave (Ajustes › Modelo).", "이 키로 사용할 수 있는 Gemini 모델이 없습니다 (설정 › 모델).", "Kein Gemini-Modell mit diesem Schlüssel verfügbar (Einstellungen › Modell)."],
+"Zoomer dans la bibliothèque":["Zoom into the library", "Ampliar la biblioteca", "서재 확대", "In die Bibliothek zoomen"]
 };
