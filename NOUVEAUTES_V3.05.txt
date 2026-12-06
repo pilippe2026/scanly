@@ -1,0 +1,27 @@
+SCANIBOOK V3.05 – Nouveautés (6 décembre 2026)
+
+Couverture introuvable : l'ISBN est d'abord retrouvé sur le web.
+
+Cas réel : « La Quête du Temps, Tome 3 » de Lise Barrow (autoédition, 2024). Sa couverture
+s'affiche dans Google Images (Fnac, Booknode, Babelio, Amazon), mais l'application ne la
+trouvait pas. Pourquoi :
+- la fiche n'avait pas d'ISBN, et ce livre n'est dans aucune base de livres (BnF, Open
+  Library, Google Books) : sans ISBN, impossible de demander la couverture à Amazon ;
+- l'éditeur (« Pocket Jeunesse ») et l'année (2020) avaient été devinés à la lecture de la
+  tranche et étaient faux (vrai : autoédition Lise Barrow, novembre 2024, « Discordances ») ;
+  la recherche web cherchait donc un livre Pocket Jeunesse qui n'existe pas ;
+- les pages des libraires ne peuvent pas être lues directement par une application web
+  (sécurité des navigateurs) : seule l'IA avec recherche Google peut les lire.
+
+Maintenant, « Chercher la couverture sur Internet » (et la relance des couvertures dans
+À vérifier › Sans couverture, option IA) :
+- retrouve d'abord l'ISBN, le sous-titre et le vrai éditeur sur Babelio, Booknode, Fnac,
+  Amazon, Decitre, le site de l'auteur… (avec votre clé Gemini). Titre, auteur, série et tome
+  sont donnés comme sûrs, l'éditeur et l'année comme « peut-être faux » ;
+- ne garde la réponse que si l'auteur, le titre (ou la série) et le tome correspondent, et si
+  l'ISBN n'appartient pas déjà à un autre livre de votre bibliothèque ;
+- demande ensuite la couverture par ISBN (Amazon, Open Library), image vérifiée ;
+- complète la fiche : ISBN, sous-titre, année ; l'éditeur deviné est corrigé (↶ annule) ;
+- même sans image, l'ISBN trouvé est gardé (dos de couverture, prix en profitent).
+
+Aide « ? » : sujet « Couverture introuvable » mis à jour.
