@@ -1,0 +1,34 @@
+SCANIBOOK V2.97 – Nouveautés (6 décembre 2026)
+
+1. L'onglet « Profil » devient « Paramètres »
+   - Sur iPhone, l'onglet en bas à droite s'appelle maintenant « Paramètres » (icône ⚙)
+     et ouvre directement les réglages.
+   - Retirés car déjà ailleurs : Tableau de bord et À vérifier (sélecteur de vue),
+     Assistant IA (bouton ✦ en haut), compteurs ouvrages / lus / souhaits (Tableau de bord),
+     boutons « À vérifier » et « Souhaits » des réglages (vues et onglet Souhaits).
+   - Afficher le Tableau de bord ou « À vérifier » n'allume plus l'onglet Paramètres.
+
+2. Paramètres rangés en 10 thèmes, sans doublon (iPhone, iPad, Mac, PC)
+   - Apparence et langue : clair / sombre, langue, univers général.
+   - Bibliothèque : meubles, lecteurs de la famille, rappels et alertes.
+   - Intelligence artificielle et sources : clé Gemini, clé Google Books, BnF, cache.
+   - Couvertures et tranches : redresser, rendre nettes, chercher / corriger les
+     couvertures, prix réels, moteur bibliographique, compléter les fiches.
+   - Sauvegarde et synchronisation : sauvegarde, stockage protégé, points de
+     restauration, synchronisation GitHub (+ « Synchroniser maintenant » si configurée).
+   - Importer et exporter : Goodreads / Babelio / CSV, Excel, image, inventaire PDF.
+   - Corbeille.
+   - Confort et performance : appui long, affichage de la pièce 3D.
+   - Aide et à propos : version, espace utilisé, aide par thème, visite guidée.
+   - Avancé : Tout effacer.
+   Chaque thème a un sous-titre ; un seul thème ouvert à la fois ; à l'ouverture, tout
+   est replié pour voir la liste (le dernier thème ouvert reste ouvert 10 minutes).
+
+3. Correction : « Dernière sauvegarde : Invalid Date »
+   La date s'affiche correctement (ex. « 3 décembre 2026 ») dans le sous-titre du thème
+   Sauvegarde et synchronisation.
+
+Aide intégrée : rubrique « Les Paramètres » ; visite guidée mise à jour (étape Paramètres).
+Les rubriques d'aide qui montrent un réglage ouvrent automatiquement le bon thème.
+Traductions (en, es, ko, de) des nouveaux textes.
+Test : SCANLY_TESTS/test_v297.js (PC, iPhone, iPad) ; test_v229 et test_v269 adaptés.
