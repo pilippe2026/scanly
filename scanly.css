@@ -1101,3 +1101,15 @@ html.z63on .toast,html.z63on #toast,html.z63on #undo{z-index:1150}
   #zoom55 .z63-msg{max-height:22vh;padding:6px 10px}}
 html.z63on #toast{top:calc(72px + env(safe-area-inset-top));bottom:auto}
 @media (max-height:500px){html.z63on #toast{top:calc(30px + env(safe-area-inset-top))}}
+
+/* ===== V3.03 : Tableau de bord lisible (contraste ≥ 4,5:1 en clair et en sombre) ===== */
+#v-dash .bl303{fill:var(--navy)}
+#v-dash .bv303{fill:#4f5b6e}
+#v-dash .dt303{fill:var(--navy);color:var(--navy)}
+#v-dash .stat.g b,#v-dash .linkbtn20{color:#8a6530}
+html[data-mode29=dark] #v-dash{--ko:#ff9686}
+html[data-mode29=dark] #v-dash .bl303{fill:#ECE7DC}
+html[data-mode29=dark] #v-dash .bv303{fill:#B9C4D8}
+html[data-mode29=dark] #v-dash .dt303{fill:#ECE7DC;color:#ECE7DC}
+html[data-mode29=dark] #v-dash rect.bn303{fill:#8FA8D8}
+html[data-mode29=dark] #v-dash .stat.g b,html[data-mode29=dark] #v-dash .linkbtn20{color:var(--gold)}
