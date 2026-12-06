@@ -1,0 +1,29 @@
+SCANIBOOK V3.00 – Nouveautés (6 décembre 2026)
+
+Le dos des livres (4e de couverture) est enfin ajouté.
+
+Pourquoi aucun dos n'était ajouté (bibliothèque de 594 livres : 1 seul dos, photographié à la main) :
+   - la recherche du dos (V2.89) ne partait que du bouton « Chercher la couverture sur
+     Internet », or ce bouton n'existe que pour un livre SANS couverture : les livres qui
+     ont déjà une couverture ne pouvaient jamais recevoir de dos ;
+   - il fallait une clé Gemini et un clic livre par livre ;
+   - l'IA devait recopier l'adresse exacte d'une image vue sur une page : elle l'invente
+     souvent, l'image était alors refusée ;
+   - rien n'était fait en arrière-plan ni dans les recherches en masse.
+
+Ce qui change :
+   1. Pour chaque livre qui a un ISBN, SCANIBOOK essaie directement les photos
+      supplémentaires des fiches produit (Amazon, E.Leclerc), sans IA.
+   2. Chaque image est vérifiée : format de livre, différente de la couverture, et le
+      code-barres imprimé au dos est lu sur l'appareil. Code-barres = ISBN du livre :
+      le dos est ajouté. Code-barres d'un autre livre : refusé. Pas de code lisible :
+      l'IA confirme (avec la clé Gemini), sinon le dos est mis « à confirmer ».
+   3. En arrière-plan, quand vous ne touchez pas l'écran, un livre à la fois.
+   4. Livre 3D › Couverture › « Chercher le dos sur Internet » : pour CE livre, avec ou
+      sans couverture ; si rien n'est trouvé, la recherche web de l'IA (V2.89) prend le relais.
+   5. Paramètres : nombre de dos, case « Chercher automatiquement… », « Chercher les dos
+      manquants » (tous les livres d'un coup), « Dos à confirmer » (grille : « C'est le dos » / « Non »).
+   6. Le dos est enregistré sur l'appareil (visible hors connexion, synchronisé).
+      Un dos photographié par vous n'est jamais remplacé.
+
+Aide « ? » : nouveau sujet « Le dos des livres (4e de couverture) ».
