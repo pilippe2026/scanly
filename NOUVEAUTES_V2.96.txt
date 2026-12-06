@@ -1,0 +1,30 @@
+SCANIBOOK V2.96 – Nouveautés (6 décembre 2026)
+
+1. Valider un livre « À vérifier » directement depuis sa fiche
+   - En touchant un livre dans « À vérifier », sa fiche s'ouvre avec un bandeau
+     « À vérifier 1 / n » qui rappelle la raison (Non reconnu, Reconnaissance incertaine,
+     Couverture manquante, Doublon possible, ISBN partagé…).
+   - « ✓ C'est bon » confirme les informations (même effet que sur la carte) et ouvre
+     automatiquement le livre suivant à vérifier. Les modifications en cours de la fiche
+     sont enregistrées avant.
+   - ‹ et › parcourent la liste sans rien valider.
+   - Si l'IA a lu la tranche sans en être sûre, sa proposition s'affiche :
+     « Appliquer la proposition » (titre, auteur, série, tome, puis complément automatique
+     de la notice) ou « Ignorer ».
+   - Selon l'alerte : « Chercher la couverture », « Identifier avec l'IA »,
+     « Comparer les doublons » (ouvre le bandeau Doublon de la V2.83).
+   - ↶ annule chaque validation.
+
+2. « Voir dans la bibliothèque » : les livres restent en évidence
+   - Le ou les livres montrés (halo doré + repère ▼ ou numéros 1, 2…) restent en évidence
+     pendant le zoom, le déplacement et le défilement de la pièce, et même si la pièce se
+     redessine. Avant, ils s'effaçaient au bout de 6 à 9 secondes.
+   - Ils s'effacent à la prochaine action : toucher un livre, un bouton ou un menu,
+     changer de vue ou de meuble, ou Échap.
+   - Valable pour « Voir dans la bibliothèque » (doublons) et « Voir dans la pièce » (fiche).
+
+Aide intégrée : rubriques « Valider un livre depuis sa fiche » et « Retrouver un livre
+dans la pièce » ; visite guidée complétée.
+Test : SCANLY_TESTS/test_v296.js (PC, iPhone, iPad).
+Performance : aucun calque 3D ajouté par livre ; les repères arrêtent de bouger après
+quelques battements.
