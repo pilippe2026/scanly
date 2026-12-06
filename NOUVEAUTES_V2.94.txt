@@ -1,0 +1,18 @@
+SCANIBOOK V2.94 – Nouveautés
+============================
+
+Onglet Séries : les longues séries sont repliées
+
+1. Une série dont les numéros tiennent sur plus d'une ligne (par exemple « Folio classique », 1/200)
+   n'affiche d'abord que la première ligne de numéros, avec « ▾ Tout afficher (200) » dessous.
+2. Touchez la ligne du titre de la série (ou « Tout afficher ») pour voir tous les numéros ;
+   touchez-la à nouveau (ou « ▴ Replier ») pour replier. Une petite flèche ▸ devant le titre
+   indique les séries repliables.
+3. La série reste dépliée quand vous ajoutez un tome manquant aux souhaits, tant que l'app est ouverte.
+4. Les séries courtes (une seule ligne) ne changent pas.
+5. Fonctionne au doigt (iPhone, iPad), à la souris (Mac, PC) et au clavier (Entrée / Espace) ;
+   le nombre de numéros par ligne suit la largeur de l'écran et la rotation.
+6. Aide intégrée (« Séries et tomes manquants ») et visite guidée mises à jour.
+
+Fichiers : js/60_v294.js (nouveau), index.html, sw.js, js/01_base.js, i18n_extra.js.
+Test : SCANLY_TESTS/test_v294.js (PC, iPhone, iPad).
