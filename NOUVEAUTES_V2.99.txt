@@ -1,0 +1,26 @@
+SCANIBOOK V2.99 – Nouveautés (6 décembre 2026)
+
+Correction : en changeant la langue de l'application, le résumé des livres restait en
+français (par exemple fiche en allemand, résumé « L'inspecteur Winter mène une enquête… »).
+
+Ce qui change :
+   1. Le résumé de la fiche suit la langue choisie. S'il est dans une autre langue, il est
+      traduit par l'IA Gemini (avec votre clé) à la première ouverture de la fiche.
+   2. La traduction est gardée dans le livre, une par langue : aucune nouvelle demande à
+      l'IA ensuite, même après redémarrage ou sur un autre appareil synchronisé. Elle n'est
+      refaite que si le résumé lui-même change.
+   3. Un résumé déjà dans la bonne langue n'est jamais envoyé à l'IA (la langue est
+      reconnue sur l'appareil) : aucun quota consommé pour rien.
+   4. Si la langue change pendant qu'une fiche est ouverte, le résumé est remplacé aussitôt.
+   5. « Texte original » sous le résumé affiche la version d'origine (« Voir la traduction »
+      pour revenir).
+   6. Sans clé Gemini, le résumé d'origine reste affiché avec une ligne qui explique comment
+      le faire traduire. Si l'IA ne répond pas (quota, réseau), le résumé d'origine s'affiche
+      et un nouvel essai a lieu à une prochaine ouverture (pas avant 10 minutes).
+   7. Sur la fiche, les genres courants (Policier, Science-fiction, Jeunesse…) et
+      « Estimation IA » sont affichés dans la langue choisie. Le champ Genre garde la
+      valeur saisie.
+   8. Les traductions ne créent pas d'étape dans ↶ Annuler.
+
+Aide : le sujet « Langue de l'application » explique la traduction des résumés.
+Fonctionne sur iPhone, iPad, Mac et PC (tests : test_v299.js).
