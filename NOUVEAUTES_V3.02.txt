@@ -1,0 +1,16 @@
+SCANIBOOK V3.02 – Nouveautés (6 décembre 2026)
+
+Onglet Séries nettoyé.
+
+- Une série n'apparaît plus qu'à partir de 2 livres possédés (les souhaits ne comptent pas).
+  Fini les séries « fantômes » à 0 tome (ex. Astérix 0/40 : seulement un souhait ou un
+  livre sans numéro) et les « séries » d'un seul livre (ex. Amazing Spider-Man 1/1).
+- Les collections d'éditeur numérotées (ex. J'ai lu « Aventure secrète » n° 2 667) ne sont
+  plus prises pour des séries : plus de « 7/200 » avec 200 cases vides.
+- Les groupes écartés restent listés tout en bas, repliés dans « Masquées », avec la raison.
+  Un appui sur un nom ouvre le livre pour corriger son champ « Série ».
+- Les boutons IA (« Nombre de tomes parus », nouveautés) n'interrogent plus que les vraies
+  séries : moins de consommation de la clé Gemini.
+- Aucune donnée n'est modifiée.
+
+Aide « ? » : sujet « Séries et tomes manquants » et visite guidée complétés.
