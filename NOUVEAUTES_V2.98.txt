@@ -1,0 +1,33 @@
+SCANIBOOK V2.98 – Nouveautés (6 décembre 2026)
+
+Correction : la « Vue d'ensemble » ne fait plus redémarrer l'application sur iPhone / iPad
+(écran blanc puis « Un problème récurrent est survenu »), avec ou sans filtre.
+
+Ce qui a été mesuré (600 livres avec photos de tranche, 5 meubles aux ambiances
+différentes, profil iPhone) :
+   - Pour faire tenir tous les meubles, la pièce était agrandie jusqu'à 6 fois puis
+     réduite à l'écran. Les grandes surfaces (mur, cadre, fonds des meubles) faisaient
+     ≈ 180 millions de pixels, 4 fois un meuble seul, et Safari les dessine en taille
+     réelle sur l'écran Retina : la mémoire graphique de l'iPhone saturait.
+   - Les 600 photos de tranche (720 px de haut) étaient toutes décodées en pleine taille,
+     pour des livres de quelques pixels.
+   - Chaque filtre (type de livre, statut, recherche…) reconstruisait les 3 600 éléments
+     de la pièce : l'ancienne et la nouvelle pièce occupaient la mémoire en même temps.
+   La V2.88 n'avait réduit que le nombre de calques ; la taille de la pièce restait le
+   vrai problème, d'autant plus grand qu'il y a de meubles.
+
+Ce qui change (iPhone et iPad, vue d'ensemble seulement) :
+   1. La pièce n'est plus agrandie au-delà de 2,5 fois : ce sont les livres qui sont
+      réduits. À l'écran, la vue est la même ; surface graphique ≈ 23 Mpx au lieu de 180.
+      Le zoom maximal augmente d'autant, pour lire les tranches de près comme avant.
+   2. Les tranches y sont affichées en vignettes de 200 px. Elles sont fabriquées une seule
+      fois, en arrière-plan (les livres restent en couleur unie quelques secondes la
+      première fois), puis gardées sur l'appareil.
+   3. Un filtre ou une recherche estompe les livres sans redessiner toute la pièce, et
+      sans animation (une animation sur des centaines de livres crée autant de calques).
+   4. Les fonds de zone et les effets d'ambiance (bougies, étincelles) n'y sont pas dessinés.
+   Un meuble seul et l'ordinateur gardent le rendu complet (photos pleine taille).
+
+Aide intégrée : rubrique « Décor et ambiance » complétée.
+Test : SCANLY_TESTS/test_v298.js (budgets de calques et de surface avec filtres et
+ambiances différentes, filtres sans reconstruction, vignettes, retour à un meuble).
