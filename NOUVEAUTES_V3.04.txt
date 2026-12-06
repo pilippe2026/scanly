@@ -1,0 +1,19 @@
+SCANIBOOK V3.04 – Nouveautés (6 décembre 2026)
+
+Menu Outils (clé à molette) de la barre du bas : un seul toucher suffit.
+
+- Sur iPhone et iPad, il fallait toucher deux fois « Sélection », « Ranger », « Imports »,
+  « Image » ou « Mettre à jour » pour que l'outil s'ouvre. Cause : au toucher, le menu
+  se décalait d'environ 90 points pendant une fraction de seconde (recalage pour ne pas
+  sortir de l'écran), si bien que le toucher tombait à côté du bouton. Le menu ne bouge
+  plus : un toucher ouvre le menu, un toucher ouvre l'outil.
+- Sur écran tactile, les menus déroulants ne s'ouvrent plus au « survol » simulé par
+  Safari : seulement quand on les touche.
+- « Image » ne faisait rien sur iPhone/iPad (le partage était refusé par Safari après
+  le dessin de la bibliothèque). Maintenant l'image s'affiche dans une fenêtre avec le
+  bouton « Partager / Enregistrer » (puis « Enregistrer l'image » pour la garder dans
+  Photos) ; un appui long sur l'image marche aussi. Sur ordinateur : inchangé.
+- Le texte en bas de l'image (date, nombre d'ouvrages) ne chevauche plus « SCANIBOOK ».
+- Tout vérifié dans un meuble et dans la vue d'ensemble, sur iPhone, iPad et PC.
+
+Aide « ? » : nouveau sujet « Le menu Outils (clé à molette) » dans Ranger et organiser.
