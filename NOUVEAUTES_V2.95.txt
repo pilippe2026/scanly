@@ -1,0 +1,24 @@
+SCANIBOOK V2.95 – Relancer la recherche des couvertures en masse
+================================================================
+
+NOUVEAU
+- « À vérifier » › puce « Sans couverture » : un bouton « 🔎 Relancer la recherche des couvertures (N) »
+  cherche à nouveau la couverture de TOUS les livres listés, en une fois.
+  · Même moteur que pour un seul livre : bases bibliographiques (BnF, Sudoc, Open Library, Google Books…),
+    couverture par ISBN, couvertures refusées exclues.
+  · Avec une clé Gemini : case « Aussi sur les sites des éditeurs et libraires (Gemini, plus lent) »
+    pour les livres introuvables ailleurs.
+  · Le champ « Rechercher » limite la relance aux livres qu'il affiche.
+  · Barre de progression (aussi dans la pastille du haut) et bouton « ■ Arrêter ».
+  · 2 livres à la fois (1 avec Gemini) et une courte pause entre deux livres, pour respecter
+    les quotas des sites.
+  · Une couverture déjà présente ou photographiée n'est JAMAIS remplacée.
+  · ↶ annule toutes les couvertures trouvées en une seule fois, même si vous avez touché l'écran
+    pendant la recherche ; ↶ pendant la recherche l'arrête.
+  · Les images trouvées sont ensuite copiées dans l'appareil (comme depuis la V2.75).
+
+AIDE
+- Nouveau sujet « Retrouver les couvertures manquantes » (Ajouter des livres) ; visite guidée complétée.
+
+Fichiers : js/61_v295.js (nouveau), index.html, sw.js, js/01_base.js (version), i18n_extra.js.
+Test : SCANLY_TESTS/test_v295.js (PC, iPhone, iPad).
