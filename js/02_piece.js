@@ -298,11 +298,16 @@ function renderRoom(resetView) {
   const isAll = curCase === ALL, zones = isAll ? groups.filter(g => g.bs.length || g.id !== NONE) : [groups.find(x => x.id === curCase) || {id: 'demo', name: 'Ma bibliothèque', bs: [], rows: 3}];
   const rowsN = Math.max(...zones.map(rowsCount));
   const allB = zones.flatMap(g => g.bs), maxBH = Math.max(150, ...allB.map(b => bookDims(b).h));
-  const s = clamp(((H0 - TOP) / 3 - U.T - GAP) / maxBH, .45, 1);
-  const rowHneed = maxBH * s + U.T + GAP;
-  const need = zones.map(g => Math.max(isAll ? 170 : 300, ...rowsOf(g, rowsN).map(r => rowWidth(r) * s + (isAll ? 40 : 60 + 170 * s))));
-  const sumNeed = need.reduce((a, b) => a + b, 0);
-  R = clamp(Math.max(1, sumNeed / W0, (TOP + rowsN * rowHneed) / H0), 1, 6);
+  let s = clamp(((H0 - TOP) / 3 - U.T - GAP) / maxBH, .45, 1);
+  const needOf = () => zones.map(g => Math.max(isAll ? 170 : 300, ...rowsOf(g, rowsN).map(r => rowWidth(r) * s + (isAll ? 40 : 60 + 170 * s))));
+  let rowHneed = maxBH * s + U.T + GAP, need = needOf(), sumNeed = need.reduce((a, b) => a + b, 0);
+  // V2.98 : vue d'ensemble sur iPhone/iPad, la pièce n'est plus agrandie au-delà de RC : les livres sont réduits à la place
+  const RC = isAll && typeof allCap98 === 'function' ? allCap98() : 6;
+  const s0 = s;
+  for (let k = 0; k < 8 && RC < 6; k++) { const over = Math.max(sumNeed / (W0 * RC), (TOP + rowsN * rowHneed) / (H0 * RC)); if (over <= 1.001) break;
+    s = s / over * .98; rowHneed = maxBH * s + U.T + GAP; need = needOf(); sumNeed = need.reduce((a, b) => a + b, 0); }
+  R = clamp(Math.max(1, sumNeed / W0, (TOP + rowsN * rowHneed) / H0), 1, RC);
+  VIEW.boost98 = s0 / s;
   const W = W0 * R, H = H0 * R, rowH = (H - TOP) / rowsN;
   $('#emptyMsg').style.display = !isAll && books.length && !zones[0].bs.length ? 'block' : 'none';
   const extra = Math.max(0, W - sumNeed); let zx = 0;
@@ -329,7 +334,7 @@ function renderRoom(resetView) {
   });
   if (isAll) for (let i = 0; i < rowsN; i++) html += shelf3D(Math.round(TOP + (i + 1) * rowH - U.T), 0, W);
   const u = $('#unit'); Object.assign(u.style, {left: T.x * R + 'px', top: T.y * R + 'px', width: W + 'px', height: H + 'px'});
-  u.dataset.rowh = rowH; u.innerHTML = html; $('#fx').style.transform = `scale(${R})`;
+  u.dataset.rowh = rowH; if (typeof unit98 === 'function') unit98(u, html); else u.innerHTML = html; $('#fx').style.transform = `scale(${R})`;
   const key = curCase + '|' + rt; const reset = resetView || VIEW.key !== key || Math.abs(VIEW.R - R) > .01; VIEW.R = R; VIEW.key = key;
   applyView(reset ? 'reset' : null); applyCam();
   if (q || aiHits) $$('#unit .book:not(.dim)').forEach(el => el.classList.add('hit'));
