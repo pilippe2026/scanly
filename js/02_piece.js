@@ -716,7 +716,7 @@ function barsSVG(data, {color = '#D4AF7C', fmt = v => v} = {}) {
   if (!data.length) return '<div class="hint">Pas encore de données</div>';
   const w = 380, max = Math.max(...data.map(d => d.v), 1), rh = 24, lw = 130, h = data.length * rh + 4;
   return `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w + 60}px">${data.map((d, i) => { const bw = (w - lw - 60) * d.v / max;
-    return `<text x="${lw - 8}" y="${i * rh + 16}" text-anchor="end" font-size="12" fill="#334">${esc(String(d.l).slice(0, 20))}</text><rect x="${lw}" y="${i * rh + 5}" width="${Math.max(2, bw)}" height="${rh - 9}" rx="3" fill="${color}"/><text x="${lw + bw + 6}" y="${i * rh + 16}" font-size="11" fill="#64748B">${fmt(d.v)}</text>`; }).join('')}</svg>`;
+    return `<text x="${lw - 8}" y="${i * rh + 16}" text-anchor="end" font-size="12" class="bl303" fill="#334">${esc(String(d.l).slice(0, 20))}</text><rect x="${lw}" y="${i * rh + 5}" width="${Math.max(2, bw)}" height="${rh - 9}" rx="3" fill="${color}"${/^#0B1F44$/i.test(color) ? ' class="bn303"' : ''}/><text x="${lw + bw + 6}" y="${i * rh + 16}" font-size="11" class="bv303" fill="#64748B">${fmt(d.v)}</text>`; }).join('')}</svg>`;
 }
 function donutSVG(data) {
   if (!data.length) return '<div class="hint">Pas encore de données</div>';
@@ -725,7 +725,7 @@ function donutSVG(data) {
   const arcs = data.length === 1 ? `<circle cx="${cx}" cy="${cy}" r="${(R + r) / 2}" fill="none" stroke="${PAL[0]}" stroke-width="${R - r}"/>` : data.map((d, i) => {
     const a2 = a + 2 * Math.PI * d.v / tot, lg = a2 - a > Math.PI ? 1 : 0, [x1, y1] = P(a, R), [x2, y2] = P(a2, R), [x3, y3] = P(a2, r), [x4, y4] = P(a, r); a = a2;
     return `<path d="M${x1},${y1}A${R},${R} 0 ${lg} 1 ${x2},${y2}L${x3},${y3}A${r},${r} 0 ${lg} 0 ${x4},${y4}Z" fill="${PAL[i % PAL.length]}"/>`; }).join('');
-  return `<div style="display:flex;gap:16px;align-items:center"><svg viewBox="0 0 144 144" width="144">${arcs}<text x="72" y="78" text-anchor="middle" font-size="20" font-weight="800" fill="#0B1F44">${tot}</text></svg><div>${data.map((d, i) => `<div class="hint" style="display:flex;align-items:center;gap:6px;margin:2px 0"><i style="width:10px;height:10px;border-radius:2px;background:${PAL[i % PAL.length]};display:inline-block"></i>${esc(d.l)} <b style="color:#0B1F44">${d.v}</b></div>`).join('')}</div></div>`;
+  return `<div style="display:flex;gap:16px;align-items:center"><svg viewBox="0 0 144 144" width="144">${arcs}<text x="72" y="78" text-anchor="middle" font-size="20" font-weight="800" class="dt303" fill="#0B1F44">${tot}</text></svg><div>${data.map((d, i) => `<div class="hint" style="display:flex;align-items:center;gap:6px;margin:2px 0"><i style="width:10px;height:10px;border-radius:2px;background:${PAL[i % PAL.length]};display:inline-block"></i>${esc(d.l)} <b class="dt303">${d.v}</b></div>`).join('')}</div></div>`;
 }
 function findDuplicates() {
   const m = new Map();

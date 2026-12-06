@@ -1,0 +1,15 @@
+SCANIBOOK V3.03 – Nouveautés (6 décembre 2026)
+
+Tableau de bord lisible.
+
+- Dans les graphiques (Genres principaux, Époque de publication, Valeur estimée par type,
+  Auteurs les plus présents…), le nom de chaque ligne était écrit en bleu nuit : en mode
+  sombre, bleu nuit sur fond bleu nuit, il devenait presque invisible. Il est maintenant
+  clair en mode sombre et bleu nuit en mode clair.
+- Même correction pour le nombre au centre de « Répartition par type », les barres de
+  « Livres lus par année » (invisibles en sombre), les nombres au bout des barres,
+  les retards en rouge et les liens « fixer un objectif » / « activer les rappels ».
+- Tous les textes du tableau de bord sont vérifiés automatiquement : contraste au moins
+  4,5 pour 1 (norme d'accessibilité), en clair et en sombre, sur iPhone, iPad, Mac et PC.
+
+Aide « ? » : sujet « Tableau de bord » complété.
