@@ -1,0 +1,14 @@
+SCANIBOOK V3.01 – Nouveautés (6 décembre 2026)
+
+Le dos suit la couverture.
+
+Dès qu'un livre reçoit une couverture (trouvée sur Internet, photographiée, choisie dans
+« Couverture incorrecte ? », relance en masse, nouveau livre scanné avec sa couverture…),
+son dos (4e de couverture) est cherché tout de suite, avec les mêmes vérifications que la
+V3.00 (code-barres = ISBN du livre, sinon l'IA, sinon « à confirmer »).
+Un dos déjà présent ou photographié n'est jamais remplacé.
+
+Réglage : Paramètres › « Chercher aussi le dos dès qu'une couverture est ajoutée »
+(activé par défaut).
+
+Aide « ? » : sujet « Le dos des livres (4e de couverture) » complété.
