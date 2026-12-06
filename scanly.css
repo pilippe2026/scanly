@@ -1113,3 +1113,9 @@ html[data-mode29=dark] #v-dash .bv303{fill:#B9C4D8}
 html[data-mode29=dark] #v-dash .dt303{fill:#ECE7DC;color:#ECE7DC}
 html[data-mode29=dark] #v-dash rect.bn303{fill:#8FA8D8}
 html[data-mode29=dark] #v-dash .stat.g b,html[data-mode29=dark] #v-dash .linkbtn20{color:var(--gold)}
+/* V3.04 : sur écran tactile, un menu déroulant ne s'ouvre qu'au toucher (pas au « survol » que Safari simule) */
+@media (hover:none){body:not(.dnd) .ddw:hover:not(.open)>.dd{display:none}}
+.img304w{display:flex;align-items:center;justify-content:center;min-height:120px;margin:8px 0}
+.img304w img{max-width:100%;max-height:55vh;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.25);-webkit-touch-callout:default}
+.spin304{width:34px;height:34px;border:3px solid rgba(212,175,124,.35);border-top-color:#D4AF7C;border-radius:50%;animation:spin304 .8s linear infinite}
+@keyframes spin304{to{transform:rotate(360deg)}}
