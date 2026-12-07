@@ -1,0 +1,21 @@
+SCANIBOOK V3.11 – Nouveautés (7 décembre 2026)
+
+Synchronisation sans perte entre l'iPhone, l'iPad, le Mac et le PC (chantier 3 de l'analyse de fond).
+
+Avant : quand la bibliothèque avait été modifiée sur deux appareils, il fallait choisir l'une des
+deux versions et l'autre était écrasée.
+
+Maintenant les deux versions sont fusionnées automatiquement, livre par livre et champ par champ,
+à partir du dernier envoi commun :
+- un livre, un meuble, un import modifié d'un seul côté garde cette modification ;
+- modifié des deux côtés : chaque champ prend la modification faite ; si le MÊME champ du même
+  livre a changé des deux côtés, la valeur de l'appareil qui fusionne est gardée (comptée comme
+  « conflit ») ;
+- ajouté d'un côté : gardé ; supprimé d'un côté sans être modifié de l'autre : supprimé ;
+  supprimé d'un côté mais modifié de l'autre : gardé (aucune modification perdue) ;
+- images, séries et réglages partagés sont fusionnés de la même façon.
+Un point de restauration est créé avant chaque fusion, puis la fusion est envoyée aussitôt.
+Le résultat s'affiche (livres reçus, suppressions, conflits) et reste visible dans
+Paramètres › Sauvegarde, sous « Dernière fusion automatique ».
+
+Aide « ? » › Sauvegarde et appareils › « Synchroniser vos appareils » : nouvelle étape.

@@ -94,21 +94,103 @@ async function syncPull(h) {
     const todo = [...need].filter(k => !local.has(k) && map.has(IMGP + k + '.txt')); let n = 0;
     await pool(todo, 5, async k => { const bl = await gh('/git/blobs/' + map.get(IMGP + k + '.txt')); local.set(k, utf8b64(bl.content)); n++; syncMsg(`<span class="spin"></span> Images ${n}/${todo.length}…`); });
     const d = intern(core, local);
-    if(!await safetyPoint18('Avant récupération depuis un autre appareil')){SY.busy=false;syncPill();return;}
-    SY.mute++;
-    try { await DB.replaceAll(d); } finally { SY.mute--; } // V2.26 : une seule transaction, jamais de bibliothèque à moitié écrite
-    if (d.seriesMeta) { SMETA = d.seriesMeta; localStorage.setItem('scanly_series', JSON.stringify(SMETA)); }
-    if (d.settings?.theme && THEMES[d.settings.theme]) { theme = d.settings.theme; localStorage.setItem('scanly_theme', theme); }
-    if (Array.isArray(d.settings?.types)) applyTypesSetting20(d.settings.types);
-    for (const k of ['readers27', 'goal27', 'contacts85']) if (typeof d.settings?.[k] === 'string') localStorage.setItem('scanly_' + k, d.settings[k]); // V2.27 : lecteurs et objectifs
-    UNDO.stack = []; UNDO.redo = []; persistUndo(); SEL.clear();
-    await load(); rt = activeTheme(); applyTheme(); renderAll(); renderRoom(true);
+    if (!await applyCore311(d, 'Avant récupération depuis un autre appareil')) { SY.busy = false; syncPill(); return; }
     SY.last = {sha: h.sha, date: h.date, device: h.device}; SY.dirty = false;
     syncMsg(`Récupéré : ${books.filter(b => !b.wish).length} livres (envoyés depuis ${esc(h.device)})`); toast(`☁ Bibliothèque récupérée depuis ${h.device}`, 3500);
   } catch (e) { SY.err = e.message; syncMsg('⚠ ' + esc(e.message)); toast('Synchronisation : ' + e.message, 6000); }
   SY.busy = false; syncPill(); renderSyncInfo();
 }
-function syncConflict(h) {
+/* V3.11 : écrit une bibliothèque complète (déjà « internée ») sur cet appareil, après un point de restauration */
+async function applyCore311(d, why) {
+  if (!await safetyPoint18(why)) return false;
+  SY.mute++;
+  try { await DB.replaceAll(d); } finally { SY.mute--; } // V2.26 : une seule transaction, jamais de bibliothèque à moitié écrite
+  if (d.seriesMeta) { SMETA = d.seriesMeta; localStorage.setItem('scanly_series', JSON.stringify(SMETA)); }
+  if (d.settings?.theme && THEMES[d.settings.theme]) { theme = d.settings.theme; localStorage.setItem('scanly_theme', theme); }
+  if (Array.isArray(d.settings?.types)) applyTypesSetting20(d.settings.types);
+  for (const k of ['readers27', 'goal27', 'contacts85']) if (typeof d.settings?.[k] === 'string') localStorage.setItem('scanly_' + k, d.settings[k]); // V2.27 : lecteurs et objectifs
+  UNDO.stack = []; UNDO.redo = []; persistUndo(); SEL.clear();
+  await load(); rt = activeTheme(); applyTheme(); renderAll(); renderRoom(true);
+  return true;
+}
+/* =====================================================================
+   V3.11 – SYNCHRONISATION SANS PERTE : fusion livre par livre, champ par champ.
+   Avant : quand deux appareils avaient modifié la bibliothèque, il fallait choisir l'une des deux versions
+   (l'autre était écrasée). Maintenant les deux sont fusionnées automatiquement, à partir de la dernière
+   version commune (le dernier envoi connu de cet appareil, relu dans l'historique GitHub) :
+   - un livre (meuble, import, corbeille) modifié d'un seul côté prend cette modification ;
+   - modifié des deux côtés : fusion champ par champ ; si le MÊME champ a changé des deux côtés,
+     la valeur de cet appareil est gardée (compté dans « conflits ») ;
+   - ajouté d'un côté : gardé ; supprimé d'un côté et pas modifié de l'autre : supprimé ;
+     supprimé d'un côté mais modifié de l'autre : gardé (on ne perd pas une modification).
+   Point de restauration avant d'écrire, puis la fusion est envoyée. L'historique GitHub garde tout.
+   ===================================================================== */
+const MG311 = {
+  key: v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, kk) => (o[kk] = x[kk], o), {}) : x),
+  isObj: v => v && typeof v === 'object' && !Array.isArray(v)
+};
+function merge3v311(b, l, r, st) {
+  const K = MG311.key, kl = K(l), kr = K(r); if (kl === kr) return l;
+  const kb = K(b); if (kl === kb) return r; if (kr === kb) return l;
+  if (MG311.isObj(l) && MG311.isObj(r)) { const o = {}, bb = MG311.isObj(b) ? b : {};
+    for (const k of new Set([...Object.keys(l), ...Object.keys(r)])) { const v = k === 'updatedAt' ? Math.max(+l[k] || 0, +r[k] || 0) || undefined : merge3v311(bb[k], l[k], r[k], st); if (v !== undefined) o[k] = v; } // date de modification : la plus récente, jamais un conflit
+    return o; }
+  st.conflicts++; return l;
+}
+function mergeList311(B, L, R, st, name) {
+  const by = a => new Map((a || []).filter(x => x && x.id != null).map(x => [x.id, x])), mb = by(B), ml = by(L), mr = by(R), out = [];
+  const ids = [...ml.keys(), ...[...mr.keys()].filter(id => !ml.has(id))];
+  for (const id of ids) {
+    const b = mb.get(id), l = ml.get(id), r = mr.get(id), K = MG311.key;
+    if (l && r) { const kl = K(l), kr = K(r); if (kl !== kr) { if (b && kl === K(b)) st.fromRemote++; else if (!(b && kr === K(b))) st.both++; } out.push(merge3v311(b, l, r, st)); }
+    else if (l) { if (b && K(l) === K(b)) st.delRemote++; else { out.push(l); if (!b) st.addLocal++; } }
+    else if (r) { if (b && K(r) === K(b)) st.delLocal++; else { out.push(r); if (!b) { st.addRemote++; if (name === 'books') st.newBooks++; } else st.fromRemote++; } }
+  }
+  return out;
+}
+function mergeCore311(B, L, R) {
+  const st = {conflicts: 0, fromRemote: 0, both: 0, addLocal: 0, addRemote: 0, delLocal: 0, delRemote: 0, newBooks: 0}; B = B || {};
+  const M = {...L};
+  for (const k of ['books', 'cases', 'imports', 'trash']) M[k] = mergeList311(B[k], L[k], R[k], st, k);
+  M.seriesMeta = merge3v311(B.seriesMeta, L.seriesMeta, R.seriesMeta, st);
+  M.settings = merge3v311(B.settings, L.settings, R.settings, st);
+  return {core: M, st};
+}
+async function readCore311(sha) { // core.json d'un envoi (commit) donné
+  const c = await gh('/git/commits/' + sha), tree = await gh(`/git/trees/${c.tree.sha}?recursive=1`), map = new Map(tree.tree.map(t => [t.path, t.sha]));
+  if (!map.has(DIR + '/core.json')) return {core: null, map};
+  return {core: JSON.parse(utf8b64((await gh('/git/blobs/' + map.get(DIR + '/core.json'))).content)), map};
+}
+async function syncMerge(h) {
+  if (!syncOn() || SY.busy) return; SY.busy = true; SY.err = ''; syncPill(); syncMsg('<span class="spin"></span> Fusion des deux versions…');
+  let ok = false;
+  try {
+    h = h || await headInfo();
+    const remote = await readCore311(h.sha); if (!remote.core) throw new Error('version distante illisible');
+    let base = null; if (SY.last && SY.last.sha) try { base = (await readCore311(SY.last.sha)).core; } catch (e) { base = null; }
+    const {core: local, imgs} = await snapshot();
+    const {core: merged, st} = mergeCore311(base, local, remote.core);
+    const need = new Set(); JSON.stringify(merged, (k, v) => { if (typeof v === 'string' && v.startsWith(TAG)) need.add(v.slice(TAG.length)); return v; });
+    const todo = [...need].filter(k => !imgs.has(k) && remote.map.has(IMGP + k + '.txt')); let n = 0;
+    await pool(todo, 5, async k => { const bl = await gh('/git/blobs/' + remote.map.get(IMGP + k + '.txt')); imgs.set(k, utf8b64(bl.content)); n++; syncMsg(`<span class="spin"></span> Images ${n}/${todo.length}…`); });
+    const d = intern(merged, imgs);
+    if (!await applyCore311(d, 'Avant fusion avec ' + h.device)) { SY.busy = false; syncPill(); return; }
+    SY.last = {sha: h.sha, date: h.date, device: h.device}; SY.merge311 = {date: new Date().toISOString(), device: h.device, ...st};
+    try { localStorage.setItem('scanly_merge311', JSON.stringify(SY.merge311)); } catch (e) {}
+    ok = true;
+    const parts = [];
+    if (st.newBooks) parts.push(T28(`${st.newBooks} livre(s) ajouté(s) depuis ${h.device}`));
+    if (st.fromRemote) parts.push(T28(`${st.fromRemote} modification(s) reçue(s)`));
+    if (st.delLocal + st.delRemote) parts.push(T28(`${st.delLocal + st.delRemote} suppression(s)`));
+    if (st.conflicts) parts.push(T28(`${st.conflicts} champ(s) changé(s) des deux côtés : valeur de cet appareil gardée`));
+    toast('☁ ' + T28('Versions fusionnées') + (parts.length ? ' : ' + parts.join(' · ') : ''), 6000);
+  } catch (e) { SY.err = e.message; syncMsg('⚠ ' + esc(e.message)); toast('Synchronisation : ' + e.message, 6000); }
+  SY.busy = false; syncPill(); renderSyncInfo();
+  if (ok) { SY.dirty = true; await syncPush(true); } // la fusion part tout de suite (son parent est la version distante)
+  else if (h && h.sha) syncConflictChoice(h); // en cas d'échec, l'ancien choix manuel reste possible
+}
+function syncConflict(h) { return syncMerge(h); }
+function syncConflictChoice(h) {
   openModal(`<div class="dhead"><h3>Deux versions de la bibliothèque</h3><button class="x" data-close>×</button></div><div class="mbody">
     <p>Une version plus récente a été envoyée depuis <b>${esc(h.device)}</b> le <b>${new Date(h.date).toLocaleString('fr-FR')}</b>, et cet appareil (${esc(SY.device)}) a aussi des modifications.</p>
     <p class="hint">Les deux versions restent dans l'historique GitHub : rien n'est définitivement perdu.</p>
@@ -135,7 +217,10 @@ async function syncBoot() {
   if (!SY.mute && ['books', 'cases', 'imports', 'trash'].includes(a[0])) { SY.dirty = true; if (syncOn() && SY.auto) { clearTimeout(SY.timer); SY.timer = setTimeout(() => syncPush(), 20000); } } return r; }; });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SY.dirty && syncOn() && SY.auto && !SY.busy) { clearTimeout(SY.timer); syncPush(); } });
 function renderSyncInfo() { const el = $('#syInfo'); if (!el) return; const L = SY.last;
-  el.innerHTML = !syncOn() ? 'Non configurée.' : `${SY.private === false ? '<b style="color:var(--ko)">⚠ Ce dépôt est PUBLIC : rends-le privé (Settings › General › Change visibility).</b><br>' : ''}Cet appareil : <b>${esc(SY.device)}</b> · ${L ? `dernière synchro le ${new Date(L.date).toLocaleString('fr-FR')} (${esc(L.device)})` : 'jamais synchronisé'}${SY.dirty ? ' · <b>modifications à envoyer</b>' : ''}${tokenWarn26()}`; }
+  el.innerHTML = !syncOn() ? 'Non configurée.' : `${SY.private === false ? '<b style="color:var(--ko)">⚠ Ce dépôt est PUBLIC : rends-le privé (Settings › General › Change visibility).</b><br>' : ''}Cet appareil : <b>${esc(SY.device)}</b> · ${L ? `dernière synchro le ${new Date(L.date).toLocaleString('fr-FR')} (${esc(L.device)})` : 'jamais synchronisé'}${SY.dirty ? ' · <b>modifications à envoyer</b>' : ''}${merge311Info()}${tokenWarn26()}`; }
+/* V3.11 : dernière fusion automatique */
+function merge311Info() { let m = SY.merge311; if (!m) try { m = JSON.parse(localStorage.getItem('scanly_merge311') || 'null'); } catch (e) { m = null; } if (!m) return '';
+  return `<br>${T28('Dernière fusion automatique')} : ${new Date(m.date).toLocaleString('fr-FR')} (${esc(m.device)}) · ${m.conflicts ? `<b>${m.conflicts}</b> ${T28('champ(s) changé(s) des deux côtés, valeur de cet appareil gardée')}` : T28('aucun conflit')}`; }
 /* V2.26 : un jeton « classique » (ghp_…) donne accès à TOUS les dépôts du compte : on le signale */
 const tokenWarn26 = () => /^gh[ops]_/.test(SY.token) ? '<br><b style="color:var(--ko)">⚠ Jeton « classique » : il donne accès à tous tes dépôts. Remplace-le par un jeton « Fine-grained » limité au dépôt de données.</b>' : '';
 function bindSyncSettings() {

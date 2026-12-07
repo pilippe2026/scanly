@@ -136,8 +136,9 @@ function themes51() {
     {k: 'save', ic: '☁️', t: 'Sauvegarde et appareils', topics: [
       {t: 'Enregistrer une sauvegarde', s: 'Un fichier complet de la bibliothèque', kw: 'sauvegarde sauvegarder fichier restaurer ouvrir backup',
         steps: [{x: 'Enregistrez un fichier de sauvegarde complet (Ctrl+S sur ordinateur). « Ouvrir une sauvegarde » le restaure.', prep: () => settings51('#pExp'), sel: '#pExp'}]},
-      {t: 'Synchroniser vos appareils', s: 'iPhone, iPad, Mac et PC', kw: 'synchronisation synchro github appareils iphone ipad mac pc partager',
-        steps: [{x: 'Reliez iPhone, iPad, Mac et PC à votre dépôt GitHub privé : la bibliothèque se synchronise automatiquement.', prep: () => settings51('#syOwner'), sel: '#syOwner'}]},
+      {t: 'Synchroniser vos appareils', s: 'iPhone, iPad, Mac et PC', v: ['3.11'], kw: 'synchronisation synchro github appareils iphone ipad mac pc partager fusion conflit deux versions perte',
+        steps: [{x: 'Reliez iPhone, iPad, Mac et PC à votre dépôt GitHub privé : la bibliothèque se synchronise automatiquement.', prep: () => settings51('#syOwner'), sel: '#syOwner'},
+          {x: 'Vous avez modifié la bibliothèque sur deux appareils ? Rien n’est perdu : les deux versions sont fusionnées livre par livre. Ajouts et modifications des deux côtés sont gardés ; si le même champ d’un même livre a changé des deux côtés, la valeur de l’appareil qui fusionne est gardée. La dernière fusion est indiquée ici.', prep: () => settings51('#syInfo'), sel: '#syInfo'}]},
       {t: 'Points de restauration', s: 'Revenir à un état antérieur', kw: 'restauration retour arriere securite erreur perdu',
         steps: [{x: 'SCANIBOOK garde des points de restauration automatiques : revenez à un état antérieur en cas d’erreur.', prep: () => settings51('#pSafety'), sel: '#pSafety'}]},
       {t: 'Corbeille', s: 'Récupérer un livre supprimé', kw: 'corbeille supprime efface recuperer restaurer',
