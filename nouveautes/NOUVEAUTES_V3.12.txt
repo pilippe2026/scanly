@@ -1,0 +1,23 @@
+SCANIBOOK V3.12 – Nouveautés (7 décembre 2026)
+
+Fiche plus simple, confirmations dans l'application, rappels de prêt même sans notifications
+(chantiers 4 et 5 de l'analyse de fond).
+
+Fiche d'un livre
+- Fiche simple par défaut : l'essentiel (titre, auteur, série, lecture, rangement, prêt).
+  Éditeur, année, pages, prix, âge conseillé et dépôt légal sont derrière le bouton
+  « Afficher toute la fiche », en bas. Le choix est gardé sur l'appareil.
+- « Supprimer » devient un bouton discret (contour rouge, à droite) : plus de grosse touche
+  rouge à côté d'« Enregistrer ».
+
+Confirmations
+- Les demandes « Supprimer… ? », « Abandonner… ? », « Remplacer… ? » s'affichent dans une petite
+  fenêtre de l'application (« Annuler » / « Confirmer ») au lieu de la fenêtre du navigateur, qui
+  affichait l'adresse du site sur iPhone. Entrée = confirmer, Échap = annuler.
+
+Prêts
+- Une fois par jour, à l'ouverture, les prêts à rendre sous 2 jours ou en retard s'affichent dans
+  un panneau : « Relancer » prépare le message (SMS, e-mail), « Rendu » termine le prêt.
+  Marche même si les notifications sont refusées. « Ne plus afficher » le désactive.
+
+Aide « ? » : nouveaux sujets « Fiche simple ou complète » et « Rappel des prêts à l'ouverture ».

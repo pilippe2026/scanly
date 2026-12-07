@@ -23,7 +23,8 @@
 const HELP_FROM61 = 2.52;
 /* versions sans changement visible pour l'utilisateur (raison obligatoire) */
 const HELP_SKIP61 = {
-  '2.61': 'Mise à jour de l’aide elle-même (badges « Nouveau » visibles dans l’aide)'
+  '2.61': 'Mise à jour de l’aide elle-même (badges « Nouveau » visibles dans l’aide)',
+  '3.10': 'Socle : carte du code et tests pour les prochaines versions ; traductions anglaises, espagnoles, coréennes et allemandes complétées (rien de nouveau à expliquer)'
 };
 const H61 = {zoom: false};
 const vnum61 = v => parseFloat(String(v).replace(/^V/i, '')) || 0;

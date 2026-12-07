@@ -165,7 +165,7 @@ async function newFromIsbn(isbn) {
    ===================================================================== */
 async function deleteBooks(ids, label, ask = true) {
   const set = new Set(ids), L = books.filter(b => set.has(b.id)); if (!L.length) return false;
-  if (ask && !confirm(L.length === 1 ? `Supprimer « ${dispTitle(L[0])} » ?\nIl ira dans la corbeille (restaurable).` : `Supprimer ${L.length} livres ?\nIls iront dans la corbeille (restaurables depuis Paramètres › Corbeille).`)) return false;
+  if (ask && !await ask312(L.length === 1 ? `Supprimer « ${dispTitle(L[0])} » ?\nIl ira dans la corbeille (restaurable).` : `Supprimer ${L.length} livres ?\nIls iront dans la corbeille (restaurables depuis Paramètres › Corbeille).`)) return false;
   if(!await safetyPoint18('Avant suppression de livres'))return false;
   const batch = 'del_' + uid(), now = Date.now();
   await DB.putMany('trash', L.map(b => ({...b, trashBatch: batch, deletedAt: now, trashLabel: label || `${L.length} livre(s)`})));
@@ -444,7 +444,7 @@ async function restoreOrigin() {
   if (!L.length) return toast('Aucun livre importé par photo ici : rien à remettre');
   const n = L.filter(b => b.orig.caseId !== (b.caseId || null) || b.orig.row !== (b.row || 1) || b.orig.position !== b.position).length;
   if (!n) return toast('Tout est déjà rangé comme sur les photos d\'origine');
-  if (!confirm(`Remettre ${n} livre(s) et leurs étagères exactement comme sur les photos d'origine ?\n(Tu pourras annuler avec ↶)`)) return;
+  if (!await ask312(`Remettre ${n} livre(s) et leurs étagères exactement comme sur les photos d'origine ?\n(Tu pourras annuler avec ↶)`)) return;
   await reorderByOrig(L, 'Retour à l\'état des photos'); showUndo(`${n} livre(s) remis comme sur les photos`);
 }
 

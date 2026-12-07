@@ -141,7 +141,7 @@ async function apply34() {
   const remove = new Set(R.absent.filter((b, i) => box.querySelector(`[data-u34abs="${i}"]`)?.checked).map(b => b.id));
   if (!newSel.length && !(order && R.moved.length) && !remove.size) { $('#u34Msg').textContent = 'Rien de sélectionné.'; return; }
   const cName = cases.find(c => c.id === caseId)?.name || '?', r0 = Math.min(...R.rows), r1 = Math.max(...R.rows), nMv0 = order ? R.moved.length : 0;
-  if (!confirm(T28('Appliquer sur') + ` « ${cName} », ` + T28(r1 > r0 ? `étagères ${r0} à ${r1}` : `étagère ${r0}`) + ' ?' + '\n' + T28(`${newSel.length} ajout(s), ${nMv0} déplacement(s), ${remove.size} retrait(s).`) + '\n' + T28('Vous pourrez annuler avec ↶.'))) return;
+  if (!await ask312(T28('Appliquer sur') + ` « ${cName} », ` + T28(r1 > r0 ? `étagères ${r0} à ${r1}` : `étagère ${r0}`) + ' ?' + '\n' + T28(`${newSel.length} ajout(s), ${nMv0} déplacement(s), ${remove.size} retrait(s).`) + '\n' + T28('Vous pourrez annuler avec ↶.'))) return;
   $('#u34Apply').disabled = true;
   if (!await safetyPoint18('Avant mise à jour d\'une étagère')) { $('#u34Apply').disabled = false; return; }
   const snap = snapPos();   // V2.35 : pour ↶

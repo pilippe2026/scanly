@@ -225,7 +225,7 @@ bindFiche20 = function (b, isNew) {
   save.onclick = async function () {
     const pg = $('#ePage27').value.trim(); b.page = pg === '' ? null : Math.max(0, parseInt(pg) || 0); b.readStart = $('#eStart27').value || null;
     const tg = parseTags27($('#eTags27').value); if (tg.length) b.tags = tg; else delete b.tags;
-    const pages = parseInt($('#ePages')?.value) || b.pages; if (b.page && pages && b.page >= pages && $('#eStatus') && $('#eStatus').value !== 'Lu' && confirm('Dernière page atteinte : marquer ce livre comme « Lu » ?')) $('#eStatus').value = 'Lu';
+    const pages = parseInt($('#ePages')?.value) || b.pages; if (b.page && pages && b.page >= pages && $('#eStatus') && $('#eStatus').value !== 'Lu' && await ask312('Dernière page atteinte : marquer ce livre comme « Lu » ?')) $('#eStatus').value = 'Lu';
     if (others.length) { const R = {...(b.readers27 || {})}; others.forEach((r, i) => { const st = d.querySelector(`[data-rd-st="${i}"]`).value, dt = d.querySelector(`[data-rd-date="${i}"]`).value, pp = parseInt(d.querySelector(`[data-rd-page="${i}"]`).value) || null;
       if (st === 'À lire' && !dt && !pp) delete R[r]; else R[r] = {status: st, date: st === 'Lu' ? (dt || today()) : dt, page: pp}; }); if (Object.keys(R).length) b.readers27 = R; else delete b.readers27; }
     return orig.apply(this, arguments); };

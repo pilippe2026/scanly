@@ -84,7 +84,7 @@ document.addEventListener('click', async e => {
   e.preventDefault(); e.stopPropagation();
   if (t.dataset.d83) return goNav(+t.dataset.d83);
   const keep = NAV.cur, others = (DUP83.list || []).filter(id => id !== keep && books.some(b => b.id === id)); if (!others.length) return;
-  if (!confirm(`${tr72('Garder cette fiche et mettre les')} ${others.length} ${tr72('autre(s) à la corbeille ?')}`)) return;
+  if (!await ask312(`${tr72('Garder cette fiche et mettre les')} ${others.length} ${tr72('autre(s) à la corbeille ?')}`)) return;
   const ok = await deleteBooks(others, tr72('Doublon'), false); DUP83.list = null;
   if (ok) { closeDrawer(); toast(`${tr72('Fiche gardée')}, ${others.length} ${others.length > 1 ? tr72('autres mises à la corbeille') : tr72('autre mise à la corbeille')}. ↶ ${tr72('pour annuler')}`, 4000); }
 });

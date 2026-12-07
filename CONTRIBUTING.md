@@ -24,7 +24,20 @@ sans changement visible va dans `HELP_SKIP61` avec sa raison. Le test
 Les sujets dont `v` fait partie des 12 dernières versions portent le badge « Nouveau »
 et ressortent avec la recherche « nouveau ».
 
-## 2. Rappels habituels
+## 2. Socle (V3.10) : moins de surcouches, moins de lecture
+
+- **Avant de modifier une fonction**, ouvrez `CARTE_DU_CODE.md` : elle donne le fichier où la fonction est
+  déclarée et TOUTES les surcouches qui la modifient, dans l'ordre. Régénérez-la à chaque version :
+  `node outils/carte_du_code.js`.
+- **Ne plus empiler** : pour corriger ou changer une fonction, modifiez-la là où elle est déclarée (ou dans sa
+  dernière surcouche) au lieu d'ajouter une nouvelle couche `x = function () { before(); … }` dans le fichier
+  de la version. Le fichier `js/NN_vXYZ.js` d'une version ne garde que ce qui est vraiment nouveau
+  (et l'aide). Une surcouche qui remplace entièrement une fonction doit supprimer l'ancienne.
+- **Tests** : `node SCANLY_TESTS/tout_tester.js "<dossier>"` lance tout et compare à
+  `SCANLY_TESTS/echecs_connus.json`. Une livraison n'a AUCUN échec nouveau. Un test de version vérifie
+  `VERSION >= 'x.yy'` (jamais `===`). Les tests de fonctions remplacées vont dans `SCANLY_TESTS/archives/`.
+
+## 3. Rappels habituels
 
 - Tous les environnements : iPhone (debout / couché, Safari et application installée),
   iPad, Android, Mac, PC.

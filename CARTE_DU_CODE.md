@@ -1,0 +1,111 @@
+# Carte du code SCANIBOOK
+
+Générée par `node outils/carte_du_code.js` (75 fichiers js/, 1360.7 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
+
+## Fonctions les plus modifiées
+
+Pour changer l’une d’elles, lire TOUTES ses couches dans l’ordre.
+
+| Fonction | Déclarée dans | Couches (ordre de chargement) |
+|---|---|---|
+| `themes51` | 19_v251.js | 26_v260.js:71 → 28_v262.js:63 → 29_v263.js:149 → 30_v264.js:110 → 31_v265.js:15 → 32_v266.js:13 → 33_v267.js:50 → 34_v268.js:38 → 35_v269.js:127 → 36_v270.js:302 → 37_v271.js:155 → 38_v272.js:265 → 39_v273.js:65 → 40_v274.js:113 → 41_v275.js:105 → 42_v276.js:191 → 43_v277.js:349 → 44_v278.js:182 → 45_v279.js:412 → 46_v280.js:244 → 47_v281.js:131 → 48_v282.js:81 → 49_v283.js:110 → 50_v284.js:536 → 51_v285.js:178 → 52_v286.js:125 → 54_v288.js:34 → 55_v289.js:131 → 56_v290.js:166 → 57_v291.js:208 → 58_v292.js:261 → 59_v293.js:166 → 60_v294.js:79 → 61_v295.js:134 → 62_v296.js:151 → 63_v297.js:132 → 64_v298.js:111 → 65_v299.js:171 → 66_v300.js:295 → 67_v301.js:61 → 68_v302.js:64 → 69_v303.js:16 → 70_v304.js:66 → 71_v305.js:112 → 72_v306.js:97 → 73_v307.js:96 → 74_v308.js:60 → 75_v309.js:17 → 76_v312.js:73 |
+| `steps41` | 14_v241.js | 34_v268.js:57 → 35_v269.js:144 → 36_v270.js:320 → 37_v271.js:173 → 38_v272.js:284 → 39_v273.js:79 → 40_v274.js:127 → 41_v275.js:115 → 42_v276.js:207 → 43_v277.js:371 → 44_v278.js:206 → 45_v279.js:432 → 48_v282.js:104 → 55_v289.js:150 → 57_v291.js:232 → 58_v292.js:275 → 59_v293.js:182 → 60_v294.js:92 → 61_v295.js:151 → 62_v296.js:171 → 63_v297.js:146 → 66_v300.js:314 → 68_v302.js:77 → 74_v308.js:78 |
+| `openBook` | 03_fiche.js | 29_v263.js:55 → 30_v264.js:99 → 44_v278.js:143 → 45_v279.js:322 → 46_v280.js:165 → 49_v283.js:82 → 50_v284.js:463 → 51_v285.js:154 → 55_v289.js:123 → 58_v292.js:241 → 62_v296.js:44 → 65_v299.js:144 → 66_v300.js:221 |
+| `renderRoom` | 02_piece.js | 34_v268.js:18 → 48_v282.js:28 → 49_v283.js:29 → 54_v288.js:28 → 57_v291.js:179 → 64_v298.js:89 |
+| `reviewReasons18` | 03_fiche.js | 20_v252.js:83 (REMPLACE) → 38_v272.js:43 → 49_v283.js:57 → 74_v308.js:37 |
+| `openZoom55` | 22_v255.js | 23_v256.js:54 (REMPLACE) → 24_v258.js:37 → 29_v263.js:99 → 57_v291.js:119 |
+| `openModal` | 04_scan.js | 29_v263.js:50 → 33_v267.js:11 → 57_v291.js:36 |
+| `coverFor` | 01_base.js | 46_v280.js:50 → 52_v286.js:100 → 55_v289.js:105 |
+| `addManual` | 03_fiche.js | 09_v227.js:96 → 39_v273.js:40 |
+| `renderSeries` | 02_piece.js | 09_v227.js:348 → 60_v294.js:47 |
+| `openSettings` | 05_parametres.js | 09_v227.js:357 → 47_v281.js:99 |
+| `closeDrawer` | 03_fiche.js | 15_v243.js:19 → 55_v289.js:21 |
+| `room56` | 23_v256.js | 24_v258.js:31 (REMPLACE) → 29_v263.js:97 |
+| `toolsHTML58` | 24_v258.js | 26_v260.js:32 (REMPLACE) → 44_v278.js:35 (REMPLACE) |
+| `renderReviewQueue18` | 03_fiche.js | 38_v272.js:119 (REMPLACE) → 61_v295.js:111 |
+| `spineURL` | 01_base.js | 40_v274.js:83 → 64_v298.js:65 |
+| `isbnLookup` | 06_demarrage.js | 46_v280.js:56 → 50_v284.js:334 |
+| `geminiWeb80` | 46_v280.js | 47_v281.js:71 (REMPLACE) → 50_v284.js:349 |
+| `coverWeb86` | 52_v286.js | 71_v305.js:84 → 73_v307.js:83 |
+
+## Fichiers
+
+| Fichier | Taille | Sujet | Surcouches posées |
+|---|---|---|---|
+| 01_base.js | 54.7 Ko | SCANIBOOK – 01_base.js : Configuration, utilitaires, stockage IndexedDB, IA Gemini, images, reconnaissance, en | – |
+| 02_piece.js | 85.1 Ko | SCANIBOOK – 02_piece.js : Rendu, univers, caméra, meubles, livres 3D, pièce, sélection, glisser-déposer, range | – |
+| 03_fiche.js | 143.9 Ko | SCANIBOOK – 03_fiche.js : Fiche livre, reprise sur la photo d'origine, ajout d'un livre. Les fichiers js/ sont | modalExtraCleanup (remplace) |
+| 04_scan.js | 49.5 Ko | SCANIBOOK – 04_scan.js : Scanner, historique des imports, voix, assistant IA. Les fichiers js/ sont chargés da | – |
+| 05_parametres.js | 21.1 Ko | SCANIBOOK – 05_parametres.js : Sauvegarde, paramètres, stockage protégé, conversion des images. Les fichiers j | – |
+| 06_demarrage.js | 106.2 Ko | SCANIBOOK – 06_demarrage.js : Boutons, raccourcis, démarrage, code-barres, corbeille, détourage, étagères, rec | parseJSON, recognize (remplace) |
+| 07_synchro.js | 22.5 Ko | SCANLY – 07_synchro.js : Synchronisation GitHub entre appareils. Les fichiers js/ sont chargés dans l'ordre pa | – |
+| 08_tactile_et_v2.js | 43.8 Ko | SCANIBOOK – 08_tactile_et_v2.js : Tactile iPhone/iPad, ajouts V2.20 et suivants (types, réglage fin, étagères) | – |
+| 09_v227.js | 46.7 Ko | SCANIBOOK – 09_v227.js : nouveautés V2.27. 1. Scan d'ISBN en rafale 5. Étiquettes libres et listes personnel | addManual, bindFiche20, passF, filterCount19, openFilters19, renderDash, renderWishlist18, renderSeries, openSettings |
+| 10_v229.js | 14.0 Ko | design | – |
+| 11_v233.js | 20.5 Ko | IMPORT D'UNE LISTE DE LIVRES | – |
+| 12_v234.js | 21.7 Ko | METTRE À JOUR UNE ÉTAGÈRE PAR PHOTO | – |
+| 13_v236.js | 10.6 Ko | REDRESSEMENT AUTOMATIQUE DES PHOTOS | – |
+| 14_v241.js | 14.9 Ko | DIDACTICIEL INTÉGRÉ | – |
+| 15_v243.js | 1.9 Ko |  | openAI, closeDrawer, applyView |
+| 16_v246.js | 1.2 Ko | VERSION VISIBLE PARTOUT | – |
+| 17_v249.js | 10.5 Ko | « IDENTIFIER AVEC L'IA » FIABLE SUR UNE TRANCHE FINE | – |
+| 18_v250.js | 9.1 Ko | TRANCHES PLUS NETTES + LIVRE QUI SORT DE LA BIBLIOTHÈQUE | – |
+| 19_v251.js | 23.4 Ko | BIBLIOTHÈQUE D'AIDE PAR THÈME | – |
+| 20_v252.js | 12.9 Ko | FLUIDITÉ ET COMPATIBILITÉ (iPhone, iPad, anciens iOS) | reviewFingerprint18 (remplace), reviewReasons18 (remplace) |
+| 21_v253.js | 5.9 Ko | FICHE OUVRAGE PLUS HAUTE SUR IPHONE | – |
+| 22_v255.js | 4.8 Ko | ZOOM SUR LE LIVRE DANS LA FICHE OUVRAGE | – |
+| 23_v256.js | 6.7 Ko | ZOOM DU LIVRE EN 3D | openZoom55 (remplace), fitZoom55 (remplace) |
+| 24_v258.js | 3.4 Ko | OUTILS DE TRANCHE ET DE COUVERTURE DANS LA VUE 3D | openZoom55, room56 (remplace) |
+| 25_v259.js | 5.2 Ko | redressement livre par livre (« Redresser » de la fiche, | autoQuad |
+| 26_v260.js | 6.0 Ko | DEUX BOUTONS « TRANCHE » ET « COUVERTURE » SOUS LE LIVRE 3D | toolsHTML58 (remplace), themes51 |
+| 27_v261.js | 12.2 Ko | L'AIDE SUIT CHAQUE VERSION | – |
+| 28_v262.js | 6.4 Ko | TOUS LES OUTILS DE TRANCHE ET DE COUVERTURE DANS LE LIVRE 3D | themes51, ids60 (remplace) |
+| 29_v263.js | 11.6 Ko | TOUT SE FAIT DANS LE LIVRE 3D, DE FAÇON UNIFORME | openZoom55, room56, themes51, closeZoom55, openModal, openBook |
+| 30_v264.js | 8.8 Ko | LE LIVRE 3D RESPECTE LES PROPORTIONS DES PHOTOS | themes51, openBook, viewer3D (remplace), initViewer |
+| 31_v265.js | 1.6 Ko | « SÉPARER EN PLUSIEURS LIVRES » N'ÉTIRE PLUS LA TRANCHE | themes51 |
+| 32_v266.js | 1.6 Ko | ZOOM PRÉCIS DANS « SÉPARER EN PLUSIEURS LIVRES » | themes51 |
+| 33_v267.js | 4.7 Ko | « Ajuster le détourage » (et recadrage de couverture) tient dans l'écran. | themes51, openModal |
+| 34_v268.js | 4.1 Ko | Une ambiance par meuble, enregistrée automatiquement. | themes51, renderRoom, steps41 |
+| 35_v269.js | 13.3 Ko | Les couvertures reviennent automatiquement. | themes51, steps41 |
+| 36_v270.js | 24.6 Ko | La flèche ↶ annule TOUT, depuis n'importe quelle page. | themes51, steps41, undo (remplace), redo (remplace), pushUndo (remplace), updUndoBtns (remplace), persistUndo (remplace), showUndo |
+| 37_v271.js | 14.8 Ko | Laisser un espace (serre-livre) entre des livres d'une étagère. | themes51, steps41, openShelfMenu20 |
+| 38_v272.js | 24.8 Ko | « À vérifier » simplifié et doublons côte à côte. | reviewReasons18, themes51, steps41, renderReviewQueue18 (remplace) |
+| 39_v273.js | 6.4 Ko | Saisie manuelle de l'ISBN réparée. | addManual, themes51, steps41, openBarcode |
+| 40_v274.js | 9.5 Ko | Plus de lenteurs ni de blocages d'écran. | themes51, steps41, externImgs (remplace), spineURL, applyPerf52 |
+| 41_v275.js | 9.3 Ko | Les couvertures trouvées sur Internet sont enregistrées sur l'appareil. | themes51, steps41, sharedCovers (remplace) |
+| 42_v276.js | 17.4 Ko | Sélectionner une série de livres pour la déplacer. | themes51, steps41, renderSelBar |
+| 43_v277.js | 31.2 Ko | Rafale guidée + fusion des chevauchements. | themes51, steps41, burst (remplace) |
+| 44_v278.js | 13.8 Ko | TOUS LES OUTILS DANS LE LIVRE 3D, FICHE PLUS CLAIRE | toolsHTML58 (remplace), themes51, openBook, steps41, openMenu60 |
+| 45_v279.js | 35.8 Ko | CODES-BARRES EN PHOTO (1 OU PLUSIEURS) + RECHERCHE EN FOND | themes51, openBook, steps41, openRafale27 |
+| 46_v280.js | 20.7 Ko | PRIX RÉEL, COUVERTURE ET TITRE COMPLET MIEUX TROUVÉS | themes51, openBook, coverFor, isbnLookup, finish79, applyTo79 |
+| 47_v281.js | 10.1 Ko | MODÈLES GEMINI À JOUR, DOS DÉTOURÉ, ZOOM 800 % | openSettings, themes51, fetchT, geminiWeb80 (remplace) |
+| 48_v282.js | 7.6 Ko | ===================================================================== SCANIBOOK V2.82 1. Déplacer un livre : l | themes51, renderRoom, steps41, activeTheme, applyCam, renderThemeBar |
+| 49_v283.js | 9.2 Ko | ===================================================================== SCANIBOOK V2.83 1. Écran d'ouverture ani | reviewReasons18, themes51, openBook, renderRoom, sameEdition18 (remplace), dupWhy72 (remplace) |
+| 50_v284.js | 57.8 Ko | RECONNAISSANCE IA AUTOMATIQUE DES TRANCHES + MOTEUR BIBLIOGRAPHIQUE MONDIAL | themes51, openBook, isbnLookup, geminiWeb80, enrich, web80 |
+| 51_v285.js | 17.5 Ko | CONSEILLER UN LIVRE À QUELQU'UN (SMS / E-MAIL) | themes51, openBook |
+| 52_v286.js | 11.0 Ko | COUVERTURE INTROUVABLE : RECHERCHE SUR TOUT LE WEB | themes51, coverFor, webFill80, webOne80 |
+| 54_v288.js | 2.7 Ko | « Vue d'ensemble » ne fait plus redémarrer l'application sur iPhone. | themes51, renderRoom |
+| 55_v289.js | 11.8 Ko | « Enregistrer » ne ferme plus la fiche ouvrage. | closeDrawer, themes51, openBook, steps41, coverFor |
+| 56_v290.js | 14.7 Ko | « COUVERTURE INCORRECTE ? » : NOUVELLE RECHERCHE + PROPOSITIONS | themes51, coverFor21 |
+| 57_v291.js | 19.4 Ko | En sortant de n'importe quel outil, on revient à la fiche ouvrage. | openZoom55, themes51, openModal, renderRoom, steps41, msgHTML63, openScan |
+| 58_v292.js | 23.6 Ko | « CONSEILLER » EN UN APPUI, AVEC UNE IMAGE 3D DU LIVRE | themes51, openBook, steps41, openReco85 |
+| 59_v293.js | 14.3 Ko | REPHOTOGRAPHIER UNE ÉTAGÈRE : L'ORDRE DE LA PHOTO EST RESPECTÉ | themes51, steps41, addDetected, rows38, renderReview |
+| 60_v294.js | 5.7 Ko | ===================================================================== SCANIBOOK V2.94 — Onglet Séries : les lo | renderSeries, themes51, steps41 |
+| 61_v295.js | 10.2 Ko | « À vérifier » › « Sans couverture » : relancer la recherche en masse. | themes51, steps41, renderReviewQueue18 |
+| 62_v296.js | 14.0 Ko | ===================================================================== SCANIBOOK V2.96 1. « À vérifier » › fich | themes51, openBook, steps41, openReviewBook18, locateBook20, locateMany72 |
+| 63_v297.js | 11.9 Ko | PROFIL → PARAMÈTRES, RANGÉS PAR THÈMES | themes51, steps41, openProfile29 (remplace) |
+| 64_v298.js | 8.6 Ko | Vue d'ensemble sur iPhone : plus d'écran blanc ni de redémarrage (avec ou sans filtre). | themes51, renderRoom, spineURL, book3D |
+| 65_v299.js | 12.2 Ko | LE RÉSUMÉ SUIT LA LANGUE DE L'APPLICATION | themes51, openBook |
+| 66_v300.js | 23.6 Ko | LE DOS DES LIVRES (4e DE COUVERTURE) ENFIN AJOUTÉ | themes51, openBook, steps41 |
+| 67_v301.js | 4.9 Ko | LE DOS SUIT LA COUVERTURE | themes51 |
+| 68_v302.js | 5.2 Ko | ONGLET SÉRIES NETTOYÉ | themes51, steps41, seriesGroups |
+| 69_v303.js | 1.6 Ko | TABLEAU DE BORD LISIBLE | themes51 |
+| 70_v304.js | 6.0 Ko | MENU OUTILS (🔧) DE LA BARRE DU BAS : UN SEUL APPUI | themes51, fitDD (remplace) |
+| 71_v305.js | 9.1 Ko | COUVERTURE INTROUVABLE : RETROUVER D'ABORD L'ISBN SUR LE WEB | themes51, desc86 (remplace), coverWeb86 |
+| 72_v306.js | 6.1 Ko | EN-TÊTE QUI TIENT SUR TOUS LES ÉCRANS | themes51, bgPill (remplace) |
+| 73_v307.js | 7.5 Ko | COUVERTURE INTROUVABLE : RECHERCHE D'ISBN PLUS TOLÉRANTE + DIAGNOSTIC | themes51, coverWeb86, match305 (remplace), id305 |
+| 74_v308.js | 5.8 Ko | LE CATALOGUE MONTRE LA MÊME COUVERTURE QUE LA FICHE ET LA PIÈCE 3D | reviewReasons18, themes51, steps41 |
+| 75_v309.js | 2.1 Ko | OUVERTURE PLUS RAPIDE, APPLICATION PLUS LÉGÈRE | themes51 |
+| 76_v312.js | 7.6 Ko | FICHE PLUS SIMPLE, CONFIRMATIONS DANS L'APPLICATION | themes51 |
+
+Total : 191 surcouches sur 82 fonctions, dont 28 remplacements complets.

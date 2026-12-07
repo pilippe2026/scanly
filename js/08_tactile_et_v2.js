@@ -214,7 +214,7 @@ function applyTypesSetting20(list) { if (!Array.isArray(list) || !list.length) r
 async function renameType20(from, to) {
   to = String(to || '').trim(); if (!to || to === from) return false;
   const L = books.filter(b => b.type === from), merge = TYPES.includes(to);
-  if (!confirm(`${merge ? 'Fusionner' : 'Renommer'} « ${from} » en « ${to} » ?\n${L.length} livre(s) concerné(s), y compris les souhaits. Les autres informations ne changent pas.`)) return false;
+  if (!await ask312(`${merge ? 'Fusionner' : 'Renommer'} « ${from} » en « ${to} » ?\n${L.length} livre(s) concerné(s), y compris les souhaits. Les autres informations ne changent pas.`)) return false;
   if (L.length && !await safetyPoint18('Avant changement de type')) return false;
   L.forEach(b => { b.type = to; b.updatedAt = Date.now(); }); if (L.length) await DB.putMany('books', L);
   const i = TYPES.indexOf(from); if (merge) { if (i >= 0) TYPES.splice(i, 1); } else if (i >= 0) TYPES[i] = to; else addType20(to);
@@ -222,7 +222,7 @@ async function renameType20(from, to) {
 }
 async function deleteType20(name) {
   const L = books.filter(b => b.type === name); if (name === 'Autre') return toast('Le type « Autre » est conservé');
-  if (!confirm(`Supprimer le type « ${name} » ?${L.length ? `\n${L.length} livre(s) passeront en « Autre ».` : ''}`)) return;
+  if (!await ask312(`Supprimer le type « ${name} » ?${L.length ? `\n${L.length} livre(s) passeront en « Autre ».` : ''}`)) return;
   if (L.length) { if (!await safetyPoint18('Avant suppression de type')) return; L.forEach(b => { b.type = 'Autre'; b.updatedAt = Date.now(); }); await DB.putMany('books', L); }
   const i = TYPES.indexOf(name); if (i >= 0) TYPES.splice(i, 1); if (F.type === name) F.type = ''; saveTypes20(); renderAll(); openTypes20();
 }
@@ -277,7 +277,7 @@ function openShelfMenu20(key) {
 async function deleteShelf20(cid, row) {
   const c = cases.find(x => x.id === cid); if (!c) return;
   const L = books.filter(b => caseOf(b) === cid && (b.row || 1) === row && !b.wish), W = books.filter(b => caseOf(b) === cid && (b.row || 1) === row && b.wish);
-  if (!confirm(`Supprimer l’étagère ${row} de « ${c.name} » ?${L.length ? `\n${L.length} livre(s) iront dans la corbeille (restaurables).` : ''}\nLes étagères du dessous remonteront d’un cran.`)) return;
+  if (!await ask312(`Supprimer l’étagère ${row} de « ${c.name} » ?${L.length ? `\n${L.length} livre(s) iront dans la corbeille (restaurables).` : ''}\nLes étagères du dessous remonteront d’un cran.`)) return;
   if (!await safetyPoint18('Avant suppression d’étagère')) return;
   const batch = 'del_' + uid(), now = Date.now(), ids = new Set(L.map(b => b.id));
   if (L.length) { await DB.putMany('trash', L.map(b => ({...b, trashBatch: batch, deletedAt: now, trashLabel: `Étagère ${row} – ${c.name}`}))); await DB.delMany('books', [...ids]); books = books.filter(b => !ids.has(b.id)); L.forEach(b => SEL.delete(b.id)); }

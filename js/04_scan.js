@@ -271,7 +271,7 @@ async function addDetected() {
     const nb = v === '__new' ? 0 : books.filter(b => b.caseId === v && !b.wish && rs.includes(b.row || 1)).length;
     const msg = T28('Êtes-vous sûr de vouloir ajouter ces livres') + ` (${sel.length}) ` + T28('dans') + ` « ${cName} », ` + T28(rs.length > 1 ? 'étagères' : 'étagère') + ' ' + rs.join(', ') + ' ?'
       + (nb ? '\n' + T28($('#rGap71')?.checked ? 'Ils seront placés après les livres déjà présents, avec un espace (serre-livre) entre les deux' : 'Ils seront placés à la suite des livres déjà présents') + ` (${nb}).` : '') + '\n' + T28('Vous pourrez annuler avec ↶.');
-    if (!confirm(msg)) return; }
+    if (!await ask312(msg)) return; }
   let dest = $('#rCase').value; if (dest === '__new') dest = (await newCase($('#rNew').value || 'Nouveau meuble', maxRow)).id;
   const kc = cases.find(c => c.id === dest); if (kc && (kc.rows || 3) < maxRow) { kc.rows = maxRow; await DB.put('cases', kc); }
   for (const d of sel.filter(d => d.title)) { const w = books.find(x => x.wish && keyOf(x) === keyOf(d)) || books.find(x => x.wish && x.series && d.series && norm(x.series) === norm(d.series) && x.volume === d.volume);
