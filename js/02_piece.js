@@ -190,10 +190,11 @@ async function changeRows(d) {
    ===================================================================== */
 function bookDims(b) {
   const tall = b.height === 'grande' || ['BD', 'Beau livre', 'Comics'].includes(b.type), small = b.height === 'petite' || ['Manga'].includes(b.type) || /poche|folio|pocket|j'ai lu/i.test(b.publisher || '');
-  const h = b.hU || (tall ? 178 + hash(b.id) % 8 : small ? 126 + hash(b.id) % 8 : 150 + hash(b.id) % 22);
-  if (b.faceOut) return {w: Math.round(h * .68), h, d: 22};
-  let w = b.wU || {fine: 20, moyenne: 29, epaisse: 42}[b.thickness] || (b.pages ? clamp(10 + b.pages / 13, 16, 54) : 27);
-  if (!b.wU && tall && !b.thickness && !b.pages) w = 18;
+  /* V3.13 : dimensions saisies en cm = proportions réelles (≈ 7 unités par cm en hauteur, épaisseur exagérée ×2 comme les autres tranches pour rester lisible) */
+  const h = b.dimH ? Math.round(clamp(b.dimH * 7, 70, 260)) : b.hU || (tall ? 178 + hash(b.id) % 8 : small ? 126 + hash(b.id) % 8 : 150 + hash(b.id) % 22);
+  if (b.faceOut) return {w: Math.round(h * (b.dimL && b.dimH ? clamp(b.dimL / b.dimH, .4, 1.6) : .68)), h, d: 22};
+  let w = b.dimE ? Math.round(clamp(b.dimE * 14, 5, 90)) : b.wU || {fine: 20, moyenne: 29, epaisse: 42}[b.thickness] || (b.pages ? clamp(10 + b.pages / 13, 16, 54) : 27);
+  if (!b.wU && !b.dimE && tall && !b.thickness && !b.pages) w = 18;
   return {w, h, d: Math.min(U.D - 10, Math.round(h * (tall ? .62 : .58)))};
 }
 function book3D(b, x, yBottom, s, dimmed) {

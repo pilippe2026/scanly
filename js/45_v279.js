@@ -217,7 +217,7 @@ function openCodes79(b, isNew) {
     const row = (l, v) => v ? `<div class="r79"><span>${esc(t79(l))}</span><b data-no-i18n>${esc(String(v))}</b></div>` : '';
     el.innerHTML = (P.codes.length ? `<div class="chs79">${codesHTML79(P.codes)}</div>` : '')
       + row('ISBN', P.isbn ? P.isbn + (P.isbnFrom ? ' (' + t79('lu dans le texte') + ')' : '') : '') + row('EAN (autre code)', P.ean)
-      + (P.isbn && b.isbn && isbnOf79(b.isbn) && isbnOf79(b.isbn) !== P.isbn ? `<div class="hint bad79">${esc(t79('Attention : la fiche a déjà un autre ISBN'))} (${esc(b.isbn)}). ${esc(t79('Il ne sera pas remplacé.'))}</div>` : '')
+      + (P.isbn && b.isbn && !sameIsbn313(b.isbn, P.isbn) ? `<div class="hint bad79">${esc(t79('Attention : la fiche a déjà un autre ISBN'))} (${esc(b.isbn)}). ${esc(t79('Il sera remplacé après votre confirmation.'))}</div>` : '')
       + row('Titre', (r && r.title) || t.titre) + row('Auteur', (r && r.author) || t.auteur) + row('Éditeur', t.editeur || (r && r.publisher))
       + row('Prix imprimé', t.prix_eur != null && isFinite(parseFloat(t.prix_eur)) ? parseFloat(t.prix_eur).toFixed(2).replace('.', ',') + ' €' : t.prix_texte) + row('Code prix', P.extPrice)
       + row('Âge conseillé', t.age) + row('Dépôt légal', t.depot_legal) + row('Édition / collection', [t.edition, t.collection].filter(Boolean).join(' · '))
@@ -249,7 +249,11 @@ function openCodes79(b, isNew) {
   $('#c79Shot').onclick = () => { const v = $('#c79Vid'); if (!v || !v.videoWidth) { toast(t79('Caméra non disponible : utilisez « Photos… »')); return; } addShot(v, true); };
   $('#c79File').onchange = async e => { const fs = [...(e.target.files || [])]; e.target.value = '';
     for (const f of fs) { const u = URL.createObjectURL(f); try { const img = await srcToImg(u); await addShot(img, true); } catch (er) { msg(er.message); } finally { URL.revokeObjectURL(u); } } };
-  $('#c79Ok').onclick = () => { J.closed = true; J.keepBack = !!($('#c79Back') && $('#c79Back').checked); closeModal(); finish79(J); };
+  $('#c79Ok').onclick = async () => { const ok = $('#c79Ok'); if (ok && ok.disabled) return;
+    /* V3.13 : un ISBN déjà présent (même mis automatiquement) peut être remplacé, après confirmation */
+    const nw = J.P.isbn, cur = ficheShows79(b) ? $('#dBody #eIsbn').value : b.isbn;
+    if (nw && !sameIsbn313(cur, nw)) { if (cleanIsbn(cur || '')) { if (ok) ok.disabled = true; const yes = await askIsbnChange313(cur, nw); if (ok && ok.isConnected) ok.disabled = false; if (!yes) return; } J.newIsbn = nw; }
+    J.closed = true; J.keepBack = !!($('#c79Back') && $('#c79Back').checked); closeModal(); finish79(J); };
   draw();
   live79('c79Vid', 'c79Off', () => FX79.job === J && !J.closed && $('#c79Vid'), codes => {
     const fresh = codes.filter(c => !J.seen.has(c.rawValue)); if (!fresh.length) return;
@@ -278,6 +282,7 @@ function startLookup79(J) {
 /* applique à la fiche (si elle est toujours ouverte) ou directement au livre enregistré */
 async function finish79(J) {
   const b = J.b, t = J.text, F = fields79(J.P, t), done = [];
+  if (J.newIsbn && !J.isbnDone) { J.isbnDone = true; isbnChange313(b, J.newIsbn); done.push('ISBN'); }
   if (J.keepBack && J.back && !b.backCover && !J.backDone) { b.backCover = J.back; J.backDone = true; done.push('4e de couverture'); }
   const r = J.look && J.look.r;
   if (r && r.found && !J.lookDone) { J.lookDone = true; const hadPrice = b.price != null && b.price !== '';
