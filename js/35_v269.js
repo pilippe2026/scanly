@@ -97,8 +97,8 @@ document.addEventListener('click', async e => {
   try { u = await coverFor(b, sharedCovers()); } catch (err) {} finally { window.CV21 = null; }
   if (u) { b.cover = u; await saveBook(b); try { renderAll(); } catch (er) {} openBook(b.id, false, true);
     showUndo(T28('Couverture trouvée') + (b.isbn && b.isbn !== oldIsbn ? ` (ISBN ${b.isbn})` : ''), async () => { b.cover = null; b.isbn = oldIsbn; await saveBook(b); renderAll(); openBook(b.id, false, true); });
-  } else { if (b.isbn !== oldIsbn) b.isbn = oldIsbn; btn.disabled = false; btn.textContent = T28('Chercher la couverture sur Internet');
-    toast(T28('Aucune couverture trouvée pour ce titre.') + ' ' + (GB69.down && !localStorage.getItem('scanly_gbkey') ? T28('Ajoutez une clé Google Books dans Paramètres, ou photographiez la couverture (« Ajouter une couverture »).') : T28('Vérifiez le titre et l’auteur, ou photographiez la couverture (« Ajouter une couverture »).')), 10000); }
+  } else { if (b.isbn !== oldIsbn && !b.isbn305) b.isbn = oldIsbn; if (b.isbn305) { try { await saveBook(b); openBook(b.id, false, true); } catch (er) {} } btn.disabled = false; btn.textContent = T28('Chercher la couverture sur Internet');
+    toast(T28('Aucune couverture trouvée pour ce titre.') + ' ' + (b.why307 ? b.why307 : GB69.down && !localStorage.getItem('scanly_gbkey') ? T28('Ajoutez une clé Google Books dans Paramètres, ou photographiez la couverture (« Ajouter une couverture »).') : T28('Vérifiez le titre et l’auteur, ou photographiez la couverture (« Ajouter une couverture »).')), 10000); }
 }, true);
 
 /* ---------- Rattrapage proposé une fois après la mise à jour ---------- */
