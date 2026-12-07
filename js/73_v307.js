@@ -21,7 +21,7 @@
 const t307 = s => (typeof T28 === 'function' ? T28(s) : s);
 const num307 = v => { if (v == null || v === '') return null; if (typeof v === 'number') return v; const m = /(\d+)/.exec(String(v)); return m ? +m[1] : null; };
 ID305.log = [];
-const why307 = (k, x) => { ID305.why = k; ID305.log.push({t: Date.now(), k, x}); if (ID305.log.length > 20) ID305.log.shift(); };
+const why307 = (k, x) => { if (!(['tome', 'auteur', 'titre'].includes(ID305.why) && ['vide', 'isbn-absent'].includes(k))) ID305.why = k; ID305.log.push({t: Date.now(), k, x}); if (ID305.log.length > 20) ID305.log.shift(); };
 
 match305 = function (b, o) {
   if (!o || !(o.titre || o.serie)) { why307('vide'); return false; }
@@ -54,7 +54,9 @@ JSON seulement : {"titre":"…","sous_titre":"… ou null","auteur":"…","serie
     if (o && match305(b, o)) {
       const L = [];
       for (const k of ['isbn13_papier', 'isbn10_papier']) { const i = isbnOf305(o[k]); if (i && !L.includes(i) && !takenBy305(b, i)) L.push(i); }
-      if (L.length) { ID305.why = null; return {o, isbns: L, paper: L[0]}; }
+      if (L.length) { ID305.why = null;   // garde éditeur, sous-titre, année de la 1re réponse si elle décrivait bien ce livre
+        const o1 = r && r.o || {}, m = {...o1}; for (const [k, v] of Object.entries(o)) if (v != null && v !== '') m[k] = v;
+        return {o: m, isbns: L, paper: L[0]}; }
       why307(o.isbn13_papier || o.isbn10_papier ? 'isbn-invalide' : 'isbn-absent', o);
     }
     if (err && !ID305.why) why307('erreur', String(err.message || err));
