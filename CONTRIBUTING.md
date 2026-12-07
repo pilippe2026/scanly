@@ -17,7 +17,7 @@ Toute fonction visible ajoutée ou modifiée doit être expliquée dans l'aide i
   (en, es, ko, de).
 
 Garde-fou : `helpCoverage61()` liste chaque version depuis la V2.52 (fichiers
-`NOUVEAUTES_V*.txt` + version en cours) et le sujet d'aide qui l'explique. Une version
+`nouveautes/NOUVEAUTES_V*.txt` + version en cours) et le sujet d'aide qui l'explique. Une version
 sans changement visible va dans `HELP_SKIP61` avec sa raison. Le test
 `SCANLY_TESTS/test_v261.js` échoue si une version n'est ni couverte ni exemptée.
 
@@ -32,5 +32,11 @@ et ressortent avec la recherche « nouveau ».
   minimum (voir `js/20_v252.js`).
 - Monter la version : `VERSION` (`js/01_base.js`), `CACHE` et liste des fichiers de
   `sw.js`, `<script>` dans `index.html`, `serveur.ps1`, `INSTALLER_SUR_IPHONE_IPAD_MAC.txt`,
-  `LISEZMOI.txt`, et ajouter `NOUVEAUTES_V2.xx.txt`.
+  `LISEZMOI.txt`, et ajouter `nouveautes/NOUVEAUTES_Vx.yy.txt`.
+- Service worker (V3.09, « cache d'abord ») : tout script ajouté dans `index.html` DOIT être
+  ajouté à la liste `CODE` de `sw.js`, et `CACHE` DOIT changer à chaque version, sinon les
+  appareils gardent l'ancienne version. Les fichiers de `assets/` et `js/vendor/` vont dans le
+  cache permanent `ASSETS` : pour modifier une image, donnez-lui un NOUVEAU nom (ou changez
+  `ASSETS`). Test : `SCANLY_TESTS/test_v309.js`.
+- `i18n_extra.js` n'est chargé que hors français : le code ne doit pas en dépendre en français.
 - Le dépôt `scanly-data` (données de synchronisation) n'est jamais modifié.

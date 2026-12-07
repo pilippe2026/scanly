@@ -1132,3 +1132,8 @@ header .bgjob.x306{padding:4px 8px;gap:5px;font-weight:600;font-variant-numeric:
 header .bgjob .spin{flex:none}
 body:not(.search29) header.nw306 .brand .word,header.nw306 .brand .tag{display:none}
 header.nw306 .brand{flex:none}
+/* V3.09 : libellé « Ajouter » aligné avec les autres onglets (icône plus grande sans décaler le texte) */
+#tabs29 button[data-tab=add] .ico{margin:-3px 0}
+/* V3.09 : liens dorés lisibles sur fond clair (contraste 2,1:1 -> 5,3:1) ; doré d'origine en mode sombre */
+.linkbtn20{color:#8a6530}
+html[data-mode29=dark] .linkbtn20{color:var(--gold)}
