@@ -1,0 +1,12 @@
+SCANIBOOK V3.10 – Nouveautés (7 décembre 2026)
+
+Socle pour les prochaines versions (chantier 2 de l'analyse de fond, version allégée).
+
+- Traductions complétées (anglais, espagnol, coréen, allemand) : réglages des couvertures,
+  rafale de codes-barres, ambiance de la vue d'ensemble.
+- Pour les développements suivants (rien ne change à l'écran) :
+  - CARTE_DU_CODE.md : où vit chaque fonction et toutes les couches qui la modifient, pour
+    moins relire de code à chaque version (économie du forfait Claude) ;
+  - règle : modifier une fonction là où elle est déclarée au lieu d'empiler une surcouche ;
+  - un seul lanceur pour tous les tests, qui compare aux échecs déjà connus ; les tests de
+    fonctions remplacées depuis sont archivés.
