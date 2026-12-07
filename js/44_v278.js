@@ -103,7 +103,7 @@ function reorg78() {
   const idn = [grid78('g1-78', ['eTitle']), grid78('g1-78', ['eAuthor']), grid78('g2', ['eSeries', 'eVol'])];
   /* Édition et classement */
   const ed = sec78('edit78', 'Édition et classement', true), eb = ed.querySelector('.fsec20-body');
-  [grid78('g2', ['eType', 'eGenre']), grid78('g2', ['ePub', 'eYear']), grid78('g2', ['ePages', 'ePrice'])].forEach(g => g && eb.appendChild(g));
+  [grid78('g2', ['eType', 'eGenre']), grid78('g2', ['ePub', 'eYear']), grid78('g2', ['ePages', 'ePrice']), grid78('g3 dim313', ['eDimH', 'eDimL', 'eDimE'])].forEach(g => g && eb.appendChild(g));
   /* Lecture */
   let rd = body.querySelector('details.fsec20[data-sec="reading27"]');
   const st = grid78('g2', ['eStatus', 'eRead']);

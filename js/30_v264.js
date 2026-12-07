@@ -35,7 +35,7 @@ const coverSrc64 = b => b.cover || b.backCover || '';
 function dims64(b) {
   const W0 = b.type === 'Manga' ? 116 : 130, H0 = Math.round(W0 * 1.5), MAXW = 150, MAXH = 200;
   let W = W0, H = H0, exact = {cover: false, spine: false};
-  const cr = coverSrc64(b) && !b.faceOut ? ratio64(coverSrc64(b)) : null;
+  const cr = b.dimL && b.dimH ? b.dimL / b.dimH : coverSrc64(b) && !b.faceOut ? ratio64(coverSrc64(b)) : null;   // V3.13 : dimensions saisies d'abord
   if (cr && cr > .3 && cr < 2.5) {
     H = H0; W = H * cr;
     if (W > MAXW) { W = MAXW; H = W / cr; }
@@ -44,7 +44,8 @@ function dims64(b) {
   }
   let D = Math.round(clamp(b.faceOut ? 26 : bookDims(b).w * .9, b.spineImg ? 20 : 14, 44));
   const sr = b.spineImg ? ratio64(spineURL(b)) : null;
-  if (sr && sr > 0) { D = Math.max(3, Math.round(H * sr * 10) / 10); if (D > W * 1.6) D = Math.round(W * 1.6); exact.spine = true; }
+  if (b.dimE && b.dimH) { D = Math.max(3, Math.round(H * b.dimE / b.dimH * 10) / 10); if (D > W * 1.6) D = Math.round(W * 1.6); exact.spine = true; }
+  else if (sr && sr > 0) { D = Math.max(3, Math.round(H * sr * 10) / 10); if (D > W * 1.6) D = Math.round(W * 1.6); exact.spine = true; }
   return {W, H, D, exact};
 }
 viewer3D = function (b) {
