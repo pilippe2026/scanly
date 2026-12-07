@@ -1119,3 +1119,16 @@ html[data-mode29=dark] #v-dash .stat.g b,html[data-mode29=dark] #v-dash .linkbtn
 .img304w img{max-width:100%;max-height:55vh;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.25);-webkit-touch-callout:default}
 .spin304{width:34px;height:34px;border:3px solid rgba(212,175,124,.35);border-top-color:#D4AF7C;border-radius:50%;animation:spin304 .8s linear infinite}
 @keyframes spin304{to{transform:rotate(360deg)}}
+
+/* V3.06 : l'en-tête tient sur tous les écrans — la pastille d'avancement se raccourcit (js/72_v306.js) */
+header .bgjob{flex:none}
+header.sq306 .bgjob{min-width:0;flex:0 1 auto;overflow:hidden}
+header.sq306,header.sq306 .hright{gap:4px}
+header.sq306 .hright{min-width:0}
+header.sq306 .bgjob.x306{padding:4px 6px}
+header .bgjob .t306{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header .bgjob.c306{cursor:pointer;-webkit-tap-highlight-color:transparent}
+header .bgjob.x306{padding:4px 8px;gap:5px;font-weight:600;font-variant-numeric:tabular-nums}
+header .bgjob .spin{flex:none}
+body:not(.search29) header.nw306 .brand .word,header.nw306 .brand .tag{display:none}
+header.nw306 .brand{flex:none}

@@ -1,0 +1,19 @@
+SCANIBOOK V3.06 – Nouveautés (7 décembre 2026)
+
+En-tête : les pastilles de recherche ne sont plus coupées en haut à droite.
+
+Avant, sur iPhone, pendant une recherche en arrière-plan, la pastille dorée
+« Couvertures 9/120 · 3 trouvée(s) » (ou « Fiches… », « Web… », « IA tranches… ») était
+trop longue : elle sortait de l'écran à droite, et le bouton « ? » de l'aide disparaissait.
+
+Maintenant, la pastille s'adapte à la place disponible, sur tous les écrans :
+- grand écran (PC, Mac, iPad, iPhone couché) : texte complet, comme avant ;
+- iPhone debout : « Couvertures 9/120 » (le détail « 3 trouvée(s) » est retiré) ;
+- petit iPhone, ou bouton de synchronisation affiché : seulement « 9/120 » ;
+- si la place manque encore, le nom « ScaniBook » se cache le temps de la recherche
+  (le logo reste) et revient dès qu'elle est finie.
+Touchez la pastille raccourcie pour lire le message complet.
+Le calcul se refait à chaque mise à jour de la pastille, en tournant l'appareil et quand
+un bouton apparaît dans l'en-tête.
+
+Aide « ? » › Premiers pas : nouveau sujet « La pastille d'avancement (en haut) ».
