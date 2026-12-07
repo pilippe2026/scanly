@@ -1,0 +1,21 @@
+SCANIBOOK V3.07 – Nouveautés (7 décembre 2026)
+
+Couverture introuvable : recherche de l'ISBN plus tolérante, et la raison de l'échec est dite.
+
+Retour réel : « La Quête du Temps, Tome 3 » (Lise Barrow), À vérifier › « Chercher la
+couverture » : toujours « Aucune couverture trouvée », et la fiche n'était pas corrigée.
+La recherche d'ISBN sur le web (V3.05) avait écarté la réponse de l'IA sans le dire.
+
+- Le tome peut être écrit « Temps 3 », « T3 », « Tome 3 » (cette série dit « Temps ») ; une
+  réponse sans auteur n'est plus refusée.
+- Si la première recherche ne donne pas d'ISBN, une 2e question courte demande l'ISBN tel
+  qu'Amazon, Babelio ou la Fnac l'affichent (l'ISBN-10 d'Amazon donne directement l'image).
+- Un ISBN trouvé sur le web est gardé dans la fiche même si aucune image n'est trouvée
+  (avant, le bouton le remettait à vide).
+- Quand rien n'est trouvé, le message dit pourquoi : clé Gemini manquante, l'IA n'a pas
+  répondu (quota, erreur), ISBN introuvable, autre tome ou autre livre trouvé, ou ISBN trouvé
+  mais sans image pour cet ISBN.
+- Marche pareil depuis À vérifier › « Chercher la couverture » et depuis le livre 3D ›
+  Couverture.
+
+Aide « ? » : sujet « Couverture introuvable » mis à jour.
