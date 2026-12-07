@@ -77,6 +77,7 @@ function openBook(idOrBook, isNew = false, nav = false) {
     <div class="g2"><div><label class="l">Série</label><input class="fld" id="eSeries" value="${esc(b.series)}"></div><div><label class="l">Tome</label><input class="fld" id="eVol" type="number" value="${esc(b.volume)}"></div></div>
     <div class="g2"><div><label class="l">Type <button type="button" class="linkbtn20" id="bTypes20" title="Renommer ou ajouter un type de livre">✎ Gérer les types</button></label><select class="fld" id="eType">${typeOptions20(b.type)}</select></div><div><label class="l">Genre</label><input class="fld" id="eGenre" value="${esc(b.genre)}"></div></div>
     <div class="g3"><div><label class="l">Éditeur</label><input class="fld" id="ePub" value="${esc(b.publisher)}"></div><div><label class="l">Année</label><input class="fld" id="eYear" type="number" value="${esc(b.year)}"></div><div><label class="l">Pages</label><input class="fld" id="ePages" type="number" value="${esc(b.pages)}"></div></div>
+    <div class="g3 dim313"><div><label class="l">Hauteur (cm)</label><input class="fld" id="eDimH" inputmode="decimal" autocomplete="off" value="${esc(dimTxt313(b.dimH))}" placeholder="ex. 21,5"></div><div><label class="l">Largeur (cm)</label><input class="fld" id="eDimL" inputmode="decimal" autocomplete="off" value="${esc(dimTxt313(b.dimL))}" placeholder="ex. 14"></div><div><label class="l">Épaisseur (cm)</label><input class="fld" id="eDimE" inputmode="decimal" autocomplete="off" value="${esc(dimTxt313(b.dimE))}" placeholder="ex. 2,3"></div></div>
     <p id="isbnStatus19" class="hint" aria-live="polite"></p><div class="isbnbox"><div style="flex:1;min-width:180px"><label class="l" style="margin-top:0">ISBN / code-barres</label><input class="fld" id="eIsbn" value="${esc(b.isbn)}" placeholder="978…"></div>
       <button class="btn g" id="bScanIsbn" title="Lire le code-barres à la webcam (ou sur une photo) puis mettre la fiche à jour">${I('isbn')} Scanner le code-barres</button>
       <button class="btn s" id="bIsbnUpd" title="Lancer la recherche avec l'ISBN saisi">Mettre à jour depuis l'ISBN</button>
@@ -104,7 +105,7 @@ function openBook(idOrBook, isNew = false, nav = false) {
     if (price !== (b.price ?? null)) b.priceSource = price == null ? null : 'Manuel';
     const oldPlace = [b.caseId, b.row, b.position];
     Object.assign(b, {title: $('#eTitle').value.trim(), author: $('#eAuthor').value.trim(), series: $('#eSeries').value.trim(), volume: n($('#eVol').value), type: $('#eType').value,
-      genre: $('#eGenre').value.trim(), publisher: $('#ePub').value.trim(), year: n($('#eYear').value), pages: n($('#ePages').value), isbn: $('#eIsbn').value.trim(), price,
+      genre: $('#eGenre').value.trim(), publisher: $('#ePub').value.trim(), year: n($('#eYear').value), pages: n($('#ePages').value), dimH: dimOf313($('#eDimH')?.value), dimL: dimOf313($('#eDimL')?.value), dimE: dimOf313($('#eDimE')?.value), isbn: $('#eIsbn').value.trim(), price,
       status: $('#eStatus').value, caseId: cid, row: clamp(n($('#eRow').value) || 1, 1, 15), position: n($('#ePos').value), color: $('#eColor').value,
       readDate: $('#eRead').value, loanTo: $('#eLoan').value.trim(), loanDate: $('#eLoanD').value, loanDue: $('#eLoanR').value, notes: $('#eNotes').value, rating});
     const fmt = $('#eFmt').value; if (fmt !== 'photo') { const oldW = b.hU ? bookDims(b).w : null; if (b.hU && fmt) { delete b.hU; delete b.wU; } b.height = fmt || null;
@@ -272,13 +273,20 @@ function bindISBNForm19(b,isNew){const input=$('#eIsbn'),status=$('#isbnStatus19
  }catch(e){if(token===seq){last='';msg('Recherche indisponible : '+e.message+'. Réessaie avec le bouton ISBN.');}return false;}finally{if(active()&&token===seq)button.disabled=false;}})();pending=task;await task;if(pending===task)pending=null;return true;};
  const schedule=()=>{clearTimeout(timer);seq++;last='';button.disabled=false;if($('#briefSummaryBox19'))$('#briefSummaryBox19').hidden=true;$('#bBriefSummary19')?.setAttribute('aria-expanded','false');if(!valid()){msg(input.value?'ISBN incomplet ou invalide.':'');return;}timer=setTimeout(()=>lookup(input.value),650);};
  input.addEventListener('input',schedule);input.addEventListener('change',()=>{clearTimeout(timer);if(valid())lookup(input.value);else msg('ISBN invalide.');});input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(timer);lookup(input.value,true);}});
- button.onclick=()=>{clearTimeout(timer);return lookup(input.value,true);};$('#bScanIsbn').onclick=()=>openBarcode(code=>{input.value=code;lookup(code,true);},'Scanner le code-barres');
+ button.onclick=()=>{clearTimeout(timer);return lookup(input.value,true);};$('#bScanIsbn').onclick=()=>openBarcode(async code=>{if(!await askIsbnChange313(input.value,code))return;input.value=code;bookDirty=true;lookup(code,true);},'Scanner le code-barres');
  const save=$('#bSave'),originalSave=save.onclick;let saving=false;save.onclick=async(...args)=>{if(saving)return;saving=true;try{clearTimeout(timer);if(valid()&&last!==cleanIsbn(input.value))await lookup(input.value);if(pending)await pending;if(!active()){NAV.after=null;return;}if(!isNew&&input._isbnResult19?.isbn===cleanIsbn(input.value)&&bookDirty&&!await safetyPoint18('Avant enregistrement depuis ISBN'))return;return await originalSave(...args);}finally{saving=false;}};
  const prev=drawerCleanup19;drawerCleanup19=()=>{prev?.();disposed=true;clearTimeout(timer);seq++;};
  if(valid()&&b.title&&b.author)last=cleanIsbn(input.value);
  if(valid()&&(!b.title||!b.author)){timer=setTimeout(()=>lookup(input.value),650);}
 }
 let drawerCleanup19=null;
+/* V3.13 : dimensions réelles du livre en cm (hauteur, largeur, épaisseur) ; virgule ou point acceptés ; utilisées pour la 3D (bookDims, dims64) */
+function dimOf313(v){const x=parseFloat(String(v??'').replace(',','.').replace(/[^0-9.]/g,''));return isFinite(x)&&x>0&&x<200?Math.round(x*10)/10:null;}
+function dimTxt313(v){return v?String(v).replace('.',','):'';}
+/* V3.13 : un ISBN déjà présent (saisi, scanné ou mis automatiquement) peut être remplacé par un code scanné, après confirmation */
+function sameIsbn313(a,b){const x=cleanIsbn(a||''),y=cleanIsbn(b||'');if(!x||!y)return x===y;try{if(SCANLY_SOURCES.validISBN(x)&&SCANLY_SOURCES.validISBN(y))return SCANLY_SOURCES.isbn13(x)===SCANLY_SOURCES.isbn13(y);}catch(e){}return x===y;}
+async function askIsbnChange313(oldIsbn,newIsbn){if(!cleanIsbn(oldIsbn||'')||sameIsbn313(oldIsbn,newIsbn))return true;return await ask312(T28('Êtes-vous sûr de vouloir changer ce numéro ?')+'\n'+String(oldIsbn).trim()+' → '+cleanIsbn(newIsbn),{ok:'Changer le numéro',danger:false});}
+function isbnChange313(b,nw){if(sameIsbn313(b.isbn,nw))return;if(b.isbn)b.isbnOld313=b.isbn;b.isbn=nw;delete b.isbnVerified19;const el=$('#dBody #eIsbn');if(el&&$('#drawer').classList.contains('on')&&$('#dBody').dataset.bid79===b.id){el.value=nw;bookDirty=true;}}
 function summaryIdentity19(b){return [cleanIsbn(b.isbn||''),textNorm18(b.title),textNorm18(b.author),b.volume||''].join('|');}
 function plainDescription19(s){const doc=new DOMParser().parseFromString(String(s||''),'text/html');return (doc.body.textContent||'').replace(/\s+/g,' ').trim();}
 function briefExcerpt19(s){const words=plainDescription19(s).split(/\s+/).filter(Boolean);return words.slice(0,45).join(' ')+(words.length>45?'…':'');}

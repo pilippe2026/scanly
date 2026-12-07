@@ -1,0 +1,18 @@
+SCANIBOOK V3.13 – Nouveautés (7 décembre 2026)
+
+Changer l'ISBN d'un livre en le scannant
+- Avant, quand un livre avait déjà un ISBN (souvent mis automatiquement), scanner un autre
+  code-barres ne changeait rien (« Il ne sera pas remplacé »).
+- Maintenant, « Scanner le code-barres » et « Photographier les codes-barres » demandent :
+  « Êtes-vous sûr de vouloir changer ce numéro ? » en montrant l'ancien et le nouveau numéro.
+  « Changer le numéro » le remplace, « Annuler » garde l'ancien.
+- Ensuite, « Mettre à jour depuis l'ISBN » reprend la notice du bon livre.
+
+Dimensions du livre
+- Nouveaux champs Hauteur, Largeur et Épaisseur (en cm, 21,5 ou 21.5) dans
+  « Afficher toute la fiche » › « Édition et classement ».
+- Ils donnent la vraie taille du livre sur l'étagère de la pièce 3D et les bonnes proportions
+  du livre 3D de la fiche. Vides : taille automatique comme avant (type, pages, photo).
+- Enregistrées avec le livre : synchronisation entre appareils et sauvegardes comprises.
+
+Aide « ? » : nouveaux sujets « Changer l'ISBN en scannant » et « Dimensions du livre ».

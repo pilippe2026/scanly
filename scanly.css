@@ -1154,3 +1154,5 @@ html[data-mode29=dark] .more312{color:var(--gold)}
 .ln312-t{min-width:0}.ln312-t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ln312-t small{color:#5d6b85}
 .ln312-b{display:flex;gap:6px;flex:0 0 auto}.ln312-b .btn{min-height:40px;padding:0 12px}
 html[data-mode29=dark] .ln312-t small{color:#b8c4da}
+/* V3.13 : dimensions du livre (hauteur, largeur, épaisseur) toujours sur une ligne, même sur iPhone */
+.g3.dim313{grid-template-columns:repeat(3,minmax(0,1fr))}
