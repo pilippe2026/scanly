@@ -28,9 +28,9 @@ function renderThemeBar() {
   // V2.68 : sur un meuble, l'univers choisi est enregistré pour CE meuble, tout de suite (plus besoin de l'épingle)
   const tip = kc ? `Ambiance du meuble « ${kc.name} » (enregistrée dès que vous la choisissez)` : 'Univers général (meubles sans ambiance propre)';
   // V3.15 : univers rangés par catégorie, avec vignette (chargée seulement quand le menu s'ouvre : loading="lazy")
-  $('#themeBar').innerHTML = `<div class="ddw down right"><button class="ddt" data-dd title="${esc(tip)}">${I(rt)}<span class="lb">${THEMES[rt].short || THEMES[rt].name}</span><span class="car">▾</span></button><div class="dd th315">` + themeGroups().map(g => `<span class="ddh315">${esc(g.name)}</span><div class="ddg315">` + g.keys.map(k => { const t = THEMES[k];
+  $('#themeBar').innerHTML = `<div class="ddw down right"><button class="ddt" data-dd title="${esc(tip)}">${I(rt)}<span class="lb">${THEMES[rt].short || THEMES[rt].name}</span><span class="car">▾</span></button><div class="dd th315">` + (kc && kc.theme ? `<button data-pin class="pin68" title="Ce meuble reprend l'univers général">↺ <span class="lb">Univers général</span></button>` : '') + themeGroups().map(g => `<span class="ddh315">${esc(g.name)}</span><div class="ddg315">` + g.keys.map(k => { const t = THEMES[k];
       return `<button data-theme="${k}" class="${k === rt ? 'on' : ''}" title="${esc(t.tip || 'Univers ' + t.name)}"><img class="tv315" src="${t.thumb}" alt="" loading="lazy" decoding="async"><span class="lb">${t.name}</span></button>`; }).join('') + '</div>').join('') +
-    (kc && kc.theme ? `<span class="sep"></span><button data-pin class="pin68" title="Ce meuble reprend l'univers général">↺ <span class="lb">Univers général</span></button>` : '') + '</div></div>';
+    '</div></div>';
 }
 function applyTheme() {
   const T = THEMES[rt], lib = $('#v-lib');
