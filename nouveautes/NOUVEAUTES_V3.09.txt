@@ -1,0 +1,18 @@
+SCANIBOOK V3.09 – Nouveautés (7 décembre 2026)
+
+Ouverture plus rapide, application plus légère (chantier 1 de l'analyse de fond).
+
+- L'application s'ouvre directement depuis l'appareil, sans attendre Internet. Avant, elle
+  redemandait ses 83 fichiers au réseau à chaque ouverture et pouvait attendre jusqu'à 3 s
+  en 4G faible. Hors ligne, elle s'ouvre normalement.
+- Les nouvelles versions arrivent toujours toutes seules : téléchargement en arrière-plan,
+  puis l'application se recharge (ou propose de la rouvrir si une fiche est ouverte).
+- Les traductions (anglais, espagnol, coréen, allemand : 460 Ko) ne sont chargées que si
+  l'application n'est pas en français. Changer de langue les charge aussitôt.
+- Fonds des univers en WebP : 2,1 Mo -> 1,2 Mo, téléchargés seulement quand ils servent,
+  et plus retéléchargés à chaque nouvelle version (le lecteur de codes-barres non plus).
+- Barre d'onglets iPhone : le libellé « Ajouter » est aligné avec les autres.
+- Liens dorés (fiche, rappels…) lisibles sur fond clair (contraste 2,1:1 -> 5,3:1).
+- Dépôt rangé : les fichiers NOUVEAUTES sont dans le dossier « nouveautes ».
+
+Aide « ? » › Réglages : nouveau sujet « Ouverture rapide, même hors ligne ».

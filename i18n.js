@@ -11,11 +11,15 @@ Object.assign(D,{"Filtres": ["Filters", "Filtros", "필터", "Filter"], "Ouvrir 
 /* V2.23 */ Object.assign(D,{"Ajouter le dos du livre": ["Add back cover", "Añadir contraportada", "뒤표지 추가", "Rückseite hinzufügen"], "Modifier le dos du livre": ["Change back cover", "Cambiar contraportada", "뒤표지 변경", "Rückseite ändern"], "↻ Voir le dos": ["↻ Show back", "↻ Ver contraportada", "↻ 뒤표지 보기", "↻ Rückseite zeigen"], "↻ Voir la couverture": ["↻ Show cover", "↻ Ver portada", "↻ 표지 보기", "↻ Cover zeigen"], "Enregistrer le dos": ["Save back cover", "Guardar contraportada", "뒤표지 저장", "Rückseite speichern"], "Rogner le dos actuel": ["Crop current back cover", "Recortar contraportada actual", "현재 뒤표지 자르기", "Aktuelle Rückseite zuschneiden"], "Retirer le dos": ["Remove back cover", "Quitar contraportada", "뒤표지 제거", "Rückseite entfernen"], "📷 Prendre une photo": ["📷 Take a photo", "📷 Tomar una foto", "📷 사진 촬영", "📷 Foto aufnehmen"]});
 /* V2.25 */ Object.assign(D,{"Protéger le stockage": ["Protect storage", "Proteger el almacenamiento", "저장소 보호", "Speicher schützen"], "✔ Stockage protégé": ["✔ Storage protected", "✔ Almacenamiento protegido", "✔ 저장소 보호됨", "✔ Speicher geschützt"]});
 /* V2.24 */ Object.assign(D,{"Même taille que la série": ["Same size as the series", "Mismo tamaño que la serie", "시리즈와 같은 크기", "Gleiche Größe wie die Reihe"]});
-if(window.SCANLY_I18N_EXTRA)for(const [k,v] of Object.entries(window.SCANLY_I18N_EXTRA))if(!D[k])D[k]=v;
+/* V3.09: i18n_extra.js (460 Ko) n'est chargé que si la langue n'est pas le français (index.html) ou quand on
+   choisit une autre langue (setLanguage le charge alors et refait les motifs). */
+let extraDone=false;
+function mergeExtra(){if(extraDone||!window.SCANLY_I18N_EXTRA)return false;extraDone=true;for(const [k,v] of Object.entries(window.SCANLY_I18N_EXTRA))if(!D[k])D[k]=v;for(const [k,v] of Object.entries(D)){const n=k.replace(/’/g,"'");if(!D[n])D[n]=v;}return true;}
+mergeExtra();
 for(const [k,v] of Object.entries(D)){const n=k.replace(/’/g,"'");if(!D[n])D[n]=v;}
 /* V2.28: patterns with placeholders, e.g. "{0} livre(s) déplacé(s) vers {1}". */
 const reEsc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-const P=Object.keys(D).filter(k=>/\{\d+\}/.test(k)).map(k=>{const parts=k.split(/(\{\d+\})/),order=[];let re='';for(const x of parts){const m=x.match(/^\{(\d+)\}$/);if(m){order.push(+m[1]);re+='([\\s\\S]*?)';}else re+=reEsc(x).replace(/ /g,'\\s+');}const lit=parts.filter(x=>!/^\{\d+\}$/.test(x)).join('');return {k,re:new RegExp('^'+re+'$'),order,lit:lit.length,probe:parts.filter(x=>!/^\{\d+\}$/.test(x)).sort((a,b)=>b.length-a.length)[0].trim().split(/\s+/)[0]};}).sort((a,b)=>b.lit-a.lit);
+let P;const buildP=()=>{P=Object.keys(D).filter(k=>/\{\d+\}/.test(k)).map(k=>{const parts=k.split(/(\{\d+\})/),order=[];let re='';for(const x of parts){const m=x.match(/^\{(\d+)\}$/);if(m){order.push(+m[1]);re+='([\\s\\S]*?)';}else re+=reEsc(x).replace(/ /g,'\\s+');}const lit=parts.filter(x=>!/^\{\d+\}$/.test(x)).join('');return {k,re:new RegExp('^'+re+'$'),order,lit:lit.length,probe:parts.filter(x=>!/^\{\d+\}$/.test(x)).sort((a,b)=>b.length-a.length)[0].trim().split(/\s+/)[0]};}).sort((a,b)=>b.lit-a.lit);};buildP();
 const memo=new Map();
 const langs={fr:'Français',en:'English',es:'Español',ko:'한국어',de:'Deutsch'};
 let lang=localStorage.getItem('scanly_language')||'fr';if(!langs[lang])lang='fr';
@@ -60,7 +64,10 @@ function localise(root){
  root.querySelectorAll('[title],[placeholder],[aria-label]').forEach(e=>{for(const a of ['title','placeholder','aria-label'])attribute(e,a);});
 }
 let busy=false;const observer=new MutationObserver(records=>{if(busy)return;busy=true;observer.disconnect();for(const r of records){if(r.type==='characterData')localise(r.target);else if(r.type==='attributes')attribute(r.target,r.attributeName);else r.addedNodes.forEach(localise);}if(lang!=='fr')observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title','placeholder','aria-label']});busy=false;});
-function setLanguage(code){if(!langs[code])return;lang=code;localStorage.setItem('scanly_language',code);document.documentElement.lang=code;observer.disconnect();localise(document.body);if(code!=='fr')observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title','placeholder','aria-label']});const select=document.getElementById('pLanguage');if(select)select.value=code;}
+let extraLoading=null;
+function loadExtra(){if(extraDone||window.SCANLY_I18N_EXTRA){if(mergeExtra()){buildP();memo.clear();}return Promise.resolve();}
+ return extraLoading||(extraLoading=new Promise(res=>{const s=document.createElement('script');s.src='i18n_extra.js';s.onload=s.onerror=()=>res();document.head.appendChild(s);}).then(()=>{if(mergeExtra()){buildP();memo.clear();if(lang!=='fr'&&document.body)localise(document.body);}}));}
+function setLanguage(code){if(!langs[code])return;if(code!=='fr')loadExtra();lang=code;localStorage.setItem('scanly_language',code);document.documentElement.lang=code;observer.disconnect();localise(document.body);if(code!=='fr')observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title','placeholder','aria-label']});const select=document.getElementById('pLanguage');if(select)select.value=code;}
 window.SCANLY_I18N={set:setLanguage,get:()=>lang,t:translate,languages:langs};
 document.addEventListener('change',e=>{if(e.target.id==='pLanguage')setLanguage(e.target.value);});
 // Native dialogs retain their original behaviour and decision semantics.

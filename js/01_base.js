@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '3.08';
+const VERSION = '3.09';
 var ZMAX81 = 8;   /* V2.81 : zoom de la bibliothèque jusqu'à 800 % */
 const TYPES = ['Roman','BD','Manga','Comics','Essai','Jeunesse','Beau livre','Pratique','Revue','Autre'];
 function loadTypes20() { try { const saved = JSON.parse(localStorage.getItem('scanly_types') || 'null'); if (Array.isArray(saved) && saved.length) TYPES.splice(0, TYPES.length, ...[...new Set(saved.filter(s => typeof s === 'string' && s.trim()).map(s => s.trim()))]); } catch (e) {} if (!TYPES.includes('Autre')) TYPES.push('Autre'); }
@@ -42,12 +42,12 @@ const PATHS = {
 const I = (n, cls = 'ico') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${PATHS[n] || ''}</svg>`;
 $$('[data-i]').forEach(e => e.innerHTML = I(e.dataset.i));
 const THEMES = {
-  salon: {name: 'Salon contemporain', short: 'Salon', img: 'assets/piece_salon.jpg', unit: {x: 355, y: 70, w: 830, h: 690}},
-  futur: {name: 'Nexus futuriste', short: 'Nexus', img: 'assets/piece_futur.jpg', unit: {x: 330, y: 95, w: 880, h: 590}},
-  magie: {name: 'Cabinet des Mystères', short: 'Magique', img: 'assets/piece_magie.jpg', unit: {x: 320, y: 70, w: 900, h: 680}},
-  bnf: {name: 'Bibliothèque Prestige', short: 'Grande Biblio.', tip: 'Univers inspiré de la Bibliothèque nationale François-Mitterrand', img: 'assets/piece_bnf.jpg', unit: {x: 320, y: 85, w: 905, h: 660}},
- canopee:{name:'Canopée',img:'assets/piece_canopee.jpg',unit:{x:355,y:85,w:830,h:660}},
- loft:{name:'Atelier Loft',short:'Loft',img:'assets/piece_loft.jpg',unit:{x:340,y:90,w:850,h:655}}
+  salon: {name: 'Salon contemporain', short: 'Salon', img: 'assets/piece_salon.webp', unit: {x: 355, y: 70, w: 830, h: 690}},
+  futur: {name: 'Nexus futuriste', short: 'Nexus', img: 'assets/piece_futur.webp', unit: {x: 330, y: 95, w: 880, h: 590}},
+  magie: {name: 'Cabinet des Mystères', short: 'Magique', img: 'assets/piece_magie.webp', unit: {x: 320, y: 70, w: 900, h: 680}},
+  bnf: {name: 'Bibliothèque Prestige', short: 'Grande Biblio.', tip: 'Univers inspiré de la Bibliothèque nationale François-Mitterrand', img: 'assets/piece_bnf.webp', unit: {x: 320, y: 85, w: 905, h: 660}},
+ canopee:{name:'Canopée',img:'assets/piece_canopee.webp',unit:{x:355,y:85,w:830,h:660}},
+ loft:{name:'Atelier Loft',short:'Loft',img:'assets/piece_loft.webp',unit:{x:340,y:90,w:850,h:655}}
 };
 
 /* ---------- Utilitaires ---------- */
