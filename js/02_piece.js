@@ -67,7 +67,9 @@ function applyView(mode) {
   const vp = $('#viewport'), Vw = vp.clientWidth, Vh = vp.clientHeight; if (!Vw || !Vh) return;
   const R = VIEW.R, T = THEMES[rt].unit; VIEW.k = Math.min(Vw / (1536 * 0.82), Vh / 1000);
   if (mode === 'reset') { VIEW.z = 1; const sc = VIEW.k;
-    if (R > 1.02) { VIEW.px = 70 - Vw / 2 - (T.x * R - 768 * R) * sc; VIEW.py = 30 - Vh / 2 - (T.y * R - 512 * R) * sc; } else { VIEW.px = 0; VIEW.py = 0; } }
+    const ux = parseFloat($('#unit').style.left), L = isFinite(ux) ? ux : T.x * R; // V3.14 : meuble centré (plus étroit que le mur)
+    const uw = parseFloat($('#unit').style.width) || 0;
+    if (R > 1.02) { VIEW.px = uw * sc < Vw - 140 ? -(L + uw / 2 - 768 * R) * sc : 70 - Vw / 2 - (L - 768 * R) * sc; VIEW.py = 30 - Vh / 2 - (T.y * R - 512 * R) * sc; } else { VIEW.px = 0; VIEW.py = 0; } }
   if (mode === 'all') { VIEW.z = zMin(); VIEW.px = 0; VIEW.py = 0; }
   VIEW.z = clamp(VIEW.z, Math.min(zMin(), 1), ZMAX81);
   const sc = VIEW.k * VIEW.z, Sw = 1536 * R * sc, Sh = 1024 * R * sc, mx = Math.max(0, (Sw - Vw) / 2), my = Math.max(0, (Sh - Vh) / 2);
@@ -163,11 +165,12 @@ function renderCaseBar(groups) {
     (groups.length > 1 ? `<button data-case="${ALL}" class="${curCase === ALL ? 'on' : ''}" title="Tous les meubles réunis en un seul, par zones">Vue d'ensemble<span class="n">${books.filter(b => !b.wish).length}</span>${allHits ? `<span class="hitn">${allHits}</span>` : ''}</button><span class="sep"></span>` : '') +
     groups.map(g => { const h = hitsOf(g); return `<button data-case="${g.id}" class="${g.id === curCase ? 'on' : ''}" title="Glisse un livre ici pour le déplacer dans ce meuble">${nm28(g)}<span class="n">${ownN(g)}</span>${h ? `<span class="hitn">${h}</span>` : ''}</button>`; }).join('') +
     `<button data-case="__add" title="Nouveau meuble">＋ Meuble</button>` +
-    (kc ? `<span class="sep"></span><div class="rowb"><button data-rows="-1" title="Retirer la dernière étagère (si elle est vide)">−</button><span class="rn">${rowsCount({...kc, bs: books.filter(b => b.caseId === kc.id)})} étagères</span><button data-rows="1" title="Ajouter une étagère à ce meuble">＋ Étagère</button></div><button data-shelves21="1" title="Choisir une étagère : sélectionner, vider ou supprimer">Gérer / supprimer une étagère…</button><button data-sel21="1" title="Toucher des livres pour les déplacer ou les supprimer">☑ Sélectionner des livres</button>` : '') + '</div></div>';
+    (kc ? `<span class="sep"></span><div class="rowb"><button data-rows="-1" title="Retirer la dernière étagère (si elle est vide)">−</button><span class="rn">${rowsCount({...kc, bs: books.filter(b => b.caseId === kc.id)})} étagères</span><button data-rows="1" title="Ajouter une étagère à ce meuble">＋ Étagère</button></div><button data-shelves21="1" title="Choisir une étagère : sélectionner, vider ou supprimer">Gérer / supprimer une étagère…</button><button data-sel21="1" title="Toucher des livres pour les déplacer ou les supprimer">☑ Sélectionner des livres</button><button data-w314="1" title="Largeur automatique (plus large étagère) ou réglée à la main">↔ Largeur du meuble <span class="n">${kc.w314 > 0 ? Math.max(1, Math.round(kc.w314 / 28)) + ' ' + T28('livres') : T28('auto')}</span></button>` : '') + '</div></div>';
 }
 $('#caseBar').onclick = async e => {
   const rb = e.target.closest('[data-rows]'); if (rb) return changeRows(+rb.dataset.rows);
   if (e.target.closest('[data-shelves21]')) return openShelves21();
+  if (e.target.closest('[data-w314]')) { if (typeof openWidth314 === 'function') openWidth314(curCase); return; }
   if (e.target.closest('[data-sel21]')) { CAM.sel = true; renderRoom(); return toast('Touche les livres à sélectionner, puis Supprimer ou Déplacer dans la barre du bas', 4500); }
   const b = e.target.closest('[data-case]'); if (!b) return;
   if (b.dataset.case === '__clearai') { aiHits = null; return renderRoom(); }
@@ -299,7 +302,10 @@ function renderRoom(resetView) {
   const rowsN = Math.max(...zones.map(rowsCount));
   const allB = zones.flatMap(g => g.bs), maxBH = Math.max(150, ...allB.map(b => bookDims(b).h));
   let s = clamp(((H0 - TOP) / 3 - U.T - GAP) / maxBH, .45, 1);
-  const needOf = () => zones.map(g => Math.max(isAll ? 170 : 300, ...rowsOf(g, rowsN).map(r => rowWidth(r) * s + (isAll ? 40 : 60 + 170 * s))));
+  // V3.14 : largeur d'un meuble = sa plus large étagère (auto) ou la largeur réglée (case.w314, en unités « livre ») ; réglée plus étroite → livres réduits (f314)
+  const rmax314 = zones.map(g => Math.max(0, ...rowsOf(g, rowsN).map(rowWidth))), in314 = zones.map((g, i) => { const c = cases.find(x => x.id === g.id), w = c && c.w314 > 0 ? c.w314 : 0; return w ? Math.max(w, rmax314[i] * .3) : rmax314[i]; });
+  const f314 = zones.map((g, i) => rmax314[i] > in314[i] ? in314[i] / rmax314[i] : 1); VIEW.w314 = {rmax: rmax314, inner: in314, f: f314};
+  const needOf = () => zones.map((g, i) => Math.max(isAll ? 170 : 360, in314[i] * s + (isAll ? 40 + 14 * s : 48 + 24 * s)));
   let rowHneed = maxBH * s + U.T + GAP, need = needOf(), sumNeed = need.reduce((a, b) => a + b, 0);
   // V2.98 : vue d'ensemble sur iPhone/iPad, la pièce n'est plus agrandie au-delà de RC : les livres sont réduits à la place
   const RC = isAll && typeof allCap98 === 'function' ? allCap98() : 6;
@@ -310,34 +316,35 @@ function renderRoom(resetView) {
   VIEW.boost98 = s0 / s;
   const W = W0 * R, H = H0 * R, rowH = (H - TOP) / rowsN;
   $('#emptyMsg').style.display = !isAll && books.length && !zones[0].bs.length ? 'block' : 'none';
-  const extra = Math.max(0, W - sumNeed); let zx = 0;
+  const Wu = sumNeed; let zx = 0; // V3.14 : le meuble n'est plus étiré à la largeur du mur : il est centré dessus
   zones.forEach((g, zi) => {
-    const zw = isAll ? need[zi] + extra * need[zi] / sumNeed : W;
+    const zw = need[zi], sz = s * f314[zi];
     if (isAll) { html += `<div class="zonebg" style="left:${zx + 4}px;top:4px;width:${zw - 8}px;height:${H - 8}px"></div>`;
       html += `<div class="plaque zl" data-goto="${g.id}" title="Ouvrir ce meuble" style="left:${zx + zw / 2}px;top:10px">${nm28(g)}<small>${g.bs.filter(b => !b.wish).length}</small></div>`; }
-    else if (books.length) html += `<div class="plaque" data-ren="${g.id}" title="Renommer" style="left:${Math.min(W * .72, W - 160)}px;top:4px">${nm28(g)}<small>${g.bs.filter(b => !b.wish).length} ouvrage${g.bs.filter(b => !b.wish).length > 1 ? 's' : ''}</small></div>`;
+    else if (books.length) html += `<div class="plaque" data-ren="${g.id}" title="Renommer" style="left:${Wu < 520 ? Wu / 2 : Math.min(Wu * .72, Wu - 160)}px;top:4px">${nm28(g)}<small>${g.bs.filter(b => !b.wish).length} ouvrage${g.bs.filter(b => !b.wish).length > 1 ? 's' : ''}</small></div>`;
     rowsOf(g, rowsN).forEach((r, i) => {
       const y = Math.round(TOP + (i + 1) * rowH - U.T); let x = zx + 20;
       const sk46 = !isAll && g.id !== NONE && g.id !== 'demo' ? g.id + '|' + (i + 1) : '';
-      if (!isAll) html += `<div class="rowgrp" data-rg="${i + 1}">${shelf3D(y, 0, W, sk46)}${g.id !== NONE && g.id !== 'demo' ? `<div class="shgrip" data-grip="${g.id}|${i + 1}" style="left:-52px;top:${y - 22}px" title="Cliquer : menu de l'étagère (sélectionner, supprimer). Maintenir puis glisser : déplacer l'étagère" aria-label="Étagère ${i + 1}"><i class="ghit46"></i><b class="g37n" data-no-i18n>${i + 1}</b></div>` : ''}`;
+      if (!isAll) html += `<div class="rowgrp" data-rg="${i + 1}">${shelf3D(y, 0, Wu, sk46)}${g.id !== NONE && g.id !== 'demo' ? `<div class="shgrip" data-grip="${g.id}|${i + 1}" style="left:-52px;top:${y - 22}px" title="Cliquer : menu de l'étagère (sélectionner, supprimer). Maintenir puis glisser : déplacer l'étagère" aria-label="Étagère ${i + 1}"><i class="ghit46"></i><b class="g37n" data-no-i18n>${i + 1}</b></div>` : ''}`;
       html += dz(g.id, i + 1, zx, TOP + i * rowH, zw, rowH);
       if (CAM.sel) { const ids = r.filter(b => !b.wish).map(b => b.id), all = ids.length && ids.every(id => SEL.has(id));
         html += `<button class="rowsel${all ? ' on' : ''}" data-rs="${g.id}|${i + 1}" style="left:${zx + 6}px;top:${TOP + i * rowH + 6}px">${all ? '☑' : '☐'} Étagère ${i + 1}${ids.length ? ` (${ids.length})` : ''}</button>`; }
       if (!isAll || zi === 0) html += rowTag37(i + 1, zx + (isAll ? 10 : 24), y, sk46);
-      r.forEach(b => { html += book3D(b, x, y, s, dimmed(b)); x += (bookDims(b).w + 1) * s;
-        if (b.gapAfter > 0 && typeof gap3D71 === 'function') { const gw = b.gapAfter * s; html += gap3D71(b, x, y, s, gw); x += gw; } }); // V2.71 : espace + serre-livre
-      if (r.length && !(r[r.length - 1].gapAfter > 0) && x + 14 * s < zx + zw - 6) html += bookend3D(x + 3, y, s);
+      r.forEach(b => { html += book3D(b, x, y, sz, dimmed(b)); x += (bookDims(b).w + 1) * sz;
+        if (b.gapAfter > 0 && typeof gap3D71 === 'function') { const gw = b.gapAfter * sz; html += gap3D71(b, x, y, sz, gw); x += gw; } }); // V2.71 : espace + serre-livre
+      if (r.length && !(r[r.length - 1].gapAfter > 0) && x + 14 * sz < zx + zw - 6) html += bookend3D(x + 3, y, sz);
       if (!isAll && zx + zw - x > 190 * s) html += decor3D((i + hash(g.id)) % 3, zx + zw - 30, y, s);
       if (!isAll) html += '</div>';
     });
     zx += zw; if (isAll && zi < zones.length - 1) html += divider3D(zx, 0, H - 4);
   });
-  if (isAll) for (let i = 0; i < rowsN; i++) html += shelf3D(Math.round(TOP + (i + 1) * rowH - U.T), 0, W);
-  const u = $('#unit'); Object.assign(u.style, {left: T.x * R + 'px', top: T.y * R + 'px', width: W + 'px', height: H + 'px'});
+  if (isAll) for (let i = 0; i < rowsN; i++) html += shelf3D(Math.round(TOP + (i + 1) * rowH - U.T), 0, Wu);
+  const u = $('#unit'); Object.assign(u.style, {left: T.x * R + Math.max(0, (W - Wu) / 2) + 'px', top: T.y * R + 'px', width: Wu + 'px', height: H + 'px'});
   u.dataset.rowh = rowH; if (typeof unit98 === 'function') unit98(u, html); else u.innerHTML = html; $('#fx').style.transform = `scale(${R})`;
   const key = curCase + '|' + rt; const reset = resetView || VIEW.key !== key || Math.abs(VIEW.R - R) > .01; VIEW.R = R; VIEW.key = key;
   applyView(reset ? 'reset' : null); applyCam();
   if (q || aiHits) $$('#unit .book:not(.dim)').forEach(el => el.classList.add('hit'));
+  if (typeof w314Sync === 'function') w314Sync(); // V3.14 : panneau de largeur du meuble
 }
 function focusBook(id) { // centre la vue sur un livre
   const el = $(`#unit .book[data-id="${id}"]`); if (!el) return; const r = el.getBoundingClientRect(), v = VP.getBoundingClientRect();
@@ -557,7 +564,7 @@ async function renderImage() {
   const x = cv.getContext('2d');
   try { x.drawImage(await srcToImg(T.img), 0, 0, cv.width, cv.height); } catch (e) { x.fillStyle = '#0B1F44'; x.fillRect(0, 0, cv.width, cv.height); }
   x.scale(f, f);
-  const ox = T.unit.x * R, oy = T.unit.y * R, px = el => ['left', 'top', 'width', 'height'].map(k => parseFloat(el.style[k]) || 0);
+  const ox = parseFloat($('#unit').style.left) || T.unit.x * R, oy = T.unit.y * R, px = el => ['left', 'top', 'width', 'height'].map(k => parseFloat(el.style[k]) || 0);
   const wood = rt === 'futur' ? ['#2a3a4f', '#0a1019'] : rt === 'magie' ? ['#7a4d28', '#3a2210'] : rt === 'bnf' ? ['#e9ebee', '#868c95'] : ['#d9b386', '#9c7146'];
   $$('#unit .zonebg').forEach(z => { const [l, t, w, h] = px(z); x.fillStyle = 'rgba(255,255,255,.05)'; x.fillRect(ox + l, oy + t, w, h); });
   $$('#unit .divider').forEach(d => { const [l, t, w, h] = px(d); x.fillStyle = wood[0]; x.fillRect(ox + l, oy + t, w, h); });

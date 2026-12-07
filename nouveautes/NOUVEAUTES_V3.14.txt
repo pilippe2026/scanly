@@ -1,0 +1,16 @@
+SCANIBOOK V3.14 – Nouveautés (7 décembre 2026)
+
+Largeur des meubles
+
+- Un meuble a maintenant la largeur de sa plus large étagère : il s'agrandit quand vous ajoutez
+  des livres et se resserre quand vous en retirez. Il n'est plus étiré sur tout le mur : il est
+  centré dans la pièce.
+- Vous pouvez aussi régler la largeur vous-même : menu du meuble (en haut à gauche)
+  › « ↔ Largeur du meuble ». Le curseur règle la largeur en livres par étagère, la pièce suit
+  en direct. Plus étroit que la plus large étagère, les livres de ce meuble sont réduits pour
+  tenir. « Auto » revient à la largeur de la plus large étagère.
+- Vue d'ensemble : chaque meuble y garde sa largeur (automatique ou réglée). Elle reste allégée
+  sur iPhone et iPad (même nombre de calques, surface graphique plus petite ou égale).
+- L'image de la pièce (Partager › Image) suit la nouvelle position du meuble.
+
+Aide « ? » : nouveau sujet « Largeur d'un meuble » ; la visite guidée le mentionne.
