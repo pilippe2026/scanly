@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '3.11';
+const VERSION = '3.12';
 var ZMAX81 = 8;   /* V2.81 : zoom de la bibliothèque jusqu'à 800 % */
 const TYPES = ['Roman','BD','Manga','Comics','Essai','Jeunesse','Beau livre','Pratique','Revue','Autre'];
 function loadTypes20() { try { const saved = JSON.parse(localStorage.getItem('scanly_types') || 'null'); if (Array.isArray(saved) && saved.length) TYPES.splice(0, TYPES.length, ...[...new Set(saved.filter(s => typeof s === 'string' && s.trim()).map(s => s.trim()))]); } catch (e) {} if (!TYPES.includes('Autre')) TYPES.push('Autre'); }
@@ -65,6 +65,24 @@ const fmtD = d => d ? new Date(d + (d.length === 10 ? 'T12:00:00' : '')).toLocal
 const isLoaned = b => !b.wish && (!!b.loanTo || b.status === 'Prêté');
 const isLate = b => isLoaned(b) && b.loanDue && b.loanDue < today();
 const dispTitle = b => b.title || 'Livre à identifier';
+/* V3.12 : confirmation dans l'application (remplace la fenêtre « confirm » du navigateur, brutale sur iPhone et
+   qui affiche l'adresse du site dans l'app installée). Renvoie une promesse : if (!await ask312('…')) return;
+   Sous navigator.webdriver (tests automatiques), la fenêtre du navigateur reste utilisée sauf si window.ASK312_FORCE. */
+function ask312(msg, o = {}) {
+  if (navigator.webdriver && !window.ASK312_FORCE) return Promise.resolve(window.confirm(msg));
+  return new Promise(res => {
+    const old = document.getElementById('ask312'); if (old) old.remove();
+    const danger = o.danger != null ? o.danger : /supprim|effac|remplac|vider|définitiv|abandonn|déconnect|écras/i.test(msg);
+    const el = document.createElement('div'); el.id = 'ask312'; el.className = 'a312';
+    el.innerHTML = `<div class="a312-box" role="alertdialog" aria-modal="true"><p class="a312-t"></p><div class="a312-b"><button type="button" class="btn s" data-a="0"></button><button type="button" class="btn ${danger ? 'k' : 'p'}" data-a="1"></button></div></div>`;
+    el.querySelector('.a312-t').textContent = T28(String(msg));
+    const [no, yes] = el.querySelectorAll('button'); no.textContent = T28(o.cancel || 'Annuler'); yes.textContent = T28(o.ok || (danger ? 'Confirmer' : 'Continuer'));
+    const done = v => { document.removeEventListener('keydown', key, true); el.remove(); res(v); };
+    const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(false); } else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); done(true); } };
+    el.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) done(b.dataset.a === '1'); else if (e.target === el) done(false); });
+    document.addEventListener('keydown', key, true); document.body.appendChild(el); setTimeout(() => yes.focus(), 30);
+  });
+}
 function toast(m, ms = 2800) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), ms); }
 function txtCol(hex) { if (!isHex(hex)) return '#F8F6F0'; const n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) > 150 ? '#1a1410' : '#F8F6F0'; }
 function shade(hex, f) { const n = parseInt(hex.slice(1), 16); return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(v => clamp(Math.round(v * f), 0, 255).toString(16).padStart(2, '0')).join(''); }
@@ -460,7 +478,7 @@ async function recheckCover21(b, avoid, force = false) {
 async function auditCovers21(btn) {
   const todo = books.filter(b => b.cover && !b.coverManual && b.title && !b.unknown);
   if (!todo.length) return toast('Aucune couverture automatique à revérifier');
-  if (!confirm(`Revérifier ${todo.length} couverture(s) trouvée(s) automatiquement ?\nUne couverture dont la notice ne correspond pas au titre (ou à la série + tome) est remplacée par la bonne, sinon retirée (la tranche/la carte s'affiche à la place).\nLes couvertures personnelles ne sont pas modifiées. Durée : plusieurs minutes pour une grande bibliothèque.`)) return;
+  if (!await ask312(`Revérifier ${todo.length} couverture(s) trouvée(s) automatiquement ?\nUne couverture dont la notice ne correspond pas au titre (ou à la série + tome) est remplacée par la bonne, sinon retirée (la tranche/la carte s'affiche à la place).\nLes couvertures personnelles ne sont pas modifiées. Durée : plusieurs minutes pour une grande bibliothèque.`)) return;
   if (!await safetyPoint18('Avant revérification des couvertures')) return;
   const lbl = btn ? btn.innerHTML : '', R = {kept: 0, changed: 0, removed: 0, unchecked: 0}; let k = 0;
   await pool(todo, 3, async b => { const avoid = new Set(books.filter(x => x !== b && x.cover && x.series && norm(x.series) === norm(b.series || '') && x.volume !== b.volume).map(x => ckey(x.cover)));

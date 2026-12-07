@@ -51,7 +51,7 @@ document.addEventListener('click', ev => {
 /* Fermer : ✕, « ‹ Retour », toucher à côté de la fiche – en proposant d'enregistrer si besoin */
 async function closeFiche89() {
   if (ficheOn89() && bookDirty && !K89.busy) {
-    if (confirm(T28('Tu as modifié cette fiche. Enregistrer avant de la fermer ?') + '\n' + T28('OK = enregistrer · Annuler = fermer sans enregistrer'))) {
+    if (await ask312(T28('Tu as modifié cette fiche. Enregistrer avant de la fermer ?') + '\n' + T28('OK = enregistrer · Annuler = fermer sans enregistrer'))) {
       const s = $('#drawer #bSave'); K89.busy = true; try { await s.onclick.call(s); } finally { K89.busy = false; }
       return; // l'enregistrement d'origine ferme la fiche (s'il n'aboutit pas, on reste)
     }

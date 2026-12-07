@@ -701,7 +701,7 @@ $('#v-series').onclick = async e => {
   if (e.target.closest('#srAI')) return seriesAI();
   if (e.target.closest('#srAllWish')) {
     const todo = seriesGroups().flatMap(s => s.miss.filter(v => !s.wish.has(v)).map(v => [s.key, v])); if (!todo.length) return;
-    if (todo.length > 20 && !confirm(`Ajouter ${todo.length} tomes manquants à ta liste de souhaits ?`)) return;
+    if (todo.length > 20 && !await ask312(`Ajouter ${todo.length} tomes manquants à ta liste de souhaits ?`)) return;
     for (const [k, v] of todo) await addWish(k, v, true);
     if (!CAM.ghost) { CAM.ghost = true; localStorage.setItem('scanly_ghost', '1'); }
     renderAll(); toast(`${todo.length} tome(s) ajouté(s) à ta liste de souhaits`);

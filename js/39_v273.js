@@ -46,7 +46,7 @@ addManual = function () {
   go.onclick = async () => { const s = show();
     if (!s.c) { msg.textContent = tr73('Tapez l’ISBN (13 chiffres, au dos du livre au-dessus du code-barres).'); inp.focus(); return; }
     if (s.bad || (s.c.length !== 10 && s.c.length !== 13)) { msg.classList.add('bad73'); if (!s.bad) msg.textContent = tr73('ISBN incomplet') + ' : ' + s.c.length + ' ' + tr73('chiffres sur 13 (ou 10)'); inp.focus(); return; }
-    if (s.key && !confirm(tr73('Le code') + ' ' + s.c + ' ' + tr73('semble incorrect (clé de contrôle). Continuer quand même ?'))) return;
+    if (s.key && !await ask312(tr73('Le code') + ' ' + s.c + ' ' + tr73('semble incorrect (clé de contrôle). Continuer quand même ?'))) return;
     inp.blur(); return newFromIsbn73(s.c, go); };
   inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go.onclick(); } }; // jamais « return false »
   $('#aCam').onclick = () => openBarcode(c => newFromIsbn73(c));

@@ -22,7 +22,7 @@ async function importFile(f) {
   try { const d = JSON.parse(await f.text()); const bk = d.books || [], cs = d.cases || d.shelves || [];
     if (!Array.isArray(bk)) throw new Error('fichier non reconnu');
     bk.forEach(b => { if (b.shelfId && !b.caseId) b.caseId = b.shelfId; delete b.shelfId; if (b.loan && !b.loanTo) { b.loanTo = b.loan; delete b.loan; } });
-    if (!confirm(`Importer ${bk.length} ouvrage(s) et ${cs.length} meuble(s) depuis « ${f.name} » ?\nLes ouvrages déjà présents (même identifiant) seront mis à jour.`)) return;
+    if (!await ask312(`Importer ${bk.length} ouvrage(s) et ${cs.length} meuble(s) depuis « ${f.name} » ?\nLes ouvrages déjà présents (même identifiant) seront mis à jour.`)) return;
     if(!await safetyPoint18('Avant import de sauvegarde'))return;
     await DB.putMany('cases', cs.map(c => ({rows: 3, createdAt: Date.now(), ...c}))); await DB.putMany('books', bk);
     if (Array.isArray(d.imports)) await DB.putMany('imports', d.imports);
@@ -136,9 +136,9 @@ function openSettings() {
   $('#pCases').onclick = async e => {
     const up = e.target.closest('[data-cup]'); if (up) { const i = cases.findIndex(c => c.id === up.dataset.cup); if (i > 0) { const a = cases[i - 1], b = cases[i]; [a.createdAt, b.createdAt] = [b.createdAt, a.createdAt]; if (a.createdAt === b.createdAt) b.createdAt -= 1; await DB.putMany('cases', [a, b]); cases.sort((x, y) => x.createdAt - y.createdAt); renderAll(); openSettings(); } return; }
     const id = e.target.dataset.cdel; if (!id) return; const c = cases.find(x => x.id === id);
-    if (!confirm(`Supprimer le meuble « ${c.name} » ? Ses ouvrages seront conservés en « Non rangés ».`)) return;
+    if (!await ask312(`Supprimer le meuble « ${c.name} » ? Ses ouvrages seront conservés en « Non rangés ».`)) return;
     const mv = books.filter(b => b.caseId === id);
-    if (mv.length && confirm(`Supprimer aussi ses ${mv.length} livre(s) (corbeille) ?\nOK = supprimer les livres · Annuler = les garder en « Non rangés »`)) await deleteBooks(mv.map(b => b.id), 'Meuble « ' + c.name + ' »', false);
+    if (mv.length && await ask312(`Supprimer aussi ses ${mv.length} livre(s) (corbeille) ?\nOK = supprimer les livres · Annuler = les garder en « Non rangés »`)) await deleteBooks(mv.map(b => b.id), 'Meuble « ' + c.name + ' »', false);
     else { mv.forEach(b => b.caseId = null); await DB.putMany('books', mv); } await DB.del('cases', id); cases = cases.filter(x => x.id !== id); renderAll(); openSettings(); };
   $('#pNewCase').onclick = async () => { const n = prompt('Nom du nouveau meuble :'); if (!n) return; curCase = (await newCase(n)).id; renderAll(); openSettings(); };
   renderStore25(); $('#pExp').onclick = backupNow; $('#pImp').onclick = openBackup; $('#pCsv').onclick = exportCsv; $('#pImg').onclick = exportImageFile; $('#pPdf').onclick = printInventory;
@@ -147,13 +147,13 @@ function openSettings() {
   $('#pCov21').onclick = e => auditCovers21(e.currentTarget);
   $('#pEnr').onclick = async e => { const todo = books.filter(b => !b.wish && b.title && (!b.cover || !b.year || !b.isbn)); if (!todo.length) return toast('Toutes les fiches sont complètes');
     closeModal(); bgComplete(todo, true, true); };
-  $('#pWipe').onclick = async () => { if (!confirm('Effacer TOUTE la bibliothèque ? Pense à enregistrer une sauvegarde avant.') || !confirm('Confirmer la suppression définitive ?')) return;
+  $('#pWipe').onclick = async () => { if (!await ask312('Effacer TOUTE la bibliothèque ? Pense à enregistrer une sauvegarde avant.') || !await ask312('Confirmer la suppression définitive ?')) return;
     if(!await safetyPoint18('Avant effacement de bibliothèque'))return;
     await DB.clear('books'); await DB.clear('cases'); await DB.clear('imports'); books = []; cases = []; imports = []; UNDO.stack = []; UNDO.redo = []; persistUndo(); renderAll(); closeModal(); toast('Bibliothèque vidée'); };
   const loadTrash = async () => { if (!$('#pTrash')) return; $('#pTrash').innerHTML = await trashHTML(); };
   loadTrash();
   $('#pTrash').onclick = async e => { const r = e.target.closest('[data-rest]'); if (r) { await restoreTrash(r.dataset.rest === '__all' ? null : r.dataset.rest); return loadTrash(); }
-    if (e.target.id === 'trEmpty' && confirm('Vider définitivement la corbeille ?')) { await DB.clear('trash'); loadTrash(); } };
+    if (e.target.id === 'trEmpty' && await ask312('Vider définitivement la corbeille ?')) { await DB.clear('trash'); loadTrash(); } };
   $('#pHoldDelay').onchange=e=>localStorage.setItem('scanly_hold_delay',e.target.value);
   $('#pSafety').onclick=()=>openSafety18().catch(e=>toast(e.message));
   $('#pReview').onclick=()=>{closeModal();setView('review');};$('#pWish').onclick=()=>{closeModal();setView('wish');};

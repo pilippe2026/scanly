@@ -77,7 +77,7 @@ addDetected = async function () {
     + (moved.length ? `\n• ${tr93('dont')} ${moved.length} ${tr93('déplacé(s) depuis une autre étagère ou un autre meuble')}` : '')
     + (sel.length ? `\n• ${sel.length} ${tr93('nouveau(x) livre(s) : ajouté(s) à leur place sur la photo')}` : '')
     + '\n' + tr93('Vous pourrez annuler avec ↶.');
-  if (!confirm(msg)) return;
+  if (!await ask312(msg)) return;
   // ordre de la photo, noté avant l'ajout (qui renumérote les nouveaux livres au bout de l'étagère)
   const K = new Map(detected.map(d => [d, [d._shot ?? 0, d.position || 999, xOf93(d)]]));
   // les livres reconnus ne sont pas ajoutés une 2e fois

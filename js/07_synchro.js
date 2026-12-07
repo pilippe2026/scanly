@@ -232,7 +232,7 @@ function bindSyncSettings() {
   $('#syTest').onclick = async () => { save(); syncMsg('<span class="spin"></span> Test…'); try { const h = await headInfo();
       syncMsg(`✔ Connexion réussie au dépôt ${SY.private ? 'privé' : '<b style="color:var(--ko)">PUBLIC</b>'} « ${esc(SY.repo)} ». ${h.hasData ? `Une bibliothèque y est déjà stockée (envoyée depuis ${esc(h.device)} le ${new Date(h.date).toLocaleString('fr-FR')}).` : 'Aucune bibliothèque stockée pour l\'instant.'}${tokenWarn26()}`); renderSyncInfo(); }
     catch (e) { syncMsg('⚠ ' + esc(e.message)); } };
-  $('#syPush').onclick = () => { save(); syncPush(true); }; $('#syPull').onclick = async () => { save(); if (books.length && !confirm('Remplacer la bibliothèque de cet appareil par celle stockée sur GitHub ?')) return; syncPull(); };
+  $('#syPush').onclick = () => { save(); syncPush(true); }; $('#syPull').onclick = async () => { save(); if (books.length && !await ask312('Remplacer la bibliothèque de cet appareil par celle stockée sur GitHub ?')) return; syncPull(); };
   $('#syOff').onclick = () => { if (!confirm('Déconnecter cet appareil de la synchronisation ? (les données restent sur l\'appareil et sur GitHub)')) return;
     ['scanly_gh_token', 'scanly_sync_last'].forEach(k => localStorage.removeItem(k)); $('#syToken').value = ''; syncPill(); renderSyncInfo(); syncMsg('Synchronisation désactivée sur cet appareil.'); };
 }
