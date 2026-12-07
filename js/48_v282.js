@@ -59,7 +59,7 @@ const ALL82 = {
     'body.dnd #caseBar .ddw>.dd{flex-direction:row;flex-wrap:wrap;align-items:center;min-width:0;width:max-content;max-width:calc(100vw - 24px);max-height:none;overflow:visible;padding:4px 6px;gap:4px;transform:none!important}',
     'body.dnd #caseBar .ddw>.dd::before{display:none}',
     'body.dnd #caseBar .ddw>.dd::after{content:attr(data-drop82);order:-1;font-size:11px;opacity:.75;color:#d6deec;padding:0 4px;white-space:nowrap}',
-    'body.dnd #caseBar .ddw>.dd>.sep,body.dnd #caseBar .ddw>.dd>.rowb,body.dnd #caseBar .ddw>.dd>[data-shelves21],body.dnd #caseBar .ddw>.dd>[data-sel21],' +
+    'body.dnd #caseBar .ddw>.dd>.sep,body.dnd #caseBar .ddw>.dd>.rowb,body.dnd #caseBar .ddw>.dd>[data-shelves21],body.dnd #caseBar .ddw>.dd>[data-sel21],body.dnd #caseBar .ddw>.dd>[data-w314],' +
       'body.dnd #caseBar .ddw>.dd>[data-case="__all__"],body.dnd #caseBar .ddw>.dd>[data-case="__add"],body.dnd #caseBar .ddw>.dd>[data-case="__clearai"],body.dnd #caseBar .ddw>.dd>button.on{display:none!important}',
     'body.dnd #caseBar .ddw>.dd>button{width:auto;padding:6px 10px;border:1px dashed rgba(212,175,124,.55)}',
     'body.dnd.dnd0_82 #caseBar .ddw>.dd{display:none!important}'
