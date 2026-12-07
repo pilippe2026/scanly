@@ -1,0 +1,22 @@
+SCANIBOOK V3.08 – Nouveautés (7 décembre 2026)
+
+Le Catalogue montre la même couverture que la fiche et la pièce 3D.
+
+Retour réel : « Gardiens des Cités Perdues » tome 6 « Nocturna » avait sa vraie couverture
+dans la fiche ouvrage et dans la pièce 3D, mais une couverture générée (fond bleu
+« 6 Nocturna ») dans le Catalogue.
+
+Pourquoi : le Catalogue, et lui seul, remplaçait en silence une couverture quand la même image
+était aussi enregistrée sur un AUTRE tome (autre numéro ou nom de série écrit autrement,
+souhaits compris). La fiche, la pièce 3D, les Séries et « À vérifier » gardaient l'image.
+
+- Le Catalogue affiche maintenant toujours la couverture du livre, comme toutes les autres vues.
+- Le doute n'est plus caché : les tomes qui partagent la même image ont l'alerte
+  « Même couverture qu'un autre tome » dans « À vérifier », avec le nom de l'autre livre
+  (aussi dans le bandeau de la fiche ouverte depuis À vérifier).
+- Pour corriger : ouvrir le livre dont l'image est fausse › « Couverture incorrecte ? » et
+  choisir la bonne. Si les deux sont justes : « C'est bon » (l'alerte disparaît tant que la
+  couverture ne change pas).
+- Aucune couverture n'est supprimée ni modifiée.
+
+Aide « ? » : nouveau sujet « Même couverture partout » ; visite guidée complétée.
