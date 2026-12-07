@@ -24,7 +24,7 @@ function steps41() {
       room: hasBooks, sel: hasBooks ? () => $('#unit .book') : '#viewport'},
     {t: 'Les numéros d’étagère', x: 'Chaque étagère porte son numéro, 1 = en haut. Touchez le rond pour son menu ; maintenez-le pour déplacer toute l’étagère.', grip: true, sel: '#unit .shgrip', need: true},
     {t: 'Vos meubles', x: 'Choisissez le meuble affiché, ou la vue d’ensemble de toute la bibliothèque.', sel: '#caseBar'},
-    {t: 'Le décor', x: 'Changez l’ambiance de la pièce : salon, loft, grande bibliothèque…', sel: '#themeBar'},
+    {t: 'Le décor', x: 'Changez l’ambiance de la pièce : une vingtaine d’univers rangés par catégorie (élégants, naturels, imaginaires, saisonniers).', sel: '#themeBar'},
     {t: 'Ajouter des livres', x: 'Photographiez une étagère : SCANIBOOK reconnaît les tranches. Vous pouvez aussi importer des photos, scanner des codes-barres, saisir un livre ou importer une liste.', sel: ['#tabs29 [data-tab="add"]', '#hScan', '#fabCam', '.fab']},
     {t: 'Rechercher', x: 'Un titre, un auteur, une série… La pièce montre aussitôt où se trouve le livre.', sel: '.hsearch'},
     {t: 'Assistant IA', x: 'Posez une question sur votre bibliothèque : recommandations, tomes manquants, où se trouve un livre… L’assistant peut ensuite montrer les livres dans la pièce.', sel: '#hAI'},

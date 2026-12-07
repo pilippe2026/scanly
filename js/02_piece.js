@@ -27,7 +27,9 @@ function renderThemeBar() {
   const kc = curCase !== ALL ? cases.find(c => c.id === curCase) : null;
   // V2.68 : sur un meuble, l'univers choisi est enregistré pour CE meuble, tout de suite (plus besoin de l'épingle)
   const tip = kc ? `Ambiance du meuble « ${kc.name} » (enregistrée dès que vous la choisissez)` : 'Univers général (meubles sans ambiance propre)';
-  $('#themeBar').innerHTML = `<div class="ddw down right"><button class="ddt" data-dd title="${esc(tip)}">${I(rt)}<span class="lb">${THEMES[rt].short || THEMES[rt].name}</span><span class="car">▾</span></button><div class="dd">` + Object.entries(THEMES).map(([k, t]) => `<button data-theme="${k}" class="${k === rt ? 'on' : ''}" title="${esc(t.tip || 'Univers ' + t.name)}">${I(k)}<span class="lb">${t.short || t.name}</span></button>`).join('') +
+  // V3.15 : univers rangés par catégorie, avec vignette (chargée seulement quand le menu s'ouvre : loading="lazy")
+  $('#themeBar').innerHTML = `<div class="ddw down right"><button class="ddt" data-dd title="${esc(tip)}">${I(rt)}<span class="lb">${THEMES[rt].short || THEMES[rt].name}</span><span class="car">▾</span></button><div class="dd th315">` + themeGroups().map(g => `<span class="ddh315">${esc(g.name)}</span><div class="ddg315">` + g.keys.map(k => { const t = THEMES[k];
+      return `<button data-theme="${k}" class="${k === rt ? 'on' : ''}" title="${esc(t.tip || 'Univers ' + t.name)}"><img class="tv315" src="${t.thumb}" alt="" loading="lazy" decoding="async"><span class="lb">${t.name}</span></button>`; }).join('') + '</div>').join('') +
     (kc && kc.theme ? `<span class="sep"></span><button data-pin class="pin68" title="Ce meuble reprend l'univers général">↺ <span class="lb">Univers général</span></button>` : '') + '</div></div>';
 }
 function applyTheme() {
@@ -38,6 +40,9 @@ function applyTheme() {
   if (rt === 'magie') {
     const C = [[150, 120, 260], [260, 70, 200], [1250, 90, 240], [1360, 150, 180], [620, 40, 320], [930, 55, 300], [1080, 30, 280], [430, 30, 330]];
     fx = C.map(([x, y, z], i) => `<div class="fcandle" style="left:${x}px;top:${y}px;transform:translateZ(${z}px);animation-delay:${-i * .7}s;animation-duration:${4 + i % 3}s"><i class="candle"></i><i class="flame" style="animation-delay:${i * .05}s"></i></div>`).join('');
+    // V3.15 bibliothèque enchantée : quelques livres ouverts flottent autour du meuble (même animation que les bougies, coupée en mode économie)
+    const B = [[190, 330, 220, -14], [1290, 300, 200, 12], [560, 20, 260, 6], [1010, 15, 240, -8], [250, 560, 160, 10]];
+    fx += B.map(([x, y, z, r], i) => `<div class="fcandle fbook315" style="left:${x}px;top:${y}px;transform:translateZ(${z}px);animation-delay:${-i * 1.1}s;animation-duration:${5 + i % 3}s"><i style="transform:rotate(${r}deg)"></i></div>`).join('');
   } else if (rt === 'futur') {
     fx = Array.from({length: 18}, (_, i) => `<i class="spark" style="left:${300 + (hash('s' + i) % 940)}px;top:${640 + (hash('t' + i) % 120)}px;transform:translateZ(${60 + hash('z' + i) % 220}px);animation-duration:${6 + i % 5}s;animation-delay:${-(i * 0.9)}s"></i>`).join('');
   } else if (rt === 'bnf') {
