@@ -1,6 +1,6 @@
 # Carte du code SCANIBOOK
 
-Générée par `node outils/carte_du_code.js` (78 fichiers js/, 1390.2 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
+Générée par `node outils/carte_du_code.js` (78 fichiers js/, 1393.2 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
 
 ## Fonctions les plus modifiées
 
@@ -8,10 +8,10 @@ Pour changer l’une d’elles, lire TOUTES ses couches dans l’ordre.
 
 | Fonction | Déclarée dans | Couches (ordre de chargement) |
 |---|---|---|
-| `themes51` | 19_v251.js | 26_v260.js:71 → 28_v262.js:63 → 29_v263.js:149 → 30_v264.js:111 → 31_v265.js:15 → 32_v266.js:13 → 33_v267.js:50 → 34_v268.js:38 → 35_v269.js:127 → 36_v270.js:302 → 37_v271.js:155 → 38_v272.js:265 → 39_v273.js:65 → 40_v274.js:113 → 41_v275.js:105 → 42_v276.js:191 → 43_v277.js:349 → 44_v278.js:182 → 45_v279.js:417 → 46_v280.js:244 → 47_v281.js:131 → 48_v282.js:81 → 49_v283.js:110 → 50_v284.js:536 → 51_v285.js:178 → 52_v286.js:125 → 54_v288.js:34 → 55_v289.js:131 → 56_v290.js:166 → 57_v291.js:208 → 58_v292.js:261 → 59_v293.js:166 → 60_v294.js:79 → 61_v295.js:134 → 62_v296.js:151 → 63_v297.js:132 → 64_v298.js:111 → 65_v299.js:171 → 66_v300.js:295 → 67_v301.js:61 → 68_v302.js:64 → 69_v303.js:16 → 70_v304.js:66 → 71_v305.js:112 → 72_v306.js:97 → 73_v307.js:96 → 74_v308.js:60 → 75_v309.js:17 → 76_v312.js:73 → 77_v313.js:17 → 78_v314.js:94 → 79_v315.js:23 |
+| `themes51` | 19_v251.js | 26_v260.js:71 → 28_v262.js:63 → 29_v263.js:149 → 30_v264.js:111 → 31_v265.js:15 → 32_v266.js:13 → 33_v267.js:50 → 34_v268.js:38 → 35_v269.js:127 → 36_v270.js:302 → 37_v271.js:155 → 38_v272.js:265 → 39_v273.js:65 → 40_v274.js:113 → 41_v275.js:105 → 42_v276.js:191 → 43_v277.js:349 → 44_v278.js:182 → 45_v279.js:417 → 46_v280.js:244 → 47_v281.js:131 → 48_v282.js:81 → 49_v283.js:110 → 50_v284.js:536 → 51_v285.js:178 → 52_v286.js:125 → 54_v288.js:34 → 55_v289.js:131 → 56_v290.js:166 → 57_v291.js:208 → 58_v292.js:261 → 59_v293.js:166 → 60_v294.js:79 → 61_v295.js:134 → 62_v296.js:151 → 63_v297.js:132 → 64_v298.js:131 → 65_v299.js:171 → 66_v300.js:295 → 67_v301.js:61 → 68_v302.js:64 → 69_v303.js:16 → 70_v304.js:66 → 71_v305.js:112 → 72_v306.js:97 → 73_v307.js:96 → 74_v308.js:60 → 75_v309.js:17 → 76_v312.js:73 → 77_v313.js:17 → 78_v314.js:94 → 79_v315.js:23 |
 | `steps41` | 14_v241.js | 34_v268.js:57 → 35_v269.js:144 → 36_v270.js:320 → 37_v271.js:173 → 38_v272.js:284 → 39_v273.js:79 → 40_v274.js:127 → 41_v275.js:115 → 42_v276.js:207 → 43_v277.js:371 → 44_v278.js:206 → 45_v279.js:437 → 48_v282.js:104 → 55_v289.js:150 → 57_v291.js:232 → 58_v292.js:275 → 59_v293.js:182 → 60_v294.js:92 → 61_v295.js:151 → 62_v296.js:171 → 63_v297.js:146 → 66_v300.js:314 → 68_v302.js:77 → 74_v308.js:78 → 77_v313.js:43 → 78_v314.js:111 |
 | `openBook` | 03_fiche.js | 29_v263.js:55 → 30_v264.js:100 → 44_v278.js:143 → 45_v279.js:327 → 46_v280.js:165 → 49_v283.js:82 → 50_v284.js:463 → 51_v285.js:154 → 55_v289.js:123 → 58_v292.js:241 → 62_v296.js:44 → 65_v299.js:144 → 66_v300.js:221 |
-| `renderRoom` | 02_piece.js | 34_v268.js:18 → 48_v282.js:28 → 49_v283.js:29 → 54_v288.js:28 → 57_v291.js:179 → 64_v298.js:89 |
+| `renderRoom` | 02_piece.js | 34_v268.js:18 → 48_v282.js:28 → 49_v283.js:29 → 54_v288.js:28 → 57_v291.js:179 → 64_v298.js:92 |
 | `reviewReasons18` | 03_fiche.js | 20_v252.js:83 (REMPLACE) → 38_v272.js:43 → 49_v283.js:57 → 74_v308.js:37 |
 | `openZoom55` | 22_v255.js | 23_v256.js:54 (REMPLACE) → 24_v258.js:37 → 29_v263.js:99 → 57_v291.js:119 |
 | `openModal` | 04_scan.js | 29_v263.js:50 → 33_v267.js:11 → 57_v291.js:36 |
@@ -23,7 +23,7 @@ Pour changer l’une d’elles, lire TOUTES ses couches dans l’ordre.
 | `room56` | 23_v256.js | 24_v258.js:31 (REMPLACE) → 29_v263.js:97 |
 | `toolsHTML58` | 24_v258.js | 26_v260.js:32 (REMPLACE) → 44_v278.js:35 (REMPLACE) |
 | `renderReviewQueue18` | 03_fiche.js | 38_v272.js:119 (REMPLACE) → 61_v295.js:111 |
-| `spineURL` | 01_base.js | 40_v274.js:83 → 64_v298.js:65 |
+| `spineURL` | 01_base.js | 40_v274.js:83 → 64_v298.js:67 |
 | `isbnLookup` | 06_demarrage.js | 46_v280.js:56 → 50_v284.js:334 |
 | `geminiWeb80` | 46_v280.js | 47_v281.js:71 (REMPLACE) → 50_v284.js:349 |
 | `coverWeb86` | 52_v286.js | 71_v305.js:84 → 73_v307.js:83 |
@@ -32,7 +32,7 @@ Pour changer l’une d’elles, lire TOUTES ses couches dans l’ordre.
 
 | Fichier | Taille | Sujet | Surcouches posées |
 |---|---|---|---|
-| 01_base.js | 58.4 Ko | SCANIBOOK – 01_base.js : Configuration, utilitaires, stockage IndexedDB, IA Gemini, images, reconnaissance, en | – |
+| 01_base.js | 58.9 Ko | SCANIBOOK – 01_base.js : Configuration, utilitaires, stockage IndexedDB, IA Gemini, images, reconnaissance, en | – |
 | 02_piece.js | 90.4 Ko | SCANIBOOK – 02_piece.js : Rendu, univers, caméra, meubles, livres 3D, pièce, sélection, glisser-déposer, range | – |
 | 03_fiche.js | 145.9 Ko | SCANIBOOK – 03_fiche.js : Fiche livre, reprise sur la photo d'origine, ajout d'un livre. Les fichiers js/ sont | modalExtraCleanup (remplace) |
 | 04_scan.js | 49.5 Ko | SCANIBOOK – 04_scan.js : Scanner, historique des imports, voix, assistant IA. Les fichiers js/ sont chargés da | – |
@@ -94,7 +94,7 @@ Pour changer l’une d’elles, lire TOUTES ses couches dans l’ordre.
 | 61_v295.js | 10.2 Ko | « À vérifier » › « Sans couverture » : relancer la recherche en masse. | themes51, steps41, renderReviewQueue18 |
 | 62_v296.js | 14.0 Ko | ===================================================================== SCANIBOOK V2.96 1. « À vérifier » › fich | themes51, openBook, steps41, openReviewBook18, locateBook20, locateMany72 |
 | 63_v297.js | 11.9 Ko | PROFIL → PARAMÈTRES, RANGÉS PAR THÈMES | themes51, steps41, openProfile29 (remplace) |
-| 64_v298.js | 8.6 Ko | Vue d'ensemble sur iPhone : plus d'écran blanc ni de redémarrage (avec ou sans filtre). | themes51, renderRoom, spineURL, book3D |
+| 64_v298.js | 11.1 Ko | Vue d'ensemble sur iPhone : plus d'écran blanc ni de redémarrage (avec ou sans filtre). | themes51, renderRoom, spineURL, book3D |
 | 65_v299.js | 12.2 Ko | LE RÉSUMÉ SUIT LA LANGUE DE L'APPLICATION | themes51, openBook |
 | 66_v300.js | 23.6 Ko | LE DOS DES LIVRES (4e DE COUVERTURE) ENFIN AJOUTÉ | themes51, openBook, steps41 |
 | 67_v301.js | 4.9 Ko | LE DOS SUIT LA COUVERTURE | themes51 |

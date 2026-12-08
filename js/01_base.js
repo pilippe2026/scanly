@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '3.16';
+const VERSION = '3.17';
 var ZMAX81 = 8;   /* V2.81 : zoom de la bibliothèque jusqu'à 800 % */
 const TYPES = ['Roman','BD','Manga','Comics','Essai','Jeunesse','Beau livre','Pratique','Revue','Autre'];
 function loadTypes20() { try { const saved = JSON.parse(localStorage.getItem('scanly_types') || 'null'); if (Array.isArray(saved) && saved.length) TYPES.splice(0, TYPES.length, ...[...new Set(saved.filter(s => typeof s === 'string' && s.trim()).map(s => s.trim()))]); } catch (e) {} if (!TYPES.includes('Autre')) TYPES.push('Autre'); }
@@ -219,6 +219,11 @@ const DB = {
 
 /* ---------- État ---------- */
 let books = [], cases = [], imports = [], curCase = localStorage.getItem('scanly_case') || '';
+/* V3.17 : la vue d'ensemble a fait redémarrer l'appli (marque scanly_all317 restée en place, voir js/64_v298.js guard317) :
+   on rouvre sur un meuble au lieu de la vue d'ensemble, et celle-ci sera dessinée encore plus légère sur cet appareil. */
+const CRASH317 = (() => { try { const t = +localStorage.getItem('scanly_all317') || 0; localStorage.removeItem('scanly_all317');
+  if (!t || Date.now() - t > 864e5) return 0; localStorage.setItem('scanly_allcap317', '1'); return t; } catch (e) { return 0; } })();
+if (CRASH317 && curCase === ALL) curCase = '';
 let theme = THEMES[localStorage.getItem('scanly_theme')] ? localStorage.getItem('scanly_theme') : 'salon';
 let rt = theme, aiHits = null, drag = null, justDragged = false, dupAIhtml = '';
 const SEL = new Set();
