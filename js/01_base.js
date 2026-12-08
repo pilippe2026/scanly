@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '3.14';
+const VERSION = '3.15';
 var ZMAX81 = 8;   /* V2.81 : zoom de la bibliothèque jusqu'à 800 % */
 const TYPES = ['Roman','BD','Manga','Comics','Essai','Jeunesse','Beau livre','Pratique','Revue','Autre'];
 function loadTypes20() { try { const saved = JSON.parse(localStorage.getItem('scanly_types') || 'null'); if (Array.isArray(saved) && saved.length) TYPES.splice(0, TYPES.length, ...[...new Set(saved.filter(s => typeof s === 'string' && s.trim()).map(s => s.trim()))]); } catch (e) {} if (!TYPES.includes('Autre')) TYPES.push('Autre'); }
@@ -22,6 +22,21 @@ const MODELS = ['gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite','g
 const PATHS = {
   salon: '<path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3"/><path d="M3 12a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3z"/><path d="M6 17v2M18 17v2"/>',
   futur: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><circle cx="12" cy="12" r="3"/>',
+  palais: '<path d="M3 18h18M4 18L3 8l5 4 4-7 4 7 5-4-1 10"/>',
+  hauss: '<path d="M12 2v4M8 22l4-16 4 16M6 22h12M9 15h6M10.4 10h3.2"/>',
+  club: '<path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3"/><path d="M3 11h4v4h10v-4h4v6H3zM6 17v3M18 17v3"/>',
+  zen: '<path d="M3 5c6 1.3 12 1.3 18 0M5 9h14M7 6v16M17 6v16M12 6v3"/>',
+  serre: '<path d="M12 21V11M12 11C12 7 9 5 5 5c0 4 3 6 7 6zM12 14c0-4 3-6 7-6 0 4-3 6-7 6z"/>',
+  chalet: '<path d="M2 20l7-12 4 6 3-4 6 10z"/><path d="M7.4 10.8L9 12l1.6-1.2"/>',
+  medit: '<path d="M3 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 14c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 19c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>',
+  nordique: '<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/>',
+  elfes: '<path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19l9-9"/>',
+  steam: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+  obs: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  automne: '<path d="M12 22v-6M12 16l-6 1 1-3-4-3 2-1-1-4 4 1 1-3 3 4 3-4 1 3 4-1-1 4 2 1-4 3 1 3z"/>',
+  noel: '<path d="M12 2l5 7h-3l4 6h-4l4 5H6l4-5H6l4-6H7zM12 20v2"/>',
+  printemps: '<circle cx="12" cy="12" r="2.5"/><path d="M12 9.5C10 6 10 3 12 3s2 3 0 6.5M14.5 12c3.5-2 6.5-2 6.5 0s-3 2-6.5 0M12 14.5c2 3.5 2 6.5 0 6.5s-2-3 0-6.5M9.5 12C6 14 3 14 3 12s3-2 6.5 0"/>',
+  ete: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   magie: '<path d="M6 21V10a6 6 0 0 1 12 0v11z"/><path d="M12 4.2V21M6 13h12"/>',
   bnf: '<path d="M3 3h6v2H5v4H3zM15 3h6v6h-2V5h-4zM3 15h2v4h4v2H3zM19 15h2v6h-6v-2h4z"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/>',
   pin: '<path d="M9 4h6l-1 5 3 3H7l3-3z"/><path d="M12 12v8"/>',
@@ -44,11 +59,29 @@ $$('[data-i]').forEach(e => e.innerHTML = I(e.dataset.i));
 const THEMES = {
   salon: {name: 'Salon contemporain', short: 'Salon', img: 'assets/piece_salon.webp', unit: {x: 355, y: 70, w: 830, h: 690}},
   futur: {name: 'Nexus futuriste', short: 'Nexus', img: 'assets/piece_futur.webp', unit: {x: 330, y: 95, w: 880, h: 590}},
-  magie: {name: 'Cabinet des Mystères', short: 'Magique', img: 'assets/piece_magie.webp', unit: {x: 320, y: 70, w: 900, h: 680}},
+  // V3.15 : le Cabinet des Mystères devient une bibliothèque enchantée (livres volants, bougies, grimoire lumineux, lumière bleue et violette)
+  magie: {name: 'Cabinet des Mystères', short: 'Magique', cat: 'imag', tip: 'Bibliothèque enchantée : livres volants, bougies et grimoire lumineux', img: 'assets/univers/u315_magie.webp', unit: {x: 330, y: 85, w: 880, h: 675}},
   bnf: {name: 'Bibliothèque Prestige', short: 'Grande Biblio.', tip: 'Univers inspiré de la Bibliothèque nationale François-Mitterrand', img: 'assets/piece_bnf.webp', unit: {x: 320, y: 85, w: 905, h: 660}},
  canopee:{name:'Canopée',img:'assets/piece_canopee.webp',unit:{x:355,y:85,w:830,h:660}},
  loft:{name:'Atelier Loft',short:'Loft',img:'assets/piece_loft.webp',unit:{x:340,y:90,w:850,h:655}}
 };
+/* V3.15 : 15 nouveaux univers, rangés par catégorie (sélecteur de la pièce et Paramètres). Chaque fond n'est
+   téléchargé que lorsqu'il est affiché (variable CSS --roomImg) ; les vignettes (assets/univers/t315_*.webp,
+   ~10 Ko) sont chargées à la demande (loading="lazy"). Le service worker garde en cache les fonds utilisés. */
+const THEME_CATS = [
+  {k: 'eleg', name: 'Univers élégants et raffinés'},
+  {k: 'nat', name: 'Univers naturels et chaleureux'},
+  {k: 'imag', name: 'Univers imaginaires et immersifs'},
+  {k: 'sais', name: 'Univers saisonniers'},
+  {k: 'orig', name: 'Univers d’origine'}
+];
+[['palais', 'Palais Émeraude', 'Émeraude', 'eleg'], ['hauss', 'Élégance Haussmannienne', 'Haussmann', 'eleg'], ['club', 'Club Anglais', 'Club', 'eleg'], ['zen', 'Zen Japonais', 'Zen', 'eleg'],
+ ['serre', 'Serre Botanique', 'Serre', 'nat'], ['chalet', 'Chalet Alpin', 'Chalet', 'nat'], ['medit', 'Maison Méditerranéenne', 'Méditerranée', 'nat'], ['nordique', 'Nordique Cocooning', 'Nordique', 'nat'],
+ ['elfes', 'Royaume des Elfes', 'Elfes', 'imag'], ['steam', 'Atelier Steampunk', 'Steampunk', 'imag'], ['obs', 'Observatoire Céleste', 'Observatoire', 'imag'],
+ ['automne', 'Bibliothèque Automnale', 'Automne', 'sais'], ['noel', 'Bibliothèque de Noël', 'Noël', 'sais'], ['printemps', 'Bibliothèque Printanière', 'Printemps', 'sais'], ['ete', 'Bibliothèque Estivale', 'Été', 'sais']
+].forEach(([k, name, short, cat]) => { THEMES[k] = {name, short, cat, img: `assets/univers/u315_${k}.webp`, unit: {x: 330, y: 85, w: 880, h: 675}}; });
+Object.keys(THEMES).forEach(k => { const t = THEMES[k]; t.cat = t.cat || 'orig'; t.thumb = `assets/univers/t315_${k}.webp`; });
+const themeGroups = () => THEME_CATS.map(c => ({...c, keys: Object.keys(THEMES).filter(k => THEMES[k].cat === c.k)})).filter(g => g.keys.length);
 
 /* ---------- Utilitaires ---------- */
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);

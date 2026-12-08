@@ -1,0 +1,22 @@
+SCANIBOOK V3.15 – Nouveautés (7 décembre 2026)
+
+Nouveaux univers de bibliothèque
+
+- 15 nouveaux univers pour la pièce 3D, rangés par catégorie :
+  · élégants et raffinés : Palais Émeraude, Élégance Haussmannienne, Club Anglais, Zen Japonais ;
+  · naturels et chaleureux : Serre Botanique, Chalet Alpin, Maison Méditerranéenne, Nordique Cocooning ;
+  · imaginaires et immersifs : Royaume des Elfes, Atelier Steampunk, Observatoire Céleste
+    (avec le Cabinet des Mystères) ;
+  · saisonniers : Bibliothèque Automnale, de Noël, Printanière et Estivale.
+  Les six univers d'origine restent disponibles.
+- Le choix de l'univers (en haut à droite de la pièce) montre chaque univers avec une vignette,
+  par catégorie. Le menu défile sur iPhone. Paramètres › Apparence › Univers général suit les
+  mêmes catégories, et la liste des meubles les regroupe aussi.
+- Les étagères prennent les couleurs de chaque univers (bois, laque blanche, émeraude et or…).
+- Le Cabinet des Mystères devient une bibliothèque enchantée : livres qui volent, bougies
+  flottantes, vitraux bleus, grimoire lumineux et lumière bleue et violette sur les étagères.
+  Des livres ouverts flottent doucement autour du meuble (animation coupée en mode économie).
+- Application légère : chaque décor (environ 120 Ko) n'est téléchargé que la première fois
+  qu'il s'affiche, puis gardé sur l'appareil. Les vignettes pèsent moins de 10 Ko.
+
+Aide « ? » : nouveau sujet « Les univers de la pièce » ; la visite guidée en parle.
