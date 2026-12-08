@@ -86,7 +86,7 @@ function topics61() {
         steps: [{x: 'Avant d’ajouter les livres reconnus, SCANIBOOK demande de confirmer le meuble et les étagères. Ils se placent à la suite des livres déjà présents ; ↶ annule l’ajout.', prep: addSheet51, sel: ['#ad29Cam', '#fabCam', '#hScan']}]}
     ],
     set: [
-      {t: 'Affichage de la pièce 3D', s: 'Mode économie, fluide sur iPhone et sur Mac', v: ['2.52', '3.18'], kw: 'economie lent lenteur rapide chauffe fluide performance batterie qualite volume 3d mac pc ordinateur opera chrome safari',
+      {t: 'Affichage de la pièce 3D', s: 'Mode économie, fluide sur iPhone', v: ['2.52', '3.18'], kw: 'economie lent chauffe fluide performance batterie qualite volume 3d lenteur mac pc ordinateur opera chrome safari',
         steps: [{x: '« Automatique » (recommandé) allège la pièce sur iPhone, iPad et appareils peu puissants : plus fluide, le téléphone ne chauffe plus. « Qualité maximale » dessine les livres en volume.', prep: () => settings51('#pPerf52'), sel: '#pPerf52'},
           {x: 'Depuis la version 3.18, sur ordinateur aussi (Mac, PC, Chrome, Opera, Safari…), « Automatique » dessine à plat un meuble qui montre plus de 250 livres, et la vue d’ensemble : en volume, chaque livre coûte 6 calques graphiques et chaque clic devenait lent. Les meubles plus petits restent en volume.', prep: () => settings51('#pPerf52'), sel: '#pPerf52'},
           {x: 'Si les clics restent lents (plus d’un quart de seconde, plusieurs fois de suite), l’affichage allégé s’active de lui-même sur cet appareil. Choisissez « Qualité maximale » ici pour garder les livres en volume partout.', prep: () => settings51('#pPerf52'), sel: '#pPerf52'}]},
