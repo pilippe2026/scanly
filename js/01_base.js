@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '3.15';
+const VERSION = '3.16';
 var ZMAX81 = 8;   /* V2.81 : zoom de la bibliothèque jusqu'à 800 % */
 const TYPES = ['Roman','BD','Manga','Comics','Essai','Jeunesse','Beau livre','Pratique','Revue','Autre'];
 function loadTypes20() { try { const saved = JSON.parse(localStorage.getItem('scanly_types') || 'null'); if (Array.isArray(saved) && saved.length) TYPES.splice(0, TYPES.length, ...[...new Set(saved.filter(s => typeof s === 'string' && s.trim()).map(s => s.trim()))]); } catch (e) {} if (!TYPES.includes('Autre')) TYPES.push('Autre'); }
@@ -69,11 +69,11 @@ const THEMES = {
    téléchargé que lorsqu'il est affiché (variable CSS --roomImg) ; les vignettes (assets/univers/t315_*.webp,
    ~10 Ko) sont chargées à la demande (loading="lazy"). Le service worker garde en cache les fonds utilisés. */
 const THEME_CATS = [
-  {k: 'eleg', name: 'Univers élégants et raffinés'},
-  {k: 'nat', name: 'Univers naturels et chaleureux'},
-  {k: 'imag', name: 'Univers imaginaires et immersifs'},
-  {k: 'sais', name: 'Univers saisonniers'},
-  {k: 'orig', name: 'Univers d’origine'}
+  {k: 'eleg', short: 'Élégants', name: 'Univers élégants et raffinés'},
+  {k: 'nat', short: 'Naturels', name: 'Univers naturels et chaleureux'},
+  {k: 'imag', short: 'Imaginaires', name: 'Univers imaginaires et immersifs'},
+  {k: 'sais', short: 'Saisonniers', name: 'Univers saisonniers'},
+  {k: 'orig', short: 'D’origine', name: 'Univers d’origine'}
 ];
 [['palais', 'Palais Émeraude', 'Émeraude', 'eleg'], ['hauss', 'Élégance Haussmannienne', 'Haussmann', 'eleg'], ['club', 'Club Anglais', 'Club', 'eleg'], ['zen', 'Zen Japonais', 'Zen', 'eleg'],
  ['serre', 'Serre Botanique', 'Serre', 'nat'], ['chalet', 'Chalet Alpin', 'Chalet', 'nat'], ['medit', 'Maison Méditerranéenne', 'Méditerranée', 'nat'], ['nordique', 'Nordique Cocooning', 'Nordique', 'nat'],

@@ -1,0 +1,18 @@
+SCANIBOOK V3.16 – Nouveautés (8 décembre 2026)
+
+Choix des univers adapté à l'iPhone, changement d'univers plus fluide
+
+- Sur iPhone, le choix de l'univers s'ouvre dans un panneau qui tient entièrement entre le haut
+  de la pièce et la barre d'onglets : plus rien n'est caché en bas (la Grande bibliothèque et
+  les autres univers d'origine sont de nouveau visibles).
+- Le panneau a un titre « Choisir un univers », un bouton ✕ pour fermer, et des raccourcis en
+  haut (Élégants, Naturels, Imaginaires, Saisonniers, D'origine) qui mènent directement à la
+  catégorie. Les univers sont affichés en grille de 4 vignettes, nom en dessous.
+- L'univers actuel est entouré d'or. Le bouton ↶ (annuler) flottant se cache pendant le choix.
+- Toucher un titre ou un raccourci ne referme plus le menu par erreur.
+- Changement d'univers plus fluide : le nouveau décor est préparé avant d'être affiché (plus de
+  fond vide ni de saccade pendant le chargement) et, entre deux univers où le meuble garde la
+  même place (tous les nouveaux univers), les livres ne sont plus reconstruits : seul le décor
+  change.
+- Sur ordinateur, le menu garde sa forme (2 colonnes) avec les raccourcis de catégorie.
+- Aide intégrée mise à jour (« Les univers de la pièce »).

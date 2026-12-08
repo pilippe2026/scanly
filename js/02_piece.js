@@ -28,8 +28,12 @@ function renderThemeBar() {
   // V2.68 : sur un meuble, l'univers choisi est enregistré pour CE meuble, tout de suite (plus besoin de l'épingle)
   const tip = kc ? `Ambiance du meuble « ${kc.name} » (enregistrée dès que vous la choisissez)` : 'Univers général (meubles sans ambiance propre)';
   // V3.15 : univers rangés par catégorie, avec vignette (chargée seulement quand le menu s'ouvre : loading="lazy")
-  $('#themeBar').innerHTML = `<div class="ddw down right"><button class="ddt" data-dd title="${esc(tip)}">${I(rt)}<span class="lb">${THEMES[rt].short || THEMES[rt].name}</span><span class="car">▾</span></button><div class="dd th315">` + (kc && kc.theme ? `<button data-pin class="pin68" title="Ce meuble reprend l'univers général">↺ <span class="lb">Univers général</span></button>` : '') + themeGroups().map(g => `<span class="ddh315">${esc(g.name)}</span><div class="ddg315">` + g.keys.map(k => { const t = THEMES[k];
-      return `<button data-theme="${k}" class="${k === rt ? 'on' : ''}" title="${esc(t.tip || 'Univers ' + t.name)}"><img class="tv315" src="${t.thumb}" alt="" loading="lazy" decoding="async"><span class="lb">${t.name}</span></button>`; }).join('') + '</div>').join('') +
+  // V3.16 : sur iPhone le menu devient un panneau (titre, ✕, raccourcis de catégorie, grille de vignettes) qui tient entre le haut de la pièce et la barre d'onglets
+  const G = themeGroups();
+  $('#themeBar').innerHTML = `<div class="ddw down right"><button class="ddt" data-dd title="${esc(tip)}">${I(rt)}<span class="lb">${THEMES[rt].short || THEMES[rt].name}</span><span class="car">▾</span></button><div class="dd th315">` +
+    `<div class="top316"><div class="hd316"><b>Choisir un univers</b><button class="x316" data-x316 aria-label="Fermer" title="Fermer">✕</button></div><div class="ch316">` + G.map(g => `<button data-jump316="${g.k}">${esc(g.short || g.name)}</button>`).join('') + '</div></div>' +
+    (kc && kc.theme ? `<button data-pin class="pin68" title="Ce meuble reprend l'univers général">↺ <span class="lb">Univers général</span></button>` : '') + G.map(g => `<span class="ddh315" data-g316="${g.k}">${esc(g.name)}</span><div class="ddg315">` + g.keys.map(k => { const t = THEMES[k];
+      return `<button data-theme="${k}" class="${k === rt ? 'on' : ''}" title="${esc(t.tip || 'Univers ' + t.name)}"><img class="tv315" src="${t.thumb}" width="240" height="160" alt="" loading="lazy" decoding="async"><span class="lb">${t.name}</span></button>`; }).join('') + '</div>').join('') +
     '</div></div>';
 }
 function applyTheme() {
@@ -50,8 +54,17 @@ function applyTheme() {
   }
   $('#fx').innerHTML = fx;
 }
+/* V3.16 : l'image d'un univers est décodée AVANT de changer de décor (plus de saccade ni de fond vide pendant le chargement) */
+const BG316 = new Map();
+function preload316(src) { if (BG316.has(src)) return BG316.get(src);
+  const p = new Promise(r => { const im = new Image(); im.decoding = 'async'; im.onload = () => (im.decode ? im.decode() : Promise.resolve()).then(r, r); im.onerror = r; im.src = src; setTimeout(r, 2500); });
+  BG316.set(src, p); return p; }
 $('#themeBar').onclick = async e => {
   const kc = curCase !== ALL ? cases.find(c => c.id === curCase) : null;
+  const j = e.target.closest('[data-jump316]');
+  if (j) { const d = j.closest('.dd'), h = d.querySelector(`[data-g316="${j.dataset.jump316}"]`), top = d.querySelector('.top316');
+    if (h) d.scrollTo({top: h.offsetTop - (top ? top.offsetHeight : 0) - 4, behavior: 'smooth'}); return; }
+  if (e.target.closest('[data-x316]')) { $$('.ddw.open').forEach(w => w.classList.remove('open')); sync316(); return; }
   if (e.target.closest('[data-pin]') && kc) { kc.theme = null; await DB.put('cases', kc);
     toast(`« ${kc.name} » reprend l'univers général`); return renderRoom(); }
   const b = e.target.closest('[data-theme]'); if (!b) return; const k = b.dataset.theme;
@@ -59,7 +72,11 @@ $('#themeBar').onclick = async e => {
     if (kc.theme !== k) { kc.theme = k; await DB.put('cases', kc); }
     toast(`Ambiance « ${THEMES[k].name} » enregistrée pour « ${kc.name} »`);
   } else { theme = k; localStorage.setItem('scanly_theme', theme); toast(`Univers général : « ${THEMES[k].name} »`); }
-  renderRoom(true);
+  const nk = activeTheme(), prev = rt; await preload316(THEMES[nk].img);
+  // V3.16 : même emplacement du meuble dans la pièce = on change seulement le décor, sans reconstruire les centaines de livres
+  const U0 = THEMES[prev] && THEMES[prev].unit, U1 = THEMES[nk].unit;
+  if (nk !== prev && U0 && U0.x === U1.x && U0.y === U1.y && U0.w === U1.w && U0.h === U1.h) { rt = nk; applyTheme(); renderThemeBar(); }
+  else renderRoom(true);
 };
 
 /* =====================================================================
@@ -432,18 +449,29 @@ function startDrag() {
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-dd]');
+  // V3.16 : toucher un raccourci, un titre ou le fond du panneau des univers ne le referme pas
+  if (!t && e.target.closest('.dd.th315') && !e.target.closest('[data-theme],[data-pin],[data-x316]')) return;
   $$('.ddw.open').forEach(w => { if (!t || w !== t.parentElement) w.classList.remove('open'); });
   if (t) { t.parentElement.classList.toggle('open'); e.stopPropagation(); }
   else if (e.target.closest('.ddw .dd button[data-case],.ddw .dd button[data-theme],.ddw .dd button[data-cam],.ddw .dd button[data-act],.ddw .dd button[data-z]')) setTimeout(() => $$('.ddw').forEach(w => w.classList.remove('open')), 0);
 }, true);
 /* V2.13 : un menu déroulant ne sort jamais de l'écran */
 function fitDD(w) { const d = w && w.querySelector(':scope>.dd'); if (!d) return; d.style.transform = '';
+  if (d.classList.contains('th315') && matchMedia('(max-width:600px)').matches) return place316(d);
   requestAnimationFrame(() => { const r = d.getBoundingClientRect(); if (!r.width) return; const m = 8; let dx = 0, dy = 0;
     if (r.right > innerWidth - m) dx = innerWidth - m - r.right; if (r.left + dx < m) dx = m - r.left;
     if (r.top < m) dy = m - r.top; if (r.bottom + dy > innerHeight - m) dy = innerHeight - m - r.bottom;
     if (dx || dy) d.style.transform = `translate(${Math.round(dx)}px,${Math.round(dy)}px)`; }); }
 document.addEventListener('mouseover', e => { const w = e.target.closest && e.target.closest('.ddw'); if (w) fitDD(w); });
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-dd]'); if (t) setTimeout(() => fitDD(t.parentElement), 0); });
+/* V3.16 : panneau des univers sur téléphone, calé entre le haut de la pièce et la barre d'onglets ; le bouton ↶ flottant se cache pendant ce temps */
+function sync316() { document.body.classList.toggle('th316', !!document.querySelector('#themeBar .ddw.open')); }
+function place316(d) { const t = $('#themeBar'), tb = $('#tabs29'); const r = t.getBoundingClientRect();
+  const tr = tb && getComputedStyle(tb).display !== 'none' ? tb.getBoundingClientRect() : null;
+  d.style.setProperty('--t316', Math.max(8, Math.round(r.bottom + 6)) + 'px');
+  d.style.setProperty('--b316', Math.max(8, Math.round(innerHeight - (tr && tr.top < innerHeight ? tr.top : innerHeight) + 8)) + 'px'); }
+document.addEventListener('click', () => setTimeout(sync316, 0), true);
+addEventListener('resize', () => { const d = document.querySelector('#themeBar .ddw.open>.dd.th315'); if (d) fitDD(d.parentElement); });
 function dropTarget(x, y) {
   const els = document.elementsFromPoint(x, y);
   const cb = els.find(el => el.matches && el.matches('#caseBar button[data-case]') && ![ALL, '__add', '__clearai'].includes(el.dataset.case));
