@@ -313,6 +313,8 @@ function renderRoom(resetView) {
   if (curCase === ALL && groups.length < 2) curCase = groups[0]?.id || '';
   if (q && !aiHits && curCase !== ALL) { const cur = groups.find(g => g.id === curCase);
     if (!cur || !cur.bs.some(b => matchQ(b, q) && passF(b))) { const g = groups.find(g => g.bs.some(b => matchQ(b, q) && passF(b))); if (g) { curCase = g.id; resetView = true; } } }
+  /* V3.18 : nombre de livres dessinés -> économie automatique au-delà de SHOWN318 (js/20_v252.js) */
+  try { PERF52.shown = (curCase === ALL ? groups : groups.filter(g => g.id === curCase)).reduce((n, g) => n + g.bs.length, 0); applyPerf52(); } catch (e) {}
   const nrt = activeTheme(); if (nrt !== rt || !$('#v-lib').classList.contains('th-' + nrt)) { rt = nrt; applyTheme(); }
   renderCaseBar(groups); renderThemeBar(); renderSelBar();
   $('#caseBar').style.display = 'flex';

@@ -1,0 +1,16 @@
+SCANIBOOK V3.18 – Nouveautés (8 décembre 2026)
+
+Plus rapide sur Mac et PC (Opera, Chrome, Safari, Edge)
+
+- Sur ordinateur, la pièce était toujours dessinée « en volume » : chaque livre = 5 faces,
+  soit 6 calques graphiques. Avec un grand meuble (400 livres : ~2 500 calques), chaque clic,
+  survol, déplacement ou ouverture de fiche coûtait 3 à 5 fois plus.
+- En mode Automatique, un meuble qui montre plus de 250 livres, et la vue d'ensemble, sont
+  maintenant dessinés à plat (comme sur iPhone) : mesuré sur un Mac simulé, 400 livres,
+  travail par clic divisé par 2 à 5, déplacement de la pièce fluide (60 images/s au lieu de 20).
+  Les meubles plus petits restent en volume.
+- Nouveau garde-fou de réactivité (Chrome, Opera, Edge, Firefox) : si plusieurs clics de suite
+  mettent plus d'un quart de seconde à s'afficher, l'affichage allégé s'active de lui-même
+  sur cet appareil, avec un message.
+- « Qualité maximale » (Paramètres › Affichage de la pièce 3D) garde les livres en volume partout.
+- Aide intégrée mise à jour (« Affichage de la pièce 3D »).

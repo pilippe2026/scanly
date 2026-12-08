@@ -1,6 +1,6 @@
 # Carte du code SCANIBOOK
 
-Générée par `node outils/carte_du_code.js` (78 fichiers js/, 1393.2 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
+Générée par `node outils/carte_du_code.js` (78 fichiers js/, 1396.1 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
 
 ## Fonctions les plus modifiées
 
@@ -12,7 +12,7 @@ Pour changer l’une d’elles, lire TOUTES ses couches dans l’ordre.
 | `steps41` | 14_v241.js | 34_v268.js:57 → 35_v269.js:144 → 36_v270.js:320 → 37_v271.js:173 → 38_v272.js:284 → 39_v273.js:79 → 40_v274.js:127 → 41_v275.js:115 → 42_v276.js:207 → 43_v277.js:371 → 44_v278.js:206 → 45_v279.js:437 → 48_v282.js:104 → 55_v289.js:150 → 57_v291.js:232 → 58_v292.js:275 → 59_v293.js:182 → 60_v294.js:92 → 61_v295.js:151 → 62_v296.js:171 → 63_v297.js:146 → 66_v300.js:314 → 68_v302.js:77 → 74_v308.js:78 → 77_v313.js:43 → 78_v314.js:111 |
 | `openBook` | 03_fiche.js | 29_v263.js:55 → 30_v264.js:100 → 44_v278.js:143 → 45_v279.js:327 → 46_v280.js:165 → 49_v283.js:82 → 50_v284.js:463 → 51_v285.js:154 → 55_v289.js:123 → 58_v292.js:241 → 62_v296.js:44 → 65_v299.js:144 → 66_v300.js:221 |
 | `renderRoom` | 02_piece.js | 34_v268.js:18 → 48_v282.js:28 → 49_v283.js:29 → 54_v288.js:28 → 57_v291.js:179 → 64_v298.js:92 |
-| `reviewReasons18` | 03_fiche.js | 20_v252.js:83 (REMPLACE) → 38_v272.js:43 → 49_v283.js:57 → 74_v308.js:37 |
+| `reviewReasons18` | 03_fiche.js | 20_v252.js:103 (REMPLACE) → 38_v272.js:43 → 49_v283.js:57 → 74_v308.js:37 |
 | `openZoom55` | 22_v255.js | 23_v256.js:54 (REMPLACE) → 24_v258.js:37 → 29_v263.js:99 → 57_v291.js:119 |
 | `openModal` | 04_scan.js | 29_v263.js:50 → 33_v267.js:11 → 57_v291.js:36 |
 | `coverFor` | 01_base.js | 46_v280.js:50 → 52_v286.js:100 → 55_v289.js:105 |
@@ -33,7 +33,7 @@ Pour changer l’une d’elles, lire TOUTES ses couches dans l’ordre.
 | Fichier | Taille | Sujet | Surcouches posées |
 |---|---|---|---|
 | 01_base.js | 58.9 Ko | SCANIBOOK – 01_base.js : Configuration, utilitaires, stockage IndexedDB, IA Gemini, images, reconnaissance, en | – |
-| 02_piece.js | 90.4 Ko | SCANIBOOK – 02_piece.js : Rendu, univers, caméra, meubles, livres 3D, pièce, sélection, glisser-déposer, range | – |
+| 02_piece.js | 90.7 Ko | SCANIBOOK – 02_piece.js : Rendu, univers, caméra, meubles, livres 3D, pièce, sélection, glisser-déposer, range | – |
 | 03_fiche.js | 145.9 Ko | SCANIBOOK – 03_fiche.js : Fiche livre, reprise sur la photo d'origine, ajout d'un livre. Les fichiers js/ sont | modalExtraCleanup (remplace) |
 | 04_scan.js | 49.5 Ko | SCANIBOOK – 04_scan.js : Scanner, historique des imports, voix, assistant IA. Les fichiers js/ sont chargés da | – |
 | 05_parametres.js | 21.3 Ko | SCANIBOOK – 05_parametres.js : Sauvegarde, paramètres, stockage protégé, conversion des images. Les fichiers j | – |
@@ -51,14 +51,14 @@ Pour changer l’une d’elles, lire TOUTES ses couches dans l’ordre.
 | 17_v249.js | 10.5 Ko | « IDENTIFIER AVEC L'IA » FIABLE SUR UNE TRANCHE FINE | – |
 | 18_v250.js | 9.1 Ko | TRANCHES PLUS NETTES + LIVRE QUI SORT DE LA BIBLIOTHÈQUE | – |
 | 19_v251.js | 23.4 Ko | BIBLIOTHÈQUE D'AIDE PAR THÈME | – |
-| 20_v252.js | 12.9 Ko | FLUIDITÉ ET COMPATIBILITÉ (iPhone, iPad, anciens iOS) | reviewFingerprint18 (remplace), reviewReasons18 (remplace) |
+| 20_v252.js | 14.8 Ko | FLUIDITÉ ET COMPATIBILITÉ (iPhone, iPad, anciens iOS) | reviewFingerprint18 (remplace), reviewReasons18 (remplace) |
 | 21_v253.js | 5.9 Ko | FICHE OUVRAGE PLUS HAUTE SUR IPHONE | – |
 | 22_v255.js | 4.8 Ko | ZOOM SUR LE LIVRE DANS LA FICHE OUVRAGE | – |
 | 23_v256.js | 6.7 Ko | ZOOM DU LIVRE EN 3D | openZoom55 (remplace), fitZoom55 (remplace) |
 | 24_v258.js | 3.4 Ko | OUTILS DE TRANCHE ET DE COUVERTURE DANS LA VUE 3D | openZoom55, room56 (remplace) |
 | 25_v259.js | 5.2 Ko | redressement livre par livre (« Redresser » de la fiche, | autoQuad |
 | 26_v260.js | 6.0 Ko | DEUX BOUTONS « TRANCHE » ET « COUVERTURE » SOUS LE LIVRE 3D | toolsHTML58 (remplace), themes51 |
-| 27_v261.js | 12.2 Ko | L'AIDE SUIT CHAQUE VERSION | – |
+| 27_v261.js | 12.9 Ko | L'AIDE SUIT CHAQUE VERSION | – |
 | 28_v262.js | 6.4 Ko | TOUS LES OUTILS DE TRANCHE ET DE COUVERTURE DANS LE LIVRE 3D | themes51, ids60 (remplace) |
 | 29_v263.js | 11.6 Ko | TOUT SE FAIT DANS LE LIVRE 3D, DE FAÇON UNIFORME | openZoom55, room56, themes51, closeZoom55, openModal, openBook |
 | 30_v264.js | 9.1 Ko | LE LIVRE 3D RESPECTE LES PROPORTIONS DES PHOTOS | themes51, openBook, viewer3D (remplace), initViewer |
