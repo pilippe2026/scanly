@@ -1,0 +1,13 @@
+SCANIBOOK V3.17 – Nouveautés (8 décembre 2026)
+
+Vue d'ensemble : plus de redémarrages en boucle sur iPhone
+
+- Sur iPhone et iPad, la vue d'ensemble demande environ deux fois moins de mémoire graphique :
+  la pièce n'est plus agrandie que de 1,25 fois au lieu de 2,5 (les livres sont dessinés plus
+  petits, le zoom maximal augmente d'autant, le rendu à l'écran est le même).
+- Sécurité anti-boucle : si la vue d'ensemble fait malgré tout fermer l'application (manque de
+  mémoire de Safari), SCANIBOOK se rouvre sur un meuble au lieu de rouvrir la vue d'ensemble.
+  Plus de redémarrages à répétition ni de message « Un problème récurrent est survenu ».
+  Un message l'explique, et la vue d'ensemble passe ensuite en version la plus légère sur cet
+  appareil.
+- Aide intégrée mise à jour (« Changer de décor »).

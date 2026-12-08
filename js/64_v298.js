@@ -16,10 +16,12 @@
    Budget vérifié par SCANLY_TESTS/test_v298.js : calques ≤ 2× un meuble seul, surface ≤ celle d'un meuble seul + 25 %.
    ===================================================================== */
 'use strict';
-const RC98 = 2.5, TH98 = 200;
+/* V3.17 : plafond abaissé de 2,5 à 1,25 (surface graphique ÷ 2,3), et à 1 si la vue d'ensemble s'est déjà fermée brutalement
+   sur cet appareil (scanly_allcap317, posé par la sécurité anti-redémarrage en boucle, voir plus bas). */
+const RC98 = 1.25, RC317 = 1, TH98 = 200;
 const ALL98 = {on: false, prev: '', cls: [], kids: 0, kept: 0, built: 0, dims: new Set()};
 const compact98 = () => { const c = document.documentElement.classList; return c.contains('eco52') || c.contains('touch'); };
-function allCap98() { return compact98() ? RC98 : 6; }
+function allCap98() { return compact98() ? (localStorage.getItem('scanly_allcap317') ? RC317 : RC98) : 6; }
 
 /* ---------- Vignettes de tranches ---------- */
 const THUMB98 = {map: new Map(), q: [], qs: new Set(), busy: false, db: null, loaded: null, made: 0, active: false};
@@ -64,7 +66,8 @@ async function runThumbs98() {
   spineURL = function (b) {
     if (!THUMB98.active || !b || !b.spineImg) return full.apply(this, arguments);
     const k = tkey98(b), u = THUMB98.map.get(k); if (u) return u;
-    if (THUMB98.ready) queueThumb98(b, k); // pas avant d'avoir relu celles déjà gardées sur l'appareil return ''; // en attendant : tranche de couleur (aucune photo pleine taille décodée)
+    if (THUMB98.ready) queueThumb98(b, k); // pas avant d'avoir relu celles déjà gardées sur l'appareil
+    return ''; // en attendant : tranche de couleur (aucune photo pleine taille décodée)
   };
 }
 
@@ -90,10 +93,27 @@ const ZMAX98 = {base: typeof ZMAX81 === 'number' ? ZMAX81 : 8, restore(on) { if 
     document.documentElement.classList.toggle('all98', on);
     ZMAX98.restore(on);
     if (on && !THUMB98.loaded) loadThumbs98().then(() => { if (curCase === ALL && compact98()) try { renderRoom(); } catch (e) {} });
+    guard317(on);
     try { const r = prevRR.apply(this, arguments); ZMAX98.apply(on); return r; }
     finally { ALL98.on = false; THUMB98.active = false; if (!on) ALL98.prev = ''; }
   };
 }
+
+/* ---------- V3.17 : plus de redémarrages en boucle sur la vue d'ensemble ----------
+   Quand Safari manque de mémoire, il recharge la page… qui rouvrait la vue d'ensemble (meuble mémorisé), d'où les
+   redémarrages en boucle puis « Un problème récurrent est survenu ». Tant que la vue d'ensemble est affichée sur
+   iPhone/iPad, une marque scanly_all317 est posée ; elle est retirée en la quittant, en passant l'appli en arrière-plan
+   ou en fermant la page normalement. Si l'appli redémarre et trouve encore la marque (CRASH317, js/01_base.js), elle
+   s'ouvre sur un meuble et la vue d'ensemble passe en version encore plus légère sur cet appareil (RC317). */
+const G317 = {on: false, told: false};
+function guard317(on) { G317.on = on;
+  try { if (on && document.visibilityState !== 'hidden') { if (!localStorage.getItem('scanly_all317')) localStorage.setItem('scanly_all317', String(Date.now())); }
+    else localStorage.removeItem('scanly_all317'); } catch (e) {}
+  if (CRASH317 && !G317.told && typeof toast === 'function') { G317.told = true;
+    setTimeout(() => toast('La vue d’ensemble avait fait redémarrer l’application : elle s’est rouverte sur un meuble, et la vue d’ensemble est maintenant allégée sur cet appareil.'), 2500); } }
+document.addEventListener('visibilitychange', () => guard317(G317.on));
+addEventListener('pagehide', () => { try { localStorage.removeItem('scanly_all317'); } catch (e) {} });
+addEventListener('pageshow', () => guard317(G317.on));
 
 { const st = document.createElement('style'); st.id = 'css98';
   st.textContent = [
@@ -113,6 +133,11 @@ if (typeof themes51 === 'function') {
     if (dec && dec.steps && !dec.steps.some(s => s.s98)) {
       dec.steps.push({s98: true, x: 'Sur iPhone et iPad, la vue d’ensemble est allégée : la pièce n’est plus agrandie (les livres sont simplement plus petits), les tranches y sont affichées en vignettes (préparées une seule fois, en couleur unie le temps de les fabriquer), les fonds de zone et effets d’ambiance n’y sont pas dessinés, et un filtre ou une recherche estompe les livres sans redessiner toute la pièce. Elle s’ouvre et se filtre sans écran blanc, même avec des centaines de livres et une ambiance par meuble.'});
       dec.v = [...new Set([...(dec.v || []), '2.98'])];
+    }
+    if (dec && dec.steps && !dec.steps.some(s => s.s317)) {
+      dec.steps.push({s317: true, x: 'Depuis la version 3.17, la vue d’ensemble sur iPhone et iPad est encore plus légère (environ deux fois moins de mémoire graphique) : touchez une plaque de meuble ou zoomez pour lire les tranches.', prep: async () => { if (typeof view51 === 'function') await view51('lib'); }, sel: ['#caseBar', '#viewport']});
+      dec.steps.push({s317: true, x: 'Si la vue d’ensemble fait malgré tout redémarrer l’application, SCANIBOOK se rouvre sur un meuble (plus de redémarrages en boucle ni de message « Un problème récurrent est survenu »), et la vue d’ensemble est ensuite dessinée en version la plus légère sur cet appareil.'});
+      dec.v = [...new Set([...(dec.v || []), '3.17'])];
     }
     return T;
   };
