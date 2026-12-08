@@ -1193,3 +1193,24 @@ html[data-mode29=dark] .ln312-t small{color:#b8c4da}
 .thgrp315:first-child{margin-top:0}
 .thcard img{background:#e8e1d3}
 #themeBar .dd.th315 .pin68{width:100%;margin-bottom:4px;font-weight:600}
+/* V3.16 : menu des univers — raccourcis de catégorie ; sur téléphone, panneau calé entre la pièce et la barre d'onglets, grille de vignettes */
+#themeBar .dd.th315 .top316{position:-webkit-sticky;position:sticky;top:-6px;z-index:2;margin:-6px -6px 4px;padding:6px 6px 4px;background:#0B1F44;border-radius:12px 12px 0 0}
+#themeBar .dd.th315 .hd316{display:none;align-items:center;justify-content:space-between;padding:2px 2px 6px}
+#themeBar .dd.th315 .hd316 b{font:600 16px var(--fD,serif);color:var(--cream,#f4ead8)}
+#themeBar .dd.th315 .hd316 .x316{width:40px;height:40px;min-width:40px;justify-content:center;padding:0;border-radius:50%;font-size:18px;background:rgba(255,255,255,.08);color:var(--cream,#f4ead8)}
+#themeBar .dd.th315 .ch316{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
+#themeBar .dd.th315 .ch316::-webkit-scrollbar{display:none}
+#themeBar .dd.th315 .ch316 button{width:auto;flex:none;white-space:nowrap;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid rgba(212,175,124,.45);background:rgba(212,175,124,.10);color:var(--gold,#D4AF7C)}
+#themeBar .dd.th315 .ddg315 button.on{background:rgba(212,175,124,.20)!important;color:var(--gold,#D4AF7C)!important;box-shadow:inset 0 0 0 1.5px var(--gold,#D4AF7C)}
+@media (max-width:600px){
+  #themeBar .ddw>.dd.th315{position:fixed;left:8px;left:max(8px,env(safe-area-inset-left));right:8px;right:max(8px,env(safe-area-inset-right));top:var(--t316,64px);bottom:var(--b316,90px);width:auto;min-width:0;max-width:none;max-height:none;transform:none!important;padding:0 10px 14px;border-radius:14px;z-index:1200;background:rgba(11,31,68,.98)}
+  #themeBar .dd.th315 .top316{top:0;margin:0 -10px 6px;padding:10px 10px 8px;border-bottom:1px solid rgba(212,175,124,.2)}
+  #themeBar .dd.th315 .hd316{display:flex}
+  #themeBar .dd.th315 .ch316 button{padding:8px 12px;font-size:12.5px}
+  #themeBar .dd.th315 .ddh315{padding:12px 2px 6px;font-size:11px}
+  #themeBar .dd.th315 .ddg315{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  #themeBar .dd.th315 .ddg315 button{flex-direction:column;align-items:stretch;justify-content:flex-start;padding:3px 3px 5px;gap:4px;text-align:center;font-size:10.5px;line-height:1.15;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere;border-radius:10px;min-height:0}
+  #themeBar .dd.th315 .ddg315 .tv315{width:100%;height:auto;border-radius:7px}
+  #themeBar .dd.th315 .pin68{margin:2px 0 4px;padding:10px 12px}
+  body.th316 .undo70{display:none!important}
+}
