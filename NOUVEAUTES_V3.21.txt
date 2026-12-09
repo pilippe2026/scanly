@@ -1,0 +1,17 @@
+SCANIBOOK V3.21 – Nouveautés
+============================
+
+Livre ajouté par son ISBN : tranche et dos
+- Le dos est toujours cherché automatiquement dès l'ajout, mais beaucoup de sites n'ont
+  pas de photo du dos (petits éditeurs, autoédition) et aucun site ne publie de tranches.
+- SCANIBOOK dessine maintenant une tranche d'après la couverture (couleurs, titre, auteur,
+  numéro de tome), aux proportions du livre (dimensions, nombre de pages ou format).
+  Les livres déjà dans la bibliothèque avec une couverture mais sans tranche en reçoivent
+  une en arrière-plan.
+- Sous le livre, dans la fiche : « Photographier : le dos · la tranche ». La photo de la
+  tranche se recadre avec 4 coins, elle est redressée et remplace le dessin.
+- Une vraie photo (scan d'étagère, re-scan) remplace aussi la tranche dessinée.
+- Paramètres › dos : réglage « Dessiner une tranche d'après la couverture » et nombre de
+  tranches dessinées.
+
+Aide intégrée : rubrique « Le dos des livres » mise à jour.
