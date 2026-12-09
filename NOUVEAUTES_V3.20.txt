@@ -1,0 +1,13 @@
+SCANIBOOK V3.20 – Nouveautés
+============================
+
+Couverture : plus de couverture d'un autre album
+- Quand une fiche porte son propre titre (ex. « Pour Maria » dans la série XIII),
+  la notice de la BnF doit avoir ce titre. Un mauvais numéro de tome dans la fiche
+  ne donne plus la couverture (ni l'ISBN) d'un autre album de la série.
+- Si le numéro de tome est faux mais le titre juste, le bon album est retrouvé par son titre.
+- Album double (« Pour Maria — El Cascador ») : retenu seulement si la BnF connaît ce
+  recueil. Sinon, tapez l'ISBN imprimé au dos (sous le code-barres) : la couverture
+  est alors cherchée par ISBN.
+
+Aide intégrée : rubrique « Couverture introuvable » mise à jour.

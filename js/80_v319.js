@@ -1,5 +1,7 @@
 /* =====================================================================
    SCANIBOOK V3.19 – ISBN RETROUVÉS À LA BnF (SANS IA) : COUVERTURES ET DOS
+   V3.20 : un tome qui a son propre titre doit correspondre au titre de la notice (own320/titleOk320) :
+   « Pour Maria — El Cascador » (XIII, tome 6 dans la fiche) ne prend plus la couverture du tome 6.
    Retour réel (9 déc. 2026, bibliothèque synchronisée V3.18 : 586 livres) :
    - « La Quête du Temps, Tome 3 » (Lise Barrow) toujours sans couverture ;
    - « quasiment aucun dos » : 21 dos + 18 à confirmer pour 363 livres avec ISBN.
@@ -58,6 +60,20 @@ async function sru319(q, n = 20) {
   const url = 'https://catalogue.bnf.fr/api/SRU?' + new URLSearchParams({version: '1.2', operation: 'searchRetrieve', query: q, recordSchema: 'unimarcXchange', maximumRecords: String(n)});
   return parse319(await SCANLY_SOURCES.request(url, 'text'));
 }
+/* V3.20 : parties du titre propre (sans le nom de la série ni « tome N ») ; [] si le titre n'est que série + tome */
+function own320(b) {
+  let t = String(b.title || '');
+  const ser = String(b.series || '').trim();
+  if (ser) t = t.replace(new RegExp('^\\s*' + ser.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i'), ' ');
+  t = t.replace(/\b(tome|temps|t\.?|vol\.?|volume|livre|épisode|episode|partie|cycle|n°)\s*\d+\b/gi, ' ').replace(/^[\s,;:.\-–—#]+|[\s,;:.\-–—#]+$/g, '');
+  const parts = t.split(/\s+[—–\/]\s+|\s+-\s+|\s*\/\s*/).map(x => x.trim()).filter(x => norm(x).replace(/\s/g, '').length > 2);
+  if (parts.length === 1 && (norm(parts[0]) === norm(ser) || norm(parts[0]) === norm(base319(b)))) return [];
+  return parts;
+}
+function titleOk320(r, own) {
+  const nt = norm([r.title, r.part, r.sub].filter(Boolean).join(' '));
+  return own.every(p => { const n = norm(p); return nt.includes(n) || sim(r.title, p) >= .75 || (r.part && sim(r.part, p) >= .75); });
+}
 /* la notice BnF de CE livre (ou null) */
 async function isbn319(b) {
   if (!b || valid319(b)) return null;
@@ -66,10 +82,20 @@ async function isbn319(b) {
   const q = s => String(s).replace(/["\\,;:.!?()«»]/g, ' ').split(/\s+/).filter(w => w.length > 2 || /\d/.test(w)).join(' ').slice(0, 120);
   ISBN319.tried++;
   let L = [];
-  try { L = await sru319(`bib.title all "${q(base)}" and bib.author all "${q(au)}"`); } catch (e) { ISBN319.last = {err: String(e.message || e)}; return null; }
+  const own = own320(b);   /* V3.20 : titre propre du tome (« Pour Maria — El Cascador » dans la série XIII) */
+  try { L = await sru319(`bib.title all "${q(own.length ? own[0] : base)}" and bib.author all "${q(au)}"`); } catch (e) { ISBN319.last = {err: String(e.message || e)}; return null; }
   const nb = norm(base), auOk = r => norm(r.author).includes(au);
   L = L.filter(r => r.isbns.length && auOk(r));
   let hit = null;
+  if (own.length) {
+    /* le livre a son propre titre : la notice doit porter CE titre (toutes ses parties pour un album double),
+       le numéro de tome de la fiche peut être faux ou celui d'une autre édition */
+    const serOk = r => !b.series || r.ser.some(s => norm(s.name).includes(nb) || nb.includes(norm(s.name))) || norm(r.title).includes(nb);
+    const M = L.filter(r => titleOk320(r, own) && serOk(r));
+    hit = M.find(r => vol != null && r.ser.some(s => s.vol === vol)) || M[0] || null;
+    ISBN319.last = {base, own, vol, n: L.length, hit: hit && hit.isbns[0]};
+    return hit;
+  }
   if (vol != null) {
     hit = L.find(r => r.ser.some(s => (norm(s.name).includes(nb) || nb.includes(norm(s.name))) && s.vol === vol))
       || L.find(r => (norm(r.title).includes(nb)) && num319(r.part) === vol);
@@ -165,6 +191,8 @@ if (typeof themes51 === 'function') {
     const p86 = all.find(p => p.k86), p300 = all.find(p => p.k300);
     if (p86 && !p86.k319) { p86.k319 = true; p86.v = [...new Set([...(p86.v || []), '3.19'])]; p86.kw += ' bnf serie tome collection sans ia quota';
       p86.steps.splice(1, 0, {x: 'D’abord sans IA : SCANIBOOK cherche le livre à la BnF par sa série, son numéro de tome et son auteur (le titre d’un tome est souvent différent de celui de la série). L’ISBN trouvé donne la couverture ; l’éditeur et l’année sont corrigés d’après la notice (↶ annule). L’IA (clé Gemini) ne sert qu’ensuite, si la BnF ne connaît pas le livre.'}); }
+    if (p86 && !p86.k320) { p86.k320 = true; p86.v = [...new Set([...(p86.v || []), '3.20'])]; p86.kw += ' album double integrale mauvais tome';
+      p86.steps.splice(2, 0, {x: 'Si la fiche porte son propre titre (ex. « Pour Maria » dans la série XIII), la notice BnF doit avoir ce titre : un mauvais numéro de tome ne donne plus la couverture d’un autre album. Un album double (« Pour Maria — El Cascador ») n’est retenu que si la BnF connaît ce recueil ; sinon tapez son ISBN (au dos, sous le code-barres) ou photographiez la couverture.'}); }
     if (p300 && !p300.k319) { p300.k319 = true; p300.v = [...new Set([...(p300.v || []), '3.19'])]; p300.kw += ' isbn manquant bnf pourquoi peu de dos';
       p300.steps.push({x: 'Le dos se cherche avec l’ISBN : un livre sans ISBN n’a pas de dos. En arrière-plan, SCANIBOOK complète les ISBN manquants depuis la BnF (série, tome, auteur), puis cherche leur dos. Les sites marchands n’ont une photo du dos que pour une partie des livres : pour les autres, photographiez le dos (« Ajouter le dos du livre »). Paramètres montre combien de livres n’ont pas d’ISBN.'}); }
     return T;
