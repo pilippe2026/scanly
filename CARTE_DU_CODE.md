@@ -1,6 +1,6 @@
 # Carte du code SCANIBOOK
 
-Générée par `node outils/carte_du_code.js` (81 fichiers js/, 1438.7 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
+Générée par `node outils/carte_du_code.js` (81 fichiers js/, 1438.6 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
 
 ## Fonctions les plus modifiées
 
@@ -113,6 +113,6 @@ Pour changer l’une d’elles, lire TOUTES ses couches dans l’ordre.
 | 79_v315.js | 3.9 Ko | NOUVEAUX UNIVERS DE BIBLIOTHÈQUE | themes51 |
 | 80_v319.js | 15.8 Ko | ISBN RETROUVÉS À LA BnF (SANS IA) : COUVERTURES ET DOS | themes51, coverFor, settingsHTML300 |
 | 81_v321.js | 16.1 Ko | TRANCHE DESSINÉE + PHOTOS PROPOSÉES APRÈS UN AJOUT PAR ISBN | themes51, openBook, settingsHTML300 |
-| 82_v322.js | 9.9 Ko | AJOUT PAR ISBN : TOUS LES CHAMPS REMPLIS | themes51, settingsHTML300 |
+| 82_v322.js | 9.8 Ko | AJOUT PAR ISBN : TOUS LES CHAMPS REMPLIS | themes51, settingsHTML300 |
 
 Total : 204 surcouches sur 83 fonctions, dont 28 remplacements complets.
