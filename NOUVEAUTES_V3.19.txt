@@ -1,0 +1,27 @@
+SCANIBOOK V3.19 – Nouveautés (9 décembre 2026)
+
+ISBN retrouvés à la BnF, sans IA : couvertures et dos des livres.
+
+Pourquoi « La Quête du Temps, Tome 3 » restait sans couverture :
+- la BnF connaît ce livre, mais sous le titre « Discordances », dans la collection
+  « La quête du temps ; temps 3 » (ISBN 978-2-9591631-3-5, Lise Barrow, 2024). L'application
+  cherchait le titre « La Quête du Temps, Tome 3 » : aucune notice ne porte ce titre ;
+- la recherche web par l'IA ne marchait plus : le quota de votre clé Gemini était atteint.
+
+Pourquoi presque aucun dos :
+- le dos se cherche avec l'ISBN : 223 de vos 586 livres n'ont pas d'ISBN, donc pas de dos ;
+- pour les autres, seules les fiches produit E.Leclerc ont une photo du dos pour une partie
+  des livres (vos 21 dos + 18 « à confirmer » viennent de là). C'est une limite des sites,
+  pas une panne.
+
+Maintenant :
+- « Chercher la couverture » (fiche, livre 3D, À vérifier, relance en masse) cherche d'abord à
+  la BnF, sans IA : par la série, le numéro du tome et l'auteur. L'ISBN trouvé donne la
+  couverture. L'éditeur, l'année et le titre du tome sont corrigés d'après la notice (↶ annule).
+- En arrière-plan, au repos, les livres sans ISBN reçoivent celui de la BnF (et leur couverture
+  si elle manque). Hors série, l'ISBN n'est pris que si une seule notice correspond (jamais au
+  hasard entre deux éditions). Leur dos peut ensuite être cherché.
+- Paramètres › Dos des livres : nombre de livres sans ISBN, ISBN retrouvés à la BnF, réglage
+  « Compléter les ISBN manquants depuis la BnF ».
+
+Aide « ? » : « Couverture introuvable » et « Le dos des livres » mis à jour.
