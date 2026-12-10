@@ -332,13 +332,13 @@ const on84 = () => localStorage.getItem('scanly_bib84') !== '0';
 { const lk0 = isbnLookup;
   isbnLookup = async function (isbn) {
     const r = await lk0.apply(this, arguments);
-    if (!on84() || !r || !I84.ok(r.isbn || isbn)) return r;
+    if (!on84() || !r || !I84.ok(r.isbn || isbn)) return typeof complete322 === 'function' && r ? complete322(r, isbn, arguments[1], arguments[2] || {}) : r;
     try { const tmp = {isbn: r.isbn || isbn, title: r.title || '', author: r.author || ''}, R = await bib84(tmp, {});
       if (R.pool.length) { const before = {...tmp}; apply84(tmp, R);
         ['title', 'subtitle', 'author', 'publisher', 'year', 'pages', 'series', 'volume', 'description'].forEach(k => { if ((r[k] == null || r[k] === '') && tmp[k] != null && tmp[k] !== '' && tmp[k] !== before[k]) r[k] = tmp[k]; });
         if (!r.cover && tmp.cover) r.cover = tmp.cover;
         r.sources = [...new Set([...(r.sources || []), ...R.pool.map(x => name84(x.src))])]; r.prov84 = tmp.prov84; r.bib84 = tmp.bib84; } } catch (e) { console.warn('SCANIBOOK V2.84 ISBN', e); }
-    return r;
+    return typeof complete322 === 'function' ? complete322(r, isbn, arguments[1], arguments[2] || {}) : r;   // V3.22 : couverture lue + web si les bases n'ont rien
   }; }
 /* recherche web IA : sites classés selon le pays de l'édition (et WorldCat) */
 if (typeof web80 === 'function') { const w0 = web80;

@@ -117,6 +117,7 @@ function applyIsbn(b, r) {
   for (const k of Object.keys(META_FIELDS)) { if(k==='cover'&&b.coverManual)continue; const v = r[k]; if (v == null || v === '') continue; if (String(b[k] ?? '') !== String(v)) { b[k] = v; changed.push(META_FIELDS[k]); } }
   if (r.price != null) b.priceSource = r.priceSource;
   if(r.bnfRef)b.bnfRef=r.bnfRef;
+  if (typeof applyX322 === 'function') applyX322(b, r); // V3.22 : collection, âge, parution, sources web
   if (b.title) b.unknown = false;
   return changed;
 }
@@ -156,7 +157,8 @@ async function newFromIsbn(isbn) {
   const dup = books.find(x => x.isbn && cleanIsbn(x.isbn) === cleanIsbn(isbn) && !x.wish); if (dup) toast(`Tu possèdes déjà ce livre (${locOf(dup)})`, 5000);
   toast('Recherche de l\'ISBN ' + isbn + '…', 6000);
   const r = await isbnLookup(isbn, s => toast('Recherche de l\'ISBN ' + isbn + ' : ' + s, 6000));
-  const b = newBook({caseId: defaultCase()}); applyIsbn(b, r); b.isbn = isbn; if (!r.found) toast('ISBN introuvable : complète la fiche à la main', 5000);
+  const b = newBook({caseId: defaultCase()}); applyIsbn(b, r); b.isbn = isbn; if (!r.found) toast('ISBN introuvable' + (r.why322 ? ' (' + r.why322 + ')' : '') + ' : complète la fiche à la main', r.why322 ? 9000 : 5000);
+  else if (r.x322 && r.x322.lu322) toast(T28('Fiche remplie d’après la couverture') + (r.x322.web80 ? ' ' + T28('et le web') : '') + ' : ' + T28('vérifiez puis ajoutez le livre'), 6000);
   closeModal(); openBook(b, true);
 }
 

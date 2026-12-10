@@ -1,0 +1,22 @@
+SCANIBOOK V3.22 – Nouveautés
+============================
+
+Ajout d'un livre par son ISBN : tous les champs remplis
+- Avant : quand aucune base (Google Books, Open Library, BnF, Sudoc…) ne connaissait
+  l'ISBN (autoédition, petit éditeur), la couverture était trouvée mais la fiche restait
+  « Nouveau livre », titre et auteur vides.
+- Maintenant, comme pour la reconnaissance IA d'une tranche :
+  1. l'IA lit la couverture trouvée : titre, sous-titre, auteur, série, numéro de tome,
+     éditeur, type et genre ;
+  2. les bases bibliographiques sont réinterrogées avec ce titre et cet auteur ;
+  3. la recherche web IA par ISBN complète ce qui manque (éditeur, année, pages, prix,
+     résumé, collection…).
+- Rien n'écrase une information déjà trouvée. La fiche s'ouvre remplie : vérifiez puis
+  « Ajouter à ma bibliothèque ».
+- Valable aussi pour la webcam / photo du code-barres et le champ ISBN de la fiche.
+- Il faut une clé Gemini. Sans clé, ou si le quota du jour est atteint, la raison est
+  affichée au lieu d'une fiche vide sans explication.
+- Paramètres › dos et ISBN : réglage « Ajout par ISBN : lire la couverture et chercher
+  sur le web ».
+
+Aide intégrée : rubrique « Ajouter un livre à la main » mise à jour.
