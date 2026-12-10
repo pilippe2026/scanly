@@ -47,7 +47,7 @@ async function complete322(r, isbn, onStep, options = {}) {
   ISBN322.last = r;
   if (!r || !ISBN322.on() || options.no322) return r;
   const need = miss322(r);
-  if (r.title && need.length < 2) return r;              // notice déjà assez complète (le résumé seul ne déclenche pas l'IA)
+  if (r.title && need.length < 2 && (r.description || !cfg.key)) return r;   // notice complète ; V3.23 : un résumé manquant déclenche la recherche web
   const step = s => { try { onStep && onStep(t322(s)); } catch (e) {} };
   const t0 = Date.now(), left = () => ISBN322.BUDGET - (Date.now() - t0);
   const x = r.x322 = r.x322 || {};
@@ -75,7 +75,7 @@ async function complete322(r, isbn, onStep, options = {}) {
           r.sources = [...new Set([...(r.sources || []), ...R.pool.map(z => name84(z.src))])]; } } catch (e) { console.warn('SCANIBOOK V3.22 bases', e); }
     }
     /* 3. recherche web par ISBN pour ce qui manque */
-    if (typeof webFill80 === 'function' && (miss322(r).length || (x.lu322 && miss322(r, true).length)) && left() > 10000 && !/quota/i.test(r.why322 || '')) {
+    if (typeof webFill80 === 'function' && (miss322(r).length || !r.description || (x.lu322 && miss322(r, true).length)) && left() > 10000 && !/quota/i.test(r.why322 || '')) {
       step('Recherche sur le web (IA)…');
       const tmp = {isbn, title: r.title || '', author: r.author || '', publisher: r.publisher || '', year: r.year || null, pages: r.pages || null, description: r.description || '', genre: r.genre || '', type: r.type || '', subtitle: r.subtitle || '', cover: r.cover || null, price: r.price, priceSource: r.priceSource};
       let to; const late = new Promise(res => { to = setTimeout(() => res('late'), Math.max(10000, left())); });

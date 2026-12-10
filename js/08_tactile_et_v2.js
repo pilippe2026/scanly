@@ -199,6 +199,9 @@ function bindFiche20(b, isNew) {
   const t = $('#bTypes20'); if (t) t.onclick = e => { e.preventDefault(); openTypes20(); };
   $('#dBody').addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); $('#bSave')?.click(); } }); // PC : Ctrl+Entrée, Mac : ⌘+Entrée
   const sel = $('#eType'); if (sel) sel.addEventListener('change', async () => { if (sel.value !== '__newType') return; const n = (prompt('Nom du nouveau type de livre :', '') || '').trim(); if (!n) { sel.value = b.type || 'Autre'; return; } addType20(n); sel.innerHTML = typeOptions20(n); bookDirty = true; });
+  const gt = $('#bGenres323'); if (gt) gt.onclick = e => { e.preventDefault(); openGenres323(); };
+  const gs = $('#eGenre'); if (gs && gs.tagName === 'SELECT') { genreSelect323(gs);
+    gs.addEventListener('change', () => { if (gs.value !== '__newGenre') return; const n = (prompt('Nom du nouveau genre :', '') || '').trim(); if (!n) { gs.value = b.genre || ''; return; } addGenre323(n); gs.innerHTML = genreOptions323(n); bookDirty = true; }); }
 }
 
 /* ---------- Types de livre modifiables ---------- */
@@ -239,6 +242,52 @@ function openTypes20() {
     if (d) { await deleteType20(TYPES[+d.dataset.typeDel]); refreshTypeSelect20(); } };
   $('#typeAdd20').onclick = () => { const n = $('#typeNew20').value.trim(); if (!n) return; addType20(n); openTypes20(); refreshTypeSelect20(); };
   function refreshTypeSelect20() { const s = fromFiche && $('#eType'); if (s) { const cur = TYPES.includes(s.value) ? s.value : (books.find(b => b.id === NAV.cur)?.type || 'Autre'); s.innerHTML = typeOptions20(cur); } }
+}
+
+/* ---------- V3.23 : genres = liste de choix modifiable (comme les types) ---------- */
+function saveGenres323() { localStorage.setItem('scanly_genres323', JSON.stringify(GENRES)); try { SY.dirty = true; } catch (e) {} }
+function addGenre323(n) { n = String(n || '').trim(); if (n && !GENRES.some(g => g.toLowerCase() === n.toLowerCase())) { GENRES.push(n); saveGenres323(); } return GENRES.find(g => g.toLowerCase() === n.toLowerCase()) || n; }
+function applyGenresSetting323(list) { if (!Array.isArray(list) || !list.length) return; GENRES.splice(0, GENRES.length, ...[...new Set(list.filter(s => typeof s === 'string' && s.trim()).map(s => s.trim()))]); localStorage.setItem('scanly_genres323', JSON.stringify(GENRES)); }
+function genreLabel323(g) { try { const i = ['en', 'es', 'ko', 'de'].indexOf(typeof lang99 === 'function' ? lang99() : 'fr'), row = i >= 0 && typeof GENRE99 !== 'undefined' && GENRE99[String(g).trim().toLowerCase()]; return row ? row[i] : g; } catch (e) { return g; } }
+function genreOptions323(cur) { cur = String(cur || '').trim(); const list = cur && !GENRES.includes(cur) ? [...GENRES, cur] : GENRES;
+  return '<option value="">—</option>' + list.map(g => `<option value="${esc(g)}" data-no-i18n ${cur === g ? 'selected' : ''}>${esc(genreLabel323(g))}</option>`).join('') + '<option value="__newGenre">＋ Nouveau genre…</option>'; }
+/* Les recherches (IA, ISBN, bases) écrivent #eGenre.value = 'texte libre' : on ajoute l'option si elle manque (sans l'ajouter à la liste tant que le livre n'est pas enregistré). */
+function genreSelect323(sel) {
+  const d = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value'); if (!d || sel.g323) return; sel.g323 = true;
+  Object.defineProperty(sel, 'value', {configurable: true, get() { return d.get.call(this); }, set(v) { v = String(v == null ? '' : v).trim();
+    const hit = [...this.options].find(o => o.value.toLowerCase() === v.toLowerCase() && o.value !== '__newGenre');
+    if (v && !hit) { const o = document.createElement('option'); o.value = v; o.textContent = genreLabel323(v); o.setAttribute('data-no-i18n', ''); this.insertBefore(o, this.lastElementChild); }
+    d.set.call(this, hit ? hit.value : v); }});
+}
+async function renameGenre323(from, to) {
+  to = String(to || '').trim(); if (!to || to === from) return false;
+  const L = books.filter(b => b.genre === from), merge = GENRES.includes(to);
+  if (!await ask312(`${merge ? 'Fusionner' : 'Renommer'} « ${from} » en « ${to} » ?\n${L.length} livre(s) concerné(s). Les autres informations ne changent pas.`)) return false;
+  if (L.length && !await safetyPoint18('Avant changement de genre')) return false;
+  L.forEach(b => { b.genre = to; b.updatedAt = Date.now(); }); if (L.length) await DB.putMany('books', L);
+  const i = GENRES.indexOf(from); if (merge) { if (i >= 0) GENRES.splice(i, 1); } else if (i >= 0) GENRES[i] = to; else addGenre323(to);
+  if (F.genre === from) F.genre = to; saveGenres323(); renderAll(); toast(`${L.length} livre(s) : genre « ${to} »`); return true;
+}
+async function deleteGenre323(name) {
+  const L = books.filter(b => b.genre === name);
+  if (!await ask312(`Supprimer le genre « ${name} » de la liste ?${L.length ? `\n${L.length} livre(s) n’auront plus de genre.` : ''}`)) return;
+  if (L.length) { if (!await safetyPoint18('Avant suppression de genre')) return; L.forEach(b => { b.genre = ''; b.updatedAt = Date.now(); }); await DB.putMany('books', L); }
+  const i = GENRES.indexOf(name); if (i >= 0) GENRES.splice(i, 1); if (F.genre === name) F.genre = ''; saveGenres323(); renderAll(); openGenres323();
+}
+function openGenres323() {
+  const fromFiche = $('#drawer').classList.contains('on') && $('#eGenre');
+  const extra = [...new Set(books.map(b => b.genre).filter(g => g && !GENRES.includes(g)))].sort((a, b) => a.localeCompare(b, 'fr'));
+  const count = g => books.filter(b => b.genre === g).length, all = [...GENRES, ...extra];
+  openModal(`<div class="dhead"><h3>Genres</h3><button class="x" data-close>×</button></div><div class="mbody"><p class="hint">Renommer un genre change le genre de tous les livres concernés. Choisir un nom déjà existant fusionne les deux genres. Les genres en italique viennent de vos livres et ne sont pas encore dans la liste.</p>
+    <table class="mini types20" data-no-i18n>${all.map((g, i) => `<tr><td><input class="fld" data-genre-name="${i}" value="${esc(g)}" aria-label="Nom du genre"${GENRES.includes(g) ? '' : ' style="font-style:italic"'}></td><td class="hint">${count(g)} livre(s)</td><td style="white-space:nowrap"><button type="button" class="btn s sm" data-genre-ren="${i}">${GENRES.includes(g) ? 'Renommer' : 'Garder'}</button><button type="button" class="btn k sm" data-genre-del="${i}" aria-label="Supprimer le genre">✕</button></td></tr>`).join('')}</table>
+    <div class="btns"><input class="fld" id="genreNew323" placeholder="Nouveau genre" style="flex:1;min-width:160px"><button type="button" class="btn g" id="genreAdd323">Ajouter</button></div></div>`, 'sm');
+  $('#mbox').onclick = async e => { const r = e.target.closest('[data-genre-ren]'), d = e.target.closest('[data-genre-del]');
+    if (r) { const i = +r.dataset.genreRen, from = all[i], to = $(`[data-genre-name="${i}"]`).value.trim();
+      if (!GENRES.includes(from) && to === from) { addGenre323(from); openGenres323(); refresh(); return; }
+      if (await renameGenre323(from, to)) { openGenres323(); refresh(); } }
+    if (d) { await deleteGenre323(all[+d.dataset.genreDel]); refresh(); } };
+  $('#genreAdd323').onclick = () => { const n = $('#genreNew323').value.trim(); if (!n) return; addGenre323(n); openGenres323(); refresh(); };
+  function refresh() { const s = fromFiche && $('#eGenre'); if (s && s.tagName === 'SELECT') { const cur = s.value && s.value !== '__newGenre' ? s.value : (books.find(b => b.id === NAV.cur)?.genre || ''); s.innerHTML = genreOptions323(cur); } }
 }
 
 /* ---------- Voir dans la pièce : zoom + mise en évidence ---------- */

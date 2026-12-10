@@ -1,0 +1,48 @@
+SCANIBOOK V3.23 – Nouveautés
+============================
+
+1. Genre : une liste de choix, comme Type
+- Dans la fiche (« Afficher toute la fiche » › Édition et classement), le Genre se
+  choisit dans une liste : Roman, Policier, Thriller, Science-fiction, Fantasy,
+  Fantastique, Horreur, Aventure, Romance, Roman historique, Humour, Classique,
+  Poésie, Théâtre, Jeunesse, Bande dessinée, Biographie, Histoire, Essai,
+  Philosophie, Sciences, Cuisine, Voyage, Développement personnel…
+- « ＋ Nouveau genre… » ajoute un genre ; « ✎ Gérer les genres » renomme, fusionne
+  (même nom qu'un genre existant), supprime ou ajoute. Un point de restauration est
+  créé avant de modifier des livres.
+- Les genres déjà présents dans vos livres sont gardés (en italique dans « Gérer les
+  genres » : « Garder » les ajoute à la liste). La liste suit la synchronisation et
+  la sauvegarde.
+
+2. Fiche : plus de « Photographier : le dos · la tranche » sous le livre 3D
+- La pastille réduisait le rendu 3D. Les outils restent dans les menus du livre :
+  touchez le livre › Tranche › « Photographier la tranche », Couverture › dos.
+
+3. Livres numériques et audio : champ Format + filtre
+- Nouveau champ « Format » dans la fiche (Identification) : Papier, Numérique
+  (Kindle, Kobo, liseuse…) ou Livre audio. Badge 📱 / 🎧 dans la fiche, icône au
+  catalogue et dans la liste.
+- Filtres › « Format » : seulement les livres papier, numériques ou audio.
+- Plusieurs d'un coup : Outils › Sélection › (« Tout le meuble ») › « Format… ».
+- Un meuble nommé « Livres digitaux », « Kindle », « Numérique », « Audio »… : SCANIBOOK
+  propose une fois de marquer ses livres ; les livres ajoutés ensuite dans ce meuble
+  prennent ce format.
+
+4. Livres numériques et séries : un rendu cohérent dans la pièce
+- Un livre numérique ou audio a la taille standard de son type (roman, BD, manga) :
+  les dimensions de l'édition papier ne comptent plus, l'épaisseur suit le nombre de pages.
+- Sa tranche est dessinée dans le même style que les autres (titre, auteur, tome),
+  même sans couverture, et redessinée à la bonne forme (plus d'étirement).
+- Tous les tomes d'une même série ont la même hauteur (hauteur médiane des tomes ;
+  séries papier et numériques comptées à part). Les tranches photographiées sont gardées.
+
+5. Résumé des livres ajoutés par ISBN
+- Cas « Le réveil » (ISBN 2490630563) : la notice avait titre, auteur, année et pages
+  mais pas de résumé ; la recherche web n'était lancée que s'il manquait 2 champs.
+- Maintenant, un résumé manquant suffit à lancer la recherche web (clé Gemini).
+- Les livres déjà ajoutés ces 30 derniers jours, avec ISBN et sans résumé, sont
+  complétés en arrière-plan (12 au plus par ouverture, chaque livre une seule fois
+  en 20 jours). Réglage : celui de l'ajout par ISBN (Paramètres).
+
+Aide intégrée : rubriques « Genres du livre » et « Livres numériques et audio »
+(Ranger et organiser), « Résumé du livre » (Ajouter des livres), « Le dos des livres » mise à jour.

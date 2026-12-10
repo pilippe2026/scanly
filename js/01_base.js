@@ -7,11 +7,19 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '3.22';
+const VERSION = '3.23';
 var ZMAX81 = 8;   /* V2.81 : zoom de la bibliothèque jusqu'à 800 % */
 const TYPES = ['Roman','BD','Manga','Comics','Essai','Jeunesse','Beau livre','Pratique','Revue','Autre'];
 function loadTypes20() { try { const saved = JSON.parse(localStorage.getItem('scanly_types') || 'null'); if (Array.isArray(saved) && saved.length) TYPES.splice(0, TYPES.length, ...[...new Set(saved.filter(s => typeof s === 'string' && s.trim()).map(s => s.trim()))]); } catch (e) {} if (!TYPES.includes('Autre')) TYPES.push('Autre'); }
 loadTypes20(); // V2.20 : types renommés / ajoutés par l'utilisateur
+/* V3.23 : genres = liste de choix modifiable (comme les types), localStorage scanly_genres323, synchronisée */
+const GENRES = ['Roman','Policier','Thriller','Science-fiction','Fantasy','Fantastique','Horreur','Aventure','Romance','Roman historique','Humour','Littérature','Classique','Nouvelles','Poésie','Théâtre','Conte','Jeunesse','Bande dessinée','Biographie','Histoire','Essai','Philosophie','Psychologie','Religion','Sciences','Art','Cuisine','Voyage','Développement personnel','Documentaire'];
+function loadGenres323() { try { const saved = JSON.parse(localStorage.getItem('scanly_genres323') || 'null'); if (Array.isArray(saved) && saved.length) GENRES.splice(0, GENRES.length, ...[...new Set(saved.filter(s => typeof s === 'string' && s.trim()).map(s => s.trim()))]); } catch (e) {} }
+loadGenres323();
+/* V3.23 : format du livre (b.format323) : '' = papier (par défaut), 'numerique', 'audio' */
+const FORMATS323 = [['', 'Papier', '📖'], ['numerique', 'Numérique', '📱'], ['audio', 'Livre audio', '🎧']];
+const fmtIcon323 = b => { const f = b && FORMATS323.find(x => x[0] && x[0] === b.format323); return f ? `<span class="fmt323i" title="${f[1]}">${f[2]}</span> ` : ''; };
+const fmtOf323 = b => (b && (b.format323 === 'numerique' || b.format323 === 'audio')) ? b.format323 : 'papier';
 const STATUS = ['À lire','En cours','Lu','Prêté'];
 const NONE = '__none__', ALL = '__all__';
 /* V2.28: translate a label at render time where the page translator cannot reach (3D spines). */
@@ -228,7 +236,7 @@ let theme = THEMES[localStorage.getItem('scanly_theme')] ? localStorage.getItem(
 let rt = theme, aiHits = null, drag = null, justDragged = false, dupAIhtml = '';
 const SEL = new Set();
 let SMETA = {}; try { SMETA = JSON.parse(localStorage.getItem('scanly_series') || '{}'); } catch (e) {}
-const F = {q: '', type: '', status: '', author: '', genre: '', sort: 'shelf'};
+const F = {q: '', type: '', status: '', author: '', genre: '', format: '', sort: 'shelf'};
 const CAM = {view: localStorage.getItem('scanly_cam') || 'front', move: localStorage.getItem('scanly_move') === '1', dusk: localStorage.getItem('scanly_dusk') === '1',
   ghost: localStorage.getItem('scanly_ghost') !== '0', photo: localStorage.getItem('scanly_photo') !== '0', sel: false, mx: 0, my: 0};
 const cfg = { get key() { return localStorage.getItem('scanly_key') || ''; }, get model() { return localStorage.getItem('scanly_model') || MODELS[0]; } };
@@ -588,7 +596,7 @@ Ouvrages : ${JSON.stringify(input)}`;
 
 /* ---------- Filtres ---------- */
 function matchQ(b, q) { if (!q) return true; return norm([b.title, b.author, b.series, b.publisher, b.genre, b.isbn, b.notes, b.loanTo].join(' ')).includes(norm(q)); }
-function passF(b) { return (!F.type || b.type === F.type) && (!F.status || (F.status === '__wish' ? b.wish : F.status === '__unk' ? b.unknown : !b.wish && (b.status || 'À lire') === F.status)) && (!F.author || (b.author || '').split(',').map(a => a.trim()).includes(F.author)) && (!F.genre || b.genre === F.genre); }
+function passF(b) { return (!F.type || b.type === F.type) && (!F.status || (F.status === '__wish' ? b.wish : F.status === '__unk' ? b.unknown : !b.wish && (b.status || 'À lire') === F.status)) && (!F.author || (b.author || '').split(',').map(a => a.trim()).includes(F.author)) && (!F.genre || b.genre === F.genre) && (!F.format || fmtOf323(b) === F.format); }
 const caseOf = b => b && b.caseId && cases.some(c => c.id === b.caseId) ? b.caseId : NONE;
 
 

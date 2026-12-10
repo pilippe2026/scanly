@@ -100,7 +100,7 @@ function reorg78() {
   const ib = info.querySelector('.fsec20-body'), place = body.querySelector('details.fsec20[data-sec="place"]'), pb = place && place.querySelector('.fsec20-body');
   const notice = ib.querySelector('.fsub20'), isbnBox = ib.querySelector('.isbnbox'), status = $('#dBody #isbnStatus19');
   /* Identification */
-  const idn = [grid78('g1-78', ['eTitle']), grid78('g1-78', ['eAuthor']), grid78('g2', ['eSeries', 'eVol'])];
+  const idn = [grid78('g1-78', ['eTitle']), grid78('g1-78', ['eAuthor']), grid78('g2', ['eSeries', 'eVol']), grid78('g2', ['eFormat323'])];
   /* Édition et classement */
   const ed = sec78('edit78', 'Édition et classement', true), eb = ed.querySelector('.fsec20-body');
   [grid78('g2', ['eType', 'eGenre']), grid78('g2', ['ePub', 'eYear']), grid78('g2', ['ePages', 'ePrice']), grid78('g3 dim313', ['eDimH', 'eDimL', 'eDimE'])].forEach(g => g && eb.appendChild(g));

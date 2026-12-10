@@ -210,13 +210,33 @@ async function changeRows(d) {
 /* =====================================================================
    LIVRES 3D
    ===================================================================== */
+/* V3.23 : livre numérique / audio = taille standard de son type (pas de dimensions papier ni de hasard) ;
+   livres d'une même série = même hauteur (médiane des tomes du même format), cache SH323 vidé à chaque renderRoom. */
+const STD323 = {BD: 182, Comics: 182, 'Beau livre': 182, Manga: 126};
+const digital323 = b => !!b && (b.format323 === 'numerique' || b.format323 === 'audio');
+function tallSmall323(b) { return {tall: b.height === 'grande' || ['BD', 'Beau livre', 'Comics'].includes(b.type), small: b.height === 'petite' || ['Manga'].includes(b.type) || /poche|folio|pocket|j'ai lu/i.test(b.publisher || '')}; }
+function rawH323(b) {
+  if (digital323(b)) return STD323[b.type] || 154;
+  const {tall, small} = tallSmall323(b);
+  /* V3.13 : dimensions saisies en cm = proportions réelles (≈ 7 unités par cm en hauteur) */
+  return b.dimH ? Math.round(clamp(b.dimH * 7, 70, 260)) : b.hU || (tall ? 178 + hash(b.id) % 8 : small ? 126 + hash(b.id) % 8 : 150 + hash(b.id) % 22);
+}
+let SH323 = null;
+const serKey323 = b => b && b.series ? (digital323(b) ? 'n|' : 'p|') + norm(b.series) : '';
+function seriesH323(b) {
+  const k = serKey323(b); if (!k) return 0;
+  if (!SH323) { SH323 = new Map(); const g = new Map();
+    for (const o of books) { const ko = !o.wish && serKey323(o); if (!ko) continue; if (!g.has(ko)) g.set(ko, []); g.get(ko).push(rawH323(o)); }
+    for (const [key, a] of g) if (a.length > 1) { a.sort((x, y) => x - y); SH323.set(key, a[(a.length - 1) >> 1]); } }
+  return SH323.get(k) || 0;
+}
 function bookDims(b) {
-  const tall = b.height === 'grande' || ['BD', 'Beau livre', 'Comics'].includes(b.type), small = b.height === 'petite' || ['Manga'].includes(b.type) || /poche|folio|pocket|j'ai lu/i.test(b.publisher || '');
-  /* V3.13 : dimensions saisies en cm = proportions réelles (≈ 7 unités par cm en hauteur, épaisseur exagérée ×2 comme les autres tranches pour rester lisible) */
-  const h = b.dimH ? Math.round(clamp(b.dimH * 7, 70, 260)) : b.hU || (tall ? 178 + hash(b.id) % 8 : small ? 126 + hash(b.id) % 8 : 150 + hash(b.id) % 22);
-  if (b.faceOut) return {w: Math.round(h * (b.dimL && b.dimH ? clamp(b.dimL / b.dimH, .4, 1.6) : .68)), h, d: 22};
-  let w = b.dimE ? Math.round(clamp(b.dimE * 14, 5, 90)) : b.wU || {fine: 20, moyenne: 29, epaisse: 42}[b.thickness] || (b.pages ? clamp(10 + b.pages / 13, 16, 54) : 27);
-  if (!b.wU && !b.dimE && tall && !b.thickness && !b.pages) w = 18;
+  const {tall} = tallSmall323(b), dig = digital323(b);
+  const h = seriesH323(b) || rawH323(b);
+  if (b.faceOut) return {w: Math.round(h * (!dig && b.dimL && b.dimH ? clamp(b.dimL / b.dimH, .4, 1.6) : .68)), h, d: 22};
+  /* épaisseur exagérée ×2 comme les autres tranches pour rester lisible ; numérique : d'après les pages seulement */
+  let w = dig ? (b.pages ? clamp(10 + b.pages / 13, 16, 54) : 27) : b.dimE ? Math.round(clamp(b.dimE * 14, 5, 90)) : b.wU || {fine: 20, moyenne: 29, epaisse: 42}[b.thickness] || (b.pages ? clamp(10 + b.pages / 13, 16, 54) : 27);
+  if (!dig && !b.wU && !b.dimE && tall && !b.thickness && !b.pages) w = 18;
   return {w, h, d: Math.min(U.D - 10, Math.round(h * (tall ? .62 : .58)))};
 }
 function book3D(b, x, yBottom, s, dimmed) {
@@ -308,6 +328,8 @@ const rowWidth = r => r.reduce((s, b) => s + bookDims(b).w + 1 + (b.gapAfter > 0
    PIÈCE 3D (la pièce s'agrandit quand il y a beaucoup de livres)
    ===================================================================== */
 function renderRoom(resetView) {
+  SH323 = null;   // V3.23 : hauteurs de série recalculées ; tranches dessinées remises à la bonne forme (js/83_v323.js)
+  if (typeof RG323 !== 'undefined' && !RG323.busy) RG323.schedule();
   const groups = caseGroups(), q = F.q.trim();
   if (curCase !== ALL && !groups.some(g => g.id === curCase)) curCase = groups[0]?.id || '';
   if (curCase === ALL && groups.length < 2) curCase = groups[0]?.id || '';
@@ -408,10 +430,11 @@ function renderSelBar() {
   if (!SEL.size) { bar.innerHTML = `<b>Mode sélection</b><span class="hint" style="color:#c9d3e6">Touche des livres, ou « ☐ Étagère n » pour toute une étagère.</span><button class="btn s sm" id="selCase2" title="Sélectionner tous les livres du meuble affiché">Tout le meuble</button>${done}`; }
   else bar.innerHTML = `<b>${SEL.size} livre${SEL.size > 1 ? 's' : ''} sélectionné${SEL.size > 1 ? 's' : ''}</b><span class="hint" style="color:#c9d3e6">Déplacer vers</span>
     <select id="selCase">${caseOptions(cases.some(c => c.id === curCase) ? curCase : '')}</select><span class="hint" style="color:#c9d3e6">étagère</span><input id="selRow" type="number" min="1" max="15" value="1" style="width:56px">
-    <button class="btn g sm" id="selGo">Déplacer</button><button class="btn k sm" id="selDel">Supprimer (${SEL.size})</button><button class="btn s sm" id="selCase2" title="Sélectionner tous les livres du meuble affiché">Tout le meuble</button><button class="btn s sm" id="selClear">Tout désélectionner</button>${done}`;
+    <button class="btn g sm" id="selGo">Déplacer</button><select id="selFmt323" title="Format des livres sélectionnés"><option value="">Format…</option>${FORMATS323.map(([v, t, i]) => `<option value="${v || 'papier'}">${i} ${t}</option>`).join('')}</select><button class="btn k sm" id="selDel">Supprimer (${SEL.size})</button><button class="btn s sm" id="selCase2" title="Sélectionner tous les livres du meuble affiché">Tout le meuble</button><button class="btn s sm" id="selClear">Tout désélectionner</button>${done}`;
   if ($('#selDel')) $('#selDel').onclick = () => deleteBooks([...SEL], 'Suppression de la sélection');
   $('#selCase2').onclick = () => { books.filter(b => !b.wish && (curCase === ALL || caseOf(b) === curCase)).forEach(b => SEL.add(b.id)); renderRoom(); };
   if ($('#selGo')) $('#selGo').onclick = async () => { const ok = await moveBooks([...SEL], $('#selCase').value, Math.max(1, parseInt($('#selRow').value) || 1), `Déplacement de ${SEL.size} livre(s)`); if (ok) { SEL.clear(); renderAll(); } };
+  if ($('#selFmt323')) $('#selFmt323').onchange = e => { const v = e.target.value; if (v) setFormat323([...SEL], v); };
   if ($('#selClear')) $('#selClear').onclick = () => { SEL.clear(); renderRoom(); renderList(); };
   if ($('#selDone')) $('#selDone').onclick = () => { CAM.sel = false; SEL.clear(); renderRoom(); renderList(); };
 }
@@ -670,12 +693,12 @@ function renderCat() {
   $('#stats').innerHTML = `<div class="stat"><b>${own.length}</b><span>ouvrages</span></div><div class="stat"><b>${new Set(own.map(b => (b.author || '').split(',')[0].trim()).filter(Boolean)).size}</b><span>auteurs</span></div><div class="stat"><b>${new Set(own.map(b => b.series).filter(Boolean)).size}</b><span>séries</span></div><div class="stat"><b>${own.filter(b => b.status === 'Lu').length}</b><span>lus</span></div><div class="stat g"><b>${val ? Math.round(val).toLocaleString('fr-FR') + ' €' : '—'}</b><span>valeur estimée</span></div>${un ? `<div class="stat k"><b>${un}</b><span>à identifier</span></div>` : ''}${wn ? `<div class="stat"><b>${wn}</b><span>souhaits</span></div>` : ''}${list.length !== books.length ? `<div class="stat"><b>${list.length}</b><span>résultats</span></div>` : ''}`;
   // V3.08 : le catalogue montre la même couverture que la fiche et la pièce 3D (avant : une couverture partagée par 2 tomes
   // était remplacée ici seulement par une couverture générée → décalage). Le doute est signalé dans « À vérifier » (js/74_v308.js).
-  $('#grid').innerHTML = list.map(b => `<div class="bk${b.wish ? ' ghost' : ''}" data-id="${b.id}"><div class="cv">${coverHTML(b)}</div><div class="t">${b.unknown ? '❓ ' : ''}${esc(b.series && b.volume ? b.series + ' – T' + b.volume : dispTitle(b))}</div><div class="a">${esc(b.author || '')}${b.year ? ' · ' + b.year : ''}</div></div>`).join('') || `<div class="empty" style="grid-column:1/-1">Aucun ouvrage</div>`;
+  $('#grid').innerHTML = list.map(b => `<div class="bk${b.wish ? ' ghost' : ''}" data-id="${b.id}"><div class="cv">${coverHTML(b)}</div><div class="t">${b.unknown ? '❓ ' : ''}${fmtIcon323(b)}${esc(b.series && b.volume ? b.series + ' – T' + b.volume : dispTitle(b))}</div><div class="a">${esc(b.author || '')}${b.year ? ' · ' + b.year : ''}</div></div>`).join('') || `<div class="empty" style="grid-column:1/-1">Aucun ouvrage</div>`;
 }
 function renderList() {
   const list = visible();
   $('#tlist').innerHTML = `<tr><th style="width:34px"></th><th data-s="title">Titre</th><th data-s="author">Auteur</th><th data-s="series">Série</th><th>Type</th><th>Genre</th><th>Éditeur</th><th data-s="year">Année</th><th data-s="price">Prix</th><th>Statut</th><th data-s="rating">Note</th><th data-s="shelf">Emplacement</th></tr>` +
-    (list.map(b => `<tr data-id="${b.id}" class="${b.wish ? 'wish' : ''}${SEL.has(b.id) ? ' chk' : ''}"><td><input type="checkbox" data-chk="${b.id}" ${SEL.has(b.id) ? 'checked' : ''}></td><td><b>${esc(dispTitle(b))}</b>${b.unknown ? ' <span class="badge k">à identifier</span>' : ''}</td><td>${esc(b.author)}</td><td>${esc(b.series ? b.series + (b.volume ? ' T' + b.volume : '') : '')}</td><td>${esc(b.type)}</td><td>${esc(b.genre)}</td><td>${esc(b.publisher)}</td><td>${b.year || ''}</td><td>${eur(b.price, b.priceSource)}</td><td>${b.wish ? 'Souhait' : isLoaned(b) ? `Prêté – ${esc(b.loanTo || '')}${isLate(b) ? ' (retard)' : ''}` : esc(b.status || 'À lire')}</td><td style="color:var(--gold2)">${'★'.repeat(b.rating || 0)}</td><td class="hint">${b.caseId ? esc(locOf(b)) : '—'}</td></tr>`).join('') || `<tr><td colspan="12" class="empty">Aucun ouvrage</td></tr>`);
+    (list.map(b => `<tr data-id="${b.id}" class="${b.wish ? 'wish' : ''}${SEL.has(b.id) ? ' chk' : ''}"><td><input type="checkbox" data-chk="${b.id}" ${SEL.has(b.id) ? 'checked' : ''}></td><td>${fmtIcon323(b)}<b>${esc(dispTitle(b))}</b>${b.unknown ? ' <span class="badge k">à identifier</span>' : ''}</td><td>${esc(b.author)}</td><td>${esc(b.series ? b.series + (b.volume ? ' T' + b.volume : '') : '')}</td><td>${esc(b.type)}</td><td>${esc(b.genre)}</td><td>${esc(b.publisher)}</td><td>${b.year || ''}</td><td>${eur(b.price, b.priceSource)}</td><td>${b.wish ? 'Souhait' : isLoaned(b) ? `Prêté – ${esc(b.loanTo || '')}${isLate(b) ? ' (retard)' : ''}` : esc(b.status || 'À lire')}</td><td style="color:var(--gold2)">${'★'.repeat(b.rating || 0)}</td><td class="hint">${b.caseId ? esc(locOf(b)) : '—'}</td></tr>`).join('') || `<tr><td colspan="12" class="empty">Aucun ouvrage</td></tr>`);
   renderListBar();
 }
 $('#grid').onclick = e => { const b = e.target.closest('.bk'); if (b) openBook(b.dataset.id); };
@@ -686,7 +709,7 @@ $('#viewSeg').onclick = e => { const b = e.target.closest('button'); if (b) setV
 /* setupCompactFilters19() est appelée dans js/03_fiche.js, juste après sa définition */
 $('#chips').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; F.type = c.dataset.t; renderAll(); };
 [['#fStatus', 'status'], ['#fAuthor', 'author'], ['#fGenre', 'genre'], ['#fSort', 'sort']].forEach(([s, k]) => $(s).onchange = e => { F[k] = e.target.value; if (k === 'status' && F.status === '__wish' && !CAM.ghost) { CAM.ghost = true; localStorage.setItem('scanly_ghost', '1'); } renderAll(); });
-$('#fReset').onclick = () => { Object.assign(F, {q: '', type: '', status: '', author: '', genre: '', sort: 'shelf'}); aiHits = null; $('#q').value = ''; $('#fStatus').value = ''; $('#fSort').value = 'shelf'; renderAll(); };
+$('#fReset').onclick = () => { Object.assign(F, {q: '', type: '', status: '', author: '', genre: '', format: '', sort: 'shelf'}); aiHits = null; $('#q').value = ''; $('#fStatus').value = ''; $('#fSort').value = 'shelf'; renderAll(); };
 $('#q').oninput = e => { F.q = e.target.value; aiHits = null; clearTimeout(window._qt); window._qt = setTimeout(() => { renderRoom(); renderCat(); renderList(); }, 220); };
 
 /* =====================================================================
