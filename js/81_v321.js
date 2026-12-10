@@ -19,7 +19,9 @@ SP321.on = () => localStorage.getItem(SP321.KEY) !== '0';
 /* empreinte rapide (FNV-1a) de l'image : sert à savoir si la tranche est encore celle qu'on a dessinée */
 function fp321(s) { s = String(s || ''); let h = 2166136261; const st = Math.max(1, Math.floor(s.length / 4000)); for (let i = 0; i < s.length; i += st) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return s.length + ':' + (h >>> 0).toString(36); }
 const isGen321 = b => !!(b && b.spineImg && b.spineGen321 && fp321(b.spineImg) === b.spineGen321);
-const need321 = b => b && !b.wish && b.cover && !b.spineImg && SP321.on();
+const need321 = b => b && !b.wish && (b.cover || (typeof digital323 === 'function' && digital323(b))) && !b.spineImg && SP321.on();   // V3.23 : numérique sans couverture aussi
+/* V3.23 : la tranche dessinée prend exactement la forme du livre dans la pièce (bookDims) : pas d'étirement */
+const dimKey323 = b => { try { const d = bookDims(b); return d.w + 'x' + d.h; } catch (e) { return ''; } };
 
 /* proportions de la tranche : épaisseur / hauteur */
 function ratio321(b) {
@@ -47,7 +49,8 @@ function fit321(x, text, maxW, size, min, weight, fam) {
 }
 /* dessine la tranche ; renvoie {data, color} */
 async function gen321(b) {
-  const H = 720, W = Math.max(24, Math.min(250, Math.round(H * ratio321(b))));
+  let rt = ratio321(b); try { const d = bookDims(b); if (d && d.w > 0 && d.h > 0) rt = Math.min(.35, Math.max(.025, d.w / d.h)); } catch (e) {}
+  const H = 720, W = Math.max(24, Math.min(250, Math.round(H * rt)));
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
   const im = await img321(b.cover); let avg = hex321(b.color);
   if (im) {
@@ -77,9 +80,9 @@ async function gen321(b) {
   return {data: c.toDataURL('image/jpeg', .86), color: '#' + avg.map(v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join('')};
 }
 async function apply321(b, {save = true, undoable = false} = {}) {
-  if (!b || b.spineImg || !b.cover || b.wish) return false;
+  if (!b || b.spineImg || b.wish || !(b.cover || (typeof digital323 === 'function' && digital323(b)))) return false;
   const r = await gen321(b); if (!r || !r.data || b.spineImg) return false;
-  b.spineImg = r.data; b.spineGen321 = fp321(r.data); if (!b.color || b.color === '#8b6f47') b.color = r.color;
+  b.spineImg = r.data; b.spineGen321 = fp321(r.data); b.dim323 = dimKey323(b); if (!b.color || b.color === '#8b6f47') b.color = r.color;
   SP321.done++;
   if (save && books.some(o => o.id === b.id)) { const J = !undoable && typeof J70 !== 'undefined' ? J70.J : null; if (J) J.suspend++;
     try { b.updatedAt = Date.now(); await DB.put('books', b); } finally { if (J) J.suspend--; } }

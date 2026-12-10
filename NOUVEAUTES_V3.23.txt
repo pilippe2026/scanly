@@ -28,7 +28,15 @@ SCANIBOOK V3.23 – Nouveautés
   propose une fois de marquer ses livres ; les livres ajoutés ensuite dans ce meuble
   prennent ce format.
 
-4. Résumé des livres ajoutés par ISBN
+4. Livres numériques et séries : un rendu cohérent dans la pièce
+- Un livre numérique ou audio a la taille standard de son type (roman, BD, manga) :
+  les dimensions de l'édition papier ne comptent plus, l'épaisseur suit le nombre de pages.
+- Sa tranche est dessinée dans le même style que les autres (titre, auteur, tome),
+  même sans couverture, et redessinée à la bonne forme (plus d'étirement).
+- Tous les tomes d'une même série ont la même hauteur (hauteur médiane des tomes ;
+  séries papier et numériques comptées à part). Les tranches photographiées sont gardées.
+
+5. Résumé des livres ajoutés par ISBN
 - Cas « Le réveil » (ISBN 2490630563) : la notice avait titre, auteur, année et pages
   mais pas de résumé ; la recherche web n'était lancée que s'il manquait 2 champs.
 - Maintenant, un résumé manquant suffit à lancer la recherche web (clé Gemini).

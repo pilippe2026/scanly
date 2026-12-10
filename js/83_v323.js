@@ -8,7 +8,9 @@
       badge dans la fiche, icône 📱/🎧 au catalogue et en liste, filtre Filtres › Format, action « Format… » de la
       barre de sélection. Un meuble nommé « digital / numérique / Kindle / ebook / liseuse / audio » : proposition
       unique de marquer ses livres, puis les livres ajoutés dans ce meuble prennent ce format.
-   4. Résumé manquant après un ajout par ISBN : recherche web aussi quand seul le résumé manque (js/82_v322.js),
+   4. Taille 3D : numérique = taille standard du type ; même hauteur pour les tomes d'une série (bookDims,
+      js/02_piece.js) ; tranches dessinées redessinées à la bonne forme (RG323).
+   5. Résumé manquant après un ajout par ISBN : recherche web aussi quand seul le résumé manque (js/82_v322.js),
       et rattrapage en arrière-plan des livres ajoutés récemment (DESC323).
    Ce fichier ne garde que ce qui est nouveau (changement de format en lot, meubles numériques) et l'aide.
    ===================================================================== */
@@ -55,6 +57,29 @@ if (typeof DB !== 'undefined' && DB.putMany) {
   };
 }
 
+/* ---------- Livres numériques et séries : tranche dessinée à la bonne forme ----------
+   bookDims (js/02_piece.js) donne aux livres numériques la taille standard de leur type et à tous les tomes d'une série
+   la même hauteur. Une tranche DESSINÉE (V3.21, jamais une photo) dont la forme ne correspond plus (b.dim323) est
+   redessinée, sans étirement, avec le même style de texte. */
+const RG323 = {busy: false, timer: 0,
+  list() { SH323 = null; return books.filter(b => !b.wish && isGen321(b) && (digital323(b) || b.series) && b.dim323 !== dimKey323(b)); },
+  async run() {
+    if (this.busy || typeof gen321 !== 'function' || !SP321.on()) return 0; this.busy = true; let n = 0;
+    try { for (const b0 of this.list()) { const b = books.find(x => x.id === b0.id); if (!b || !isGen321(b)) continue;
+        try { const r = await gen321(b); if (!r || !r.data || !isGen321(b)) continue;
+          b.spineImg = r.data; b.spineGen321 = fp321(r.data); b.dim323 = dimKey323(b);
+          const J = typeof J70 !== 'undefined' ? J70.J : null; if (J) J.suspend++;
+          try { b.updatedAt = Date.now(); await DB.put('books', b); } finally { if (J) J.suspend--; } n++;
+        } catch (e) { console.warn('SCANIBOOK V3.23 tranche', e); }
+        await new Promise(r => setTimeout(r, 120)); }
+    } finally { this.busy = false; }
+    if (n) try { renderRoom(); } catch (e) {}
+    return n;
+  },
+  schedule(ms = 1500) { if (navigator.webdriver && !window.RG323_FORCE) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.run(), ms); }};
+{ const go = () => { if (typeof books !== 'undefined' && books.length && DB.db) RG323.schedule(6000); else setTimeout(go, 3000); };
+  setTimeout(go, 3000); }
+
 /* ---------- Résumé manquant (cas réel : « Le réveil », ISBN 2490630563, livres Kindle ajoutés par ISBN) ----------
    La notice ISBN avait titre, auteur, année, pages mais pas de résumé : V3.22 ne lançait la recherche web que si
    2 champs importants manquaient. Corrigé dans complete322 (js/82_v322.js). Ici : les livres déjà ajoutés (ISBN,
@@ -94,6 +119,7 @@ if (typeof themes51 === 'function') {
         steps: [
           {x: 'Dans la fiche, le champ « Format » (Identification) indique si le livre est papier, numérique (Kindle, Kobo, liseuse…) ou audio. Un badge 📱 ou 🎧 apparaît dans la fiche, au catalogue et dans la liste.', prep: () => fiche323(false), sel: ['#dBody #eFormat323', '#dBody']},
           {x: 'Pour en changer plusieurs d’un coup : Outils › Sélection, touchez les livres (ou « Tout le meuble »), puis « Format… ». Un meuble nommé « Livres digitaux », « Kindle »… est proposé une fois : ses livres et ceux que vous y ajoutez prennent ce format.', prep: () => { try { closeDrawer(); } catch (e) {} }, sel: '#camBar'},
+          {x: 'Dans la pièce, un livre numérique ou audio a la taille standard de son type (roman, BD, manga) et sa tranche est dessinée dans le même style que les autres. Les tomes d’une même série ont tous la même hauteur.', prep: () => { try { closeDrawer(); } catch (e) {} }, sel: ['#unit .book', '#viewport']},
           {x: 'Filtres › « Format » montre seulement les livres papier, numériques ou audio, dans la pièce, le catalogue et la liste.', prep: () => { try { closeDrawer(); } catch (e) {} }, sel: ['#filtersOpen19', '.toolbar']}]});
       th.topics.unshift({k323g: true, v: ['3.23'], t: 'Genres du livre', s: 'Liste de choix modifiable, comme les types',
         kw: 'genre genres liste choix policier fantasy science fiction renommer ajouter fusionner gerer',

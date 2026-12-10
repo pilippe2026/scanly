@@ -210,13 +210,33 @@ async function changeRows(d) {
 /* =====================================================================
    LIVRES 3D
    ===================================================================== */
+/* V3.23 : livre numérique / audio = taille standard de son type (pas de dimensions papier ni de hasard) ;
+   livres d'une même série = même hauteur (médiane des tomes du même format), cache SH323 vidé à chaque renderRoom. */
+const STD323 = {BD: 182, Comics: 182, 'Beau livre': 182, Manga: 126};
+const digital323 = b => !!b && (b.format323 === 'numerique' || b.format323 === 'audio');
+function tallSmall323(b) { return {tall: b.height === 'grande' || ['BD', 'Beau livre', 'Comics'].includes(b.type), small: b.height === 'petite' || ['Manga'].includes(b.type) || /poche|folio|pocket|j'ai lu/i.test(b.publisher || '')}; }
+function rawH323(b) {
+  if (digital323(b)) return STD323[b.type] || 154;
+  const {tall, small} = tallSmall323(b);
+  /* V3.13 : dimensions saisies en cm = proportions réelles (≈ 7 unités par cm en hauteur) */
+  return b.dimH ? Math.round(clamp(b.dimH * 7, 70, 260)) : b.hU || (tall ? 178 + hash(b.id) % 8 : small ? 126 + hash(b.id) % 8 : 150 + hash(b.id) % 22);
+}
+let SH323 = null;
+const serKey323 = b => b && b.series ? (digital323(b) ? 'n|' : 'p|') + norm(b.series) : '';
+function seriesH323(b) {
+  const k = serKey323(b); if (!k) return 0;
+  if (!SH323) { SH323 = new Map(); const g = new Map();
+    for (const o of books) { const ko = !o.wish && serKey323(o); if (!ko) continue; if (!g.has(ko)) g.set(ko, []); g.get(ko).push(rawH323(o)); }
+    for (const [key, a] of g) if (a.length > 1) { a.sort((x, y) => x - y); SH323.set(key, a[(a.length - 1) >> 1]); } }
+  return SH323.get(k) || 0;
+}
 function bookDims(b) {
-  const tall = b.height === 'grande' || ['BD', 'Beau livre', 'Comics'].includes(b.type), small = b.height === 'petite' || ['Manga'].includes(b.type) || /poche|folio|pocket|j'ai lu/i.test(b.publisher || '');
-  /* V3.13 : dimensions saisies en cm = proportions réelles (≈ 7 unités par cm en hauteur, épaisseur exagérée ×2 comme les autres tranches pour rester lisible) */
-  const h = b.dimH ? Math.round(clamp(b.dimH * 7, 70, 260)) : b.hU || (tall ? 178 + hash(b.id) % 8 : small ? 126 + hash(b.id) % 8 : 150 + hash(b.id) % 22);
-  if (b.faceOut) return {w: Math.round(h * (b.dimL && b.dimH ? clamp(b.dimL / b.dimH, .4, 1.6) : .68)), h, d: 22};
-  let w = b.dimE ? Math.round(clamp(b.dimE * 14, 5, 90)) : b.wU || {fine: 20, moyenne: 29, epaisse: 42}[b.thickness] || (b.pages ? clamp(10 + b.pages / 13, 16, 54) : 27);
-  if (!b.wU && !b.dimE && tall && !b.thickness && !b.pages) w = 18;
+  const {tall} = tallSmall323(b), dig = digital323(b);
+  const h = seriesH323(b) || rawH323(b);
+  if (b.faceOut) return {w: Math.round(h * (!dig && b.dimL && b.dimH ? clamp(b.dimL / b.dimH, .4, 1.6) : .68)), h, d: 22};
+  /* épaisseur exagérée ×2 comme les autres tranches pour rester lisible ; numérique : d'après les pages seulement */
+  let w = dig ? (b.pages ? clamp(10 + b.pages / 13, 16, 54) : 27) : b.dimE ? Math.round(clamp(b.dimE * 14, 5, 90)) : b.wU || {fine: 20, moyenne: 29, epaisse: 42}[b.thickness] || (b.pages ? clamp(10 + b.pages / 13, 16, 54) : 27);
+  if (!dig && !b.wU && !b.dimE && tall && !b.thickness && !b.pages) w = 18;
   return {w, h, d: Math.min(U.D - 10, Math.round(h * (tall ? .62 : .58)))};
 }
 function book3D(b, x, yBottom, s, dimmed) {
@@ -308,6 +328,8 @@ const rowWidth = r => r.reduce((s, b) => s + bookDims(b).w + 1 + (b.gapAfter > 0
    PIÈCE 3D (la pièce s'agrandit quand il y a beaucoup de livres)
    ===================================================================== */
 function renderRoom(resetView) {
+  SH323 = null;   // V3.23 : hauteurs de série recalculées ; tranches dessinées remises à la bonne forme (js/83_v323.js)
+  if (typeof RG323 !== 'undefined' && !RG323.busy) RG323.schedule();
   const groups = caseGroups(), q = F.q.trim();
   if (curCase !== ALL && !groups.some(g => g.id === curCase)) curCase = groups[0]?.id || '';
   if (curCase === ALL && groups.length < 2) curCase = groups[0]?.id || '';
