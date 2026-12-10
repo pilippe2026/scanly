@@ -195,7 +195,7 @@ function locateMany72(ids) {
   const L = ids.map(id => books.find(b => b.id === id)).filter(Boolean); if (!L.length) return;
   const placed = L.filter(b => caseOf(b) !== NONE), cs = [...new Set(placed.map(caseOf))];
   try { bookDirty = false; closeDrawer(); } catch (e) {} try { closeModal(); } catch (e) {}
-  setView('lib'); Object.assign(F, {q: '', type: '', status: '', author: '', genre: ''}); $('#q').value = ''; aiHits = null;
+  setView('lib'); Object.assign(F, {q: '', type: '', status: '', author: '', genre: '', format: ''}); $('#q').value = ''; aiHits = null;
   if (cs.length === 1 && curCase !== ALL) curCase = cs[0]; else if (cs.length > 1) curCase = ALL;
   renderAll(); renderRoom(true); back72(true);
   if (!placed.length) return toast(tr72('Ces fiches ne sont rangées dans aucun meuble.'), 3500);

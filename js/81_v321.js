@@ -138,15 +138,7 @@ function mark321(b) {
     const p = box.querySelector('p.hint'); if (p) p.textContent = t321('Aucun site ne publie de tranches : celle-ci est dessinée en attendant une photo.');
     box.querySelectorAll('#bIdent,#bQuad,#bStraight,#bSplit,#bSpineEdit').forEach(x => x.hidden = true);
     const tools = box.querySelector('.fiche-tools20') || box; if (!box.querySelector('#bSpine321')) { const k = document.createElement('button'); k.type = 'button'; k.className = 'btn g sm'; k.id = 'bSpine321'; k.textContent = t321('Photographier la tranche'); k.addEventListener('click', async () => { if (await prepareToolBook()) openSpine321(b); }); tools.prepend(k); } }
-  const host = $('#dBody .bk78') || ($('#dBody #b3v') && $('#dBody #b3v').parentNode);
-  const want = gen || (!b.spineImg && b.cover);
-  const old = $('#dBody #ph321'); if (old) old.remove();
-  if (!host || !want || !books.some(o => o.id === b.id)) return;
-  const v = document.createElement('div'); v.id = 'ph321'; v.className = 'ph321' + (SP321.fresh.has(b.id) ? ' new321' : '');
-  v.innerHTML = `<span>📷 ${esc(t321('Photographier :'))}</span>${b.backCover ? '' : `<button type="button" data-p321="back">${esc(t321('le dos'))}</button>`}<button type="button" data-p321="spine">${esc(t321('la tranche'))}</button>`;
-  v.addEventListener('click', async e => { const k = e.target.closest('[data-p321]'); if (!k) return; e.preventDefault(); e.stopPropagation();
-    const B = books.find(o => o.id === b.id) || b; if (!await prepareToolBook()) return; k.dataset.p321 === 'back' ? openBackTool22(B) : openSpine321(B); });
-  host.appendChild(v);
+  /* V3.23 : plus de pastille « Photographier : le dos · la tranche » sous le livre (elle réduisait le rendu 3D) : ces outils sont dans les menus du livre (Tranche › Photographier la tranche, Couverture › dos). */
 }
 { const before = openBook;
   openBook = function (idOrBook, isNew) {
@@ -154,12 +146,6 @@ function mark321(b) {
     try { if (!isNew) { const b = books.find(x => x.id === (idOrBook && idOrBook.id || idOrBook)); if (b) mark321(b); } } catch (e) { console.warn('SCANIBOOK V3.21 fiche', e); }
     return r;
   }; }
-{ const s = document.createElement('style');
-  s.textContent = '.ph321{display:-webkit-box;display:flex;-webkit-box-pack:center;justify-content:center;-webkit-box-align:center;align-items:center;flex-wrap:wrap;gap:6px;margin:6px auto 0;font:600 12px/1.2 var(--fB, system-ui)}'
-    + '.ph321 button{min-height:32px;padding:5px 12px;border-radius:999px;border:1px solid rgba(127,127,127,.4);background:rgba(255,255,255,.12);color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}'
-    + '.ph321.new321 button{border-color:var(--gold, #c9a24a);box-shadow:0 0 0 2px rgba(201,162,74,.25)}.det-top.hero29 .ph321{color:#eef2f8}'
-    + 'html.c53 .det-top.hero29 .ph321{margin-top:3px;font-size:11px}html.c53 .det-top.hero29 .ph321 button{min-height:28px;padding:4px 9px}';
-  document.head.appendChild(s); }
 
 /* ---------- Paramètres › dos ---------- */
 if (typeof settingsHTML300 === 'function') {
@@ -180,7 +166,9 @@ if (typeof themes51 === 'function') {
     const T = themesBefore321.apply(this, arguments), all = T.flatMap(t => t.topics || []);
     const p300 = all.find(p => p.k300);
     if (p300 && !p300.k321) { p300.k321 = true; p300.v = [...new Set([...(p300.v || []), '3.21'])]; p300.kw += ' tranche dessinee generee isbn photographier la tranche';
-      p300.steps.push({x: 'Livre ajouté par son ISBN : le dos est cherché tout de suite, mais aucun site ne publie de tranches. SCANIBOOK dessine donc une tranche d’après la couverture (couleurs, titre, auteur, tome). Sous le livre, « Photographier : le dos · la tranche » remplace le dessin par vos photos (4 coins, image redressée). Réglage dans Paramètres.', sel: ['#ph321', '#b3v']}); }
+      p300.steps.push({x: 'Livre ajouté par son ISBN : le dos est cherché tout de suite, mais aucun site ne publie de tranches. SCANIBOOK dessine donc une tranche d’après la couverture (couleurs, titre, auteur, tome). Touchez le livre › Tranche › « Photographier la tranche » (ou Couverture pour le dos) : vos photos remplacent le dessin (4 coins, image redressée). Réglage dans Paramètres.', sel: ['#b3v']}); }
     return T;
   };
 }
+/* V3.23 : « Photographier la tranche » rejoint le menu Tranche du livre (la pastille sous le livre est supprimée) */
+if (typeof TOOLS58 !== 'undefined' && !TOOLS58.spine.includes('#bSpine321')) TOOLS58.spine.unshift('#bSpine321');
