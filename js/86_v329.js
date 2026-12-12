@@ -74,10 +74,10 @@ if (typeof themes51 === 'function') {
   const themesBefore325 = themes51;
   themes51 = function () {
     const T = themesBefore325.apply(this, arguments), all = T.flatMap(t => t.topics || []);
-    if (all.some(p => p.k325)) return T;
+    if (all.some(p => p.knav329)) return T;
     const th = T.find(t => t.k === 'start') || T[0];
     const more = async () => { if (typeof tabs51 === 'function' && tabs51()) { openMore325(); await new Promise(r => setTimeout(r, 300)); } };
-    th.topics.unshift({k325: true, v: ['3.29'], t: 'Se repérer : une seule navigation', s: 'Onglets du bas, vues en haut, bouton Ajouter',
+    th.topics.unshift({knav329: true, v: ['3.29'], t: 'Se repérer : une seule navigation', s: 'Onglets du bas, vues en haut, bouton Ajouter',
       kw: 'navigation onglets menu vues liste catalogue series plus ajouter lectures prets souhaits tableau bord verifier cadrage',
       steps: [
         {x: 'Sur iPhone, cinq onglets en bas : Bibliothèque, Lectures, Ajouter, Prêts et « Plus ».', sel: ['#tabs29', '#viewSeg']},
