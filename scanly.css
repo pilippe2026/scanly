@@ -1214,3 +1214,8 @@ html[data-mode29=dark] .ln312-t small{color:#b8c4da}
   #themeBar .dd.th315 .pin68{margin:2px 0 4px;padding:10px 12px}
   body.th316 .undo70{display:none!important}
 }
+/* V3.24 : étiquettes du livre, suggestions repliées, mention propre au livre */
+#tags324 .own324{margin-top:8px}#tags324 .tag27.on span{opacity:.75;margin-left:4px}
+.sug324{margin-top:8px}.sug324>summary{cursor:pointer;font-size:13px;opacity:.85;padding:4px 0}
+.lab324w{margin-top:12px}.lab324w textarea{resize:vertical;min-height:44px}
+.lab324{margin-top:6px;font-size:13px;font-style:italic;color:var(--gold2,#b8894a);overflow-wrap:anywhere}
