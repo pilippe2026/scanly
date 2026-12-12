@@ -91,8 +91,8 @@ function setMode76(m) {
     if (!on) { S76.anchor = null; return; }
     const md = (k, ic, t) => `<button type="button" data-m76="${k}" class="${S76.mode === k ? 'on' : ''}" aria-pressed="${S76.mode === k}">${ic} ${T28(t)}</button>`;
     bar.insertAdjacentHTML('afterbegin', `<div class="m76">${md('tap', '☝', 'Un par un')}${md('range', '⇥', 'Du 1er au dernier')}${md('win', '▭', 'Fenêtre')}<span class="sp76"></span><button type="button" id="min76" title="${T28(S76.min ? 'Afficher la barre' : 'Replier la barre pour voir les étagères')}" aria-label="${T28('Replier')}">${S76.min ? '▴ ' + SEL.size : '▾'}</button></div>`);
-    const tip = S76.mode === 'range' ? (S76.anchor ? 'Touche maintenant le DERNIER livre de la série.' : 'Touche le PREMIER livre de la série.')
-      : S76.mode === 'win' ? 'Glisse pour tracer un cadre autour des livres à choisir.' : (IS_TOUCH ? 'Touche un livre pour le cocher ou le décocher.' : 'Clic : cocher / décocher · Maj+clic : tout depuis le dernier livre touché.');
+    const tip = S76.mode === 'range' ? (S76.anchor ? 'Touchez maintenant le DERNIER livre de la série.' : 'Touchez le PREMIER livre de la série.')
+      : S76.mode === 'win' ? 'Glissez pour tracer un cadre autour des livres à choisir.' : (IS_TOUCH ? 'Touchez un livre pour le cocher ou le décocher.' : 'Clic : cocher / décocher · Maj+clic : tout depuis le dernier livre touché.');
     const head = bar.querySelector('.m76');
     head.insertAdjacentHTML('afterend', `<span class="tip76">${T28(tip)}</span>`);
     if (SEL.size) {

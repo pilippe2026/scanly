@@ -106,17 +106,17 @@ function offer69() {
   try {
     if (localStorage.getItem(COV69.offerKey) || !navigator.onLine || $('#offer69')) return;
     const n = missing69().length; if (!n) { localStorage.setItem(COV69.offerKey, VERSION); return; }
-    if ($('#modal').classList.contains('on') || $('#help51.on') || $('#tuto41.on')) { setTimeout(offer69, 15000); return; }
+    // V3.26 : carte affichée par le gestionnaire de messages (jamais sur une fiche ouverte ni pendant la saisie)
     const d = document.createElement('div'); d.id = 'offer69'; d.setAttribute('role', 'dialog');
     d.innerHTML = `<b>${n} ${T28(n > 1 ? 'livres n’ont pas de couverture' : 'livre n’a pas de couverture')}</b><span>${T28('Voulez-vous les chercher maintenant ? La recherche se fait en arrière-plan.')}</span><div class="btns"><button type="button" class="btn p" data-o69="go">${T28('Chercher')}</button><button type="button" class="btn s" data-o69="no">${T28('Plus tard')}</button></div>`;
-    document.body.appendChild(d);
-    d.onclick = ev => { const a = ev.target.closest('[data-o69]'); if (!a) return; localStorage.setItem(COV69.offerKey, VERSION); d.remove(); if (a.dataset.o69 === 'go') coversMissing69(); else toast(T28('Plus tard : Paramètres › Chercher les couvertures manquantes'), 6000); };
+    nudge326(d);
+    d.onclick = ev => { const a = ev.target.closest('[data-o69]'); if (!a) return; localStorage.setItem(COV69.offerKey, VERSION); d.remove(); if (a.dataset.o69 === 'go') coversMissing69(); else tip326(T28('Plus tard : Paramètres › Chercher les couvertures manquantes'), 6000); };
   } catch (e) { console.warn('SCANIBOOK V2.69 offre', e); }
 }
 setTimeout(offer69, 7000);
 { const st = document.createElement('style'); st.id = 'v269css';
   st.textContent = `#offer69{position:fixed;z-index:80;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));margin:0 auto;max-width:420px;background:var(--card,#fff);color:var(--ink,#1e293b);border:1px solid rgba(15,23,42,.15);border-radius:14px;box-shadow:0 10px 30px rgba(15,23,42,.25);padding:14px 16px;display:flex;flex-direction:column;gap:6px;font-size:14px}
-#offer69 span{opacity:.8}#offer69 .btns{margin-top:4px}
+#offer69[hidden]{display:none}#offer69 span{opacity:.8}#offer69 .btns{margin-top:4px}
 @media (min-width:900px){#offer69{left:auto;right:24px;bottom:24px}}`;
   document.head.appendChild(st); }
 

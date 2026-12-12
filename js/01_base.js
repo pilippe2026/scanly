@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '3.25';
+const VERSION = '3.26';
 /* V3.25 : politique de sécurité (CSP, index.html) : plus d'attribut onerror="…" dans le HTML produit.
    <img data-oe="rm"> disparaît si l'image ne charge pas ; <img data-oe="ph" data-ph="…"> est remplacée par son HTML de secours. */
 document.addEventListener('error', e => { const t = e.target; if (!t || t.tagName !== 'IMG' || !t.dataset || !t.dataset.oe) return;
@@ -132,6 +132,34 @@ function ask312(msg, o = {}) {
   });
 }
 function toast(m, ms = 2800) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), ms); }
+/* V3.26 : gestionnaire de messages unique (MSG326). toast() = retour immédiat d'une action (inchangé).
+   tip326(texte, durée, clé) = astuce ou rappel NON urgent ; nudge326(élément) = carte de proposition (ex. couvertures manquantes).
+   Les deux attendent un écran libre : pas de fiche, fenêtre, aide, visite guidée, zoom 3D, accueil, glisser-déposer ni saisie au clavier,
+   et jamais par-dessus un autre message (toast, bandeau ↶, autre carte). Un seul à la fois ; une carte se cache dès que l'écran redevient occupé
+   (ex. une fiche s'ouvre) et revient ensuite. Vérification toutes les 0,7 s seulement tant qu'un message attend. */
+const MSG326 = {tips: [], nudges: [], gap: 0, iv: 0};
+function busy326() {
+  const a = document.activeElement, typing = !!a && a !== document.body && (a.isContentEditable || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || (a.tagName === 'INPUT' && !/^(checkbox|radio|range|button|submit|file|color|reset)$/i.test(a.type || '')));
+  return typing || document.hidden || !!document.querySelector('#drawer.on,#modal.on,#help51.on,#tuto41.on,#zoom55.on,#raf77,#ask312,#welcome.on,#w314.on,.ddw.open') || /\bz63on\b/.test(document.documentElement.className) || document.body.classList.contains('dnd');
+}
+function msgOn326() { return !!document.querySelector('#toast.on,#undo.on'); }
+function tip326(m, ms = 6000, key = '') {
+  if (key) { try { if (localStorage.getItem(key)) return; } catch (e) {} }
+  if (!MSG326.tips.some(x => x.m === m)) MSG326.tips.push({m, ms, key}); pump326();
+}
+function nudge326(el) { el.classList.add('nudge326'); el.hidden = true; document.body.appendChild(el); MSG326.nudges.push(el); pump326(); return el; }
+function pump326() {
+  const Q = MSG326; Q.nudges = Q.nudges.filter(n => n.isConnected);
+  const shown = Q.nudges.find(n => !n.hidden), busy = busy326();
+  if (shown) { if (busy || msgOn326()) shown.hidden = true; }
+  else if (!busy && !msgOn326() && Date.now() > Q.gap) {
+    const t = Q.tips.shift();
+    if (t) { if (t.key) { try { localStorage.setItem(t.key, '1'); } catch (e) {} } toast(T28(t.m), t.ms); Q.gap = Date.now() + t.ms + 1500; }
+    else if (Q.nudges[0]) Q.nudges[0].hidden = false;
+  }
+  const need = Q.tips.length || Q.nudges.length;
+  if (need && !Q.iv) Q.iv = setInterval(pump326, 700); else if (!need && Q.iv) { clearInterval(Q.iv); Q.iv = 0; }
+}
 function txtCol(hex) { if (!isHex(hex)) return '#F8F6F0'; const n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) > 150 ? '#1a1410' : '#F8F6F0'; }
 function shade(hex, f) { const n = parseInt(hex.slice(1), 16); return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(v => clamp(Math.round(v * f), 0, 255).toString(16).padStart(2, '0')).join(''); }
 function fbColor(b) { const p = ['#7d2a33','#1d3a73','#2c5d4a','#8a6a35','#4f3769','#1f5f6b','#9a4e2a','#3b3e46','#a5823f','#5e2430','#2d4f86','#6b7b3a','#c9c2b0','#e8e2d4']; return p[hash((b.title || b.id) + (b.author || '')) % p.length]; }

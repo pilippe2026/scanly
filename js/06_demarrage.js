@@ -45,9 +45,9 @@ window.addEventListener('beforeunload', e => { if (BG.running) { e.preventDefaul
   await DB.open(); await migrateImgs26(); await load(); purgeTrash(); setTimeout(gcImgs26, 15000); rt = activeTheme(); applyTheme(); renderAll(); renderRoom(true); if (window.syncBoot) setTimeout(syncBoot, 600);
   const persisted = await askPersist25(); // V2.25 : demande ET vérifie le stockage protégé
   const late = books.filter(isLate), last = localStorage.getItem('scanly_lastsave');
-  if (!cfg.key) setTimeout(() => toast('Bienvenue dans SCANIBOOK ! Commence par saisir ta clé Gemini (Paramètres).', 5000), 700);
-  else if (late.length) setTimeout(() => toast(`${late.length} prêt(s) en retard : ${late.slice(0, 3).map(b => `« ${b.title} » (${b.loanTo || '?'})`).join(', ')} – voir le Tableau de bord`, 8000), 900);
-  else if (books.length && (!last || Date.now() - new Date(last) > (persisted ? 14 : 7) * 864e5)) setTimeout(() => toast(persisted ? 'Pense à enregistrer une sauvegarde de ta bibliothèque (Ctrl+S)' : 'Stockage non protégé par le navigateur : enregistre une sauvegarde de ta bibliothèque (Paramètres › Sauvegarde et exports)', persisted ? 5000 : 8000), 900);
+  if (!cfg.key) { if (books.length) tip326('Bienvenue dans SCANIBOOK ! Commencez par saisir votre clé Gemini (Paramètres).', 5000); } // V3.26 : bibliothèque vide → rappel dans l'accueil
+  else if (late.length) setTimeout(() => tip326(`${late.length} prêt(s) en retard : ${late.slice(0, 3).map(b => `« ${b.title} » (${b.loanTo || '?'})`).join(', ')} – voir le Tableau de bord`, 8000), 900);
+  else if (books.length && (!last || Date.now() - new Date(last) > (persisted ? 14 : 7) * 864e5)) setTimeout(() => tip326(persisted ? 'Pensez à enregistrer une sauvegarde de votre bibliothèque (Ctrl+S)' : 'Stockage non protégé par le navigateur : enregistrez une sauvegarde de votre bibliothèque (Paramètres › Sauvegarde et exports)', persisted ? 5000 : 8000), 900);
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) registerSW30();
 })();
 
@@ -127,7 +127,7 @@ function openBarcode(onCode, title = 'Scanner le code-barres ISBN') {
   openModal(`<div class="dhead"><h3>${esc(title)}</h3><button class="x" data-close>×</button></div><div class="mbody">
     <div class="camwrap" style="aspect-ratio:16/9"><video id="bcVid" autoplay playsinline muted></video><div class="camframe" style="top:22%;right:14%;bottom:22%;left:14%;inset:22% 14%"><i></i><i></i><i></i><i></i></div>
       <div class="camoff" id="bcOff">${I('isbn')}<div>Activation de la caméra…</div></div></div>
-    <div class="btns"><button class="btn p" id="bcRead">Lire le code (IA)</button><label class="btn s" style="cursor:pointer">${I('img')} Photo du code-barres<input type="file" id="bcFile" accept="image/*" hidden></label><span class="hint" id="bcMsg" style="align-self:center">Présente le code-barres (au dos du livre) dans le cadre…</span></div>
+    <div class="btns"><button class="btn p" id="bcRead">Lire le code (IA)</button><label class="btn s" style="cursor:pointer">${I('img')} Photo du code-barres<input type="file" id="bcFile" accept="image/*" hidden></label><span class="hint" id="bcMsg" style="align-self:center">Présentez le code-barres (au dos du livre) dans le cadre…</span></div>
     <label class="l" style="margin-top:14px">Ou saisis l'ISBN</label>
     <div style="display:flex;gap:8px"><input class="fld" id="bcIn" placeholder="978…"><button class="btn g" id="bcOk">Valider</button></div></div>`, 'sm');
   let done = false;
@@ -145,10 +145,10 @@ function openBarcode(onCode, title = 'Scanner le code-barres ISBN') {
     readImg(resize(img, 1600, .92)); };
   (async () => {
     try { stopCam(); stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: 'environment'}, width: {ideal: 1280}, height: {ideal: 720}}, audio: false}); if (!$('#bcVid')) return stopCam(); $('#bcVid').srcObject = stream; $('#bcOff').style.display = 'none'; }
-    catch (e) { $('#bcOff').innerHTML = `${I('isbn')}<div>Caméra indisponible (${e.name === 'NotAllowedError' ? 'autorisation refusée' : 'aucune webcam'}).<br>Utilise une photo du code-barres ou la saisie.</div>`; return; }
+    catch (e) { $('#bcOff').innerHTML = `${I('isbn')}<div>Caméra indisponible (${e.name === 'NotAllowedError' ? 'autorisation refusée' : 'aucune webcam'}).<br>Utilisez une photo du code-barres ou la saisie.</div>`; return; }
     let det = null;
     if ('BarcodeDetector' in window) { try { const fm = await window.BarcodeDetector.getSupportedFormats(); if (fm.includes('ean_13')) det = new window.BarcodeDetector({formats: ['ean_13', 'ean_8', 'upc_a']}); } catch (e) {} }
-    $('#bcMsg').textContent = det ? 'Détection automatique en cours… (ou « Lire le code »)' : 'Clique sur « Lire le code » quand le code-barres est net.';
+    $('#bcMsg').textContent = det ? 'Détection automatique en cours… (ou « Lire le code »)' : 'Cliquez sur « Lire le code » quand le code-barres est net.';
     if (det) { const loop = async () => { if (done || !stream || !$('#bcVid')) return; try { const r = await det.detect($('#bcVid')); const c = r.find(x => /^97[89]\d{10}$/.test(x.rawValue)) || r[0]; if (c) return found(c.rawValue); } catch (e) {} setTimeout(loop, 300); }; loop(); }
   })();
 }
@@ -372,7 +372,7 @@ async function openQuadEditor({src, quad, title = 'Ajuster le détourage', onSav
   const bb = quadBox(Q), bw = bb.x1 - bb.x0, bh = bb.y1 - bb.y0;
   const R = {x0: clamp(bb.x0 - Math.max(.8 * bw, .12 * bh), 0, IW), y0: clamp(bb.y0 - .1 * bh, 0, IH), x1: clamp(bb.x1 + Math.max(.8 * bw, .12 * bh), 0, IW), y1: clamp(bb.y1 + .1 * bh, 0, IH)};
   openModal(`<div class="dhead"><h3>${esc(title)}</h3><button class="x" data-close>×</button></div><div class="mbody">
-    <p class="hint" style="margin-top:0">Fais glisser les 4 coins dorés sur les bords réels de la tranche (y compris si le livre penche). Les carrés au milieu des côtés déplacent un bord entier ; glisser à l'intérieur déplace tout le cadre. Pour un réglage fin : zoome (＋, pincer ou molette), une loupe apparaît pendant le déplacement ; touche un coin puis utilise les flèches pour l'ajuster au pixel près. L'aperçu montre la tranche redressée, telle qu'elle apparaîtra sur l'étagère.</p>
+    <p class="hint" style="margin-top:0">Faites glisser les 4 coins dorés sur les bords réels de la tranche (y compris si le livre penche). Les carrés au milieu des côtés déplacent un bord entier ; glisser à l'intérieur déplace tout le cadre. Pour un réglage fin : zoome (＋, pincer ou molette), une loupe apparaît pendant le déplacement ; touche un coin puis utilise les flèches pour l'ajuster au pixel près. L'aperçu montre la tranche redressée, telle qu'elle apparaîtra sur l'étagère.</p>
     <div class="fe20-wrap"><div class="fe20-area" id="qeArea"></div><div class="fe20-side"><div class="hint">Aperçu redressé</div><img id="qePrev" alt=""></div></div>
     ${fineToolbar20()}
     <div class="btns"><button class="btn s" id="qeAuto">Détection automatique</button><button class="btn s" id="qeStraight">Rectangle droit</button><span class="tsp"></span><button class="btn s" data-close>Annuler</button><button class="btn g" id="qeOk">Appliquer</button></div></div>`);

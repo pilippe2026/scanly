@@ -77,16 +77,17 @@
   document.addEventListener('touchend', e => { if (!sw) return; const t = e.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y; const s1 = sw; sw = null;
     if (Date.now() - s1.time < 600 && Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy) && typeof goNav === 'function' && NAV.cur) goNav(dx < 0 ? 1 : -1); }, {passive: true});
   // astuces adaptées
-  const tip = document.querySelector('#welcome p'); if (tip) tip.textContent = 'Photographie les tranches de tes livres, BD ou mangas avec ton iPhone ou ton iPad : SCANIBOOK les reconnaît et les range sur tes étagères.';
+  const tip = document.querySelector('#welcome p'); if (tip) tip.textContent = 'Photographiez les tranches de vos livres, BD ou mangas avec votre iPhone ou votre iPad : SCANIBOOK les reconnaît et les range sur vos étagères.';
   const w1 = document.querySelector('.wcard[data-act=cam] span'); if (w1) w1.textContent = 'Appareil photo';
   const w2 = document.querySelector('.wcard[data-act=imp] span'); if (w2) w2.textContent = 'Depuis Photos ou Fichiers';
 })();
-/* installation sur l'écran d'accueil (iOS) : rappel une seule fois */
-(function () {
+/* installation sur l'écran d'accueil (iOS) : rappel une seule fois. V3.26 : seulement après le premier livre
+   (appelé par renderRoom quand la bibliothèque n'est plus vide), par le gestionnaire de messages. */
+function a2hs326() {
+  if (a2hs326.done) return; a2hs326.done = true;
   const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-  if (IS_IOS && !standalone && !localStorage.getItem('scanly_a2hs')) { localStorage.setItem('scanly_a2hs', '1');
-    setTimeout(() => toast('Astuce : Partager ⬆ puis « Sur l\'écran d\'accueil » pour installer SCANIBOOK comme une app', 8000), 2500); }
-})();
+  if (IS_IOS && !standalone) tip326('Astuce : touchez Partager ⬆ puis « Sur l\'écran d\'accueil » pour installer SCANIBOOK comme une app', 8000, 'scanly_a2hs');
+}
 
 (function(){const lib=document.getElementById('v-lib'),btn=document.getElementById('smartMode');let quick=localStorage.getItem('scanly_smart_read')==='1';function update(){lib.classList.toggle('smart-read',quick);btn.setAttribute('aria-pressed',String(quick));btn.classList.toggle('on',quick);btn.textContent=quick?'Immersion 3D':'Lecture rapide';btn.title=quick?'Revenir aux perspectives 3D':'Vue frontale et effets réduits';}btn.addEventListener('click',function(e){e.stopPropagation();quick=!quick;localStorage.setItem('scanly_smart_read',quick?'1':'0');update();});update();})();
 /* SCANIBOOK V2.20 – détourage précis.
@@ -305,9 +306,9 @@ function locateBook20(id) {
 
 /* ---------- Étagère : menu (clic sur ⇕) et suppression ---------- */
 function openShelves21() {
-  const c = cases.find(x => x.id === curCase); if (!c) return toast('Choisis d’abord un meuble');
+  const c = cases.find(x => x.id === curCase); if (!c) return toast('Choisissez d’abord un meuble');
   const n = rowsCount({...c, bs: books.filter(b => b.caseId === c.id)});
-  openModal(`<div class="dhead"><h3 data-no-i18n>Étagères – ${esc(c.name)}</h3><button class="x" data-close>×</button></div><div class="mbody"><p class="hint">Choisis l’étagère (1 = en haut).</p><div class="shelfmenu20">${Array.from({length: n}, (_, i) => { const k = books.filter(b => b.caseId === c.id && (b.row || 1) === i + 1 && !b.wish).length; return `<button type="button" class="btn s" data-sh21="${i + 1}">Étagère ${i + 1} · ${k} livre${k > 1 ? 's' : ''}</button>`; }).join('')}</div></div>`, 'sm');
+  openModal(`<div class="dhead"><h3 data-no-i18n>Étagères – ${esc(c.name)}</h3><button class="x" data-close>×</button></div><div class="mbody"><p class="hint">Choisissez l’étagère (1 = en haut).</p><div class="shelfmenu20">${Array.from({length: n}, (_, i) => { const k = books.filter(b => b.caseId === c.id && (b.row || 1) === i + 1 && !b.wish).length; return `<button type="button" class="btn s" data-sh21="${i + 1}">Étagère ${i + 1} · ${k} livre${k > 1 ? 's' : ''}</button>`; }).join('')}</div></div>`, 'sm');
   $('#mbox').onclick = e => { const t = e.target.closest('[data-sh21]'); if (t) { closeModal(); openShelfMenu20(c.id + '|' + t.dataset.sh21); } };
 }
 function openShelfMenu20(key) {

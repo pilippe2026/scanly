@@ -30,7 +30,7 @@ function renderThemeBar() {
   // V3.15 : univers rangés par catégorie, avec vignette (chargée seulement quand le menu s'ouvre : loading="lazy")
   // V3.16 : sur iPhone le menu devient un panneau (titre, ✕, raccourcis de catégorie, grille de vignettes) qui tient entre le haut de la pièce et la barre d'onglets
   const G = themeGroups();
-  $('#themeBar').innerHTML = `<div class="ddw down right"><button class="ddt" data-dd title="${esc(tip)}">${I(rt)}<span class="lb">${THEMES[rt].short || THEMES[rt].name}</span><span class="car">▾</span></button><div class="dd th315">` +
+  $('#themeBar').innerHTML = `<div class="ddw down right"><button class="ddt" data-dd title="${esc(tip)}">${I(rt)}<span class="k326">${T28('Ambiance :')}</span><span class="lb">${THEMES[rt].short || THEMES[rt].name}</span><span class="car">▾</span></button><div class="dd th315">` +
     `<div class="top316"><div class="hd316"><b>Choisir un univers</b><button class="x316" data-x316 aria-label="Fermer" title="Fermer">✕</button></div><div class="ch316">` + G.map(g => `<button data-jump316="${g.k}">${esc(g.short || g.name)}</button>`).join('') + '</div></div>' +
     (kc && kc.theme ? `<button data-pin class="pin68" title="Ce meuble reprend l'univers général">↺ <span class="lb">Univers général</span></button>` : '') + G.map(g => `<span class="ddh315" data-g316="${g.k}">${esc(g.name)}</span><div class="ddg315">` + g.keys.map(k => { const t = THEMES[k];
       return `<button data-theme="${k}" class="${k === rt ? 'on' : ''}" title="${esc(t.tip || 'Univers ' + t.name)}"><img class="tv315" src="${t.thumb}" width="240" height="160" alt="" loading="lazy" decoding="async"><span class="lb">${t.name}</span></button>`; }).join('') + '</div>').join('') +
@@ -183,9 +183,9 @@ function renderCaseBar(groups) {
   const q = F.q.trim(), hitsOf = g => q ? g.bs.filter(b => matchQ(b, q) && passF(b)).length : 0, ownN = g => g.bs.filter(b => !b.wish).length;
   const allHits = groups.reduce((s, g) => s + hitsOf(g), 0), kc = cases.find(c => c.id === curCase);
   const curName = curCase === ALL ? 'Vue d\'ensemble' : (groups.find(g => g.id === curCase)?.name || 'Meubles'), curN = curCase === ALL ? books.filter(b => !b.wish).length : (groups.find(g => g.id === curCase) ? ownN(groups.find(g => g.id === curCase)) : 0);
-  $('#caseBar').innerHTML = `<div class="ddw down left"><button class="ddt" data-dd title="Choisir un meuble, la vue d'ensemble, ajouter un meuble ou une étagère">${I('shelfI')} ${curCase === ALL || !groups.find(g => g.id === curCase) ? esc(curName) : nm28(groups.find(g => g.id === curCase))} <span class="n">${curN}</span>${allHits ? `<span class="hitn">${allHits}</span>` : ''}<span class="car">▾</span></button><div class="dd">` + (aiHits ? `<button data-case="__clearai" class="ai" title="Revenir à l'affichage normal">Sélection IA (${aiHits.size}) ✕</button><span class="sep"></span>` : '') +
+  $('#caseBar').innerHTML = `<div class="ddw down left"><button class="ddt" data-dd title="Choisir un meuble, la vue d'ensemble, ajouter un meuble ou une étagère">${I('shelfI')} ${curCase === ALL || !groups.find(g => g.id === curCase) ? esc(curName) : `<span class="k326">${T28('Meuble :')}</span> ` + nm28(groups.find(g => g.id === curCase))} <span class="n">${curN}</span>${allHits ? `<span class="hitn">${allHits}</span>` : ''}<span class="car">▾</span></button><div class="dd">` + (aiHits ? `<button data-case="__clearai" class="ai" title="Revenir à l'affichage normal">Sélection IA (${aiHits.size}) ✕</button><span class="sep"></span>` : '') +
     (groups.length > 1 ? `<button data-case="${ALL}" class="${curCase === ALL ? 'on' : ''}" title="Tous les meubles réunis en un seul, par zones">Vue d'ensemble<span class="n">${books.filter(b => !b.wish).length}</span>${allHits ? `<span class="hitn">${allHits}</span>` : ''}</button><span class="sep"></span>` : '') +
-    groups.map(g => { const h = hitsOf(g); return `<button data-case="${g.id}" class="${g.id === curCase ? 'on' : ''}" title="Glisse un livre ici pour le déplacer dans ce meuble">${nm28(g)}<span class="n">${ownN(g)}</span>${h ? `<span class="hitn">${h}</span>` : ''}</button>`; }).join('') +
+    groups.map(g => { const h = hitsOf(g); return `<button data-case="${g.id}" class="${g.id === curCase ? 'on' : ''}" title="Glissez un livre ici pour le déplacer dans ce meuble">${nm28(g)}<span class="n">${ownN(g)}</span>${h ? `<span class="hitn">${h}</span>` : ''}</button>`; }).join('') +
     `<button data-case="__add" title="Nouveau meuble">＋ Meuble</button>` +
     (kc ? `<span class="sep"></span><div class="rowb"><button data-rows="-1" title="Retirer la dernière étagère (si elle est vide)">−</button><span class="rn">${rowsCount({...kc, bs: books.filter(b => b.caseId === kc.id)})} étagères</span><button data-rows="1" title="Ajouter une étagère à ce meuble">＋ Étagère</button></div><button data-shelves21="1" title="Choisir une étagère : sélectionner, vider ou supprimer">Gérer / supprimer une étagère…</button><button data-sel21="1" title="Toucher des livres pour les déplacer ou les supprimer">☑ Sélectionner des livres</button><button data-w314="1" title="Largeur automatique (plus large étagère) ou réglée à la main">↔ Largeur du meuble <span class="n">${kc.w314 > 0 ? Math.max(1, Math.round(kc.w314 / 28)) + ' ' + T28('livres') : T28('auto')}</span></button>` : '') + '</div></div>';
 }
@@ -193,7 +193,7 @@ $('#caseBar').onclick = async e => {
   const rb = e.target.closest('[data-rows]'); if (rb) return changeRows(+rb.dataset.rows);
   if (e.target.closest('[data-shelves21]')) return openShelves21();
   if (e.target.closest('[data-w314]')) { if (typeof openWidth314 === 'function') openWidth314(curCase); return; }
-  if (e.target.closest('[data-sel21]')) { CAM.sel = true; renderRoom(); return toast('Touche les livres à sélectionner, puis Supprimer ou Déplacer dans la barre du bas', 4500); }
+  if (e.target.closest('[data-sel21]')) { CAM.sel = true; renderRoom(); return toast('Touchez les livres à sélectionner, puis Supprimer ou Déplacer dans la barre du bas', 4500); }
   const b = e.target.closest('[data-case]'); if (!b) return;
   if (b.dataset.case === '__clearai') { aiHits = null; return renderRoom(); }
   if (b.dataset.case === '__add') { const n = prompt('Nom du nouveau meuble :', 'Bureau – Étagère'); if (!n) return; curCase = (await newCase(n)).id; }
@@ -341,6 +341,11 @@ function renderRoom(resetView) {
   renderCaseBar(groups); renderThemeBar(); renderSelBar();
   $('#caseBar').style.display = 'flex';
   $('#welcome').classList.toggle('on', !books.length);
+  // V3.26 : premier lancement = accueil seul (barres Meuble / Ambiance / outils masquées tant que la bibliothèque est vide) ;
+  // rappel de la clé Gemini dans l'accueil ; astuce d'installation proposée après le premier livre.
+  document.documentElement.classList.toggle('empty326', !books.length);
+  { const k = $('#wkey326'); if (k) k.hidden = !!cfg.key; }
+  if (books.length && typeof a2hs326 === 'function') a2hs326();
   const dimmed = b => aiHits ? !aiHits.has(b.id) : !(passF(b) && matchQ(b, q));
   const T = THEMES[rt].unit, W0 = T.w, H0 = T.h, TOP = 46, GAP = 22;
   const dz = (cid, row, x, y, w, h) => `<div class="dropz" data-case="${cid}" data-row="${row}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;transform:translateZ(${U.D / 2}px)"></div>`;
@@ -412,10 +417,10 @@ $('#unit').addEventListener('mousemove', e => {
   const bk = e.target.closest('.book'), t = $('#tip'); if (!bk || drag || pan) { t.style.display = 'none'; return; }
   const b = books.find(x => x.id === bk.dataset.id); if (!b) return;
   const cn = cases.find(c => c.id === b.caseId)?.name;
-  t.innerHTML = `<b>${esc(dispTitle(b))}${b.volume && !norm(b.title).includes(String(b.volume)) ? ' – T' + b.volume : ''}</b><div class="m">${esc(b.author || (b.unknown ? 'Clique pour compléter la fiche' : 'Auteur inconnu'))}</div><div class="m">${[b.type, b.year, b.publisher].filter(Boolean).map(esc).join(' · ')}</div>${curCase === ALL && cn ? `<div class="m">${esc(cn)}</div>` : ''}${b.wish ? '<div style="color:var(--gold)">Liste de souhaits</div>' : ''}${isLoaned(b) ? `<div style="color:#ff9b8a">Prêté${b.loanTo ? ' à ' + esc(b.loanTo) : ''}${isLate(b) ? ' – en retard' : ''}</div>` : ''}${b.price && !b.wish ? `<div style="color:var(--gold)">${eur(b.price, b.priceSource)}</div>` : ''}<div class="m" style="margin-top:4px;font-size:10px">Clic : fiche · Double-clic : zoom · Glisser : déplacer · Ctrl+clic : sélectionner</div>`;
+  t.innerHTML = `<b>${esc(dispTitle(b))}${b.volume && !norm(b.title).includes(String(b.volume)) ? ' – T' + b.volume : ''}</b><div class="m">${esc(b.author || (b.unknown ? 'Cliquez pour compléter la fiche' : 'Auteur inconnu'))}</div><div class="m">${[b.type, b.year, b.publisher].filter(Boolean).map(esc).join(' · ')}</div>${curCase === ALL && cn ? `<div class="m">${esc(cn)}</div>` : ''}${b.wish ? '<div style="color:var(--gold)">Liste de souhaits</div>' : ''}${isLoaned(b) ? `<div style="color:#ff9b8a">Prêté${b.loanTo ? ' à ' + esc(b.loanTo) : ''}${isLate(b) ? ' – en retard' : ''}</div>` : ''}${b.price && !b.wish ? `<div style="color:var(--gold)">${eur(b.price, b.priceSource)}</div>` : ''}<div class="m" style="margin-top:4px;font-size:10px">Clic : fiche · Double-clic : zoom · Glisser : déplacer · Ctrl+clic : sélectionner</div>`;
   t.style.display = 'block'; t.style.left = Math.min(e.clientX + 16, innerWidth - 300) + 'px'; t.style.top = Math.min(e.clientY + 16, innerHeight - 150) + 'px';
 });
-$('#welcome').addEventListener('click', e => { const c = e.target.closest('[data-act]'); if (!c) return; ({cam: () => openScan(null, 'cam'), imp: () => openScan(null, 'imp'), add: addManual})[c.dataset.act](); });
+$('#welcome').addEventListener('click', e => { const c = e.target.closest('[data-act]'); if (!c) return; ({cam: () => openScan(null, 'cam'), imp: () => openScan(null, 'imp'), add: addManual, key: () => openSettings()})[c.dataset.act](); });
 window.addEventListener('resize', () => applyView());
 
 /* =====================================================================
@@ -427,7 +432,7 @@ function renderSelBar() {
   const bar = $('#selBar'); if (!SEL.size && !CAM.sel) { bar.classList.remove('on'); return; }
   bar.classList.add('on');
   const done = CAM.sel ? '<button class="btn s sm" id="selDone">Terminer la sélection</button>' : '';
-  if (!SEL.size) { bar.innerHTML = `<b>Mode sélection</b><span class="hint" style="color:#c9d3e6">Touche des livres, ou « ☐ Étagère n » pour toute une étagère.</span><button class="btn s sm" id="selCase2" title="Sélectionner tous les livres du meuble affiché">Tout le meuble</button>${done}`; }
+  if (!SEL.size) { bar.innerHTML = `<b>Mode sélection</b><span class="hint" style="color:#c9d3e6">Touchez des livres, ou « ☐ Étagère n » pour toute une étagère.</span><button class="btn s sm" id="selCase2" title="Sélectionner tous les livres du meuble affiché">Tout le meuble</button>${done}`; }
   else bar.innerHTML = `<b>${SEL.size} livre${SEL.size > 1 ? 's' : ''} sélectionné${SEL.size > 1 ? 's' : ''}</b><span class="hint" style="color:#c9d3e6">Déplacer vers</span>
     <select id="selCase">${caseOptions(cases.some(c => c.id === curCase) ? curCase : '')}</select><span class="hint" style="color:#c9d3e6">étagère</span><input id="selRow" type="number" min="1" max="15" value="1" style="width:56px">
     <button class="btn g sm" id="selGo">Déplacer</button><select id="selFmt323" title="Format des livres sélectionnés"><option value="">Format…</option>${FORMATS323.map(([v, t, i]) => `<option value="${v || 'papier'}">${i} ${t}</option>`).join('')}</select><button class="btn k sm" id="selDel">Supprimer (${SEL.size})</button><button class="btn s sm" id="selCase2" title="Sélectionner tous les livres du meuble affiché">Tout le meuble</button><button class="btn s sm" id="selClear">Tout désélectionner</button>${done}`;
@@ -563,10 +568,10 @@ function sortCmp(key) {
     color: (a, b) => hueOf(colOf(a)) - hueOf(colOf(b)), year: (a, b) => (a.year || 9999) - (b.year || 9999) || ser(a, b)}[key];
 }
 function openSortMenu() {
-  if (!cases.length || curCase === NONE) return toast('Choisis d\'abord un meuble à ranger');
+  if (!cases.length || curCase === NONE) return toast('Choisissez d\'abord un meuble à ranger');
   const scope = curCase === ALL ? 'chaque meuble (séparément)' : `le meuble « ${esc(cases.find(c => c.id === curCase)?.name || '')} »`;
   openModal(`<div class="dhead"><h3>Rangement automatique</h3><button class="x" data-close>×</button></div><div class="mbody">
-    <p class="hint">Réorganise ${scope}. Les livres se déplacent sous tes yeux ; <b>↶ Annuler</b> (Ctrl+Z) revient en arrière à tout moment.</p>
+    <p class="hint">Réorganisez ${scope}. Les livres se déplacent sous vos yeux ; <b>↶ Annuler</b> (Ctrl+Z) revient en arrière à tout moment.</p>
     <div class="btns"><button class="btn g" data-sort="photo">${SORTS.photo}</button></div>
     <p class="hint">Remet chaque livre importé à l'étagère et à la place qu'il occupait sur la photo. Les livres ajoutés à la main restent à la suite.</p>
     <div class="btns">${Object.entries(SORTS).filter(([k]) => k !== 'photo').map(([k, v]) => `<button class="btn s" data-sort="${k}">${v}</button>`).join('')}</div>
@@ -730,7 +735,7 @@ function seriesGroups() {
 }
 function renderSeries() {
   const S = seriesGroups(), el = $('#v-series');
-  if (!S.length) { el.innerHTML = '<div class="empty">Aucune série détectée.<br>Renseigne « Série » et « Tome » dans les fiches (le scan le fait automatiquement pour les BD et mangas).</div>'; return; }
+  if (!S.length) { el.innerHTML = '<div class="empty">Aucune série détectée.<br>Renseignez « Série » et « Tome » dans les fiches (le scan le fait automatiquement pour les BD et mangas).</div>'; return; }
   const totalMiss = S.reduce((a, s) => a + s.miss.filter(v => !s.wish.has(v)).length, 0);
   el.innerHTML = `<div class="stats"><div class="stat"><b>${S.length}</b><span>séries</span></div><div class="stat"><b>${S.filter(s => !s.miss.length).length}</b><span>complètes</span></div><div class="stat g"><b>${S.reduce((a, s) => a + s.miss.length, 0)}</b><span>tomes manquants</span></div><div class="stat"><b>${books.filter(b => b.wish).length}</b><span>souhaits</span></div>
     <div style="display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap"><button class="btn s" id="srAI">Nombre de tomes parus (IA)</button><button class="btn g" id="srAllWish" ${totalMiss ? '' : 'disabled'}>Tous les manquants → souhaits (${totalMiss})</button></div></div>
@@ -740,9 +745,9 @@ function renderSeries() {
         <div class="pbar"><i style="width:${pct}%"></i></div>
         <div class="vols">${Array.from({length: s.max}, (_, k) => { const v = k + 1, ob = s.items.find(b => b.volume === v && !b.wish), wb = s.items.find(b => b.volume === v && b.wish);
           return ob ? `<span class="vol own" data-open="${ob.id}" title="Tome ${v} – ${esc(ob.title)}" style="background:${colOf(ob)};color:${txtCol(colOf(ob))}">${v}</span>`
-            : wb ? `<span class="vol wish" data-open="${wb.id}" title="Tome ${v} – dans ta liste de souhaits">${v}</span>`
+            : wb ? `<span class="vol wish" data-open="${wb.id}" title="Tome ${v} – dans votre liste de souhaits">${v}</span>`
             : `<span class="vol miss" data-addwish="${esc(s.key)}|${v}" title="Tome ${v} manquant – clic : ajouter aux souhaits">${v}</span>`; }).join('')}</div>
-        ${s.miss.length ? `<div class="hint" style="margin-top:6px">Manquants : ${s.miss.slice(0, 25).join(', ')}${s.miss.length > 25 ? '…' : ''}</div>` : `<div class="hint" style="margin-top:6px;color:var(--ok)">Série complète${s.meta.total ? '' : ' (d\'après tes tomes)'}</div>`}</div>`; }).join('')}</div>`;
+        ${s.miss.length ? `<div class="hint" style="margin-top:6px">Manquants : ${s.miss.slice(0, 25).join(', ')}${s.miss.length > 25 ? '…' : ''}</div>` : `<div class="hint" style="margin-top:6px;color:var(--ok)">Série complète${s.meta.total ? '' : ' (d\'après vos tomes)'}</div>`}</div>`; }).join('')}</div>`;
 }
 async function addWish(key, v, batch = false) {
   const s = seriesGroups().find(x => x.key === key); if (!s || s.own.has(v) || s.wish.has(v)) return;
@@ -752,7 +757,7 @@ async function addWish(key, v, batch = false) {
     color: ref.color, thickness: ref.thickness, height: ref.height, hU: ref.hU, wU: ref.wU, caseId: ref.caseId || null, row: ref.row || 1, position: (ref.position || 0) + (lower ? .5 : -.5)});
   books.push(b); renumber(b.caseId, b.row);
   await DB.putMany('books', books.filter(x => x.caseId === b.caseId && (x.row || 1) === b.row));
-  if (!batch) { if (!CAM.ghost) { CAM.ghost = true; localStorage.setItem('scanly_ghost', '1'); } renderAll(); toast(`Tome ${v} ajouté à ta liste de souhaits`); }
+  if (!batch) { if (!CAM.ghost) { CAM.ghost = true; localStorage.setItem('scanly_ghost', '1'); } renderAll(); toast(`Tome ${v} ajouté à votre liste de souhaits`); }
 }
 async function seriesAI() {
   const S = seriesGroups(); if (!S.length) return; const btn = $('#srAI'); btn.innerHTML = '<span class="spin"></span> Interrogation de l\'IA…';
@@ -770,10 +775,10 @@ $('#v-series').onclick = async e => {
   if (e.target.closest('#srAI')) return seriesAI();
   if (e.target.closest('#srAllWish')) {
     const todo = seriesGroups().flatMap(s => s.miss.filter(v => !s.wish.has(v)).map(v => [s.key, v])); if (!todo.length) return;
-    if (todo.length > 20 && !await ask312(`Ajouter ${todo.length} tomes manquants à ta liste de souhaits ?`)) return;
+    if (todo.length > 20 && !await ask312(`Ajouter ${todo.length} tomes manquants à votre liste de souhaits ?`)) return;
     for (const [k, v] of todo) await addWish(k, v, true);
     if (!CAM.ghost) { CAM.ghost = true; localStorage.setItem('scanly_ghost', '1'); }
-    renderAll(); toast(`${todo.length} tome(s) ajouté(s) à ta liste de souhaits`);
+    renderAll(); toast(`${todo.length} tome(s) ajouté(s) à votre liste de souhaits`);
   }
 };
 
@@ -816,21 +821,21 @@ function renderDash() {
   const S = seriesGroups(), dups = findDuplicates(), last = localStorage.getItem('scanly_lastsave');
   $('#v-dash').innerHTML = `<div class="stats">
       <div class="stat"><b>${own.length}</b><span>ouvrages</span></div>
-      <div class="stat g"><b>${val ? Math.round(val).toLocaleString('fr-FR') + ' €' : '—'}</b><span>valeur estimée</span></div>
+      ${val ? `<div class="stat g"><b>${Math.round(val).toLocaleString('fr-FR')} €</b><span>valeur estimée</span></div>` : ''}
       <div class="stat"><b>${own.filter(b => b.status === 'Lu').length}</b><span>lus au total</span></div>
       <div class="stat"><b>${own.filter(b => (b.readDate || '').startsWith(y)).length}</b><span>lus en ${y}</span></div>
       <div class="stat"><b>${S.filter(s => !s.miss.length).length}/${S.length}</b><span>séries complètes</span></div>
       <div class="stat ${unk.length ? 'k' : ''}"><b>${unk.length}</b><span>à identifier</span></div>
-      <div class="stat ${late.length ? 'k' : ''}"><b>${loans.length}${late.length ? ` <small style="font-size:12px">(${late.length} en retard)</small>` : ''}</b><span>prêts en cours</span></div>
-      <div class="stat"><b style="font-size:15px">${last ? new Date(last).toLocaleDateString('fr-FR') : 'jamais'}</b><span>dernière sauvegarde</span></div>
+      <div class="stat ${late.length ? 'k' : ''}"><b>${loans.length}</b><span>${late.length ? `prêts en cours (${late.length} en retard)` : 'prêts en cours'}</span></div>
+      <div class="stat"><b>${last ? new Date(last).toLocaleDateString('fr-FR', {day: 'numeric', month: 'short'}) : 'jamais'}</b><span>dernière sauvegarde</span></div>
     </div>
     <div class="dgrid">
-      ${unk.length ? `<div class="dcard wide"><h3>Livres à identifier (${unk.length})</h3><p class="hint">Tranches non lues par l'IA lors du scan : ouvre la fiche pour voir la photo de la tranche et compléter le titre (ou « Identifier avec l'IA »).</p><div style="display:flex;gap:6px;flex-wrap:wrap">${unk.map(b => `<button class="btn s sm" data-open="${b.id}" style="padding:4px">${b.spineImg ? `<img src="${spineURL(b)}" style="height:60px;max-width:26px;object-fit:cover;border-radius:2px">` : '?'}</button>`).join('')}</div></div>` : ''}
+      ${unk.length ? `<div class="dcard wide"><h3>Livres à identifier (${unk.length})</h3><p class="hint">Tranches non lues par l'IA lors du scan : ouvrez la fiche pour voir la photo de la tranche et compléter le titre (ou « Identifier avec l'IA »).</p><div style="display:flex;gap:6px;flex-wrap:wrap">${unk.map(b => `<button class="btn s sm" data-open="${b.id}" style="padding:4px">${b.spineImg ? `<img src="${spineURL(b)}" style="height:60px;max-width:26px;object-fit:cover;border-radius:2px">` : '?'}</button>`).join('')}</div></div>` : ''}
       <div class="dcard"><h3>Répartition par type</h3>${donutSVG(countBy(own, b => b.type || 'Autre'))}</div>
       <div class="dcard"><h3>Genres principaux</h3>${barsSVG(countBy(own, b => b.genre).slice(0, 8))}</div>
-      <div class="dcard"><h3>Livres lus par année</h3>${barsSVG(readY, {color: '#0B1F44'})}<p class="hint">Basé sur la date « Lu le » (remplie automatiquement quand tu passes un livre en « Lu »).</p></div>
+      <div class="dcard"><h3>Livres lus par année</h3>${barsSVG(readY, {color: '#0B1F44'})}<p class="hint">Basé sur la date « Lu le » (remplie automatiquement quand vous passez un livre en « Lu »).</p></div>
       <div class="dcard"><h3>Époque de publication</h3>${barsSVG(dec, {color: '#64748B'})}</div>
-      <div class="dcard"><h3>Valeur estimée par type</h3>${barsSVG(valType, {fmt: v => v.toLocaleString('fr-FR') + ' €'})}</div>
+      ${valType.length ? `<div class="dcard"><h3>Valeur estimée par type</h3>${barsSVG(valType, {fmt: v => v.toLocaleString('fr-FR') + ' €'})}</div>` : ''}
       <div class="dcard"><h3>Auteurs les plus présents</h3>${barsSVG(countBy(own, b => (b.author || '').split(',')[0].trim() || null).slice(0, 8), {color: '#b8915b'})}</div>
       <div class="dcard wide"><h3>Prêts en cours (${loans.length})</h3>${loans.length ? `<table class="mini"><tr><th>Ouvrage</th><th>Prêté à</th><th>Depuis le</th><th>Retour prévu</th><th></th></tr>${loans.map(b => `<tr><td><b>${esc(b.title)}</b></td><td>${esc(b.loanTo || '—')}</td><td>${fmtD(b.loanDate)}</td><td style="${isLate(b) ? 'color:var(--ko);font-weight:700' : ''}">${fmtD(b.loanDue)}${isLate(b) ? ' – en retard' : ''}</td><td style="text-align:right"><button class="btn s sm" data-open="${b.id}">Fiche</button> <button class="btn g sm" data-ret="${b.id}">Rendu</button></td></tr>`).join('')}</table>` : '<p class="hint">Aucun prêt en cours. Pour prêter un livre : ouvre sa fiche et renseigne « Prêté à ».</p>'}</div>
       <div class="dcard wide"><h3>Doublons et éditions différentes</h3>${dups.length ? dups.map(g => dupGroupHTML(g.kind, g.items)).join('') : '<p class="hint">Aucun doublon évident (même titre, même auteur).</p>'}
@@ -850,7 +855,7 @@ ${own.map(b => `${b.id} | ${b.title}${b.volume ? ' T' + b.volume : ''} | ${b.aut
 }
 $('#v-dash').onclick = async e => {
   const o = e.target.closest('[data-open]'); if (o) return openBook(o.dataset.open);
-  const r = e.target.closest('[data-ret]'); if (r) { const b = books.find(x => x.id === r.dataset.ret); if (!b) return; returnLoan(b); await saveBook(b); renderAll(); return toast(`« ${b.title} » est revenu dans ta bibliothèque`); }
+  const r = e.target.closest('[data-ret]'); if (r) { const b = books.find(x => x.id === r.dataset.ret); if (!b) return; returnLoan(b); await saveBook(b); renderAll(); return toast(`« ${b.title} » est revenu dans votre bibliothèque`); }
   const d = e.target.closest('[data-del]'); if (d) { const b = books.find(x => x.id === d.dataset.del); if (b) { dupAIhtml = ''; await deleteBooks([b.id], 'Doublon'); } return; }
   if (e.target.closest('#dbAI')) dupAI();
 };

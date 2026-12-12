@@ -12,7 +12,7 @@ function closeModal() { if(modalLeaveGuard&&!modalLeaveGuard())return false;moda
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) closeModal(); });
 function stopCam() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } }
 function openScan(caseId = null, mode = '') {
-  if (!cfg.key) { toast('Ajoute d\'abord ta clé Gemini'); return openSettings(); }
+  if (!cfg.key) { toast('Ajoutez d\'abord votre clé Gemini'); return openSettings(); }
   shots = []; detected = [];
   const sel = caseId || defaultCase() || '__new';
   openModal(`<div class="dhead"><h3>Scanner des tranches de livres</h3><button class="x" data-close>×</button></div><div class="mbody">
@@ -26,7 +26,7 @@ function openScan(caseId = null, mode = '') {
         <button class="shoot" id="shoot" title="Prendre la photo (Espace)"></button>
         <button class="btn s sm" id="burstBtn" style="position:absolute;bottom:26px;right:14px;display:none" title="4 photos successives en glissant vers la droite, assemblées automatiquement">Rafale ×4</button>
         <div class="burst" id="burstCd"></div></div>
-      <label class="drop" id="drop" for="fileIn">${I('img')}<b>Importer des photos</b><span>Clique ou glisse-dépose des images</span><span class="hint">Astuce : 1 photo par étagère, bien de face, sans reflet</span></label>
+      <label class="drop" id="drop" for="fileIn">${I('img')}<b>Importer des photos</b><span>Cliquez ou glissez-déposez des images</span><span class="hint">Astuce : 1 photo par étagère, bien de face, sans reflet</span></label>
     </div>
     <div class="thumbs" id="thumbs"></div>
     <div class="smode" id="sMode"><span class="step" style="margin:0"><i>⚡</i>Reconnaissance</span>
@@ -180,7 +180,7 @@ function quadSvg45(d) {
 function renderReview(scroll = false) {
   const dups = detected.filter(d => d._dup).length, unk = detected.filter(d => d.unknown).length, used = [...new Set(detected.map(d => d._shot).filter(v => v != null && shots[v]))];
   const s1 = $('#sCase').value, nm = $('#sNew').value;
-  $('#review').innerHTML = !detected.length ? `<p class="hint" style="margin-top:14px">Aucun ouvrage repéré. Essaie une photo plus nette, plus proche et bien éclairée (✎ pour recadrer).</p>` : `
+  $('#review').innerHTML = !detected.length ? `<p class="hint" style="margin-top:14px">Aucun ouvrage repéré. Essayez une photo plus nette, plus proche et bien éclairée (✎ pour recadrer).</p>` : `
     <div class="step" style="margin-top:20px"><i>3</i>Vérifier et ranger</div>
     <div class="hint"><b style="color:var(--navy)">${detected.length}</b> livre(s) repéré(s)${unk ? ` · <span style="color:var(--ko)">${unk} non reconnu(s) : ajoutés avec des champs vides à compléter</span>` : ''}${dups ? ` · ${dups} déjà présent(s) (décochés)` : ''}.</div>
     ${detected.some(d => d._box) ? `<div class="shots">${used.map(si => `<div class="shotw48"><button type="button" class="btn g sm add48" data-add48="${si}" title="Ajouter un cadre pour un livre oublié par la reconnaissance">＋ Livre oublié</button><div class="shotv"><img src="${shots[si]}" alt="">${detected.map((d, i) => d._shot === si && d._box ? `<div class="bbox${d.unknown ? ' unk' : ''}${d._sel ? '' : ' off'}" data-bi="${i}" style="top:${d._box[0] / 10}%;left:${d._box[1] / 10}%;height:${Math.max(1, d._box[2] - d._box[0]) / 10}%;width:${Math.max(1, d._box[3] - d._box[1]) / 10}%">${quadSvg45(d)}<span>${i + 1}</span></div>` : '').join('')}</div></div>`).join('')}</div>
@@ -336,7 +336,7 @@ function openImports() {
       return `<div class="impc" data-imp="${imp.id}"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b style="font:700 14px var(--fT)">${new Date(imp.date).toLocaleString('fr-FR', {dateStyle: 'short', timeStyle: 'short'})}</b> · ${bs.length} livre(s)${un ? ` · <span style="color:var(--ko)">${un} à identifier</span>` : ''}<div class="hint">Actuellement : ${esc(where || '—')}${imp.legacy ? ' · import antérieur à la V1.5 (ordre d\'origine = position au passage en V1.5)' : ''}</div></div></div>
         ${imp.photos?.length ? `<div class="ph">${imp.photos.map(p => `<img src="${p}" alt="">`).join('')}</div>` : ''}
         ${bs.length ? `<div class="row"><span class="hint">Déplacer le lot vers</span><select data-f="case">${caseOptions(imp.caseId)}</select><span class="hint">à partir de l'étagère</span><input data-f="row" type="number" min="1" max="15" value="${Math.min(...bs.map(b => b.orig?.row || b.row || 1))}" style="width:56px"><button class="btn g sm" data-a="move">Déplacer</button></div>
-        <div class="row"><button class="btn s sm" data-a="select">Sélectionner dans la pièce</button><button class="btn s sm" data-a="orig">Remettre dans l'ordre de la photo</button><button class="btn s sm" data-a="straight" title="Re-détourer et redresser toutes les tranches de ce lot">Redresser les tranches</button><button class="btn s sm" data-a="fix" title="Utile si tu as corrigé à la main l'emplacement des livres">Fixer l'ordre actuel comme ordre d'origine</button><button class="btn k sm" data-a="del">Supprimer ces livres</button></div>` : `<div class="row"><span class="hint">Lot vide.</span><button class="btn s sm" data-a="forget">Retirer de l'historique</button></div>`}</div>`; }).join('') : '<p class="hint">Aucun import pour l\'instant.</p>'}</div>`, 'sm');
+        <div class="row"><button class="btn s sm" data-a="select">Sélectionner dans la pièce</button><button class="btn s sm" data-a="orig">Remettre dans l'ordre de la photo</button><button class="btn s sm" data-a="straight" title="Re-détourer et redresser toutes les tranches de ce lot">Redresser les tranches</button><button class="btn s sm" data-a="fix" title="Utile si vous avez corrigé à la main l'emplacement des livres">Fixer l'ordre actuel comme ordre d'origine</button><button class="btn k sm" data-a="del">Supprimer ces livres</button></div>` : `<div class="row"><span class="hint">Lot vide.</span><button class="btn s sm" data-a="forget">Retirer de l'historique</button></div>`}</div>`; }).join('') : '<p class="hint">Aucun import pour l\'instant.</p>'}</div>`, 'sm');
   $('#mbox').onclick = async e => {
     const a = e.target.closest('[data-a]'); if (!a) return; const card = a.closest('[data-imp]'), imp = imports.find(x => x.id === card.dataset.imp), bs = books.filter(b => b.importId === imp.id);
     const act = a.dataset.a;
@@ -393,7 +393,7 @@ $('#qMic').onclick = () => listen($('#qMic'), t => {
    ASSISTANT IA
    ===================================================================== */
 const SUGG = ['Quels tomes me manquent dans mes séries ?', 'Que devrais-je lire ensuite ?', 'Recommande-moi 5 ouvrages à acheter selon mes goûts', 'Montre-moi mes livres de science-fiction', 'Analyse ma bibliothèque (genres, auteurs, époques)', 'Ai-je des doublons ?', 'Propose un rangement plus logique', 'Quelle est la valeur estimée de ma collection ?'];
-let chatHist = [], chatHTML = `<div class="msg a">Bonjour, je suis l'assistant SCANIBOOK. Je connais tout ton catalogue : recommandations, tomes manquants, statistiques, emplacement d'un livre… Pose ta question au clavier ou à la voix. Quand je cite tes livres, je peux les faire ressortir dans la pièce.</div>`;
+let chatHist = [], chatHTML = `<div class="msg a">Bonjour, je suis l'assistant SCANIBOOK. Je connais tout votre catalogue : recommandations, tomes manquants, statistiques, emplacement d'un livre… Posez votre question au clavier ou à la voix. Quand je cite vos livres, je peux les faire ressortir dans la pièce.</div>`;
 function md(t) {
   let h = esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<i>$2</i>').replace(/^#{1,4} (.+)$/gm, '<b>$1</b>');
   h = h.replace(/(^|\n)((?:\s*[-•*] .+(?:\n|$))+)/g, (m, p, l) => p + '<ul>' + l.trim().split('\n').map(x => '<li>' + x.replace(/^\s*[-•*] /, '') + '</li>').join('') + '</ul>');
@@ -409,7 +409,7 @@ function highlightIds(ids) {
 const ttsOn = () => localStorage.getItem('scanly_tts') === '1';
 function openAI() {
   openDrawer('Assistant IA', `<div class="sugg">${SUGG.map(s => `<button class="chip">${s}</button>`).join('')}<button class="chip" id="aiTts" style="border-color:var(--gold)">${ttsOn() ? 'Lecture vocale : oui' : 'Lecture vocale : non'}</button></div><div class="chat" id="chat">${chatHTML}</div>`,
-    `<div class="compose"><button class="btn s" id="aiMic" title="Poser la question à voix haute">${I('mic')}</button><textarea class="fld" id="aiQ" placeholder="Pose ta question… (Entrée pour envoyer)"></textarea><button class="btn p" id="aiSend">Envoyer</button></div>`);
+    `<div class="compose"><button class="btn s" id="aiMic" title="Poser la question à voix haute">${I('mic')}</button><textarea class="fld" id="aiQ" placeholder="Posez votre question… (Entrée pour envoyer)"></textarea><button class="btn p" id="aiSend">Envoyer</button></div>`);
   $('.sugg').onclick = e => { if (e.target.id === 'aiTts') { const on = !ttsOn(); localStorage.setItem('scanly_tts', on ? '1' : '0'); e.target.textContent = on ? 'Lecture vocale : oui' : 'Lecture vocale : non'; if (!on && window.speechSynthesis) speechSynthesis.cancel(); return; }
     const c = e.target.closest('.chip'); if (c) { $('#aiQ').value = c.textContent; ask(); } };
   $('#aiMic').onclick = () => listen($('#aiMic'), t => { $('#aiQ').value = t; ask(true); });

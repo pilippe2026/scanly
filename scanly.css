@@ -528,7 +528,7 @@ input,select,textarea{font-size:16px}  /* évite le zoom automatique d'iOS sur l
   #caseBar,#themeBar{top:6px;padding:2px}
   #caseBar{left:max(8px,env(safe-area-inset-left))}#themeBar{right:max(8px,env(safe-area-inset-right))}
   #caseBar .ddt,#themeBar .ddt{padding:4px 8px!important;font-size:12px}
-  #themeBar .ddt .lb{display:none}
+  #themeBar .ddt .lb,#themeBar .ddt .k326,#caseBar .ddt .k326{display:none}
   #camBar{left:max(8px,env(safe-area-inset-left))!important;right:auto!important;bottom:calc(6px + env(safe-area-inset-bottom))!important;padding:2px;flex-wrap:nowrap!important;justify-content:flex-start}
   #camBar button{padding:4px 7px!important}
   #camBar #bUndo,#camBar #bRedo,#camBar .orig .lb{display:none}
@@ -1219,3 +1219,42 @@ html[data-mode29=dark] .ln312-t small{color:#b8c4da}
 .sug324{margin-top:8px}.sug324>summary{cursor:pointer;font-size:13px;opacity:.85;padding:4px 0}
 .lab324w{margin-top:12px}.lab324w textarea{resize:vertical;min-height:44px}
 .lab324{margin-top:6px;font-size:13px;font-style:italic;color:var(--gold2,#b8894a);overflow-wrap:anywhere}
+
+/* ===== V3.26 : messages et accueil ===== */
+/* premier lancement : accueil seul, sans les barres Meuble / Ambiance / outils */
+html.empty326 #caseBar,html.empty326 #themeBar,html.empty326 #camBar,html.empty326 #selBar{display:none!important}
+#welcome{max-height:calc(100% - 24px);overflow:auto;-webkit-overflow-scrolling:touch;box-sizing:border-box}
+.wkey326{display:block;margin:14px auto 0;background:none;border:1px dashed rgba(212,175,124,.6);border-radius:10px;color:var(--gold);font:600 13px var(--fB,inherit);padding:10px 14px;min-height:44px;cursor:pointer;max-width:100%}
+.wkey326[hidden]{display:none}
+@media (max-width:600px){
+  #welcome{width:calc(100% - 24px);padding:18px 14px 14px}
+  #welcome h2{font-size:24px;line-height:1.15}
+  #welcome p{font-size:14px;margin:0 0 12px}
+  .wcards{flex-direction:column;flex-wrap:nowrap;gap:8px}
+  .wcard{width:auto;display:grid;grid-template-columns:44px 1fr;column-gap:12px;align-items:center;text-align:left;padding:10px 12px;min-height:56px}
+  .wcard .ic{grid-row:1 / span 2;width:44px;height:44px;margin:0;border-radius:12px}
+  .wcard .ic .ico{width:22px;height:22px}
+  .wcard b{font-size:15px}
+}
+@media (max-height:500px){#welcome{top:50%;padding:12px 14px}#welcome h2{font-size:20px}#welcome p{margin-bottom:8px}.wcards{flex-direction:row;flex-wrap:nowrap}.wcard{padding:8px 10px}}
+/* étoiles : vides en contour, « Pas encore noté » */
+.stars b{display:inline-block;min-width:30px;text-align:center}
+.stars b:not(.on){color:inherit;opacity:.75}
+.stars .nr326{display:block;font:500 12px var(--fB,inherit);opacity:.75;margin:2px 0 0 2px}
+.stars .nr326[hidden]{display:none}
+/* libellés des barres de la pièce */
+.k326{opacity:.7;font-weight:500;margin-right:2px}
+@media (max-width:430px){.k326{font-size:12px}}
+@media (max-width:370px){.k326{display:none}}
+/* tableau de bord : tuiles régulières */
+#v-dash .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+#v-dash .stat{min-width:0;display:flex;flex-direction:column;justify-content:center;min-height:76px;box-sizing:border-box}
+#v-dash .stat b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:600px){#v-dash .stats{grid-template-columns:1fr 1fr;gap:8px}#v-dash .stat{padding:10px 12px}}
+/* cibles tactiles d'au moins 44 px (iPhone, iPad, écrans tactiles) */
+@media (pointer:coarse){
+  #camBar button,#camBar .ddt{min-width:44px;min-height:44px}
+  #drawer .dhead button,#drawer .dhead .x{min-width:44px;min-height:44px}
+  #aiMic,body.search29 #qMic{min-width:44px;min-height:44px}
+}
+body.touch29 #camBar button,body.touch29 #camBar .ddt,body.touch29 #drawer .dhead button,body.touch29 #aiMic,body.touch29.search29 #qMic{min-width:44px;min-height:44px}

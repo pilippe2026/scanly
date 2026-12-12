@@ -55,13 +55,13 @@ async function askPersist25(force = false) {
 const mo25 = n => n >= 1e9 ? (n / 1e9).toLocaleString('fr-FR', {maximumFractionDigits: 1}) + ' Go' : Math.max(1, Math.round(n / 1e6)) + ' Mo';
 async function renderStore25() {
   const el = $('#pStore25'); if (!el) return; const st = navigator.storage;
-  if (!st?.persist) { el.innerHTML = 'Stockage : ce navigateur ne permet pas de le protéger. Enregistre des sauvegardes régulièrement.'; return; }
+  if (!st?.persist) { el.innerHTML = 'Stockage : ce navigateur ne permet pas de le protéger. Enregistrez des sauvegardes régulièrement.'; return; }
   if (STORE25.persisted == null) await askPersist25();
   let used = ''; try { const e = await st.estimate(); if (e?.usage != null) used = `<span> · Espace utilisé : ${mo25(e.usage)}${e.quota ? ' sur ' + mo25(e.quota) + ' disponibles' : ''}</span>`; } catch (e) {}
   const ios = typeof IS_IOS !== 'undefined' && IS_IOS && !(navigator.standalone || matchMedia('(display-mode: standalone)').matches);
   el.innerHTML = STORE25.persisted
     ? `<b style="color:var(--ok, #2c7a4b)">✔ Stockage protégé</b> : le navigateur ne videra pas la bibliothèque pour libérer de la place.${used}`
-    : `<b style="color:var(--ko)">⚠ Stockage non protégé</b> : le navigateur peut effacer la bibliothèque s'il manque de place.${ios ? ' Sur iPhone / iPad, ajoute SCANIBOOK à l\'écran d\'accueil (Partager › Sur l\'écran d\'accueil) puis ouvre-le depuis l\'icône.' : ''} Garde des sauvegardes récentes.${used}
+    : `<b style="color:var(--ko)">⚠ Stockage non protégé</b> : le navigateur peut effacer la bibliothèque s'il manque de place.${ios ? ' Sur iPhone / iPad, ajoute SCANIBOOK à l\'écran d\'accueil (Partager › Sur l\'écran d\'accueil) puis ouvre-le depuis l\'icône.' : ''} Gardez des sauvegardes récentes.${used}
        <br><button class="btn s" id="pPersist25" style="margin-top:6px">Protéger le stockage</button>`;
   const b = $('#pPersist25'); if (b) b.onclick = async () => { const ok = await askPersist25(true); renderStore25(); toast(ok ? '✔ Stockage protégé' : 'Le navigateur a refusé pour l\'instant : il accepte souvent quand SCANIBOOK est installé et utilisé régulièrement.', 6000); };
 }
@@ -106,8 +106,8 @@ function openSettings() {
       <label class="hint" style="white-space:nowrap">Étagères <input class="fld" data-crows="${c.id}" type="number" min="1" max="15" value="${Math.max(c.rows || 3, ...books.filter(b => b.caseId === c.id).map(b => b.row || 1))}" style="width:56px;display:inline-block;padding:5px"></label><span class="hint" style="white-space:nowrap">${books.filter(b => b.caseId === c.id && !b.wish).length} ouvr.</span><button class="btn k sm" data-cdel="${c.id}">✕</button></div>`).join('') : '<p class="hint">Aucun meuble : il sera créé au premier scan.</p>'}</div>
     <button class="btn s" id="pNewCase">＋ Nouveau meuble</button>
     <div class="step" style="margin-top:22px">Synchronisation entre appareils (iPhone, iPad, Mac, PC)</div>
-    <p class="hint" style="margin-top:0">Livres, étagères, meubles, infos IA, tranches et photos d'origine sont stockés dans <b>ton dépôt GitHub privé</b> (gratuit) et retrouvés sur tes autres appareils. Procédure de création : fichier INSTALLER_SUR_IPHONE_IPAD_MAC.txt.</p>
-    <div class="g2"><div><label class="l">Pseudo GitHub</label><input class="fld" id="syOwner" value="${esc(SY.owner)}" placeholder="ton-pseudo" autocapitalize="off" autocorrect="off"></div>
+    <p class="hint" style="margin-top:0">Livres, étagères, meubles, infos IA, tranches et photos d'origine sont stockés dans <b>votre dépôt GitHub privé</b> (gratuit) et retrouvés sur vos autres appareils. Procédure de création : fichier INSTALLER_SUR_IPHONE_IPAD_MAC.txt.</p>
+    <div class="g2"><div><label class="l">Pseudo GitHub</label><input class="fld" id="syOwner" value="${esc(SY.owner)}" placeholder="votre-pseudo" autocapitalize="off" autocorrect="off"></div>
       <div><label class="l">Dépôt privé</label><input class="fld" id="syRepo" value="${esc(SY.repo)}" autocapitalize="off" autocorrect="off"></div></div>
     <label class="l">Jeton d'accès GitHub ${SY.token ? '(enregistré – laisse vide pour le garder)' : ''}</label><input class="fld" id="syToken" type="password" placeholder="github_pat_…" autocomplete="off"><p class="hint">Conseil sécurité : crée un jeton « Fine-grained » limité au seul dépôt de données (Repository access › Only select repositories), avec uniquement la permission Contents : Read and write, et une date d'expiration.</p>
     <div class="g2"><div><label class="l">Nom de cet appareil</label><input class="fld" id="syDev" value="${esc(SY.device)}"></div>
@@ -147,7 +147,7 @@ function openSettings() {
   $('#pCov21').onclick = e => auditCovers21(e.currentTarget);
   $('#pEnr').onclick = async e => { const todo = books.filter(b => !b.wish && b.title && (!b.cover || !b.year || !b.isbn)); if (!todo.length) return toast('Toutes les fiches sont complètes');
     closeModal(); bgComplete(todo, true, true); };
-  $('#pWipe').onclick = async () => { if (!await ask312('Effacer TOUTE la bibliothèque ? Pense à enregistrer une sauvegarde avant.') || !await ask312('Confirmer la suppression définitive ?')) return;
+  $('#pWipe').onclick = async () => { if (!await ask312('Effacer TOUTE la bibliothèque ? Pensez à enregistrer une sauvegarde avant.') || !await ask312('Confirmer la suppression définitive ?')) return;
     if(!await safetyPoint18('Avant effacement de bibliothèque'))return;
     await DB.clear('books'); await DB.clear('cases'); await DB.clear('imports'); books = []; cases = []; imports = []; UNDO.stack = []; UNDO.redo = []; persistUndo(); renderAll(); closeModal(); toast('Bibliothèque vidée'); };
   const loadTrash = async () => { if (!$('#pTrash')) return; $('#pTrash').innerHTML = await trashHTML(); };
