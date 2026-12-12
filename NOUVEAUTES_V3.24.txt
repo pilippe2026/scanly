@@ -1,0 +1,47 @@
+SCANIBOOK V3.24 – Nouveautés
+============================
+
+1. Genre : appliqué à toute la série
+- Dans la fiche d'un tome, choisir un genre puis « Enregistrer » le donne à TOUS les
+  tomes de la série (même nom de série, papier ou numérique). Un message l'indique ;
+  ↶ annule le tout en une fois. Les autres séries ne changent pas.
+- Le genre fait bien partie de la recherche automatique (Google Books, complément IA,
+  recherche web). Nouveau : les catégories anglaises des bases sont rangées dans votre
+  liste (« Fiction » → Roman, « Comics & Graphic Novels » → Bande dessinée,
+  « Juvenile Fiction » → Jeunesse…) ; un tome sans genre prend celui de sa série, et un
+  genre trouvé pour un tome complète les tomes qui n'en ont pas (sans rien écraser).
+- Vos livres déjà enregistrés sont rangés de la même façon une fois, à l'ouverture.
+
+2. Résumés : livres numériques
+- Cause : la recherche du résumé ne partait que de l'ISBN (souvent absent ou propre au
+  Kindle) et seulement pour les livres ajoutés depuis 30 jours, avec l'IA.
+- Maintenant : recherche SANS IA par ISBN puis par titre + auteur (Google Books, en
+  français d'abord, puis Open Library), pour tous les livres sans résumé, numériques en
+  premier ; puis recherche web IA pour quelques-uns à chaque ouverture.
+- Ouvrir la fiche d'un livre sans résumé lance la recherche pour ce livre ; la fiche se
+  met à jour toute seule.
+
+3. Dos des livres (4e de couverture)
+- Cause trouvée : la recherche en arrière-plan ne vérifiait les dos que par le
+  code-barres. Sans code-barres lisible, le dos restait « à confirmer » dans
+  Paramètres et n'apparaissait jamais sur le livre.
+- Maintenant : vérification par l'IA (clé Gemini) comme la recherche manuelle, et les
+  dos déjà « à confirmer » sont revérifiés automatiquement (12 par ouverture).
+- Paramètres › Dos des livres explique les manques : livres sans ISBN (le dos se cherche
+  par l'ISBN), cherchés sans résultat (petits éditeurs : aucune photo en ligne), ISBN 979
+  (pas de photo Amazon). Pour ceux-là : fiche › Couverture › photographier le dos.
+
+4. Étiquettes propres à chaque livre
+- La puce « Édition spéciale achetée au château de « » n'était pas sur tous les livres :
+  c'était une SUGGESTION (une étiquette d'un autre livre, à toucher pour l'ajouter).
+  Elle prêtait à confusion.
+- La fiche n'affiche plus que les étiquettes DE CE LIVRE (✕ pour en retirer une). Les
+  autres sont rangées sous « Réutiliser une étiquette existante ».
+- Nouveau champ « Mention propre à ce livre » (200 caractères) : un texte qui ne concerne
+  que ce livre, affiché sous son titre dans la fiche, jamais proposé ailleurs.
+- Une longue étiquette utilisée par un seul livre (comme celle de Léonard de Vinci, coupée
+  à 40 caractères) est déplacée une fois dans sa « Mention propre à ce livre » :
+  complétez-la si le texte était coupé.
+
+5. Aide intégrée : nouveau sujet « Étiquettes et mention d'un livre » ; « Genres du
+   livre », « Résumé du livre » et le dos des livres mis à jour.
