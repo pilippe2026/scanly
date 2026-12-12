@@ -252,7 +252,7 @@ IA.switched = (from, to, why) => {
   if (from === localStorage.getItem('scanly_model') && dead328(from)) localStorage.setItem('scanly_model', to);   // modèle retiré : remplacé par un équivalent
   toast(`${T28('Modèle IA')} « ${from} » ${T28('indisponible')}${why && /quota|journalier/i.test(why) ? ' (' + T28('quota du jour') + ')' : ''} : ${T28('SCANIBOOK utilise')} « ${to} » (${T28('même famille ou moins cher')}).`, 7000);
 };
-IA.web = async (task, prompt) => IA.ask(task || 'web', {parts: [{text: prompt}], web: true, json: true, timeout: 90000});
+IA.web = async (task, prompt) => gemini([{text: prompt}], {task: task || 'web', web: true, json: true, timeout: 90000});   // via gemini() : un remplacement de gemini() (tests, extensions) vaut pour tous les appels
 /* traitement en arrière-plan : les appels comptent dans la part « fond » du plafond */
 IA.inBg = async fn => { IA.bg++; try { return await fn(); } finally { IA.bg--; } };
 
@@ -264,7 +264,7 @@ async function readBarcode328(src) {
     const c = codes.map(x => cleanIsbn(x.rawValue)).find(x => /^97[89]\d{10}$/.test(x)) || codes.map(x => cleanIsbn(x.rawValue)).find(x => x.length >= 10);
     if (c) return {isbn: c, src: 'appareil'}; } } catch (e) {}
   const data = typeof src === 'string' ? src : resize(src, 1280, .92);
-  const o = await IA.ask('codebarre', {parts: [{text: 'Lis le code-barres EAN-13 / ISBN visible sur cette image (chiffres imprimés sous le code-barres, ou mention ISBN). Réponds en JSON {"isbn":"chiffres uniquement, ou null"}.'}, {inlineData: {mimeType: 'image/jpeg', data: data.split(',')[1]}}], json: true});
+  const o = await gemini([{text: 'Lis le code-barres EAN-13 / ISBN visible sur cette image (chiffres imprimés sous le code-barres, ou mention ISBN). Réponds en JSON {"isbn":"chiffres uniquement, ou null"}.'}, {inlineData: {mimeType: 'image/jpeg', data: data.split(',')[1]}}], {task: 'codebarre', json: true});
   return {isbn: cleanIsbn((o && o.isbn) || ''), src: 'IA'};
 }
 /* nombre de tomes parus : une seule consigne, réponses gardées 7 jours par série */
@@ -274,9 +274,9 @@ async function seriesTotals328(S, task = 'tomes') {
   S.forEach((s, i) => fresh(s) ? out.push({i, total: C[s.key].total, statut: C[s.key].statut}) : ask.push([s, i]));
   for (let j = 0; j < ask.length; j += 60) {
     const part = ask.slice(j, j + 60);
-    const r = await IA.ask(task, {parts: [{text: `Pour chaque série (édition française), indique le nombre de tomes parus À CE JOUR et son statut. Si tu ne sais pas, mets null. N'invente pas de tome à paraître.
+    const r = await gemini([{text: `Pour chaque série (édition française), indique le nombre de tomes parus À CE JOUR et son statut. Si tu ne sais pas, mets null. N'invente pas de tome à paraître.
 JSON : [{"i":0,"total":nombre,"statut":"en cours|terminée"}]
-Séries : ${JSON.stringify(part.map(([s], k) => ({i: k, serie: s.name, auteur: s.author, type: s.items[0] && s.items[0].type, tomes_connus: (s.meta && s.meta.total) || s.max || undefined})))}`}], json: true});
+Séries : ${JSON.stringify(part.map(([s], k) => ({i: k, serie: s.name, auteur: s.author, type: s.items[0] && s.items[0].type, tomes_connus: (s.meta && s.meta.total) || s.max || undefined})))}`}], {task, json: true});
     (Array.isArray(r) ? r : (r && r.series) || []).forEach(o => { const p = part[+o.i]; if (!p) return; const [s, i] = p;
       out.push({i, total: o.total, statut: o.statut}); if (parseInt(o.total)) C[s.key] = {t: Date.now(), total: parseInt(o.total), statut: o.statut || ''}; });
   }
