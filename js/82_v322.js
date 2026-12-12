@@ -37,7 +37,7 @@ JSON : {"lu":"texte lu sur la couverture","titre":"… ou null","sous_titre":"�
   const d = await coverData322(cover);
   const img = d ? {inlineData: {mimeType: (d.match(/^data:([^;]+)/) || [])[1] || 'image/jpeg', data: d.split(',')[1]}}
     : {fileData: {mimeType: /\.png(\?|$)/i.test(cover) ? 'image/png' : 'image/jpeg', fileUri: cover}};   // site qui refuse la copie : l'IA va chercher l'image elle-même
-  const o = await gemini([{text}, img], {json: true, think: 'low', timeout: 45000}) || {};
+  const o = await gemini([{text}, img], {task: 'couv.lue', json: true, think: 'low', timeout: 45000}) || {};
   const lu = String(o.lu || '').replace(/\s+/g, ' ').trim();
   return {o, lu, ok: !!(o.titre && lu.length >= 3)};
 }

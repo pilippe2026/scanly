@@ -54,24 +54,51 @@ async function spineImages49(b) {
   if (ctx) out.push(ctx);
   return {imgs: out, ctx: !!ctx};
 }
-async function identifySpine49(b) {
-  const nb = neighbors49(b), guess = seriesGuess49(b, nb), {imgs, ctx} = await spineImages49(b);
-  if (!imgs.length) throw new Error('Pas d\'image de la tranche');
-  const vois = [nb.left[0] && 'à gauche ' + nbTxt49(nb.left[0]), nb.right[0] && 'à droite ' + nbTxt49(nb.right[0])].filter(Boolean).join(' ; ');
-  const text = `Identifie UN livre à partir de sa tranche (édition française en priorité).
-Image 1 : la tranche redressée et agrandie (le texte est souvent vertical). Image 2 : la même tranche tournée d'un quart de tour pour lire le texte à l'horizontale (il peut être à l'envers).${ctx ? `
-Image 3 : la tranche dans son contexte sur l'étagère, ENCADRÉE EN ROUGE, avec ses voisins (ne décris que le livre encadré).` : ''}
-${vois ? `Livres voisins déjà identifiés sur la même étagère : ${vois}. Les tomes d'une même série se suivent souvent : un livre au même graphisme que ses voisins est probablement un tome de leur série (vérifie le numéro sur la tranche).` : ''}
-Lis le texte RÉELLEMENT visible sur la tranche (titre, numéro de tome, auteur, éditeur, logo) et recopie-le dans "lu". N'invente rien : si tu ne lis pas le titre, "titre": null (tu peux quand même donner "serie" et "tome" si tu les lis ou les reconnais sans doute possible).
-JSON : {"lu":"texte lu sur la tranche","titre":"… ou null","auteur":"…","serie":"… ou null","tome":nombre ou null,"editeur":"…","type":"un parmi ${TYPES.join(', ')}","confiance":0.0}`;
-  const parts = [{text}, ...imgs.map(u => ({inlineData: {mimeType: 'image/jpeg', data: u.split(',')[1]}}))];
-  const o = await gemini(parts, {json: true, think: 'low'}) || {};
+/* V3.28 : la consigne et le jugement sont partagés entre « Identifier avec l'IA » (un livre) et la reconnaissance
+   en fond (AUTO84), qui envoie maintenant plusieurs tranches dans UNE seule demande (identifyMany49). */
+const SPINE_JSON49 = `{"lu":"texte lu sur la tranche","titre":"… ou null","auteur":"…","serie":"… ou null","tome":nombre ou null,"editeur":"…","type":"un parmi ${TYPES.join(', ')}","confiance":0.0}`;
+const SPINE_RULE49 = `Lis le texte RÉELLEMENT visible sur la tranche (titre, numéro de tome, auteur, éditeur, logo) et recopie-le dans "lu". N'invente rien : si tu ne lis pas le titre, "titre": null (tu peux quand même donner "serie" et "tome" si tu les lis ou les reconnais sans doute possible).`;
+function vois49(nb) { return [nb.left[0] && 'à gauche ' + nbTxt49(nb.left[0]), nb.right[0] && 'à droite ' + nbTxt49(nb.right[0])].filter(Boolean).join(' ; '); }
+function judge49(o, guess, nb) {
+  o = o || {};
   const lu = String(o.lu || '').replace(/\s+/g, ' ').trim();
   const sameSeries = guess && o.serie && (norm(o.serie) === norm(guess.series) || (typeof sim === 'function' && sim(o.serie, guess.series) >= .6));
   const noRead = lu.length < 3;
   const contra = !!(guess && guess.both && o.titre && !sameSeries);   // titre proposé hors de la série qui l'entoure
   const conf = +o.confiance || 0, trust = o.titre && !noRead && !contra;
   return {o, lu, guess, trust, contra, noRead, conf: trust ? conf : Math.min(conf, .4), nb};
+}
+async function identifySpine49(b, task = 'tranche') {
+  const nb = neighbors49(b), guess = seriesGuess49(b, nb), {imgs, ctx} = await spineImages49(b);
+  if (!imgs.length) throw new Error('Pas d\'image de la tranche');
+  const vois = vois49(nb);
+  const text = `Identifie UN livre à partir de sa tranche (édition française en priorité).
+Image 1 : la tranche redressée et agrandie (le texte est souvent vertical). Image 2 : la même tranche tournée d'un quart de tour pour lire le texte à l'horizontale (il peut être à l'envers).${ctx ? `
+Image 3 : la tranche dans son contexte sur l'étagère, ENCADRÉE EN ROUGE, avec ses voisins (ne décris que le livre encadré).` : ''}
+${vois ? `Livres voisins déjà identifiés sur la même étagère : ${vois}. Les tomes d'une même série se suivent souvent : un livre au même graphisme que ses voisins est probablement un tome de leur série (vérifie le numéro sur la tranche).` : ''}
+${SPINE_RULE49}
+JSON : ${SPINE_JSON49}`;
+  const parts = [{text}, ...imgs.map(u => ({inlineData: {mimeType: 'image/jpeg', data: u.split(',')[1]}}))];
+  const o = await gemini(parts, {task, json: true, think: 'low'}) || {};
+  return judge49(o, guess, nb);
+}
+/* plusieurs tranches en une demande : renvoie une Map id -> résultat (même forme qu'identifySpine49) */
+async function identifyMany49(list, task = 'tranche.auto') {
+  const items = [];
+  for (const b of list) { try { const nb = neighbors49(b), guess = seriesGuess49(b, nb), {imgs, ctx} = await spineImages49(b); if (imgs.length) items.push({b, nb, guess, imgs, ctx}); } catch (e) {} }
+  const out = new Map(); if (!items.length) return out;
+  if (items.length === 1) { const it = items[0]; out.set(it.b.id, await identifySpine49(it.b, task)); return out; }
+  const parts = [{text: `Identifie ${items.length} livres, chacun à partir de sa tranche (édition française en priorité). Pour chaque livre k : une image de la tranche redressée et agrandie (texte souvent vertical), la même tranche tournée d'un quart de tour (le texte peut être à l'envers) et, si elle est fournie, la tranche dans son contexte sur l'étagère, ENCADRÉE EN ROUGE (ne décris que le livre encadré). Les livres sont indépendants : ne mélange pas leurs images.
+Les tomes d'une même série se suivent souvent : un livre au même graphisme que ses voisins est probablement un tome de leur série (vérifie le numéro sur la tranche).
+${SPINE_RULE49}
+JSON : {"livres":[{"k":1,"lu":"…","titre":"… ou null","auteur":"…","serie":"… ou null","tome":nombre ou null,"editeur":"…","type":"…","confiance":0.0}]} (un objet par livre k, dans l'ordre)`}];
+  items.forEach((it, k) => { const v = vois49(it.nb);
+    parts.push({text: `Livre k=${k + 1} : ${it.imgs.length} image(s).${v ? ' Voisins déjà identifiés : ' + v + '.' : ''}`});
+    it.imgs.forEach(u => parts.push({inlineData: {mimeType: 'image/jpeg', data: u.split(',')[1]}})); });
+  const r = await gemini(parts, {task, json: true, think: 'low', timeout: 180000}) || {};
+  const L = Array.isArray(r) ? r : (r.livres || []);
+  items.forEach((it, k) => { const o = L.find(x => +x.k === k + 1) || (L.length === items.length ? L[k] : null); if (o) out.set(it.b.id, judge49(o, it.guess, it.nb)); });
+  return out;
 }
 function fillFields49(f) {
   const set = (id, v) => { const e = $(id); if (e && v != null && v !== '') { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); } };

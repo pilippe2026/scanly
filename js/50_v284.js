@@ -244,7 +244,7 @@ Compare-les : regroupe les doublons, écarte celles qui décrivent un autre livr
 Ne recopie QUE des valeurs présentes dans les notices, sinon null.
 Notices : ${JSON.stringify(P)}
 JSON : {"titre":"…","sous_titre":"… ou null","auteurs":["…"],"editeur":"…","annee":nombre,"pages":nombre,"serie":"… ou null","tome":nombre ou null,"notice_fiable":i,"doublons":[[i,j]],"ecartees":[i],"confiance":0.0,"raison":"une phrase"}`;
-  const o = await gemini([{text: prompt}], {json: true, think: 'off', timeout: 60000}) || {};
+  const o = await gemini([{text: prompt}], {task: 'arbitrage', json: true, think: 'off', timeout: 60000}) || {};
   const map = {titre: 'title', sous_titre: 'subtitle', auteurs: 'authors', editeur: 'publisher', annee: 'year', pages: 'pages', serie: 'series', tome: 'volume'};
   const drop = new Set((Array.isArray(o.ecartees) ? o.ecartees : []).map(Number)), keep = pool.filter((_, i) => !drop.has(i));
   const res = {v: {...merged.v}, prov: {...merged.prov}, conflicts: [], score: merged.score, ai: true, why: String(o.raison || '').slice(0, 240), conf: +o.confiance || 0, best: Number.isInteger(o.notice_fiable) ? o.notice_fiable : null, dups: Array.isArray(o.doublons) ? o.doublons : []};
@@ -379,17 +379,26 @@ async function run84() {
   const pill = t => { try { bgPill(t); } catch (e) {} };
   const refresh = force => { const now = performance.now(); if (force || now - lastR > 3000) { lastR = now; try { if (!drag && !pan && !$('#drawer').classList.contains('on')) renderAll(); } catch (e) {} } };
   try {
+    /* V3.28 : les tranches partent par lots (scanly_auto84_lot, 4 par défaut) dans UNE demande à l'IA :
+       4 fois moins d'appels (le quota gratuit compte les appels), même consigne et même jugement qu'à l'unité. */
+    const lot = clamp(+localStorage.getItem('scanly_auto84_lot') || 4, 1, 6);
     while (AUTO84.q.length) {
       if (!cfg.key || !autoOn84()) break;
-      const b = books.find(x => x.id === AUTO84.q[0]); AUTO84.q.shift();
-      if (!cand84(b)) continue;
-      k++; pill(`<span class="spin"></span> ${esc(t84('IA tranches'))} ${k}/${Math.max(total, k)} · ${AUTO84.ok} ${esc(t84('reconnue(s)'))}`);
-      try { const r = await identifySpine49(b); if (books.includes(b)) { const got = await take84(b, r); if (got) AUTO84.ok++; await save84(b); refresh(); } }
+      const L = [];
+      while (AUTO84.q.length && L.length < lot) { const b = books.find(x => x.id === AUTO84.q[0]); AUTO84.q.shift(); if (cand84(b)) L.push(b); }
+      if (!L.length) continue;
+      k += L.length; pill(`<span class="spin"></span> ${esc(t84('IA tranches'))} ${k}/${Math.max(total, k)} · ${AUTO84.ok} ${esc(t84('reconnue(s)'))}`);
+      try { const R = await identifyMany49(L, 'tranche.auto');
+        for (const b of L) { const r = R.get(b.id);
+          if (!r) { b.ai84n = (b.ai84n || 0) + 1; if (b.ai84n >= 3) b.ai84 = {at: Date.now(), err: 'non lu'}; if (books.includes(b)) await save84(b); continue; }
+          if (books.includes(b)) { const got = await take84(b, r); if (got) AUTO84.ok++; await save84(b); } }
+        refresh(); }
       catch (e) { const m = String(e.message || '');
-        if (/journalier|per ?day|daily/i.test(m)) { localStorage.setItem(AUTO84.pauseKey, String(Date.now() + 6 * 3600000)); toast(t84('Reconnaissance IA des tranches en pause : quota Gemini du jour atteint. Elle reprendra toute seule plus tard.'), 8000); AUTO84.q.unshift(b.id); break; }
-        if (/Clé API|API key/i.test(m)) { AUTO84.q.unshift(b.id); break; }
-        b.ai84n = (b.ai84n || 0) + 1; if (b.ai84n >= 3) b.ai84 = {at: Date.now(), err: m.slice(0, 120)}; if (books.includes(b)) await save84(b); }
-      AUTO84.n++; await sleep(+localStorage.getItem('scanly_auto84_gap') || 1500);
+        if (/journalier|per ?day|daily/i.test(m)) { localStorage.setItem(AUTO84.pauseKey, String(Date.now() + 6 * 3600000)); toast(t84('Reconnaissance IA des tranches en pause : quota Gemini du jour atteint. Elle reprendra toute seule plus tard.'), 8000); AUTO84.q.unshift(...L.map(b => b.id)); k -= L.length; break; }
+        if (/Plafond/i.test(m)) { const t = new Date(); t.setHours(24, 5, 0, 0); localStorage.setItem(AUTO84.pauseKey, String(t.getTime())); toast(t84('Reconnaissance IA des tranches en pause : plafond IA du jour atteint (Paramètres › Intelligence artificielle). Reprise demain.'), 8000); AUTO84.q.unshift(...L.map(b => b.id)); k -= L.length; break; }
+        if (/Clé API|API key/i.test(m)) { AUTO84.q.unshift(...L.map(b => b.id)); k -= L.length; break; }
+        for (const b of L) { b.ai84n = (b.ai84n || 0) + 1; if (b.ai84n >= 3) b.ai84 = {at: Date.now(), err: m.slice(0, 120)}; if (books.includes(b)) await save84(b); } }
+      AUTO84.n += L.length; await sleep(+localStorage.getItem('scanly_auto84_gap') || 1500);
     }
   } finally { AUTO84.running = false; }
   refresh(true);

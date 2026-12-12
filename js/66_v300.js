@@ -90,7 +90,7 @@ async function aiCheck300(b, img) {
   const prompt = `Voici une image trouvée sur une fiche produit. Le livre recherché : ${JSON.stringify({titre: b.title || null, auteur: b.author || null, editeur: b.publisher || null, tome: b.volume || null, isbn: i13of300(b)})}.
 Cette image montre-t-elle la QUATRIÈME DE COUVERTURE (le dos, la face arrière : résumé, code-barres, prix…) de CE livre ? Une première de couverture, une page intérieure, une tranche ou un autre livre = non.
 JSON : {"dos":true|false,"meme_livre":true|false|null}`;
-  try { const o = await gemini([{text: prompt}, {inlineData: {mimeType: 'image/jpeg', data}}], {json: true, think: 'off', timeout: 60000}); return o && typeof o === 'object' ? o : null; }
+  try { const o = await gemini([{text: prompt}, {inlineData: {mimeType: 'image/jpeg', data}}], {task: 'dos.verif', json: true, think: 'off', timeout: 60000}); return o && typeof o === 'object' ? o : null; }
   catch (e) { return null; }
 }
 /* renvoie {state:'ok'|'maybe'|'no', why} */
@@ -172,7 +172,7 @@ DOS300.run = run300;
 function refresh300(b) {
   try { if (NAV.cur === b.id && $('#drawer').classList.contains('on') && !bookDirty) openBook(b.id, false, true); } catch (e) {}
 }
-DOS300.schedule = (ms = 20000) => { clearTimeout(DOS300.timer); if (navigator.webdriver) return; DOS300.timer = setTimeout(() => run300(), ms); };
+DOS300.schedule = (ms = 20000) => { clearTimeout(DOS300.timer); if (navigator.webdriver) return; DOS300.timer = setTimeout(() => IA.inBg(() => run300()), ms); };   // V3.28 : fond
 { const o = DB.putMany.bind(DB); DB.putMany = async function (st) { const r = await o(...arguments); if (st === 'books' && !DOS300.busy) DOS300.schedule(30000); return r; }; }
 addEventListener('online', () => DOS300.schedule(20000));
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') DOS300.schedule(25000); });
