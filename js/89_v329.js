@@ -1,0 +1,91 @@
+/* =====================================================================
+   SCANIBOOK V3.29 — NAVIGATION UNIFIÉE
+   1. iPhone / téléphone (et iPad en portrait) : une seule navigation.
+      - En bas : Bibliothèque, Lectures, Ajouter, Prêts, Plus (js/10_v229.js).
+      - En haut, dans l'onglet Bibliothèque : Pièce 3D · Catalogue · Liste · Séries
+        (boutons #viewSeg, plus de menu déroulant à 7 entrées).
+      - Les autres vues (Souhaits, Tableau de bord, À vérifier, Mes lectures)
+        affichent leur titre en haut ; l'onglet du bas reste allumé.
+      - « Plus » : Souhaits, Tableau de bord, À vérifier, Assistant IA,
+        Sauvegarder, Paramètres, Aide.
+   2. Une seule porte « Ajouter » : sur Mac / PC, le bouton doré « Ajouter » en
+      haut ouvre le même menu que l'onglet Ajouter de l'iPhone ; les 3 boutons
+      flottants disparaissent (js/06_demarrage.js, scanly.css).
+   3. Liste en cartes sous 600 px de large (renderList, js/02_piece.js).
+   4. Cadrage automatique de la pièce 3D sur téléphone et tablette en portrait :
+      le meuble remplit l'écran au lieu d'un tiers (applyView, js/02_piece.js).
+   Noms internes en « 325 » (numéro de développement), indépendants du numéro de version.
+   ===================================================================== */
+'use strict';
+const LIBV325 = ['lib', 'cat', 'list', 'series'];
+const NAV325 = {lib: 'lib', from: ''};
+const VTITLE325 = {dash: 'Tableau de bord', review: 'À vérifier', wish: 'Souhaits', reads: 'Mes lectures'};
+/* Onglet du bas correspondant à une vue */
+function navTab325(v) {
+  if (LIBV325.includes(v)) { NAV325.lib = v; return 'lib'; }
+  if (v === 'reads' || (v === 'dash' && NAV325.from === 'reads')) return 'reads';
+  return 'more';
+}
+/* Onglet « Lectures » : la vue « Mes lectures » si elle existe, sinon le tableau de bord (objectif et bilan de lecture) */
+function openReads325() {
+  if (document.getElementById('v-reads')) { NAV325.from = ''; setView('reads'); return; }
+  NAV325.from = 'reads'; setView('dash'); NAV325.from = '';
+  requestAnimationFrame(() => { const g = document.querySelector('#v-dash .read27')?.closest('.dcard'); if (g) g.scrollIntoView({block: 'start'}); });
+}
+/* Onglet « Plus » */
+function openMore325() {
+  const wish = books.filter(b => b.wish).length; let rv = 0;
+  try { rv = books.filter(b => reviewReasons18(b).length).length; } catch (e) {}
+  const sync = $('#hSync') && $('#hSync').style.display !== 'none';
+  openModal(`<div class="dhead"><h3>Plus</h3><button class="x" data-close>×</button></div><div class="mbody sheet29 more325">
+    ${sheetBtn29('mo325Wish', '♡', 'Souhaits', wish ? `${wish} livre${wish > 1 ? 's' : ''} à acquérir` : 'Les livres que vous voulez')}
+    ${sheetBtn29('mo325Dash', '▤', 'Tableau de bord', 'Statistiques, valeur, séries, prêts')}
+    ${sheetBtn29('mo325Rev', '⚑', 'À vérifier', rv ? `${rv} livre${rv > 1 ? 's' : ''} : doublons, tranches incertaines, couvertures` : 'Rien à vérifier pour l’instant')}
+    ${sheetBtn29('mo325AI', '✦', 'Assistant IA', 'Recommandations et questions sur votre bibliothèque')}
+    ${sheetBtn29('mo325Save', '⬇', 'Sauvegarder', typeof saveSub97 === 'function' ? saveSub97() : 'Enregistrer une copie de la bibliothèque')}
+    ${sync ? sheetBtn29('mo325Sync', '☁', 'Synchroniser', 'Envoyer ou récupérer via GitHub') : ''}
+    ${sheetBtn29('mo325Set', '⚙', 'Paramètres', 'Apparence, langue, clé IA, sauvegardes…')}
+    ${sheetBtn29('mo325Help', '?', 'Aide et visite guidée', 'Sujets par thème, recherche')}
+    <p class="hint v325">SCANIBOOK V${esc(String(VERSION))}</p>
+  </div>`, 'sm');
+  const go = f => () => { closeModal(); f(); };
+  $('#mo325Wish').onclick = go(() => setView('wish')); $('#mo325Dash').onclick = go(() => setView('dash')); $('#mo325Rev').onclick = go(() => setView('review'));
+  $('#mo325AI').onclick = go(() => openAI()); $('#mo325Save').onclick = go(() => backupNow()); $('#mo325Set').onclick = go(() => openSettings());
+  $('#mo325Help').onclick = go(() => (typeof openHelp51 === 'function' ? openHelp51() : $('#hHelp41')?.click()));
+  if ($('#mo325Sync')) $('#mo325Sync').onclick = go(() => $('#hSync').click());
+}
+/* Titre de la vue en haut (téléphone) quand la vue n'est pas une vue de la bibliothèque */
+function bar325(v) {
+  const tb = $('.toolbar'); if (!tb) return;
+  let t = $('#vtitle325');
+  if (!t) { t = document.createElement('div'); t.id = 'vtitle325'; t.innerHTML = '<button type="button" class="back325" aria-label="Retour à la bibliothèque">‹</button><h2></h2>';
+    tb.insertBefore(t, tb.firstChild); t.querySelector('.back325').onclick = () => setView(NAV325.lib); }
+  const lib = LIBV325.includes(v); document.body.classList.toggle('navu325', !lib);
+  t.querySelector('h2').textContent = lib ? '' : v === 'dash' && NAV325.from === 'reads' ? 'Lectures' : (VTITLE325[v] || ($(`#viewSeg [data-v="${v}"]`)?.textContent || ''));
+}
+{ const o = setView; setView = function (v) { const r = o.apply(this, arguments); try { bar325(v); } catch (e) { console.warn('SCANIBOOK nav', e); } return r; }; }
+/* Liste : cartes sous 600 px ; on redessine quand on passe d'un format à l'autre (rotation, fenêtre redimensionnée) */
+const CARDS325 = matchMedia('(max-width:599px)');
+CARDS325.addEventListener?.('change', () => { if ($('#v-list')?.classList.contains('on')) renderList(); });
+{ const t = () => { try { bar325(($('.view.on')?.id || 'v-lib').slice(2)); } catch (e) {} }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', t); else t(); }
+
+/* ---------- Aide intégrée ---------- */
+if (typeof themes51 === 'function') {
+  const themesBefore325 = themes51;
+  themes51 = function () {
+    const T = themesBefore325.apply(this, arguments), all = T.flatMap(t => t.topics || []);
+    if (all.some(p => p.knav329)) return T;
+    const th = T.find(t => t.k === 'start') || T[0];
+    const more = async () => { if (typeof tabs51 === 'function' && tabs51()) { openMore325(); await new Promise(r => setTimeout(r, 300)); } };
+    th.topics.unshift({knav329: true, v: ['3.29'], t: 'Se repérer : une seule navigation', s: 'Onglets du bas, vues en haut, bouton Ajouter',
+      kw: 'navigation onglets menu vues liste catalogue series plus ajouter lectures prets souhaits tableau bord verifier cadrage',
+      steps: [
+        {x: 'Sur iPhone, cinq onglets en bas : Bibliothèque, Lectures, Ajouter, Prêts et « Plus ».', sel: ['#tabs29', '#viewSeg']},
+        {x: 'Dans Bibliothèque, choisissez la vue en haut : Pièce 3D, Catalogue, Liste ou Séries. Sur iPhone, la Liste s’affiche en cartes (couverture, titre, auteur, statut).', sel: '#viewSeg'},
+        {x: '« Plus » regroupe Souhaits, Tableau de bord, À vérifier, Assistant IA, Sauvegarder, Paramètres et l’aide.', prep: more, sel: ['#mbox .more325', '#tabs29 [data-tab="more"]', '#viewSeg']},
+        {x: 'Pour ajouter des livres, une seule porte : l’onglet « Ajouter » sur iPhone, le bouton doré « Ajouter » en haut sur iPad, Mac et PC. Le même menu partout : photo d’étagère, photos, codes-barres, saisie, liste.', prep: () => { try { closeModal(); } catch (e) {} }, sel: ['#tabs29 [data-tab="add"]', '#hScan', '#hMenu']},
+        {x: 'Sur téléphone, la pièce 3D se cadre toute seule sur le meuble : les tranches sont lisibles sans zoomer. Pincez pour zoomer davantage ; « Tout voir » (menu Vue) montre la pièce entière.', prep: async () => { try { setView('lib'); } catch (e) {} }, sel: ['#unit', '#viewport']}
+      ]});
+    return T;
+  };
+}

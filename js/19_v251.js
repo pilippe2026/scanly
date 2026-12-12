@@ -40,7 +40,7 @@ async function dd51(sel) {
   const el = typeof sel === 'function' ? sel() : $(sel), w = el && el.closest('.ddw'); if (!w) return;
   $$('.ddw.open').forEach(x => x !== w && x.classList.remove('open')); w.classList.add('open'); try { fitDD(w); } catch (e) {} await wait51(120);
 }
-async function view51(v) { try { setView(v); if (typeof setTab29 === 'function') setTab29(v === 'wish' ? 'wish' : 'lib'); } catch (e) {} await wait51(150); }
+async function view51(v) { try { setView(v); } catch (e) {} await wait51(150); }
 function closeOpened51() {
   $$('.ddw.open').forEach(w => w.classList.remove('open'));
   if (H51.fab) { H51.fab = false; $('#fab').classList.remove('open'); }
