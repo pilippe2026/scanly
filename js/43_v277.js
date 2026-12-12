@@ -152,7 +152,7 @@ async function openRaf77() {
   $('#r77x').addEventListener('click', () => closeRaf77());
   $('#r77done').addEventListener('click', () => closeRaf77());
   $('#r77shoot').addEventListener('click', () => capture77(true));
-  $('#r77next').addEventListener('click', () => { R77.next = true; R77.nextAt = Date.now() + 900; say77(tr77('Place-toi devant l’étagère suivante (à gauche) et tiens l’appareil immobile : la photo part toute seule.')); });
+  $('#r77next').addEventListener('click', () => { R77.next = true; R77.nextAt = Date.now() + 900; say77(tr77('Placez-vous devant l’étagère suivante (à gauche) et tenez l’appareil immobile : la photo part toute seule.')); });
   $('#r77p').addEventListener('click', () => { R77.paused = !R77.paused; $('#raf77').classList.toggle('paused', R77.paused); $('#r77p').textContent = R77.paused ? '▶' : '⏸'; if (!R77.paused) { R77.prev = null; R77.jump = true; } say77(R77.paused ? tr77('En pause. ▶ pour reprendre.') : tr77('Reprise : tiens l’appareil immobile un instant.')); });
   window.addEventListener('resize', place77);
   const v = $('#r77v'); v.addEventListener('loadedmetadata', place77);
@@ -162,7 +162,7 @@ async function openRaf77() {
     catch (e) { if (e && e.name === 'NotAllowedError') throw e; st = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: 'environment'}, width: {ideal: 1920}, height: {ideal: 1080}}, audio: false}); }
     if (!R77.on) { st.getTracks().forEach(t => t.stop()); return; }
     R77.stream = st; v.srcObject = st; try { await v.play(); } catch (e) {}
-    say77(tr77('Cadre le DÉBUT de l’étagère (à gauche), d’assez près pour lire les tranches. La 1re photo part toute seule dès que l’image est stable et nette.'));
+    say77(tr77('Cadrez le DÉBUT de l’étagère (à gauche), d’assez près pour lire les tranches. La 1re photo part toute seule dès que l’image est stable et nette.'));
     R77.run = true; loop77();
   } catch (e) { closeRaf77(true); toast(tr77('Caméra inaccessible') + ' : ' + (e && e.name === 'NotAllowedError' ? tr77('autorisation refusée') : (e && e.message || e)), 4500); }
 }
@@ -208,7 +208,7 @@ function tick77() {
   if (!L || R77.next || R77.lost) {   // 1re photo, autre étagère ou repère perdu : dès que l'image est stable
     if (R77.next && Date.now() < R77.nextAt) return;
     if (R77.steady >= 4 && sharp) return capture77(false);
-    if (R77.steady >= 3 && !sharp) say77(tr77('Image floue : approche-toi un peu ou attends la mise au point.'), true);
+    if (R77.steady >= 3 && !sharp) say77(tr77('Image floue : approchez-vous un peu ou attendez la mise au point.'), true);
     return;
   }
   if (adv > FAR77) return say77(tr77('Trop loin : reviens un peu en arrière pour garder un morceau de la photo précédente.'), true);
@@ -216,7 +216,7 @@ function tick77() {
     if (R77.steady >= 2 && sharp) return capture77(false);
     return say77(mv >= .012 ? tr77('Ralentis et tiens l’appareil immobile : la photo part dès que l’image est nette.') : tr77('Image floue : attends la mise au point.'), true);
   }
-  say77(adv < .08 ? tr77('Glisse doucement le long de l’étagère (vers la droite) : la photo suivante part quand le repère doré atteint la zone verte.') : `${tr77('Continue…')} ${Math.round(adv / STEP77 * 100)} %`);
+  say77(adv < .08 ? tr77('Glissez doucement le long de l’étagère (vers la droite) : la photo suivante part quand le repère doré atteint la zone verte.') : `${tr77('Continuez…')} ${Math.round(adv / STEP77 * 100)} %`);
 }
 function guide77(L, ax, ay, adv) {
   const ln = $('#r77line'), tg = $('#r77tgt'), bar = $('#r77bar'); if (!ln || !tg || !bar) return;
@@ -239,7 +239,7 @@ function capture77(manual) {
   try { navigator.vibrate && navigator.vibrate(30); } catch (e) {}
   const th = $('#r77th'); if (th) { th.insertAdjacentHTML('afterbegin', `<img src="${url}" alt="">`); while (th.children.length > 4) th.lastElementChild.remove(); }
   const n = $('#r77n'); if (n) n.textContent = R77.n + ' ' + tr77(R77.n > 1 ? 'photos' : 'photo');
-  say77(R77.n === 1 ? tr77('1re photo prise ! Glisse doucement vers la droite le long de l’étagère.') : tr77('Photo prise. Continue de glisser doucement.'));
+  say77(R77.n === 1 ? tr77('1re photo prise ! Glissez doucement vers la droite le long de l’étagère.') : tr77('Photo prise. Continuez de glisser doucement.'));
 }
 // L'ancien bouton « Rafale ×4 » ouvre maintenant la rafale guidée
 burst = function () { return openRaf77(); };

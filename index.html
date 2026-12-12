@@ -112,14 +112,15 @@
     </div>
     <div id="welcome" class="glass">
       <h2>Votre bibliothèque, <span>en un scan.</span></h2>
-      <p>Photographie les tranches de tes livres, BD ou mangas : SCANIBOOK les reconnaît et les range sur tes étagères.</p>
+      <p>Photographiez les tranches de vos livres, BD ou mangas : SCANIBOOK les reconnaît et les range sur vos étagères.</p>
       <div class="wcards">
         <div class="wcard" data-act="cam"><div class="ic" data-i="cam"></div><b>Prendre une photo</b><span>Webcam du PC portable</span></div>
         <div class="wcard" data-act="imp"><div class="ic" data-i="img"></div><b>Importer des photos</b><span>Depuis le PC ou le téléphone</span></div>
         <div class="wcard" data-act="add"><div class="ic" data-i="plus"></div><b>Ajouter un livre</b><span>Saisie manuelle, titre ou ISBN</span></div>
       </div>
+      <button type="button" class="wkey326" id="wkey326" data-act="key" hidden>Pour reconnaître vos photos, saisissez d’abord votre clé Gemini (Paramètres)</button>
     </div>
-    <div id="emptyMsg" class="glass">Aucun ouvrage sur ce meuble.<br><span style="color:#b8c4da;font-size:12px">Scanne une étagère, ajoute un livre ou glisse un livre ici depuis un autre meuble.</span></div>
+    <div id="emptyMsg" class="glass">Aucun ouvrage sur ce meuble.<br><span style="color:#b8c4da;font-size:12px">Scannez une étagère, ajoutez un livre ou glissez un livre ici depuis un autre meuble.</span></div>
   </section>
   <section class="view" id="v-cat"><div class="stats" id="stats"></div><div class="grid" id="grid"></div></section>
   <section class="view" id="v-list"><div id="listBar"></div><table class="list" id="tlist"></table></section>
@@ -153,7 +154,7 @@
 <div id="tip"></div><div class="toast" id="toast"></div>
 <div id="undo" class="glass"><span id="undoTxt"></span><button class="btn g sm" id="undoBtn">↶ Annuler</button></div>
 <div id="dropMark"></div>
-<div class="dropall" id="dropall">Dépose tes photos d'étagère ici</div>
+<div class="dropall" id="dropall">Déposez vos photos d'étagère ici</div>
 
 <script src="js/00_moderne.js"></script>
 <script src="js/00_ancien.js"></script>
@@ -242,6 +243,7 @@
 <script src="js/83_v323.js"></script>
 <script src="js/84_v324.js"></script>
 <script src="js/85_v325.js"></script>
+<script src="js/86_v326.js"></script>
 <script src="js/00_langue.js"></script>
 <script src="i18n.js"></script>
 </body>

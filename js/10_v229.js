@@ -80,7 +80,7 @@ function openProfile29() {
     <div class="me29"><b>${n}</b><span>ouvrages</span><b>${read}</b><span>lus</span><b>${books.filter(b => b.wish).length}</b><span>souhaits</span></div><p class="hint" style="text-align:center;margin:0 0 4px">SCANIBOOK V${VERSION}</p>
     ${sheetBtn29('me29Dash', '▤', 'Tableau de bord', 'Statistiques, lectures, séries')}
     ${sheetBtn29('me29Rev', '⚑', 'À vérifier', 'Doublons possibles et tranches incertaines')}
-    ${sheetBtn29('me29AI', '✦', 'Assistant IA', 'Recommandations et questions sur ta bibliothèque')}
+    ${sheetBtn29('me29AI', '✦', 'Assistant IA', 'Recommandations et questions sur votre bibliothèque')}
     ${sheetBtn29('me29Save', '⬇', 'Sauvegarder', last ? 'Dernière sauvegarde : ' + new Date(+last).toLocaleDateString() : 'Aucune sauvegarde pour l\'instant')}
     ${$('#hSync') && $('#hSync').style.display !== 'none' ? sheetBtn29('me29Sync', '☁', 'Synchroniser', 'Envoyer ou récupérer via GitHub') : ''}
     ${sheetBtn29('me29Set', '⚙', 'Paramètres', 'Langue, clé IA, synchronisation, sauvegardes')}
@@ -108,9 +108,9 @@ function initSearch29() {
 /* ---------- 3. Zoom au pincement ---------- */
 function initZoom29() {
   if (!IS_TOUCH) return; document.body.classList.add('touch29');
-  const lbl = $('#zoomLbl'); if (lbl) { lbl.title = 'Pince l\'écran pour zoomer · toucher : tout voir'; lbl.setAttribute('role', 'button');
+  const lbl = $('#zoomLbl'); if (lbl) { lbl.title = 'Pincez l\'écran pour zoomer · toucher : tout voir'; lbl.setAttribute('role', 'button');
     lbl.onclick = () => $('#camBar [data-z="0"]')?.click(); }
-  if (!localStorage.getItem('scanly_zoomtip29') && books.length) { localStorage.setItem('scanly_zoomtip29', '1'); setTimeout(() => toast('Astuce : pince l\'écran avec deux doigts pour zoomer', 4500), 6000); }
+  if (!localStorage.getItem('scanly_zoomtip29') && books.length) { localStorage.setItem('scanly_zoomtip29', '1'); setTimeout(() => tip326('Astuce : pincez l\'écran avec deux doigts pour zoomer', 4500), 6000); }
 }
 
 /* ---------- 4. Paramètres repliables ---------- */
@@ -124,7 +124,7 @@ function sections29() {
   // Zone « Avancé » : actions irréversibles
   const wipe = $('#pWipe');
   const adv = document.createElement('div'); adv.className = 'step adv29'; adv.textContent = 'Avancé';
-  const advBody = document.createElement('div'); advBody.innerHTML = '<p class="hint">Actions irréversibles. Enregistre une sauvegarde avant de les utiliser.</p><div class="btns" id="adv29"></div>';
+  const advBody = document.createElement('div'); advBody.innerHTML = '<p class="hint">Actions irréversibles. Enregistrez une sauvegarde avant de les utiliser.</p><div class="btns" id="adv29"></div>';
   body.append(adv, ...advBody.childNodes);
   if (wipe) { const host = wipe.parentElement; $('#adv29').appendChild(wipe); if (host && !host.children.length) host.remove(); }
   // Regroupement en <details> à partir de chaque titre .step

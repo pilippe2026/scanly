@@ -1,0 +1,39 @@
+SCANIBOOK V3.26 – Nouveautés
+============================
+
+1. Un message à la fois, au bon moment
+- Les astuces, rappels et propositions (« N livres n'ont pas de couverture », sauvegarde,
+  prêts en retard, nouveaux tomes, zoom, installation sur l'écran d'accueil) attendent
+  que l'écran soit libre : jamais par-dessus une fiche ouverte, une fenêtre, l'aide ou le
+  zoom 3D, et jamais pendant que vous tapez au clavier.
+- Un seul message à la fois. La carte « livres sans couverture » se cache dès qu'une
+  fiche s'ouvre (elle ne cache plus « Enregistrer ») et revient ensuite.
+
+2. Premier lancement
+- Bibliothèque vide : l'accueil est seul à l'écran. Les barres « Meuble » et « Ambiance »
+  (qui cachaient le titre) et la barre d'outils n'apparaissent qu'avec le premier livre.
+- Sur iPhone, les trois choix (Prendre une photo, Importer, Ajouter un livre) sont en
+  liste compacte et entièrement visibles.
+- Le rappel de la clé Gemini est dans l'accueil (bouton vers Paramètres), au lieu d'un
+  message par-dessus.
+- L'astuce « installer sur l'écran d'accueil » (iPhone / iPad) arrive après le premier livre.
+
+3. Fiche : note
+- Un livre sans note montre des étoiles vides en contour (☆☆☆☆☆) et « Pas encore noté ».
+
+4. Pièce 3D : libellés clairs
+- « Meuble : Salon » et « Ambiance : Salon » : les deux boutons ne se confondent plus.
+
+5. Vouvoiement partout
+- Accueil, astuces, fenêtres, assistant IA, rafale guidée, synchronisation… : toute
+  l'interface vous vouvoie (le message de rappel de prêt à un ami reste au tutoiement).
+
+6. Tableau de bord
+- Tuiles régulières (grille de même taille, 2 colonnes sur iPhone).
+- « Valeur estimée » (tuile et graphique) masquée tant qu'aucun prix n'est renseigné.
+
+7. Écrans tactiles
+- ↶ ↷, zoom − / ＋, ✕ et flèches de la fiche, micro de l'assistant : au moins 44 px.
+
+Aide « ? » : nouveau sujet « Accueil, messages et astuces » ; « Statut de lecture et note »
+complété.
