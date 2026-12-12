@@ -432,7 +432,7 @@ CATALOGUE (${books.length} ouvrages) :
 ${catalog() || '(vide)'}`;
   let html, text = '', ids = [];
   try {
-    const a = await gemini([{text: q}], {system, history: chatHist.slice(-10), think: 'low'}); chatHist.push({role: 'user', parts: [{text: q}]}, {role: 'model', parts: [{text: a}]});
+    const a = await gemini([{text: q}], {task: 'assistant', system, history: chatHist.slice(-10), think: 'low'}); chatHist.push({role: 'user', parts: [{text: q}]}, {role: 'model', parts: [{text: a}]});
     const m = a.match(/SCANLY_IDS\s*:\s*([^\n]*)\s*$/i);
     ids = m ? [...new Set(m[1].split(/[\s,;]+/).map(s => s.replace(/[\[\]]/g, '')).filter(id => books.some(b => b.id === id)))] : [];
     text = a.replace(/\n?\s*SCANLY_IDS\s*:[^\n]*\s*$/i, '').trim();

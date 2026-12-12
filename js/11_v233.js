@@ -131,7 +131,7 @@ async function aiList33(src, msg) {
     for (let i = 0; i < calls.length; i++) calls[i] = [{text: LIST33_PROMPT + '\n\nDOCUMENT :\n' + calls[i]}]; }
   const res = new Array(calls.length); let done = 0, err = null;
   await pool(calls, 2, async (parts, i) => { let out = null;
-    for (let a = 0; a < 2 && !out; a++) { try { out = await gemini(parts, {json: true, think: 'low', timeout: 180000}); } catch (e) { if (a) { err = e; return; } } }
+    for (let a = 0; a < 2 && !out; a++) { try { out = await gemini(parts, {task: 'import', json: true, think: 'low', timeout: 180000}); } catch (e) { if (a) { err = e; return; } } }
     res[i] = (Array.isArray(out) ? out : out?.livres || []).map(aiBook33).filter(b => b.title); done++; msg && msg(done, calls.length); });
   if (err && !res.some(Boolean)) throw err;
   return res.filter(Boolean).flat();

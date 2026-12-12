@@ -16,7 +16,7 @@ const sharedHost325 = () => /\.github\.io$/i.test(location.hostname) ? location.
 
 /* ---------- Section des Paramètres ---------- */
 function priv325() {
-  const k = !!cfg.key, g = typeof SY !== 'undefined' && !!SY.token, host = sharedHost325();
+  const k = !!cfg.gkey, g = typeof SY !== 'undefined' && !!SY.token, host = sharedHost325();
   const w = document.createElement('div'); w.id = 'pPriv325'; w.className = 'p325';
   w.innerHTML = `
     <p class="hint">${t325('Vos livres, photos et réglages restent sur cet appareil. SCANIBOOK n’a ni compte, ni serveur, ni publicité, ni mesure d’audience.')}</p>
@@ -51,7 +51,7 @@ function priv325() {
   return [w];
 }
 function forgetKeys325() {
-  ['scanly_key', 'scanly_gh_token', 'scanly_sync_last'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+  ['scanly_key', 'scanly_claude_key', 'scanly_ia_relay_token', 'scanly_gh_token', 'scanly_sync_last'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
   try { if (typeof syncPill === 'function') syncPill(); } catch (e) {}
 }
 

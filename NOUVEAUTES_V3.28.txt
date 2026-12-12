@@ -1,0 +1,52 @@
+SCANIBOOK V3.28 – Nouveautés : une IA économe
+=============================================
+
+Pourquoi : l'application posait ses questions à l'IA depuis 35 endroits différents, avec
+plusieurs fois la même consigne (code-barres ×3, tomes parus ×2), 5 recherches web distinctes
+pour un même livre, une tranche par appel en arrière-plan, un modèle qui pouvait passer tout
+seul à la version la plus récente (donc souvent la plus chère), et aucun compteur.
+
+1. Un seul point d'entrée pour toute l'IA (js/01_ia.js)
+- Chaque demande dit à quoi elle sert (tranche, code-barres, recherche web…). Les tâches
+  simples (code-barres, test, traduction, tomes parus, comparaison de notices, résumés courts)
+  utilisent le modèle léger ; la lecture des tranches, des photos et le web, le modèle principal.
+- Deux demandes identiques en même temps ne partent qu'une fois.
+- Préparé pour la version définitive : Paramètres › Intelligence artificielle › Fournisseur
+  « Claude (Anthropic) » au lieu de Google Gemini (Haiku pour les tâches simples, Sonnet pour
+  les tranches et le web). Rien d'autre à changer dans l'application.
+- Deux façons de se connecter : la clé dans l'application (comme aujourd'hui), ou un serveur
+  relais qui garde la clé (modèle prêt à déployer : outils/relais_ia.js). Le choix de qui paie
+  l'IA reste ouvert.
+
+2. Jamais de changement de modèle en silence
+- Le modèle principal est figé à sa première utilisation. Un modèle plus récent est seulement
+  signalé dans Paramètres (« non activé »).
+- Si le modèle est retiré par Google ou si son quota du jour est épuisé, SCANIBOOK ne passe qu'à
+  un modèle de la même famille ou moins cher, et le dit par un message.
+
+3. Moins d'appels
+- Codes-barres : le lecteur de l'appareil essaie d'abord (gratuit) ; l'IA seulement s'il échoue.
+  Une seule consigne pour les 3 écrans (rafale, lecteur, fiche).
+- Tomes parus : une seule consigne pour l'onglet Séries et les alertes de parution, réponses
+  gardées 7 jours par série.
+- Tranches reconnues en arrière-plan : par lots de 4 dans UNE demande (4 fois moins d'appels,
+  même consigne et même vérification qu'à l'unité).
+- Recherche web : une seule « fiche web » par livre. Chaque recherche (compléter la fiche,
+  couverture, dos ou ISBN) garde sa consigne et demande en plus ce qui sert aux autres ; une
+  recherche suivante sur le même livre qui y trouve déjà sa réponse ne rappelle pas l'IA
+  (30 jours). Un nouvel essai de la même recherche refait une vraie recherche.
+- Supprimé : l'ISBN « de mémoire » demandé à l'IA pendant la recherche de couverture (source
+  d'ISBN inventés). L'ISBN vient des bases de livres ou de la recherche web vérifiée.
+
+4. Consommation visible et plafonds
+- Paramètres › Intelligence artificielle › Consommation : appels du jour et du mois, jetons,
+  recherches web, coût estimé (au tarif payant), détail par usage.
+- Plafonds réglables : appels par jour (300 par défaut) et coût par mois (5 € par défaut ;
+  0 = aucun). Les traitements en arrière-plan n'utilisent que 70 % du plafond du jour et
+  s'arrêtent jusqu'au lendemain ; une action que vous demandez vous propose de continuer.
+
+5. Aide
+- Nouveau sujet « Consommation de l'IA et plafonds » ; « Clé IA (Gemini ou Claude) » mis à jour.
+
+Tests : SCANLY_TESTS/test_v281.js adapté (jamais de remplaçant plus cher). SCANLY_TESTS/test_v328.js (Gemini et Claude simulés, relais, plafond, fiche web unique,
+lot de tranches, Paramètres, aide).

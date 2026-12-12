@@ -95,11 +95,27 @@ function openSettings() {
     <div id="pTheme">${themeGroups().map(g => `<div class="thgrp315">${esc(g.name)}</div><div class="thcards">` + g.keys.map(k => { const t = THEMES[k]; return `<div class="thcard ${k === theme ? 'on' : ''}" data-th="${k}" title="${esc(t.tip || '')}"><img src="${t.thumb}" alt="" loading="lazy" decoding="async"><b>${I(k)}${t.name}</b></div>`; }).join('') + '</div>').join('')}</div>
     <p class="hint">Chaque meuble garde sa propre ambiance : choisissez-la en haut à droite de la pièce quand le meuble est affiché, elle est enregistrée aussitôt. Vous pouvez aussi la changer dans la liste ci-dessous. L'univers général s'applique aux meubles qui n'ont pas encore d'ambiance et à la vue « Tous les meubles ».</p>
     <div class="step" style="margin-top:22px">Intelligence artificielle – Google Gemini</div>
-    <p class="hint">Clé gratuite sur <b>aistudio.google.com</b> → « Get API key ». Elle est stockée uniquement sur ce PC.</p>
-    <label class="l">Clé API</label><input class="fld" id="pKey" type="password" value="${esc(cfg.key)}" placeholder="AIza…" autocomplete="off">
-    <label class="l">Modèle (bascule automatique si indisponible)</label>
-    <select class="fld" id="pModel">${MODELS.map(m => `<option ${m === cur ? 'selected' : ''}>${m}</option>`).join('')}${MODELS.includes(cur) ? '' : `<option selected>${esc(cur)}</option>`}</select>
+    <div class="ia327" id="pIA327">
+    <div class="g327"><div><label class="l">Fournisseur d’IA</label><select class="fld" id="pProv327"><option value="gemini" ${IA.provider() === 'gemini' ? 'selected' : ''}>Google Gemini (bêta)</option><option value="claude" ${IA.provider() === 'claude' ? 'selected' : ''}>Claude (Anthropic)</option></select></div>
+      <div><label class="l">Connexion</label><select class="fld" id="pMode327"><option value="cle" ${IA.relay() ? '' : 'selected'}>Clé dans l’application</option><option value="relais" ${localStorage.getItem('scanly_ia_mode') === 'relais' ? 'selected' : ''}>Serveur relais (la clé reste sur le serveur)</option></select></div></div>
+    <div data-p327="gemini cle"><p class="hint">Clé gratuite sur <b>aistudio.google.com</b> → « Get API key ». Elle est stockée uniquement sur cet appareil.</p>
+    <label class="l">Clé API</label><input class="fld" id="pKey" type="password" value="${esc(cfg.gkey)}" placeholder="AIza…" autocomplete="off"></div>
+    <div data-p327="claude cle"><p class="hint">Clé sur <b>platform.claude.com</b> → « API keys » (service payant, facturé à l’usage). Elle est stockée uniquement sur cet appareil.</p>
+    <label class="l">Clé API Claude</label><input class="fld" id="pCKey327" type="password" value="${esc(IA.ckey())}" placeholder="sk-ant-…" autocomplete="off"></div>
+    <div data-p327="relais"><label class="l">Adresse du serveur relais</label><input class="fld" id="pRelay327" value="${esc(localStorage.getItem('scanly_ia_relay') || '')}" placeholder="https://…" autocapitalize="off" autocorrect="off">
+    <label class="l">Code d’accès au relais (facultatif)</label><input class="fld" id="pRTok327" type="password" value="${esc(localStorage.getItem('scanly_ia_relay_token') || '')}" autocomplete="off">
+    <p class="hint">Le relais (modèle : outils/relais_ia.js) garde la clé et transmet les demandes à Gemini ou à Claude.</p></div>
+    <div class="g327"><div><label class="l">Modèle principal (tranches, photos, web)</label>
+    <select class="fld" id="pModel"><option selected data-no-i18n>${esc(cur)}</option></select></div>
+    <div><label class="l">Modèle léger (tâches simples)</label><select class="fld" id="pEco327"></select></div></div>
+    <p class="hint" id="pNew327"></p>
     <div class="btns"><button class="btn p" id="pSave">Enregistrer</button><button class="btn s" id="pTest">Tester la connexion</button><span class="hint" id="pMsg" style="align-self:center"></span></div>
+    <div class="sub97">Consommation</div>
+    ${typeof usageHTML327 === 'function' ? usageHTML327() : ''}
+    <div class="g327"><div><label class="l">Plafond : appels par jour (0 = aucun)</label><input class="fld" id="pCapD327" type="number" min="0" step="10" value="${IA.capDay()}"></div>
+      <div><label class="l">Plafond : coût estimé par mois, en € (0 = aucun)</label><input class="fld" id="pCapM327" type="number" min="0" step="0.5" value="${IA.capMonth()}"></div></div>
+    <p class="hint">Au-delà du plafond, les traitements en arrière-plan s’arrêtent jusqu’au lendemain (ils n’utilisent que 70 % du plafond du jour) ; une action que vous demandez vous propose de continuer.</p>
+    </div>
     <div class="step" style="margin-top:22px">Meubles (ordre des zones de la vue d'ensemble)</div>
     <div id="pCases">${cases.length ? cases.map((c, i) => `<div style="display:flex;gap:6px;margin-bottom:6px;align-items:center"><button class="btn s sm" data-cup="${c.id}" ${i ? '' : 'disabled'} title="Monter">▲</button><input class="fld" data-cid="${c.id}" value="${esc(c.name)}">
       <select class="fld" data-cth="${c.id}" style="width:auto;padding:6px" title="Univers du meuble"><option value="" ${c.theme ? '' : 'selected'}>Univers général</option>${themeGroups().map(g => `<optgroup label="${esc(g.name)}">` + g.keys.map(k => `<option value="${k}" ${c.theme === k ? 'selected' : ''}>${THEMES[k].name}</option>`).join('') + '</optgroup>').join('')}</select>
@@ -124,10 +140,28 @@ function openSettings() {
     <div class="btns"><button class="btn s" id="pStraight" title="Re-détourage précis et redressement vertical de toutes les tranches photographiées">Redresser toutes les tranches photo</button><button class="btn s" id="pCov" title="Recherche une couverture propre à chaque tome (séries dont plusieurs tomes ont le même visuel)">Corriger les couvertures</button><button class="btn s" id="pCov21" title="Revérifie toutes les couvertures trouvées automatiquement : une couverture qui ne correspond pas au titre est remplacée ou retirée. Les couvertures personnelles ne sont pas touchées.">Revérifier les couvertures automatiques</button><button class="btn s" id="pEnr">Compléter les fiches incomplètes</button><button class="btn k" id="pWipe">Tout effacer</button></div>
     <p class="hint" id="pInfo"></p></div>`, 'sm');
   $('#pTheme').onclick = e => { const c = e.target.closest('[data-th]'); if (!c) return; theme = c.dataset.th; localStorage.setItem('scanly_theme', theme); renderRoom(true); $$('#pTheme .thcard').forEach(x => x.classList.toggle('on', x.dataset.th === theme)); };
-  const save = () => { localStorage.setItem('scanly_key', $('#pKey').value.trim()); localStorage.setItem('scanly_model', $('#pModel').value); };
+  /* V3.28 : fournisseur, connexion (clé ou relais), modèles principal et léger, plafonds */
+  const prov = () => $('#pProv327').value, rel = () => $('#pMode327').value === 'relais';
+  const eco = () => { const p = prov(), L = p === 'claude' ? IA.CLAUDE : MODELS, cur = p === 'claude' ? (localStorage.getItem('scanly_claude_eco') || 'claude-haiku-5-5') : (localStorage.getItem('scanly_model_eco') || '');
+    $('#pEco327').innerHTML = (p === 'gemini' ? `<option value="" ${cur ? '' : 'selected'}>${T28('Automatique')} (${esc(IA.defEco() || '—')})</option><option value="main" ${cur === 'main' ? 'selected' : ''}>${T28('Le même que le principal')}</option>` : '') +
+      L.filter(m => IA.cost(m) <= IA.cost($('#pModel').value || m)).map(m => `<option ${m === cur ? 'selected' : ''} data-no-i18n>${esc(m)}</option>`).join(''); };
+  const models = () => { const p = prov(), L = p === 'claude' ? IA.CLAUDE : MODELS, cur = p === 'claude' ? (localStorage.getItem('scanly_claude_model') || 'claude-sonnet-5-5') : IA.mainModel(), sel = $('#pModel');
+    sel.innerHTML = L.map(m => `<option ${m === cur ? 'selected' : ''} data-no-i18n>${esc(m)}</option>`).join('') + (L.includes(cur) ? '' : `<option selected data-no-i18n>${esc(cur)}</option>`); eco();
+    const nw = p === 'gemini' ? IA.newer() : ''; $('#pNew327').textContent = nw ? `${T28('Modèle plus récent disponible')} : ${nw} (${T28('non activé : choisissez-le ci-dessus si vous le souhaitez')})` : ''; };
+  const vis = () => $$('#pIA327 [data-p327]').forEach(d => { const k = d.dataset.p327.split(' '); d.hidden = k.includes('relais') ? !rel() : (rel() || !k.includes(prov())); });
+  $('#pProv327').onchange = () => { models(); vis(); }; $('#pMode327').onchange = vis; $('#pModel').onchange = eco; models(); vis();
+  if (typeof models81 === 'function') models81(true).then(() => { if ($('#pModel') && prov() === 'gemini') models(); }).catch(() => {});
+  const save = () => { const p = prov(), ls = localStorage;
+    ls.setItem('scanly_ia_provider', p); ls.setItem('scanly_ia_mode', rel() ? 'relais' : 'cle');
+    ls.setItem('scanly_key', $('#pKey').value.trim()); ls.setItem('scanly_claude_key', $('#pCKey327').value.trim());
+    ls.setItem('scanly_ia_relay', $('#pRelay327').value.trim()); ls.setItem('scanly_ia_relay_token', $('#pRTok327').value.trim());
+    ls.setItem(p === 'claude' ? 'scanly_claude_model' : 'scanly_model', $('#pModel').value);
+    const e = $('#pEco327').value; if (p === 'claude') ls.setItem('scanly_claude_eco', e); else ls.setItem('scanly_model_eco', e);
+    ls.setItem('scanly_ia_cap_jour', String(Math.max(0, parseInt($('#pCapD327').value) || 0)));
+    ls.setItem('scanly_ia_cap_mois', String(Math.max(0, parseFloat(String($('#pCapM327').value).replace(',', '.')) || 0))); };
   $('#pSave').onclick = () => { save(); toast('Paramètres enregistrés'); };
   $('#pTest').onclick = async () => { save(); $('#pMsg').innerHTML = '<span class="spin"></span> Test…';
-    try { await gemini([{text: 'Réponds uniquement : OK'}]); $('#pMsg').innerHTML = 'Connexion réussie (' + esc(cfg.model) + ')'; } catch (e) { $('#pMsg').innerHTML = esc(e.message); } };
+    try { await gemini([{text: 'Réponds uniquement : OK'}], {task: 'test'}); $('#pMsg').innerHTML = T28('Connexion réussie') + ' (' + esc(IA.name() + ' · ' + IA.ecoModel()) + ')'; } catch (e) { $('#pMsg').innerHTML = esc(e.message); } };
   $('#pCases').onchange = async e => { const t = e.target, id = t.dataset.cid || t.dataset.crows || t.dataset.cth, c = cases.find(x => x.id === id); if (!c) return;
     if (t.dataset.cid) c.name = t.value.trim() || c.name;
     else if (t.dataset.crows) { const used = Math.max(0, ...books.filter(b => b.caseId === c.id).map(b => b.row || 1)); c.rows = clamp(parseInt(t.value) || 3, Math.max(1, used), 15); t.value = c.rows; }

@@ -100,7 +100,7 @@ const DESC323 = {MAX: 12, DAY: 86400000, running: false,
     if (n) { toast(`${n} ${T28('résumé(s) ajouté(s)')}`); try { renderAll(); } catch (e) {} }
     return n;
   }};
-{ const go = () => { if (typeof books !== 'undefined' && books.length && DB.db) setTimeout(() => DESC323.run().catch(e => console.warn('SCANIBOOK V3.23 résumé', e)), navigator.webdriver && !window.DESC323_FORCE ? 3600000 : 25000); else setTimeout(go, 3000); };
+{ const go = () => { if (typeof books !== 'undefined' && books.length && DB.db) setTimeout(() => IA.inBg(() => DESC323.run()).catch(e => console.warn('SCANIBOOK V3.23 résumé', e)), navigator.webdriver && !window.DESC323_FORCE ? 3600000 : 25000); else setTimeout(go, 3000); };
   setTimeout(go, 3000); }
 
 /* ---------- Aide intégrée ---------- */

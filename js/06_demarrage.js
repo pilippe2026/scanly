@@ -92,7 +92,7 @@ async function isbnLookup(isbn, onStep, options = {}) {
     try {
       const o = await gemini([{text: `Identifie l'ouvrage correspondant à l'ISBN ${isbn} (marché français en priorité). ${hint}
 Complète et corrige. Pour une BD, un manga ou un roman en plusieurs tomes, indique la série et le numéro de tome. Mets null si tu n'es pas sûr ; n'invente rien.
-JSON : {"titre":"…","auteur":"Prénom Nom","serie":"… ou null","tome":nombre ou null,"editeur":"…","annee":nombre,"pages":nombre,"type":"un parmi ${TYPES.join(', ')}","genre":"genre court","prix_eur":prix indicatif neuf,"resume":"1 à 2 phrases sans spoiler","confiance":0.0}`}], {json: true, think: 'low', timeout: 90000});
+JSON : {"titre":"…","auteur":"Prénom Nom","serie":"… ou null","tome":nombre ou null,"editeur":"…","annee":nombre,"pages":nombre,"type":"un parmi ${TYPES.join(', ')}","genre":"genre court","prix_eur":prix indicatif neuf,"resume":"1 à 2 phrases sans spoiler","confiance":0.0}`}], {task: 'isbn.ia', json: true, think: 'low', timeout: 90000});
       r.sources.push('IA'); r.aiConf = Number(o.confiance) || 0;
       const trustAI = !r.title || r.aiConf >= .6;
       if (!r.title && o.titre && trustAI) r.title = o.titre;
@@ -135,7 +135,7 @@ function openBarcode(onCode, title = 'Scanner le code-barres ISBN') {
     if (!isbnValid(c) && !confirm(`Le code ${c} semble incorrect (clé de contrôle). Continuer quand même ?`)) return;
     done = true; closeModal(); onCode(c); };
   const readImg = async src => { $('#bcMsg').innerHTML = '<span class="spin"></span> Lecture du code…';
-    try { const o = await gemini([{text: 'Lis le code-barres EAN-13 / ISBN visible sur cette image (chiffres imprimés sous le code-barres, ou mention ISBN). Réponds en JSON {"isbn":"chiffres uniquement, ou null"}.'}, {inlineData: {mimeType: 'image/jpeg', data: src.split(',')[1]}}], {json: true});
+    try { const o = await readBarcode327(src);   // V3.28 : lecteur de l'appareil d'abord, IA ensuite
       const n = cleanIsbn(o.isbn); if (n.length >= 10) found(n); else $('#bcMsg').textContent = 'Code non lu : rapproche le livre, évite les reflets et réessaie.';
     } catch (e) { $('#bcMsg').textContent = e.message; } };
   $('#bcOk').onclick = () => found($('#bcIn').value); $('#bcIn').onkeydown = e => { if (e.key === 'Enter') found($('#bcIn').value); }; // V2.73
@@ -752,7 +752,7 @@ async function restoreOrigin() {
 
   /* ---------- 1. lecture d'ensemble ---------- */
   async function globalPass(url, ii) {
-    try { const o = await gemini([{text: SCAN_PROMPT + '\n- ' + NOBOOK}, {inlineData: {mimeType: 'image/jpeg', data: url.split(',')[1]}}], {json: true, think: scanMode() === 'fast' ? 'off' : 'low', timeout: 240000});
+    try { const o = await gemini([{text: SCAN_PROMPT + '\n- ' + NOBOOK}, {inlineData: {mimeType: 'image/jpeg', data: url.split(',')[1]}}], {task: 'etagere', json: true, think: scanMode() === 'fast' ? 'off' : 'low', timeout: 240000});
       return asList(o).filter(d => d && Array.isArray(d.boite) && d.boite.length === 4 && d.boite.every(isFinite) && d.boite[2] > d.boite[0] && d.boite[3] > d.boite[1])
         .filter(d => !/sabre|épée|katana|vase|cadre|décor/i.test(d.titre || ''))
         .map(d => { const [y0, x0, y1, x1] = d.boite.map(Number); return {t: d.illisible ? null : d.titre, a: d.auteur, s: d.serie, v: d.tome, e: d.editeur, ty: d.type, c: +d.confiance || 0, ii, x0: x0 / 1000, x1: x1 / 1000, y0: y0 / 1000, y1: y1 / 1000}; });
@@ -782,7 +782,7 @@ JSON : [{"k":1,"livre":true,"suite":false,"titre":"…","auteur":"…","serie":"
       ch.forEach((s, k) => { parts.push({text: `Tranche k=${k + 1}${s.gap46 ? ' – zone entre deux livres : peut-être un livre oublié, ou seulement une couverture vue de biais ou le fond' : ''}${s.hint ? ` – titre probable : « ${s.hint} »` : ''}${s.prev ? ` – voisin de gauche : « ${s.prev} »` : ''}`},
         {inlineData: {mimeType: 'image/jpeg', data: s.read.split(',')[1]}}); });
       for (let a = 0; a < 2; a++) { try {
-        asList(await gemini(parts, {json: true, think: FAST ? 'off' : 'low', timeout: 180000})).forEach(o => { const s = ch[(+o.k || 0) - 1]; if (!s) return;
+        asList(await gemini(parts, {task: 'etagere', json: true, think: FAST ? 'off' : 'low', timeout: 180000})).forEach(o => { const s = ch[(+o.k || 0) - 1]; if (!s) return;
           s.ok = true; s.notBook = o.livre === false; s.cont = !!o.suite; s.nb = CL(parseInt(o.nb) || 1, 1, 6); s.more = Array.isArray(o.autres) ? o.autres : [];
           if (o.titre && (+o.confiance || 0) >= .35) Object.assign(s, {t: o.titre, a: o.auteur, se: o.serie, v: o.tome, e: o.editeur, ty: o.type, c: +o.confiance || .6}); });
         break; } catch (e) { console.warn('SCANIBOOK lecture tranches', e); } }
@@ -808,7 +808,7 @@ JSON : [{"k":1,"livre":true,"suite":false,"titre":"…","auteur":"…","serie":"
 Pour chaque image k, compte les livres de gauche à droite. Pour chacun : titre, auteur, série, tome (LU sur l'image, sinon null), éditeur, et la position horizontale de son bord DROIT en fraction de la largeur de l'image (0 = bord gauche, 1 = bord droit ; le dernier vaut 1).
 JSON : [{"k":1,"nb":3,"livres":[{"titre":"…","auteur":"…","serie":null,"tome":null,"editeur":"…","droite":0.31,"confiance":0.8}]}]`}];
       ch.forEach(([s, pc], k) => parts.push({text: `Image k=${k + 1}`}, {inlineData: {mimeType: 'image/jpeg', data: pc.crop.split(',')[1]}}));
-      try { asList(await gemini(parts, {json: true, think: 'low', timeout: 150000})).forEach(o => { const e = ch[(+o.k || 0) - 1]; if (!e) return;
+      try { asList(await gemini(parts, {task: 'etagere', json: true, think: 'low', timeout: 150000})).forEach(o => { const e = ch[(+o.k || 0) - 1]; if (!e) return;
           const [s, pc] = e, LV = Array.isArray(o.livres) ? o.livres : [], nb = CL(parseInt(o.nb) || LV.length, 1, 8); if (nb < 2 || LV.length < 2) return;
           let cuts = LV.slice(0, -1).map(x => +x.droite).filter(v => v > .03 && v < .97).sort((a, b) => a - b);
           if (cuts.length !== LV.length - 1) cuts = Array.from({length: LV.length - 1}, (_, i) => (i + 1) / LV.length);
@@ -844,7 +844,7 @@ JSON : [{"k":1,"nb":3,"livres":[{"titre":"…","auteur":"…","serie":null,"tome
 Si c'est un seul livre, lis son titre, l'auteur, la série et le tome (le tome doit être LU sur l'image, sinon null).
 JSON : [{"k":1,"un_seul":true,"titre":"…","auteur":"…","serie":"… ou null","tome":nombre ou null,"editeur":"…","confiance":0-1}]`}];
       for (let k = 0; k < ch.length; k++) parts.push({text: `Image k=${k + 1}`}, {inlineData: {mimeType: 'image/jpeg', data: (await pic(ch[k])).split(',')[1]}});
-      try { asList(await gemini(parts, {json: true, think: 'low', timeout: 150000})).forEach(o => { const pr = ch[(+o.k || 0) - 1]; if (!pr || o.un_seul !== true) return;
+      try { asList(await gemini(parts, {task: 'etagere', json: true, think: 'low', timeout: 150000})).forEach(o => { const pr = ch[(+o.k || 0) - 1]; if (!pr || o.un_seul !== true) return;
           const [p, q] = pr; q.cont = true; if (o.titre) { const t = {t: o.titre, a: o.auteur || p.a || q.a, se: o.serie || null, v: parseInt(o.tome) || null, e: o.editeur || p.e || q.e, c: +o.confiance || .7}; Object.assign(p, t); Object.assign(q, t); } });
       } catch (e) { console.warn('SCANIBOOK vérification des paires', e); }
     });
@@ -954,7 +954,7 @@ JSON : [{"k":1,"un_seul":true,"titre":"…","auteur":"…","serie":"… ou null"
 La plupart des bandes contiennent exactement UN livre : dans ce cas, NE LES REGROUPE PAS.
 Signale UNIQUEMENT les exceptions : plusieurs bandes VOISINES qui appartiennent au MÊME livre physique (livre posé de biais dont on voit la couverture en perspective, tranche dessinée coupée par erreur). Indique la bande qui contient la tranche (le dos avec le titre).
 Signale aussi les bandes qui ne contiennent aucun livre (mur, objet).
-JSON : {"regroupements":[{"bandes":[8,9,10],"tranche":10}],"vides":[]}  (listes vides si tout est correct)`}, {inlineData: {mimeType: 'image/jpeg', data: groupImage(img, sub).split(',')[1]}}], {json: true, think: 'low', timeout: 150000});
+JSON : {"regroupements":[{"bandes":[8,9,10],"tranche":10}],"vides":[]}  (listes vides si tout est correct)`}, {inlineData: {mimeType: 'image/jpeg', data: groupImage(img, sub).split(',')[1]}}], {task: 'etagere', json: true, think: 'low', timeout: 150000});
         (Array.isArray(o.vides) ? o.vides : []).map(v => parseInt(v) - 1).filter(v => v >= 0 && v < sub.length).forEach(v => { L[a + v].wall = true; });
         (Array.isArray(o.regroupements) ? o.regroupements : []).forEach(gr => { const B = (Array.isArray(gr.bandes) ? gr.bandes : []).map(v => parseInt(v) - 1).filter(v => v >= 0 && v < sub.length).sort((p, q) => p - q);
           if (B.length < 2 || B.length > 4 || B[B.length - 1] - B[0] !== B.length - 1) return;          // garde-fou : 2 à 4 bandes voisines

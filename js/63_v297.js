@@ -13,7 +13,7 @@
 const SEC97 = [
   {k: 'look', ic: '🎨', t: 'Apparence et langue', s: 'Clair / sombre, langue, univers de la pièce'},
   {k: 'lib', ic: '📚', t: 'Bibliothèque', s: 'Meubles, lecteurs de la famille, rappels'},
-  {k: 'ai', ic: '✦', t: 'Intelligence artificielle et sources', s: 'Clé Gemini, Google Books, BnF'},
+  {k: 'ai', ic: '✦', t: 'Intelligence artificielle et sources', s: 'Clé IA, consommation, Google Books, BnF'},
   {k: 'tools', ic: '🖼', t: 'Couvertures et tranches', s: 'Chercher, corriger, compléter les fiches'},
   {k: 'save', ic: '☁', t: 'Sauvegarde et synchronisation', s: ''},
   {k: 'io', ic: '⇄', t: 'Importer et exporter', s: 'Goodreads, Babelio, Excel, PDF, image'},
@@ -67,7 +67,7 @@ function regroup97() {
   if (host27) { [...host27.children].forEach(c => { if (c.querySelector('#pImport27')) return; if (c.classList.contains('step')) { c.className = 'sub97'; } S.lib.appendChild(c); }); }
   // IA et sources
   const dAI = mark(secOf('#pKey')), dSrc = mark(secOf('#pBnfAuto'));
-  sub('ai', 'Google Gemini'); put('ai', kids(dAI)); sub('ai', 'Sources bibliographiques'); put('ai', kids(dSrc));
+  sub('ai', 'Fournisseur d’IA, clé et consommation'); put('ai', kids(dAI)); sub('ai', 'Sources bibliographiques'); put('ai', kids(dSrc));
   // Confort / sécurité : on garde appui long + performance ; points de restauration → sauvegarde ; À vérifier / Souhaits retirés (déjà dans les vues)
   const dComf = mark(secOf('#pHoldDelay')), safeRow = body.querySelector('#pSafety')?.parentElement;
   ['#pReview', '#pWish'].forEach(s => body.querySelector(s)?.remove());
