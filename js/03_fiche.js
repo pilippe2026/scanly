@@ -53,7 +53,18 @@ function initViewer() {
   viewerCleanup = () => { window.removeEventListener('mousemove', mv); window.removeEventListener('mouseup', up); window.flipViewer22 = null; viewerCleanup = null; };
 }
 const origDiff = b => b.orig && (b.orig.caseId !== (b.caseId || null) || b.orig.row !== (b.row || 1) || b.orig.position !== b.position);
+/* Socle V3.30 : les versions suivantes complètent la fiche par ficheAvant(fn) / ficheApres(fn) au lieu
+   d'empiler des surcouches d'openBook (il y en avait 20). fn reçoit les mêmes arguments qu'openBook.
+   « avant » : la dernière enregistrée passe en premier (comme une surcouche) ; « après » : dans l'ordre de chargement. */
+const FICHE_CROCHETS = {avant: [], apres: []};
+function ficheAvant(fn) { FICHE_CROCHETS.avant.unshift(fn); }
+function ficheApres(fn) { FICHE_CROCHETS.apres.push(fn); }
 function openBook(idOrBook, isNew = false, nav = false) {
+  for (const f of FICHE_CROCHETS.avant) try { f.apply(this, arguments); } catch (e) { console.warn('SCANIBOOK fiche (avant)', e); }
+  try { openBookBase.apply(this, arguments); }
+  finally { for (const f of FICHE_CROCHETS.apres) try { f.apply(this, arguments); } catch (e) { console.warn('SCANIBOOK fiche (après)', e); } }
+}
+function openBookBase(idOrBook, isNew = false, nav = false) {
   if(drawerCleanup19){drawerCleanup19();drawerCleanup19=null;}
   const b = isNew ? idOrBook : books.find(x => x.id === idOrBook); if (!b) return;
   if (!nav && !$('#drawer').classList.contains('on')) NAV.list = isNew ? null : navList();

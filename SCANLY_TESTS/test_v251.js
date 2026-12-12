@@ -1,0 +1,60 @@
+// V2.51 : bibliothèque d'aide par thème (« ? »), recherche dans l'aide, démonstration de chaque sujet dans l'application.
+const {start,check,failures}=require('./harness');const APP=process.argv[2];
+const seed=async page=>{await page.evaluate(async()=>{localStorage.setItem('scanly_zoomtip29','1');const c=await newCase('Salon',3);const L=[];for(let r=1;r<=3;r++)for(let p=1;p<=8;p++)L.push(newBook({title:'Livre '+r+'-'+p,author:'A',caseId:c.id,row:r,position:p}));await DB.putMany('books',L);localStorage.setItem('scanly_case',c.id);localStorage.setItem('scanly_setsec29','2');});};
+const reload=async page=>{await page.reload();await page.waitForFunction(()=>typeof books!=='undefined'&&books.length>0);await page.waitForTimeout(2510);};
+const vis=page=>page.evaluate(()=>[...document.querySelectorAll('#help51 [data-t51]')].filter(b=>b.offsetParent).length);
+(async()=>{for(const [nom,vp,touch] of [['iPhone',{width:390,height:844},true],['iPhone SE',{width:320,height:568},true],['iPhone paysage',{width:844,height:390},true],['iPad',{width:820,height:1180},true],['Mac',{width:1440,height:900},false],['PC',{width:1280,height:800},false]]){
+ console.log(` Écran ${nom} ${vp.width}×${vp.height}`);
+ const T=await start({viewport:vp,ctxOpts:touch?{hasTouch:true,isMobile:true}:{}});const {page}=T;await T.open(APP,300);await seed(page);await reload(page);
+ await page.click('#hHelp41');await page.waitForTimeout(300);
+ const h=await page.evaluate(()=>{const o=$('#help51.on'),b=o&&o.querySelector('.h51-box').getBoundingClientRect(),q=$('#h51Q');return {on:!!o,box:b&&b.left>=0&&b.right<=innerWidth+1&&b.top>=0&&b.bottom<=innerHeight+1,chips:$$('#h51Chips button').length,secs:$$('#help51 section').length,tour:!!$('#help51 .h51-tour'),focus:document.activeElement===q,tuto:!!$('#tuto41.on')};});
+ check(h.on&&h.box&&!h.tuto,'« ? » ouvre l\'aide (panneau entier à l\'écran)',JSON.stringify(h));
+ const N=await vis(page);check(h.secs===8&&h.chips===9&&N>=35&&h.tour,`${h.secs} thèmes, ${N} sujets, visite guidée complète proposée`);
+ check(touch?!h.focus:h.focus,touch?'pas de clavier automatique sur écran tactile':'curseur directement dans la recherche');
+ // recherche
+ await page.fill('#h51Q','pret');const a=await vis(page);await page.fill('#h51Q','PRÊT');const b=await vis(page);
+ const titles=await page.evaluate(()=>[...document.querySelectorAll('#help51 [data-t51]')].filter(b=>b.offsetParent).map(b=>b.querySelector('b').textContent));
+ check(a>0&&a<N&&a===b&&titles.includes('Prêter un livre'),'la recherche réduit les sujets (sans accents ni majuscules)',`${a} : ${titles.join(', ')}`);
+ await page.fill('#h51Q','sauvegarde fichier');const c2=await vis(page);check(c2>=1&&c2<5,'plusieurs mots : tous doivent correspondre',c2);
+ await page.fill('#h51Q','zzzz');const none=await page.evaluate(()=>({n:[...document.querySelectorAll('#help51 [data-t51]')].filter(b=>b.offsetParent).length,msg:$('#help51 .h51-none').offsetParent?$('#help51 .h51-none').textContent:''}));
+ check(none.n===0&&/zzzz/.test(none.msg),'aucun résultat : message clair',none.msg);
+ await page.click('#h51Clr');check(await vis(page)===N,'× efface la recherche : tous les sujets reviennent');
+ await page.click('#h51Chips [data-th51="save"]');const th=await page.evaluate(()=>[...document.querySelectorAll('#help51 section')].filter(s=>s.offsetParent).map(s=>s.dataset.k51));
+ check(th.length===1&&th[0]==='save'&&await vis(page)===5,'puce de thème : seul ce thème reste',th.join());
+ await page.click('#h51Chips [data-th51=""]');
+ // chaque sujet, montré dans l'application
+ const ids=await page.evaluate(()=>[...document.querySelectorAll('#help51 [data-t51]')].map(b=>b.dataset.t51));const bad=[],miss=[];let shownN=0;
+ for(const id of ids){if(!await page.evaluate(()=>!!$('#help51.on')))await page.click('#hHelp41');
+  await page.click(`#help51 [data-t51="${id}"]`);await page.waitForTimeout(951);
+  const n=await page.evaluate(()=>TUTO41.steps.length);let found=0;
+  for(let i=0;i<n;i++){const s=await page.evaluate(()=>{const o=$('#tuto41'),h=o.querySelector('.t41-hole').getBoundingClientRect(),c=o.querySelector('.t41-card').getBoundingClientRect(),st=TUTO41.steps[TUTO41.i];
+    const el=st.sel?vis41(st.sel):null,r=el&&el.getBoundingClientRect();const inter=r&&h.width>0?Math.max(0,Math.min(h.right,r.right)-Math.max(h.left,r.left))*Math.max(0,Math.min(h.bottom,r.bottom)-Math.max(h.top,r.top)):0;
+    return {t:st.t,on:o.classList.contains('on'),card:c.left>=0&&c.right<=innerWidth+1&&c.top>=0&&c.bottom<=innerHeight+1,el:!!el,sel:!!st.sel,hit:!el||inter>0,btn:$('#t41B').textContent};});
+   if(!s.on||!s.card||!s.hit)bad.push(id+' '+s.t+(s.card?'':' (fiche hors écran)')+(s.hit?'':' (halo à côté)'));if(s.el)found++;else if(s.sel)miss.push(s.t);
+   if(i===n-1&&s.btn!=='Retour à l’aide')bad.push(id+' : dernier bouton « '+s.btn+' »');
+   await page.click('#t41B');await page.waitForTimeout(i===n-1?400:900);}
+  if(found)shownN++;
+  const back=await page.evaluate(()=>({help:!!$('#help51.on'),tuto:!!$('#tuto41.on'),modal:$('#modal').classList.contains('on'),drawer:$('#drawer').classList.contains('on'),dd:$$('.ddw.open').length,view:$('.view.on').id,sec:localStorage.getItem('scanly_setsec29'),zoom:$$('.t41-zoom').length}));
+  if(!back.help||back.tuto||back.modal||back.drawer||back.dd||back.view!=='v-lib'||back.sec!=='2'||back.zoom)bad.push(id+' retour : '+JSON.stringify(back));}
+ check(bad.length===0,`${ids.length} sujets : halo sur le vrai élément, fiche à l'écran, « Retour à l'aide » remet tout en place`,JSON.stringify(bad));
+ check(shownN>=ids.length-2,`${shownN} sujets sur ${ids.length} montrés sur l'élément réel de cet écran`,miss.join(' | '));
+ // « Fermer » pendant un sujet, puis Échap
+ await page.click('#help51 [data-t51="look.2"]');await page.waitForTimeout(900);await page.click('#t41A');await page.waitForTimeout(300);
+ const cl=await page.evaluate(()=>({help:!!$('#help51.on'),tuto:!!$('#tuto41.on'),modal:$('#modal').classList.contains('on')}));check(!cl.help&&!cl.tuto&&!cl.modal,'« Fermer » quitte le sujet et l\'aide, réglages refermés',JSON.stringify(cl));
+ await page.click('#hHelp41');await page.waitForTimeout(200);await page.keyboard.press('Escape');check(!await page.evaluate(()=>!!$('#help51.on')),'Échap ferme l\'aide');
+ if(!touch){await page.click('#hHelp41');await page.fill('#h51Q','langue');await page.keyboard.press('Enter');await page.waitForTimeout(900);
+  check(await page.evaluate(()=>TUTO41.topic&&/Langue/.test(TUTO41.topic.t)&&!!$('#tuto41.on')),'Entrée dans la recherche montre le premier sujet');await page.keyboard.press('Escape');await page.waitForTimeout(200);}
+ if(nom==='PC'){await page.evaluate(()=>localStorage.setItem('scanly_language','ko'));await reload(page);await page.click('#hHelp41');await page.waitForTimeout(300);
+  const k=await page.evaluate(()=>$('#help51 .h51-box').innerText+' | '+$('#h51Q').placeholder);
+  check(/도움말/.test(k)&&/시작하기/.test(k)&&/전체 둘러보기/.test(k)&&!/Premiers pas|Rechercher dans|Visite guidée/.test(k),'aide traduite (coréen)',k.slice(0,120).replace(/\n/g,' ~ '));
+  await page.fill('#h51Q','대출');check(await vis(page)>=1,'recherche dans la langue choisie (대출 = prêt)');
+  await page.keyboard.press('Escape');await page.evaluate(()=>localStorage.setItem('scanly_language','fr'));}
+ check(T.errors.length===0,'aucune erreur JavaScript',T.errors.join(' | '));
+ await T.close();}
+ // bibliothèque vide : l'aide fonctionne aussi
+ const T=await start({viewport:{width:390,height:844},ctxOpts:{hasTouch:true,isMobile:true}});const {page}=T;await T.open(APP,2510);
+ await page.click('#hHelp41');const ids=await page.evaluate(()=>[...document.querySelectorAll('#help51 [data-t51]')].map(b=>b.dataset.t51));
+ for(const id of ids){if(!await page.evaluate(()=>!!$('#help51.on')))await page.click('#hHelp41');await page.click(`#help51 [data-t51="${id}"]`);await page.waitForTimeout(510);
+  const n=await page.evaluate(()=>TUTO41.steps.length);for(let i=0;i<n;i++){await page.click('#t41B');await page.waitForTimeout(510);}}
+ check(T.errors.length===0&&await page.evaluate(()=>!!$('#help51.on')),'bibliothèque vide : tous les sujets sans erreur',T.errors.join(' | '));await T.close();
+ console.log(failures()?`\n${failures()} échec(s)`:'\nTout est vert');process.exit(failures()?1:0);})();

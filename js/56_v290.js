@@ -161,9 +161,8 @@ html[data-mode29="dark"] #cov87 .c87-t{background:rgba(255,255,255,.07)}
 
 /* ---------- Aide intégrée ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore87 = themes51;
-  themes51 = function () {
-    const T = themesBefore87(), all = T.flatMap(t => t.topics || []);
+  aide51(function (T51) {
+    const T = T51, all = T.flatMap(t => t.topics || []);
     if (!all.some(p => p.k87)) {
       const add = T.find(t => t.topics && t.topics.some(p => p.k86)) || T.find(t => t.k === 'add') || T[0];
       const i = add.topics.findIndex(p => p.k86);
@@ -175,5 +174,5 @@ if (typeof themes51 === 'function') {
           {x: 'Rien ne convient ? « Chercher plus sur le web », « Photographier la couverture » ou « Retirer la couverture ».'}]});
     }
     return T;
-  };
+  });
 }

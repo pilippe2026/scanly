@@ -126,9 +126,8 @@ async function crop81(url, box) {
 
 /* ---------- Aide intégrée ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore81 = themes51;
-  themes51 = function () {
-    const T = themesBefore81(), all = T.flatMap(t => t.topics || []);
+  aide51(function (T51) {
+    const T = T51, all = T.flatMap(t => t.topics || []);
     for (const p of all) {
       if (p.k79 && p.steps && p.steps[1] && !/détouré/.test(p.steps[1].x)) { p.steps[1].x = p.steps[1].x.replace('« Appliquer à la fiche »', 'La photo du dos n’est proposée comme 4e de couverture qu’une fois le livre détouré (sans le fond). « Appliquer à la fiche »'); p.v = [...new Set([...(p.v || []), '2.81'])]; }
       if (p.k80 && p.steps && p.steps[0] && !/modèle/.test(p.steps[0].x)) { p.steps[0].x += ' SCANIBOOK utilise les modèles Gemini réellement ouverts à votre clé (liste lue chez Google, mise à jour chaque jour) et passe au suivant si l’un est refusé.'; p.v = [...new Set([...(p.v || []), '2.81'])]; }
@@ -139,5 +138,5 @@ if (typeof themes51 === 'function') {
         steps: [{x: 'Pincez avec deux doigts (ou molette, touches + et −, boutons + et − en bas) : la vue bibliothèque grossit maintenant jusqu’à 800 % pour lire les plus petites tranches.', sel: ['#zoomLbl', '#viewport']}]});
     }
     return T;
-  };
+  });
 }

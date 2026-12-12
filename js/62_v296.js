@@ -39,8 +39,10 @@ function banner96() {
     ${extra.length ? `<div class="r96-b r96-x">${extra.join('')}</div>` : ''}`;
   if (body.firstChild !== el) body.insertBefore(el, body.firstChild);
 }
-{ const prevOB = openBook;
-  openBook = function () { const r = prevOB.apply(this, arguments); try { banner96(); setTimeout(banner96, 0); } catch (e) {} return r; }; }
+{
+  ficheApres(function () {
+  try { banner96(); setTimeout(banner96, 0); } catch (e) {}
+}); }
 async function saveFirst96() { // enregistre les modifications en cours sans fermer la fiche (V2.89)
   if (!bookDirty) return true;
   const s = $('#drawer #bSave'); if (!s || typeof s.onclick !== 'function') return false;
@@ -146,9 +148,8 @@ document.addEventListener('keydown', e => { if (LOC96.ids && (e.key === 'Escape'
 
 /* ---------- Aide intégrée et visite guidée ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore96 = themes51;
-  themes51 = function () {
-    const T = themesBefore96(), add = T.find(t => t.k === 'add') || T[0];
+  aide51(function (T51) {
+    const T = T51, add = T.find(t => t.k === 'add') || T[0];
     if (add && add.topics && !T.some(t => (t.topics || []).some(p => p.k96))) {
       const k = add.topics.findIndex(p => p.g72);
       add.topics.splice(k >= 0 ? k + 1 : add.topics.length, 0, {k96: true, v: ['2.96'], t: 'Valider un livre depuis sa fiche', s: '« C’est bon », proposition de l’IA, livre suivant',
@@ -163,13 +164,12 @@ if (typeof themes51 === 'function') {
         steps: [{x: '« Voir dans la bibliothèque » (À vérifier) ou « Voir dans la pièce » (fiche) entoure le ou les livres d’un halo doré avec un repère. Ils restent en évidence pendant que vous zoomez, glissez ou faites défiler la pièce ; ils s’effacent dès que vous touchez un livre, un bouton ou un menu, changez de vue ou de meuble (ou Échap).'}]});
     }
     return T;
-  };
+  });
 }
 if (typeof steps41 === 'function') {
-  const stepsBefore96 = steps41;
-  steps41 = function () {
-    const S = stepsBefore96.apply(this, arguments), d = S.find(s => s.t === 'Les vues');
+  visite41(function (S41) {
+    const S = S41, d = S.find(s => s.t === 'Les vues');
     if (d && !/C’est bon/.test(d.x)) d.x += ' Depuis la fiche d’un livre à vérifier, « ✓ C’est bon » le valide et passe au suivant.';
     return S;
-  };
+  });
 }

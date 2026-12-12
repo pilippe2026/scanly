@@ -216,13 +216,13 @@ if (typeof TOOLS58 !== 'undefined' && !TOOLS58.cover.includes('#bBackFind300')) 
 if (typeof HID62 !== 'undefined' && !HID62.cover.includes('#bBackFind300')) HID62.cover.push('#bBackFind300');
 if (typeof IC60 !== 'undefined') IC60.bBackFind300 = 'back';
 function label300(b) { return b.backCand300 ? t300('Dos trouvé : à confirmer') : t300('Chercher le dos sur Internet'); }
-{ const ob = openBook;
-  openBook = function () { const r = ob.apply(this, arguments);
-    try { const b = books.find(x => x.id === NAV.cur), anchor = $('#dBody #bBackOpen');
+{
+  ficheApres(function () {
+  try { const b = books.find(x => x.id === NAV.cur), anchor = $('#dBody #bBackOpen');
       if (b && anchor && !b.backCover && !b.wish && (i13of300(b) || b.backCand300 || (cfg.key && b.title)) && !$('#dBody #bBackFind300')) {
         anchor.insertAdjacentHTML('afterend', `<button type="button" class="btn s sm" id="bBackFind300" title="${esc(t300('Cherche la 4e de couverture de ce livre sur les fiches produit (vérifiée par son code-barres)'))}">${esc(label300(b))}</button>`);
       } } catch (e) {}
-    return r; }; }
+}); }
 async function ficheFind300(b, btn) {
   if (b.backCand300) { openConfirm300([b]); return; }
   btn.disabled = true; const old = btn.textContent; btn.innerHTML = '<span class="spin"></span> ' + t300('Recherche…');
@@ -290,9 +290,8 @@ function wire300() {
 
 /* ---------- Aide intégrée + visite guidée ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore300 = themes51;
-  themes51 = function () {
-    const T = themesBefore300.apply(this, arguments);
+  aide51(function (T51) {
+    const T = T51;
     if (T.some(t => (t.topics || []).some(p => p.k300))) return T;
     const th = T.find(t => (t.topics || []).some(p => p.k86)) || T.find(t => t.k === 'add') || T[0];
     if (th && th.topics) {
@@ -306,13 +305,12 @@ if (typeof themes51 === 'function') {
         ]});
     }
     return T;
-  };
+  });
 }
 if (typeof steps41 === 'function') {
-  const stepsBefore300 = steps41;
-  steps41 = function () {
-    const S = stepsBefore300.apply(this, arguments), d = S.find(s => s.t === 'Les vues') || S.find(s => /couverture/i.test(s.x || ''));
+  visite41(function (S41) {
+    const S = S41, d = S.find(s => s.t === 'Les vues') || S.find(s => /couverture/i.test(s.x || ''));
     if (d && !/dos des livres/.test(d.x)) d.x += ' Le dos des livres (4e de couverture) est aussi cherché tout seul pour les livres qui ont un ISBN.';
     return S;
-  };
+  });
 }

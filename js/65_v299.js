@@ -139,8 +139,13 @@ function genreBadge99() {
 
 function refresh99() { try { renderDesc99(); genreBadge99(); } catch (e) { console.warn('SCANIBOOK V2.99', e); } }
 
-{ const before99 = openBook;
-  openBook = function () { TR99.orig = false; const r = before99.apply(this, arguments); refresh99(); return r; }; }
+{
+  ficheAvant(function () {
+  TR99.orig = false;
+});
+ficheApres(function () {
+  refresh99();
+}); }
 
 /* Changement de langue : la fiche ouverte suit tout de suite */
 function wrapSet99() { // i18n.js est chargé après ce fichier
@@ -166,9 +171,8 @@ document.addEventListener('click', e => {
 
 /* ---------- Aide intégrée ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore99 = themes51;
-  themes51 = function () {
-    const T = themesBefore99(), all = T.flatMap(t => t.topics || []);
+  aide51(function (T51) {
+    const T = T51, all = T.flatMap(t => t.topics || []);
     const lg = all.find(p => /^langue language/.test(p.kw || ''));
     if (lg && lg.steps && !lg.steps.some(s => s.s99)) {
       lg.steps.push({s99: true, x: 'Le résumé des livres suit aussi la langue choisie : il est traduit par l’IA Gemini (avec votre clé) à la première ouverture de la fiche, puis gardé dans le livre pour cette langue, sans nouvel appel. « Texte original » sous le résumé affiche la version d’origine. Un résumé déjà dans la bonne langue n’est jamais envoyé à l’IA. Les genres courants (Policier, Science-fiction…) sont aussi affichés traduits.'});
@@ -176,5 +180,5 @@ if (typeof themes51 === 'function') {
       lg.kw += ' resume résumé traduire traduction description';
     }
     return T;
-  };
+  });
 }

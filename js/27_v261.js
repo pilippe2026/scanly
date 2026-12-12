@@ -24,7 +24,8 @@ const HELP_FROM61 = 2.52;
 /* versions sans changement visible pour l'utilisateur (raison obligatoire) */
 const HELP_SKIP61 = {
   '2.61': 'Mise à jour de l’aide elle-même (badges « Nouveau » visibles dans l’aide)',
-  '3.10': 'Socle : carte du code et tests pour les prochaines versions ; traductions anglaises, espagnoles, coréennes et allemandes complétées (rien de nouveau à expliquer)'
+  '3.10': 'Socle : carte du code et tests pour les prochaines versions ; traductions anglaises, espagnoles, coréennes et allemandes complétées (rien de nouveau à expliquer)',
+  '3.30': 'Socle : aide, visite guidée et fiche rangées sans surcouches, tests lancés automatiquement sur GitHub (aucun changement visible)'
 };
 const H61 = {zoom: false};
 const vnum61 = v => parseFloat(String(v).replace(/^V/i, '')) || 0;
@@ -95,8 +96,8 @@ function topics61() {
     ]
   };
 }
-{ const o = themes51; themes51 = function () {
-    const TH = o.apply(this, arguments), N = topics61(), at = k => TH.findIndex(t => t.k === k);
+{  aide51(function (T51) {
+    const TH = T51, N = topics61(), at = k => TH.findIndex(t => t.k === k);
     // V2.60 ajoutait un sujet « zoom3d » dans Premiers pas : il est remplacé par le thème « La fiche du livre »
     for (const th of TH) th.topics = th.topics.filter(tp => !/zoom3d/.test(tp.kw || ''));
     TH.find(t => t.k === 'add')?.topics.push(...N.add);
@@ -107,7 +108,7 @@ function topics61() {
     TH.splice(at('start') + 1, 0, N.book);
     TH.splice(at('add') + 1, 0, N.spine);
     for (const th of TH) for (const tp of th.topics) if (isNew61(tp)) tp.kw = (tp.kw || '') + ' nouveau nouveaute';
-    return TH; }; }
+    return TH; }); }
 /* « Nouveau » : sujet qui explique l'une des 12 dernières versions */
 function isNew61(tp) { const cur = vnum61(VERSION); return (tp.v || []).some(v => cur - vnum61(v) < .115); }
 { const o = render51; render51 = function () {
@@ -117,10 +118,10 @@ function isNew61(tp) { const cur = vnum61(VERSION); return (tp.v || []).some(v =
     return r; }; }
 
 /* ---------- Visite guidée : le livre en 3D ---------- */
-{ const o = steps41; steps41 = function () {
-    const S = o.apply(this, arguments), i = S.findIndex(s => s.t === 'La pièce 3D');
+{  visite41(function (S41) {
+    const S = S41, i = S.findIndex(s => s.t === 'La pièce 3D');
     S.splice(i >= 0 ? i + 1 : 2, 0, {t: 'Le livre en 3D', x: 'Dans la fiche d’un livre, touchez-le : il s’affiche en grand et en volume ; glissez pour le faire tourner. Les outils de la tranche et de la couverture sont juste dessous.'});
-    return S; }; }
+    return S; }); }
 
 /* ---------- Garde-fou : chaque version est expliquée dans l'aide ---------- */
 function helpCoverage61(versions) {

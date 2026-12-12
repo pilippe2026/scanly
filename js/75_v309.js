@@ -12,9 +12,8 @@
    ===================================================================== */
 'use strict';
 if (typeof themes51 === 'function') {
-  const themesBefore309 = themes51;
-  themes51 = function () {
-    const T = themesBefore309.apply(this, arguments);
+  aide51(function (T51) {
+    const T = T51;
     if (!T.flatMap(t => t.topics || []).some(p => p.k309)) {
       const th = T.find(t => t.k === 'set') || T[T.length - 1];
       th.topics.push({k309: true, v: ['3.09'], t: 'Ouverture rapide, même hors ligne', s: 'L’application démarre depuis votre appareil',
@@ -26,5 +25,5 @@ if (typeof themes51 === 'function') {
             prep: async () => { if (typeof settings51 === 'function') await settings51('#pLanguage'); }, sel: ['#pLanguage']}]});
     }
     return T;
-  };
+  });
 }

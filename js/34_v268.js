@@ -33,9 +33,8 @@
 
 /* ---------- Aide (V2.61 : chaque version est expliquée) ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore68 = themes51;
-  themes51 = function () {
-    const T = themesBefore68(), all = T.flatMap(t => t.topics || []);
+  aide51(function (T51) {
+    const T = T51, all = T.flatMap(t => t.topics || []);
     const dec = all.find(p => /^decor univers theme ambiance/.test(p.kw || ''));
     if (dec && dec.steps && !dec.steps.some(s => s.s68)) {
       dec.t = 'Changer de décor (ambiance par meuble)';
@@ -48,14 +47,13 @@ if (typeof themes51 === 'function') {
       dec.v = [...new Set([...(dec.v || []), '2.68'])];
     }
     return T;
-  };
+  });
 }
 /* ---------- Visite guidée ---------- */
 if (typeof steps41 === 'function') {
-  const stepsBefore68 = steps41;
-  steps41 = function () {
-    const S = stepsBefore68.apply(this, arguments), d = S.find(s => s.t === 'Le décor');
+  visite41(function (S41) {
+    const S = S41, d = S.find(s => s.t === 'Le décor');
     if (d) d.x = 'Changez l’ambiance de la pièce : salon, loft, grande bibliothèque… Chaque meuble garde la sienne : elle est enregistrée dès que vous la choisissez.';
     return S;
-  };
+  });
 }

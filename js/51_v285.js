@@ -149,12 +149,10 @@ function fiche85(b, isNew) {
     v.title = t85('Conseiller ce livre à quelqu’un (SMS, e-mail)');
     v.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); openReco85(books.find(x => x.id === b.id) || b); }); host.appendChild(v); }
 }
-{ const before = openBook;
-  openBook = function (idOrBook, isNew) {
-    const r = before.apply(this, arguments);
-    try { const b = isNew ? idOrBook : books.find(x => x.id === (idOrBook && idOrBook.id || idOrBook)); if (b) fiche85(b, isNew); } catch (e) { console.warn('SCANIBOOK V2.85 fiche', e); }
-    return r;
-  }; }
+{
+  ficheApres(function (idOrBook, isNew) {
+  try { const b = isNew ? idOrBook : books.find(x => x.id === (idOrBook && idOrBook.id || idOrBook)); if (b) fiche85(b, isNew); } catch (e) { console.warn('SCANIBOOK V2.85 fiche', e); }
+}); }
 if (typeof TOOLS58 !== 'undefined' && !TOOLS58.notice.includes('#bReco85')) TOOLS58.notice.push('#bReco85');
 if (typeof NOTICE78 !== 'undefined' && !NOTICE78.includes('#bReco85')) NOTICE78.push('#bReco85');
 if (typeof LAB78 !== 'undefined') LAB78.bReco85 = 'Conseiller à quelqu’un (SMS, e-mail)';
@@ -173,9 +171,8 @@ if (typeof IC60 !== 'undefined') IC60.bReco85 = 'reco85';
 
 /* ---------- Aide intégrée ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore85 = themes51;
-  themes51 = function () {
-    const T = themesBefore85(), all = T.flatMap(t => t.topics || []);
+  aide51(function (T51) {
+    const T = T51, all = T.flatMap(t => t.topics || []);
     if (!all.some(p => p.k85)) {
       const th = T.find(t => t.k === 'read') || T[0];
       th.topics.push({k85: true, t: 'Conseiller un livre par SMS ou e-mail', s: 'À une personne de votre liste, selon l’appareil', v: ['2.85'],
@@ -186,5 +183,5 @@ if (typeof themes51 === 'function') {
           {x: 'Le message contient le titre, l’auteur, la série, un résumé court, l’ISBN, un lien vers le livre et votre petit mot ; il reste modifiable. Sur iPhone, iPad et Android : « SMS » ouvre Messages avec le texte prêt ; sur ordinateur, « E-mail » ouvre votre messagerie (sur Mac, « SMS » ouvre Messages). « Partager… » envoie aussi l’image de la couverture quand l’appareil le permet.', prep: () => zoomMenu62('notice'), sel: ['#zoom55 .z60-item[data-t58="bReco85"]', '#zoom55 .z60-menu']}]});
     }
     return T;
-  };
+  });
 }

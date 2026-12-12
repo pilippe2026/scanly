@@ -126,9 +126,8 @@ addEventListener('pageshow', () => guard317(G317.on));
 
 /* ---------- Aide intégrée ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore98 = themes51;
-  themes51 = function () {
-    const T = themesBefore98(), all = T.flatMap(t => t.topics || []);
+  aide51(function (T51) {
+    const T = T51, all = T.flatMap(t => t.topics || []);
     const dec = all.find(p => /^decor univers theme ambiance/.test(p.kw || ''));
     if (dec && dec.steps && !dec.steps.some(s => s.s98)) {
       dec.steps.push({s98: true, x: 'Sur iPhone et iPad, la vue d’ensemble est allégée : la pièce n’est plus agrandie (les livres sont simplement plus petits), les tranches y sont affichées en vignettes (préparées une seule fois, en couleur unie le temps de les fabriquer), les fonds de zone et effets d’ambiance n’y sont pas dessinés, et un filtre ou une recherche estompe les livres sans redessiner toute la pièce. Elle s’ouvre et se filtre sans écran blanc, même avec des centaines de livres et une ambiance par meuble.'});
@@ -140,5 +139,5 @@ if (typeof themes51 === 'function') {
       dec.v = [...new Set([...(dec.v || []), '3.17'])];
     }
     return T;
-  };
+  });
 }

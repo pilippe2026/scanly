@@ -1,0 +1,44 @@
+# SCANIBOOK V3.30 – tests automatiques à chaque envoi sur GitHub (onglet « Actions »).
+# 1. garde-fou du socle (rapide, sans navigateur) ; 2. tous les tests SCANLY_TESTS en 4 morceaux parallèles,
+# comparés à SCANLY_TESTS/echecs_connus.json : seuls les échecs NOUVEAUX font échouer.
+name: Tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  socle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node outils/verifier_socle.js
+  tests:
+    needs: socle
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    env:
+      TZ: Europe/Paris
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Playwright + Chromium
+        working-directory: SCANLY_TESTS
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Tests (morceau ${{ matrix.part }}/4)
+        run: node SCANLY_TESTS/tout_tester.js . --part=${{ matrix.part }}/4

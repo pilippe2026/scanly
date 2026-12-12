@@ -45,9 +45,8 @@
 })();
 /* ---------- Aide (V2.61 : chaque version est expliquée) ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore67 = themes51;
-  themes51 = function () {
-    const T = themesBefore67(), all = T.flatMap(t => t.topics || []);
+  aide51(function (T51) {
+    const T = T51, all = T.flatMap(t => t.topics || []);
     const adj = all.find(p => /tranche agrandir loupe detourage coins/.test(p.kw || ''));
     if (adj && adj.steps && !adj.steps.some(s => s.s67)) {
       adj.steps.push({s67: true, x: 'La fenêtre « Ajuster le détourage » tient entièrement dans l’écran, même sur iPhone : la photo prend la place libre, et les boutons « Détection automatique » et « Rectangle droit » restent visibles sans faire défiler. « Détection automatique » part du cadre actuel : s’il ne couvre que la moitié du livre, élargissez-le d’abord à peu près, puis touchez le bouton.',
@@ -62,5 +61,5 @@ if (typeof themes51 === 'function') {
       rec.v = [...new Set([...(rec.v || []), '2.67'])];
     }
     return T;
-  };
+  });
 }

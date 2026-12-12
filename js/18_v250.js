@@ -111,11 +111,10 @@ function putBack49() {
   VIEW.z = s.z; VIEW.px = s.px; VIEW.py = s.py; applyView();
   if (s.view !== 'lib' && curView49() === 'lib') setView(s.view);
 }
-{ const o = openBook; openBook = function (idOrBook, isNew = false) {
-    const r = o.apply(this, arguments);
-    try { if (!isNew && $('#drawer').classList.contains('on')) { const id = typeof idOrBook === 'string' ? idOrBook : idOrBook && idOrBook.id; clearTimeout(OUT49.t); pullOut49(books.find(x => x.id === id)); } }
+{  ficheApres(function (idOrBook, isNew = false) {
+  try { if (!isNew && $('#drawer').classList.contains('on')) { const id = typeof idOrBook === 'string' ? idOrBook : idOrBook && idOrBook.id; clearTimeout(OUT49.t); pullOut49(books.find(x => x.id === id)); } }
     catch (e) { console.warn('SCANIBOOK sortie du livre', e); }
-    return r; }; }
+}); }
 /* fermeture de la fiche (×, Retour, voile, Échap, balayage…) : on observe le tiroir lui-même */
 new MutationObserver(() => {
   if ($('#drawer').classList.contains('on') || !(OUT49.saved || OUT49.id)) return;

@@ -120,9 +120,8 @@ if (typeof webOne80 === 'function') { const wo0 = webOne80;
 
 /* ---------- Aide intégrée ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore86 = themes51;
-  themes51 = function () {
-    const T = themesBefore86(), all = T.flatMap(t => t.topics || []);
+  aide51(function (T51) {
+    const T = T51, all = T.flatMap(t => t.topics || []);
     if (!all.some(p => p.k86)) {
       const add = T.find(t => t.k === 'add') || T[0];
       const i = add.topics.findIndex(p => p.k84b);
@@ -133,5 +132,5 @@ if (typeof themes51 === 'function') {
           {x: 'L’IA ouvre les pages trouvées et recopie l’adresse exacte de l’image ; chaque image est vérifiée (elle s’affiche, format de couverture) avant d’être gardée. Sans résultat, photographiez la couverture (« Ajouter une couverture »).'}]});
     }
     return T;
-  };
+  });
 }

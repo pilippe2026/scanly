@@ -139,11 +139,11 @@ function sections29() {
 }
 
 /* ---------- 5. Fiche livre : couverture sur fond flouté ---------- */
-{ const orig = openBook; openBook = function (idOrBook, isNew) { orig.apply(this, arguments);
+ficheApres(function (idOrBook, isNew) {
   try { const b = isNew ? idOrBook : books.find(x => x.id === idOrBook), top = $('#dBody .det-top'); if (!b || !top) return;
     top.classList.add('hero29'); const col = colOf(b);
     top.style.setProperty('--hero29', b.cover && !/["\\)]/.test(b.cover) ? `url("${b.cover}")` : `linear-gradient(135deg,${col},${shade(col, .55)})`);
-  } catch (e) { console.warn('SCANIBOOK 2.29 fiche', e); } }; }
+  } catch (e) { console.warn('SCANIBOOK 2.29 fiche', e); } });
 
 /* ---------- 7. Animations ---------- */
 const RM29 = matchMedia('(prefers-reduced-motion: reduce)');

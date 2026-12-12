@@ -76,9 +76,8 @@ const ALL82 = {
 
 /* ---------- Aide intégrée ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore82 = themes51;
-  themes51 = function () {
-    const T = themesBefore82(), all = T.flatMap(t => t.topics || []);
+  aide51(function (T51) {
+    const T = T51, all = T.flatMap(t => t.topics || []);
     const mv = all.find(p => p.t === 'Déplacer un livre');
     if (mv && mv.steps && !mv.steps.some(s => s.s82)) {
       mv.steps.push({s82: true, x: 'Pendant le glisser, une fine bande « Déposer dans : » apparaît en haut de la pièce avec vos autres meubles et « Non rangés » : lâchez le livre sur l’un d’eux pour l’y envoyer. Le reste du menu des meubles se cache pour ne plus gêner.', room: true, sel: ['#caseBar', '#viewport']});
@@ -96,13 +95,12 @@ if (typeof themes51 === 'function') {
       det.v = [...new Set([...(det.v || []), '2.82'])]; det.kw += ' planche haut bas etagere serree';
     }
     return T;
-  };
+  });
 }
 if (typeof steps41 === 'function') {
-  const stepsBefore82 = steps41;
-  steps41 = function () {
-    const S = stepsBefore82.apply(this, arguments), d = S.find(s => s.t === 'Le décor');
+  visite41(function (S41) {
+    const S = S41, d = S.find(s => s.t === 'Le décor');
     if (d && !/vue d’ensemble/.test(d.x)) d.x += ' La vue d’ensemble a aussi la sienne.';
     return S;
-  };
+  });
 }

@@ -127,9 +127,8 @@ function regroup97() {
 
 /* ---------- 3. Aide intégrée et visite guidée ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore97 = themes51;
-  themes51 = function () {
-    const T = themesBefore97(), save = T.find(t => t.k === 'save') || T[T.length - 1];
+  aide51(function (T51) {
+    const T = T51, save = T.find(t => t.k === 'save') || T[T.length - 1];
     if (save && save.topics && !T.some(t => (t.topics || []).some(p => p.k97))) {
       save.topics.unshift({k97: true, v: ['2.97'], t: 'Les Paramètres', s: 'Réglages rangés par thèmes', kw: 'parametres reglages profil options configuration themes cle sauvegarde synchronisation langue',
         steps: [
@@ -138,13 +137,12 @@ if (typeof themes51 === 'function') {
         ]});
     }
     return T;
-  };
+  });
 }
 if (typeof steps41 === 'function') {
-  const stepsBefore97 = steps41;
-  steps41 = function () {
-    const S = stepsBefore97.apply(this, arguments), p = S.find(s => s.t === 'Profil et paramètres');
+  visite41(function (S41) {
+    const S = S41, p = S.find(s => s.t === 'Profil et paramètres');
     if (p) { p.t = 'Paramètres'; p.x = 'Tous les réglages, rangés par thèmes : apparence et langue, clé IA, couvertures, sauvegarde et synchronisation entre appareils, corbeille… Vous pouvez aussi y ajouter une clé Google Books pour que les couvertures soient trouvées automatiquement.'; }
     return S;
-  };
+  });
 }

@@ -34,7 +34,9 @@ function slimImages62() {
   body.insertAdjacentHTML('beforeend', `<div class="t62"><p class="hint">Les outils de tranche et de couverture sont dans le livre : touchez-le en haut de la fiche, puis « Tranche » ou « Couverture ».</p><button type="button" class="btn s sm" id="bTools62">Outils tranche et couverture</button></div>`);
   $('#bTools62').onclick = e => { e.preventDefault(); openZoom55(); setTimeout(() => { const t = $('#zoom55.on .z60-tab'); if (t) openMenu60(t); }, 30); };
 }
-(function () { const _ob = openBook; openBook = function () { const r = _ob.apply(this, arguments); try { slimImages62(); } catch (e) {} return r; }; })();
+(function () {  ficheApres(function () {
+  try { slimImages62(); } catch (e) {}
+}); })();
 /* outils dont le résultat s'affiche dans la fiche : on montre où regarder */
 document.addEventListener('click', e => {
   const it = e.target.closest && e.target.closest('#zoom55 .z60-item'); if (!it) return;
@@ -58,9 +60,8 @@ async function zoomMenu62(grp) {
   await wait51(150);
 }
 if (typeof themes51 === 'function') {
-  const themesBefore62 = themes51;
-  themes51 = function () {
-    const T = themesBefore62(), all = T.flatMap(t => t.topics || []);
+  aide51(function (T51) {
+    const T = T51, all = T.flatMap(t => t.topics || []);
     for (const tp of all) for (const st of tp.steps || []) {
       const sel = [].concat(st.sel || []), first = sel[0] || '';
       const grp = HID62.spine.includes(first) ? 'spine' : HID62.cover.includes(first) ? 'cover' : null; if (!grp || st.z62) continue;
@@ -75,5 +76,5 @@ if (typeof themes51 === 'function') {
       tp.v = [...new Set([...(tp.v || []), '2.62'])];
     }
     return T;
-  };
+  });
 }

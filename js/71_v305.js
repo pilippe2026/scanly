@@ -107,9 +107,8 @@ if (typeof sites86 === 'function') { const s0 = sites86; sites86 = function (b) 
 
 /* ---------- Aide intégrée ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore305 = themes51;
-  themes51 = function () {
-    const T = themesBefore305.apply(this, arguments), all = T.flatMap(t => t.topics || []);
+  aide51(function (T51) {
+    const T = T51, all = T.flatMap(t => t.topics || []);
     const p86 = all.find(p => p.k86);
     if (p86 && !p86.k305) {
       p86.k305 = true; p86.v = [...new Set([...(p86.v || []), '3.05'])];
@@ -118,5 +117,5 @@ if (typeof themes51 === 'function') {
       p86.steps.splice(1, 0, {x: 'Sans ISBN, SCANIBOOK le retrouve d’abord sur le web (Babelio, Booknode, Fnac, Amazon…) en vérifiant l’auteur, le titre et le tome. L’ISBN, le sous-titre et le vrai éditeur sont ajoutés à la fiche (un éditeur deviné sur la tranche est corrigé ; ↶ annule), puis la couverture est demandée par ISBN.'});
     }
     return T;
-  };
+  });
 }
