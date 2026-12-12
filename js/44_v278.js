@@ -138,13 +138,11 @@ function reorg78() {
   if (place && rd !== place) rd.after(place);
 }
 
-{ const before = openBook;
-  openBook = function () {
-    const r = before.apply(this, arguments);
-    try { reorg78(); } catch (e) { console.warn('SCANIBOOK V2.78 fiche', e); }
+{
+  ficheApres(function () {
+  try { reorg78(); } catch (e) { console.warn('SCANIBOOK V2.78 fiche', e); }
     try { hint78(); } catch (e) { console.warn('SCANIBOOK V2.78 aide livre', e); }
-    return r;
-  }; }
+}); }
 
 /* ---------- Styles ---------- */
 (function () {
@@ -177,9 +175,8 @@ html.c53 .det-top.hero29 .tap78{margin-top:2px;font-size:11px;max-width:104px}
 /* ---------- Aide intégrée ---------- */
 const HIDN78 = NOTICE78.slice();
 if (typeof themes51 === 'function') {
-  const themesBefore78 = themes51;
-  themes51 = function () {
-    const T = themesBefore78(), all = T.flatMap(t => t.topics || []);
+  aide51(function (T51) {
+    const T = T51, all = T.flatMap(t => t.topics || []);
     /* les sujets qui montraient un bouton de notice dans la fiche ouvrent le livre 3D, liste « Notice » */
     for (const tp of all) for (const st of tp.steps || []) {
       const first = [].concat(st.sel || [])[0] || ''; if (!HIDN78.includes(first) || st.z78) continue;
@@ -198,14 +195,13 @@ if (typeof themes51 === 'function') {
           {x: 'Les informations sont regroupées : Identification (titre, auteur, série, tome, ISBN), Édition et classement (type, genre, éditeur, année, pages, prix), Lecture (statut, date de lecture, suivi, étiquettes), Rangement (meuble, étagère, position, format, couleur), puis Prêt et Notes.', prep: async () => { if (typeof Z55 !== 'undefined' && Z55.open) closeZoom55(); await fiche51('#eTitle'); }, sel: ['#dBody details[data-sec="info"]', '#drawer']}]});
     }
     return T;
-  };
+  });
 }
 if (typeof steps41 === 'function') {
-  const stepsBefore78 = steps41;
-  steps41 = function () {
-    const S = stepsBefore78.apply(this, arguments);
+  visite41(function (S41) {
+    const S = S41;
     const d = S.find(s => /fiche/i.test(s.t || '') || /fiche/i.test(s.x || ''));
     if (d && !/« Notice »/.test(d.x)) d.x += ' Dans la fiche, touchez le livre : ses outils « Tranche », « Couverture » et « Notice » (code-barres, compléter, BnF, IA) s’affichent dessous.';
     return S;
-  };
+  });
 }

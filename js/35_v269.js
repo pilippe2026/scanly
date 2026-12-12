@@ -122,9 +122,8 @@ setTimeout(offer69, 7000);
 
 /* ---------- Aide (chaque version est expliquée) ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore69 = themes51;
-  themes51 = function () {
-    const T = themesBefore69(), set = T.find(t => t.k === 'set') || T[T.length - 1];
+  aide51(function (T51) {
+    const T = T51, set = T.find(t => t.k === 'set') || T[T.length - 1];
     if (set && set.topics && !set.topics.some(p => p.k69)) set.topics.splice(1, 0, {k69: true, v: ['2.69'],
       t: 'Couvertures automatiques', s: 'Pourquoi une couverture manque, comment la retrouver',
       kw: 'couverture couvertures automatique manquante absente google books cle open library bnf image',
@@ -135,15 +134,14 @@ if (typeof themes51 === 'function') {
         {x: 'Pour un seul livre : touchez le livre en haut de la fiche, puis « Couverture » › « Chercher la couverture sur Internet ». Si rien n’est trouvé, « Ajouter une couverture » permet de la photographier.'}
       ]});
     return T;
-  };
+  });
 }
 /* ---------- Visite guidée ---------- */
 if (typeof steps41 === 'function') {
-  const stepsBefore69 = steps41;
-  steps41 = function () {
-    const S = stepsBefore69.apply(this, arguments);
+  visite41(function (S41) {
+    const S = S41;
     const p = S.find(s => s.t === 'Profil et paramètres');
     if (p && !/couverture/i.test(p.x || '')) p.x = (p.x || '') + ' Vous pouvez aussi y ajouter une clé Google Books pour que les couvertures soient trouvées automatiquement.';
     return S;
-  };
+  });
 }

@@ -101,4 +101,6 @@ function bindIdent49(b) {
       if (!o.titre && !r.guess) toast(T28('L\'IA ne parvient pas à lire cette tranche : complète le titre à la main'), 4500);
     } catch (er) { btn.disabled = false; btn.textContent = T28('Identifier avec l\'IA'); toast(er.message, 4000); } };
 }
-{ const o = openBook; openBook = function (idOrBook, isNew) { const r = o.apply(this, arguments); try { const b = isNew ? idOrBook : books.find(x => x.id === (idOrBook && idOrBook.id || idOrBook)); if (b) bindIdent49(b); } catch (e) { console.warn('SCANIBOOK V2.49', e); } return r; }; }
+{  ficheApres(function (idOrBook, isNew) {
+  try { const b = isNew ? idOrBook : books.find(x => x.id === (idOrBook && idOrBook.id || idOrBook)); if (b) bindIdent49(b); } catch (e) { console.warn('SCANIBOOK V2.49', e); }
+}); }

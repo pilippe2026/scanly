@@ -60,9 +60,8 @@ openBarcode = function () { const r = openBarcode73.apply(this, arguments); isbn
 
 /* ---------- Aide (V2.61 : chaque version est expliquée) ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore73 = themes51;
-  themes51 = function () {
-    const T = themesBefore73(), add = T.find(t => t.k === 'add');
+  aide51(function (T51) {
+    const T = T51, add = T.find(t => t.k === 'add');
     const tp = add && add.topics.find(p => /^manuel saisie/.test(p.kw || ''));
     if (tp && !tp.g73) { tp.g73 = true; tp.v = [...(tp.v || []), '2.73']; tp.kw += ' taper numero chiffres code barre clavier';
       tp.steps = [
@@ -70,14 +69,13 @@ if (typeof themes51 === 'function') {
         {x: 'Ou tapez l’ISBN (13 chiffres au dos du livre, au-dessus du code-barres ; tirets et espaces acceptés, X possible à la fin d’un ISBN à 10). Le message sous le champ indique s’il est complet et valide. « Rechercher » (ou la touche du clavier) ouvre la fiche remplie ; il ne reste qu’à choisir où ranger le livre.', prep: async () => { addManual(); H51.modal = true; await wait51(150); $('#aIsbn')?.scrollIntoView({block: 'center'}); await wait51(250); }, sel: ['#aIsbn', '#aGo']}
       ]; }
     return T;
-  };
+  });
 }
 /* ---------- Visite guidée ---------- */
 if (typeof steps41 === 'function') {
-  const stepsBefore73 = steps41;
-  steps41 = function () {
-    const S = stepsBefore73.apply(this, arguments), d = S.find(s => s.t === 'Ajouter des livres');
+  visite41(function (S41) {
+    const S = S41, d = S.find(s => s.t === 'Ajouter des livres');
     if (d && !/ISBN/.test(d.x)) d.x += ' « Ajouter un livre » permet aussi de taper un ISBN à la main.';
     return S;
-  };
+  });
 }

@@ -12,9 +12,8 @@
    ===================================================================== */
 'use strict';
 if (typeof themes51 === 'function') {
-  const themesBefore313 = themes51;
-  themes51 = function () {
-    const T = themesBefore313.apply(this, arguments), all = T.flatMap(t => t.topics || []);
+  aide51(function (T51) {
+    const T = T51, all = T.flatMap(t => t.topics || []);
     const openFiche313 = async full => { const b = books.find(x => !x.wish) || books[0]; if (!b || typeof openBook !== 'function') return;
       if (full) { localStorage.setItem('scanly_fiche312', 'full'); if (typeof apply312 === 'function') apply312(); }
       openBook(b.id); await new Promise(r => setTimeout(r, 600));
@@ -35,14 +34,13 @@ if (typeof themes51 === 'function') {
           {x: 'Les dimensions donnent la vraie taille du livre sur l’étagère de la pièce 3D et les bonnes proportions du livre 3D de la fiche. Laissez vide pour garder la taille automatique (selon le type, les pages ou la photo).', sel: ['#dBody #eDimE', '#dBody']}]});
     }
     return T;
-  };
+  });
 }
 if (typeof steps41 === 'function') {
-  const stepsBefore313 = steps41;
-  steps41 = function () {
-    const S = stepsBefore313.apply(this, arguments);
+  visite41(function (S41) {
+    const S = S41;
     const d = S.find(s => s.t === 'Le livre en 3D') || S.find(s => /fiche/i.test(s.x || ''));
     if (d && !/dimensions/.test(d.x || '')) d.x = (d.x || '') + ' « Afficher toute la fiche » donne aussi les dimensions du livre (cm), et un ISBN peut être remplacé en scannant le bon code-barres.';
     return S;
-  };
+  });
 }

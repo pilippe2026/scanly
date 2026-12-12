@@ -160,12 +160,10 @@ function fiche80(b) {
     save.onclick = function () { const s = $('#dBody #eSub80'); if (s) { const v = s.value.trim(); if (v) b.subtitle = v; else delete b.subtitle; } return prev ? prev.apply(this, arguments) : undefined; }; }
   hero80(b);
 }
-{ const before = openBook;
-  openBook = function (idOrBook, isNew) {
-    const r = before.apply(this, arguments);
-    try { const b = isNew ? idOrBook : books.find(x => x.id === idOrBook); if (b) fiche80(b); } catch (e) { console.warn('SCANIBOOK V2.80 fiche', e); }
-    return r;
-  }; }
+{
+  ficheApres(function (idOrBook, isNew) {
+  try { const b = isNew ? idOrBook : books.find(x => x.id === idOrBook); if (b) fiche80(b); } catch (e) { console.warn('SCANIBOOK V2.80 fiche', e); }
+}); }
 async function webOne80(b, quiet) {
   if (!cfg.key) { if (!quiet) toast(t80('Ajoutez votre clé Gemini (Paramètres) pour chercher sur le web.'), 5000); return; }
   const isNew = !books.some(x => x.id === b.id);
@@ -239,9 +237,8 @@ async function queue80(L, quiet) {
 
 /* ---------- Aide intégrée ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore80 = themes51;
-  themes51 = function () {
-    const T = themesBefore80(), all = T.flatMap(t => t.topics || []);
+  aide51(function (T51) {
+    const T = T51, all = T.flatMap(t => t.topics || []);
     if (!all.some(p => p.k80)) {
       const add = T.find(t => t.k === 'add') || T[0];
       const i = add.topics.findIndex(p => p.k79);
@@ -253,5 +250,5 @@ if (typeof themes51 === 'function') {
           {x: 'Pour toute la bibliothèque : Paramètres › « Prix réels et couvertures (web) » complète en fond les livres au prix estimé ou sans couverture.', prep: async () => { if (typeof closeDrawer === 'function') closeDrawer(); if (typeof openSettings === 'function') { openSettings(); H51.modal = true; await wait51(300); $('#pWeb80')?.scrollIntoView({block: 'center'}); } }, sel: ['#pWeb80', '#mbox']}]});
     }
     return T;
-  };
+  });
 }

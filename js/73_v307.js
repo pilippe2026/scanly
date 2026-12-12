@@ -91,14 +91,13 @@ window.addEventListener('click', e => { const btn = e.target.closest && e.target
 
 /* ---------- Aide intégrée ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore307 = themes51;
-  themes51 = function () {
-    const T = themesBefore307.apply(this, arguments), p86 = T.flatMap(t => t.topics || []).find(p => p.k86);
+  aide51(function (T51) {
+    const T = T51, p86 = T.flatMap(t => t.topics || []).find(p => p.k86);
     if (p86 && !p86.k307) {
       p86.k307 = true; p86.v = [...new Set([...(p86.v || []), '3.07'])];
       p86.kw += ' pourquoi raison echec diagnostic';
       p86.steps.push({x: 'Si rien n’est trouvé, le message dit pourquoi : clé Gemini manquante, IA sans réponse (quota), ISBN introuvable, autre tome ou autre livre trouvé, ou ISBN trouvé mais sans image. Un ISBN trouvé est gardé dans la fiche. Dans À vérifier, « Chercher la couverture » fait la même recherche.'});
     }
     return T;
-  };
+  });
 }

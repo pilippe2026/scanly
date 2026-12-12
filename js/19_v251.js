@@ -56,7 +56,21 @@ const DD51 = {
   tools: () => $('#camBar [data-cam="select"]'),
   view: () => $('#camBar [data-cam="left"]')
 };
+/* Socle V3.30 : l'aide des versions suivantes s'ajoute par aide51(fn) (plus de surcouche de themes51, il y en
+   avait 58). fn(T) reçoit la liste des thèmes, la complète et peut la renvoyer. Ordre = ordre de chargement.
+   Pour un simple nouveau sujet : sujet51('order', {k330: true, v: ['3.30'], t: …, s: …, kw: …, steps: […]}). */
+const AIDE51 = [];
+function aide51(fn) { AIDE51.push(fn); }
+function sujet51(theme, tp, fin) {
+  aide51(T => { const k = Object.keys(tp).find(x => /^k\d/.test(x)), all = T.flatMap(t => t.topics || []);
+    if (k && all.some(p => p[k])) return; const th = T.find(t => t.k === theme) || T[0]; th.topics[fin ? 'push' : 'unshift'](tp); });
+}
 function themes51() {
+  let T = themesBase51.apply(this, arguments);
+  for (const f of AIDE51) try { const r = f.call(this, T); if (Array.isArray(r)) T = r; } catch (e) { console.warn('SCANIBOOK aide', e); }
+  return T;
+}
+function themesBase51() {
   const T = touch51();
   return [
     {k: 'start', ic: '🧭', t: 'Premiers pas', topics: [

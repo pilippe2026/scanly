@@ -1,0 +1,8 @@
+Tests archivés (V3.10) : ils vérifient des fonctions qui ont été volontairement remplacées depuis.
+Ils ne sont plus lancés par tout_tester.js. Gardés pour mémoire.
+
+- test_v239.js, test_v240.js : nom « SCANEBOOK » / logo « ScaneBook ». L'application s'appelle SCANIBOOK
+  depuis la V2.63 (vérifié par test_v263_nom*.js).
+- test_v255.js : zoom 2D sur la couverture. Remplacé par le zoom 3D en V2.56 (test_v256.js et suivants).
+- test_v258.js : barre d'outils sous le zoom 3D. Remplacée par les onglets Tranche / Couverture en V2.60,
+  puis les menus V2.62 et V2.78.

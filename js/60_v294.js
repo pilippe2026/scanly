@@ -74,9 +74,8 @@ renderSeries = function () { const r = renderSeriesBefore94.apply(this, argument
 
 /* ---------- Aide intégrée et visite guidée ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore94 = themes51;
-  themes51 = function () {
-    const T = themesBefore94();
+  aide51(function (T51) {
+    const T = T51;
     const p = T.flatMap(t => t.topics || []).find(p => /Séries et tomes manquants/.test(p.t || ''));
     if (p && !p.k94) {
       p.k94 = true; p.v = (p.v || []).concat('2.94'); p.kw = (p.kw || '') + ' replier deplier longue liste numeros';
@@ -84,14 +83,13 @@ if (typeof themes51 === 'function') {
         prep: async () => { if (typeof view51 === 'function') await view51('series'); }, sel: ['.scard.f94 .sh', '#v-series .scard .sh']});
     }
     return T;
-  };
+  });
 }
 if (typeof steps41 === 'function') {
-  const stepsBefore94 = steps41;
-  steps41 = function () {
-    const S = stepsBefore94.apply(this, arguments);
+  visite41(function (S41) {
+    const S = S41;
     const d = S.find(s => /^Les vues/i.test(s.t || '')) || S.find(s => /séries/i.test(s.x || ''));
     if (d && !/première ligne de numéros/.test(d.x)) d.x += ' Les longues séries n’affichent que la première ligne de numéros : touchez le titre pour tout voir.';
     return S;
-  };
+  });
 }

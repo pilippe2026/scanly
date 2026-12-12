@@ -50,14 +50,10 @@ function check63(delay) {
     if (Z55.open && !tour63()) { want63(); Z63.auto++; try { closeZoom55(); } finally { Z63.auto--; } }
     return before.apply(this, arguments);
   }; }
-{ const before = openBook;
-  openBook = function () {
-    if (Z55.open && !Z63.ret) want63();
-    let r; Z63.auto++; try { r = before.apply(this, arguments); } finally { Z63.auto--; }
-    try { hideImages63(); } catch (e) {}
-    if (Z63.ret) check63(60);
-    return r;
-  }; }
+ficheAvant(function () { if (Z55.open && !Z63.ret) want63(); Z63.auto++; });
+ficheApres(function () { Z63.auto = Math.max(0, Z63.auto - 1);
+  try { hideImages63(); } catch (e) {}
+  if (Z63.ret) check63(60); });
 { const m = $('#modal'); if (m) new MutationObserver(() => { if (!m.classList.contains('on')) check63(); }).observe(m, {attributes: true, attributeFilter: ['class']}); }
 
 /* ---------- 3. Messages de l'IA dans la vue 3D ---------- */
@@ -144,9 +140,8 @@ window.addEventListener('keydown', e => {
 
 /* ---------- 6. Aide intégrée ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore63 = themes51;
-  themes51 = function () {
-    const T = themesBefore63(), all = T.flatMap(t => t.topics || []);
+  aide51(function (T51) {
+    const T = T51, all = T.flatMap(t => t.topics || []);
     const tp = all.find(p => (p.steps || []).some(s => s.s62)) || all.find(p => /outils barre tranche/.test(p.kw || '')) || all.find(p => /zoom3d/.test(p.kw || ''));
     if (tp && tp.steps && !tp.steps.some(s => s.s63)) {
       tp.steps = tp.steps.filter(s => !s.s62);   // le bouton du bas de la fiche n'existe plus
@@ -160,5 +155,5 @@ if (typeof themes51 === 'function') {
       tp.v = [...new Set([...(tp.v || []), '2.63'])];
     }
     return T;
-  };
+  });
 }

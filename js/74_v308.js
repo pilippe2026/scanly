@@ -55,9 +55,8 @@ const other308 = b => { const o = sameCoverOthers308(b)[0]; return o ? `${o.seri
 
 /* ---------- Aide intégrée ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore308 = themes51;
-  themes51 = function () {
-    const T = themesBefore308.apply(this, arguments), all = T.flatMap(t => t.topics || []);
+  aide51(function (T51) {
+    const T = T51, all = T.flatMap(t => t.topics || []);
     if (!all.some(p => p.k308)) {
       const add = T.find(t => t.topics && t.topics.some(p => p.k87)) || T.find(t => t.k === 'tools') || T[0];
       const i = add.topics.findIndex(p => p.k87);
@@ -70,14 +69,13 @@ if (typeof themes51 === 'function') {
             prep: async () => { if (typeof view51 === 'function') await view51('review'); }, sel: ['#v-review .rv72-chips', '#v-review']}]});
     }
     return T;
-  };
+  });
 }
 if (typeof steps41 === 'function') {
-  const stepsBefore308 = steps41;
-  steps41 = function () {
-    const S = stepsBefore308.apply(this, arguments);
+  visite41(function (S41) {
+    const S = S41;
     const d = S.find(s => /^Les vues/i.test(s.t || ''));
     if (d && !/même couverture/.test(d.x)) d.x += ' Le catalogue montre la même couverture que la fiche du livre.';
     return S;
-  };
+  });
 }

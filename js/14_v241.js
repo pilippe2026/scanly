@@ -16,7 +16,16 @@ function vis41(sel) {
     if (r.width > 4 && r.height > 4 && cs.visibility !== 'hidden' && cs.display !== 'none' && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth) return e; }
   return null;
 }
+/* Socle V3.30 : les étapes de la visite guidée des versions suivantes s'ajoutent par visite41(fn) (plus de
+   surcouche de steps41, il y en avait 27). fn(S) reçoit la liste des étapes, la complète et peut la renvoyer. */
+const VISITE41 = [];
+function visite41(fn) { VISITE41.push(fn); }
 function steps41() {
+  let S = stepsBase41.apply(this, arguments);
+  for (const f of VISITE41) try { const r = f.call(this, S); if (Array.isArray(r)) S = r; } catch (e) { console.warn('SCANIBOOK visite guidée', e); }
+  return S;
+}
+function stepsBase41() {
   const touch = typeof IS_TOUCH !== 'undefined' && IS_TOUCH, hasBooks = typeof books !== 'undefined' && books.some(b => !b.wish);
   return [
     {t: 'Bienvenue dans SCANIBOOK', x: 'Votre bibliothèque en 3D, rangée comme chez vous. Ce guide vous montre l’essentiel en une minute.'},

@@ -458,12 +458,10 @@ function fiche84(b) {
   const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn s sm'; bt.id = 'bBib84'; bt.textContent = t84('Moteur bibliographique (toutes les bases)');
   bt.addEventListener('click', () => openBib84(b)); box.appendChild(bt);
 }
-{ const before = openBook;
-  openBook = function (idOrBook, isNew) {
-    const r = before.apply(this, arguments);
-    try { const b = isNew ? idOrBook : books.find(x => x.id === (idOrBook && idOrBook.id || idOrBook)); if (b) fiche84(b); } catch (e) { console.warn('SCANIBOOK V2.84 fiche', e); }
-    return r;
-  }; }
+{
+  ficheApres(function (idOrBook, isNew) {
+  try { const b = isNew ? idOrBook : books.find(x => x.id === (idOrBook && idOrBook.id || idOrBook)); if (b) fiche84(b); } catch (e) { console.warn('SCANIBOOK V2.84 fiche', e); }
+}); }
 if (typeof TOOLS58 !== 'undefined' && !TOOLS58.notice.includes('#bBib84')) { const i = TOOLS58.notice.indexOf('#bWeb80'); TOOLS58.notice.splice(i >= 0 ? i + 1 : TOOLS58.notice.length, 0, '#bBib84'); }
 if (typeof NOTICE78 !== 'undefined' && !NOTICE78.includes('#bBib84')) NOTICE78.push('#bBib84');
 if (typeof LAB78 !== 'undefined') LAB78.bBib84 = 'Moteur bibliographique (toutes les bases)';
@@ -531,9 +529,8 @@ function openBibSettings84() {
 
 /* ---------- Aide intégrée ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore84 = themes51;
-  themes51 = function () {
-    const T = themesBefore84(), all = T.flatMap(t => t.topics || []);
+  aide51(function (T51) {
+    const T = T51, all = T.flatMap(t => t.topics || []);
     if (!all.some(p => p.k84)) {
       const add = T.find(t => t.k === 'add') || T[0];
       const i = add.topics.findIndex(p => p.k80);
@@ -551,5 +548,5 @@ if (typeof themes51 === 'function') {
             {x: 'Paramètres › Moteur bibliographique : ordre des sources (par défaut, les bibliothèques nationales du pays de l’édition en tête), sources activées, « Tester les sources » depuis votre appareil, et liste des sites de recherche web classés du plus pertinent au moins pertinent.', prep: async () => { if (typeof Z55 !== 'undefined' && Z55.open && typeof closeZoom55 === 'function') closeZoom55(); if (typeof closeDrawer === 'function') closeDrawer(); if (typeof openSettings === 'function') { openSettings(); H51.modal = true; await wait51(300); $('#pBib84')?.scrollIntoView({block: 'center'}); } }, sel: ['#pBib84', '#mbox']}]});
     }
     return T;
-  };
+  });
 }

@@ -129,9 +129,8 @@ document.addEventListener('change', e => { if (e.target && e.target.id === 'rc95
 
 /* ---------- Aide intégrée et visite guidée ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore95 = themes51;
-  themes51 = function () {
-    const T = themesBefore95(), add = T.find(t => t.k === 'add') || T[0];
+  aide51(function (T51) {
+    const T = T51, add = T.find(t => t.k === 'add') || T[0];
     if (add && add.topics && !T.some(t => (t.topics || []).some(p => p.k95))) {
       const k = add.topics.findIndex(p => p.g72);
       add.topics.splice(k >= 0 ? k + 1 : add.topics.length, 0, {k95: true, v: ['2.95'], t: 'Retrouver les couvertures manquantes', s: 'Relancer la recherche pour tous les livres sans couverture',
@@ -143,13 +142,12 @@ if (typeof themes51 === 'function') {
         ]});
     }
     return T;
-  };
+  });
 }
 if (typeof steps41 === 'function') {
-  const stepsBefore95 = steps41;
-  steps41 = function () {
-    const S = stepsBefore95.apply(this, arguments), d = S.find(s => s.t === 'Les vues');
+  visite41(function (S41) {
+    const S = S41, d = S.find(s => s.t === 'Les vues');
     if (d && !/Sans couverture/.test(d.x)) d.x += ' Dans « À vérifier » › « Sans couverture », un bouton relance la recherche des couvertures pour tous les livres listés.';
     return S;
-  };
+  });
 }

@@ -1,0 +1,104 @@
+{
+ "test_v227.js": [
+  "PLANTAGE"
+ ],
+ "test_v241.js": [
+  "guide proposé à l'ouverture, avec la case « Ne plus proposer »",
+  "# étapes : halo sur l'élément présenté, fiche toujours à l'écran"
+ ],
+ "test_v243.js": [
+  "pièce #D en pause pendant l'assistant plein écran",
+  "clavier ouvert pendant l'assistant : pièce correcte au retour"
+ ],
+ "test_v248.js": [
+  "↶ prêt (bandeau « Annuler » affiché)"
+ ],
+ "test_v249.js": [
+  "PLANTAGE"
+ ],
+ "test_v250.js": [
+  "fiche : tranche photographiée affichée en grand"
+ ],
+ "test_v251.js": [
+  "# thèmes, # sujets, visite guidée complète proposée",
+  "puce de thème : seul ce thème reste",
+  "# sujets : halo sur le vrai élément, fiche à l'écran, « Retour à l'aide » remet tout en place",
+  "# sujets sur # montrés sur l'élément réel de cet écran"
+ ],
+ "test_v252.js": [
+  "« À vérifier » : exactement les mêmes alertes et doublons qu'avant (# # livres)"
+ ],
+ "test_v256.js": [
+  "zoom léger (peu d’éléments)",
+  "livre nettement agrandi",
+  "livre sans couverture : volume agrandi avec titre lisible"
+ ],
+ "test_v257.js": [
+  "zoom léger (peu d’éléments)",
+  "livre nettement agrandi",
+  "livre sans couverture : volume agrandi avec titre lisible"
+ ],
+ "test_v259.js": [
+  "scan : les livres droits restent droits, aucun livre perdu"
+ ],
+ "test_v260.js": [
+  "PLANTAGE"
+ ],
+ "test_v260_aide.js": [
+  "sujet visible dans l’aide"
+ ],
+ "test_v262.js": [
+  "bas de la fiche : photo de la tranche + bouton « Outils tranche et couverture »",
+  "« Outils tranche et couverture » ouvre le livre #D avec la liste ouverte"
+ ],
+ "test_v262_aide.js": [
+  "sujet visible dans l’aide"
+ ],
+ "test_v262_aide_int.js": [
+  "sujet « Outils sous le livre #D » : étape « Outils tranche et couverture »"
+ ],
+ "test_v263.js": [
+  "sortie de « bLoupe » : retour au livre #D, même face",
+  "sortie de « bQuad » : retour au livre #D, même face",
+  "sortie de « bSplit » : retour au livre #D, même face",
+  "sortie de « bCoverOpen » : retour au livre #D, même face",
+  "sortie de « bBackOpen » : retour au livre #D, même face",
+  "sortie après navigation : livre #D du livre affiché",
+  "messages (toast) visibles au-dessus de la vue #D",
+  "outil « bLoupe » : ouvert, avec livre précédent / suivant",
+  "outil « bQuad » : ouvert, avec livre précédent / suivant",
+  "outil « bSplit » : ouvert, avec livre précédent / suivant",
+  "outil « bCoverOpen » : ouvert, avec livre précédent / suivant",
+  "outil « bBackOpen » : ouvert, avec livre précédent / suivant"
+ ],
+ "test_v263_nom241.js": [
+  "# étapes : halo sur l'élément présenté, fiche toujours à l'écran"
+ ],
+ "test_v269.js": [
+  "proposition faite une seule fois"
+ ],
+ "test_v270.js": [
+  "↶ : couverture retirée revenue (image gardée par le ménage)"
+ ],
+ "test_v272.js": [
+  "PLANTAGE"
+ ],
+ "test_v274.js": [
+  "visite guidée mise à jour"
+ ],
+ "test_v275.js": [
+  "livre validé dans « À vérifier » : reste validé",
+  "sites en panne : les couvertures enregistrées s’affichent (# au Catalogue : le tome # au même visuel garde sa couverture neutre, comme avant)"
+ ],
+ "test_v278.js": [
+  "outil de couverture : retour au livre 3D (inchangé)",
+  "Choisir une édition lancé depuis le livre 3D",
+  "après l’outil de notice : on reste sur la fiche"
+ ],
+ "test_v280.js": [
+  "menu Notice : « Chercher sur le web »"
+ ],
+ "test_v297.js": [
+  "version dans « Aide et à propos »"
+ ]
+}

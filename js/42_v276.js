@@ -186,9 +186,8 @@ $('#unit').addEventListener('click', e => {
 
 /* ---------- Aide (V2.61 : chaque version est expliquée) ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore76 = themes51;
-  themes51 = function () {
-    const T = themesBefore76(), p = T.flatMap(t => t.topics || []).find(x => x.t === 'Sélectionner plusieurs livres');
+  aide51(function (T51) {
+    const T = T51, p = T.flatMap(t => t.topics || []).find(x => x.t === 'Sélectionner plusieurs livres');
     if (p && !p.s76) { p.s76 = true; p.v = [...new Set([...(p.v || []), '2.76'])]; p.s = 'Une série d’un coup, à la fenêtre, puis déplacer';
       p.kw += ' serie premier dernier fenetre cadre rectangle plage maj shift coche visible voir choisis lot meuble autre';
       const openSel = () => { if (typeof setView === 'function') setView('lib'); CAM.sel = true; renderRoom(); };
@@ -198,14 +197,13 @@ if (typeof themes51 === 'function') {
         {x: '« ▭ Fenêtre » : glissez le doigt (ou la souris) pour tracer un cadre ; les livres dans le cadre sont choisis (un « + » les montre pendant le tracé). Un cadre sur des livres déjà choisis les retire. Deux doigts zooment toujours.', prep: openSel, sel: ['#selBar [data-m76="win"]', '#selBar']},
         {x: 'Choisissez ensuite le meuble et l’étagère de destination puis « Déplacer » : toute la sélection change de place d’un coup (↶ annule en une fois).', prep: openSel, sel: ['#selBar #selGo', '#selBar']}]; }
     return T;
-  };
+  });
 }
 /* ---------- Visite guidée ---------- */
 if (typeof steps41 === 'function') {
-  const stepsBefore76 = steps41;
-  steps41 = function () {
-    const S = stepsBefore76.apply(this, arguments), d = S.find(s => s.t === 'Annuler, zoomer, ranger');
+  visite41(function (S41) {
+    const S = S41, d = S.find(s => s.t === 'Annuler, zoomer, ranger');
     if (d && !/Sélection/.test(d.x)) d.x += ' Le mode Sélection choisit plusieurs livres (un par un, du 1er au dernier d’une série, ou en traçant une fenêtre) pour les déplacer d’un coup ; chaque livre choisi porte une coche ✓ bleue.';
     return S;
-  };
+  });
 }

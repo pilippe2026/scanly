@@ -1,0 +1,18 @@
+const {start}=require('./harness');const OUT=process.argv[3];
+(async()=>{for(const mode of ['light','dark']){const T=await start({viewport:{width:390,height:844},ctxOpts:{hasTouch:true,isMobile:true,deviceScaleFactor:2}});const {page}=T;await T.open(process.argv[2],800);
+await page.evaluate(async mode=>{localStorage.setItem('scanly_mode29',mode);localStorage.setItem('scanly_zoomtip29','1');localStorage.setItem('scanly_key','x');const c=await newCase('Salon',3);
+ const col=['#8a3b2e','#2e5a8a','#3e7a4b','#b8915b','#5b3e8a','#1f6f78'];const L=[];for(let i=0;i<18;i++)L.push(newBook({title:['Dune','Fondation','Les Fourmis','Le Petit Prince','Astérix','Tintin'][i%6]+' '+(i+1),author:'Auteur '+i,caseId:c.id,row:1+(i%3),position:i,color:col[i%6],status:i%4?'Lu':'À lire'}));
+ L[2].loanTo='Paul';L[2].loanDate='2026-10-01';L[2].loanDue='2026-11-10';L[5].loanTo='Marie';L[5].loanDue='2026-12-20';
+ await DB.putMany('books',L);},mode);
+await page.reload();await page.waitForFunction(()=>typeof books!=='undefined'&&books.length>0);await page.waitForTimeout(1800);
+const s=async n=>{await page.waitForTimeout(500);await page.screenshot({path:`${OUT}/${mode}_${n}.png`});};
+await s('1_piece');
+await page.click('.hsearch');await page.waitForTimeout(300);await page.keyboard.type('Dune');await s('2_recherche');
+await page.click('#qClose29');
+await page.click('#tabs29 [data-tab=add]');await s('3_ajouter');await page.evaluate(()=>closeModal());
+await page.click('#tabs29 [data-tab=loan]');await s('4_prets');await page.evaluate(()=>closeModal());
+await page.click('#tabs29 [data-tab=me]');await s('5_profil');await page.evaluate(()=>closeModal());
+await page.evaluate(()=>openBook(books[0].id));await s('6_fiche');await page.evaluate(()=>{$('#dClose').click();});
+await page.evaluate(()=>openSettings());await s('7_parametres');
+await page.evaluate(()=>{closeModal();setView('cat');});await s('8_catalogue');
+console.log(mode,'errors:',T.errors.join(' | ')||'none');await T.close();}})();

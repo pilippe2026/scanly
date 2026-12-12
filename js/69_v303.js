@@ -11,9 +11,8 @@
    ===================================================================== */
 'use strict';
 if (typeof themes51 === 'function') {
-  const themesBefore303 = themes51;
-  themes51 = function () {
-    const T = themesBefore303.apply(this, arguments);
+  aide51(function (T51) {
+    const T = T51;
     const p = T.flatMap(t => t.topics || []).find(x => /^Tableau de bord/.test(x.t || ''));
     if (p && !p.k303) {
       p.k303 = true; p.v = [...new Set([...(p.v || []), '3.03'])]; p.kw = (p.kw || '') + ' graphique lisible sombre auteur genre epoque';
@@ -21,5 +20,5 @@ if (typeof themes51 === 'function') {
         prep: async () => { if (typeof view51 === 'function') await view51('dash'); }, sel: ['#v-dash .dcard svg', '#v-dash']});
     }
     return T;
-  };
+  });
 }

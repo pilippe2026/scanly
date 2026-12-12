@@ -89,9 +89,8 @@ addEventListener('resize', () => { if (W314.id) w314Place(); });
 
 /* ---------- Aide intégrée et visite guidée ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore314 = themes51;
-  themes51 = function () {
-    const T = themesBefore314.apply(this, arguments);
+  aide51(function (T51) {
+    const T = T51;
     if (!T.flatMap(t => t.topics || []).some(p => p.k314)) {
       const th = T.find(t => t.k === 'order') || T[0];
       th.topics.unshift({k314: true, v: ['3.14'], t: 'Largeur d’un meuble', s: 'Automatique ou réglée à la main',
@@ -103,13 +102,12 @@ if (typeof themes51 === 'function') {
             prep: async () => { if (cases.some(x => x.id === curCase)) openWidth314(curCase); await new Promise(r => setTimeout(r, 200)); }, sel: ['#w314', '#caseBar']}]});
     }
     return T;
-  };
+  });
 }
 if (typeof steps41 === 'function') {
-  const stepsBefore314 = steps41;
-  steps41 = function () {
-    const S = stepsBefore314.apply(this, arguments), s = S.find(x => x && x.sel === '#caseBar');
+  visite41(function (S41) {
+    const S = S41, s = S.find(x => x && x.sel === '#caseBar');
     if (s && !s.s314) { s.s314 = true; s.x += ' Chaque meuble prend la largeur de sa plus large étagère ; son menu permet aussi de la régler (« ↔ Largeur du meuble »).'; }
     return S;
-  };
+  });
 }
