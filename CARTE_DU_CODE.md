@@ -1,6 +1,6 @@
 # Carte du code SCANIBOOK
 
-Générée par `node outils/carte_du_code.js` (88 fichiers js/, 1502.6 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
+Générée par `node outils/carte_du_code.js` (89 fichiers js/, 1523.2 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
 
 ## Fonctions les plus modifiées
 
@@ -8,9 +8,9 @@ Pour changer l’une d’elles, lire TOUTES ses couches dans l’ordre.
 
 | Fonction | Déclarée dans | Couches (ordre de chargement) |
 |---|---|---|
-| `themes51` | 19_v251.js | 26_v260.js:71 → 28_v262.js:63 → 29_v263.js:149 → 30_v264.js:111 → 31_v265.js:15 → 32_v266.js:13 → 33_v267.js:50 → 34_v268.js:38 → 35_v269.js:127 → 36_v270.js:302 → 37_v271.js:155 → 38_v272.js:265 → 39_v273.js:65 → 40_v274.js:113 → 41_v275.js:105 → 42_v276.js:191 → 43_v277.js:349 → 44_v278.js:182 → 45_v279.js:417 → 46_v280.js:244 → 47_v281.js:131 → 48_v282.js:81 → 49_v283.js:110 → 50_v284.js:536 → 51_v285.js:178 → 52_v286.js:125 → 54_v288.js:34 → 55_v289.js:131 → 56_v290.js:166 → 57_v291.js:208 → 58_v292.js:261 → 59_v293.js:167 → 60_v294.js:79 → 61_v295.js:134 → 62_v296.js:151 → 63_v297.js:134 → 64_v298.js:131 → 65_v299.js:171 → 66_v300.js:297 → 67_v301.js:61 → 68_v302.js:64 → 69_v303.js:16 → 70_v304.js:66 → 71_v305.js:112 → 72_v306.js:97 → 73_v307.js:96 → 74_v308.js:60 → 75_v309.js:17 → 76_v312.js:73 → 77_v313.js:17 → 78_v314.js:94 → 79_v315.js:23 → 80_v319.js:190 → 81_v321.js:169 → 82_v322.js:117 → 83_v323.js:110 → 84_v324.js:235 → 85_v325.js:127 |
-| `steps41` | 14_v241.js | 34_v268.js:57 → 35_v269.js:144 → 36_v270.js:320 → 37_v271.js:173 → 38_v272.js:284 → 39_v273.js:79 → 40_v274.js:127 → 41_v275.js:115 → 42_v276.js:207 → 43_v277.js:371 → 44_v278.js:206 → 45_v279.js:437 → 48_v282.js:104 → 55_v289.js:150 → 57_v291.js:232 → 58_v292.js:275 → 59_v293.js:183 → 60_v294.js:92 → 61_v295.js:151 → 62_v296.js:171 → 63_v297.js:148 → 66_v300.js:316 → 68_v302.js:77 → 74_v308.js:78 → 77_v313.js:43 → 78_v314.js:111 |
-| `openBook` | 03_fiche.js | 29_v263.js:55 → 30_v264.js:100 → 44_v278.js:143 → 45_v279.js:327 → 46_v280.js:165 → 49_v283.js:82 → 50_v284.js:463 → 51_v285.js:154 → 55_v289.js:123 → 58_v292.js:241 → 62_v296.js:44 → 65_v299.js:144 → 66_v300.js:222 → 81_v321.js:148 → 84_v324.js:140 |
+| `themes51` | 19_v251.js | 26_v260.js:71 → 28_v262.js:63 → 29_v263.js:149 → 30_v264.js:111 → 31_v265.js:15 → 32_v266.js:13 → 33_v267.js:50 → 34_v268.js:38 → 35_v269.js:127 → 36_v270.js:302 → 37_v271.js:155 → 38_v272.js:265 → 39_v273.js:65 → 40_v274.js:113 → 41_v275.js:105 → 42_v276.js:191 → 43_v277.js:349 → 44_v278.js:182 → 45_v279.js:417 → 46_v280.js:244 → 47_v281.js:131 → 48_v282.js:81 → 49_v283.js:110 → 50_v284.js:536 → 51_v285.js:178 → 52_v286.js:125 → 54_v288.js:34 → 55_v289.js:131 → 56_v290.js:166 → 57_v291.js:208 → 58_v292.js:261 → 59_v293.js:167 → 60_v294.js:79 → 61_v295.js:134 → 62_v296.js:151 → 63_v297.js:134 → 64_v298.js:131 → 65_v299.js:171 → 66_v300.js:297 → 67_v301.js:61 → 68_v302.js:64 → 69_v303.js:16 → 70_v304.js:66 → 71_v305.js:112 → 72_v306.js:97 → 73_v307.js:96 → 74_v308.js:60 → 75_v309.js:17 → 76_v312.js:73 → 77_v313.js:17 → 78_v314.js:94 → 79_v315.js:23 → 80_v319.js:190 → 81_v321.js:169 → 82_v322.js:117 → 83_v323.js:110 → 84_v324.js:235 → 85_v325.js:127 → 87_v327.js:187 |
+| `steps41` | 14_v241.js | 34_v268.js:57 → 35_v269.js:144 → 36_v270.js:320 → 37_v271.js:173 → 38_v272.js:284 → 39_v273.js:79 → 40_v274.js:127 → 41_v275.js:115 → 42_v276.js:207 → 43_v277.js:371 → 44_v278.js:206 → 45_v279.js:437 → 48_v282.js:104 → 55_v289.js:150 → 57_v291.js:232 → 58_v292.js:275 → 59_v293.js:183 → 60_v294.js:92 → 61_v295.js:151 → 62_v296.js:171 → 63_v297.js:148 → 66_v300.js:316 → 68_v302.js:77 → 74_v308.js:78 → 77_v313.js:43 → 78_v314.js:111 → 87_v327.js:208 |
+| `openBook` | 03_fiche.js | 29_v263.js:55 → 30_v264.js:100 → 44_v278.js:143 → 45_v279.js:327 → 46_v280.js:165 → 49_v283.js:82 → 50_v284.js:463 → 51_v285.js:154 → 55_v289.js:123 → 58_v292.js:241 → 62_v296.js:44 → 65_v299.js:144 → 66_v300.js:222 → 81_v321.js:148 → 84_v324.js:140 → 87_v327.js:126 |
 | `renderRoom` | 02_piece.js | 34_v268.js:18 → 48_v282.js:28 → 49_v283.js:29 → 54_v288.js:28 → 57_v291.js:179 → 64_v298.js:92 |
 | `reviewReasons18` | 03_fiche.js | 20_v252.js:103 (REMPLACE) → 38_v272.js:43 → 49_v283.js:57 → 74_v308.js:37 |
 | `openZoom55` | 22_v255.js | 23_v256.js:54 (REMPLACE) → 24_v258.js:37 → 29_v263.js:99 → 57_v291.js:119 |
@@ -122,5 +122,6 @@ Pour changer l’une d’elles, lire TOUTES ses couches dans l’ordre.
 | 83_v323.js | 11.8 Ko | ===================================================================== SCANIBOOK V3.23 1. Genre = liste de choi | themes51 |
 | 84_v324.js | 22.5 Ko | ===================================================================== SCANIBOOK V3.24 1. Genre et séries : cho | bindFiche20, themes51, openBook, settingsHTML300 |
 | 85_v325.js | 15.1 Ko | Sécurité et conformité | themes51 |
+| 87_v327.js | 20.6 Ko | FICHE LECTURE + « MES LECTURES » | themes51, openBook, steps41, setView, renderAll |
 
-Total : 210 surcouches sur 83 fonctions, dont 28 remplacements complets.
+Total : 215 surcouches sur 85 fonctions, dont 28 remplacements complets.
