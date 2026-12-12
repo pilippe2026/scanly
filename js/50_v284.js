@@ -379,7 +379,7 @@ async function run84() {
   const pill = t => { try { bgPill(t); } catch (e) {} };
   const refresh = force => { const now = performance.now(); if (force || now - lastR > 3000) { lastR = now; try { if (!drag && !pan && !$('#drawer').classList.contains('on')) renderAll(); } catch (e) {} } };
   try {
-    /* V3.27 : les tranches partent par lots (scanly_auto84_lot, 4 par défaut) dans UNE demande à l'IA :
+    /* V3.28 : les tranches partent par lots (scanly_auto84_lot, 4 par défaut) dans UNE demande à l'IA :
        4 fois moins d'appels (le quota gratuit compte les appels), même consigne et même jugement qu'à l'unité. */
     const lot = clamp(+localStorage.getItem('scanly_auto84_lot') || 4, 1, 6);
     while (AUTO84.q.length) {

@@ -69,7 +69,7 @@ function openRafale27() {
   $('#rfCase').onchange = () => { $('#rfRow').disabled = !$('#rfCase').value || $('#rfCase').value === '__wish'; };
   $('#rfCase').onchange();
   $('#rfRead').onclick = async () => { const v = $('#bcVid'); if (!v || !v.videoWidth) return toast('Caméra non disponible : tape l\'ISBN'); msg('Lecture du code…');
-    try { const o = await readBarcode327(v); /* V3.27 : une seule consigne code-barres */ if (o && o.isbn) add(o.isbn); else msg('Code non lu : rapproche le livre et réessaie.'); }
+    try { const o = await readBarcode327(v); /* V3.28 : une seule consigne code-barres */ if (o && o.isbn) add(o.isbn); else msg('Code non lu : rapproche le livre et réessaie.'); }
     catch (e) { msg(e.message); } };
   $('#rfSave').onclick = async () => {
     const dest = $('#rfCase').value, wish = dest === '__wish', caseId = wish ? null : dest || null, row = clamp(parseInt($('#rfRow').value) || 1, 1, 15), status = $('#rfStatus').value;
@@ -332,7 +332,7 @@ async function checkReleases27(force = false) {
   const last = +localStorage.getItem('scanly_release_last27') || 0; if (!force && Date.now() - last < 7 * 864e5) return 0;
   const S = seriesGroups().filter(s => s.items.some(b => !b.wish) && s.meta.status !== 'terminée').slice(0, 80); if (!S.length) return 0;
   localStorage.setItem('scanly_release_last27', String(Date.now()));
-  const out = await seriesTotals327(S, 'tomes.auto');   // V3.27 : même consigne que l'onglet Séries, réponses gardées 7 jours
+  const out = await seriesTotals327(S, 'tomes.auto');   // V3.28 : même consigne que l'onglet Séries, réponses gardées 7 jours
   const R = releases27(); let n = 0;
   (Array.isArray(out) ? out : out.series || []).forEach(o => { const s = S[o.i], t = parseInt(o.total); if (!s || !t) return; const known = s.meta.total || s.max;
     if (t > known && t - known <= 5) { const i = R.findIndex(r => r.key === s.key); const rec = {key: s.key, name: s.name, from: known, to: t, at: today(), seen: false}; if (i >= 0) R[i] = {...rec, from: Math.min(R[i].seen ? known : R[i].from, known)}; else R.push(rec); n++; }

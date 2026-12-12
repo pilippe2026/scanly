@@ -135,7 +135,7 @@ function openBarcode(onCode, title = 'Scanner le code-barres ISBN') {
     if (!isbnValid(c) && !confirm(`Le code ${c} semble incorrect (clé de contrôle). Continuer quand même ?`)) return;
     done = true; closeModal(); onCode(c); };
   const readImg = async src => { $('#bcMsg').innerHTML = '<span class="spin"></span> Lecture du code…';
-    try { const o = await readBarcode327(src);   // V3.27 : lecteur de l'appareil d'abord, IA ensuite
+    try { const o = await readBarcode327(src);   // V3.28 : lecteur de l'appareil d'abord, IA ensuite
       const n = cleanIsbn(o.isbn); if (n.length >= 10) found(n); else $('#bcMsg').textContent = 'Code non lu : rapproche le livre, évite les reflets et réessaie.';
     } catch (e) { $('#bcMsg').textContent = e.message; } };
   $('#bcOk').onclick = () => found($('#bcIn').value); $('#bcIn').onkeydown = e => { if (e.key === 'Enter') found($('#bcIn').value); }; // V2.73

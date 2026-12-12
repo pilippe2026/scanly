@@ -54,7 +54,7 @@ async function spineImages49(b) {
   if (ctx) out.push(ctx);
   return {imgs: out, ctx: !!ctx};
 }
-/* V3.27 : la consigne et le jugement sont partagés entre « Identifier avec l'IA » (un livre) et la reconnaissance
+/* V3.28 : la consigne et le jugement sont partagés entre « Identifier avec l'IA » (un livre) et la reconnaissance
    en fond (AUTO84), qui envoie maintenant plusieurs tranches dans UNE seule demande (identifyMany49). */
 const SPINE_JSON49 = `{"lu":"texte lu sur la tranche","titre":"… ou null","auteur":"…","serie":"… ou null","tome":nombre ou null,"editeur":"…","type":"un parmi ${TYPES.join(', ')}","confiance":0.0}`;
 const SPINE_RULE49 = `Lis le texte RÉELLEMENT visible sur la tranche (titre, numéro de tome, auteur, éditeur, logo) et recopie-le dans "lu". N'invente rien : si tu ne lis pas le titre, "titre": null (tu peux quand même donner "serie" et "tome" si tu les lis ou les reconnais sans doute possible).`;

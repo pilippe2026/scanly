@@ -1,5 +1,5 @@
 /* =====================================================================
-   SCANIBOOK – SERVEUR RELAIS IA (modèle, V3.27)
+   SCANIBOOK – SERVEUR RELAIS IA (modèle, V3.28)
    À quoi ça sert : pour la version publique, la clé API (Claude ou Gemini) ne doit pas être
    dans l'application. Ce petit serveur la garde et transmet les demandes de SCANIBOOK.
    Dans l'application : Paramètres › Intelligence artificielle › Connexion « Serveur relais »,

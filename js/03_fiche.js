@@ -744,7 +744,7 @@ function addManual() {
     if (det) { const loop = async () => { if (!stream || !$('#bcVid')) return; try { const r = await det.detect($('#bcVid')); const c = r.find(x => /^97[89]\d{10}$/.test(x.rawValue)) || r[0]; if (c) return found(c.rawValue); } catch (e) {} setTimeout(loop, 300); }; loop(); }
   };
   $('#bcRead').onclick = async () => { const v = $('#bcVid'); if (!v || !v.videoWidth) return; $('#bcMsg').innerHTML = '<span class="spin"></span> Lecture du code…';
-    try { const o = await readBarcode327(v);   // V3.27 : lecteur de l'appareil d'abord, IA ensuite (une seule consigne)
+    try { const o = await readBarcode327(v);   // V3.28 : lecteur de l'appareil d'abord, IA ensuite (une seule consigne)
       const n = String(o.isbn || '').replace(/[^0-9X]/gi, ''); if (n.length >= 10) found(n); else $('#bcMsg').textContent = 'Code non lu : rapproche le livre, évite les reflets et réessaie.';
     } catch (e) { $('#bcMsg').textContent = e.message; } };
   // V1.6 : recherche ISBN complète (Google Books + Open Library + IA) et lecteur commun

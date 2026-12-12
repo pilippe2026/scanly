@@ -757,7 +757,7 @@ async function addWish(key, v, batch = false) {
 async function seriesAI() {
   const S = seriesGroups(); if (!S.length) return; const btn = $('#srAI'); btn.innerHTML = '<span class="spin"></span> Interrogation de l\'IA…';
   try {
-    const out = await seriesTotals327(S);   // V3.27 : une seule consigne pour les tomes parus (aussi alertes de parution)
+    const out = await seriesTotals327(S);   // V3.28 : une seule consigne pour les tomes parus (aussi alertes de parution)
     let n = 0; (Array.isArray(out) ? out : out.series || []).forEach(o => { const s = S[o.i]; if (s && parseInt(o.total)) { SMETA[s.key] = {total: parseInt(o.total), status: o.statut || ''}; n++; } });
     localStorage.setItem('scanly_series', JSON.stringify(SMETA)); renderSeries(); toast(`${n} série(s) mise(s) à jour (estimation IA, à vérifier)`);
   } catch (e) { toast(e.message, 4000); btn.textContent = 'Nombre de tomes parus (IA)'; }

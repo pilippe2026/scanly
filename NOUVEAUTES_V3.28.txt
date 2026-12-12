@@ -1,4 +1,4 @@
-SCANIBOOK V3.27 – Nouveautés : une IA économe
+SCANIBOOK V3.28 – Nouveautés : une IA économe
 =============================================
 
 Pourquoi : l'application posait ses questions à l'IA depuis 35 endroits différents, avec
@@ -48,5 +48,5 @@ seul à la version la plus récente (donc souvent la plus chère), et aucun comp
 5. Aide
 - Nouveau sujet « Consommation de l'IA et plafonds » ; « Clé IA (Gemini ou Claude) » mis à jour.
 
-Tests : SCANLY_TESTS/test_v281.js adapté (jamais de remplaçant plus cher). SCANLY_TESTS/test_v327.js (Gemini et Claude simulés, relais, plafond, fiche web unique,
+Tests : SCANLY_TESTS/test_v281.js adapté (jamais de remplaçant plus cher). SCANLY_TESTS/test_v328.js (Gemini et Claude simulés, relais, plafond, fiche web unique,
 lot de tranches, Paramètres, aide).

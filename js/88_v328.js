@@ -1,5 +1,5 @@
 /* =====================================================================
-   SCANIBOOK V3.27 – IA ÉCONOME
+   SCANIBOOK V3.28 – IA ÉCONOME
    Le point d'entrée unique de l'IA est dans js/01_ia.js (fournisseur Gemini ou Claude, clé dans
    l'application ou serveur relais, modèle léger pour les tâches simples, jamais de montée de modèle
    en silence, consommation comptée et plafonds). Ce fichier ajoute :
@@ -125,9 +125,9 @@ if (typeof themes51 === 'function') {
     const old = all.find(p => /Clé IA Gemini/.test(p.t || ''));
     if (old && !old.k327) { old.k327 = true; old.t = 'Clé IA (Gemini ou Claude)'; old.kw = (old.kw || '') + ' claude anthropic fournisseur relais serveur';
       old.steps = [{x: 'Paramètres › Intelligence artificielle : choisissez le fournisseur (Google Gemini pendant la bêta, ou Claude), puis collez la clé et « Tester la connexion ». Mode « Serveur relais » : la clé reste sur votre serveur, l’application n’en a pas besoin.', prep: set327('#pProv327'), sel: ['#pProv327', '#pKey']}];
-      old.v = [...new Set([...(old.v || []), '3.27'])]; }
+      old.v = [...new Set([...(old.v || []), '3.28'])]; }
     const th = T.find(t => (t.topics || []).includes(old)) || T.find(t => t.k === 'add') || T[0];
-    if (!all.some(p => p.k327c)) th.topics.unshift({k327c: true, v: ['3.27'], t: 'Consommation de l’IA et plafonds', s: 'Appels, coût estimé, limite par jour et par mois',
+    if (!all.some(p => p.k327c)) th.topics.unshift({k327c: true, v: ['3.28'], t: 'Consommation de l’IA et plafonds', s: 'Appels, coût estimé, limite par jour et par mois',
       kw: 'ia consommation cout prix plafond limite quota appels jetons tokens econome gemini claude modele leger fond',
       steps: [
         {x: 'Paramètres › Intelligence artificielle › Consommation : nombre d’appels à l’IA aujourd’hui et ce mois-ci, jetons, recherches web et coût estimé, détaillés par usage (tranches, codes-barres, recherche web…).', prep: set327('#pUse327'), sel: ['#pUse327', '#pKey']},

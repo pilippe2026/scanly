@@ -19,7 +19,7 @@ function markDead81(model, msg) {
   if (!model || M81.dead.has(model)) return; M81.dead.add(model);
   try { localStorage.setItem('scanly_dead81', JSON.stringify([...M81.dead].slice(-30))); } catch (e) {}
   const i = MODELS.indexOf(model); if (i >= 0 && MODELS.length > 1) MODELS.splice(i, 1);
-  if (localStorage.getItem('scanly_model') === model) { const alt = IA.fallbacks(model)[0]; if (alt) localStorage.setItem('scanly_model', alt); }   // V3.27 : même famille ou moins cher, jamais le plus récent d'office
+  if (localStorage.getItem('scanly_model') === model) { const alt = IA.fallbacks(model)[0]; if (alt) localStorage.setItem('scanly_model', alt); }   // V3.28 : même famille ou moins cher, jamais le plus récent d'office
   console.warn('SCANIBOOK V2.81 modèle retiré', model, msg);
 }
 /* toutes les requêtes Gemini passent par fetchT : un modèle refusé est retiré tout seul */
@@ -62,12 +62,12 @@ function apply81(list) {
   const ok = list.filter(m => !M81.dead.has(m)); if (!ok.length) return;
   MODELS.splice(0, MODELS.length, ...ok.slice(0, 8));
   const cur = localStorage.getItem('scanly_model');
-  if (cur && !MODELS.includes(cur)) { const alt = MODELS.find(m => fam327(m) === fam327(cur) && !M81.dead.has(m)) || IA.fallbacks(cur)[0] || IA.defMain();   // V3.27 : même famille
+  if (cur && !MODELS.includes(cur)) { const alt = MODELS.find(m => fam327(m) === fam327(cur) && !M81.dead.has(m)) || IA.fallbacks(cur)[0] || IA.defMain();   // V3.28 : même famille
     localStorage.setItem('scanly_model', alt); if (!M81.told) { M81.told = true; setTimeout(() => toast(`${t81('Modèle IA')} « ${cur} » ${t81('indisponible : SCANIBOOK utilise')} « ${alt} ».`, 6000), 400); } }
 }
 setTimeout(() => { models81().catch(() => {}); }, 2500);
 
-/* V3.27 : la recherche web et la liste des modèles dans Paramètres sont gérées par js/01_ia.js et 05_parametres.js */
+/* V3.28 : la recherche web et la liste des modèles dans Paramètres sont gérées par js/01_ia.js et 05_parametres.js */
 
 /* ---------- dos du livre détouré (cadre donné par l'IA) ---------- */
 async function crop81(url, box) {

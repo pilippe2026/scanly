@@ -61,8 +61,8 @@ async function coverByIsbn80(isbn) {
 
 /* ---------- 2. Recherche sur le web (Gemini + recherche Google) ---------- */
 const WEB80 = {calls: 0, off: false, why: ''};
-/* V3.27 : la recherche web passe par le point d'entrée unique de l'IA (js/01_ia.js) ; les recherches sur un même
-   livre sont regroupées en une seule fiche web (webAsk327, js/87_v327.js). */
+/* V3.28 : la recherche web passe par le point d'entrée unique de l'IA (js/01_ia.js) ; les recherches sur un même
+   livre sont regroupées en une seule fiche web (webAsk327, js/88_v328.js). */
 async function geminiWeb80(prompt, task) {
   if (!cfg.key) throw new Error(t80('Clé API Gemini manquante (⚙ Paramètres)').replace('Gemini', IA.name()));
   WEB80.calls++;

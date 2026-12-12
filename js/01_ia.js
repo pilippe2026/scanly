@@ -1,5 +1,5 @@
 /* =====================================================================
-   SCANIBOOK V3.27 – IA ÉCONOME : UN SEUL POINT D'ENTRÉE POUR TOUTE L'IA
+   SCANIBOOK V3.28 – IA ÉCONOME : UN SEUL POINT D'ENTRÉE POUR TOUTE L'IA
    Toute demande à l'IA passe par IA.ask(tâche, demande) (texte, images, JSON) ou par
    IA.web(tâche, consigne) (recherche web). gemini() et geminiWeb80() n'en sont plus que
    des alias. Chaque tâche a un niveau :

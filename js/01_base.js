@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '3.27';
+const VERSION = '3.28';
 /* V3.25 : politique de sécurité (CSP, index.html) : plus d'attribut onerror="…" dans le HTML produit.
    <img data-oe="rm"> disparaît si l'image ne charge pas ; <img data-oe="ph" data-ph="…"> est remplacée par son HTML de secours. */
 document.addEventListener('error', e => { const t = e.target; if (!t || t.tagName !== 'IMG' || !t.dataset || !t.dataset.oe) return;
@@ -246,7 +246,7 @@ let SMETA = {}; try { SMETA = JSON.parse(localStorage.getItem('scanly_series') |
 const F = {q: '', type: '', status: '', author: '', genre: '', format: '', sort: 'shelf'};
 const CAM = {view: localStorage.getItem('scanly_cam') || 'front', move: localStorage.getItem('scanly_move') === '1', dusk: localStorage.getItem('scanly_dusk') === '1',
   ghost: localStorage.getItem('scanly_ghost') !== '0', photo: localStorage.getItem('scanly_photo') !== '0', sel: false, mx: 0, my: 0};
-/* V3.27 : cfg.key = « l'IA est utilisable » (clé Gemini, clé Claude ou relais) ; cfg.gkey = la clé Google seule ;
+/* V3.28 : cfg.key = « l'IA est utilisable » (clé Gemini, clé Claude ou relais) ; cfg.gkey = la clé Google seule ;
    cfg.model = modèle principal, figé (jamais de montée en silence, voir js/01_ia.js). */
 const cfg = { get key() { return typeof IA !== 'undefined' && IA.ready() ? (IA.provider() === 'claude' ? IA.ckey() || 'relais' : localStorage.getItem('scanly_key') || 'relais') : ''; },
   get gkey() { return (localStorage.getItem('scanly_key') || '').trim(); },
@@ -306,7 +306,7 @@ function thinkCfg(model, think) {
   if (/^gemini-2/.test(model)) return /pro/.test(model) ? {thinkingBudget: 128} : (think === 'off' ? {thinkingBudget: 0} : {thinkingBudget: 1024});
   return {thinkingLevel: think === 'off' ? 'minimal' : 'low'};
 }
-/* V3.27 : toute l'IA passe par IA.ask (js/01_ia.js) : un seul point d'entrée, Gemini ou Claude, consommation comptée.
+/* V3.28 : toute l'IA passe par IA.ask (js/01_ia.js) : un seul point d'entrée, Gemini ou Claude, consommation comptée.
    gemini() reste le nom historique ; opts.task dit à quoi sert l'appel (niveau de modèle, part « fond » du plafond). */
 async function gemini(parts, opts = {}) { return IA.ask(opts.task || 'autre', {...opts, parts}); }
 function parseJSON(t) {
@@ -478,7 +478,7 @@ async function coverFor21(b, avoid) {
     const ok = rows.filter(r => r.isbn && titleMatch21(b, r.title, r.subtitle, r.author) && (volMatch(r.title + ' ' + (r.subtitle || ''), v) || norm(r.title) === norm(b.title)));
     for (const r of ok.slice(0, 3)) { const u = await tryIsbn(r.isbn); if (u) { b.isbn = r.isbn; return u; } }
   } catch (e) { if (C69) { C69.err++; C69.msgs.add('BnF : ' + e.message); } }
-  // 4. (retiré en V3.27) l'IA « de mémoire » inventait des ISBN : l'ISBN vient des bases ou de la recherche web vérifiée
+  // 4. (retiré en V3.28) l'IA « de mémoire » inventait des ISBN : l'ISBN vient des bases ou de la recherche web vérifiée
   return null;
 }
 /* V2.21 : revérification stricte des couvertures automatiques */
