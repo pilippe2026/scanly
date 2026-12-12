@@ -36,7 +36,7 @@ async function run301() {
         setFail300(b.id, 0);
         if (r.state === 'ok') { FOL301.done++; refresh300(b); if (NAV.cur === b.id) toast(t300('Dos du livre ajouté') + ` (${r.src})`, 5000); }
         else if (NAV.cur === b.id) { toast(t300('Dos trouvé : à confirmer'), 5000); refresh300(b); }
-      } else if (typeof setFail300 === 'function' && navigator.onLine !== false && i13of300(b)) setFail300(b.id, Date.now());
+      } else if (typeof setFail300 === 'function' && navigator.onLine !== false && i13of300(b) && shopOn325()) setFail300(b.id, Date.now());
       await sleep(300);
     }
   } catch (e) { console.warn('SCANIBOOK V3.01', e); }

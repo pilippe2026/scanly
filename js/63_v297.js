@@ -19,6 +19,7 @@ const SEC97 = [
   {k: 'io', ic: '⇄', t: 'Importer et exporter', s: 'Goodreads, Babelio, Excel, PDF, image'},
   {k: 'trash', ic: '🗑', t: 'Corbeille', s: 'Livres supprimés depuis moins de 30 jours'},
   {k: 'comfort', ic: '⚡', t: 'Confort et performance', s: 'Appui long, affichage de la pièce 3D'},
+  {k: 'priv', ic: '🔒', t: 'Confidentialité et sécurité', s: 'Vos données, clés, sites marchands, sources'},   // V3.25 (js/85_v325.js)
   {k: 'about', ic: '?', t: 'Aide et à propos', s: ''},
   {k: 'adv', ic: '⚠', t: 'Avancé', s: 'Actions irréversibles'}
 ];
@@ -95,6 +96,7 @@ function regroup97() {
   S.about.appendChild(hb);
   hb.querySelector('#pHelp97').addEventListener('click', () => { closeModal(); if (typeof openHelp51 === 'function') openHelp51(); });
   hb.querySelector('#pTour97').addEventListener('click', () => { closeModal(); if (typeof startTuto41 === 'function') startTuto41(); });
+  if (typeof priv325 === 'function') { try { put('priv', priv325()); } catch (e) { console.warn('SCANIBOOK 3.25', e); } }   // V3.25
   const dAdv = mark(secOf('#pWipe')); put('adv', kids(dAdv));
   // Sections ajoutées par d'autres versions et non classées : gardées telles quelles, avant « Avancé »
   const rest = [...body.children].filter(c => c.tagName === 'DETAILS' && !used.has(c) && !c.classList.contains('sec97'));

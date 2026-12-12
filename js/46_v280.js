@@ -41,7 +41,7 @@ function imgOk80(url, ms = 7000) {
 async function coverByIsbn80(isbn) {
   const i13 = cleanIsbn(isbn).length === 10 ? SCANLY_SOURCES.isbn13(cleanIsbn(isbn)) : cleanIsbn(isbn); if (!/^97[89]\d{10}$/.test(i13) || !navigator.onLine) return null;
   const i10 = isbn10of80(i13), L = [`https://covers.openlibrary.org/b/isbn/${i13}-L.jpg?default=false`];
-  if (i10) L.push(`https://m.media-amazon.com/images/P/${i10}.01._SCLZZZZZZZ_.jpg`, `https://images-na.ssl-images-amazon.com/images/P/${i10}.01.LZZZZZZZ.jpg`);
+  if (i10 && shopOn325()) L.push(`https://m.media-amazon.com/images/P/${i10}.01._SCLZZZZZZZ_.jpg`, `https://images-na.ssl-images-amazon.com/images/P/${i10}.01.LZZZZZZZ.jpg`);
   for (const u of L) if (await imgOk80(u)) return u;
   return null;
 }
