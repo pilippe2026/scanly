@@ -1,0 +1,36 @@
+SCANIBOOK V3.27 – Nouveautés
+============================
+
+1. La fiche d'un livre s'ouvre en mode lecture
+- Avant : la fiche s'ouvrait comme un formulaire (titre, auteur, ISBN, meuble…), même
+  pour simplement voir un livre ou noter sa lecture.
+- Maintenant : couverture, titre, résumé, puis une carte « Ma lecture » :
+    À lire   → « ▶ Je commence » (en cours, commencé aujourd'hui)
+    En cours → page atteinte (barre de progression) et « ✓ J'ai fini »
+    Lu       → date de fin (modifiable) et « ↺ Je le relis »
+  Les étoiles et ces gestes sont enregistrés aussitôt (↶ annule).
+- Les détails utiles sont affichés sans champ à remplir : série et tome, éditeur,
+  pages, ISBN, prêt en cours, étiquettes, vos notes.
+- « ✏️ Modifier la fiche » (en bas) affiche le formulaire habituel. « Enregistrer » ou
+  « Annuler » reviennent au mode lecture ; la fiche reste ouverte.
+- Le formulaire s'ouvre directement pour un nouveau livre, un livre à identifier, et
+  depuis « À vérifier » ou un doublon. Les outils de la notice (ISBN, bases de livres,
+  BnF, IA) passent seuls en modification pour que vous voyiez et enregistriez le résultat.
+- Livre prêté : commencer ou finir sa lecture ne touche pas au prêt.
+
+2. Nouvelle vue « Mes lectures »
+- Dans le sélecteur de vues (à côté de Souhaits ; sur iPhone dans la liste des vues).
+- Livres en cours en premier : page atteinte et « J'ai fini » sans ouvrir la fiche.
+- Objectif de l'année (fixé directement dans la page), bilan : livres lus, pages,
+  note moyenne, pile à lire (« voir ces livres » ouvre le catalogue filtré).
+- Historique des livres lus, du plus récent au plus ancien, année par année ou
+  toutes les années ; toucher un livre ouvre sa fiche.
+- Aucune donnée nouvelle : la vue utilise le statut, la page, les dates et l'objectif
+  déjà enregistrés (synchronisation et sauvegardes inchangées).
+
+3. Aide
+- Deux sujets dans l'aide (« ? » › Lecture, prêts et souhaits) : « La fiche d'un livre en
+  mode lecture » et « Mes lectures » ; la visite guidée présente « Mes lectures ».
+
+Fonctionne sur iPhone (debout et couché, petits écrans), iPad, Mac et PC.
+Test : SCANLY_TESTS/test_v327.js.
