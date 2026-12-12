@@ -4,7 +4,7 @@
 /* =====================================================================
    BOUTONS, RACCOURCIS & DÉMARRAGE
    ===================================================================== */
-$('#hScan').onclick = () => openScan();
+$('#hScan').onclick = () => openAdd29(); // V3.25 : une seule porte « Ajouter », le même menu sur tous les appareils
 $('#fabCam').onclick = () => { if (IS_TOUCH) { openScan(); return $('#camIn').click(); } openScan(null, 'cam'); };
 $('#camIn').onchange = e => { if (!$('#thumbs')) openScan(); addFiles(e.target.files); e.target.value = ''; };
 $('#fabMenu').onclick = e => { e.stopPropagation(); $('#fab').classList.toggle('open'); };
@@ -21,7 +21,7 @@ $('#viewSeg').addEventListener('click', () => setTimeout(() => { document.body.c
 matchMedia('(orientation:landscape)').addEventListener('change', () => setTimeout(() => applyView(), 300));
 $('#dBack').onclick = () => closeDrawer();
 document.addEventListener('click', e => { const b = e.target.closest('[data-hm]'); if (!b) return; $$('.ddw.open').forEach(w => w.classList.remove('open'));
-  ({scan: () => $('#hScan').click(), ai: () => $('#hAI').click(), save: () => $('#hSave').click(), set: () => openSettings(),review:()=>setView('review'),wish:()=>setView('wish')})[b.dataset.hm](); });
+  ({scan: () => $('#hScan').click(), ai: () => $('#hAI').click(), save: () => $('#hSave').click(), set: () => openSettings(),review:()=>setView('review'),wish:()=>setView('wish'),dash:()=>setView('dash')})[b.dataset.hm](); });
 $('#undo').onclick = e => { if (e.target.id !== 'undoBtn') $('#undo').classList.remove('on'); };
 document.addEventListener('keydown', e => {
   const k = e.key.toLowerCase(), typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName), libOn = $('#v-lib').classList.contains('on') && !$('#modal').classList.contains('on') && !$('#drawer').classList.contains('on');
