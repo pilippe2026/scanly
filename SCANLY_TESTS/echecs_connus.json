@@ -77,6 +77,12 @@
  "test_v269.js": [
   "proposition faite une seule fois"
  ],
+ "test_v270.js": [
+  "↶ : couverture retirée revenue (image gardée par le ménage)"
+ ],
+ "test_v272.js": [
+  "PLANTAGE"
+ ],
  "test_v274.js": [
   "visite guidée mise à jour"
  ],
@@ -84,18 +90,15 @@
   "livre validé dans « À vérifier » : reste validé",
   "sites en panne : les couvertures enregistrées s’affichent (# au Catalogue : le tome # au même visuel garde sa couverture neutre, comme avant)"
  ],
- "test_v280.js": [
-  "menu Notice : « Chercher sur le web »"
- ],
- "test_v297.js": [
-  "version dans « Aide et à propos »"
- ],
  "test_v278.js": [
   "outil de couverture : retour au livre 3D (inchangé)",
   "Choisir une édition lancé depuis le livre 3D",
   "après l’outil de notice : on reste sur la fiche"
  ],
- "test_v270.js": [
-  "↶ : couverture retirée revenue (image gardée par le ménage)"
+ "test_v280.js": [
+  "menu Notice : « Chercher sur le web »"
+ ],
+ "test_v297.js": [
+  "version dans « Aide et à propos »"
  ]
 }

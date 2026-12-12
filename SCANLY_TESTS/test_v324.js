@@ -70,7 +70,7 @@ async function run(name,opt){
  // 6. aide
  const K=await page.evaluate(()=>{const all=themes51().flatMap(t=>t.topics||[]);return {t:all.some(p=>p.k324t),g:all.some(p=>p.k323g&&p.steps.some(s=>/tous les tomes/.test(s.x))),r:all.some(p=>(p.v||[]).includes('3.24')&&/Open Library/.test(JSON.stringify(p.steps)))};});
  check(K.t&&K.g&&K.r,'aide : étiquettes, genre de série, résumés',JSON.stringify(K));
- check(await page.evaluate(()=>VERSION)==='3.24','version 3.24');
+ check(await page.evaluate(()=>VERSION)>='3.24','version ≥ 3.24');
  check(!T.errors.length,'aucune erreur JS',T.errors.join(' | '));
  await T.close();
 }
