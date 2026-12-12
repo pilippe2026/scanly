@@ -4,12 +4,12 @@ SCANIBOOK V3.30 – Nouveautés
 Version « socle » : rien ne change à l'écran, l'application est plus solide pour la suite.
 
 1. Aide, visite guidée et fiche du livre rangées
-- L'aide intégrée et la visite guidée étaient modifiées par 85 couches successives, la fiche du
-  livre par 20 : chaque version enveloppait la précédente. Elles sont maintenant de simples
-  listes de compléments, appliqués dans l'ordre. Résultat vérifié identique (mêmes 86 sujets
+- L'aide intégrée et la visite guidée étaient modifiées par 91 couches successives, la fiche du
+  livre par 21 : chaque version enveloppait la précédente (V3.25 à V3.29 comprises). Elles sont maintenant de simples
+  listes de compléments, appliqués dans l'ordre. Résultat vérifié identique (mêmes 92 sujets
   d'aide, mêmes étapes, même fiche) sur iPhone et sur ordinateur.
 - Un complément en erreur ne casse plus toute l'aide ou toute la fiche : il est ignoré seul.
-- Surcouches dans le code : 209 → 111.
+- Surcouches dans le code : 209 → 110.
 
 2. Tests automatiques sur GitHub
 - Les tests (SCANLY_TESTS) sont maintenant dans le dépôt et se lancent tout seuls à chaque
