@@ -1,0 +1,42 @@
+SCANIBOOK V3.25 – Sécurité et conformité
+=========================================
+
+1. Protection contre les scripts étrangers (CSP)
+- Une politique de sécurité du navigateur interdit maintenant à tout script qui ne vient
+  pas des fichiers de SCANIBOOK de s'exécuter (même s'il arrivait par un titre, un
+  résumé ou une image piégés venant d'une base de livres ou du web).
+- Les petits scripts qui étaient écrits dans la page sont devenus des fichiers
+  (js/00_splash.js, js/00_moderne.js, js/00_ancien.js, js/00_langue.js) ; les images
+  qui ne chargent pas sont retirées sans « onerror » dans le HTML.
+- Rien ne change à l'usage. L'impression de l'inventaire marche comme avant.
+
+2. Paramètres › Confidentialité et sécurité (nouveau thème)
+- État des clés de cet appareil (clé Gemini, jeton GitHub) et conseils pour les limiter :
+  clé Gemini réservée à « Generative Language API » avec la facturation activée,
+  jeton GitHub « fine-grained » limité au dépôt de synchronisation, avec expiration.
+- Rappel : toutes les pages publiées sous pilippe2026.github.io partagent le même
+  stockage du navigateur ; n'y publiez pas d'autre site (ou prenez un nom de domaine).
+- « Oublier les clés sur cet appareil » : efface la clé Gemini et le jeton GitHub
+  (avant de prêter ou de vendre un appareil). Les livres ne sont pas touchés.
+
+3. Images d'Amazon et d'E.Leclerc désactivées par défaut
+- Ces sites n'autorisent pas la récupération automatique de leurs images. Les couvertures
+  et les dos ne sont plus cherchés chez eux, sauf si vous cochez « Utiliser les images
+  d'Amazon et d'E.Leclerc » (Paramètres › Confidentialité et sécurité).
+- Les couvertures et dos déjà enregistrés restent. Sans ces sites, le dos se photographie
+  (fiche › Couverture) ; Paramètres › Dos des livres l'explique.
+
+4. Page « Confidentialité, sources et à propos »
+- Ce qui reste sur l'appareil, ce qui part vers Google Gemini, les bases de livres et
+  GitHub ; conditions de Google pour l'API Gemini (18 ans ou plus ; offre payante
+  obligatoire pour les utilisateurs de l'Union européenne, de Suisse et du Royaume-Uni) ;
+  vos droits ; sources des notices (Open Library, Google Books, BnF, Abes, VIAF, DNB,
+  Library of Congress, Wikidata, Europeana, Crossref) ; logiciels libres utilisés.
+- En français, et en anglais pour les autres langues.
+
+5. Licence
+- Fichier LICENSE : « Tous droits réservés » (le dépôt est public seulement pour la
+  publication) + licences des composants tiers (ZXing Apache 2.0, police Outfit OFL).
+
+Aide intégrée : nouveau sujet « Confidentialité et sécurité » (thème Réglages).
+Test : SCANLY_TESTS/test_v325.js.

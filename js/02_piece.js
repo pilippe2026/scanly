@@ -246,7 +246,7 @@ function book3D(b, x, yBottom, s, dimmed) {
   const label = b.unknown ? '?' : (b.series && b.volume ? b.series : b.title);
   const cls = ['book', dimmed && 'dim', b.wish && 'ghost', loan && 'loaned', b.faceOut && 'face', b.unknown && 'unk', SEL.has(b.id) && 'sel'].filter(Boolean).join(' ');
   const front = b.faceOut
-    ? `<i class="fr" style="transform:translateZ(${d}px);color:${tc};background:linear-gradient(135deg,${col},${shade(col, .7)})"><span class="ft" style="font-size:${Math.max(8, 12 * s)}px">${esc(dispTitle(b))}</span>${b.cover && !b.wish ? `<img src="${esc(b.cover)}" alt="" onerror="this.remove()">` : ''}</i>`
+    ? `<i class="fr" style="transform:translateZ(${d}px);color:${tc};background:linear-gradient(135deg,${col},${shade(col, .7)})"><span class="ft" style="font-size:${Math.max(8, 12 * s)}px">${esc(dispTitle(b))}</span>${b.cover && !b.wish ? `<img src="${esc(b.cover)}" alt="" data-oe="rm">` : ''}</i>`
     : `<i class="fr${ph ? ' ph' : ''}" style="transform:translateZ(${d}px);color:${tc};background:${ph ? `url('${ph}') center/100% 100% no-repeat,${col}` : `linear-gradient(90deg,${shade(col, .85)},${col} 25%,${shade(col, 1.1)} 50%,${col} 75%,${shade(col, .8)})`}">
       ${!ph && deco ? '<span class="band b1"></span>' : ''}${!ph && deco === 2 ? '<span class="band b2"></span>' : ''}
       ${b.volume ? `<span class="vol" style="font-size:${Math.max(8, 11 * s)}px">${b.volume}</span>` : ''}
@@ -658,7 +658,7 @@ async function exportImageFile() {
 async function printInventory() {
   const cv = await renderImage(), img = cv.toDataURL('image/jpeg', .85), own = sorted(books.filter(b => !b.wish)), val = own.reduce((s, b) => s + (Number(b.price) || 0), 0);
   const w = window.open('', '_blank'); if (!w) return toast('Autorise l\'ouverture de fenêtres pour imprimer');
-  const rows = own.map(b => `<tr><td>${b.cover ? `<img src="${esc(b.cover)}" onerror="this.remove()">` : ''}</td><td><b>${esc(dispTitle(b))}</b></td><td>${esc(b.author)}</td><td>${esc(b.series ? b.series + (b.volume ? ' T' + b.volume : '') : '')}</td><td>${esc(b.type)}</td><td>${esc(b.publisher)}</td><td>${b.year || ''}</td><td>${esc(b.isbn)}</td><td>${esc(locOf(b))}</td><td style="text-align:right;white-space:nowrap">${eur(b.price, b.priceSource)}</td></tr>`).join('');
+  const rows = own.map(b => `<tr><td>${b.cover ? `<img src="${esc(b.cover)}" data-oe="rm">` : ''}</td><td><b>${esc(dispTitle(b))}</b></td><td>${esc(b.author)}</td><td>${esc(b.series ? b.series + (b.volume ? ' T' + b.volume : '') : '')}</td><td>${esc(b.type)}</td><td>${esc(b.publisher)}</td><td>${b.year || ''}</td><td>${esc(b.isbn)}</td><td>${esc(locOf(b))}</td><td style="text-align:right;white-space:nowrap">${eur(b.price, b.priceSource)}</td></tr>`).join('');
   w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Inventaire SCANIBOOK ${today()}</title><style>
     body{font:12px "Segoe UI",Arial;color:#0B1F44;margin:24px}h1{font:800 22px "Segoe UI";margin:0}.sub{color:#64748B;margin:4px 0 10px}
     img.lib{width:100%;border-radius:8px;margin:8px 0 16px}table{width:100%;border-collapse:collapse}th{background:#0B1F44;color:#F8F6F0;text-align:left;padding:5px;font-size:11px}
@@ -666,8 +666,11 @@ async function printInventory() {
     <h1>SCANIBOOK – Inventaire de ma bibliothèque</h1><div class="sub">Édité le ${new Date().toLocaleDateString('fr-FR')} · ${own.length} ouvrages · valeur estimée ${eur(val)}</div>
     <img class="lib" src="${img}"><table><tr><th></th><th>Titre</th><th>Auteur</th><th>Série</th><th>Type</th><th>Éditeur</th><th>Année</th><th>ISBN</th><th>Emplacement</th><th>Prix</th></tr>${rows}</table>
     <div class="tot">Valeur totale estimée : ${eur(val)}</div><p class="sub">Prix « ≈ » = estimation IA indicative.</p>
-    <script>window.onload=()=>setTimeout(()=>window.print(),500)<\/script></body></html>`);
-  w.document.close(); toast('Dans la fenêtre d\'impression, choisis « Microsoft Print to PDF » ou « Enregistrer au format PDF »', 6000);
+    </body></html>`);
+  w.document.close();
+  /* V3.25 : la politique de sécurité interdit les scripts écrits dans la page : l'impression et les images manquantes sont gérées d'ici */
+  try { w.document.addEventListener('error', e => { if (e.target && e.target.tagName === 'IMG') e.target.remove(); }, true); } catch (e) {}
+  { let n = 0; const go = () => { try { if (w.closed) return; if (w.document.readyState === 'complete' || ++n > 40) return setTimeout(() => { try { w.print(); } catch (e) {} }, 500); } catch (e) { return; } setTimeout(go, 250); }; go(); } toast('Dans la fenêtre d\'impression, choisis « Microsoft Print to PDF » ou « Enregistrer au format PDF »', 6000);
 }
 
 /* =====================================================================
@@ -686,7 +689,7 @@ function sorted(list) {
 const visible = () => sorted(books.filter(b => passF(b) && matchQ(b, F.q)));
 function coverHTML(b, cls = 'cover') {
   const col = colOf(b), tc = txtCol(col), ph = `<div class="${cls} phc" style="background:linear-gradient(150deg,${shade(col, 1.15)},${col} 45%,${shade(col, .6)});color:${tc}"><span class="pht">${esc(b.series || dispTitle(b))}</span>${b.volume ? `<span class="phv">${b.volume}</span>` : (b.series ? '' : '')}${(() => { if (!b.series || !b.title) return ''; const sub = b.title.replace(new RegExp('^' + b.series.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*[-–:]?\\s*', 'i'), '').replace(/^(tome|t\.?)\s*\d+\s*[-–:]?\s*/i, '').replace(/^\d+\s*[-–:]?\s*/, '').trim(); return sub && norm(sub) !== norm(b.series) ? `<span class="phs">${esc(sub)}</span>` : ''; })()}<span class="pha">${esc(b.author || '')}</span></div>`;
-  return b.cover ? `<img class="${cls}" loading="lazy" src="${esc(b.cover)}" alt="" data-ph="${esc(ph)}" onerror="this.outerHTML=this.dataset.ph">` : ph;
+  return b.cover ? `<img class="${cls}" loading="lazy" src="${esc(b.cover)}" alt="" data-ph="${esc(ph)}" data-oe="ph">` : ph;
 }
 function renderCat() {
   const list = visible(), own = books.filter(b => !b.wish), val = own.reduce((s, b) => s + (Number(b.price) || 0), 0), wn = books.length - own.length, un = books.filter(b => b.unknown).length;

@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<!-- V3.25 : politique de sécurité (CSP) : aucun script venu d'ailleurs ni écrit dans la page ne peut s'exécuter. Tout script = fichier js/ du site. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; font-src 'self' data:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' data: blob: https:">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -34,8 +36,7 @@
 </head>
 <body>
 <div id="splash83" aria-hidden="true" data-no-i18n><div class="s83"><img src="assets/symbole_inverse.png" alt=""><div class="w">Scani<b>Book</b></div><div class="sh"><i style="height:38px;background:#c0503f;-webkit-animation-delay:.35s;animation-delay:.35s"></i><i style="height:30px;background:#D4AF7C;-webkit-animation-delay:.45s;animation-delay:.45s"></i><i style="height:42px;background:#3f8f5f;-webkit-animation-delay:.55s;animation-delay:.55s"></i><i style="height:34px;background:#F8F6F0;-webkit-animation-delay:.65s;animation-delay:.65s"></i><i style="height:40px;background:#4b78c8;-webkit-animation-delay:.75s;animation-delay:.75s"></i><i style="height:28px;background:#b8915b;-webkit-animation-delay:.85s;animation-delay:.85s"></i></div><div class="t">SCAN. SAVE. COLLECT.</div></div></div>
-<script>/* V2.83 : filet de sécurité (vieux iOS, erreur au démarrage) : l'écran d'ouverture ne reste jamais plus de 8 s */
-setTimeout(function(){var s=document.getElementById('splash83');if(s&&s.parentNode)s.parentNode.removeChild(s);},8000);</script>
+<script src="js/00_splash.js"></script>
 
 <header>
   <div class="brand"><img src="assets/symbole_inverse.png" alt=""><div><div class="word" data-no-i18n aria-label="SCANIBOOK">Scani<span class="b40">Book</span></div><div class="tag">SCAN. SAVE. COLLECT.</div></div></div>
@@ -154,13 +155,8 @@ setTimeout(function(){var s=document.getElementById('splash83');if(s&&s.parentNo
 <div id="dropMark"></div>
 <div class="dropall" id="dropall">Dépose tes photos d'étagère ici</div>
 
-<script>/* V2.52 : appareil trop ancien -> message clair au lieu d'un écran vide (écrit en ancien JavaScript exprès) */
-(function(){var ok=true;try{new Function('var a={b:1};return a?.b??0');}catch(e){ok=false;}
-if(ok)return;window.SCANLY_TOO_OLD=true;var m=navigator.userAgent.match(/OS (\d+)_(\d+)/),v=m?' (iOS '+m[1]+'.'+m[2]+')':'';
-document.addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.setAttribute('data-no-i18n','');
-d.style.cssText='position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;background:#0B1F44;color:#F8F6F0;font:17px/1.5 -apple-system,Helvetica,Arial,sans-serif;padding:40px 24px;overflow:auto';
-d.innerHTML='<h2 style="color:#D4AF7C;margin:0 0 14px">SCANIBOOK</h2><p>Ce navigateur'+v+' est trop ancien pour SCANIBOOK.</p><p><b>Sur iPhone / iPad :</b> R\u00e9glages \u203a G\u00e9n\u00e9ral \u203a Mise \u00e0 jour logicielle. Il faut iOS 14.5 ou plus r\u00e9cent (tous les iPhone depuis l\u2019iPhone 6s peuvent l\u2019installer gratuitement).</p><p><b>Sur Android :</b> mettez \u00e0 jour Chrome (Play Store) ou Samsung Internet, ou installez Firefox.</p><p><b>Sur ordinateur :</b> mettez \u00e0 jour Safari, Chrome, Edge ou Firefox.</p><p style="opacity:.7;font-size:14px">This browser is too old for SCANIBOOK. Please update iOS (14.5 or later), Android Chrome, or your browser.</p>';
-document.body.appendChild(d);});})();</script>
+<script src="js/00_moderne.js"></script>
+<script src="js/00_ancien.js"></script>
 <script src="book_sources.js"></script>
 <script src="js/01_base.js"></script>
 <script src="js/02_piece.js"></script>
@@ -245,7 +241,8 @@ document.body.appendChild(d);});})();</script>
 <script src="js/82_v322.js"></script>
 <script src="js/83_v323.js"></script>
 <script src="js/84_v324.js"></script>
-<script>/* V3.09 : traductions supplémentaires seulement hors français */try{if((localStorage.getItem('scanly_language')||'fr')!=='fr')document.write('<script src="i18n_extra.js"><\/script>');}catch(e){}</script>
+<script src="js/85_v325.js"></script>
+<script src="js/00_langue.js"></script>
 <script src="i18n.js"></script>
 </body>
 </html>

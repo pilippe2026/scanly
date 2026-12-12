@@ -55,8 +55,8 @@ viewer3D = function (b) {
   const ry49 = b.spineImg && !b.cover && !b.faceOut ? 64 : 28;
   const ins = Math.min(3, Math.floor(D / 3));   // retrait des pages (aucun pour un livre très fin)
   return `<div class="b3v" id="b3v" data-ry="${ry49}" data-id64="${esc(b.id || '')}" title="Fais tourner le livre à la souris" style="position:relative;--ry:${ry49}deg"><div class="b3v-shadow"></div><div class="bx in" style="width:${W}px;height:${H}px">
-    ${f('front', W, H, `translateZ(${D / 2}px)`, `linear-gradient(135deg,${col},${shade(col, .62)})`, `<div class="ftx" style="color:${tc}">${esc(dispTitle(b))}<small>${esc(b.author || '')}</small></div>${b.cover ? `<img src="${esc(b.cover)}" alt="" onerror="this.remove()">` : ''}`)}
-    ${f('back', W, H, `rotateY(180deg) translateZ(${D / 2}px)`, `linear-gradient(135deg,${shade(col, .8)},${shade(col, .6)})`, b.backCover ? `<img src="${esc(b.backCover)}" alt="" onerror="this.remove()">` : '')}
+    ${f('front', W, H, `translateZ(${D / 2}px)`, `linear-gradient(135deg,${col},${shade(col, .62)})`, `<div class="ftx" style="color:${tc}">${esc(dispTitle(b))}<small>${esc(b.author || '')}</small></div>${b.cover ? `<img src="${esc(b.cover)}" alt="" data-oe="rm">` : ''}`)}
+    ${f('back', W, H, `rotateY(180deg) translateZ(${D / 2}px)`, `linear-gradient(135deg,${shade(col, .8)},${shade(col, .6)})`, b.backCover ? `<img src="${esc(b.backCover)}" alt="" data-oe="rm">` : '')}
     ${f('spine', D, H, `rotateY(-90deg) translateZ(${W / 2}px)`, b.spineImg ? `url('${spineURL(b)}') center/100% 100% no-repeat,${col}` : `linear-gradient(90deg,${shade(col, .7)},${shade(col, 1.08)} 50%,${shade(col, .72)})`, b.spineImg ? '' : `<div class="stx" style="color:${tc}">${esc(b.series && b.volume ? b.series + ' ' + b.volume : dispTitle(b))}</div>`)}
     ${f('pages', D, H - 2 * ins, `rotateY(90deg) translateZ(${W / 2 - ins}px)`, pages)}
     ${f('top', W - 2 * ins, D, `rotateX(90deg) translateZ(${H / 2 - ins}px)`, pagesH)}

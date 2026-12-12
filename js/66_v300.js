@@ -26,7 +26,7 @@
 'use strict';
 const t300 = s => (typeof T28 === 'function' ? T28(s) : s);
 const DOS300 = {busy: false, stop: false, timer: 0, done: 0, cand: 0, fail: 0, tries: 0, last: null, MAXH: 900,
-  FAILKEY: 'scanly_back300fail', ONKEY: 'scanly_back300', RETRY: 20 * 864e5, hosts: {amazon: true, leclerc: true}};
+  FAILKEY: 'scanly_back300fail', ONKEY: 'scanly_back300', RETRY: 20 * 864e5, hosts: {get amazon() { return shopOn325(); }, get leclerc() { return shopOn325(); }}}; /* V3.25 : sites marchands désactivés par défaut */
 DOS300.on = () => localStorage.getItem(DOS300.ONKEY) !== '0';
 
 /* ---------- ISBN ---------- */
@@ -150,6 +150,7 @@ const pending300 = () => books.filter(b => !b.backCover && b.backCand300 && b.ba
 const idle300 = () => document.visibilityState !== 'hidden' && navigator.onLine !== false && !(typeof COV75 !== 'undefined' && (COV75.busy || Date.now() - COV75.lastInput < 2000));
 async function run300({bulk = false, ai = false, onStep = null, all = false} = {}) {
   if (DOS300.busy || typeof books === 'undefined' || !DB.db) return false;
+  if (!shopOn325()) return false;   // V3.25 : sans sites marchands, aucune source de dos : ne rien marquer « échoué »
   DOS300.busy = true; DOS300.stop = false; let n = 0;
   const L = todo300(all), tot = L.length;
   try {
@@ -242,7 +243,7 @@ async function ficheFind300(b, btn) {
       try { renderAll(); } catch (e) {} openBook(b.id, false, true); toast(t300('Dos du livre ajouté') + ` (${w.src})`, 6000); return; }
   }
   btn.disabled = false; btn.textContent = old;
-  toast(t300('Aucun dos trouvé pour ce livre.') + ' ' + (i13of300(b) ? '' : t300('Ajoutez son ISBN (Notice › Scanner le code-barres) pour chercher sur les fiches produit.') + ' ') + t300('Vous pouvez aussi photographier le dos (« Ajouter le dos du livre »).'), 10000);
+  toast(t300('Aucun dos trouvé pour ce livre.') + ' ' + (shopOn325() ? '' : t300('Les images d’Amazon et d’E.Leclerc sont désactivées (Paramètres › Confidentialité et sécurité).') + ' ') + (i13of300(b) ? '' : t300('Ajoutez son ISBN (Notice › Scanner le code-barres) pour chercher sur les fiches produit.') + ' ') + t300('Vous pouvez aussi photographier le dos (« Ajouter le dos du livre »).'), 10000);
 }
 document.addEventListener('click', async e => {
   const btn = e.target.closest && e.target.closest('#bBackFind300'); if (!btn || btn.disabled) return;
@@ -258,7 +259,8 @@ function settingsHTML300() {
   const have = books.filter(b => b.backCover).length, wait = pending300().length, miss = todo300(true).length;
   return `<div id="pBack300" class="p300"><p class="hint">${t300('Dos des livres (4e de couverture)')} : <b data-no-i18n>${have}</b>${wait ? ` · ${t300('à confirmer')} : <b data-no-i18n>${wait}</b>` : ''}${miss ? ` · ${t300('à chercher')} : <b data-no-i18n>${miss}</b>` : ''}</p>
     <label class="chk"><input type="checkbox" id="pBackAuto300" ${DOS300.on() ? 'checked' : ''}> ${t300('Chercher automatiquement le dos des livres qui ont un ISBN (en arrière-plan)')}</label>
-    <div class="btns">${miss ? `<button type="button" class="btn g" id="pBackRun300">${t300('Chercher les dos manquants')} (${miss})</button>` : ''}${wait ? `<button type="button" class="btn g" id="pBackOk300">${t300('Dos à confirmer')} (${wait})</button>` : ''}</div>
+    ${shopOn325() ? '' : `<p class="hint" id="pBackOff325">${t300('La recherche du dos utilise les photos des sites marchands (Amazon, E.Leclerc), désactivées par défaut. Pour l’activer : Paramètres › Confidentialité et sécurité. Sinon, photographiez le dos (fiche › Couverture).')}</p>`}
+    <div class="btns">${miss && shopOn325() ? `<button type="button" class="btn g" id="pBackRun300">${t300('Chercher les dos manquants')} (${miss})</button>` : ''}${wait ? `<button type="button" class="btn g" id="pBackOk300">${t300('Dos à confirmer')} (${wait})</button>` : ''}</div>
     <p class="hint" id="pBackMsg300"></p></div>`;
 }
 function wire300() {
