@@ -1,0 +1,37 @@
+SCANIBOOK V3.29 – Nouveautés : navigation unifiée
+=================================================
+
+1. iPhone : une seule navigation
+- En bas, cinq onglets : Bibliothèque, Lectures, Ajouter, Prêts, Plus.
+- En haut, dans Bibliothèque : quatre boutons Pièce 3D · Catalogue · Liste · Séries
+  (le menu déroulant à 7 entrées a disparu). L'onglet Bibliothèque se souvient de la
+  dernière vue choisie.
+- « Lectures » : objectif de l'année, livres en cours et bilan (la vue « Mes lectures »
+  la remplacera dès qu'elle sera là).
+- « Plus » : Souhaits, Tableau de bord, À vérifier (avec le nombre de livres concernés),
+  Assistant IA, Sauvegarder, Paramètres, Aide et visite guidée.
+- Les vues hors bibliothèque (Souhaits, Tableau de bord, À vérifier) affichent leur
+  titre en haut avec « ‹ » pour revenir à la bibliothèque.
+- iPad en portrait : même navigation. iPhone couché, Mac et PC : les vues restent en
+  boutons en haut, comme avant.
+
+2. Une seule porte « Ajouter »
+- Mac, PC, iPad : le bouton doré en haut s'appelle « Ajouter » et ouvre le même menu
+  que l'onglet Ajouter de l'iPhone (photo d'étagère, photos, codes-barres, saisie,
+  liste, mise à jour d'une étagère). Les trois boutons flottants en bas à droite ont
+  disparu. iPhone couché : menu ☰ › « ＋ Ajouter ».
+
+3. Liste en cartes sur iPhone
+- Sous 600 px de large, la Liste n'est plus un large tableau qui déborde à droite :
+  chaque livre est une carte (couverture, titre, auteur, série et tome, statut, note,
+  emplacement) avec sa case à cocher. Toucher la carte ouvre la fiche. Sur iPad, Mac et
+  PC, le tableau reste.
+
+4. Pièce 3D cadrée automatiquement sur téléphone
+- Sur iPhone (et iPad en portrait), le meuble remplit l'écran entre les boutons du haut
+  et la barre du bas au lieu d'un tiers : les tranches sont lisibles sans zoomer.
+  Pincer zoome toujours ; « Tout voir » montre la pièce entière.
+
+5. Aide
+- Nouveau sujet « Se repérer : une seule navigation » (Premiers pas) ; visite guidée et
+  sujet « Les Paramètres » mis à jour (onglet « Plus »).

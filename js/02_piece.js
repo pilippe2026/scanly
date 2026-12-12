@@ -92,6 +92,7 @@ function applyView(mode) {
     const ux = parseFloat($('#unit').style.left), L = isFinite(ux) ? ux : T.x * R; // V3.14 : meuble centré (plus étroit que le mur)
     const uw = parseFloat($('#unit').style.width) || 0;
     if (R > 1.02) { VIEW.px = uw * sc < Vw - 140 ? -(L + uw / 2 - 768 * R) * sc : 70 - Vw / 2 - (L - 768 * R) * sc; VIEW.py = 30 - Vh / 2 - (T.y * R - 512 * R) * sc; } else { VIEW.px = 0; VIEW.py = 0; } }
+  if (mode === 'reset') frame325(Vw, Vh);
   if (mode === 'all') { VIEW.z = zMin(); VIEW.px = 0; VIEW.py = 0; }
   VIEW.z = clamp(VIEW.z, Math.min(zMin(), 1), ZMAX81);
   const sc = VIEW.k * VIEW.z, Sw = 1536 * R * sc, Sh = 1024 * R * sc, mx = Math.max(0, (Sw - Vw) / 2), my = Math.max(0, (Sh - Vh) / 2);
@@ -101,6 +102,14 @@ function applyView(mode) {
   const ox = 768 * R - VIEW.px / sc, oy = 512 * R - VIEW.py / sc;
   st.style.perspectiveOrigin = `${ox.toFixed(0)}px ${(oy - 60 / sc).toFixed(0)}px`; $('#scene').style.transformOrigin = `${ox.toFixed(0)}px ${oy.toFixed(0)}px`;
   $('#zoomLbl').textContent = Math.round(VIEW.z * 100) + '%';
+}
+/* V3.29 : cadrage automatique sur téléphone et tablette en portrait (écran ≤ 900 px de large) : le meuble remplit la place
+   libre entre les boutons du haut (meuble / univers) et la barre du bas, au lieu d'un tiers de l'écran. Zoom jamais réduit, au plus ×2,5. */
+function frame325(Vw, Vh) {
+  if (Vw > 900 || Vh < Vw * .9) return; const u = $('#unit'); if (!u) return;
+  const R = VIEW.R, uw = parseFloat(u.style.width) || 0, uh = parseFloat(u.style.height) || 0, ux = parseFloat(u.style.left), uy = parseFloat(u.style.top); if (!uw || !uh || !isFinite(ux) || !isFinite(uy)) return;
+  const top = 74, bot = 80, k = VIEW.k, z = clamp(Math.min(Vw * .94 / (uw * k), (Vh - top - bot) * .96 / (uh * k)), 1, 2.5); if (z <= 1.02) return;
+  const sc = k * z; VIEW.z = z; VIEW.px = -((ux + uw / 2) - 768 * R) * sc; VIEW.py = -((uy + uh / 2) - 512 * R) * sc + (top - bot) / 2;
 }
 function fitStage() { applyView(); }
 function applyCam() {
@@ -700,6 +709,11 @@ function renderCat() {
 }
 function renderList() {
   const list = visible();
+  // V3.29 : sous 600 px de large, la liste devient des cartes (couverture, titre, auteur, série, statut, note, emplacement)
+  const cards = typeof CARDS325 !== 'undefined' && CARDS325.matches; $('#tlist').classList.toggle('cards325', cards);
+  if (cards) { $('#tlist').innerHTML = list.map(b => { const st = b.wish ? 'Souhait' : isLoaned(b) ? `Prêté – ${esc(b.loanTo || '')}${isLate(b) ? ' (retard)' : ''}` : esc(b.status || 'À lire');
+      return `<tr data-id="${b.id}" class="c325${b.wish ? ' wish' : ''}${SEL.has(b.id) ? ' chk' : ''}"><td class="cv325">${coverHTML(b)}</td><td class="tx325"><b>${fmtIcon323(b)}${esc(dispTitle(b))}</b>${b.unknown ? ' <span class="badge k">à identifier</span>' : ''}${b.author ? `<small>${esc(b.author)}</small>` : ''}${b.series ? `<small class="sr325">${esc(b.series + (b.volume ? ' – T' + b.volume : ''))}</small>` : ''}<small class="st325"><span>${st}</span>${b.rating ? `<span class="rt325" aria-label="${b.rating}/5">${'★'.repeat(b.rating)}</span>` : ''}</small>${b.caseId ? `<small class="lc325">${esc(locOf(b))}</small>` : ''}</td><td class="ck325"><input type="checkbox" data-chk="${b.id}" aria-label="Cocher" ${SEL.has(b.id) ? 'checked' : ''}></td></tr>`; }).join('') || `<tr><td class="empty">Aucun ouvrage</td></tr>`;
+    return renderListBar(); }
   $('#tlist').innerHTML = `<tr><th style="width:34px"></th><th data-s="title">Titre</th><th data-s="author">Auteur</th><th data-s="series">Série</th><th>Type</th><th>Genre</th><th>Éditeur</th><th data-s="year">Année</th><th data-s="price">Prix</th><th>Statut</th><th data-s="rating">Note</th><th data-s="shelf">Emplacement</th></tr>` +
     (list.map(b => `<tr data-id="${b.id}" class="${b.wish ? 'wish' : ''}${SEL.has(b.id) ? ' chk' : ''}"><td><input type="checkbox" data-chk="${b.id}" ${SEL.has(b.id) ? 'checked' : ''}></td><td>${fmtIcon323(b)}<b>${esc(dispTitle(b))}</b>${b.unknown ? ' <span class="badge k">à identifier</span>' : ''}</td><td>${esc(b.author)}</td><td>${esc(b.series ? b.series + (b.volume ? ' T' + b.volume : '') : '')}</td><td>${esc(b.type)}</td><td>${esc(b.genre)}</td><td>${esc(b.publisher)}</td><td>${b.year || ''}</td><td>${eur(b.price, b.priceSource)}</td><td>${b.wish ? 'Souhait' : isLoaned(b) ? `Prêté – ${esc(b.loanTo || '')}${isLate(b) ? ' (retard)' : ''}` : esc(b.status || 'À lire')}</td><td style="color:var(--gold2)">${'★'.repeat(b.rating || 0)}</td><td class="hint">${b.caseId ? esc(locOf(b)) : '—'}</td></tr>`).join('') || `<tr><td colspan="12" class="empty">Aucun ouvrage</td></tr>`);
   renderListBar();

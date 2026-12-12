@@ -25,12 +25,12 @@ function steps41() {
     {t: 'Les numéros d’étagère', x: 'Chaque étagère porte son numéro, 1 = en haut. Touchez le rond pour son menu ; maintenez-le pour déplacer toute l’étagère.', grip: true, sel: '#unit .shgrip', need: true},
     {t: 'Vos meubles', x: 'Choisissez le meuble affiché, ou la vue d’ensemble de toute la bibliothèque.', sel: '#caseBar'},
     {t: 'Le décor', x: 'Changez l’ambiance de la pièce : une vingtaine d’univers rangés par catégorie (élégants, naturels, imaginaires, saisonniers).', sel: '#themeBar'},
-    {t: 'Ajouter des livres', x: 'Photographiez une étagère : SCANIBOOK reconnaît les tranches. Vous pouvez aussi importer des photos, scanner des codes-barres, saisir un livre ou importer une liste.', sel: ['#tabs29 [data-tab="add"]', '#hScan', '#fabCam', '.fab']},
+    {t: 'Ajouter des livres', x: 'Photographiez une étagère : SCANIBOOK reconnaît les tranches. Vous pouvez aussi importer des photos, scanner des codes-barres, saisir un livre ou importer une liste.', sel: ['#tabs29 [data-tab="add"]', '#hScan', '#hMenu']},
     {t: 'Rechercher', x: 'Un titre, un auteur, une série… La pièce montre aussitôt où se trouve le livre.', sel: '.hsearch'},
     {t: 'Assistant IA', x: 'Posez une question sur votre bibliothèque : recommandations, tomes manquants, où se trouve un livre… L’assistant peut ensuite montrer les livres dans la pièce.', sel: '#hAI'},
-    {t: 'Les vues', x: 'Passez de la pièce 3D au catalogue, à la liste, aux séries ou au tableau de bord.', sel: ['#viewCompact19', '#viewSeg']},
+    {t: 'Les vues', x: touch ? 'En haut : Pièce 3D, Catalogue, Liste ou Séries. En bas : Lectures, Ajouter, Prêts, et « Plus » pour les souhaits, le tableau de bord, « À vérifier » et les paramètres.' : 'Passez de la pièce 3D au catalogue, à la liste, aux séries, au tableau de bord, à « À vérifier » ou aux souhaits.', sel: ['#viewSeg']},
     {t: 'Annuler, zoomer, ranger', x: '↶ annule, ↷ rétablit. « Comme sur les photos » remet chaque livre à sa place d’origine.', sel: '#camBar'},
-    {t: 'Profil et paramètres', x: 'Langue, clé IA, synchronisation entre appareils et sauvegardes.', sel: ['#tabs29 [data-tab="me"]', '#hSet', '#hMenu']},
+    {t: 'Profil et paramètres', x: 'Langue, clé IA, synchronisation entre appareils et sauvegardes.', sel: ['#tabs29 [data-tab="more"]', '#hSet', '#hMenu']},
     {t: 'L’aide, à tout moment', x: 'Touchez « ? » : sujets classés par thème, recherche, et cette visite guidée. Chaque sujet vous est montré directement dans l’application.', sel: '#hHelp41', last: true}
   ].filter(s => !s.need || vis41(s.sel));
 }
