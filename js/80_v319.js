@@ -165,7 +165,7 @@ async function run319() {
   finally { ISBN319.busy = false; }
 }
 ISBN319.run = run319;
-ISBN319.schedule = (ms = 30000) => { clearTimeout(ISBN319.timer); if (navigator.webdriver) return; ISBN319.timer = setTimeout(run319, ms); };
+ISBN319.schedule = (ms = 30000) => { clearTimeout(ISBN319.timer); if (navigator.webdriver) return; ISBN319.timer = setTimeout(() => IA.inBg(run319), ms); };   // V3.27 : fond
 { const boot = () => { if (typeof books !== 'undefined' && books.length && DB.db) ISBN319.schedule(40000); else setTimeout(boot, 3000); }; setTimeout(boot, 2500); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') ISBN319.schedule(35000); });
 

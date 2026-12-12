@@ -224,7 +224,7 @@ async function migrateTags324() {
 /* ---------- Démarrage ---------- */
 { const go = () => { if (typeof books !== 'undefined' && books.length && DB.db) {
       setTimeout(async () => { try { const a = await migrateTags324(), g = await backfill324(); if (a || g) renderAll(); } catch (e) { console.warn('SCANIBOOK V3.24', e); } }, WD324() ? 600000 : 8000);
-      if (!WD324()) { setTimeout(() => DESC324.run().catch(e => console.warn('SCANIBOOK V3.24 résumé', e)), 30000); setTimeout(() => DOS324.recheck(), 45000); }
+      if (!WD324()) { setTimeout(() => IA.inBg(() => DESC324.run()).catch(e => console.warn('SCANIBOOK V3.24 résumé', e)), 30000); setTimeout(() => IA.inBg(() => DOS324.recheck()), 45000); /* V3.27 : part « fond » du plafond IA */ }
     } else setTimeout(go, 3000); };
   setTimeout(go, 3000); }
 

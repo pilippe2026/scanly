@@ -757,9 +757,7 @@ async function addWish(key, v, batch = false) {
 async function seriesAI() {
   const S = seriesGroups(); if (!S.length) return; const btn = $('#srAI'); btn.innerHTML = '<span class="spin"></span> Interrogation de l\'IA…';
   try {
-    const out = await gemini([{text: `Pour chaque série (édition française), indique le nombre de tomes parus à ce jour et son statut. Si tu ne sais pas, mets null.
-JSON : [{"i":0,"total":nombre,"statut":"en cours|terminée"}]
-Séries : ${JSON.stringify(S.map((s, i) => ({i, serie: s.name, auteur: s.author, type: s.items[0].type})))}`}], {json: true});
+    const out = await seriesTotals327(S);   // V3.27 : une seule consigne pour les tomes parus (aussi alertes de parution)
     let n = 0; (Array.isArray(out) ? out : out.series || []).forEach(o => { const s = S[o.i]; if (s && parseInt(o.total)) { SMETA[s.key] = {total: parseInt(o.total), status: o.statut || ''}; n++; } });
     localStorage.setItem('scanly_series', JSON.stringify(SMETA)); renderSeries(); toast(`${n} série(s) mise(s) à jour (estimation IA, à vérifier)`);
   } catch (e) { toast(e.message, 4000); btn.textContent = 'Nombre de tomes parus (IA)'; }
@@ -842,7 +840,7 @@ async function dupAI() {
   try {
     const out = await gemini([{text: `Voici une bibliothèque (id | titre | auteur | éditeur | année | ISBN). Repère les ouvrages qui sont la MÊME œuvre : doublons exacts, éditions différentes (poche / grand format, réédition, intégrale), traductions ou titres légèrement différents. Ignore les tomes différents d'une même série.
 JSON : [{"ids":["id1","id2"],"type":"doublon|edition","raison":"courte explication"}] (liste vide si rien).
-${own.map(b => `${b.id} | ${b.title}${b.volume ? ' T' + b.volume : ''} | ${b.author || ''} | ${b.publisher || ''} | ${b.year || ''} | ${b.isbn || ''}`).join('\n')}`}], {json: true});
+${own.map(b => `${b.id} | ${b.title}${b.volume ? ' T' + b.volume : ''} | ${b.author || ''} | ${b.publisher || ''} | ${b.year || ''} | ${b.isbn || ''}`).join('\n')}`}], {task: 'doublons', json: true});
     const groups = (Array.isArray(out) ? out : out.groupes || []).map(g => ({...g, items: (g.ids || []).map(id => books.find(b => b.id === id)).filter(Boolean)})).filter(g => g.items.length > 1);
     dupAIhtml = `<div class="hint" style="margin-bottom:6px"><b>Résultat de l'analyse IA :</b></div>` + (groups.length ? groups.map(g => dupGroupHTML(g.type === 'doublon' ? 'doublon' : 'edition', g.items, g.raison)).join('') : '<p class="hint">L\'IA n\'a trouvé aucun autre doublon.</p>');
   } catch (e) { dupAIhtml = `<p class="hint">${esc(e.message)}</p>`; }

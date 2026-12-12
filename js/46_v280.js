@@ -61,28 +61,12 @@ async function coverByIsbn80(isbn) {
 
 /* ---------- 2. Recherche sur le web (Gemini + recherche Google) ---------- */
 const WEB80 = {calls: 0, off: false, why: ''};
-async function geminiWeb80(prompt) {
-  if (!cfg.key) throw new Error(t80('Clé API Gemini manquante (⚙ Paramètres)'));
-  let last = '';
-  for (const model of [cfg.model, ...MODELS.filter(m => m !== cfg.model)]) {
-    for (const tools of [[{google_search: {}}, {url_context: {}}], [{google_search: {}}]]) {
-      const body = {contents: [{role: 'user', parts: [{text: prompt}]}], tools, generationConfig: {temperature: 0.1}};
-      const tc = typeof thinkCfg === 'function' ? thinkCfg(model, 'low') : null; if (tc) body.generationConfig.thinkingConfig = tc;
-      let r; try { r = await fetchT(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {method: 'POST', headers: {'Content-Type': 'application/json', 'x-goog-api-key': cfg.key}, body: JSON.stringify(body)}, 90000); }
-      catch (e) { last = t80('Connexion à l’IA impossible'); continue; }
-      const d = await r.json().catch(() => ({})), msg = (d.error && d.error.message) || ''; WEB80.calls++;
-      if (r.status === 429) { last = /per ?day|PerDay|daily/i.test(msg) ? t80('Quota journalier de recherche atteint') : t80('Quota atteint, réessayez dans une minute.'); if (/day|daily/i.test(last)) break; await sleep(4000); continue; }
-      if (r.status === 400 && /url_context|tool|not supported|unsupported/i.test(msg)) { last = msg; continue; }
-      if (r.status === 404 || (r.status === 400 && /model/i.test(msg) && !/API key/i.test(msg))) { last = msg; break; }
-      if (!r.ok) throw new Error(msg || ('IA ' + r.status));
-      const c = (d.candidates || [])[0] || {}, txt = ((c.content && c.content.parts) || []).filter(p => p.text && !p.thought).map(p => p.text).join('');
-      if (!txt) { last = t80('Réponse IA vide'); continue; }
-      const gm = c.groundingMetadata || {}, src = (gm.groundingChunks || []).map(x => x.web && (x.web.title || x.web.uri)).filter(Boolean);
-      let o = {}; try { o = parseJSON(txt); } catch (e) { last = t80('Réponse IA illisible'); continue; }
-      return {o: o && typeof o === 'object' && !Array.isArray(o) ? o : {}, src: [...new Set(src)].slice(0, 5)};
-    }
-  }
-  throw new Error(last || t80('Recherche web indisponible'));
+/* V3.27 : la recherche web passe par le point d'entrée unique de l'IA (js/01_ia.js) ; les recherches sur un même
+   livre sont regroupées en une seule fiche web (webAsk327, js/87_v327.js). */
+async function geminiWeb80(prompt, task) {
+  if (!cfg.key) throw new Error(t80('Clé API Gemini manquante (⚙ Paramètres)').replace('Gemini', IA.name()));
+  WEB80.calls++;
+  return typeof webAsk327 === 'function' ? webAsk327(prompt, task) : IA.web(task || 'web', prompt);
 }
 async function web80(b) {
   const isbn = cleanIsbn(b.isbn || '');

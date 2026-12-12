@@ -69,7 +69,7 @@ function openRafale27() {
   $('#rfCase').onchange = () => { $('#rfRow').disabled = !$('#rfCase').value || $('#rfCase').value === '__wish'; };
   $('#rfCase').onchange();
   $('#rfRead').onclick = async () => { const v = $('#bcVid'); if (!v || !v.videoWidth) return toast('Caméra non disponible : tape l\'ISBN'); msg('Lecture du code…');
-    try { const o = await gemini([{text: 'Lis le code-barres EAN-13 / ISBN visible sur cette image. Réponds en JSON {"isbn":"chiffres uniquement, ou null"}.'}, {inlineData: {mimeType: 'image/jpeg', data: resize(v, 1280, .92).split(',')[1]}}], {json: true}); if (o && o.isbn) add(o.isbn); else msg('Code non lu : rapproche le livre et réessaie.'); }
+    try { const o = await readBarcode327(v); /* V3.27 : une seule consigne code-barres */ if (o && o.isbn) add(o.isbn); else msg('Code non lu : rapproche le livre et réessaie.'); }
     catch (e) { msg(e.message); } };
   $('#rfSave').onclick = async () => {
     const dest = $('#rfCase').value, wish = dest === '__wish', caseId = wish ? null : dest || null, row = clamp(parseInt($('#rfRow').value) || 1, 1, 15), status = $('#rfStatus').value;
@@ -332,9 +332,7 @@ async function checkReleases27(force = false) {
   const last = +localStorage.getItem('scanly_release_last27') || 0; if (!force && Date.now() - last < 7 * 864e5) return 0;
   const S = seriesGroups().filter(s => s.items.some(b => !b.wish) && s.meta.status !== 'terminée').slice(0, 80); if (!S.length) return 0;
   localStorage.setItem('scanly_release_last27', String(Date.now()));
-  const out = await gemini([{text: `Pour chaque série (édition française), indique le nombre de tomes parus À CE JOUR et son statut. Si tu ne sais pas, mets null. N'invente pas de tome à paraître.
-JSON : [{"i":0,"total":nombre,"statut":"en cours|terminée"}]
-Séries : ${JSON.stringify(S.map((s, i) => ({i, serie: s.name, auteur: s.author, type: s.items[0].type, tomes_connus: s.meta.total || s.max})))}`}], {json: true});
+  const out = await seriesTotals327(S, 'tomes.auto');   // V3.27 : même consigne que l'onglet Séries, réponses gardées 7 jours
   const R = releases27(); let n = 0;
   (Array.isArray(out) ? out : out.series || []).forEach(o => { const s = S[o.i], t = parseInt(o.total); if (!s || !t) return; const known = s.meta.total || s.max;
     if (t > known && t - known <= 5) { const i = R.findIndex(r => r.key === s.key); const rec = {key: s.key, name: s.name, from: known, to: t, at: today(), seen: false}; if (i >= 0) R[i] = {...rec, from: Math.min(R[i].seen ? known : R[i].from, known)}; else R.push(rec); n++; }

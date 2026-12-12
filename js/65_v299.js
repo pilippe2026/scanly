@@ -68,7 +68,7 @@ function translateDesc99(b, lang) {
   const p = (async () => {
     TR99.calls++;
     const src = String(b.description).slice(0, 4000);
-    const r = await gemini([{text: `Translate the book summary below into ${LANGN99[lang]}. Keep it faithful and complete: same meaning, same length, no additions, no comments. Keep book titles, character names, place names and author names as they are. If the text is already in ${LANGN99[lang]}, return it unchanged. Also give the ISO 639-1 code of the original text's language. JSON {"lang":"xx","text":"..."}.\n\nSummary:\n${src}`}], {json: true, think: 'off', timeout: 45000});
+    const r = await gemini([{text: `Translate the book summary below into ${LANGN99[lang]}. Keep it faithful and complete: same meaning, same length, no additions, no comments. Keep book titles, character names, place names and author names as they are. If the text is already in ${LANGN99[lang]}, return it unchanged. Also give the ISO 639-1 code of the original text's language. JSON {"lang":"xx","text":"..."}.\n\nSummary:\n${src}`}], {task: 'traduction', json: true, think: 'off', timeout: 45000});
     const text = String(r?.text || '').trim(), from = String(r?.lang || '').toLowerCase().slice(0, 2);
     if (!text) throw new Error('vide');
     const cur = books.find(x => x.id === b.id) || b;

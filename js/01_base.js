@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '3.25';
+const VERSION = '3.27';
 /* V3.25 : politique de sécurité (CSP, index.html) : plus d'attribut onerror="…" dans le HTML produit.
    <img data-oe="rm"> disparaît si l'image ne charge pas ; <img data-oe="ph" data-ph="…"> est remplacée par son HTML de secours. */
 document.addEventListener('error', e => { const t = e.target; if (!t || t.tagName !== 'IMG' || !t.dataset || !t.dataset.oe) return;
@@ -246,7 +246,11 @@ let SMETA = {}; try { SMETA = JSON.parse(localStorage.getItem('scanly_series') |
 const F = {q: '', type: '', status: '', author: '', genre: '', format: '', sort: 'shelf'};
 const CAM = {view: localStorage.getItem('scanly_cam') || 'front', move: localStorage.getItem('scanly_move') === '1', dusk: localStorage.getItem('scanly_dusk') === '1',
   ghost: localStorage.getItem('scanly_ghost') !== '0', photo: localStorage.getItem('scanly_photo') !== '0', sel: false, mx: 0, my: 0};
-const cfg = { get key() { return localStorage.getItem('scanly_key') || ''; }, get model() { return localStorage.getItem('scanly_model') || MODELS[0]; } };
+/* V3.27 : cfg.key = « l'IA est utilisable » (clé Gemini, clé Claude ou relais) ; cfg.gkey = la clé Google seule ;
+   cfg.model = modèle principal, figé (jamais de montée en silence, voir js/01_ia.js). */
+const cfg = { get key() { return typeof IA !== 'undefined' && IA.ready() ? (IA.provider() === 'claude' ? IA.ckey() || 'relais' : localStorage.getItem('scanly_key') || 'relais') : ''; },
+  get gkey() { return (localStorage.getItem('scanly_key') || '').trim(); },
+  get model() { return typeof IA !== 'undefined' ? IA.mainModel() : localStorage.getItem('scanly_model') || MODELS[0]; } };
 async function load() {
   books = await DB.all('books'); cases = (await DB.all('cases')).sort((a, b) => a.createdAt - b.createdAt); imports = await DB.all('imports');
   books.forEach(b => { if (b.loan && !b.loanTo) { b.loanTo = b.loan; delete b.loan; } });
@@ -302,45 +306,9 @@ function thinkCfg(model, think) {
   if (/^gemini-2/.test(model)) return /pro/.test(model) ? {thinkingBudget: 128} : (think === 'off' ? {thinkingBudget: 0} : {thinkingBudget: 1024});
   return {thinkingLevel: think === 'off' ? 'minimal' : 'low'};
 }
-async function gemini(parts, {json = false, system = null, history = null, think = 'off', timeout = 150000} = {}) {
-  if (!cfg.key) throw new Error('Clé API Gemini manquante (⚙ Paramètres)');
-  let lastErr = '';
-  for (const model of [cfg.model, ...MODELS.filter(m => m !== cfg.model)]) {
-    for (let a = 0; a < 4; a++) {
-      const body = {contents: [...(history || []), {role: 'user', parts}], generationConfig: {temperature: json ? 0.2 : 0.7}};
-      if (json) body.generationConfig.responseMimeType = 'application/json';
-      const tc = thinkCfg(model, think); if (tc) body.generationConfig.thinkingConfig = tc;
-      const uiLang = window.SCANLY_I18N?.get() || 'fr';
-      const narrativeLang = {fr:'French',en:'English',es:'Spanish',ko:'Korean',de:'German'}[uiLang];
-      const languageRule = uiLang === 'fr' ? '' : (json
-        ? `Language rule: preserve all JSON keys, enum values, book titles, authors, series, publisher names and ISBNs exactly as required by the task or printed on the book. Do not translate identification metadata. Only free-form summaries, descriptions and explanatory prose should be written in ${narrativeLang}.`
-        : `Respond in ${narrativeLang}. Keep book titles, author names, series and user-defined furniture names in their original language.`);
-      if (system || languageRule) body.systemInstruction = {parts: [{text: [system, languageRule].filter(Boolean).join('\n')}]};
-      const t0 = performance.now(); let r;
-      try { r = await fetchT(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-        {method: 'POST', headers: {'Content-Type': 'application/json', 'x-goog-api-key': cfg.key}, body: JSON.stringify(body)}, timeout); }
-      catch (e) { lastErr = e.name === 'AbortError' ? 'L\'IA met trop de temps à répondre' : 'Connexion à l\'IA impossible'; PERF.aiMs += performance.now() - t0; continue; }
-      const d = await r.json().catch(() => ({})); PERF.aiCalls++; PERF.aiMs += performance.now() - t0;
-      const msg = d.error?.message || '';
-      if (r.status === 429 || r.status >= 500) {
-        if (r.status === 429 && /per ?day|PerDay|daily/i.test(msg)) { lastErr = 'Quota gratuit journalier atteint pour ' + model; break; }
-        const ri = (d.error?.details || []).find(x => String(x['@type'] || '').includes('RetryInfo'));
-        const wait = Math.min(60000, ri ? parseFloat(ri.retryDelay) * 1000 + 500 : 3000 * (a + 1));
-        lastErr = r.status === 429 ? 'Quota gratuit atteint, réessaie dans une minute.' : 'Service IA momentanément indisponible.';
-        if (wait > 4000) toast(`Limite de l'offre gratuite Gemini : pause de ${Math.round(wait / 1000)} s…`, Math.min(wait, 8000));
-        PERF.waitMs += wait; await sleep(wait); continue;
-      }
-      if (r.status === 400 && /thinking/i.test(msg) && tc) { noThink.add(model); a--; continue; }
-      if (r.status === 404 || (r.status === 400 && /model/i.test(msg) && !/API key/i.test(msg))) { lastErr = msg; break; }
-      if (!r.ok) throw new Error(msg || ('Erreur IA ' + r.status));
-      if (model !== cfg.model) { const was = cfg.model; localStorage.setItem('scanly_model', model); toast(`Modèle IA « ${was} » indisponible : SCANIBOOK utilise désormais « ${model} » (modifiable dans Paramètres).`, 7000); } // V2.26 : plus de changement silencieux
-      const txt = (d.candidates?.[0]?.content?.parts || []).filter(p => p.text && !p.thought).map(p => p.text).join('');
-      if (!txt) throw new Error('Réponse IA vide');
-      return json ? parseJSON(txt) : txt;
-    }
-  }
-  throw new Error(lastErr || 'IA indisponible');
-}
+/* V3.27 : toute l'IA passe par IA.ask (js/01_ia.js) : un seul point d'entrée, Gemini ou Claude, consommation comptée.
+   gemini() reste le nom historique ; opts.task dit à quoi sert l'appel (niveau de modèle, part « fond » du plafond). */
+async function gemini(parts, opts = {}) { return IA.ask(opts.task || 'autre', {...opts, parts}); }
 function parseJSON(t) {
   t = t.replace(/```json|```/g, '').trim();
   try { return JSON.parse(t); } catch (e) { const i = Math.min(...['[', '{'].map(c => t.indexOf(c)).filter(x => x >= 0)), j = Math.max(t.lastIndexOf(']'), t.lastIndexOf('}')); return JSON.parse(t.slice(i, j + 1)); }
@@ -387,7 +355,7 @@ Règles :
 const MERGE_TXT = n => `\nIMPORTANT : les ${n} photos sont des vues successives, de GAUCHE à DROITE, d'un MÊME meuble, avec des chevauchements. Un livre visible sur deux photos ne doit apparaître qu'UNE seule fois. Les positions sont numérotées sur l'ensemble du meuble. "image" = photo où le livre est le plus lisible.`;
 async function recognize(urls) {
   const parts = [{text: SCAN_PROMPT + (urls.length > 1 ? MERGE_TXT(urls.length) : '')}, ...urls.map(u => ({inlineData: {mimeType: 'image/jpeg', data: u.split(',')[1]}}))];
-  const out = await gemini(parts, {json: true, think: 'low', timeout: 240000});
+  const out = await gemini(parts, {task: 'etagere', json: true, think: 'low', timeout: 240000});
   const list = Array.isArray(out) ? out : (out.livres || []);
   return {list: list.filter(x => x && (x.titre || x.illisible || Array.isArray(x.boite)))};
 }
@@ -401,7 +369,7 @@ async function recognize(urls) {
 const GB69 = {down: false, warned: false, why: ''};
 const hash69 = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) >>> 0; return h.toString(36); };
 function gbKey69() { const k = (localStorage.getItem('scanly_gbkey') || '').trim(); if (k) return {k, src: 'books'};
-  const g = String(cfg.key || '').trim(); if (g && localStorage.getItem('scanly_gb69_gem') !== hash69(g)) return {k: g, src: 'gemini'}; return null; }
+  const g = cfg.gkey; if (g && localStorage.getItem('scanly_gb69_gem') !== hash69(g)) return {k: g, src: 'gemini'}; return null; }
 function gbWarn69() { if (GB69.warned) return; GB69.warned = true; try { window.dispatchEvent(new CustomEvent('scanly-gb69', {detail: GB69.why})); } catch (e) {} }
 async function gBooks(q, max = 5, options = {}) { const C=window.CV21;if(C&&C.force)options={...options,force:true};
   if (GB69.down) { if (C) { C.err++; C.msgs.add('Google Books : ' + GB69.why); } options.onError?.('Google Books : ' + GB69.why); return []; }
@@ -510,10 +478,7 @@ async function coverFor21(b, avoid) {
     const ok = rows.filter(r => r.isbn && titleMatch21(b, r.title, r.subtitle, r.author) && (volMatch(r.title + ' ' + (r.subtitle || ''), v) || norm(r.title) === norm(b.title)));
     for (const r of ok.slice(0, 3)) { const u = await tryIsbn(r.isbn); if (u) { b.isbn = r.isbn; return u; } }
   } catch (e) { if (C69) { C69.err++; C69.msgs.add('BnF : ' + e.message); } }
-  // 4. l'IA retrouve l'ISBN de l'édition française de ce tome
-  if (cfg.key && (ser || b.title)) { try {
-    const o = await gemini([{text: `Donne l'ISBN-13 de l'édition française de : « ${b.title} »${ser ? `, série « ${ser} »` : ''}${v ? `, tome ${v}` : ''}${b.author ? `, ${b.author}` : ''}${b.publisher ? `, éditeur ${b.publisher}` : ''}. Si tu n'es pas sûr, null. JSON : {"isbn":"…"}`}], {json: true, timeout: 60000});
-    const u = await tryIsbn(o.isbn); if (u) { if (!b.isbn || window.CV21?.wrongIsbn) b.isbn = String(o.isbn).replace(/[^0-9X]/gi, ''); return u; } } catch (e) {} }
+  // 4. (retiré en V3.27) l'IA « de mémoire » inventait des ISBN : l'ISBN vient des bases ou de la recherche web vérifiée
   return null;
 }
 /* V2.21 : revérification stricte des couvertures automatiques */
@@ -587,7 +552,7 @@ async function aiComplete(list, onP) {
 Formats : type = un parmi ${TYPES.join(', ')} ; genre = genre court (Policier, Science-fiction, Fantasy, Aventure, Humour, Historique, Biographie, Classique, Thriller, Romance, Jeunesse, Poésie, Théâtre…) ; annee = année de 1re publication ; prix_eur = prix indicatif neuf (nombre) ; resume = UNE phrase de 25 mots maximum, sans spoiler.
 JSON : [{"i":0, ...champs demandés}]
 Ouvrages : ${JSON.stringify(input)}`;
-    try { const out = await gemini([{text: prompt}], {json: true, think: 'off', timeout: 90000});
+    try { const out = await gemini([{text: prompt}], {task: 'enrichir', json: true, think: 'off', timeout: 90000});
       for (const o of (Array.isArray(out) ? out : out.livres || [])) { const b = ch[o.i]; if (!b) continue;
         if (!b.author && o.auteur) b.author = o.auteur;
         if ((!b.type || b.type === 'Autre') && TYPES.includes(o.type)) b.type = o.type;

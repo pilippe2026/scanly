@@ -19,7 +19,7 @@ function markDead81(model, msg) {
   if (!model || M81.dead.has(model)) return; M81.dead.add(model);
   try { localStorage.setItem('scanly_dead81', JSON.stringify([...M81.dead].slice(-30))); } catch (e) {}
   const i = MODELS.indexOf(model); if (i >= 0 && MODELS.length > 1) MODELS.splice(i, 1);
-  if (localStorage.getItem('scanly_model') === model && MODELS[0]) localStorage.setItem('scanly_model', MODELS[0]);
+  if (localStorage.getItem('scanly_model') === model) { const alt = IA.fallbacks(model)[0]; if (alt) localStorage.setItem('scanly_model', alt); }   // V3.27 : même famille ou moins cher, jamais le plus récent d'office
   console.warn('SCANIBOOK V2.81 modèle retiré', model, msg);
 }
 /* toutes les requêtes Gemini passent par fetchT : un modèle refusé est retiré tout seul */
@@ -39,20 +39,20 @@ function rankModel81(id) {
   return -v * 10 + fam + (/preview|exp/.test(id) ? 5 : 0);
 }
 async function models81(force) {
-  if (!cfg.key || !navigator.onLine) return MODELS;
+  if (!cfg.gkey || IA.relay() || !navigator.onLine) return MODELS;
   let c = null; try { c = JSON.parse(localStorage.getItem('scanly_models81') || 'null'); } catch (e) {}
-  if (!force && c && c.k === String(cfg.key).slice(-6) && Date.now() - c.t < 864e5 && c.list && c.list.length) { apply81(c.list); return MODELS; }
+  if (!force && c && c.k === String(cfg.gkey).slice(-6) && Date.now() - c.t < 864e5 && c.list && c.list.length) { apply81(c.list); return MODELS; }
   if (M81.loading) return M81.loading;
   M81.loading = (async () => {
     try {
-      const r = await fetchT('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', {headers: {'x-goog-api-key': cfg.key}}, 10000);
+      const r = await fetchT('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', {headers: {'x-goog-api-key': cfg.gkey}}, 10000);
       if (!r.ok) return MODELS;
       const d = await r.json(), list = (d.models || [])
         .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
         .map(m => String(m.name || '').replace(/^models\//, ''))
         .filter(id => /^gemini-\d/.test(id) && !/embedding|tts|image|live|audio|native|robotics|computer|learnlm|aqa|thinking-exp/i.test(id))
         .sort((a, b) => rankModel81(a) - rankModel81(b));
-      if (list.length) { localStorage.setItem('scanly_models81', JSON.stringify({t: Date.now(), k: String(cfg.key).slice(-6), list})); apply81(list); }
+      if (list.length) { localStorage.setItem('scanly_models81', JSON.stringify({t: Date.now(), k: String(cfg.gkey).slice(-6), list})); apply81(list); }
     } catch (e) {} finally { M81.loading = null; }
     return MODELS;
   })();
@@ -62,47 +62,12 @@ function apply81(list) {
   const ok = list.filter(m => !M81.dead.has(m)); if (!ok.length) return;
   MODELS.splice(0, MODELS.length, ...ok.slice(0, 8));
   const cur = localStorage.getItem('scanly_model');
-  if (cur && !MODELS.includes(cur)) { localStorage.setItem('scanly_model', MODELS[0]); if (!M81.told) { M81.told = true; setTimeout(() => toast(`${t81('Modèle IA')} « ${cur} » ${t81('indisponible : SCANIBOOK utilise')} « ${MODELS[0]} ».`, 6000), 400); } }
+  if (cur && !MODELS.includes(cur)) { const alt = MODELS.find(m => fam327(m) === fam327(cur) && !M81.dead.has(m)) || IA.fallbacks(cur)[0] || IA.defMain();   // V3.27 : même famille
+    localStorage.setItem('scanly_model', alt); if (!M81.told) { M81.told = true; setTimeout(() => toast(`${t81('Modèle IA')} « ${cur} » ${t81('indisponible : SCANIBOOK utilise')} « ${alt} ».`, 6000), 400); } }
 }
 setTimeout(() => { models81().catch(() => {}); }, 2500);
 
-/* ---------- recherche web : chaque modèle disponible, sans s'arrêter au premier refus ---------- */
-geminiWeb80 = async function (prompt) {
-  if (!cfg.key) throw new Error(t81('Clé API Gemini manquante (⚙ Paramètres)'));
-  await models81().catch(() => {});
-  const errs = [];
-  const order = [cfg.model, ...MODELS.filter(m => m !== cfg.model)].filter(m => m && !M81.dead.has(m));
-  for (const model of order) {
-    for (const tools of [[{google_search: {}}, {url_context: {}}], [{google_search: {}}]]) {
-      const body = {contents: [{role: 'user', parts: [{text: prompt}]}], tools, generationConfig: {temperature: 0.1}};
-      let r; try { r = await fetchT(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {method: 'POST', headers: {'Content-Type': 'application/json', 'x-goog-api-key': cfg.key}, body: JSON.stringify(body)}, 90000); }
-      catch (e) { errs.push(t81('Connexion à l’IA impossible')); break; }
-      const d = await r.json().catch(() => ({})), msg = (d.error && d.error.message) || ''; WEB80.calls++;
-      if (r.status === 429) { errs.push(/day|daily|PerDay/i.test(msg) ? t81('Quota journalier atteint pour') + ' ' + model : t81('Quota atteint pour') + ' ' + model); break; }
-      if (M81.dead.has(model)) break;                                   // retiré par fetchT : modèle suivant
-      if (r.status === 400 && tools.length > 1) continue;               // url_context refusé : recherche seule
-      if (!r.ok) { errs.push(model + ' : ' + (msg || ('HTTP ' + r.status))); break; }
-      const c = (d.candidates || [])[0] || {}, txt = ((c.content && c.content.parts) || []).filter(p => p.text && !p.thought).map(p => p.text).join('');
-      if (!txt) { errs.push(model + ' : ' + t81('réponse vide')); continue; }
-      const gm = c.groundingMetadata || {}, src = (gm.groundingChunks || []).map(x => x.web && (x.web.title || x.web.uri)).filter(Boolean);
-      let o = {}; try { o = parseJSON(txt); } catch (e) { errs.push(model + ' : ' + t81('réponse illisible')); continue; }
-      return {o: o && typeof o === 'object' && !Array.isArray(o) ? o : {}, src: [...new Set(src)].slice(0, 5)};
-    }
-  }
-  throw new Error(errs[0] || t81('Aucun modèle Gemini disponible avec cette clé (Paramètres › Modèle).'));
-};
-
-/* ---------- Paramètres : la liste réelle des modèles ---------- */
-if (typeof openSettings === 'function') {
-  const os0 = openSettings;
-  openSettings = function () {
-    const r = os0.apply(this, arguments);
-    const fill = () => { const sel = $('#pModel'); if (!sel) return; const cur = cfg.model;
-      sel.innerHTML = MODELS.map(m => `<option ${m === cur ? 'selected' : ''} data-no-i18n>${esc(m)}</option>`).join('') + (MODELS.includes(cur) ? '' : `<option selected data-no-i18n>${esc(cur)}</option>`); };
-    try { fill(); models81(true).then(fill).catch(() => {}); } catch (e) {}
-    return r;
-  };
-}
+/* V3.27 : la recherche web et la liste des modèles dans Paramètres sont gérées par js/01_ia.js et 05_parametres.js */
 
 /* ---------- dos du livre détouré (cadre donné par l'IA) ---------- */
 async function crop81(url, box) {

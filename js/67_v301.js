@@ -21,7 +21,7 @@ function seed301() { try { books.forEach(b => FOL301.seen.set(b.id, cov301(b)));
       if (k && k !== before && before !== undefined && !b.backCover && !b.wish && FOL301.on()) FOL301.q.add(b.id);
       else if (k && before === undefined && !b.backCover && !b.wish && FOL301.on() && Date.now() - (+b.addedAt || 0) < 120000) FOL301.q.add(b.id);   // livre ajouté avec sa couverture
     } } catch (e) {}
-    if (FOL301.q.size) { clearTimeout(FOL301.timer); FOL301.timer = setTimeout(run301, 1200); }
+    if (FOL301.q.size) { clearTimeout(FOL301.timer); FOL301.timer = setTimeout(() => IA.inBg(run301), 1200);   /* V3.27 : fond */ }
     return r; }; }
 async function run301() {
   if (FOL301.busy) return; FOL301.busy = true;
