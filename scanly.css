@@ -1219,3 +1219,32 @@ html[data-mode29=dark] .ln312-t small{color:#b8c4da}
 .sug324{margin-top:8px}.sug324>summary{cursor:pointer;font-size:13px;opacity:.85;padding:4px 0}
 .lab324w{margin-top:12px}.lab324w textarea{resize:vertical;min-height:44px}
 .lab324{margin-top:6px;font-size:13px;font-style:italic;color:var(--gold2,#b8894a);overflow-wrap:anywhere}
+/* V3.27 : fiche en mode lecture + vue « Mes lectures » */
+#drawer.rd327 #dBody>details.fsec20,#drawer.rd327 #bMore312,#drawer.rd327 #bSave,#drawer.rd327 #bookSaveNext,#drawer.rd327 #bDel,#drawer.rd327 #bCancel327{display:none!important}
+#drawer:not(.rd327) #bEdit327,#drawer:not(.ed327) #bCancel327,#drawer:not(.ed327) #bEdit327,#drawer:not(.rd327) #rd327{display:none!important}
+#bEdit327{flex:1 1 auto;min-height:44px}
+#rd327{margin:12px 0;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--white)}
+.rd327-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.rd327-h b{font:700 15px var(--fT);color:var(--navy)}
+.rd327-pill{border-radius:999px;padding:4px 11px;font-size:13px;font-weight:600;border:1px solid var(--line)}
+.rd327-pill.s-cours{background:#fbf3e4;color:#7a5a24;border-color:#e8d2a6}.rd327-pill.s-lu{background:#e8f3ec;color:#2f6e48;border-color:#bfdcc9}
+.rd327-prog{margin-top:10px}.rd327-prog .pbar{height:10px}
+.rd327-page{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}.rd327-page label{font-size:13px;color:var(--slate)}
+.rd327-page .fld{width:96px;min-height:40px;margin:0}.rd327-page input[type=date].fld{width:auto;min-width:150px}.rd327-page span{font-size:13px;color:var(--slate)}
+.rd327-act{margin:12px 0 0}.rd327-act .btn{min-height:44px}
+.rd327-info{margin:12px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 16px;border-top:1px solid var(--line);padding-top:10px}
+.rd327-info>div{min-width:0}.rd327-info dt{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--slate)}.rd327-info dd{margin:2px 0 0;font-size:14px;overflow-wrap:anywhere}
+#v-reads{overflow:auto;padding:20px 22px 120px}
+.rv327{max-width:980px;margin:0 auto}.rv327-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.rv327-head h2{margin:0}
+.rv327-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.rv327-card{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px;min-width:0}.rv327-card h3{margin:0 0 10px;font-size:16px}
+.rv327-big{font-size:15px;margin-bottom:8px}.rv327-big b{font-size:30px}.rv327-goal .pbar{height:10px}
+.rv327-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.rv327-nums b{display:block;font-size:22px}.rv327-nums span{font-size:12px;color:var(--slate)}
+.rv327-row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}.rv327-row:last-child{border-bottom:0}
+.rv327-cv{width:44px;flex:none}.rv327-cv .cover{width:44px;height:66px;padding:2px;font-size:7px;border-radius:3px}.rv327-cv .phc span{font-size:7px!important;line-height:1.1;letter-spacing:0}
+.rv327-t{flex:1;min-width:0}.rv327-t b,.rv327-t small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rv327-t small{color:var(--slate);font-size:12px}.rv327-t .pbar{margin:5px 0 3px}
+.rv327-b{display:flex;gap:6px;align-items:center;flex:none}.rv327-b .fld{width:78px;min-height:40px;margin:0}.rv327-b .btn{min-height:40px}.rv327-st{color:var(--gold2);flex:none;font-size:14px}
+@media(max-width:560px){#v-reads{padding:12px 10px 120px}.rv327-row{flex-wrap:wrap}.rv327-b{width:100%;padding-left:56px}.rv327-b .fld{flex:0 1 110px}}
+html[data-mode29="dark"] .rd327-pill.s-cours{background:#3a3020;color:#f0d9a8;border-color:#6b5630}html[data-mode29="dark"] .rd327-pill.s-lu{background:#1f3a2a;color:#bfe3cb;border-color:#3d6b4f}
+body.tabs29 #v-reads{padding-bottom:30px}
+#drawer.rd327 #dFoot .btns{display:flex!important;flex-wrap:nowrap}#drawer.rd327 #bEdit327{width:100%}
+html.c53 #drawer.rd327 #dFoot .btns{flex:1}html.c53 #drawer.rd327 #dFoot #bEdit327{flex:1 1 auto}
