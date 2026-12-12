@@ -30,23 +30,27 @@ const ICO29 = {
   add: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
   loan: '<path d="M7 7h11l-3-3M17 17H6l3 3"/>',
   wish: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
-  me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'
+  me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+  reads: '<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>',
+  more: '<circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/>'
 };
 const ico29 = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICO29[k]}</svg>`;
 let tab29 = 'lib';
 function setTab29(t) { tab29 = t; $$('#tabs29 button').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); }
+/* V3.25 (navigation unifiée) : Bibliothèque, Lectures, Ajouter, Prêts, Plus. Les vues Pièce 3D / Catalogue / Liste / Séries
+   se choisissent en haut, dans l'onglet Bibliothèque (js/86_v329.js) ; Souhaits, Tableau de bord, À vérifier, Paramètres sont dans « Plus ». */
+const TABS29 = [['lib', 'Bibliothèque'], ['reads', 'Lectures'], ['add', 'Ajouter'], ['loan', 'Prêts'], ['more', 'Plus']];
 function initTabs29() {
   if ($('#tabs29')) return;
   const nav = document.createElement('nav'); nav.id = 'tabs29'; nav.setAttribute('aria-label', 'Navigation');
-  nav.innerHTML = [['lib', 'Bibliothèque'], ['add', 'Ajouter'], ['loan', 'Prêts'], ['wish', 'Souhaits'], ['me', 'Profil']]
-    .map(([k, l]) => `<button type="button" data-tab="${k}" class="${k === 'lib' ? 'on' : ''}">${ico29(k)}<span>${l}</span>${k === 'loan' ? '<i class="dot29" hidden></i>' : ''}</button>`).join('');
+  nav.innerHTML = TABS29.map(([k, l]) => `<button type="button" data-tab="${k}" class="${k === 'lib' ? 'on' : ''}">${ico29(k)}<span>${l}</span>${k === 'loan' ? '<i class="dot29" hidden></i>' : ''}</button>`).join('');
   document.body.appendChild(nav); document.body.classList.add('tabs29');
   nav.onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) return; const t = b.dataset.tab;
-    if (t === 'lib') { closeModal?.(); setView('lib'); setTab29('lib'); }
-    else if (t === 'wish') { closeModal?.(); setView('wish'); setTab29('wish'); }
+    if (t === 'lib') { closeModal?.(); setView(NAV325.lib); }
+    else if (t === 'reads') { closeModal?.(); openReads325(); }
     else if (t === 'add') openAdd29();
     else if (t === 'loan') openLoans29();
-    else if (t === 'me') openProfile29(); };
+    else if (t === 'more') openMore325(); };
   updateLoanDot29();
 }
 function updateLoanDot29() { const d = $('#tabs29 .dot29'); if (!d) return; const n = books.filter(b => isLoaned(b) && isLate(b)).length; d.hidden = !n; d.textContent = n || ''; }
@@ -69,29 +73,13 @@ function openLoans29() {
     ${L.length ? L.map(b => { const late = isLate(b); return `<div class="loan29${late ? ' late' : ''}"><div class="lc">${coverHTML(b)}</div><div class="lt"><b data-no-i18n>${esc(dispTitle(b))}</b>
       <small><span data-no-i18n>${esc(b.loanTo || '?')}</span>${b.loanDue ? ` · ${late ? 'en retard depuis le ' : 'à rendre le '}${fmtD(b.loanDue)}` : ''}</small></div>
       <div class="la"><button type="button" class="btn s sm" data-l29open="${b.id}">Fiche</button><button type="button" class="btn ${late ? 'g' : 's'} sm" data-l29rem="${b.id}">Relancer</button></div></div>`; }).join('')
-      : '<p class="empty29">Aucun prêt en cours. Pour prêter un livre : ouvre sa fiche et renseigne « Prêté à ».</p>'}
+      : '<p class="empty29">Aucun prêt en cours. Pour prêter un livre : ouvrez sa fiche et renseignez « Prêté à ».</p>'}
   </div>`, 'sm');
   $('#mbox').onclick = e => { const o = e.target.closest('[data-l29open]'), r = e.target.closest('[data-l29rem]');
     if (o) { closeModal(); openBook(o.dataset.l29open); } else if (r) { const b = books.find(x => x.id === r.dataset.l29rem); closeModal(); if (b) openLoanRemind27(b); } };
 }
-function openProfile29() {
-  const n = books.filter(b => !b.wish).length, read = books.filter(b => !b.wish && b.status === 'Lu').length, last = localStorage.getItem('scanly_lastsave');
-  openModal(`<div class="dhead"><h3>Profil</h3><button class="x" data-close>×</button></div><div class="mbody sheet29">
-    <div class="me29"><b>${n}</b><span>ouvrages</span><b>${read}</b><span>lus</span><b>${books.filter(b => b.wish).length}</b><span>souhaits</span></div><p class="hint" style="text-align:center;margin:0 0 4px">SCANIBOOK V${VERSION}</p>
-    ${sheetBtn29('me29Dash', '▤', 'Tableau de bord', 'Statistiques, lectures, séries')}
-    ${sheetBtn29('me29Rev', '⚑', 'À vérifier', 'Doublons possibles et tranches incertaines')}
-    ${sheetBtn29('me29AI', '✦', 'Assistant IA', 'Recommandations et questions sur ta bibliothèque')}
-    ${sheetBtn29('me29Save', '⬇', 'Sauvegarder', last ? 'Dernière sauvegarde : ' + new Date(+last).toLocaleDateString() : 'Aucune sauvegarde pour l\'instant')}
-    ${$('#hSync') && $('#hSync').style.display !== 'none' ? sheetBtn29('me29Sync', '☁', 'Synchroniser', 'Envoyer ou récupérer via GitHub') : ''}
-    ${sheetBtn29('me29Set', '⚙', 'Paramètres', 'Langue, clé IA, synchronisation, sauvegardes')}
-    <div class="step">Apparence</div>${modePicker29()}
-  </div>`, 'sm');
-  const go = (f, t) => () => { closeModal(); f(); if (t) setTab29(t); };
-  $('#me29Dash').onclick = go(() => setView('dash'), 'me'); $('#me29Rev').onclick = go(() => setView('review'), 'me');
-  $('#me29AI').onclick = go(() => openAI()); $('#me29Save').onclick = go(() => backupNow()); $('#me29Set').onclick = go(() => openSettings());
-  if ($('#me29Sync')) $('#me29Sync').onclick = go(() => $('#hSync').click());
-}
-{ const orig = setView; setView = function (v) { orig.apply(this, arguments); setTab29(v === 'wish' ? 'wish' : (v === 'dash' || v === 'review') ? 'me' : 'lib'); }; }
+/* Onglet allumé selon la vue (V3.25, navTab325 dans js/86_v329.js) : bibliothèque, lectures ou « Plus » */
+{ const orig = setView; setView = function (v) { orig.apply(this, arguments); setTab29(navTab325(v)); }; }
 
 /* ---------- 2. Recherche en loupe ---------- */
 function initSearch29() {

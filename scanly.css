@@ -1219,3 +1219,47 @@ html[data-mode29=dark] .ln312-t small{color:#b8c4da}
 .sug324{margin-top:8px}.sug324>summary{cursor:pointer;font-size:13px;opacity:.85;padding:4px 0}
 .lab324w{margin-top:12px}.lab324w textarea{resize:vertical;min-height:44px}
 .lab324{margin-top:6px;font-size:13px;font-style:italic;color:var(--gold2,#b8894a);overflow-wrap:anywhere}
+
+/* ===================== V3.29 : navigation unifiée ===================== */
+/* Une seule porte « Ajouter » : bouton doré en haut (ordinateur, tablette) ou onglet (iPhone). Plus de boutons flottants. */
+#fab{display:none!important}
+/* Titre de la vue (téléphone, hors vues de la bibliothèque) */
+#vtitle325{display:none;align-items:center;gap:4px;flex:1 1 auto;min-width:0}
+#vtitle325 h2{margin:0;font:700 17px var(--fT);color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vtitle325 .back325{min-width:40px;height:40px;border:0;background:none;color:var(--gold2);font:600 28px/1 var(--fB);cursor:pointer;border-radius:10px;padding:0 0 3px}
+html[data-mode29=dark] #vtitle325 h2{color:#F8F6F0}
+/* Téléphone et tablette : les vues en boutons (fini le menu déroulant) */
+@media (max-width:900px){
+  .toolbar #viewSeg{display:flex!important;flex:1 1 auto!important;min-width:0;overflow-x:auto!important;scrollbar-width:none}
+  #viewCompact19{display:none!important}
+  .toolbar #viewSeg button{padding:7px 10px;font-size:13px;min-height:36px;flex:none}
+}
+@media (max-width:900px) and (min-height:501px){
+  body.tabs29 #viewSeg button:not([data-v=lib]):not([data-v=cat]):not([data-v=list]):not([data-v=series]){display:none}
+  body.tabs29 .toolbar #viewSeg{justify-content:space-between}
+  body.tabs29 .toolbar #viewSeg button{flex:1 0 auto;justify-content:center}
+  body.tabs29.navu325 .toolbar #viewSeg,body.tabs29.navu325 .toolbar .filter-actions19{display:none!important}
+  body.tabs29.navu325 .toolbar>#vtitle325{display:flex!important}
+}
+@media (max-width:400px){.toolbar #viewSeg button{padding:7px 7px;font-size:12.5px}.filter-actions19 button{padding:6px 7px!important}}
+/* Liste en cartes (moins de 600 px de large) */
+table.list.cards325{border:0;background:none;display:block}
+table.list.cards325 tbody{display:flex;flex-direction:column;gap:8px}
+table.list.cards325 tr.c325{display:flex;align-items:center;gap:12px;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:8px 6px 8px 8px;cursor:pointer}
+table.list.cards325 tr.c325 td{border:0;padding:0;background:none!important}
+table.list.cards325 .cv325{flex:none;width:48px}
+table.list.cards325 .cv325 .cover{width:48px;height:70px;border-radius:4px;object-fit:cover;display:flex;overflow:hidden;font-size:8px}
+table.list.cards325 .cv325 .phc .phv{font-size:16px}
+table.list.cards325 .tx325{flex:1;min-width:0;font-size:13px;line-height:1.3}
+table.list.cards325 .tx325 b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+table.list.cards325 .tx325 small{display:block;color:var(--slate);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+table.list.cards325 .st325{display:flex!important;gap:8px}.table.list.cards325 .rt325,table.list.cards325 .rt325{color:var(--gold2)}
+table.list.cards325 .ck325{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+table.list.cards325 .ck325 input{width:22px;height:22px}
+table.list.cards325 tr.chk{border-color:var(--navy);box-shadow:0 0 0 1px var(--navy) inset}
+table.list.cards325 tr.wish{opacity:.65;font-style:italic}
+html[data-mode29=dark] table.list.cards325 tr.c325{background:#13284f;border-color:#2a3f6b}
+html[data-mode29=dark] table.list.cards325 tr.chk{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+@media (max-width:599px){#listBar .lbar>.hint:not(label){display:none}}
+.more325 .v325{text-align:center;margin:6px 0 0}
+@media (max-width:360px){.toolbar{gap:6px!important;padding:6px 6px!important}.toolbar #viewSeg button{padding:7px 4px;font-size:11.5px}.filter-actions19 button{font-size:11.5px!important;padding:6px 6px!important}}

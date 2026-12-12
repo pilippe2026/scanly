@@ -32,14 +32,7 @@ function lastSave97() {
 }
 function saveSub97() { const l = lastSave97(); return l ? 'Dernière sauvegarde : ' + l : 'Aucune sauvegarde pour l’instant'; }
 
-/* ---------- 1. Onglet du bas ---------- */
-ICO29.me = '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/><circle cx="12" cy="12" r="6.5"/>';
-function tab97() { const b = $('#tabs29 [data-tab="me"]'); if (!b) return; const s = b.querySelector('span'); if (s) s.textContent = 'Paramètres'; b.setAttribute('aria-label', 'Paramètres'); }
-{ const o = initTabs29; initTabs29 = function () { const r = o.apply(this, arguments); tab97(); return r; }; }
-tab97();
-openProfile29 = function () { openSettings(); };
-/* Tableau de bord / À vérifier ne sont plus dans cet onglet : l'onglet Bibliothèque reste allumé */
-{ const o = setTab29; setTab29 = function (t) { return o.call(this, t === 'me' ? 'lib' : t); }; }
+/* ---------- 1. Onglet du bas : depuis la V3.25, « Paramètres » est dans l'onglet « Plus » (js/86_v329.js) ---------- */
 
 /* ---------- 2. Paramètres par thèmes ---------- */
 { const o = openSettings; openSettings = function () { const r = o.apply(this, arguments); try { regroup97(); } catch (e) { console.warn('SCANIBOOK 2.97 paramètres', e); } return r; }; }
@@ -136,7 +129,7 @@ if (typeof themes51 === 'function') {
       save.topics.unshift({k97: true, v: ['2.97'], t: 'Les Paramètres', s: 'Réglages rangés par thèmes', kw: 'parametres reglages profil options configuration themes cle sauvegarde synchronisation langue',
         steps: [
           {x: 'Tous les réglages sont rangés en thèmes : Apparence et langue, Bibliothèque, Intelligence artificielle et sources, Couvertures et tranches, Sauvegarde et synchronisation, Importer et exporter, Corbeille, Confort et performance, Aide et à propos, Avancé. Touchez un thème pour l’ouvrir.', prep: () => settings51('#mbox details.sec97'), sel: ['#mbox details.sec97']},
-          {x: 'Sur iPhone, l’onglet « Paramètres » (⚙, en bas à droite) les ouvre ; sur iPad, Mac et PC, c’est le bouton ⚙ en haut. Le Tableau de bord et « À vérifier » sont dans le sélecteur de vue, l’Assistant IA sous ✦ en haut.', sel: ['#tabs29 [data-tab="me"]', '#hSet']}
+          {x: 'Sur iPhone, l’onglet « Plus » (en bas à droite) › Paramètres les ouvre ; sur iPad, Mac et PC, c’est le bouton ⚙ en haut. Le Tableau de bord et « À vérifier » sont aussi dans « Plus » sur iPhone, l’Assistant IA sous ✦ en haut.', sel: ['#tabs29 [data-tab="more"]', '#hSet']}
         ]});
     }
     return T;
@@ -146,7 +139,7 @@ if (typeof steps41 === 'function') {
   const stepsBefore97 = steps41;
   steps41 = function () {
     const S = stepsBefore97.apply(this, arguments), p = S.find(s => s.t === 'Profil et paramètres');
-    if (p) { p.t = 'Paramètres'; p.x = 'Tous les réglages, rangés par thèmes : apparence et langue, clé IA, couvertures, sauvegarde et synchronisation entre appareils, corbeille… Vous pouvez aussi y ajouter une clé Google Books pour que les couvertures soient trouvées automatiquement.'; }
+    if (p) { p.t = 'Paramètres'; p.x = 'Tous les réglages, rangés par thèmes : apparence et langue, clé IA, couvertures, sauvegarde et synchronisation entre appareils, corbeille… Vous pouvez aussi y ajouter une clé Google Books pour que les couvertures soient trouvées automatiquement.' + (tabs51() ? ' Sur iPhone : onglet « Plus » › Paramètres.' : ''); }
     return S;
   };
 }
