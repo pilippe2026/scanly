@@ -1,0 +1,44 @@
+// V2.36 : redressement automatique des photos (inclinaison et perspective) avant le détourage.
+const {start,check,failures}=require('./harness');const APP=process.argv[2];
+(async()=>{const T=await start({viewport:{width:390,height:844},ctxOpts:{hasTouch:true,isMobile:true}});const {page}=T;await T.open(APP,800);
+ await page.evaluate(()=>{localStorage.setItem('scanly_zoomtip29','1');
+  window.shelf36=()=>{const W=1600,H=1100,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#3a2a1a';x.fillRect(0,0,W,H);
+   const pal=['#8a1f2b','#1f4e8a','#2f7a3a','#d9b23a','#6b2f8a','#d06a1f','#1f7a78','#8a6b1f','#b8b8b8','#203040','#a03070','#507020'];let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+   [[120,480],[600,960]].forEach(([y0,yb])=>{x.fillStyle='#c8a070';x.fillRect(0,yb,W,28);let px=30;while(px<W-80){const w=40+rnd()*50,h=(yb-y0)*(.75+rnd()*.25);x.fillStyle=pal[Math.floor(rnd()*pal.length)];x.fillRect(px,yb-h,w,h);
+     x.fillStyle='rgba(255,255,255,.6)';for(let yy=yb-h+25;yy<yb-25;yy+=22)x.fillRect(px+6,yy,w-12,6);x.fillStyle='#120c06';x.fillRect(px+w,yb-h,3,h);px+=w+3;}});
+   return c;};
+  window.toURL=c=>c.toDataURL('image/jpeg',.92);});
+ console.log(' 1. Mesure et correction');
+ const r=await page.evaluate(async()=>{const base=shelf36(),out={};
+  const meas=async u=>{const m=measureLevel36(await srcToImg(u));return {roll:+m.roll.toFixed(2),spread:+(m.spread||0).toFixed(2)};};
+  out.straight=await meas(toURL(base));const a=await autoLevel36(toURL(base));out.straightChanged=a.changed;
+  for(const deg of [5,-8,12]){const tilted=toURL(levelCanvas36(base,deg,0));out['t'+deg]=await meas(tilted);const L=await autoLevel36(tilted);out['f'+deg]={changed:L.changed,after:await meas(L.src),w:(await srcToImg(L.src)).naturalWidth};}
+  const key=toURL(levelCanvas36(base,0,0.00025));out.key=await meas(key);const K=await autoLevel36(key);out.keyFix={changed:K.changed,after:await meas(K.src)};
+  const both=toURL(levelCanvas36(base,-6,-0.0002));out.both=await meas(both);const B=await autoLevel36(both);out.bothFix={changed:B.changed,after:await meas(B.src)};
+  return out;});
+ console.log('   '+JSON.stringify(r));
+ check(!r.straightChanged&&Math.abs(r.straight.roll)<.6,'photo droite : laissée telle quelle',JSON.stringify(r.straight));
+ for(const deg of [5,-8,12]){const t=r['t'+deg],f=r['f'+deg];
+  check(Math.abs(t.roll)>=Math.abs(deg)*.75&&Math.abs(t.roll)<=Math.abs(deg)*1.1,`inclinaison de ${deg}° repérée (mesure brute, affinée ensuite)`,JSON.stringify(t));
+  check(f.changed&&Math.abs(f.after.roll)<.6,`inclinaison de ${deg}° corrigée (reste ${f.after.roll}°)`,JSON.stringify(f));}
+ check(r.key.spread>=1.2&&r.keyFix.changed&&r.keyFix.after.spread<1.2,'perspective (livres en trapèze) mesurée et corrigée',JSON.stringify([r.key,r.keyFix]));
+ check(r.bothFix.changed&&Math.abs(r.bothFix.after.roll)<.6&&r.bothFix.after.spread<1.2,'inclinaison + perspective corrigées ensemble',JSON.stringify([r.both,r.bothFix]));
+ console.log(' 2. Dans le scan');await page.evaluate(()=>localStorage.setItem('scanly_key','t'));
+ const s=await page.evaluate(async()=>{checkPhotos18=async()=>true;let seen=null;const rec=recognize;recognize=async urls=>{seen=urls[0];return {list:[]};};
+  openScan();const box=!!$('#sLevel36')&&$('#sLevel36').checked;const tilted=toURL(levelCanvas36(shelf36(),7,0));shots.length=0;shots.push(tilted);
+  await analyze();const after=measureLevel36(await srcToImg(seen));const res={box,changed:seen!==tilted&&shots[0]===seen,roll:+after.roll.toFixed(2),toast:$('#toast').innerText};
+  $('#sLevel36').checked=false;$('#sLevel36').dispatchEvent(new Event('change'));shots.length=0;shots.push(tilted);await analyze();res.off=seen===tilted&&localStorage.getItem('scanly_level36')==='0';
+  LEVEL36.set(true);recognize=rec;closeModal();return res;});
+ check(s.box,'case « Redresser automatiquement » cochée par défaut');
+ check(s.changed&&Math.abs(s.roll)<.6,'la photo analysée et enregistrée est la photo redressée',JSON.stringify(s));
+ check(/redressée/.test(s.toast),'message « photo redressée »',s.toast);
+ check(s.off,'case décochée : photo laissée telle quelle');
+ console.log(' 3. Dans la mise à jour d\'étagère');
+ const u=await page.evaluate(async()=>{await newCase('Salon',3);localStorage.setItem('scanly_key','t');checkPhotos18=async()=>true;let seen=null;const rec=recognize;recognize=async urls=>{seen=urls[0];return {list:[]};};
+  openShelfUpdate34();const box=!!$('#u34Level36');const tilted=toURL(levelCanvas36(shelf36(),-6,0));UPD34.shots=[tilted];shots34();await analyse34();
+  const m=measureLevel36(await srcToImg(seen));recognize=rec;return {box,roll:+m.roll.toFixed(2),changed:seen!==tilted};});
+ check(u.box&&u.changed&&Math.abs(u.roll)<.6,'mise à jour d\'étagère : photo redressée aussi',JSON.stringify(u));
+ const perf=await page.evaluate(async()=>{const c=document.createElement('canvas');c.width=2560;c.height=1920;const x=c.getContext('2d');x.drawImage(levelCanvas36(shelf36(),4,0),0,0,2560,1920);const u=toURL(c),t0=performance.now();await autoLevel36(u);return Math.round(performance.now()-t0);});
+ check(perf<6000,`photo de 2560×1920 redressée en ${perf} ms`);
+ check(T.errors.length===0,'aucune erreur JavaScript',T.errors.join(' | '));
+ await T.close();console.log(failures()?`\n${failures()} échec(s)`:'\nTout est vert');process.exit(failures()?1:0);})();

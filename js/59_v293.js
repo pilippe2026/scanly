@@ -162,9 +162,8 @@ addDetected = async function () {
 
 /* ---------- Aide intégrée et visite guidée ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore93 = themes51;
-  themes51 = function () {
-    const T = themesBefore93(), all = T.flatMap(t => t.topics || []);
+  aide51(function (T51) {
+    const T = T51, all = T.flatMap(t => t.topics || []);
     if (!all.some(p => p.k93)) {
       const th = T.find(t => (t.topics || []).some(p => /Photographier une étagère/i.test(p.t || ''))) || T[0];
       th.topics.push({k93: true, t: 'Rephotographier une étagère déjà rangée', s: 'L’ordre de la photo est repris, sans doublon', v: ['2.93'],
@@ -175,14 +174,13 @@ if (typeof themes51 === 'function') {
           {x: 'Pour garder l’ancien fonctionnement (nouveaux livres au bout, rien ne bouge), décochez « Remettre les livres déjà présents dans l’ordre de la photo ». Pour un 2e exemplaire, cochez la ligne du livre déjà présent. Tout s’annule en une fois avec ↶.'}]});
     }
     return T;
-  };
+  });
 }
 if (typeof steps41 === 'function') {
-  const stepsBefore93 = steps41;
-  steps41 = function () {
-    const S = stepsBefore93.apply(this, arguments);
+  visite41(function (S41) {
+    const S = S41;
     const d = S.find(s => /Ajouter des livres/i.test(s.t || '')) || S.find(s => /Photographiez une étagère/i.test(s.x || ''));
     if (d && !/ordre de la photo/.test(d.x)) d.x += ' Une étagère rephotographiée reprend l’ordre de la photo, sans doublon.';
     return S;
-  };
+  });
 }

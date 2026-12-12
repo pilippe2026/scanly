@@ -1,0 +1,4 @@
+const {start}=require('./harness');const OUT='/tmp/claude-0/-home-user/d3594c3b-e0ee-50ee-ad66-378c404be9fc/scratchpad/s41/h42_';
+(async()=>{for(const [n,vp,t] of [['ip',{width:390,height:844},true],['se',{width:320,height:568},true],['ipad',{width:820,height:1180},true],['pc',{width:1280,height:800},false]]){const T=await start({viewport:vp,ctxOpts:t?{hasTouch:true,isMobile:true}:{}});const {page}=T;await T.open(process.argv[2],900);
+const r=await page.evaluate(()=>{const h=document.querySelector('header'),a=$('#hAI').getBoundingClientRect(),s=$('.hsearch').getBoundingClientRect();return {over:h.scrollWidth<=h.clientWidth+1,ai:[Math.round(a.left),Math.round(a.width)],srch:[Math.round(s.left),Math.round(s.right)]};});
+console.log(n,JSON.stringify(r),T.errors.join('|'));await page.screenshot({path:OUT+n+'.png',clip:{x:0,y:0,width:Math.min(vp.width,900),height:70}});await T.close();}})();

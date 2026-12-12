@@ -135,13 +135,13 @@ DESC324.run = async function () {
   return n;
 };
 /* fiche ouverte sur un livre sans résumé : on le cherche tout de suite */
-{ const ob = openBook;
-  openBook = function (idOrBook, isNew) { const r = ob.apply(this, arguments);
-    try { const b = !isNew && books.find(x => x.id === (idOrBook && idOrBook.id || idOrBook));
+{
+  ficheApres(function (idOrBook, isNew) {
+  try { const b = !isNew && books.find(x => x.id === (idOrBook && idOrBook.id || idOrBook));
       if (b && !b.wish && b.title && !b.description && DESC324.on() && !DESC324.tried.has(b.id) && !WD324() && navigator.onLine !== false) {
         DESC324.tried.add(b.id);
         desc324(b, {ai: true}).then(ok => { if (ok && NAV.cur === b.id && $('#drawer.on') && !bookDirty) { openBook(b.id, false, true); toast(t324('Résumé ajouté')); } }).catch(() => {}); } } catch (e) {}
-    return r; }; }
+}); }
 
 /* ---------- 3. Dos des livres ---------- */
 /* la file en arrière-plan vérifie aussi par l'IA (comme la recherche manuelle) : sinon presque tout restait « à confirmer » */
@@ -230,9 +230,8 @@ async function migrateTags324() {
 
 /* ---------- Aide intégrée ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore324 = themes51;
-  themes51 = function () {
-    const T = themesBefore324.apply(this, arguments), all = T.flatMap(t => t.topics || []);
+  aide51(function (T51) {
+    const T = T51, all = T.flatMap(t => t.topics || []);
     const fiche324 = async () => { const b = books.find(x => !x.wish) || books[0]; if (!b || typeof openBook !== 'function') return; openBook(b.id); await new Promise(r => setTimeout(r, 600));
       const s = document.querySelector('#dBody details.fsec20[data-sec=reading27]'); if (s) s.open = true; };
     const th = T.find(t => t.k === 'order') || T[0];
@@ -253,5 +252,5 @@ if (typeof themes51 === 'function') {
     if (d && !d.k324) { d.k324 = true; d.v = [...new Set([...(d.v || []), '3.24'])];
       d.steps.push({x: 'Le dos se cherche par l’ISBN sur les fiches produit et est vérifié par son code-barres, sinon par l’IA. Paramètres › Dos des livres indique combien de livres n’ont pas d’ISBN ou n’ont aucune photo du dos en ligne : pour ceux-là, photographiez le dos (fiche › Couverture).', sel: ['#hSet', 'body']}); }
     return T;
-  };
+  });
 }

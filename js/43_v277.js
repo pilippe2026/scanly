@@ -344,9 +344,8 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && R77
 
 /* ---------- Aide (V2.61 : chaque version est expliquée) ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore77 = themes51;
-  themes51 = function () {
-    const T = themesBefore77(), add = T.find(t => t.k === 'add');
+  aide51(function (T51) {
+    const T = T51, add = T.find(t => t.k === 'add');
     const openS = () => { if (!$('#bRaf77') && typeof openScan === 'function' && cfg.key) openScan(); };
     if (add && add.topics && !add.topics.some(x => x.k77)) {
       const i = add.topics.findIndex(x => x.t === 'Photographier une étagère');
@@ -362,14 +361,13 @@ if (typeof themes51 === 'function') {
     if (p && !p.s77) { p.s77 = true; p.v = [...new Set([...(p.v || []), '2.77'])]; p.kw += ' rafale guidee automatique chevauchement';
       p.steps = [...p.steps, {x: 'Depuis la V2.77, pour une grande bibliothèque, préférez « 🎞 Rafale guidée » : vous longez l’étagère et les photos partent toutes seules, avec le bon chevauchement ; les livres vus deux fois ne sont gardés qu’une fois.', prep: openS, sel: ['#bRaf77', '#fabCam', '#hScan']}]; }
     return T;
-  };
+  });
 }
 /* ---------- Visite guidée ---------- */
 if (typeof steps41 === 'function') {
-  const stepsBefore77 = steps41;
-  steps41 = function () {
-    const S = stepsBefore77.apply(this, arguments), d = S.find(s => s.t === 'Ajouter des livres');
+  visite41(function (S41) {
+    const S = S41, d = S.find(s => s.t === 'Ajouter des livres');
     if (d && !/Rafale guidée/.test(d.x)) d.x += ' Pour toute une bibliothèque, la « Rafale guidée » prend les photos toute seule pendant que vous longez les étagères.';
     return S;
-  };
+  });
 }

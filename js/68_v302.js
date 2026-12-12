@@ -59,9 +59,8 @@ function hidden302() {
 
 /* ---------- Aide intégrée et visite guidée ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore302 = themes51;
-  themes51 = function () {
-    const T = themesBefore302.apply(this, arguments);
+  aide51(function (T51) {
+    const T = T51;
     const p = T.flatMap(t => t.topics || []).find(x => /Séries et tomes manquants/.test(x.t || ''));
     if (p && !p.k302) {
       p.k302 = true; p.v = [...new Set([...(p.v || []), '3.02'])]; p.kw = (p.kw || '') + ' masquee seul livre deux 2 collection numero';
@@ -69,14 +68,13 @@ if (typeof themes51 === 'function') {
         prep: async () => { if (typeof view51 === 'function') await view51('series'); }, sel: ['#v-series .hid302 summary', '#v-series .scard .sh']});
     }
     return T;
-  };
+  });
 }
 if (typeof steps41 === 'function') {
-  const stepsBefore302 = steps41;
-  steps41 = function () {
-    const S = stepsBefore302.apply(this, arguments);
+  visite41(function (S41) {
+    const S = S41;
     const d = S.find(s => /^Les vues/i.test(s.t || '')) || S.find(s => /séries/i.test(s.x || ''));
     if (d && !/2 livres possédés/.test(d.x)) d.x += ' Une série n’apparaît qu’à partir de 2 livres possédés.';
     return S;
-  };
+  });
 }

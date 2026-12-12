@@ -1,0 +1,3 @@
+# Photos réelles d’étagères (privées) : gardées hors du dépôt public, les tests qui en ont besoin sont ignorés sans elles
+SCANLY_TESTS/fixtures_*/etagere.*
+node_modules/

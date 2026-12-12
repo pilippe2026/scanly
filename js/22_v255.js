@@ -60,5 +60,5 @@ document.addEventListener('keydown', e => { if (!Z55.open) return;
   if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ' || e.key === 'Backspace') { e.preventDefault(); e.stopPropagation(); closeZoom55(); return; }
   if (/^Arrow|^Page|Tab/.test(e.key)) { e.preventDefault(); e.stopPropagation(); } }, true);
 /* si la fiche se ferme ou change de livre pendant le zoom, il disparaît aussi */
-(function () { const _ob = openBook; openBook = function () { closeZoom55(); return _ob.apply(this, arguments); }; })();
+ficheAvant(function () { closeZoom55(); });
 window.addEventListener('pagehide', closeZoom55);

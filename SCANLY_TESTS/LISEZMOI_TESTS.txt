@@ -1,0 +1,34 @@
+SCANLY - TESTS AUTOMATIQUES
+
+V3.30 : les tests sont dans le depot GitHub (dossier SCANLY_TESTS) et se lancent tout seuls a
+chaque envoi (onglet « Actions » du depot, fichier .github/workflows/tests.yml), en 4 morceaux.
+Une pull request dont les tests echouent affiche une croix rouge : ne pas la fusionner.
+Les 3 photos reelles d'etageres (fixtures_v247/267/282/etagere.*) restent hors de GitHub ;
+sans elles, test_v247, test_v259, test_v267 et test_v282 sont ignores (lancez-les en local).
+Garde-fou du socle (sans navigateur) : node outils/verifier_socle.js
+
+Ces tests ouvrent SCANLY dans un navigateur invisible (Chromium), sans Internet :
+les appels a GitHub sont simules, aucune donnee reelle n'est touchee.
+
+1. Installer Node.js (https://nodejs.org), puis dans ce dossier :
+     npm install playwright
+     npx playwright install chromium
+2. Lancer :
+     node lancer_tests.js "../SCANLY V2.27" "../SCANLY V2.24"
+   Le 2e dossier (une ancienne version) est facultatif : il sert a verifier que
+   la bibliotheque d'une ancienne version est bien convertie.
+
+Contenu :
+- test_logique.js : ISBN, notices BnF, choix des couvertures, taille apres recadrage,
+  images en Blob, etat du stockage, jeton GitHub, menage des images.
+- test_ui.js      : chaque vue et chaque fenetre principale s'ouvre sans erreur,
+  sur grand ecran et sur ecran d'iPhone ; une fiche modifiee est bien enregistree.
+- test_v227.js    : les 8 nouveautes V2.27 (Google Books et l'IA sont simules).
+- test_storage.js : conversion d'une bibliotheque ancienne, points de restauration,
+  remplacement « tout ou rien », envoi / recuperation GitHub (API simulee).
+
+V3.10 : lancer TOUS les tests et comparer aux échecs déjà connus :
+     node tout_tester.js "../SCANIBOOK_V3.12"
+   Résultat OK = aucun échec nouveau. echecs_connus.json liste les échecs qui existaient déjà
+   en V3.08 (à corriger un jour) ; archives/ contient les tests de fonctions remplacées.
+   test_storage.js se lance à part avec une ancienne version (lancer_tests.js).

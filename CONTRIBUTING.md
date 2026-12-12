@@ -5,14 +5,16 @@
 Toute fonction visible ajoutée ou modifiée doit être expliquée dans l'aide intégrée :
 
 - **Aide « ? »** : bibliothèque de sujets par thème, `themes51()` dans `js/19_v251.js`,
-  complétée par `topics61()` dans `js/27_v261.js`. Ajoutez un sujet (ou mettez à jour le
-  texte d'un sujet existant) avec :
+  complétée par `topics61()` dans `js/27_v261.js`. **Depuis la V3.30, ne plus jamais écrire
+  `themes51 = function…`** : un nouveau sujet s'ajoute par `sujet51('order', {k330: true, …})`,
+  une modification de sujets existants par `aide51(T => { …; return T; })`. Un sujet a :
   - `t` (titre), `s` (sous-titre), `kw` (mots-clés de recherche, sans accents) ;
   - `steps` : le texte affiché et, si possible, `prep` + `sel` pour MONTRER le vrai
     bouton / réglage dans l'application (halo doré) ;
   - **`v: ['2.xx']`** : la ou les versions que ce sujet explique.
 - **Visite guidée** (`steps41()` dans `js/14_v241.js`) : à compléter si la fonction fait
-  partie de l'essentiel à connaître dès la première ouverture.
+  partie de l'essentiel à connaître dès la première ouverture, par `visite41(S => { …; return S; })`
+  (jamais `steps41 = function…`).
 - **Traductions** : chaque nouveau texte de l'aide a son entrée dans `i18n_extra.js`
   (en, es, ko, de).
 
@@ -33,6 +35,15 @@ et ressortent avec la recherche « nouveau ».
   dernière surcouche) au lieu d'ajouter une nouvelle couche `x = function () { before(); … }` dans le fichier
   de la version. Le fichier `js/NN_vXYZ.js` d'une version ne garde que ce qui est vraiment nouveau
   (et l'aide). Une surcouche qui remplace entièrement une fonction doit supprimer l'ancienne.
+- **Fiche du livre (V3.30)** : ne plus envelopper `openBook`. Ce qui doit se passer à l'ouverture d'une fiche
+  s'enregistre par `ficheApres((idOrBook, isNew) => …)` (après l'affichage, dans l'ordre de chargement) ou
+  `ficheAvant(…)` (avant ; le dernier enregistré passe en premier). Une erreur dans un crochet est isolée.
+- **Garde-fou (V3.30)** : `node outils/verifier_socle.js` échoue si une surcouche revient sur `themes51`,
+  `steps41` ou `openBook`, si le nombre total de surcouches dépasse `outils/socle_max.json` (on ne fait que
+  le baisser), si un script de `index.html` manque dans `sw.js` ou si `CACHE` ne suit pas `VERSION`.
+- **Intégration continue (V3.30)** : les tests sont dans le dépôt (`SCANLY_TESTS/`) et GitHub les lance à chaque
+  pull request (`.github/workflows/tests.yml`, onglet « Actions », 4 morceaux en parallèle). Croix rouge = ne pas
+  fusionner. Les photos réelles d'étagères (`fixtures_*/etagere.*`) restent hors du dépôt public.
 - **Tests** : `node SCANLY_TESTS/tout_tester.js "<dossier>"` lance tout et compare à
   `SCANLY_TESTS/echecs_connus.json`. Une livraison n'a AUCUN échec nouveau. Un test de version vérifie
   `VERSION >= 'x.yy'` (jamais `===`). Les tests de fonctions remplacées vont dans `SCANLY_TESTS/archives/`.

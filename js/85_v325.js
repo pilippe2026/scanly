@@ -122,9 +122,8 @@ function openPrivacy325() {
 
 /* ---------- Aide intégrée ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore325 = themes51;
-  themes51 = function () {
-    const T = themesBefore325.apply(this, arguments), all = T.flatMap(t => t.topics || []);
+  aide51(function (T51) {
+    const T = T51, all = T.flatMap(t => t.topics || []);
     const th = T.find(t => t.k === 'set') || T[T.length - 1];
     const prep = async () => { if (typeof openSettings !== 'function') return; openSettings(); await new Promise(r => setTimeout(r, 400));
       const d = document.querySelector('#mbox details[data-k=v97priv]'); if (d) d.open = true; await new Promise(r => setTimeout(r, 200)); };
@@ -135,5 +134,5 @@ if (typeof themes51 === 'function') {
         {x: 'Clés : limitez la clé Gemini à « Generative Language API » avec la facturation activée, et prenez un jeton GitHub limité au dépôt de synchronisation. « Oublier les clés sur cet appareil » les efface (avant de prêter ou de vendre l’appareil).', sel: ['#pForget325', '#hSet']},
         {x: 'Les images d’Amazon et d’E.Leclerc (couvertures, dos) sont désactivées par défaut. Cochez la case pour les utiliser quand même, pour votre usage personnel.', sel: ['#pShop325', '#hSet']}]});
     return T;
-  };
+  });
 }

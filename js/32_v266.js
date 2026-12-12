@@ -8,9 +8,8 @@
    ===================================================================== */
 'use strict';
 if (typeof themes51 === 'function') {
-  const themesBefore66 = themes51;
-  themes51 = function () {
-    const T = themesBefore66(), all = T.flatMap(t => t.topics || []);
+  aide51(function (T51) {
+    const T = T51, all = T.flatMap(t => t.topics || []);
     const tp = all.find(p => /separer couper plusieurs/.test(p.kw || ''));
     if (tp && tp.steps && !tp.steps.some(s => s.s66)) {
       tp.steps.push({s66: true, x: 'Pour viser juste, zoomez sur la tranche avec + / −, en pinçant à deux doigts ou avec Ctrl + molette : l’image grossit sans jamais être déformée. Faites glisser pour vous déplacer, touchez sans glisser pour placer une coupure. « Taille initiale » revient à la vue d’ensemble, et l’outil y revient tout seul après « Séparer » et en changeant de livre.',
@@ -19,5 +18,5 @@ if (typeof themes51 === 'function') {
       tp.v = [...new Set([...(tp.v || []), '2.66'])];
     }
     return T;
-  };
+  });
 }

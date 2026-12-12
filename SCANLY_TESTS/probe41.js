@@ -1,0 +1,4 @@
+const {start}=require('./harness');(async()=>{for(const [vp,t] of [[{width:390,height:844},true],[{width:1280,height:900},false]]){const T=await start({viewport:vp,ctxOpts:t?{hasTouch:true,isMobile:true}:{}});const {page}=T;await T.open(process.argv[2],800);
+const r=await page.evaluate(()=>{const vis=e=>{if(!e)return null;const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'?[Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)]:null;};
+const o={};for(const s of ['.hsearch','#hScan','#hAI','#hSync','#hSave','#hSet','#hMenu','#viewSeg','.toolbar','#tbToggle','#caseBar','#themeBar','#camBar','#tabs29','#tabs29 [data-tab=add]','#tabs29 [data-tab=me]','.fab','#fabCam','select'])o[s]=vis(document.querySelector(s));
+o.selects=[...document.querySelectorAll('select')].filter(vis).map(s=>(s.id||s.className)+':'+vis(s));return o;});console.log(vp.width,JSON.stringify(r));await T.close();}})();

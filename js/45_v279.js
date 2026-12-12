@@ -322,12 +322,10 @@ function fiche79(b) {
   const save = $('#bSave'); if (save && !save.dataset.s79) { save.dataset.s79 = '1'; const prev = save.onclick;
     save.onclick = function () { XF79.forEach(([id, k]) => { const el = $('#dBody #' + id); if (!el) return; const v = el.value.trim(); if (v) b[k] = v; else delete b[k]; }); return prev ? prev.apply(this, arguments) : undefined; }; }
 }
-{ const before = openBook;
-  openBook = function (idOrBook, isNew) {
-    const r = before.apply(this, arguments);
-    try { const b = isNew ? idOrBook : books.find(x => x.id === idOrBook); if (b) fiche79(b); } catch (e) { console.warn('SCANIBOOK V2.79 fiche', e); }
-    return r;
-  }; }
+{
+  ficheApres(function (idOrBook, isNew) {
+  try { const b = isNew ? idOrBook : books.find(x => x.id === idOrBook); if (b) fiche79(b); } catch (e) { console.warn('SCANIBOOK V2.79 fiche', e); }
+}); }
 if (!TOOLS58.notice.includes('#bCodes79')) TOOLS58.notice.splice(1, 0, '#bCodes79');
 if (!NOTICE78.includes('#bCodes79')) NOTICE78.splice(1, 0, '#bCodes79');
 LAB78.bCodes79 = 'Photographier les codes-barres (1 ou plusieurs)';
@@ -412,9 +410,8 @@ html[data-mode29=dark] .ch79{background:rgba(255,255,255,.1)}
 
 /* ---------- Aide intégrée ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore79 = themes51;
-  themes51 = function () {
-    const T = themesBefore79(), all = T.flatMap(t => t.topics || []);
+  aide51(function (T51) {
+    const T = T51, all = T.flatMap(t => t.topics || []);
     if (!all.some(p => p.k79)) {
       const add = T.find(t => t.k === 'add') || T[0];
       const i = add.topics.findIndex(p => /rafale/.test(p.kw || ''));
@@ -429,14 +426,13 @@ if (typeof themes51 === 'function') {
     const old = all.find(p => /rafale/.test(p.kw || '') && !p.k79);
     if (old && old.steps && old.steps[0] && !/V2\.79|Photographier/.test(old.steps[0].x)) { old.steps[0].x += ' Sur iPhone et iPad aussi, la lecture est maintenant automatique ; « 📸 Photographier » lit plusieurs codes d’un coup.'; old.v = [...new Set([...(old.v || []), '2.79'])]; }
     return T;
-  };
+  });
 }
 if (typeof steps41 === 'function') {
-  const stepsBefore79 = steps41;
-  steps41 = function () {
-    const S = stepsBefore79.apply(this, arguments);
+  visite41(function (S41) {
+    const S = S41;
     const d = S.find(s => /« Notice »/.test(s.x || ''));
     if (d && !/Photographier les codes-barres/.test(d.x)) d.x += ' « Notice » › « Photographier les codes-barres » lit un ou plusieurs codes et le texte imprimé (prix, âge, dépôt légal).';
     return S;
-  };
+  });
 }

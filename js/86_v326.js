@@ -18,9 +18,8 @@
 
 /* ---------- Aide intégrée ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore326 = themes51;
-  themes51 = function () {
-    const T = themesBefore326.apply(this, arguments), all = T.flatMap(t => t.topics || []);
+  aide51(function (T51) {
+    const T = T51, all = T.flatMap(t => t.topics || []);
     const st = T.find(t => t.k === 'start') || T[0];
     if (!all.some(p => p.k326)) st.topics.push({k326: true, v: ['3.26'], t: 'Accueil, messages et astuces', s: 'Un message à la fois, jamais sur une fiche',
       kw: 'message astuce rappel notification accueil premier lancement couverture manquante installer meuble ambiance',
@@ -32,5 +31,5 @@ if (typeof themes51 === 'function') {
     if (n && !n.k326) { n.k326 = true; n.v = [...new Set([...(n.v || []), '3.26'])];
       n.steps.push({x: 'Étoiles vides (☆) et « Pas encore noté » : le livre n’a pas encore de note. Touchez une étoile pour noter ; touchez à nouveau la même pour retirer la note.', prep: () => fiche51('#bStars'), sel: ['#bStars', '#drawer']}); }
     return T;
-  };
+  });
 }

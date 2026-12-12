@@ -1,0 +1,5 @@
+const {start}=require('./harness');const APP=process.argv[2];
+(async()=>{for(const [n,vp,t] of [['iphone',{width:390,height:844},true],['mac',{width:1440,height:900},false]]){const T=await start({viewport:vp,ctxOpts:t?{hasTouch:true,isMobile:true}:{}});const {page}=T;await T.open(APP,300);
+ await page.evaluate(async()=>{localStorage.setItem('scanly_key','k');closeModal();openScan();await new Promise(r=>setTimeout(r,500));const c=document.createElement('canvas');c.width=600;c.height=400;const x=c.getContext('2d');x.fillStyle='#ddd';x.fillRect(0,0,600,400);['#234','#822','#284','#448'].forEach((k,i)=>{x.fillStyle=k;x.fillRect(100+i*90,60,40,300);});shots=[c.toDataURL('image/jpeg',.9)];
+ detected=[0,1,3].map((k,j)=>({id:uid(),title:'Scan '+(j+1),author:'B',type:'BD',_shot:0,_sel:true,row:2,position:j+1,_box:[150,Math.round((100+k*90)/.6),900,Math.round((140+k*90)/.6)]}));renderReview();$('#review').scrollIntoView();});
+ await page.waitForTimeout(500);await page.screenshot({path:'/tmp/claude-0/-home-user/d3594c3b-e0ee-50ee-ad66-378c404be9fc/scratchpad/s48_'+n+'.png'});await T.close();}process.exit(0);})();

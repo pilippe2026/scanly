@@ -56,14 +56,13 @@ FOL301.run = run301;
 
 /* ---------- Aide ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore301 = themes51;
-  themes51 = function () {
-    const T = themesBefore301.apply(this, arguments), p = T.flatMap(t => t.topics || []).find(x => x.k300);
+  aide51(function (T51) {
+    const T = T51, p = T.flatMap(t => t.topics || []).find(x => x.k300);
     if (p && p.steps && !p.steps.some(s => s.s301)) {
       p.steps.splice(1, 0, {s301: true, x: 'Dès qu’un livre reçoit une couverture (trouvée sur Internet, photographiée ou choisie), son dos est cherché tout de suite. Réglage dans les Paramètres : « Chercher aussi le dos dès qu’une couverture est ajoutée ».', prep: () => (typeof settings51 === 'function' ? settings51('#pBack300') : null), sel: ['#pBackFol301', '#pBack300']});
       p.kw += ' couverture ajoutee suit en meme temps';
       p.v = [...new Set([...(p.v || []), '3.01'])];
     }
     return T;
-  };
+  });
 }

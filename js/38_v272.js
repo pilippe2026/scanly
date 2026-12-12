@@ -260,9 +260,8 @@ function back72(on) {
 
 /* ---------- Aide (V2.61 : chaque version est expliquée) ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore72 = themes51;
-  themes51 = function () {
-    const T = themesBefore72(), add = T.find(t => t.k === 'add');
+  aide51(function (T51) {
+    const T = T51, add = T.find(t => t.k === 'add');
     if (add && !T.some(t => t.topics.some(p => p.g72))) {
       const k = add.topics.findIndex(p => /^verifier identifier/.test(p.kw || ''));
       if (k >= 0) add.topics[k].steps[0].x = 'Les tranches mal lues, les livres sans couverture et les doublons arrivent dans « À vérifier ». Touchez un livre pour ouvrir directement sa fiche. Après un scan, la fenêtre de reconnaissance permet aussi de recadrer une tranche ou d’ajouter un livre oublié ; ↶ annule l’ajout.';
@@ -275,14 +274,13 @@ if (typeof themes51 === 'function') {
         ]});
     }
     return T;
-  };
+  });
 }
 /* ---------- Visite guidée ---------- */
 if (typeof steps41 === 'function') {
-  const stepsBefore72 = steps41;
-  steps41 = function () {
-    const S = stepsBefore72.apply(this, arguments), d = S.find(s => s.t === 'Les vues');
+  visite41(function (S41) {
+    const S = S41, d = S.find(s => s.t === 'Les vues');
     if (d && !/vérifier/.test(d.x)) d.x += ' « À vérifier » regroupe les doublons côte à côte et les livres à compléter.';
     return S;
-  };
+  });
 }

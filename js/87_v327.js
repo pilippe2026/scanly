@@ -121,11 +121,10 @@ document.addEventListener('click', e => {
   const b = NAV.cur && books.find(x => x.id === NAV.cur); if (!b) return;
   setTimeout(async () => { b.rating = $$('#bStars b.on').length; await saveBook(b); bookDirty = false; }, 0);
 });
-{ const ob327 = openBook;
-  openBook = function (idOrBook, isNew = false) {
-    const r = ob327.apply(this, arguments);
-    try { fiche327(isNew ? idOrBook : books.find(x => x.id === idOrBook), isNew); } catch (e) { console.warn('SCANIBOOK V3.27 fiche', e); }
-    return r; }; }
+{
+  ficheApres(function (idOrBook, isNew = false) {
+  try { fiche327(isNew ? idOrBook : books.find(x => x.id === idOrBook), isNew); } catch (e) { console.warn('SCANIBOOK V3.27 fiche', e); }
+}); }
 
 /* ---------- 2. Vue « Mes lectures » ---------- */
 function reads327() {
@@ -182,9 +181,8 @@ if (typeof window.openReads325 !== 'function') window.openReads325 = () => { try
 
 /* ---------- Aide intégrée + visite guidée ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore327 = themes51;
-  themes51 = function () {
-    const T = themesBefore327.apply(this, arguments), all = T.flatMap(t => t.topics || []);
+  aide51(function (T51) {
+    const T = T51, all = T.flatMap(t => t.topics || []);
     const th = T.find(t => t.k === 'read') || T[0];
     const fiche = async () => { RD327.edit = null; const b = books.find(x => !x.wish && !x.unknown) || books[0]; if (!b || typeof openBook !== 'function') return; openBook(b.id); await new Promise(r => setTimeout(r, 600)); };
     if (!all.some(p => p.k327f)) th.topics.unshift({k327f: true, v: ['3.27'], t: 'La fiche d’un livre en mode lecture', s: 'Je commence, j’ai fini, page actuelle',
@@ -200,14 +198,13 @@ if (typeof themes51 === 'function') {
     const old = all.find(p => p.t === 'Statut de lecture et note');
     if (old && !old.k327) { old.k327 = true; old.v = [...new Set([...(old.v || []), '3.27'])]; old.steps = [{x: 'Dans la fiche d’un livre, la carte « Ma lecture » : « Je commence », page actuelle, « J’ai fini ». Les étoiles en haut de la fiche donnent votre note.', prep: async () => { RD327.edit = null; const b = books.find(x => !x.wish) || books[0]; if (b) { openBook(b.id); await new Promise(r => setTimeout(r, 600)); } }, sel: ['#rd327', '#dBody']}]; }
     return T;
-  };
+  });
 }
 if (typeof steps41 === 'function') {
-  const stepsBefore327 = steps41;
-  steps41 = function () {
-    const S = stepsBefore327.apply(this, arguments);
+  visite41(function (S41) {
+    const S = S41;
     if (!S.some(x => x && x.s327)) { const i = S.findIndex(x => x && x.t === 'Les vues');
       S.splice(i >= 0 ? i + 1 : S.length, 0, {s327: true, t: 'Mes lectures', sel: ['#tabs29 [data-tab="reads"]', '#viewSeg [data-v="reads"]', '#viewCompact19'], x: 'Vos livres en cours, votre objectif de l’année et l’historique de vos lectures. Dans la fiche d’un livre, « Je commence » et « J’ai fini » suffisent.'}); }
     return S;
-  };
+  });
 }

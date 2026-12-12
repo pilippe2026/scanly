@@ -68,9 +68,8 @@ document.addEventListener('click', async e => {
 
 /* ---------- Aide intégrée ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore312 = themes51;
-  themes51 = function () {
-    const T = themesBefore312.apply(this, arguments);
+  aide51(function (T51) {
+    const T = T51;
     if (!T.flatMap(t => t.topics || []).some(p => p.k312)) {
       const th = T.find(t => t.k === 'order') || T[0];
       th.topics.unshift({k312: true, v: ['3.12'], t: 'Fiche simple ou complète', s: 'Seulement l’essentiel, le reste en un geste',
@@ -88,5 +87,5 @@ if (typeof themes51 === 'function') {
           prep: async () => { if (typeof view51 === 'function') await view51('dash'); }, sel: ['#tabs29 [data-tab="loan"]', '#v-dash']}]});
     }
     return T;
-  };
+  });
 }
