@@ -44,8 +44,10 @@ et ressortent avec la recherche « nouveau ».
 - **Intégration continue (V3.30)** : les tests sont dans le dépôt (`SCANLY_TESTS/`) et GitHub les lance à chaque
   pull request (`.github/workflows/tests.yml`, onglet « Actions », 4 morceaux en parallèle). Croix rouge = ne pas
   fusionner. Les photos réelles d'étagères (`fixtures_*/etagere.*`) restent hors du dépôt public.
-- **Tests** : `node SCANLY_TESTS/tout_tester.js "<dossier>"` lance tout et compare à
-  `SCANLY_TESTS/echecs_connus.json`. Une livraison n'a AUCUN échec nouveau. Un test de version vérifie
+- **Tests (règle du 13 déc. 2026, pour économiser le forfait)** : en local, lancer SEULEMENT le test de la version
+  (`SCANLY_TESTS/test_vXYZ.js`) et `node outils/verifier_socle.js`. La suite complète
+  (`node SCANLY_TESTS/tout_tester.js "<dossier>"`, comparée à `SCANLY_TESTS/echecs_connus.json`) tourne sur GitHub
+  à chaque pull request ; ne s'en occuper que si GitHub affiche une croix rouge. Une livraison n'a AUCUN échec nouveau. Un test de version vérifie
   `VERSION >= 'x.yy'` (jamais `===`). Les tests de fonctions remplacées vont dans `SCANLY_TESTS/archives/`.
 
 ## 3. Rappels habituels
