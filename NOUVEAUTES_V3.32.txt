@@ -1,0 +1,22 @@
+SCANIBOOK V3.32 – Nouveautés
+============================
+
+Recherches visibles, « Enregistrer » sans attendre
+
+- Après un scan de code-barres (ou un ISBN tapé), la fiche s'ouvre tout de suite. Un bandeau
+  « ⟳ Recherche du livre » indique l'étape en cours (Google Books, BnF, bibliothèques
+  nationales, couverture, lecture IA de la couverture, web) et le temps écoulé ; la fiche se
+  remplit d'elle-même quand la recherche aboutit.
+- « Ajouter à ma bibliothèque » et « Enregistrer » répondent immédiatement, même pendant une
+  recherche : le livre est enregistré tel qu'affiché, la recherche continue et complète ensuite
+  le livre enregistré (titre, auteur, couverture, résumé…). Un message le confirme.
+  Avant, le bouton attendait la fin de la recherche (jusqu'à une minute) sans rien montrer, et
+  relançait toute la recherche quand l'ISBN n'avait rien donné : l'application semblait figée.
+- Les champs que vous avez modifiés pendant la recherche ne sont jamais écrasés.
+- Scanner plusieurs livres : chaque ligne affiche son étape, « Ranger » est possible sans
+  attendre ; les livres rangés se complètent ensuite en arrière-plan.
+- Partout ailleurs (Chercher la couverture, Couverture incorrecte ?, recherche web, Infos IA,
+  BnF, moteur bibliographique…) : une pastille « ⟳ » montre la recherche en cours (dans la fiche,
+  dans la fenêtre ouverte ou en bas de l'écran) et le bouton touché tourne jusqu'à la fin.
+  Les recherches rapides (moins de 0,7 s) et les travaux de fond ne l'affichent pas.
+- Aide « ? » : nouveau sujet « Recherches en cours : ce qui se passe » ; visite guidée complétée.

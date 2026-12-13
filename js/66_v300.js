@@ -47,8 +47,9 @@ function cands300(b) {
 /* ---------- Images ---------- */
 async function fetchImg300(url, ms = 15000) {
   const ctl = typeof AbortController === 'function' ? new AbortController() : null, to = setTimeout(() => ctl && ctl.abort(), ms);
+  const h = act332('Quatrième de couverture');   // V3.32
   let blob; try { const r = await fetch(url, {mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer', signal: ctl ? ctl.signal : undefined}); if (!r.ok) return {miss: true}; blob = await r.blob(); }
-  catch (e) { return {err: true}; } finally { clearTimeout(to); }
+  catch (e) { return {err: true}; } finally { clearTimeout(to); h.end(); }
   if (!blob || blob.size < 600 || (blob.type && !/^image\//.test(blob.type))) return {miss: true};   // image vide d'Amazon (43 octets)
   const ou = URL.createObjectURL(blob), img = new Image();
   try { img.src = ou; await img.decode(); } catch (e) { URL.revokeObjectURL(ou); return {miss: true}; }

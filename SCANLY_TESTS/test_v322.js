@@ -25,7 +25,7 @@ async function run(name,opt,mode){
  await page.evaluate(async()=>{const c=await newCase('Salon',3);curCase=c.id;renderAll();});
  await page.evaluate(()=>{addManual();});await page.waitForTimeout(300);
  await page.fill('#aIsbn','9782958272265');await page.click('#aGo');
- await page.waitForFunction(()=>!!document.querySelector('#dBody #eTitle'),null,{timeout:120000}).catch(()=>{});await page.waitForTimeout(600);
+ await page.waitForTimeout(800);await page.waitForFunction(()=>!!document.querySelector('#dBody #eTitle')&&!(typeof busy332==='function'&&busy332()),null,{timeout:120000}).catch(()=>{});await page.waitForTimeout(600); // V3.32 : la fiche s'ouvre tout de suite, on attend la fin de la recherche
  const F=await page.evaluate(()=>{const v=s=>{const e=document.querySelector('#dBody '+s);return e?e.value:null;};return {title:v('#eTitle'),author:v('#eAuthor'),series:v('#eSeries'),vol:v('#eVol'),pub:v('#ePub'),year:v('#eYear'),pages:v('#ePages'),isbn:v('#eIsbn'),h2:(document.querySelector('#dBody h2')||{}).textContent||'',toast:$('#toast').textContent};});
  if(mode==='ok'){
   check(F.title==='La Pirate & le Highlander'&&F.author==='Megara Nolhan','titre et auteur lus sur la couverture',JSON.stringify(F));

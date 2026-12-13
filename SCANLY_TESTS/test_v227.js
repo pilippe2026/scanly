@@ -16,7 +16,7 @@ const GB={'9782070612758':{title:'Le Petit Prince',authors:['Antoine de Saint-Ex
  console.log(' 1. Scan en rafale');
  await page.evaluate(()=>openRafale27());await page.waitForTimeout(800);
  for(const c of ['9782070612758','9782070612759','9782266155489','9782070612758']){await page.fill('#rfIn',c);await page.press('#rfIn','Enter');await page.waitForTimeout(150);}
- await page.waitForFunction(()=>!document.querySelector('#rfSave').disabled,null,{timeout:15000}).catch(()=>{});
+ await page.waitForFunction(()=>!document.querySelector('#rfSave').disabled&&!document.querySelector('.rf27-item.wait'),null,{timeout:15000}).catch(()=>{}); // V3.32 : « Ranger » actif tout de suite, on attend la fin des recherches
  const rf=await page.evaluate(()=>({items:document.querySelectorAll('.rf27-item').length,txt:document.querySelector('#rfList').innerText,btn:document.querySelector('#rfSave').textContent}));
  check(rf.items===2,'2 livres retenus (ISBN faux et doublon de liste écartés)',rf.items);
  check(/Le Petit Prince/.test(rf.txt)&&/déjà dans (ta|votre) bibliothèque/.test(rf.txt),'titres trouvés, livre déjà possédé signalé',JSON.stringify(rf.txt));
