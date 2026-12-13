@@ -112,13 +112,12 @@ if (typeof settingsHTML300 === 'function') {
 
 /* ---------- Aide intégrée ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore322 = themes51;
-  themes51 = function () {
-    const T = themesBefore322.apply(this, arguments), add = T.find(t => t.k === 'add');
+  aide51(function (T51) {
+    const T = T51, add = T.find(t => t.k === 'add');
     const tp = add && add.topics.find(p => /^manuel saisie/.test(p.kw || ''));
     if (tp && !tp.k322) { tp.k322 = true; tp.v = [...new Set([...(tp.v || []), '3.22'])]; tp.kw += ' isbn champs vides titre auteur autoedition couverture lue';
       const st = tp.steps[tp.steps.length - 1];   // l'étape « tapez l'ISBN » (V2.73) : complétée, même nombre d'étapes
       st.x += ' Livre absent des bases (autoédition, petit éditeur) : SCANIBOOK lit le titre, l’auteur, la série et le tome sur la couverture trouvée par l’ISBN, comme pour une tranche, puis cherche l’éditeur, l’année, les pages, le prix et le résumé dans les bases et sur le web. Il faut une clé Gemini ; sans elle, ou si le quota du jour est atteint, la raison s’affiche.'; }
     return T;
-  };
+  });
 }

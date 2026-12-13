@@ -150,9 +150,8 @@ if (typeof autoSort === 'function') { const o = autoSort; autoSort = async funct
 
 /* ---------- Aide (V2.61 : chaque version est expliquée) ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore71 = themes51;
-  themes51 = function () {
-    const T = themesBefore71(), ord = T.find(t => t.k === 'order');
+  aide51(function (T51) {
+    const T = T51, ord = T.find(t => t.k === 'order');
     if (ord && !ord.topics.some(p => p.g71)) {
       const k = ord.topics.findIndex(p => /^deplacer glisser/.test(p.kw || ''));
       ord.topics.splice(k >= 0 ? k + 1 : ord.topics.length, 0, {g71: true, t: 'Laisser un espace sur une étagère', s: 'Serre-livre entre deux groupes de livres',
@@ -164,14 +163,13 @@ if (typeof themes51 === 'function') {
         ]});
     }
     return T;
-  };
+  });
 }
 /* ---------- Visite guidée ---------- */
 if (typeof steps41 === 'function') {
-  const stepsBefore71 = steps41;
-  steps41 = function () {
-    const S = stepsBefore71.apply(this, arguments), d = S.find(s => s.t === 'Les numéros d’étagère');
+  visite41(function (S41) {
+    const S = S41, d = S.find(s => s.t === 'Les numéros d’étagère');
     if (d && !/espace/.test(d.x)) d.x += ' Son menu permet aussi de laisser un espace (serre-livre) pour les prochains livres.';
     return S;
-  };
+  });
 }

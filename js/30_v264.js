@@ -95,20 +95,18 @@ if (typeof initViewer === 'function') {
 }
 /* fiche d'un livre pas encore enregistré (scan) : on garde une référence pour lire ses photos */
 if (typeof openBook === 'function') {
-  const openBookBefore64 = openBook;
-  openBook = function (idOrBook, isNew) {
-    try { window.curBook64 = isNew && idOrBook && typeof idOrBook === 'object' ? idOrBook : null; } catch (e) {}
-    const r = openBookBefore64.apply(this, arguments);
-    try { const v = $('#b3v'), b = window.curBook64 || (v && books.find(o => String(o.id) === v.dataset.id64)); if (b) fit64(b); } catch (e) {}
-    return r;
-  };
+  ficheAvant(function (idOrBook, isNew) {
+  try { window.curBook64 = isNew && idOrBook && typeof idOrBook === 'object' ? idOrBook : null; } catch (e) {}
+});
+ficheApres(function (idOrBook, isNew) {
+  try { const v = $('#b3v'), b = window.curBook64 || (v && books.find(o => String(o.id) === v.dataset.id64)); if (b) fit64(b); } catch (e) {}
+});
 }
 
 /* ---------- Aide intégrée (bibliothèque d'aide + visite guidée) ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore64 = themes51;
-  themes51 = function () {
-    const T = themesBefore64(), all = T.flatMap(t => t.topics || []);
+  aide51(function (T51) {
+    const T = T51, all = T.flatMap(t => t.topics || []);
     const tp = all.find(p => /zoom3d/.test(p.kw || ''));
     if (tp && tp.steps && !tp.steps.some(s => s.s64)) {
       tp.steps.push({s64: true, x: 'Le livre 3D garde les vraies proportions de vos photos : son épaisseur suit la photo de la tranche et sa largeur celle de la couverture. La tranche s’affiche donc comme dans les outils (détourage, redresser…), sans être élargie ni déformée. Après un recadrage, le livre prend aussitôt sa nouvelle forme.',
@@ -118,5 +116,5 @@ if (typeof themes51 === 'function') {
       tp.v = [...new Set([...(tp.v || []), '2.64'])];
     }
     return T;
-  };
+  });
 }

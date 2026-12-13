@@ -108,9 +108,8 @@ if (typeof applyPerf52 === 'function') { const o = applyPerf52;
 
 /* ---------- Aide (V2.61 : chaque version est expliquée) ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore74 = themes51;
-  themes51 = function () {
-    const T = themesBefore74(), all = T.flatMap(t => t.topics || []);
+  aide51(function (T51) {
+    const T = T51, all = T.flatMap(t => t.topics || []);
     const p = all.find(x => /^economie lent chauffe/.test(x.kw || ''));
     if (p && !p.s74) {
       p.s74 = true; p.s = 'Fluide sur iPhone, iPad, Mac et PC'; p.v = [...new Set([...(p.v || []), '2.74'])];
@@ -118,14 +117,13 @@ if (typeof themes51 === 'function') {
       p.steps = [...(p.steps || []), {x: 'Depuis la V2.74, l’application ne travaille que pour ce qui est à l’écran : le Catalogue, la Liste, les Séries, le Tableau de bord, « À vérifier » et les Souhaits se préparent au moment où vous les ouvrez, les images déjà rangées ne sont plus réécrites à chaque modification et la flèche ▼ au-dessus du livre ouvert ne fait plus ramer la pièce. Même affichage, mêmes images : seulement plus rapide. Si un appareil reste lent, choisissez « Économie » ici.', prep: () => settings51('#pPerf52'), sel: '#pPerf52'}];
     }
     return T;
-  };
+  });
 }
 /* ---------- Visite guidée ---------- */
 if (typeof steps41 === 'function') {
-  const stepsBefore74 = steps41;
-  steps41 = function () {
-    const S = stepsBefore74.apply(this, arguments), d = S.find(s => /paramètres|réglages/i.test(s.t || ''));
+  visite41(function (S41) {
+    const S = S41, d = S.find(s => /paramètres|réglages/i.test(s.t || ''));
     if (d && !/V2\.74|lent/.test(d.x)) d.x += ' Si l’appareil semble lent, « Affichage de la pièce 3D » propose le mode Économie.';
     return S;
-  };
+  });
 }

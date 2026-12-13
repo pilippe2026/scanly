@@ -18,9 +18,8 @@
 
 /* ---------- Aide intégrée et visite guidée ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore315 = themes51;
-  themes51 = function () {
-    const T = themesBefore315.apply(this, arguments);
+  aide51(function (T51) {
+    const T = T51;
     if (!T.flatMap(t => t.topics || []).some(p => p.k315)) {
       const th = T.find(t => t.k === 'look') || T[0];
       th.topics.unshift({k315: true, v: ['3.15', '3.16'], t: 'Les univers de la pièce', s: 'Élégants, naturels, imaginaires, saisonniers',
@@ -36,5 +35,5 @@ if (typeof themes51 === 'function') {
             prep: () => settings51('#pTheme'), sel: '#pTheme'}]});
     }
     return T;
-  };
+  });
 }

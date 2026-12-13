@@ -10,9 +10,8 @@
    ===================================================================== */
 'use strict';
 if (typeof themes51 === 'function') {
-  const themesBefore65 = themes51;
-  themes51 = function () {
-    const T = themesBefore65(), all = T.flatMap(t => t.topics || []);
+  aide51(function (T51) {
+    const T = T51, all = T.flatMap(t => t.topics || []);
     const tp = all.find(p => /separer couper plusieurs/.test(p.kw || ''));
     if (tp && tp.steps && !tp.steps.some(s => s.s65)) {
       tp.steps.push({s65: true, x: 'La tranche garde ses vraies proportions dans l’outil : après « Séparer », chaque livre obtenu s’affiche à sa largeur réelle, sans être grossi ni déformé, y compris en passant au livre précédent ou suivant (‹ ›). Le bouton « Annuler » du message annule la séparation.',
@@ -21,5 +20,5 @@ if (typeof themes51 === 'function') {
       tp.v = [...new Set([...(tp.v || []), '2.65'])];
     }
     return T;
-  };
+  });
 }

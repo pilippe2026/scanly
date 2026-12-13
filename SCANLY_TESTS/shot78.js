@@ -1,0 +1,11 @@
+const {start}=require('./harness');(async()=>{const T=await start({viewport:{width:390,height:844},ctxOpts:{hasTouch:true,isMobile:true,deviceScaleFactor:2}});const {page}=T;await T.open(process.argv[2],300);
+await page.evaluate(async()=>{localStorage.setItem('scanly_zoomtip29','1');localStorage.setItem('scanly_welcome','1');const c=await newCase('Salon',2);
+await DB.putMany('books',[newBook({title:'Maîtriser la langue française au lycée',author:'Bescherelle',publisher:'Hatier',year:2021,pages:400,isbn:'9782401054554',price:15.9,type:'Scolaire',caseId:c.id,row:1,position:1})]);localStorage.setItem('scanly_case',c.id);});
+await page.reload();await page.waitForFunction(()=>typeof books!=='undefined'&&books.length>0);await page.waitForTimeout(900);
+await page.evaluate(()=>{NAV.list=books.map(b=>b.id);openBook(NAV.list[0],false,true);});await page.waitForTimeout(900);
+const hide=()=>page.evaluate(()=>{const t=$('#toast');if(t){t.classList.remove('on');t.style.display='none';}});
+await hide();await page.screenshot({path:process.argv[3]+'/fiche_haut_V2.78_iphone.png'});
+await page.evaluate(()=>{const g=$('#grab53');document.documentElement.classList.add('full53');});await page.waitForTimeout(400);
+await page.evaluate(()=>{$('#dBody details[data-sec="info"]').scrollIntoView({block:'start'});});await hide();await page.waitForTimeout(300);await page.screenshot({path:process.argv[3]+'/fiche_rubriques_V2.78_iphone.png'});
+await page.evaluate(()=>{$('#dBody details[data-sec="edit78"]').scrollIntoView({block:'start'});});await page.waitForTimeout(300);await page.screenshot({path:process.argv[3]+'/fiche_rubriques2_V2.78_iphone.png'});
+await T.close();})();

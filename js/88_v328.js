@@ -118,9 +118,8 @@ window.addEventListener('scanly-ia', () => { const u = document.getElementById('
 
 /* ---------- 3. Aide intégrée ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore328 = themes51;
-  themes51 = function () {
-    const T = themesBefore328.apply(this, arguments), all = T.flatMap(t => t.topics || []);
+  aide51(function (T51) {
+    const T = T51, all = T.flatMap(t => t.topics || []);
     const set328 = sel => async () => { if (typeof settings51 === 'function') await settings51(sel); };
     const old = all.find(p => /Clé IA Gemini/.test(p.t || ''));
     if (old && !old.k328) { old.k328 = true; old.t = 'Clé IA (Gemini ou Claude)'; old.kw = (old.kw || '') + ' claude anthropic fournisseur relais serveur';
@@ -134,5 +133,5 @@ if (typeof themes51 === 'function') {
         {x: 'Plafonds : appels par jour et coût par mois. Au-delà, les traitements en arrière-plan (tranches reconnues en fond, dos, résumés) s’arrêtent jusqu’au lendemain ; une action que vous demandez vous propose de continuer. 0 = sans plafond.', sel: ['#pCapD328', '#pUse328']},
         {x: 'SCANIBOOK économise l’IA : modèle léger pour les tâches simples, code-barres lu d’abord par l’appareil, tranches reconnues en fond par lots de 4 en une seule demande, une seule recherche web par livre (couverture, dos, ISBN et fiche ensemble), et le modèle choisi ne change jamais tout seul pour un modèle plus cher.', sel: ['#pModel', '#pUse328']}]});
     return T;
-  };
+  });
 }

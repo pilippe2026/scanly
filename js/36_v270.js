@@ -297,9 +297,8 @@ html.c53 .undo70,html.p53 .undo70{bottom:calc(14px + env(safe-area-inset-bottom)
 
 /* ---------- Aide (V2.61 : chaque version est expliquée) ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore70 = themes51;
-  themes51 = function () {
-    const T = themesBefore70(), all = T.flatMap(t => t.topics || []);
+  aide51(function (T51) {
+    const T = T51, all = T.flatMap(t => t.topics || []);
     const u = all.find(p => /^annuler retablir/.test(p.kw || ''));
     if (u && !u.s70) {
       u.s70 = true; u.t = 'Annuler n’importe quelle action'; u.s = '↶ ↷ depuis toutes les pages';
@@ -311,14 +310,13 @@ if (typeof themes51 === 'function') {
       u.v = [...new Set([...(u.v || []), '2.70'])];
     }
     return T;
-  };
+  });
 }
 /* ---------- Visite guidée ---------- */
 if (typeof steps41 === 'function') {
-  const stepsBefore70 = steps41;
-  steps41 = function () {
-    const S = stepsBefore70.apply(this, arguments), d = S.find(s => s.t === 'Annuler, zoomer, ranger');
+  visite41(function (S41) {
+    const S = S41, d = S.find(s => s.t === 'Annuler, zoomer, ranger');
     if (d) d.x = '↶ annule n’importe quelle action (fiche, outils, ajout, suppression, déplacement, ambiance…), ↷ la rétablit. Hors de la pièce, la même flèche apparaît en bas à gauche. « Comme sur les photos » remet chaque livre à sa place d’origine.';
     return S;
-  };
+  });
 }

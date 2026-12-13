@@ -236,12 +236,10 @@ function fiche92(b) {
   // l'image est préparée en avance : le partage part sans attendre (et garde le « geste » sur iPhone)
   if (R92.direct && R92.img && canFiles92()) setTimeout(() => { const cur = books.find(x => x.id === b.id); if (cur && $('#dBody')) image92(cur); }, 900);
 }
-{ const before = openBook;
-  openBook = function (idOrBook, isNew) {
-    const r = before.apply(this, arguments);
-    try { const b = isNew ? null : books.find(x => x.id === (idOrBook && idOrBook.id || idOrBook)); if (b) fiche92(b); } catch (e) { console.warn('SCANIBOOK V2.92 fiche', e); }
-    return r;
-  }; }
+{
+  ficheApres(function (idOrBook, isNew) {
+  try { const b = isNew ? null : books.find(x => x.id === (idOrBook && idOrBook.id || idOrBook)); if (b) fiche92(b); } catch (e) { console.warn('SCANIBOOK V2.92 fiche', e); }
+}); }
 if (typeof TOOLS58 !== 'undefined' && !TOOLS58.notice.includes('#bReco92')) TOOLS58.notice.push('#bReco92');
 if (typeof NOTICE78 !== 'undefined' && !NOTICE78.includes('#bReco92')) NOTICE78.push('#bReco92');
 if (typeof LAB78 !== 'undefined') { LAB78.bReco85 = 'Conseiller (envoi direct, image 3D)'; LAB78.bReco92 = 'Conseiller… (choisir, petit mot)'; }
@@ -256,9 +254,8 @@ if (typeof IC60 !== 'undefined') IC60.bReco92 = 'reco85';
 
 /* ---------- Aide intégrée et visite guidée ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore92 = themes51;
-  themes51 = function () {
-    const T = themesBefore92(), all = T.flatMap(t => t.topics || []), p = all.find(x => x.k85);
+  aide51(function (T51) {
+    const T = T51, all = T.flatMap(t => t.topics || []), p = all.find(x => x.k85);
     if (p && !p.k92) { p.k92 = true; p.v = [...(p.v || []), '2.92'];
       p.t = 'Conseiller un livre (Messages, Mail) avec une image 3D'; p.s = 'Un appui : partage direct · appui long : choisir, petit mot';
       p.kw += ' image 3d photo perspective partage direct appui long';
@@ -267,14 +264,13 @@ if (typeof themes51 === 'function') {
         {x: 'Appui long sur « Conseiller » (ou livre 3D › Notice › « Conseiller… (choisir, petit mot) ») : la fenêtre s’ouvre pour choisir la personne, écrire le petit mot (il est retenu pour les envois directs), vouvoyer, voir l’aperçu de l’image 3D, ou décocher « Envoi direct ».', prep: () => zoomMenu62('notice'), sel: ['#zoom55 .z60-item[data-t58="bReco92"]', '#zoom55 .z60-menu']});
     }
     return T;
-  };
+  });
 }
 if (typeof steps41 === 'function') {
-  const stepsBefore92 = steps41;
-  steps41 = function () {
-    const S = stepsBefore92.apply(this, arguments);
+  visite41(function (S41) {
+    const S = S41;
     const d = S.find(s => /fiche/i.test(s.t || '') || /fiche/i.test(s.x || ''));
     if (d && !/Conseiller/.test(d.x)) d.x += ' « Conseiller » envoie le livre (avec son image 3D) par Messages ou Mail en un appui.';
     return S;
-  };
+  });
 }

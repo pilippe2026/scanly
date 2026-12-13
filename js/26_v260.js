@@ -66,13 +66,12 @@ window.addEventListener('keydown', e => {
 }, true);
 /* Aide intégrée : le zoom 3D et ses outils (sujet ajouté une seule fois, même si l'aide en contient déjà un) */
 if (typeof themes51 === 'function') {
-  const themesBefore60 = themes51;
-  themes51 = function () {
-    const T = themesBefore60(), st = T.find(t => t.k === 'start') || T[0];
+  aide51(function (T51) {
+    const T = T51, st = T.find(t => t.k === 'start') || T[0];
     const has = T.some(t => (t.topics || []).some(p => /zoom3d/.test(p.kw || '')));
     if (st && !has) st.topics.splice(2, 0, {t: 'Voir un livre en grand, en 3D', s: 'Le faire tourner, outils tranche et couverture', kw: 'zoom3d zoom agrandir 3d tourner livre couverture dos tranche outils detourer redresser',
       steps: [{x: 'Dans la fiche, touchez (ou cliquez) le livre : il s’affiche en grand et en volume. Glissez pour le faire tourner (couverture, tranche, dos). Sous le livre, touchez « Tranche » ou « Couverture » : la liste de leurs outils s’ouvre, choisissez celui qu’il vous faut. Touchez ailleurs (ou Échap) pour revenir à la fiche.',
         prep: () => fiche51('#b3v'), sel: ['#b3v', '#drawer .det-top', '#drawer']}]});
     return T;
-  };
+  });
 }

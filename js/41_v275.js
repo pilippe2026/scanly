@@ -100,20 +100,18 @@ const COV75 = {src: new Map(), busy: false, done: 0, fail: 0, timer: 0, lastInpu
 
 /* ---------- Aide (V2.61 : chaque version est expliquée) ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore75 = themes51;
-  themes51 = function () {
-    const T = themesBefore75(), p = T.flatMap(t => t.topics || []).find(x => x.k69);
+  aide51(function (T51) {
+    const T = T51, p = T.flatMap(t => t.topics || []).find(x => x.k69);
     if (p && !p.s75) { p.s75 = true; p.v = [...new Set([...(p.v || []), '2.75'])]; p.kw += ' enregistree hors ligne connexion internet site panne lente apparition';
       p.steps = [...p.steps, {x: 'Depuis la V2.75, chaque couverture trouvée sur Internet est enregistrée une fois sur l’appareil (compressée, 10 à 40 Ko) : elle s’affiche tout de suite, même sans connexion ou si le site d’origine est en panne. Les couvertures déjà présentes sont récupérées peu à peu, en arrière-plan, quand vous ne touchez pas l’écran. Ce compteur indique où on en est.', prep: () => settings51('#pCov75'), sel: '#pCov75'}]; }
     return T;
-  };
+  });
 }
 /* ---------- Visite guidée ---------- */
 if (typeof steps41 === 'function') {
-  const stepsBefore75 = steps41;
-  steps41 = function () {
-    const S = stepsBefore75.apply(this, arguments), d = S.find(s => s.t === 'Ajouter des livres');
+  visite41(function (S41) {
+    const S = S41, d = S.find(s => s.t === 'Ajouter des livres');
     if (d && !/sans connexion/.test(d.x)) d.x += ' Les couvertures trouvées sont enregistrées sur l’appareil : elles restent visibles sans connexion.';
     return S;
-  };
+  });
 }

@@ -203,9 +203,8 @@ $('#fabCam').onclick = () => openScan();
 /* ---------- Aide intégrée + visite guidée ---------- */
 const HELP91 = 'En sortant d’un outil (Tranche, Couverture ou Notice), par ✕, Fermer, Enregistrer, un appui à côté de la fenêtre ou Échap, vous revenez toujours à la fiche ouvrage, mise à jour. Échap ferme seulement l’outil ; un deuxième Échap ferme la fiche.';
 if (typeof themes51 === 'function') {
-  const themesBefore91 = themes51;
-  themes51 = function () {
-    const T = themesBefore91.apply(this, arguments), all = T.flatMap(t => t.topics || []);
+  aide51(function (T51) {
+    const T = T51, all = T.flatMap(t => t.topics || []);
     for (const tp of all) for (const st of tp.steps || []) if (typeof st.x === 'string' && /vous revenez au livre 3D, sur la même face\./.test(st.x)) {
       st.x = st.x.replace('En sortant d’un outil, vous revenez au livre 3D, sur la même face.', 'En sortant d’un outil, vous revenez à la fiche ouvrage.');
       tp.v = [...new Set([...(tp.v || []), '2.91'])];
@@ -224,14 +223,13 @@ if (typeof themes51 === 'function') {
       p.v = [...new Set([...(p.v || []), '2.91'])];
     }
     return T;
-  };
+  });
 }
 if (typeof steps41 === 'function') {
-  const stepsBefore91 = steps41;
-  steps41 = function () {
-    const S = stepsBefore91.apply(this, arguments);
+  visite41(function (S41) {
+    const S = S41;
     const d = S.find(s => /fiche/i.test(s.t || '') || /fiche/i.test(s.x || ''));
     if (d && !/revenez à la fiche/.test(d.x)) d.x += ' En sortant d’un outil, vous revenez à la fiche.';
     return S;
-  };
+  });
 }

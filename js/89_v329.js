@@ -71,9 +71,8 @@ CARDS325.addEventListener?.('change', () => { if ($('#v-list')?.classList.contai
 
 /* ---------- Aide intégrée ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore325 = themes51;
-  themes51 = function () {
-    const T = themesBefore325.apply(this, arguments), all = T.flatMap(t => t.topics || []);
+  aide51(function (T51) {
+    const T = T51, all = T.flatMap(t => t.topics || []);
     if (all.some(p => p.knav329)) return T;
     const th = T.find(t => t.k === 'start') || T[0];
     const more = async () => { if (typeof tabs51 === 'function' && tabs51()) { openMore325(); await new Promise(r => setTimeout(r, 300)); } };
@@ -87,5 +86,5 @@ if (typeof themes51 === 'function') {
         {x: 'Sur téléphone, la pièce 3D se cadre toute seule sur le meuble : les tranches sont lisibles sans zoomer. Pincez pour zoomer davantage ; « Tout voir » (menu Vue) montre la pièce entière.', prep: async () => { try { setView('lib'); } catch (e) {} }, sel: ['#unit', '#viewport']}
       ]});
     return T;
-  };
+  });
 }

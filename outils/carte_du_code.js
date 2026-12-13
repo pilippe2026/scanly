@@ -23,6 +23,12 @@ for (const f of files) {
     (layers[n] = layers[n] || []).push({f, line: s.slice(0, m.index).split('\n').length + 1, kind: wrap ? 'enveloppe' : 'REMPLACE'});
   }
 }
+// 3. crochets du socle V3.30 (aide51, visite41, ficheAvant, ficheApres) : des enregistrements, pas des surcouches
+const hooks = {};
+for (const f of files.filter(f => !/^(03|14|19)_/.test(f))) for (const m of src[f].matchAll(/\b(aide51|sujet51|visite41|ficheAvant|ficheApres)\(/g))
+  if (!/function\s*$/.test(src[f].slice(Math.max(0, m.index - 9), m.index))) (hooks[f] = hooks[f] || []).push(m[1]);
+module.exports = {files, decl, layers, hooks, src};
+if (require.main !== module) return;
 const title = f => {
   const head = src[f].slice(0, 1500).split('\n').slice(0, 6).join(' ');
   const m = head.match(/V\d\.\d\d\s*[–-]\s*([^\n*]+?)(?:\s{2,}|\s*\*|$)/) || head.match(/\/\*\s*([^\n*]{6,120})/);
@@ -36,6 +42,8 @@ out += `Générée par \`node outils/carte_du_code.js\` (${files.length} fichier
 out += '## Fonctions les plus modifiées\n\nPour changer l’une d’elles, lire TOUTES ses couches dans l’ordre.\n\n| Fonction | Déclarée dans | Couches (ordre de chargement) |\n|---|---|---|\n';
 for (const [n, L] of Object.entries(layers).sort((a, b) => b[1].length - a[1].length).filter(([, L]) => L.length >= 2))
   out += `| \`${n}\` | ${decl[n]} | ${L.map(x => `${x.f}:${x.line}${x.kind === 'REMPLACE' ? ' (REMPLACE)' : ''}`).join(' → ')} |\n`;
+const nh = Object.values(hooks).flat();
+out += `\n## Crochets (socle V3.30)\n\nL’aide, la visite guidée et la fiche ne se modifient plus par surcouche : chaque version s’enregistre avec \`aide51(fn)\` / \`sujet51(thème, sujet)\` (js/19_v251.js), \`visite41(fn)\` (js/14_v241.js), \`ficheAvant(fn)\` / \`ficheApres(fn)\` (js/03_fiche.js). ${nh.filter(x => /aide|sujet/.test(x)).length} compléments d’aide, ${nh.filter(x => x === 'visite41').length} de visite guidée, ${nh.filter(x => /fiche/.test(x)).length} crochets de fiche.\n`;
 out += '\n## Fichiers\n\n| Fichier | Taille | Sujet | Surcouches posées |\n|---|---|---|---|\n';
 for (const f of files) {
   const mine = Object.entries(layers).flatMap(([n, L]) => L.filter(x => x.f === f).map(x => n + (x.kind === 'REMPLACE' ? ' (remplace)' : '')));

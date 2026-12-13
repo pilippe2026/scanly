@@ -185,9 +185,8 @@ document.addEventListener('change', e => { if (e.target && e.target.id === 'pIsb
 
 /* ---------- Aide intégrée ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore319 = themes51;
-  themes51 = function () {
-    const T = themesBefore319.apply(this, arguments), all = T.flatMap(t => t.topics || []);
+  aide51(function (T51) {
+    const T = T51, all = T.flatMap(t => t.topics || []);
     const p86 = all.find(p => p.k86), p300 = all.find(p => p.k300);
     if (p86 && !p86.k319) { p86.k319 = true; p86.v = [...new Set([...(p86.v || []), '3.19'])]; p86.kw += ' bnf serie tome collection sans ia quota';
       p86.steps.splice(1, 0, {x: 'D’abord sans IA : SCANIBOOK cherche le livre à la BnF par sa série, son numéro de tome et son auteur (le titre d’un tome est souvent différent de celui de la série). L’ISBN trouvé donne la couverture ; l’éditeur et l’année sont corrigés d’après la notice (↶ annule). L’IA (clé Gemini) ne sert qu’ensuite, si la BnF ne connaît pas le livre.'}); }
@@ -196,5 +195,5 @@ if (typeof themes51 === 'function') {
     if (p300 && !p300.k319) { p300.k319 = true; p300.v = [...new Set([...(p300.v || []), '3.19'])]; p300.kw += ' isbn manquant bnf pourquoi peu de dos';
       p300.steps.push({x: 'Le dos se cherche avec l’ISBN : un livre sans ISBN n’a pas de dos. En arrière-plan, SCANIBOOK complète les ISBN manquants depuis la BnF (série, tome, auteur), puis cherche leur dos. Les sites marchands n’ont une photo du dos que pour une partie des livres : pour les autres, photographiez le dos (« Ajouter le dos du livre »). Paramètres montre combien de livres n’ont pas d’ISBN.'}); }
     return T;
-  };
+  });
 }

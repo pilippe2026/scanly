@@ -61,9 +61,8 @@ function imgWanted304() { return !window.showSaveFilePicker && (IS_IOS || docume
 
 /* ---------- Aide « ? » : le menu Outils ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore304 = themes51;
-  themes51 = function () {
-    const T = themesBefore304.apply(this, arguments), th = T.find(t => t.k === 'order');
+  aide51(function (T51) {
+    const T = T51, th = T.find(t => t.k === 'order');
     if (th && !th.topics.some(p => p.k304)) th.topics.unshift({k304: true, v: ['3.04'], t: 'Le menu Outils (clé à molette)', s: 'Sélection, Ranger, Imports, Image, Mettre à jour',
       kw: 'outils cle molette menu barre bas selection ranger imports image mettre a jour un seul appui',
       steps: [
@@ -71,5 +70,5 @@ if (typeof themes51 === 'function') {
         {x: '« Sélection » coche des livres ; « Ranger » trie le meuble (ou chaque meuble de la vue d’ensemble) ; « Imports » retrouve chaque photo importée ; « Mettre à jour » compare une nouvelle photo d’étagère avec votre bibliothèque.', prep: () => dd51(DD51.tools), sel: '#camBar [data-act="sort"]'},
         {x: '« Image » dessine la bibliothèque affichée. Sur iPhone et iPad, l’image s’affiche : touchez « Partager / Enregistrer » puis « Enregistrer l’image » pour la garder dans Photos.', prep: () => dd51(DD51.tools), sel: '#camBar [data-act="shot"]'}]});
     return T;
-  };
+  });
 }

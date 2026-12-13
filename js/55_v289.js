@@ -118,17 +118,16 @@ window.addEventListener('click', e => { const btn = e.target.closest && e.target
     } catch (e) {}
     return u;
   }; }
-{ const ob89 = openBook;
-  openBook = function () { const r = ob89.apply(this, arguments);
-    try { const bt = $('#dBody #bCoverFind69'); const b = books.find(x => x.id === NAV.cur); if (bt && !bt.disabled && cfg.key && b && !b.backCover) bt.textContent = T28('Chercher la couverture et le dos sur Internet'); } catch (e) {}
-    return r; }; }
+{
+  ficheApres(function () {
+  try { const bt = $('#dBody #bCoverFind69'); const b = books.find(x => x.id === NAV.cur); if (bt && !bt.disabled && cfg.key && b && !b.backCover) bt.textContent = T28('Chercher la couverture et le dos sur Internet'); } catch (e) {}
+}); }
 
 /* ---------- Aide intégrée + visite guidée ---------- */
 const HELP89 = 'Dans la fiche, « Enregistrer » enregistre vos modifications et vous laisse sur la fiche : le bouton affiche « ✓ Enregistré ». Pour sortir, touchez la croix ✕ en haut, « ‹ Retour », ou touchez à côté de la fiche. S’il reste des modifications non enregistrées, SCANIBOOK propose de les enregistrer avant de fermer.';
 if (typeof themes51 === 'function') {
-  const themesBefore89 = themes51;
-  themes51 = function () {
-    const T = themesBefore89.apply(this, arguments), all = T.flatMap(t => t.topics || []);
+  aide51(function (T51) {
+    const T = T51, all = T.flatMap(t => t.topics || []);
     const p = all.find(x => x.k78);
     if (p && p.steps && !p.steps.some(s => s.s89)) {
       p.steps.push({s89: true, x: HELP89, prep: async () => { if (typeof Z55 !== 'undefined' && Z55.open && typeof closeZoom55 === 'function') closeZoom55(); if (typeof fiche51 === 'function') await fiche51('#bSave'); $('#drawer #bSave')?.scrollIntoView({block: 'center'}); }, sel: ['#drawer #bSave', '#dClose']});
@@ -142,14 +141,13 @@ if (typeof themes51 === 'function') {
       p86.v = [...new Set([...(p86.v || []), '2.89'])];
     }
     return T;
-  };
+  });
 }
 if (typeof steps41 === 'function') {
-  const stepsBefore89 = steps41;
-  steps41 = function () {
-    const S = stepsBefore89.apply(this, arguments);
+  visite41(function (S41) {
+    const S = S41;
     const d = S.find(s => /fiche/i.test(s.t || '') || /fiche/i.test(s.x || ''));
     if (d && !/✓ Enregistré/.test(d.x)) d.x += ' « Enregistrer » garde la fiche ouverte (« ✓ Enregistré ») ; on la ferme avec ✕ ou en touchant à côté.';
     return S;
-  };
+  });
 }

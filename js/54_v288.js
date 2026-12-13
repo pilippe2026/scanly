@@ -29,14 +29,13 @@
 
 /* ---------- Aide intégrée ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore87 = themes51;
-  themes51 = function () {
-    const T = themesBefore87(), all = T.flatMap(t => t.topics || []);
+  aide51(function (T51) {
+    const T = T51, all = T.flatMap(t => t.topics || []);
     const dec = all.find(p => /^decor univers theme ambiance/.test(p.kw || ''));
     if (dec && dec.steps && !dec.steps.some(s => s.s88)) {
       dec.steps.push({s88: true, x: 'Sur iPhone et iPad, la vue d’ensemble est dessinée plus légèrement (livres à plat, voile de nuit sur l’écran seulement) : elle s’ouvre sans faire redémarrer l’application, même avec plusieurs centaines de livres et des ambiances différentes par meuble.'});
       dec.v = [...new Set([...(dec.v || []), '2.88'])];
     }
     return T;
-  };
+  });
 }

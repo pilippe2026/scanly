@@ -105,9 +105,8 @@ const DESC323 = {MAX: 12, DAY: 86400000, running: false,
 
 /* ---------- Aide intégrée ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore323 = themes51;
-  themes51 = function () {
-    const T = themesBefore323.apply(this, arguments), all = T.flatMap(t => t.topics || []);
+  aide51(function (T51) {
+    const T = T51, all = T.flatMap(t => t.topics || []);
     const fiche323 = async full => { const b = books.find(x => !x.wish) || books[0]; if (!b || typeof openBook !== 'function') return;
       if (full) { localStorage.setItem('scanly_fiche312', 'full'); if (typeof F312 !== 'undefined') F312.simple = false; if (typeof apply312 === 'function') apply312(); }
       openBook(b.id); await new Promise(r => setTimeout(r, 600));
@@ -134,5 +133,5 @@ if (typeof themes51 === 'function') {
     const ph = all.find(p => p.k321 || (p.steps || []).some(s => /Photographier : le dos/.test(s.x || '')));
     if (ph) ph.v = [...new Set([...(ph.v || []), '3.23'])];
     return T;
-  };
+  });
 }

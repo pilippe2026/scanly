@@ -55,7 +55,18 @@ function initViewer() {
 const origDiff = b => b.orig && (b.orig.caseId !== (b.caseId || null) || b.orig.row !== (b.row || 1) || b.orig.position !== b.position);
 /* V3.26 : étoiles vides en contour (☆) + « Pas encore noté » tant qu'aucune note n'est donnée */
 function paintStars326(r) { $$('#bStars b').forEach(x => { const on = +x.dataset.r <= r; x.classList.toggle('on', on); x.textContent = on ? '★' : '☆'; x.setAttribute('aria-checked', on); }); const n = $('#bStars .nr326'); if (n) n.hidden = !!r; }
+/* Socle V3.30 : les versions suivantes complètent la fiche par ficheAvant(fn) / ficheApres(fn) au lieu
+   d'empiler des surcouches d'openBook (il y en avait 20). fn reçoit les mêmes arguments qu'openBook.
+   « avant » : la dernière enregistrée passe en premier (comme une surcouche) ; « après » : dans l'ordre de chargement. */
+const FICHE_CROCHETS = {avant: [], apres: []};
+function ficheAvant(fn) { FICHE_CROCHETS.avant.unshift(fn); }
+function ficheApres(fn) { FICHE_CROCHETS.apres.push(fn); }
 function openBook(idOrBook, isNew = false, nav = false) {
+  for (const f of FICHE_CROCHETS.avant) try { f.apply(this, arguments); } catch (e) { console.warn('SCANIBOOK fiche (avant)', e); }
+  try { openBookBase.apply(this, arguments); }
+  finally { for (const f of FICHE_CROCHETS.apres) try { f.apply(this, arguments); } catch (e) { console.warn('SCANIBOOK fiche (après)', e); } }
+}
+function openBookBase(idOrBook, isNew = false, nav = false) {
   if(drawerCleanup19){drawerCleanup19();drawerCleanup19=null;}
   const b = isNew ? idOrBook : books.find(x => x.id === idOrBook); if (!b) return;
   if (!nav && !$('#drawer').classList.contains('on')) NAV.list = isNew ? null : navList();

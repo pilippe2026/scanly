@@ -77,8 +77,10 @@ function banner83() {
     <button type="button" class="btn p sm" data-d83k="1">✓ ${tr72('Garder celle-ci')}</button></div>`;
   if (body.firstChild !== el) body.insertBefore(el, body.firstChild);
 }
-{ const prevOB = openBook;
-  openBook = function () { const r = prevOB.apply(this, arguments); try { banner83(); setTimeout(banner83, 0); } catch (e) {} return r; }; }
+{
+  ficheApres(function () {
+  try { banner83(); setTimeout(banner83, 0); } catch (e) {}
+}); }
 document.addEventListener('click', async e => {
   const t = e.target.closest && e.target.closest('#dup83 [data-d83],#dup83 [data-d83k]'); if (!t) return;
   e.preventDefault(); e.stopPropagation();
@@ -105,9 +107,8 @@ document.addEventListener('click', async e => {
 
 /* ---------- Aide intégrée ---------- */
 if (typeof themes51 === 'function') {
-  const themesBefore83 = themes51;
-  themes51 = function () {
-    const T = themesBefore83(), all = T.flatMap(t => t.topics || []);
+  aide51(function (T51) {
+    const T = T51, all = T.flatMap(t => t.topics || []);
     if (!all.some(p => p.k83)) {
       const dup = all.find(p => /doublon/i.test(p.kw || '') || /doublon/i.test(p.t || ''));
       const host = T.find(t => (t.topics || []).includes(dup)) || T[0];
@@ -118,5 +119,5 @@ if (typeof themes51 === 'function') {
         steps: [{x: 'À l’ouverture, un écran ScaniBook animé s’affiche le temps de préparer votre bibliothèque et son décor, puis s’efface : la pièce apparaît déjà prête, sans écran vide.'}]});
     }
     return T;
-  };
+  });
 }
