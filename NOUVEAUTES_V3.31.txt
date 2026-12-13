@@ -1,0 +1,18 @@
+SCANIBOOK V3.31 – Nouveautés
+============================
+
+Listes de choix par ordre alphabétique
+
+- Toutes les listes de choix sont maintenant classées par ordre alphabétique : type, genre,
+  format, statut, auteur, meuble, étiquette, dans la fiche du livre, les filtres, l'ajout,
+  le scan, l'import et la barre de sélection de la pièce 3D.
+- Le tri suit la langue de l'application et ignore accents et majuscules (« À lire » se range
+  avec les A) ; les nombres sont dans l'ordre naturel (T2 avant T10).
+- Les entrées spéciales gardent leur place : « Tous… », « Aucun », « — » ou « Non rangé » en
+  haut ; « Autre », « ＋ Nouveau genre… », « Nouveau meuble… » et les vues spéciales
+  (« À identifier », « Souhaits ») en bas.
+- Les listes qui ont un ordre logique ne changent pas : tri, années, priorité, taille du livre,
+  réglages, univers (rangés par catégorie).
+- Un nouveau type ou genre se range tout de suite à sa place alphabétique.
+- Le choix déjà fait dans une liste est conservé.
+- Aide « ? » : nouveau sujet « Listes de choix par ordre alphabétique ».
