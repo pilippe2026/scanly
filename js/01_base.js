@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '3.31';
+const VERSION = '3.32';
 /* V3.25 : politique de sécurité (CSP, index.html) : plus d'attribut onerror="…" dans le HTML produit.
    <img data-oe="rm"> disparaît si l'image ne charge pas ; <img data-oe="ph" data-ph="…"> est remplacée par son HTML de secours. */
 document.addEventListener('error', e => { const t = e.target; if (!t || t.tagName !== 'IMG' || !t.dataset || !t.dataset.oe) return;
@@ -132,6 +132,50 @@ function ask312(msg, o = {}) {
   });
 }
 function toast(m, ms = 2800) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), ms); }
+/* V3.32 : ce qui se passe se voit. Chaque recherche (bases de livres, BnF, couvertures, IA) s'inscrit ici le temps
+   qu'elle dure : act332(libellé, {job, bg}) → {step(texte), end()}. Au-delà de 0,7 s, une pastille « ⟳ Recherche… »
+   apparaît : dans la fiche ouverte, dans la fenêtre ouverte, sinon en bas de l'écran. Le bouton qui a lancé la
+   recherche tourne (.busy332) jusqu'à la fin. Les travaux de fond (bg) restent discrets (pastille d'en-tête habituelle). */
+const ACT332 = {seq: 0, L: new Map(), clickAt: 0, chainAt: 0, btn: null, soon: 0, tick: 0};
+const HOST332 = [[/books\.googleapis|googleapis\.com\/books/, 'Google Books'], [/openlibrary\.org/, 'Open Library'], [/bnf\.fr/, 'BnF'], [/wikidata/, 'Wikidata'],
+  [/sudoc|idref/, 'Sudoc'], [/loc\.gov/, 'Library of Congress'], [/dnb\.de/, 'DNB'], [/archive\.org/, 'Internet Archive'], [/crossref/, 'Crossref'], [/europeana/, 'Europeana'],
+  [/viaf/, 'VIAF'], [/amazon|leclerc|centprod/, 'Couverture']];
+const host332 = url => { const u = String(url || ''), m = HOST332.find(([r]) => r.test(u)); return m ? m[1] : ''; };
+function act332(label, o = {}) {
+  const now = Date.now(), id = ++ACT332.seq, live = [...ACT332.L.values()];
+  const user = !!o.job || (!o.bg && (now - ACT332.clickAt < 3000 || now - ACT332.chainAt < 1500 || live.some(a => a.user)));
+  const a = {id, label: String(label || ''), step: '', t: now, job: !!o.job, hint: o.hint || '', user, btn: null};
+  const bt = ACT332.btn; if (user && bt && now - ACT332.clickAt < 600 && bt.isConnected && !bt.matches('#bSave,.x,[data-close]')) { a.btn = bt; bt.classList.add('busy332'); bt.setAttribute('aria-busy', 'true'); }
+  ACT332.L.set(id, a); paint332soon(); let done = false;
+  return {
+    step(s) { a.step = String(s || ''); paint332soon(); },
+    end() { if (done) return; done = true; ACT332.L.delete(id); if (a.user) ACT332.chainAt = Date.now();
+      if (a.btn && ![...ACT332.L.values()].some(x => x.btn === a.btn)) { a.btn.classList.remove('busy332'); a.btn.removeAttribute('aria-busy'); }
+      paint332soon(); }
+  };
+}
+const busy332 = () => [...ACT332.L.values()].some(a => a.user);
+document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('button,.btn'); ACT332.clickAt = Date.now(); ACT332.btn = b || null; }, true);
+function paint332soon() { if (!ACT332.soon) ACT332.soon = setTimeout(() => { ACT332.soon = 0; paint332(); }, 120); }
+function paint332() {
+  const L = [...ACT332.L.values()].filter(a => a.user), now = Date.now(); let el = document.getElementById('act332');
+  if (!L.length) { if (el) el.remove(); clearInterval(ACT332.tick); ACT332.tick = 0; return; }
+  const t0 = Math.min(...L.map(a => a.t));
+  if (now - t0 < 700) { setTimeout(paint332soon, 720 - (now - t0)); return; }   // recherche rapide : rien ne clignote
+  if (!ACT332.tick) ACT332.tick = setInterval(paint332, 1000);
+  const job = L.filter(a => a.job).pop(), top = job || L[L.length - 1], tr = s => (typeof T28 === 'function' ? T28(s) : s);
+  const dr = document.getElementById('drawer'), md = document.getElementById('modal');
+  const host = (dr && dr.classList.contains('on') && document.getElementById('dBody')) || (md && md.classList.contains('on') && document.querySelector('#mbox .mbody')) || document.body;
+  if (!el || el.parentNode !== host) { if (el) el.remove(); el = document.createElement('div'); el.id = 'act332'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); el.setAttribute('data-no-i18n', '');
+    el.innerHTML = '<span class="spin"></span><span class="t332"></span><span class="n332"></span><small class="h332"></small>'; if (host === document.body) host.appendChild(el); else host.prepend(el); }
+  el.className = host === document.body ? 'fl332' : 'in332';
+  const step = String(top.step || '').replace(/…+$/, '').trim(), others = L.length - 1 - (job ? L.filter(a => !a.job && a.t >= job.t).length : 0);
+  el.querySelector('.t332').textContent = tr(top.label) + (step ? ' · ' + tr(step) : '') + '…';
+  el.querySelector('.n332').textContent = Math.round((now - t0) / 1000) + ' s' + (others > 0 ? ' · +' + others : '');
+  const h = el.querySelector('.h332'), hint = job && job.hint && host.id === 'dBody' ? tr(job.hint) : ''; h.textContent = hint; h.hidden = !hint;
+  /* la fenêtre affiche déjà sa propre progression (ex. lecture des tranches) : pas de deuxième sablier */
+  el.hidden = host !== document.body && [...host.querySelectorAll('.spin')].some(s => !el.contains(s) && s.offsetParent);
+}
 /* V3.26 : gestionnaire de messages unique (MSG326). toast() = retour immédiat d'une action (inchangé).
    tip326(texte, durée, clé) = astuce ou rappel NON urgent ; nudge326(élément) = carte de proposition (ex. couvertures manquantes).
    Les deux attendent un écran libre : pas de fiche, fenêtre, aide, visite guidée, zoom 3D, accueil, glisser-déposer ni saisie au clavier,
@@ -324,7 +368,7 @@ function updUndoBtns() { const u = $('#bUndo'), r = $('#bRedo'); if (!u) return;
 /* ---------- Performance ---------- */
 const PERF = {aiCalls: 0, aiMs: 0, waitMs: 0, reset() { this.aiCalls = 0; this.aiMs = 0; this.waitMs = 0; }};
 const fmtDur = ms => ms < 60000 ? Math.max(1, Math.round(ms / 1000)) + ' s' : Math.floor(ms / 60000) + ' min ' + String(Math.round(ms % 60000 / 1000)).padStart(2, '0');
-async function fetchT(url, opts = {}, ms = 8000) { const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms); try { return await fetch(url, {...opts, signal: ac.signal}); } finally { clearTimeout(t); } }
+async function fetchT(url, opts = {}, ms = 8000) { const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms), h = host332(url) ? act332(host332(url)) : null; try { return await fetch(url, {...opts, signal: ac.signal}); } finally { clearTimeout(t); if (h) h.end(); } }
 async function pool(items, n, fn) { let i = 0; await Promise.all(Array.from({length: Math.min(n, items.length)}, async () => { while (i < items.length) { const k = i++; try { await fn(items[k], k); } catch (e) { console.warn(e); } } })); }
 
 /* ---------- Gemini ---------- */

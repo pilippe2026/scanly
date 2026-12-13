@@ -59,7 +59,8 @@ async function get84(url, kind = 'json', opt = {}) {
   await slot84();
   try {
     const ac = new AbortController(), tm = setTimeout(() => ac.abort(), opt.ms || 9000);
-    let r; try { r = await fetch(url, {signal: ac.signal, headers: opt.headers || {}}); } finally { clearTimeout(tm); }
+    const h = host332(url) ? act332(host332(url)) : null;   // V3.32
+    let r; try { r = await fetch(url, {signal: ac.signal, headers: opt.headers || {}}); } finally { clearTimeout(tm); if (h) h.end(); }
     if (!r.ok) { const e = new Error('HTTP ' + r.status); e.http = r.status; throw e; }
     const v = kind === 'json' ? await r.json() : await r.text();
     if (BIB84.cache.size > 300) BIB84.cache.delete(BIB84.cache.keys().next().value);
@@ -333,7 +334,8 @@ const on84 = () => localStorage.getItem('scanly_bib84') !== '0';
   isbnLookup = async function (isbn) {
     const r = await lk0.apply(this, arguments);
     if (!on84() || !r || !I84.ok(r.isbn || isbn)) return typeof complete322 === 'function' && r ? complete322(r, isbn, arguments[1], arguments[2] || {}) : r;
-    try { const tmp = {isbn: r.isbn || isbn, title: r.title || '', author: r.author || ''}, R = await bib84(tmp, {});
+    try { if (typeof arguments[1] === 'function') arguments[1]('Bibliothèques nationales…');   // V3.32 : étape affichée
+      const tmp = {isbn: r.isbn || isbn, title: r.title || '', author: r.author || ''}, R = await bib84(tmp, {});
       if (R.pool.length) { const before = {...tmp}; apply84(tmp, R);
         ['title', 'subtitle', 'author', 'publisher', 'year', 'pages', 'series', 'volume', 'description'].forEach(k => { if ((r[k] == null || r[k] === '') && tmp[k] != null && tmp[k] !== '' && tmp[k] !== before[k]) r[k] = tmp[k]; });
         if (!r.cover && tmp.cover) r.cover = tmp.cover;

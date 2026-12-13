@@ -42,7 +42,8 @@ async function coverByIsbn80(isbn) {
   const i13 = cleanIsbn(isbn).length === 10 ? SCANLY_SOURCES.isbn13(cleanIsbn(isbn)) : cleanIsbn(isbn); if (!/^97[89]\d{10}$/.test(i13) || !navigator.onLine) return null;
   const i10 = isbn10of80(i13), L = [`https://covers.openlibrary.org/b/isbn/${i13}-L.jpg?default=false`];
   if (i10 && shopOn325()) L.push(`https://m.media-amazon.com/images/P/${i10}.01._SCLZZZZZZZ_.jpg`, `https://images-na.ssl-images-amazon.com/images/P/${i10}.01.LZZZZZZZ.jpg`);
-  for (const u of L) if (await imgOk80(u)) return u;
+  const h = act332('Couverture');   // V3.32
+  try { for (const u of L) if (await imgOk80(u)) return u; } finally { h.end(); }
   return null;
 }
 { const cf0 = coverFor;
@@ -54,7 +55,7 @@ async function coverByIsbn80(isbn) {
 { const lk0 = isbnLookup;
   isbnLookup = async function (isbn) {
     const r = await lk0.apply(this, arguments);
-    try { if (r && !r.cover && r.isbn) { const u = await coverByIsbn80(r.isbn); if (u) { r.cover = u; r.sources = [...(r.sources || []), 'Couverture par ISBN']; } } } catch (e) {}
+    try { if (r && !r.cover && r.isbn) { if (typeof arguments[1] === 'function') arguments[1]('Couverture…'); const u = await coverByIsbn80(r.isbn); if (u) { r.cover = u; r.sources = [...(r.sources || []), 'Couverture par ISBN']; } } } catch (e) {}
     if (r && r.price != null && !r.priceSource) r.priceSource = 'Google Books';
     return r;
   }; }

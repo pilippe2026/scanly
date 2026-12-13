@@ -154,11 +154,10 @@ function openBarcode(onCode, title = 'Scanner le code-barres ISBN') {
 }
 /* Création d'un livre à partir d'un ISBN (bouton Ajouter un livre) */
 async function newFromIsbn(isbn) {
-  const dup = books.find(x => x.isbn && cleanIsbn(x.isbn) === cleanIsbn(isbn) && !x.wish); if (dup) toast(`Tu possèdes déjà ce livre (${locOf(dup)})`, 5000);
-  toast('Recherche de l\'ISBN ' + isbn + '…', 6000);
-  const r = await isbnLookup(isbn, s => toast('Recherche de l\'ISBN ' + isbn + ' : ' + s, 6000));
-  const b = newBook({caseId: defaultCase()}); applyIsbn(b, r); b.isbn = isbn; if (!r.found) toast('ISBN introuvable' + (r.why322 ? ' (' + r.why322 + ')' : '') + ' : complète la fiche à la main', r.why322 ? 9000 : 5000);
-  else if (r.x322 && r.x322.lu322) toast(T28('Fiche remplie d’après la couverture') + (r.x322.web80 ? ' ' + T28('et le web') : '') + ' : ' + T28('vérifiez puis ajoutez le livre'), 6000);
+  const dup = books.find(x => x.isbn && cleanIsbn(x.isbn) === cleanIsbn(isbn) && !x.wish); if (dup) toast(`Vous possédez déjà ce livre (${locOf(dup)})`, 5000);
+  /* V3.32 : la fiche s'ouvre tout de suite ; la recherche (bases, BnF, couverture, IA) s'y déroule en montrant chaque étape,
+     et « Ajouter à ma bibliothèque » répond immédiatement (la fiche se complète ensuite toute seule). */
+  const b = newBook({caseId: defaultCase()}); b.isbn = isbn;
   closeModal(); openBook(b, true);
 }
 
