@@ -13,7 +13,8 @@
    comme la lecture IA, en fait partie, jusqu'au geste suivant).
    - ↶ annule l'étape, ↷ la rétablit ; Ctrl/Cmd+Z, Ctrl+Y, Cmd+Maj+Z au clavier.
    - Hors de la pièce 3D (fiche, outils, listes, paramètres, zoom 3D, iPhone couché…), la même
-     flèche ↶ flotte en bas à gauche : elle n'apparaît que lorsqu'il y a quelque chose à annuler.
+     flèche ↶ flotte en bas à gauche. V3.33 : seulement pendant 8 s après une modification ou une
+     annulation (plus jamais au démarrage, sur l'aide ou pour une mise à jour automatique).
    - Mémoire bornée (V2.52) : 40 étapes et 6 Mo (20 étapes / 2,5 Mo en mode économie). Le
      journal survit au rechargement (base séparée « SCANLY_Undo70 », les clés existantes ne
      changent pas) et n'est jamais synchronisé. Une synchronisation reçue, une restauration ou
@@ -43,6 +44,7 @@ const J70 = (() => {
     const g = J.cur || newGroup(), k = st + '\u0001' + id;
     if (g.ops.has(k)) return;
     g.ops.set(k, {k, st, id, b: before === undefined ? null : before, n: sizeOf(before)});
+    if (g.label !== 'Mise à jour automatique') flash(); // V3.33 : la flèche flottante ne se montre qu'après une vraie modification
     mark(g);
   }
   function mark(g) { J.dirty.add(g.id); save(); paint(); }
@@ -139,7 +141,7 @@ const J70 = (() => {
     gesture('', 0); J.cur = null;
     const g = from.pop(); if (!g) { paint(); return null; }
     let p; running = p = (async () => { const inv = await apply(g); J.gone.add(g.id); to.push(inv); J.dirty.add(inv.id); return inv; })();
-    try { const inv = await p; save(); paint(); done(inv); return inv; }
+    try { const inv = await p; flash(0, from === J.undo ? 'r' : 'u'); save(); paint(); done(inv); return inv; }
     catch (e) { console.warn('SCANIBOOK V2.70', e); from.push(g); paint(); toast('Annulation impossible : ' + (e && e.message || e)); return null; }
     finally { running = null; }
   }
@@ -183,7 +185,7 @@ const J70 = (() => {
   function makeFab() {
     if (fab || !document.body) return fab;
     fab = document.createElement('div'); fab.id = 'undo70'; fab.className = 'undo70';
-    fab.innerHTML = '<button type="button" id="fUndo70" aria-label="Annuler">↶</button><button type="button" id="fRedo70" aria-label="Rétablir">↷</button>';
+    fab.innerHTML = '<button type="button" id="fUndo70" aria-label="Annuler">↶<span class="l333"></span></button><button type="button" id="fRedo70" aria-label="Rétablir">↷<span class="l333"></span></button>';
     document.body.appendChild(fab);
     fab.querySelector('#fUndo70').onclick = e => { e.stopPropagation(); undo70(); };
     fab.querySelector('#fRedo70').onclick = e => { e.stopPropagation(); redo70(); };
@@ -214,6 +216,10 @@ const J70 = (() => {
     f.style.bottom = 'auto'; f.style.right = 'auto'; f.style.left = Math.round(left) + 'px'; f.style.top = Math.round(hr.top + (hr.height - f.getBoundingClientRect().height) / 2) + 'px';
     return true;
   }
+  /* V3.33 : hors de la pièce 3D, la flèche n'apparaît que FLASH_MS après une modification (ou une annulation), jamais au démarrage */
+  let flashT = 0;
+  function flash(ms, kind) { J.kind = kind || 'u'; J.flash = Date.now() + (ms || J.FLASH_MS); clearTimeout(flashT); flashT = setTimeout(paint, J.flash - Date.now() + 60); }
+  J.FLASH_MS = 8000; J.flash = 0;
   function paint() { cancelAnimationFrame(paintT); paintT = requestAnimationFrame(paintNow); }
   function paintNow() {
     const lu = J.undo[J.undo.length - 1], lr = J.redo[J.redo.length - 1];
@@ -221,13 +227,18 @@ const J70 = (() => {
     if (u) { u.disabled = !lu; u.title = lu ? 'Annuler : ' + lu.label + ' (Ctrl+Z)' : 'Rien à annuler'; u.setAttribute('aria-label', u.title); }
     if (r) { r.disabled = !lr; r.title = lr ? 'Rétablir : ' + lr.label + ' (Ctrl+Y)' : 'Rien à rétablir'; r.setAttribute('aria-label', r.title); }
     const f = makeFab(); if (!f) return;
-    const show = !!(lu || lr) && !barVisible() && !($('#help51') && $('#help51').classList.contains('on'));
-    f.classList.toggle('on', show);
-    f.classList.remove('head70'); f.style.top = f.style.left = f.style.right = '';
-    if (show && !inHead(f)) dodge(f); else if (!show) f.style.bottom = '';
+    const show = !!(lu || lr) && Date.now() < J.flash && !barVisible() && !($('#help51') && $('#help51').classList.contains('on'));
     const fu = f.querySelector('#fUndo70'), fr = f.querySelector('#fRedo70');
     fu.disabled = !lu; fu.title = lu ? 'Annuler : ' + lu.label : 'Rien à annuler';
     fr.hidden = !lr; fr.title = lr ? 'Rétablir : ' + lr.label : '';
+    /* V3.33 : la pastille dit ce qu'elle annule (ou rétablit, juste après une annulation) ; écrit AVANT dodge (largeur) */
+    const cut = t => t.length > 28 ? t.slice(0, 27) + '…' : t;
+    fu.querySelector('.l333').textContent = show && J.kind !== 'r' && lu ? 'Annuler : ' + cut(lu.label) : '';
+    fr.querySelector('.l333').textContent = show && J.kind === 'r' && lr ? 'Rétablir : ' + cut(lr.label) : '';
+    f.classList.toggle('on', show);
+    f.classList.remove('head70'); f.style.top = f.style.left = f.style.right = '';
+    if (show && !inHead(f)) dodge(f); else if (!show) f.style.bottom = '';
+    clearTimeout(paintNow.t); if (show) paintNow.t = setTimeout(paint, 700); // V3.33 : un message peut apparaître sous la pastille pendant ses 8 s
   }
 
   /* ---------- gestes : un geste = une étape ---------- */
@@ -250,7 +261,7 @@ const J70 = (() => {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(observe, 0)); else setTimeout(observe, 0);
 
-  return {J, undo: undo70, redo: redo70, hint, reset, ready, paint, gesture, can: () => J.undo.length > 0,
+  return {J, undo: undo70, redo: redo70, hint, reset, ready, paint, gesture, flash, can: () => J.undo.length > 0,
     refs() { const s = new Set(); J.undo.concat(J.redo).forEach(g => g.ops.forEach(o => { if (o.st !== 'ls') collectRefs(o.b, s); })); return s; }};
 })();
 
@@ -287,6 +298,8 @@ if (typeof showUndo === 'function') {
 .undo70.on{display:flex}
 .undo70 button{width:44px;height:44px;border-radius:22px;border:0;background:transparent;color:var(--gold,#d4af7c);font-size:24px;line-height:1;cursor:pointer;padding:0;touch-action:manipulation}
 .undo70 button[hidden]{display:none}
+.undo70 .l333:empty{display:none}.undo70 .l333{font:600 13.5px var(--fB,system-ui);margin-left:6px;white-space:nowrap}
+.undo70 button:has(.l333:not(:empty)){width:auto;padding:0 14px 0 10px}.undo70.head70 .l333{display:none}.undo70.head70 button{width:36px!important;padding:0!important}
 .undo70.head70{padding:1px;box-shadow:none}.undo70.head70 button{width:36px;height:36px;font-size:20px}
 .undo70 button:disabled{opacity:.35;cursor:default}
 .undo70 button:not(:disabled):active{background:rgba(212,175,124,.22)}
@@ -305,7 +318,7 @@ if (typeof themes51 === 'function') {
       u.kw = 'annuler retablir erreur origine photo retour fleche ctrl z tout action supprime modifie ajoute fiche outil';
       u.steps = [
         {x: '↶ annule la dernière action, quelle qu’elle soit : fiche modifiée, couverture ou tranche changée, détourage, séparation, livres ajoutés, supprimés ou déplacés, étagère, meuble, ambiance… Touchez-la plusieurs fois pour remonter plus loin. ↷ rétablit ce que vous venez d’annuler.', sel: ['#bUndo', '#camBar']},
-        {x: 'Ailleurs que dans la pièce (fiche d’un livre, outils, listes, paramètres, zoom 3D), la même flèche ↶ apparaît en bas à gauche dès qu’il y a quelque chose à annuler. Au clavier : Ctrl+Z (Cmd+Z sur Mac), Ctrl+Y ou Cmd+Maj+Z pour rétablir.', prep: () => J70.paint(), sel: ['#undo70.on', '#bUndo']},
+        {x: 'Ailleurs que dans la pièce (fiche d’un livre, outils, listes, paramètres, zoom 3D), une pastille « ↶ Annuler : … » apparaît en bas à gauche pendant 8 secondes après chaque modification, puis disparaît. Au clavier : Ctrl+Z (Cmd+Z sur Mac), Ctrl+Y ou Cmd+Maj+Z pour rétablir.', prep: () => J70.paint(), sel: ['#undo70.on', '#bUndo']},
         {x: 'Les 40 dernières actions sont gardées sur cet appareil, même après avoir fermé l’application (20 en mode économie). « Comme sur les photos » remet en plus chaque livre à sa place d’origine.', sel: ['#camBar .orig', '#camBar']}];
       u.v = [...new Set([...(u.v || []), '2.70'])];
     }
