@@ -192,7 +192,7 @@ function renderCaseBar(groups) {
   const q = F.q.trim(), hitsOf = g => q ? g.bs.filter(b => matchQ(b, q) && passF(b)).length : 0, ownN = g => g.bs.filter(b => !b.wish).length;
   const allHits = groups.reduce((s, g) => s + hitsOf(g), 0), kc = cases.find(c => c.id === curCase);
   const curName = curCase === ALL ? 'Vue d\'ensemble' : (groups.find(g => g.id === curCase)?.name || 'Meubles'), curN = curCase === ALL ? books.filter(b => !b.wish).length : (groups.find(g => g.id === curCase) ? ownN(groups.find(g => g.id === curCase)) : 0);
-  $('#caseBar').innerHTML = `<div class="ddw down left"><button class="ddt" data-dd title="Choisir un meuble, la vue d'ensemble, ajouter un meuble ou une étagère">${I('shelfI')} ${curCase === ALL || !groups.find(g => g.id === curCase) ? esc(curName) : `<span class="k326">${T28('Meuble :')}</span> ` + nm28(groups.find(g => g.id === curCase))} <span class="n">${curN}</span>${allHits ? `<span class="hitn">${allHits}</span>` : ''}<span class="car">▾</span></button><div class="dd">` + (aiHits ? `<button data-case="__clearai" class="ai" title="Revenir à l'affichage normal">Sélection IA (${aiHits.size}) ✕</button><span class="sep"></span>` : '') +
+  $('#caseBar').innerHTML = `<div class="ddw down left"><button class="ddt" data-dd title="Choisir un meuble, la vue d'ensemble, ajouter un meuble ou une étagère">${I('shelfI')} ${curCase === ALL || !groups.find(g => g.id === curCase) ? `<span class="nm333">${esc(curName)}</span>` : `<span class="k326">${T28('Meuble :')}</span> <span class="nm333">` + nm28(groups.find(g => g.id === curCase)) + '</span>'} <span class="n">${curN}</span>${allHits ? `<span class="hitn">${allHits}</span>` : ''}<span class="car">▾</span></button><div class="dd">` + (aiHits ? `<button data-case="__clearai" class="ai" title="Revenir à l'affichage normal">Sélection IA (${aiHits.size}) ✕</button><span class="sep"></span>` : '') +
     (groups.length > 1 ? `<button data-case="${ALL}" class="${curCase === ALL ? 'on' : ''}" title="Tous les meubles réunis en un seul, par zones">Vue d'ensemble<span class="n">${books.filter(b => !b.wish).length}</span>${allHits ? `<span class="hitn">${allHits}</span>` : ''}</button><span class="sep"></span>` : '') +
     groups.map(g => { const h = hitsOf(g); return `<button data-case="${g.id}" class="${g.id === curCase ? 'on' : ''}" title="Glissez un livre ici pour le déplacer dans ce meuble">${nm28(g)}<span class="n">${ownN(g)}</span>${h ? `<span class="hitn">${h}</span>` : ''}</button>`; }).join('') +
     `<button data-case="__add" title="Nouveau meuble">＋ Meuble</button>` +
@@ -732,7 +732,7 @@ $('#viewSeg').onclick = e => { const b = e.target.closest('button'); if (b) setV
 $('#chips').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; F.type = c.dataset.t; renderAll(); };
 [['#fStatus', 'status'], ['#fAuthor', 'author'], ['#fGenre', 'genre'], ['#fSort', 'sort']].forEach(([s, k]) => $(s).onchange = e => { F[k] = e.target.value; if (k === 'status' && F.status === '__wish' && !CAM.ghost) { CAM.ghost = true; localStorage.setItem('scanly_ghost', '1'); } renderAll(); });
 $('#fReset').onclick = () => { Object.assign(F, {q: '', type: '', status: '', author: '', genre: '', format: '', sort: 'shelf'}); aiHits = null; $('#q').value = ''; $('#fStatus').value = ''; $('#fSort').value = 'shelf'; renderAll(); };
-$('#q').oninput = e => { F.q = e.target.value; aiHits = null; clearTimeout(window._qt); window._qt = setTimeout(() => { renderRoom(); renderCat(); renderList(); }, 220); };
+$('#q').oninput = e => { F.q = e.target.value; aiHits = null; clearTimeout(window._qt); window._qt = setTimeout(() => { renderRoom(); renderCat(); renderList(); renderSeries(); }, 220); };
 
 /* =====================================================================
    SÉRIES & LISTE DE SOUHAITS
@@ -747,19 +747,25 @@ function seriesGroups() {
     return {...g, own, wish, max, miss, meta};
   }).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
 }
+/* V3.33 : les filtres (recherche, type, statut, auteur, genre, format, sélection IA) s'appliquent aussi aux séries */
+function filterOn333() { return !!(aiHits || (F.q || '').trim() || ['type', 'status', 'author', 'genre', 'format'].some(k => F[k])); }
+function pass333(b) { return aiHits ? aiHits.has(b.id) : passF(b) && matchQ(b, F.q); }
 function renderSeries() {
-  const S = seriesGroups(), el = $('#v-series');
-  if (!S.length) { el.innerHTML = '<div class="empty">Aucune série détectée.<br>Renseignez « Série » et « Tome » dans les fiches (le scan le fait automatiquement pour les BD et mangas).</div>'; return; }
+  const S0 = seriesGroups(), el = $('#v-series'), fon = filterOn333(), S = fon ? S0.filter(s => s.items.some(pass333)) : S0;
+  const dim333 = b => fon && !pass333(b) ? ' dim333' : '';
+  const bar333 = fon ? `<div class="f333" role="status">Filtre actif : ${S.length} série${S.length > 1 ? 's' : ''} sur ${S0.length} <button class="lnk" data-freset333>Tout afficher</button></div>` : '';
+  if (!S0.length) { el.innerHTML = '<div class="empty">Aucune série détectée.<br>Renseignez « Série » et « Tome » dans les fiches (le scan le fait automatiquement pour les BD et mangas).</div>'; return; }
+  if (!S.length) { el.innerHTML = bar333 + '<div class="empty">Aucune série ne correspond au filtre.</div>'; return; }
   const totalMiss = S.reduce((a, s) => a + s.miss.filter(v => !s.wish.has(v)).length, 0);
-  el.innerHTML = `<div class="stats"><div class="stat"><b>${S.length}</b><span>séries</span></div><div class="stat"><b>${S.filter(s => !s.miss.length).length}</b><span>complètes</span></div><div class="stat g"><b>${S.reduce((a, s) => a + s.miss.length, 0)}</b><span>tomes manquants</span></div><div class="stat"><b>${books.filter(b => b.wish).length}</b><span>souhaits</span></div>
+  el.innerHTML = bar333 + `<div class="stats"><div class="stat"><b>${S.length}</b><span>séries</span></div><div class="stat"><b>${S.filter(s => !s.miss.length).length}</b><span>complètes</span></div><div class="stat g"><b>${S.reduce((a, s) => a + s.miss.length, 0)}</b><span>tomes manquants</span></div><div class="stat"><b>${books.filter(b => b.wish).length}</b><span>souhaits</span></div>
     <div style="display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap"><button class="btn s" id="srAI">Nombre de tomes parus (IA)</button><button class="btn g" id="srAllWish" ${totalMiss ? '' : 'disabled'}>Tous les manquants → souhaits (${totalMiss})</button></div></div>
     <p class="hint" style="margin-top:-6px">Clic sur un tome manquant (gris) : ajout à la liste de souhaits. Il apparaît alors en « livre fantôme » à sa place sur l'étagère.</p>
     <div class="sgrid">${S.map(s => { const pct = Math.round(s.own.size / s.max * 100);
       return `<div class="scard"><div class="sh"><div><b>${esc(s.name)}</b><div class="hint">${esc(s.author)} · ${s.meta.total ? `${s.meta.total} tomes parus${s.meta.status ? ' · ' + esc(s.meta.status) : ''} <i>(IA)</i>` : 'total inconnu'}</div></div><span class="pc">${s.own.size}/${s.max}</span></div>
         <div class="pbar"><i style="width:${pct}%"></i></div>
         <div class="vols">${Array.from({length: s.max}, (_, k) => { const v = k + 1, ob = s.items.find(b => b.volume === v && !b.wish), wb = s.items.find(b => b.volume === v && b.wish);
-          return ob ? `<span class="vol own" data-open="${ob.id}" title="Tome ${v} – ${esc(ob.title)}" style="background:${colOf(ob)};color:${txtCol(colOf(ob))}">${v}</span>`
-            : wb ? `<span class="vol wish" data-open="${wb.id}" title="Tome ${v} – dans votre liste de souhaits">${v}</span>`
+          return ob ? `<span class="vol own${dim333(ob)}" data-open="${ob.id}" title="Tome ${v} – ${esc(ob.title)}" style="background:${colOf(ob)};color:${txtCol(colOf(ob))}">${v}</span>`
+            : wb ? `<span class="vol wish${dim333(wb)}" data-open="${wb.id}" title="Tome ${v} – dans votre liste de souhaits">${v}</span>`
             : `<span class="vol miss" data-addwish="${esc(s.key)}|${v}" title="Tome ${v} manquant – clic : ajouter aux souhaits">${v}</span>`; }).join('')}</div>
         ${s.miss.length ? `<div class="hint" style="margin-top:6px">Manquants : ${s.miss.slice(0, 25).join(', ')}${s.miss.length > 25 ? '…' : ''}</div>` : `<div class="hint" style="margin-top:6px;color:var(--ok)">Série complète${s.meta.total ? '' : ' (d\'après vos tomes)'}</div>`}</div>`; }).join('')}</div>`;
 }
@@ -784,9 +790,10 @@ async function seriesAI() {
 $('#v-series').onclick = async e => {
   const o = e.target.closest('[data-open]'); if (o) return openBook(o.dataset.open);
   const w = e.target.closest('[data-addwish]'); if (w) { const i = w.dataset.addwish.lastIndexOf('|'); return addWish(w.dataset.addwish.slice(0, i), +w.dataset.addwish.slice(i + 1)); }
+  if (e.target.closest('[data-freset333]')) return $('#fReset').click();
   if (e.target.closest('#srAI')) return seriesAI();
   if (e.target.closest('#srAllWish')) {
-    const todo = seriesGroups().flatMap(s => s.miss.filter(v => !s.wish.has(v)).map(v => [s.key, v])); if (!todo.length) return;
+    const todo = (filterOn333() ? seriesGroups().filter(s => s.items.some(pass333)) : seriesGroups()).flatMap(s => s.miss.filter(v => !s.wish.has(v)).map(v => [s.key, v])); if (!todo.length) return;
     if (todo.length > 20 && !await ask312(`Ajouter ${todo.length} tomes manquants à votre liste de souhaits ?`)) return;
     for (const [k, v] of todo) await addWish(k, v, true);
     if (!CAM.ghost) { CAM.ghost = true; localStorage.setItem('scanly_ghost', '1'); }

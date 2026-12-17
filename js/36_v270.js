@@ -13,7 +13,8 @@
    comme la lecture IA, en fait partie, jusqu'au geste suivant).
    - ↶ annule l'étape, ↷ la rétablit ; Ctrl/Cmd+Z, Ctrl+Y, Cmd+Maj+Z au clavier.
    - Hors de la pièce 3D (fiche, outils, listes, paramètres, zoom 3D, iPhone couché…), la même
-     flèche ↶ flotte en bas à gauche : elle n'apparaît que lorsqu'il y a quelque chose à annuler.
+     flèche ↶ flotte en bas à gauche. V3.33 : seulement pendant 8 s après une modification ou une
+     annulation (plus jamais au démarrage, sur l'aide ou pour une mise à jour automatique).
    - Mémoire bornée (V2.52) : 40 étapes et 6 Mo (20 étapes / 2,5 Mo en mode économie). Le
      journal survit au rechargement (base séparée « SCANLY_Undo70 », les clés existantes ne
      changent pas) et n'est jamais synchronisé. Une synchronisation reçue, une restauration ou
@@ -43,6 +44,7 @@ const J70 = (() => {
     const g = J.cur || newGroup(), k = st + '\u0001' + id;
     if (g.ops.has(k)) return;
     g.ops.set(k, {k, st, id, b: before === undefined ? null : before, n: sizeOf(before)});
+    if (g.label !== 'Mise à jour automatique') flash(); // V3.33 : la flèche flottante ne se montre qu'après une vraie modification
     mark(g);
   }
   function mark(g) { J.dirty.add(g.id); save(); paint(); }
@@ -139,7 +141,7 @@ const J70 = (() => {
     gesture('', 0); J.cur = null;
     const g = from.pop(); if (!g) { paint(); return null; }
     let p; running = p = (async () => { const inv = await apply(g); J.gone.add(g.id); to.push(inv); J.dirty.add(inv.id); return inv; })();
-    try { const inv = await p; save(); paint(); done(inv); return inv; }
+    try { const inv = await p; flash(); save(); paint(); done(inv); return inv; }
     catch (e) { console.warn('SCANIBOOK V2.70', e); from.push(g); paint(); toast('Annulation impossible : ' + (e && e.message || e)); return null; }
     finally { running = null; }
   }
@@ -214,6 +216,10 @@ const J70 = (() => {
     f.style.bottom = 'auto'; f.style.right = 'auto'; f.style.left = Math.round(left) + 'px'; f.style.top = Math.round(hr.top + (hr.height - f.getBoundingClientRect().height) / 2) + 'px';
     return true;
   }
+  /* V3.33 : hors de la pièce 3D, la flèche n'apparaît que FLASH_MS après une modification (ou une annulation), jamais au démarrage */
+  let flashT = 0;
+  function flash(ms) { J.flash = Date.now() + (ms || J.FLASH_MS); clearTimeout(flashT); flashT = setTimeout(paint, J.flash - Date.now() + 60); }
+  J.FLASH_MS = 8000; J.flash = 0;
   function paint() { cancelAnimationFrame(paintT); paintT = requestAnimationFrame(paintNow); }
   function paintNow() {
     const lu = J.undo[J.undo.length - 1], lr = J.redo[J.redo.length - 1];
@@ -221,7 +227,7 @@ const J70 = (() => {
     if (u) { u.disabled = !lu; u.title = lu ? 'Annuler : ' + lu.label + ' (Ctrl+Z)' : 'Rien à annuler'; u.setAttribute('aria-label', u.title); }
     if (r) { r.disabled = !lr; r.title = lr ? 'Rétablir : ' + lr.label + ' (Ctrl+Y)' : 'Rien à rétablir'; r.setAttribute('aria-label', r.title); }
     const f = makeFab(); if (!f) return;
-    const show = !!(lu || lr) && !barVisible() && !($('#help51') && $('#help51').classList.contains('on'));
+    const show = !!(lu || lr) && Date.now() < J.flash && !barVisible() && !($('#help51') && $('#help51').classList.contains('on'));
     f.classList.toggle('on', show);
     f.classList.remove('head70'); f.style.top = f.style.left = f.style.right = '';
     if (show && !inHead(f)) dodge(f); else if (!show) f.style.bottom = '';
@@ -250,7 +256,7 @@ const J70 = (() => {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(observe, 0)); else setTimeout(observe, 0);
 
-  return {J, undo: undo70, redo: redo70, hint, reset, ready, paint, gesture, can: () => J.undo.length > 0,
+  return {J, undo: undo70, redo: redo70, hint, reset, ready, paint, gesture, flash, can: () => J.undo.length > 0,
     refs() { const s = new Set(); J.undo.concat(J.redo).forEach(g => g.ops.forEach(o => { if (o.st !== 'ls') collectRefs(o.b, s); })); return s; }};
 })();
 

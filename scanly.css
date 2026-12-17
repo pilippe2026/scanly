@@ -1330,3 +1330,14 @@ html[data-mode29=dark] table.list.cards325 tr.chk{border-color:var(--gold);box-s
 @media (max-width:599px){#listBar .lbar>.hint:not(label){display:none}}
 .more325 .v325{text-align:center;margin:6px 0 0}
 @media (max-width:360px){.toolbar{gap:6px!important;padding:6px 6px!important}.toolbar #viewSeg button{padding:7px 4px;font-size:11.5px}.filter-actions19 button{font-size:11.5px!important;padding:6px 6px!important}}
+
+/* ===== V3.33 : nom du meuble ajusté à l'écran, Séries filtrées ===== */
+#caseBar .ddt .nm333{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#caseBar.t333 .ddt .k326,#themeBar.t333 .ddt .k326{display:none}
+#caseBar.c333 .ddw,#themeBar.c333 .ddw{min-width:0;max-width:100%}
+#caseBar.c333 .ddt,#themeBar.c333 .ddt{max-width:100%;min-width:0;overflow:hidden}
+#caseBar.c333 .ddt>*:not(.nm333),#themeBar.c333 .ddt>*:not(.lb){flex:none}
+#themeBar.c333 .ddt .lb{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#v-series .f333{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:8px 12px;border-radius:12px;border:1px solid rgba(212,175,124,.45);background:rgba(212,175,124,.12);font-weight:600}
+#v-series .f333 .lnk{font-weight:600}
+#v-series .vol.dim333{opacity:.3}
