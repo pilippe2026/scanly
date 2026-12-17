@@ -135,6 +135,8 @@ function reads327() {
     .sort((a, b) => String(b.readDate || '').localeCompare(String(a.readDate || '')));
   const pages = yr.reduce((s, b) => s + (Number(b.pages) || 0), 0), rated = yr.filter(b => b.rating), avg = rated.length ? rated.reduce((s, b) => s + b.rating, 0) / rated.length : 0;
   const pile = own.filter(b => st327(b) === 'À lire').length;
+  const nd334 = all ? 0 : lus.filter(b => !/^\d{4}/.test(String(b.readDate || ''))).length; // V3.34 : « Lu » sans date de fin
+  const nd334h = nd334 ? `<p class="hint nd334">${nd334} ${t327(nd334 > 1 ? 'livres « Lu » sans date de fin ne comptent dans aucune année.' : 'livre « Lu » sans date de fin ne compte dans aucune année.')} <button type="button" class="linkbtn20" id="rvNoDate334">${t327('Les compter en')} ${esc(y)}</button> · <button type="button" class="linkbtn20" id="rvAll334">${t327('Voir toutes les années')}</button></p>` : '';
   const years = [...new Set([String(new Date().getFullYear()), ...lus.map(b => String(b.readDate || '').slice(0, 4)).filter(x => /^\d{4}$/.test(x))])].sort().reverse();
   const g = all ? 0 : (typeof V27 !== 'undefined' ? V27.goal(y) : 0), gq = g ? Math.min(100, Math.round(yr.length / g * 100)) : 0;
   const cov = b => `<div class="rv327-cv">${coverHTML(b, 'cover')}</div>`;
@@ -151,7 +153,7 @@ function reads327() {
       : `<p class="hint">${t327('Aucun livre en cours. Ouvrez la fiche d’un livre et touchez « Je commence ».')}</p>`}</section>
     <div class="rv327-top">${goal}<section class="rv327-card rv327-stats"><h3>${all ? t327('Bilan') : t327('Bilan') + ' ' + esc(y)}</h3>
       <div class="rv327-nums"><div><b>${yr.length}</b><span>${t327('lus')}</span></div><div><b>${pages.toLocaleString('fr-FR')}</b><span>${t327('pages')}</span></div><div><b>${avg ? avg.toFixed(1).replace('.', ',') + ' ★' : '—'}</b><span>${t327('note moyenne')}</span></div></div>
-      <p class="hint">${t327('Pile à lire')} : <b>${pile}</b> ${pile ? `· <button type="button" class="linkbtn20" id="rvPile327">${t327('voir ces livres')}</button>` : ''}</p></section></div>
+      ${nd334h}<p class="hint">${t327('Pile à lire')} : <b>${pile}</b> ${pile ? `· <button type="button" class="linkbtn20" id="rvPile327">${t327('voir ces livres')}</button>` : ''}</p></section></div>
     <section class="rv327-card"><h3>${all ? t327('Livres lus') : t327('Lus en') + ' ' + esc(y)} (${yr.length})</h3>${yr.length ? yr.slice(0, 200).map(b =>
       `<div class="rv327-row" data-open327="${esc(b.id)}">${cov(b)}<div class="rv327-t">${ttl(b)}<small>${b.readDate ? t327('fini le') + ' ' + esc(fmt327(b.readDate)) : t327('date de fin inconnue')}</small></div><div class="rv327-st">${b.rating ? '★'.repeat(b.rating) : ''}</div></div>`).join('')
       : `<p class="hint">${t327('Aucun livre terminé pour cette période.')}</p>`}</section></div>`;
@@ -162,6 +164,14 @@ document.addEventListener('click', async e => {
   if (dn) { const b = books.find(x => x.id === dn.dataset.done327); if (b) { done327(b); await saveBook(b); try { renderAll(); } catch (er) {} reads327(); toast(t327('Bravo ! Livre terminé') + ' : ' + dispTitle(b), 2500); } return; }
   if (t.closest('#rvGoal327')) { RD327.goalEdit = true; reads327(); const i = $('#rvGoalIn327'); if (i) { i.focus(); i.select(); } return; }
   if (t.closest('#rvGoalOk327')) { const G = V27.goals, n = parseInt($('#rvGoalIn327').value) || 0, k = RD327.year + '|' + V27.me; if (n > 0) G[k] = n; else delete G[k]; V27.goals = G; RD327.goalEdit = false; return reads327(); }
+  if (t.closest('#rvAll334')) { RD327.year = 'all'; return reads327(); }
+  if (t.closest('#rvNoDate334')) { // V3.34 : date de fin = 31 décembre de l'année affichée (ou aujourd'hui pour l'année en cours) ; ↶ annule
+    const y = RD327.year, d = y === String(new Date().getFullYear()) ? today() : y + '-12-31';
+    const L = books.filter(b => !b.wish && !b.unknown && st327(b) === 'Lu' && !/^\d{4}/.test(String(b.readDate || '')));
+    if (!L.length) return reads327();
+    if (L.length > 1 && !await ask312(t327('Marquer ces livres comme lus en') + ' ' + y + ' (' + L.length + ') ?')) return;
+    try { pushUndo(t327('Date de lecture') + ' : ' + L.length + ' ' + t327('livres')); } catch (er) {}
+    L.forEach(b => { b.readDate = d; }); await DB.putMany('books', L); try { renderAll(); } catch (er) {} reads327(); toast(L.length + ' ' + t327('livres comptés en') + ' ' + y, 2500); return; }
   if (t.closest('#rvPile327')) { Object.assign(F, {status: 'À lire'}); if ($('#fStatus')) $('#fStatus').value = 'À lire'; setView('cat'); return renderAll(); }
   if (o && !t.closest('input,button')) return openBook(o.dataset.open327);
 });

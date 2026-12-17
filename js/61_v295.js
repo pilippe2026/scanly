@@ -102,7 +102,11 @@ function paint95() {
 function place95() {
   const root = $('#v-review'); if (!root) return;
   const old = $('#rc95'); if (old) old.remove();
-  if (REVIEW18.filter !== 'cover' && !RC95.on) return;
+  const o69 = $('#offer69'); if (o69) o69.remove();
+  if (REVIEW18.filter !== 'cover' && !RC95.on) { // V3.34 : la proposition « N livres sans couverture » vit ici, jamais par-dessus une autre vue
+    const h = typeof offerHTML69 === 'function' && !COV69.running ? offerHTML69() : '', at = root.querySelector('.rv72-chips');
+    if (h && at) at.insertAdjacentHTML('afterend', h);
+    return; }
   const at = root.querySelector('.rv72-chips'); if (!at) return;
   at.insertAdjacentHTML('afterend', html95());
 }

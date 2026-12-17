@@ -1,0 +1,19 @@
+SCANIBOOK V3.34 – Nouveautés
+============================
+
+Chiffres justes et messages à leur place (corrections issues de la critique de la V3.33)
+
+- Couvertures manquantes : la proposition « N livres n'ont pas de couverture » ne s'affiche plus
+  par-dessus l'écran en cours (elle apparaissait par exemple sur « Mes lectures »). Elle se trouve
+  dans « À vérifier », en haut de la liste, avec « Chercher » et « Plus tard ».
+- Mes lectures : les livres marqués « Lu » sans date de fin ne comptaient dans aucune année, sans
+  explication (« 0 livre lu » alors que des livres sont lus). Un message l'indique maintenant, avec
+  « Les compter en 2026 » (↶ annule) ou « Voir toutes les années ».
+- Séries : un numéro de tome enregistré en texte compte comme un vrai tome (plus de tomes
+  « manquants » alors qu'ils sont là). Sans le nombre de tomes parus, le compteur affiche « 12 tomes »
+  au lieu de « 12/12 · total inconnu », et « complètes* » est expliqué.
+- Fiche : « position ? » n'est plus affiché quand la position sur l'étagère est inconnue.
+- Pastille ↶ : elle dit ce qu'elle annule (« Annuler : « Germinal » », « Annuler : 3 livres »)
+  au lieu de « Annuler : Modification », et se décale pour ne plus cacher une couverture, un tome,
+  la barre de la pièce 3D ou une proposition.
+- Aide « ? » : nouveau sujet « Chiffres justes et messages à leur place ».

@@ -56,7 +56,7 @@ async function run(name,opt,safe){
   if(OUT){await page.waitForTimeout(600);await page.screenshot({path:OUT+'_'+slug(name)+'_trouvee.png'});}
   // rattrapage proposé
   await page.evaluate(()=>{closeZoom55&&closeZoom55();closeDrawer&&closeDrawer();localStorage.removeItem('scanly_cov69_offer');});
-  await page.reload();await page.waitForFunction(()=>typeof books!=='undefined'&&books.length>2);await page.waitForSelector('#offer69',{timeout:12000}).catch(()=>{});
+  await page.reload();await page.waitForFunction(()=>typeof books!=='undefined'&&books.length>2);await page.waitForTimeout(1500);await page.evaluate(()=>setView('review'));await page.waitForSelector('#offer69',{timeout:12000}).catch(()=>{}); // V3.34 : la proposition est dans « À vérifier »
   const of=await page.evaluate(()=>{const o=$('#offer69');if(!o)return null;const r=o.getBoundingClientRect();return {t:o.innerText,in:r.left>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1};});
   check(of&&/2 livres/.test(of.t)&&of.in,'après mise à jour : proposition de chercher les couvertures manquantes (visible)',JSON.stringify(of));
   if(OUT)await page.screenshot({path:OUT+'_'+slug(name)+'_proposition.png'});

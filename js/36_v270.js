@@ -194,15 +194,17 @@ const J70 = (() => {
   function barVisible() {
     const b = $('#bUndo'); if (!b) return false;
     const r = b.getBoundingClientRect(); if (r.width < 4 || r.height < 4 || r.bottom < 0 || r.top > innerHeight) return false;
+    const pe = fab ? fab.style.pointerEvents : ''; if (fab) fab.style.pointerEvents = 'none'; // V3.34 : la pastille elle-même ne doit pas cacher la barre
     const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    if (fab) fab.style.pointerEvents = pe;
     return !!el && (el === b || b.contains(el));
   }
   /* ne jamais cacher un bouton (ex. « Enregistrer » en bas de la fiche) : la flèche remonte d'un cran */
-  const HIT = 'button,a,input,select,textarea,label,[role="button"],[data-act],.book';
+  const HIT = 'button,a,input,select,textarea,label,[role="button"],[data-act],.book,.bk,.vol,[data-open],[data-addwish],[data-id],.cover,#camBar,[role="toolbar"],[role="dialog"],.nudge326'; // V3.34 : couvertures, tomes, barres
   function dodge(f) {
     f.style.bottom = ''; const b0 = parseFloat(getComputedStyle(f).bottom) || 20; f.style.pointerEvents = 'none';
     try { for (let k = 0, b = b0; k < 9; k++, b += 52) { f.style.bottom = b + 'px'; const r = f.getBoundingClientRect(); if (r.top < 60) break;
-        const pts = [[r.left + 4, r.top + 4], [r.right - 4, r.top + 4], [r.left + 4, r.bottom - 4], [r.right - 4, r.bottom - 4], [r.left + r.width / 2, r.top + r.height / 2]];
+        const pts = []; for (const fx of [.04, .27, .5, .73, .96]) for (const fy of [.1, .5, .9]) pts.push([r.left + r.width * fx, r.top + r.height * fy]); // V3.34 : 15 points
         if (!pts.some(([x, y]) => { const el = document.elementFromPoint(x, y); return el && el.closest(HIT); })) return; }
       f.style.bottom = ''; } finally { f.style.pointerEvents = ''; }
   }
@@ -220,21 +222,32 @@ const J70 = (() => {
   let flashT = 0;
   function flash(ms, kind) { J.kind = kind || 'u'; J.flash = Date.now() + (ms || J.FLASH_MS); clearTimeout(flashT); flashT = setTimeout(paint, J.flash - Date.now() + 60); }
   J.FLASH_MS = 8000; J.flash = 0;
+  /* V3.34 : un libellé vague (« Modification ») est remplacé par ce qui a vraiment changé : « Germinal », « 3 livres »… */
+  function lbl334(g) {
+    const L = g && g.label || '';
+    if (L && !/^Modification( de la fiche)?$/.test(L)) return L;
+    const ids = [], cs = []; g.ops.forEach(o => { if (o.st === 'books') ids.push(o.id); else if (o.st === 'cases') cs.push(o.id); });
+    const tt = id => { const b = (typeof books !== 'undefined' && books.find(x => x.id === id)) || (g.ops.get('books\u0001' + id) || {}).b; return b ? (typeof dispTitle === 'function' ? dispTitle(b) : b.title) || '' : ''; };
+    if (ids.length === 1 && tt(ids[0])) return '« ' + tt(ids[0]) + ' »';
+    if (ids.length > 1) return ids.length + ' livres';
+    if (cs.length) { const c = typeof cases !== 'undefined' && cases.find(x => x.id === cs[0]); return c ? 'meuble « ' + c.name + ' »' : 'meuble'; }
+    return L || 'Modification';
+  }
   function paint() { cancelAnimationFrame(paintT); paintT = requestAnimationFrame(paintNow); }
   function paintNow() {
     const lu = J.undo[J.undo.length - 1], lr = J.redo[J.redo.length - 1];
     const u = $('#bUndo'), r = $('#bRedo');
-    if (u) { u.disabled = !lu; u.title = lu ? 'Annuler : ' + lu.label + ' (Ctrl+Z)' : 'Rien à annuler'; u.setAttribute('aria-label', u.title); }
-    if (r) { r.disabled = !lr; r.title = lr ? 'Rétablir : ' + lr.label + ' (Ctrl+Y)' : 'Rien à rétablir'; r.setAttribute('aria-label', r.title); }
+    if (u) { u.disabled = !lu; u.title = lu ? 'Annuler : ' + lbl334(lu) + ' (Ctrl+Z)' : 'Rien à annuler'; u.setAttribute('aria-label', u.title); }
+    if (r) { r.disabled = !lr; r.title = lr ? 'Rétablir : ' + lbl334(lr) + ' (Ctrl+Y)' : 'Rien à rétablir'; r.setAttribute('aria-label', r.title); }
     const f = makeFab(); if (!f) return;
     const show = !!(lu || lr) && Date.now() < J.flash && !barVisible() && !($('#help51') && $('#help51').classList.contains('on'));
     const fu = f.querySelector('#fUndo70'), fr = f.querySelector('#fRedo70');
-    fu.disabled = !lu; fu.title = lu ? 'Annuler : ' + lu.label : 'Rien à annuler';
-    fr.hidden = !lr; fr.title = lr ? 'Rétablir : ' + lr.label : '';
+    fu.disabled = !lu; fu.title = lu ? 'Annuler : ' + lbl334(lu) : 'Rien à annuler';
+    fr.hidden = !lr; fr.title = lr ? 'Rétablir : ' + lbl334(lr) : '';
     /* V3.33 : la pastille dit ce qu'elle annule (ou rétablit, juste après une annulation) ; écrit AVANT dodge (largeur) */
     const cut = t => t.length > 28 ? t.slice(0, 27) + '…' : t;
-    fu.querySelector('.l333').textContent = show && J.kind !== 'r' && lu ? 'Annuler : ' + cut(lu.label) : '';
-    fr.querySelector('.l333').textContent = show && J.kind === 'r' && lr ? 'Rétablir : ' + cut(lr.label) : '';
+    fu.querySelector('.l333').textContent = show && J.kind !== 'r' && lu ? 'Annuler : ' + cut(lbl334(lu)) : '';
+    fr.querySelector('.l333').textContent = show && J.kind === 'r' && lr ? 'Rétablir : ' + cut(lbl334(lr)) : '';
     f.classList.toggle('on', show);
     f.classList.remove('head70'); f.style.top = f.style.left = f.style.right = '';
     if (show && !inHead(f)) dodge(f); else if (!show) f.style.bottom = '';
