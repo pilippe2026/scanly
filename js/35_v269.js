@@ -101,23 +101,27 @@ document.addEventListener('click', async e => {
     toast(T28('Aucune couverture trouvée pour ce titre.') + ' ' + (b.why307 ? b.why307 : GB69.down && !localStorage.getItem('scanly_gbkey') ? T28('Ajoutez une clé Google Books dans Paramètres, ou photographiez la couverture (« Ajouter une couverture »).') : T28('Vérifiez le titre et l’auteur, ou photographiez la couverture (« Ajouter une couverture »).')), 10000); }
 }, true);
 
-/* ---------- Rattrapage proposé une fois après la mise à jour ---------- */
-function offer69() {
+/* ---------- Rattrapage proposé une fois après la mise à jour ----------
+   V3.34 : plus de carte flottante par-dessus une autre vue. La proposition s'affiche dans
+   « À vérifier » (au-dessus de la liste, sauf puce « Sans couverture » qui a déjà son bouton V2.95),
+   tant qu'on n'a pas répondu « Chercher » ou « Plus tard ». */
+function offerHTML69() {
   try {
-    if (localStorage.getItem(COV69.offerKey) || !navigator.onLine || $('#offer69')) return;
-    const n = missing69().length; if (!n) { localStorage.setItem(COV69.offerKey, VERSION); return; }
-    // V3.26 : carte affichée par le gestionnaire de messages (jamais sur une fiche ouverte ni pendant la saisie)
-    const d = document.createElement('div'); d.id = 'offer69'; d.setAttribute('role', 'dialog');
-    d.innerHTML = `<b>${n} ${T28(n > 1 ? 'livres n’ont pas de couverture' : 'livre n’a pas de couverture')}</b><span>${T28('Voulez-vous les chercher maintenant ? La recherche se fait en arrière-plan.')}</span><div class="btns"><button type="button" class="btn p" data-o69="go">${T28('Chercher')}</button><button type="button" class="btn s" data-o69="no">${T28('Plus tard')}</button></div>`;
-    nudge326(d);
-    d.onclick = ev => { const a = ev.target.closest('[data-o69]'); if (!a) return; localStorage.setItem(COV69.offerKey, VERSION); d.remove(); if (a.dataset.o69 === 'go') coversMissing69(); else tip326(T28('Plus tard : Paramètres › Chercher les couvertures manquantes'), 6000); };
-  } catch (e) { console.warn('SCANIBOOK V2.69 offre', e); }
+    if (localStorage.getItem(COV69.offerKey)) return '';
+    const n = missing69().length; if (!n) return '';
+    return `<div id="offer69" class="offer334" role="group"><b>${n} ${T28(n > 1 ? 'livres n’ont pas de couverture' : 'livre n’a pas de couverture')}</b><span>${T28('Voulez-vous les chercher maintenant ? La recherche se fait en arrière-plan.')}</span><div class="btns"><button type="button" class="btn p sm" data-o69="go">${T28('Chercher')}</button><button type="button" class="btn s sm" data-o69="no">${T28('Plus tard')}</button></div></div>`;
+  } catch (e) { console.warn('SCANIBOOK V2.69 offre', e); return ''; }
 }
-setTimeout(offer69, 7000);
+function offer69() {} // V3.34 : gardé pour compatibilité, n'affiche plus rien par-dessus l'écran
+document.addEventListener('click', ev => {
+  const a = ev.target && ev.target.closest ? ev.target.closest('#offer69 [data-o69]') : null; if (!a) return;
+  localStorage.setItem(COV69.offerKey, VERSION); const d = $('#offer69'); if (d) d.remove();
+  if (a.dataset.o69 === 'go') coversMissing69(); else tip326(T28('Plus tard : Paramètres › Chercher les couvertures manquantes'), 6000);
+});
 { const st = document.createElement('style'); st.id = 'v269css';
-  st.textContent = `#offer69{position:fixed;z-index:80;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));margin:0 auto;max-width:420px;background:var(--card,#fff);color:var(--ink,#1e293b);border:1px solid rgba(15,23,42,.15);border-radius:14px;box-shadow:0 10px 30px rgba(15,23,42,.25);padding:14px 16px;display:flex;flex-direction:column;gap:6px;font-size:14px}
-#offer69[hidden]{display:none}#offer69 span{opacity:.8}#offer69 .btns{margin-top:4px}
-@media (min-width:900px){#offer69{left:auto;right:24px;bottom:24px}}`;
+  st.textContent = `#offer69{margin:10px 0 4px;background:var(--card,#fff);color:var(--ink,#1e293b);border:1px solid var(--line,#d8d0bf);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+#offer69 span{opacity:.8}#offer69 .btns{margin-top:4px;display:flex;gap:8px;flex-wrap:wrap}
+html[data-mode29=dark] #offer69{background:#13244b;color:#ECE7DC;border-color:#2a3d68}`;
   document.head.appendChild(st); }
 
 /* ---------- Aide (chaque version est expliquée) ---------- */

@@ -741,8 +741,9 @@ function seriesGroups() {
   const m = new Map();
   books.forEach(b => { if (!b.series) return; const k = norm(b.series); if (!m.has(k)) m.set(k, {key: k, name: b.series, author: '', items: []}); const g = m.get(k); g.items.push(b); if (!g.author && b.author) g.author = b.author; });
   return [...m.values()].map(g => {
-    const own = new Set(g.items.filter(b => !b.wish && b.volume).map(b => b.volume)), wish = new Set(g.items.filter(b => b.wish && b.volume).map(b => b.volume));
-    const meta = SMETA[g.key] || {}, max = Math.min(200, Math.max(meta.total || 0, ...g.items.map(b => b.volume || 0), 1));
+    const vn = b => Number(b.volume) || 0; // V3.34 : un tome enregistré en texte (« 3 ») compte comme le tome 3
+    const own = new Set(g.items.filter(b => !b.wish && vn(b)).map(vn)), wish = new Set(g.items.filter(b => b.wish && vn(b)).map(vn));
+    const meta = SMETA[g.key] || {}, max = Math.min(200, Math.max(meta.total || 0, ...g.items.map(vn), 1));
     const miss = []; for (let v = 1; v <= max; v++) if (!own.has(v)) miss.push(v);
     return {...g, own, wish, max, miss, meta};
   }).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
@@ -757,13 +758,13 @@ function renderSeries() {
   if (!S0.length) { el.innerHTML = '<div class="empty">Aucune série détectée.<br>Renseignez « Série » et « Tome » dans les fiches (le scan le fait automatiquement pour les BD et mangas).</div>'; return; }
   if (!S.length) { el.innerHTML = bar333 + '<div class="empty">Aucune série ne correspond au filtre.</div>'; return; }
   const totalMiss = S.reduce((a, s) => a + s.miss.filter(v => !s.wish.has(v)).length, 0);
-  el.innerHTML = bar333 + `<div class="stats"><div class="stat"><b>${S.length}</b><span>séries</span></div><div class="stat"><b>${S.filter(s => !s.miss.length).length}</b><span>complètes</span></div><div class="stat g"><b>${S.reduce((a, s) => a + s.miss.length, 0)}</b><span>tomes manquants</span></div><div class="stat"><b>${books.filter(b => b.wish).length}</b><span>souhaits</span></div>
+  el.innerHTML = bar333 + `<div class="stats"><div class="stat"><b>${S.length}</b><span>séries</span></div><div class="stat"><b>${S.filter(s => !s.miss.length).length}</b><span>complètes${S.some(s => !s.meta.total) ? '*' : ''}</span></div><div class="stat g"><b>${S.reduce((a, s) => a + s.miss.length, 0)}</b><span>tomes manquants</span></div><div class="stat"><b>${books.filter(b => b.wish).length}</b><span>souhaits</span></div>
     <div style="display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap"><button class="btn s" id="srAI">Nombre de tomes parus (IA)</button><button class="btn g" id="srAllWish" ${totalMiss ? '' : 'disabled'}>Tous les manquants → souhaits (${totalMiss})</button></div></div>
-    <p class="hint" style="margin-top:-6px">Clic sur un tome manquant (gris) : ajout à la liste de souhaits. Il apparaît alors en « livre fantôme » à sa place sur l'étagère.</p>
+    <p class="hint" style="margin-top:-6px">Clic sur un tome manquant (gris) : ajout à la liste de souhaits. Il apparaît alors en « livre fantôme » à sa place sur l'étagère.${S.some(s => !s.meta.total) ? ' * Sans le nombre de tomes parus, une série est dite complète si aucun tome ne manque entre le 1 et votre dernier tome : touchez « Nombre de tomes parus (IA) ».' : ''}</p>
     <div class="sgrid">${S.map(s => { const pct = Math.round(s.own.size / s.max * 100);
-      return `<div class="scard"><div class="sh"><div><b>${esc(s.name)}</b><div class="hint">${esc(s.author)} · ${s.meta.total ? `${s.meta.total} tomes parus${s.meta.status ? ' · ' + esc(s.meta.status) : ''} <i>(IA)</i>` : 'total inconnu'}</div></div><span class="pc">${s.own.size}/${s.max}</span></div>
+      return `<div class="scard"><div class="sh"><div><b>${esc(s.name)}</b><div class="hint">${esc(s.author)} · ${s.meta.total ? `${s.meta.total} tomes parus${s.meta.status ? ' · ' + esc(s.meta.status) : ''} <i>(IA)</i>` : 'nombre de tomes parus inconnu'}</div></div><span class="pc">${s.meta.total ? `${s.own.size}/${s.max}` : `${s.own.size} tome${s.own.size > 1 ? 's' : ''}`}</span></div>
         <div class="pbar"><i style="width:${pct}%"></i></div>
-        <div class="vols">${Array.from({length: s.max}, (_, k) => { const v = k + 1, ob = s.items.find(b => b.volume === v && !b.wish), wb = s.items.find(b => b.volume === v && b.wish);
+        <div class="vols">${Array.from({length: s.max}, (_, k) => { const v = k + 1, ob = s.items.find(b => Number(b.volume) === v && !b.wish), wb = s.items.find(b => Number(b.volume) === v && b.wish);
           return ob ? `<span class="vol own${dim333(ob)}" data-open="${ob.id}" title="Tome ${v} – ${esc(ob.title)}" style="background:${colOf(ob)};color:${txtCol(colOf(ob))}">${v}</span>`
             : wb ? `<span class="vol wish${dim333(wb)}" data-open="${wb.id}" title="Tome ${v} – dans votre liste de souhaits">${v}</span>`
             : `<span class="vol miss" data-addwish="${esc(s.key)}|${v}" title="Tome ${v} manquant – clic : ajouter aux souhaits">${v}</span>`; }).join('')}</div>
