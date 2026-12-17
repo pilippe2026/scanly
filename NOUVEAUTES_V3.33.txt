@@ -1,0 +1,18 @@
+SCANIBOOK V3.33 – Nouveautés
+============================
+
+Nom du meuble ajusté, flèche ↶ discrète, filtres dans Séries
+
+- Pièce 3D : un nom de meuble long ne passe plus sous la barre « Ambiance » (iPhone, iPad,
+  Mac, PC). « Meuble : » et « Ambiance : » s'effacent d'abord (les icônes restent), puis le nom
+  se termine par « … ». Toucher le nom affiche le nom complet et ouvre la liste des meubles.
+- Flèche ↶ : hors de la pièce 3D, elle n'apparaît plus en permanence. Après chaque
+  modification, une pastille « ↶ Annuler : … » s'affiche 8 secondes en bas à gauche (« ↷ Rétablir »
+  juste après une annulation), puis disparaît. Jamais à l'ouverture de l'application ni sur
+  l'aide. La barre du bas de la pièce 3D garde ses ↶ ↷ permanents ; Ctrl+Z / Cmd+Z marchent
+  toujours. La pastille se décale si un message ou un bouton est dessous.
+- Filtres : la recherche et les filtres (type, statut, auteur, genre, format, sélection IA)
+  s'appliquent aussi à l'onglet Séries. Les séries sans livre correspondant sont masquées, les
+  tomes hors filtre grisés, et un bandeau « Filtre actif : N séries sur M · Tout afficher »
+  permet de tout revoir.
+- Aide « ? » : nouveau sujet « Filtres partout, nom du meuble, flèche ↶ ».

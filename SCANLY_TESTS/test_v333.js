@@ -59,15 +59,21 @@ const LONG='Chambre Thibault – grande bibliothèque du couloir';
   await page.evaluate(()=>{J70.J.flash=0;J70.paint();});await w(200);   // modification ancienne (ou d'une séance précédente)
   check(await page.evaluate(()=>J70.can()),'le journal contient des étapes');
   check(!(await fab()),'aucune flèche flottante sans modification récente (alors que le journal n’est pas vide)');
-  await page.evaluate(()=>{J70.J.FLASH_MS=1500;});
+  await page.evaluate(()=>{J70.J.FLASH_MS=2500;});
   // une modification hors pièce 3D (fiche du livre)
   await page.evaluate(async()=>{const b=books[0];openBook(b.id);});await w(700);
   await page.dispatchEvent('#drawer','pointerdown');
   await page.evaluate(async()=>{const b=books[0];b.notes='note '+Date.now();await DB.put('books',b);});await w(500);
   check(await fab(),'après une modification : la flèche ↶ apparaît');
-  await w(1800);
+  const lab=await page.evaluate(()=>$('#undo70').classList.contains('head70')?'(en-tête de fiche)':$('#fUndo70').textContent);
+  check(/Annuler|en-tête/.test(lab),'la pastille dit ce qu’elle annule',lab);
+  await page.evaluate(()=>closeDrawer());await w(500);
+  const lab2=await page.evaluate(()=>({on:$('#undo70').classList.contains('on'),t:$('#fUndo70').textContent}));
+  check(lab2.on&&/Annuler :/.test(lab2.t),'fiche fermée : pastille « ↶ Annuler : … »',JSON.stringify(lab2));
+  if(OUT)await page.screenshot({path:OUT+'_'+name.replace(' ','')+'_pastille.png'});
+  await w(2200);
   check(!(await fab()),'puis elle disparaît d’elle-même');
-  await page.evaluate(()=>{closeDrawer();J70.J.FLASH_MS=8000;});await w(300);
+  await page.evaluate(()=>{J70.J.FLASH_MS=8000;});await w(300);
   // aide ouverte : jamais
   await page.evaluate(async()=>{J70.flash();if(typeof openHelp51==='function')openHelp51();else $('#hHelp41')&&$('#hHelp41').click();});await w(600);
   const onHelp=await page.evaluate(()=>{const h=$('#help51');return {help:!!h&&h.classList.contains('on'),fab:$('#undo70').classList.contains('on')};});

@@ -4,7 +4,8 @@
       sous la barre Ambiance. fit333 essaie : tout afficher ; sinon masquer « Meuble : » et
       « Ambiance : » (icônes gardées) ; sinon partager la largeur et couper le nom par « … »
       (nom complet dans la liste des meubles et en touchant le nom).
-   2. Flèche ↶ flottante (js/36_v270.js) : seulement 8 s après une modification ou une annulation.
+   2. Flèche ↶ flottante (js/36_v270.js) : pastille « ↶ Annuler : … » 8 s après une modification
+      (« ↷ Rétablir : … » après une annulation), puis plus rien (choix de l'utilisateur, 17 déc. 2026).
       La barre de la pièce 3D garde ses ↶ ↷ permanents.
    3. Filtres : l'onglet Séries suit aussi la recherche et les filtres (js/02_piece.js renderSeries,
       filterOn333 / pass333) : séries sans livre correspondant masquées, tomes hors filtre grisés,
@@ -60,4 +61,4 @@ if (typeof sujet51 === 'function') sujet51('order', {k333: true, v: ['3.33'], t:
   steps: [
     {x: 'Un filtre (recherche, type, statut, auteur, genre, format) s’applique à tous les onglets : Pièce 3D, Catalogue, Liste et maintenant Séries. Dans Séries, seules les séries qui ont un livre correspondant restent, les tomes hors filtre sont grisés ; « Tout afficher » enlève le filtre.', sel: ['#filtersOpen19', '#viewSeg [data-v="series"]']},
     {x: 'Un nom de meuble long s’adapte à l’écran : « Meuble : » et « Ambiance : » s’effacent d’abord (les icônes restent), puis le nom se termine par « … ». Touchez-le pour lire le nom complet et choisir un autre meuble.', room: true, sel: ['#caseBar', '#themeBar']},
-    {x: 'La flèche ↶ flottante n’apparaît que quelques secondes après une modification (ou une annulation), jamais à l’ouverture ni sur l’aide. Dans la pièce 3D, ↶ ↷ restent toujours dans la barre du bas ; au clavier : Ctrl+Z (Cmd+Z sur Mac).', sel: ['#bUndo', '#camBar']}]});
+    {x: 'Hors de la pièce 3D, une pastille « ↶ Annuler : … » apparaît 8 secondes après chaque modification (« ↷ Rétablir » après une annulation), puis disparaît. Jamais à l’ouverture ni sur l’aide. Dans la pièce 3D, ↶ ↷ restent toujours dans la barre du bas ; au clavier : Ctrl+Z (Cmd+Z sur Mac).', sel: ['#bUndo', '#camBar']}]});
