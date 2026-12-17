@@ -24,7 +24,7 @@ async function run(name,opt,safe,touch){
  const s=await ev(()=>({chips:$$('#v-review [data-f72]').map(b=>b.dataset.f72+':'+b.querySelector('b').textContent).join(' '),groups:$$('#v-review .dup72').length,cards:$$('#v-review .rv72-card').length,old:$$('#v-review [data-review-open],[data-review-tool]').length}));
  check(s.groups===3,'3 groupes de doublons (ISBN, série+tome, titre+auteur)',JSON.stringify(s));
  check(/duplicate:3/.test(s.chips)&&/unknown:1/.test(s.chips)&&/cover:3/.test(s.chips),'puces avec leur nombre',s.chips);
- check(s.cards===3&&s.old===0,'livres à compléter en cartes, plus de « Corriger / Agrandir »',JSON.stringify(s));
+ check(s.cards===1&&s.old===0,'livres à compléter en cartes (V3.35 : « À traiter » sans les livres seulement sans couverture), plus de « Corriger / Agrandir »',JSON.stringify(s));
  // côte à côte
  const lay=await ev(()=>{const g=[...$$('#v-review .dup72')].find(x=>/Dune/.test(x.textContent));const c=[...g.querySelectorAll('.dup72-col')].map(e=>e.getBoundingClientRect());
   const diffs=[...g.querySelectorAll('.d72 dt')].map(e=>e.textContent);const same=[...g.querySelectorAll('dl>div:not(.d72) dt')].map(e=>e.textContent);
@@ -79,7 +79,7 @@ async function run(name,opt,safe,touch){
  check(await ev(()=>books.filter(b=>b.series==='Astérix').length===2&&books.filter(b=>b.series==='Astérix').every(b=>!b.dupOK72?.length))&&await ev(()=>$$('#v-review .dup72').length)===3,'↶ annule « Garder les 2 »');
  // « C'est bon »
  await ev(()=>{const k=$('#v-review [data-ok72]');k.click();});await page.waitForTimeout(500);
- check(await ev(()=>$$('#v-review .rv72-card').length)===2,'« C’est bon » masque les alertes du livre');
+ check(await ev(()=>$$('#v-review .rv72-card').length)===0,'« C’est bon » masque les alertes du livre');
  // aide
  const h=await ev(()=>{const t=themes51().flatMap(x=>x.topics||[]).find(p=>p.g72);return !!(t&&t.v.includes('2.72')&&t.steps.length===3);});check(h,'aide : sujet « Régler les doublons » V2.72');
  check(await ev(()=>themes51().flatMap(x=>x.topics).filter(p=>/doublon/.test(p.kw||'')).length)>=1,'recherche « doublon » dans l’aide');

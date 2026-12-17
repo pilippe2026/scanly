@@ -1,0 +1,15 @@
+SCANIBOOK V3.35 – Nouveautés
+============================
+
+À vérifier : l'urgent d'abord (suite de la critique de la V3.33 ; démarrage et clé Gemini inchangés)
+
+- À vérifier : la puce « Tout » devient « À traiter » et ne montre que ce qui demande votre
+  attention (doublons, livres non reconnus, tranches incertaines). Les livres à qui il manque
+  seulement la couverture restent sous la puce « Sans couverture » ; un rappel indique leur nombre.
+  Le compteur, les flèches ‹ › de la fiche et le menu « Plus » suivent la même règle
+  (« 1 livre : doublons, non reconnus, incertains · 7 sans couverture »).
+- iPhone / iPad : le bouton ✦ en haut porte le libellé « IA » (assistant). Masqué sur les écrans
+  de moins de 360 px pour que l'en-tête tienne.
+- Liste (tableau, PC et iPad) : les colonnes Série, Genre, Éditeur, Année et Prix vides pour tous
+  les livres affichés sont masquées ; elles reviennent dès qu'un livre a une valeur.
+- Aide « ? » : nouveau sujet « À vérifier : l'urgent d'abord ».

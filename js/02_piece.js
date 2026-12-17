@@ -721,6 +721,8 @@ function renderList() {
     return renderListBar(); }
   $('#tlist').innerHTML = `<tr><th style="width:34px"></th><th data-s="title">Titre</th><th data-s="author">Auteur</th><th data-s="series">Série</th><th>Type</th><th>Genre</th><th>Éditeur</th><th data-s="year">Année</th><th data-s="price">Prix</th><th>Statut</th><th data-s="rating">Note</th><th data-s="shelf">Emplacement</th></tr>` +
     (list.map(b => `<tr data-id="${b.id}" class="${b.wish ? 'wish' : ''}${SEL.has(b.id) ? ' chk' : ''}"><td><input type="checkbox" data-chk="${b.id}" ${SEL.has(b.id) ? 'checked' : ''}></td><td>${fmtIcon323(b)}<b>${esc(dispTitle(b))}</b>${b.unknown ? ' <span class="badge k">à identifier</span>' : ''}</td><td>${esc(b.author)}</td><td>${esc(b.series ? b.series + (b.volume ? ' T' + b.volume : '') : '')}</td><td>${esc(b.type)}</td><td>${esc(b.genre)}</td><td>${esc(b.publisher)}</td><td>${b.year || ''}</td><td>${eur(b.price, b.priceSource)}</td><td>${b.wish ? 'Souhait' : isLoaned(b) ? `Prêté – ${esc(b.loanTo || '')}${isLate(b) ? ' (retard)' : ''}` : esc(b.status || 'À lire')}</td><td style="color:var(--gold2)">${'★'.repeat(b.rating || 0)}</td><td class="hint">${b.caseId ? esc(locOf(b)) : '—'}</td></tr>`).join('') || `<tr><td colspan="12" class="empty">Aucun ouvrage</td></tr>`);
+  // V3.35 : colonnes facultatives vides pour tous les livres affichés = masquées (Série, Genre, Éditeur, Année, Prix)
+  { const t = $('#tlist'); [[3, 'series'], [5, 'genre'], [6, 'publisher'], [7, 'year'], [8, 'price']].forEach(([n, k]) => t.classList.toggle('h335-' + n, list.length > 0 && !list.some(b => b[k]))); }
   renderListBar();
 }
 $('#grid').onclick = e => { const b = e.target.closest('.bk'); if (b) openBook(b.dataset.id); };
