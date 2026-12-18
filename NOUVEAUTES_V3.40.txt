@@ -1,0 +1,21 @@
+SCANIBOOK V3.40 – Nouveautés
+============================
+
+Ados et partage (proposition 5 de la critique par âges de la V3.35)
+
+- Âge au premier lancement : « 18 ans ou plus », « 15 à 17 ans » ou « Moins de 15 ans ».
+  Seule la tranche est demandée (pas de date de naissance) et elle reste sur l'appareil.
+  · Avant 18 ans : l'intelligence artificielle est désactivée (Gemini et Claude la réservent aux
+    adultes). Les livres s'ajoutent par code-barres, par ISBN ou à la main.
+  · Avant 15 ans : un parent coche l'accord et saisit le code parent (le même que le mode enfant,
+    créé à ce moment s'il n'existe pas). Sans accord, l'application marche sur l'appareil mais sans
+    synchronisation ni partage.
+  · Paramètres › Confidentialité et sécurité › « Âge et accord parental » : changer la tranche
+    (passer à une tranche plus âgée demande le code parent s'il existe), donner ou retirer l'accord.
+  · En mode enfant (V3.37), la question n'est pas posée.
+- « Mes lectures » › Défis : 8 défis par année (premier livre, trois dans le mois, mille pages,
+  explorateur de 4 genres, gros pavé, série terminée, 10 BD ou mangas, 5 livres notés). Ils se
+  remplissent tout seuls ; chaque défi réussi est fêté une fois 🏅.
+- « 📸 Ma carte de lecture » : une image à partager (livres lus, pages, couvertures, défis réussis),
+  sans nom ni photo de la personne. Aperçu, puis « Partager / Enregistrer ».
+- Aide « ? » : sujets « Âge et accord parental » et « Défis de lecture et carte à partager ».

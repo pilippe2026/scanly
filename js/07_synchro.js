@@ -22,6 +22,7 @@ const SY = {
 const syncOn = () => !!(SY.owner && SY.repo && SY.token);
 const DIR = 'scanly-data', IMGP = DIR + '/img/', TAG = '§img:';
 async function gh(path, method = 'GET', body) {
+  if (typeof noc340 === 'function' && noc340()) throw new Error(T28('Synchronisation coupée : il faut d’abord l’accord d’un parent (Paramètres › Confidentialité et sécurité).')); // V3.40 : moins de 15 ans
   const r = await fetch(`https://api.github.com/repos/${encodeURIComponent(SY.owner)}/${encodeURIComponent(SY.repo)}${path}`, {method, cache: 'no-store',
     headers: {Authorization: 'Bearer ' + SY.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(body ? {'Content-Type': 'application/json'} : {})}, body: body ? JSON.stringify(body) : undefined});
   if (!r.ok) { let m = ''; try { m = (await r.json()).message || ''; } catch (e) {} const er = new Error(r.status === 401 ? 'Jeton GitHub refusé (vérifie le jeton ou sa date d\'expiration)' : r.status === 404 ? 'Dépôt introuvable (vérifie le pseudo, le nom du dépôt et les droits du jeton)' : r.status === 403 ? 'Accès refusé par GitHub : le jeton doit avoir « Contents : Read and write » sur ce dépôt' : `GitHub ${r.status} ${m}`); er.status = r.status; er.msg = m; throw er; }
