@@ -11,11 +11,11 @@ async function seed(page,n=6,price=0){await page.evaluate(async([n,price])=>{con
   const W=await page.evaluate(()=>{const w=$('#welcome'),r=w.getBoundingClientRect(),h=w.querySelector('h2').getBoundingClientRect(),vh=innerHeight;
     const hit=document.elementFromPoint(h.left+h.width/2,h.top+h.height/2);
     const cards=[...w.querySelectorAll('.wcard')].map(c=>{const q=c.getBoundingClientRect();return q.bottom<=Math.min(r.bottom,vh)+1&&q.top>=0;});
-    return {on:w.classList.contains('on'),cls:document.documentElement.classList.contains('empty326'),bars:['#caseBar','#themeBar','#camBar'].map(s=>getComputedStyle($(s)).display),titleFree:!!hit&&w.contains(hit),cards,key:!$('#wkey326').hidden,txt:w.innerText};});
+    return {on:w.classList.contains('on'),cls:document.documentElement.classList.contains('empty326'),bars:['#caseBar','#themeBar','#camBar'].map(s=>getComputedStyle($(s)).display),titleFree:!!hit&&w.contains(hit),cards,key:!document.querySelector('#wkey326:not([hidden])'),txt:w.innerText};});
   check(W.on&&W.cls&&W.bars.every(d=>d==='none'),'bibliothèque vide : accueil seul (barres Meuble / Ambiance / outils masquées)',W.bars.join(','));
   check(W.titleFree,'titre de l’accueil visible (rien par-dessus)');
   check(W.cards.length===3&&W.cards.every(Boolean)||name==='iPhone paysage'&&W.cards.length===3,'les 3 choix de l’accueil entiers à l’écran',JSON.stringify(W.cards));
-  check(W.key,'rappel de la clé Gemini dans l’accueil');
+  check(!W.key,'V3.44 : plus de rappel de clé dans l’accueil (clé demandée à la photo d’étagère)');
   check(!/\b(tes|ton|ta|tu)\b/i.test(W.txt),'accueil au vouvoiement');
   check(!(await page.evaluate(()=>$('#toast.on')?.textContent||'')).includes('Bienvenue'),'pas de message « Bienvenue » par-dessus l’accueil');
   await seed(page,6,0);

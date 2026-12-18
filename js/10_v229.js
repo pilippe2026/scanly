@@ -56,10 +56,13 @@ function initTabs29() {
 function updateLoanDot29() { const d = $('#tabs29 .dot29'); if (!d) return; const n = books.filter(b => isLoaned(b) && isLate(b)).length; d.hidden = !n; d.textContent = n || ''; }
 const sheetBtn29 = (id, icon, title, sub) => `<button type="button" class="sheet29-b" id="${id}"><span class="si">${icon}</span><span><b>${title}</b><small>${sub}</small></span></button>`;
 function openAdd29() {
+  const rf = sheetBtn29('ad29Rf', '▥', 'Scanner plusieurs livres', cfg.key ? 'Codes-barres à la suite' : 'Codes-barres à la suite, sans clé IA'), nk = cfg.key ? '' : ' · ' + T28('clé IA demandée');
+  // V3.44 : sans clé IA, les codes-barres passent en tête ; la photo d'étagère demande la clé au premier usage (askKey344)
   openModal(`<div class="dhead"><h3>Ajouter</h3><button class="x" data-close>×</button></div><div class="mbody sheet29">
-    ${sheetBtn29('ad29Cam', '📷', 'Photographier une étagère', 'SCANIBOOK reconnaît toutes les tranches')}
-    ${sheetBtn29('ad29Imp', '🖼', 'Importer des photos', 'Depuis la photothèque')}
-    ${sheetBtn29('ad29Rf', '▥', 'Scanner plusieurs livres', 'Codes-barres à la suite')}
+    ${cfg.key ? '' : rf}
+    ${sheetBtn29('ad29Cam', '📷', 'Photographier une étagère', T28('SCANIBOOK reconnaît toutes les tranches') + nk)}
+    ${sheetBtn29('ad29Imp', '🖼', 'Importer des photos', T28('Depuis la photothèque') + nk)}
+    ${cfg.key ? rf : ''}
     ${sheetBtn29('ad29Man', '✎', 'Ajouter un livre', 'Saisie manuelle, titre ou ISBN')}
     ${sheetBtn29('ad29Csv', '⇪', 'Importer une liste', 'Excel, Word, Pages, PDF, CSV ou photo d\'une liste')}
   </div>`, 'sm');
