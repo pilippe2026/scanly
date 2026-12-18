@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '3.37';
+const VERSION = '3.38';
 /* V3.25 : politique de sécurité (CSP, index.html) : plus d'attribut onerror="…" dans le HTML produit.
    <img data-oe="rm"> disparaît si l'image ne charge pas ; <img data-oe="ph" data-ph="…"> est remplacée par son HTML de secours. */
 document.addEventListener('error', e => { const t = e.target; if (!t || t.tagName !== 'IMG' || !t.dataset || !t.dataset.oe) return;
@@ -25,7 +25,7 @@ function loadGenres323() { try { const saved = JSON.parse(localStorage.getItem('
 loadGenres323();
 /* V3.23 : format du livre (b.format323) : '' = papier (par défaut), 'numerique', 'audio' */
 const FORMATS323 = [['', 'Papier', '📖'], ['numerique', 'Numérique', '📱'], ['audio', 'Livre audio', '🎧']];
-const fmtIcon323 = b => { const f = b && FORMATS323.find(x => x[0] && x[0] === b.format323); return f ? `<span class="fmt323i" title="${f[1]}">${f[2]}</span> ` : ''; };
+const fmtIcon323 = b => { const f = b && FORMATS323.find(x => x[0] && x[0] === b.format323); return (b && b.lib338 ? `<span class="lib338i" title="${b.lib338.ret ? 'Emprunté (rendu)' : 'Emprunté à la médiathèque'}">🏛️</span> ` : '') + (f ? `<span class="fmt323i" title="${f[1]}">${f[2]}</span> ` : ''); }; // V3.38 : 🏛️ = emprunt en médiathèque
 const fmtOf323 = b => (b && (b.format323 === 'numerique' || b.format323 === 'audio')) ? b.format323 : 'papier';
 const STATUS = ['À lire','En cours','Lu','Prêté'];
 const NONE = '__none__', ALL = '__all__';
