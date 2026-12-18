@@ -11,13 +11,13 @@
   const css = `
 #mbox.fe67>.mbody{display:flex;flex-direction:column;gap:6px;padding-top:8px;padding-bottom:8px}
 #mbox.fe67>.mbody>*{margin-top:0;margin-bottom:0;flex-shrink:0}
-#mbox.fe67>.mbody>.hint{font-size:12px;line-height:1.35}
+#mbox.fe67>.mbody>.hint{font-size:.75rem;line-height:1.35}
 #mbox.fe67 .fe20-wrap{flex:1 1 0;min-height:170px;margin:0;flex-wrap:nowrap;overflow:hidden}
 #mbox.fe67 .fe20-area{height:auto;min-height:160px;align-self:stretch}
 #mbox.fe67 .fe20-side{min-height:0;align-self:stretch}
 #mbox.fe67 .fe20-side img{flex:1 1 0;height:auto;min-height:0;object-fit:contain}
 #mbox.fe67 .fe20-tools{margin-top:0;gap:5px}
-#mbox.fe67 .fe20-info{flex-basis:100%;margin:0;font-size:11.5px;line-height:1.2}
+#mbox.fe67 .fe20-info{flex-basis:100%;margin:0;font-size:.7188rem;line-height:1.2}
 #mbox.fe67 .btns{margin:0;gap:6px;flex-wrap:wrap}
 #mbox.fe67 details>summary{padding-top:4px;padding-bottom:4px}
 #mbox.fe67 details.enhance-help,#mbox.fe67 details.enhance-compare{margin:0}

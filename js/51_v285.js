@@ -161,12 +161,12 @@ if (typeof IC60 !== 'undefined') IC60.bReco85 = 'reco85';
 
 /* ---------- Styles ---------- */
 (function () { const s = document.createElement('style'); s.id = 'css85';
-  s.textContent = '.reco85{display:-webkit-inline-box;display:inline-flex;-webkit-box-align:center;align-items:center;gap:5px;margin:8px auto 0;padding:5px 11px;min-height:32px;border-radius:999px;border:1px solid rgba(127,127,127,.35);background:rgba(255,255,255,.1);color:inherit;font:600 12px/1 var(--fB, system-ui);cursor:pointer;-webkit-tap-highlight-color:transparent}'
+  s.textContent = '.reco85{display:-webkit-inline-box;display:inline-flex;-webkit-box-align:center;align-items:center;gap:5px;margin:8px auto 0;padding:5px 11px;min-height:32px;border-radius:999px;border:1px solid rgba(127,127,127,.35);background:rgba(255,255,255,.1);color:inherit;font:600 .75rem/1 var(--fB, system-ui);cursor:pointer;-webkit-tap-highlight-color:transparent}'
     + '.reco85 svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.det-top.hero29 .reco85{color:#eef2f8;border-color:rgba(255,255,255,.35)}'
-    + 'html.c53 .det-top.hero29 .reco85{margin-top:3px;padding:4px 9px;min-height:28px;font-size:11px}'
-    + '.r85 label{display:block;margin:10px 0 4px;font-weight:600}.ch85{display:-webkit-box;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.c85{padding:7px 12px;min-height:36px;border-radius:999px;border:1px solid var(--line, #ccc);background:transparent;color:inherit;font:500 14px/1 var(--fB, system-ui);cursor:pointer}'
+    + 'html.c53 .det-top.hero29 .reco85{margin-top:3px;padding:4px 9px;min-height:28px;font-size:.6875rem}'
+    + '.r85 label{display:block;margin:10px 0 4px;font-weight:600}.ch85{display:-webkit-box;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.c85{padding:7px 12px;min-height:36px;border-radius:999px;border:1px solid var(--line, #ccc);background:transparent;color:inherit;font:500 .875rem/1 var(--fB, system-ui);cursor:pointer}'
     + '.c85.on{background:var(--navy, #1d2a44);color:#fff;border-color:transparent}.k85 label{margin-top:6px}.o85{display:-webkit-box;display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px}.o85 label{display:-webkit-box;display:flex;align-items:center;gap:5px;margin:0;font-weight:500}'
-    + '.r85 textarea{font-size:14px;line-height:1.4}.r85 .fld{font-size:16px}.b85 .btn{-webkit-box-flex:1;flex:1 1 auto}.s85{min-height:1em;margin:4px 0 0}@media (max-width:520px){.k85{grid-template-columns:1fr}}';
+    + '.r85 textarea{font-size:.875rem;line-height:1.4}.r85 .fld{font-size:1rem}.b85 .btn{-webkit-box-flex:1;flex:1 1 auto}.s85{min-height:1em;margin:4px 0 0}@media (max-width:520px){.k85{grid-template-columns:1fr}}';
   document.head.appendChild(s); })();
 
 /* ---------- Aide intégrée ---------- */

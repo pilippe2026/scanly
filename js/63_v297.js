@@ -11,7 +11,7 @@
    ===================================================================== */
 'use strict';
 const SEC97 = [
-  {k: 'look', ic: '🎨', t: 'Apparence et langue', s: 'Clair / sombre, langue, univers de la pièce'},
+  {k: 'look', ic: '🎨', t: 'Apparence et langue', s: 'Clair / sombre, taille du texte, contraste, langue, univers'},
   {k: 'lib', ic: '📚', t: 'Bibliothèque', s: 'Meubles, lecteurs de la famille, rappels'},
   {k: 'ai', ic: '✦', t: 'Intelligence artificielle et sources', s: 'Clé IA, consommation, Google Books, BnF'},
   {k: 'tools', ic: '🖼', t: 'Couvertures et tranches', s: 'Chercher, corriger, compléter les fiches'},
@@ -53,7 +53,9 @@ function regroup97() {
   const used = new Set(), mark = d => { if (d) used.add(d); return d; };
   // Apparence et langue
   const dLook = mark(secOf('.mode29')), dLang = mark(secOf('#pLanguage')), dTheme = mark(secOf('#pTheme'));
-  put('look', kids(dLook)); sub('look', 'Langue'); put('look', kids(dLang)); sub('look', 'Univers général'); put('look', kids(dTheme));
+  put('look', kids(dLook));
+  if (typeof lisible336 === 'function') { sub('look', 'Lisibilité'); put('look', lisible336()); }   // V3.36
+  sub('look', 'Langue'); put('look', kids(dLang)); sub('look', 'Univers général'); put('look', kids(dTheme));
   // Bibliothèque : meubles, lecteurs, rappels
   const dCases = mark(secOf('#pCases')); sub('lib', 'Meubles (ordre des zones de la vue d’ensemble)'); put('lib', kids(dCases));
   const rd = body.querySelector('#pReaders27'), host27 = rd && rd.parentElement;
@@ -113,10 +115,10 @@ function regroup97() {
 
 { const st = document.createElement('style'); st.textContent =
     'details.sec97>summary{display:flex;align-items:center;gap:12px}'
-  + 'details.sec97 .i97{width:34px;height:34px;flex:none;border-radius:10px;background:rgba(212,175,124,.18);color:var(--gold2);display:flex;align-items:center;justify-content:center;font-size:17px}'
-  + 'details.sec97 .t97{display:block;min-width:0}details.sec97 .t97 .step{display:block;font-size:15px}'
-  + 'details.sec97 .s97{display:block;color:var(--slate);font-size:12.5px;margin-top:1px;overflow-wrap:anywhere}'
-  + '.sub97{font:700 13px var(--fT);color:var(--gold2);margin:14px 0 6px;letter-spacing:.02em}details.sec97>.sub97:first-of-type{margin-top:6px}'
+  + 'details.sec97 .i97{width:34px;height:34px;flex:none;border-radius:10px;background:rgba(212,175,124,.18);color:var(--gold2);display:flex;align-items:center;justify-content:center;font-size:1.0625rem}'
+  + 'details.sec97 .t97{display:block;min-width:0}details.sec97 .t97 .step{display:block;font-size:.9375rem}'
+  + 'details.sec97 .s97{display:block;color:var(--slate);font-size:.7813rem;margin-top:1px;overflow-wrap:anywhere}'
+  + '.sub97{font:700 .8125rem var(--fT);color:var(--gold2);margin:14px 0 6px;letter-spacing:.02em}details.sec97>.sub97:first-of-type{margin-top:6px}'
   + 'details.sec97 .btns{flex-wrap:wrap}details.sec97 .btns .btn{white-space:normal}';
   document.head.appendChild(st); }
 

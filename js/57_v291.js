@@ -164,8 +164,8 @@ window.addEventListener('pointerup', up91, true); window.addEventListener('point
 { const st = document.createElement('style'); st.id = 'css91z';
   st.textContent = '#zoom55 .z91-zb{position:absolute;right:max(12px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:5;' +
     'background:rgba(11,31,68,.78);border:1px solid rgba(201,162,74,.55);border-radius:14px;padding:6px}' +
-    '#zoom55 .z91-zb button{width:40px;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font:700 20px/1 system-ui;cursor:pointer}' +
-    '#zoom55 .z91-zb button[data-zm91="1"]{font-size:12px}#zoom55 .z91-pct{color:#e8d9a8;font:600 11px system-ui;min-width:40px;text-align:center}' +
+    '#zoom55 .z91-zb button{width:40px;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font:700 1.25rem/1 system-ui;cursor:pointer}' +
+    '#zoom55 .z91-zb button[data-zm91="1"]{font-size:.75rem}#zoom55 .z91-pct{color:#e8d9a8;font:600 .6875rem system-ui;min-width:40px;text-align:center}' +
     '#zoom55.zm91 .z56-stage{animation:none;z-index:0}' +
     /* livre agrandi : il passe sous les boutons et textes du livre 3D, qui restent utilisables */
     '#zoom55.zm91 .z63-top,#zoom55.zm91 .z63-nav,#zoom55.zm91 .z58-tools,#zoom55.zm91 .z60-tools,#zoom55.zm91 .z55-hint,#zoom55.zm91 .z63-msg,#zoom55.zm91 .z60-menu{z-index:4}' +

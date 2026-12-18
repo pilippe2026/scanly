@@ -148,12 +148,12 @@ document.head.insertAdjacentHTML('beforeend', `<style id="css87">
 #cov87 .c87-top{display:flex;align-items:center;gap:12px;margin-bottom:8px}
 #cov87 .c87-old{position:relative;flex:none;width:54px}
 #cov87 .c87-old img{width:54px;height:80px;object-fit:cover;border-radius:4px;opacity:.55;-webkit-filter:grayscale(1);filter:grayscale(1)}
-#cov87 .c87-old span{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:10px;font-weight:700;color:#fff;background:#b3261e;border-radius:3px}
+#cov87 .c87-old span{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:.625rem;font-weight:700;color:#fff;background:#b3261e;border-radius:3px}
 #cov87 .c87-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin:8px 0 12px;min-height:40px}
 #cov87 .c87-t{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border:2px solid transparent;border-radius:8px;background:rgba(0,0,0,.05);cursor:pointer;min-height:44px;color:inherit;font:inherit}
 #cov87 .c87-t:hover,#cov87 .c87-t:focus{border-color:var(--gold,#c9a227)}
 #cov87 .c87-t img{width:100%;height:150px;object-fit:contain;background:#fff;border-radius:4px}
-#cov87 .c87-t span{font-size:11px;opacity:.75;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cov87 .c87-t span{font-size:.6875rem;opacity:.75;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #cov87 .c87-act{flex-wrap:wrap}
 html[data-mode29="dark"] #cov87 .c87-t{background:rgba(255,255,255,.07)}
 @media (max-width:600px){#cov87 .c87-grid{grid-template-columns:repeat(3,1fr);gap:8px}#cov87 .c87-t img{height:120px}}

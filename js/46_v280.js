@@ -217,7 +217,7 @@ async function queue80(L, quiet) {
 
 /* ---------- Styles ---------- */
 (function () { const s = document.createElement('style'); s.id = 'css80';
-  s.textContent = '.sub80{display:block;font:500 15px/1.3 var(--fB);opacity:.85;margin-top:4px}html.c53 .sub80{font-size:13px}';
+  s.textContent = '.sub80{display:block;font:500 .9375rem/1.3 var(--fB);opacity:.85;margin-top:4px}html.c53 .sub80{font-size:.8125rem}';
   document.head.appendChild(s); })();
 
 /* ---------- Aide intégrée ---------- */

@@ -309,16 +309,16 @@ if (typeof showUndo === 'function') {
   st.textContent = `.undo70{position:fixed;z-index:1160;left:12px;left:max(12px,env(safe-area-inset-left));bottom:20px;bottom:calc(20px + env(safe-area-inset-bottom));display:none;gap:6px;
   padding:4px;border-radius:26px;background:rgba(11,31,68,.88);border:1px solid rgba(212,175,124,.55);box-shadow:0 6px 18px rgba(0,0,0,.3);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .undo70.on{display:flex}
-.undo70 button{width:44px;height:44px;border-radius:22px;border:0;background:transparent;color:var(--gold,#d4af7c);font-size:24px;line-height:1;cursor:pointer;padding:0;touch-action:manipulation}
+.undo70 button{width:44px;height:44px;border-radius:22px;border:0;background:transparent;color:var(--gold,#d4af7c);font-size:1.5rem;line-height:1;cursor:pointer;padding:0;touch-action:manipulation}
 .undo70 button[hidden]{display:none}
-.undo70 .l333:empty{display:none}.undo70 .l333{font:600 13.5px var(--fB,system-ui);margin-left:6px;white-space:nowrap}
+.undo70 .l333:empty{display:none}.undo70 .l333{font:600 .8438rem var(--fB,system-ui);margin-left:6px;white-space:nowrap}
 .undo70 button:has(.l333:not(:empty)){width:auto;padding:0 14px 0 10px}.undo70.head70 .l333{display:none}.undo70.head70 button{width:36px!important;padding:0!important}
-.undo70.head70{padding:1px;box-shadow:none}.undo70.head70 button{width:36px;height:36px;font-size:20px}
+.undo70.head70{padding:1px;box-shadow:none}.undo70.head70 button{width:36px;height:36px;font-size:1.25rem}
 .undo70 button:disabled{opacity:.35;cursor:default}
 .undo70 button:not(:disabled):active{background:rgba(212,175,124,.22)}
 @media (max-width:760px){.undo70{bottom:calc(84px + env(safe-area-inset-bottom))}}
 html.c53 .undo70,html.p53 .undo70{bottom:calc(14px + env(safe-area-inset-bottom))}
-@media (max-height:500px) and (orientation:landscape){.undo70{bottom:calc(8px + env(safe-area-inset-bottom));left:auto;right:max(64px,calc(env(safe-area-inset-right) + 64px))}.undo70 button{width:40px;height:40px;font-size:21px}}`;
+@media (max-height:500px) and (orientation:landscape){.undo70{bottom:calc(8px + env(safe-area-inset-bottom));left:auto;right:max(64px,calc(env(safe-area-inset-right) + 64px))}.undo70 button{width:40px;height:40px;font-size:1.3125rem}}`;
   document.head.appendChild(st); }
 
 /* ---------- Aide (V2.61 : chaque version est expliquée) ---------- */

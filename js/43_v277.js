@@ -40,11 +40,11 @@ const tr77 = s => (typeof T28 === 'function' ? T28(s) : s);
 .raf77 .r77-tgt{position:absolute;top:0;bottom:0;width:8%;background:rgba(80,200,120,.22);border:2px solid rgba(80,200,120,.85);border-top:0;border-bottom:0;display:none}
 .raf77 .r77-tgt.h{left:0;right:0;top:auto;bottom:auto;width:auto;height:8%;border:2px solid rgba(80,200,120,.85);border-left:0;border-right:0}
 .raf77 .r77-top{position:relative;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));background:linear-gradient(rgba(0,0,0,.75),rgba(0,0,0,0))}
-.raf77 .r77-top b{flex:1;font-size:15px;text-shadow:0 1px 3px #000}
-.raf77 button.r77-ic{min-width:44px;min-height:44px;border-radius:22px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.45);color:#fff;font-size:18px;padding:0 12px}
+.raf77 .r77-top b{flex:1;font-size:.9375rem;text-shadow:0 1px 3px #000}
+.raf77 button.r77-ic{min-width:44px;min-height:44px;border-radius:22px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.45);color:#fff;font-size:1.125rem;padding:0 12px}
 .raf77 .r77-sp{flex:1}
 .raf77 .r77-bot{position:relative;padding:10px max(12px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.8) 30%);display:flex;flex-direction:column;gap:8px}
-.raf77 .r77-msg{font-size:15px;line-height:1.35;text-align:center;text-shadow:0 1px 3px #000;min-height:2.7em}
+.raf77 .r77-msg{font-size:.9375rem;line-height:1.35;text-align:center;text-shadow:0 1px 3px #000;min-height:2.7em}
 .raf77 .r77-msg.warn{color:#ffb4a8}
 .raf77 .r77-bar{height:6px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden}
 .raf77 .r77-bar i{display:block;height:100%;width:0;background:#e8b64a}
@@ -62,9 +62,9 @@ const tr77 = s => (typeof T28 === 'function' ? T28(s) : s);
 .raf77.paused .r77-dot{background:#999}
 .raf77 .r77-mid{flex:1}
 #bRaf77{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:8px 0 10px;text-align:left;min-height:48px}
-#bRaf77 span{font-weight:400;font-size:12px;opacity:.85}
+#bRaf77 span{font-weight:400;font-size:.75rem;opacity:.85}
 #review .f77{margin:6px 0 0;color:var(--navy)}
-@media (orientation:landscape) and (max-height:500px){.raf77 .r77-msg{min-height:0;font-size:13px}.raf77 .r77-th img{height:34px}.raf77 .r77-shoot{width:56px;height:56px}}`;
+@media (orientation:landscape) and (max-height:500px){.raf77 .r77-msg{min-height:0;font-size:.8125rem}.raf77 .r77-th img{height:34px}.raf77 .r77-shoot{width:56px;height:56px}}`;
   document.head.appendChild(s);
 })();
 

@@ -163,8 +163,8 @@ document.addEventListener('click', e => {
 { const st = document.createElement('style'); st.id = 'css99';
   st.textContent = [
     '.det-top .desc.wait99{opacity:.72}',
-    '.tr99{margin-top:4px;min-height:0;font-size:12px}',
-    '.tr99 .hint{font-size:12px}',
+    '.tr99{margin-top:4px;min-height:0;font-size:.75rem}',
+    '.tr99 .hint{font-size:.75rem}',
     '.tr99 .linkbtn20{min-height:32px;padding:4px 0}'
   ].join('\n');
   document.head.appendChild(st); }

@@ -66,10 +66,10 @@ renderSeries = function () { const r = renderSeriesBefore94.apply(this, argument
 (function () { const s = document.createElement('style'); s.id = 'css94';
   s.textContent = '.scard.f94 .sh{cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;border-radius:8px}'
     + '.scard.f94 .sh:focus{outline:2px solid var(--gold);outline-offset:3px}'
-    + '.ch94{display:inline-block;margin-right:6px;color:var(--gold2);font-size:12px;transition:transform .15s;vertical-align:1px}'
+    + '.ch94{display:inline-block;margin-right:6px;color:var(--gold2);font-size:.75rem;transition:transform .15s;vertical-align:1px}'
     + '.scard.o94 .ch94{transform:rotate(90deg)}'
     + '.scard.f94:not(.o94) .vols{max-height:var(--h94,34px);overflow:hidden}'
-    + '.m94{display:block;margin:6px 0 0;padding:4px 2px;background:none;border:0;color:var(--gold2);font:600 12px var(--fT);cursor:pointer;-webkit-tap-highlight-color:transparent}';
+    + '.m94{display:block;margin:6px 0 0;padding:4px 2px;background:none;border:0;color:var(--gold2);font:600 .75rem var(--fT);cursor:pointer;-webkit-tap-highlight-color:transparent}';
   document.head.appendChild(s); })();
 
 /* ---------- Aide intégrée et visite guidée ---------- */

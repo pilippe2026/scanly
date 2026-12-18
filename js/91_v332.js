@@ -72,11 +72,11 @@ async function bgApply332(b0, r, snap, code, cov0, desc0) {
 /* ---------- Style ---------- */
 (function css332() { if (document.getElementById('css332')) return; const st = document.createElement('style'); st.id = 'css332';
   st.textContent = [
-    '#act332{display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.3;flex-wrap:wrap}',
+    '#act332{display:flex;align-items:center;gap:8px;font-size:.8125rem;line-height:1.3;flex-wrap:wrap}',
     '#act332[hidden]{display:none}',
     '#act332 .t332{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis}',
     '#act332 .n332{opacity:.75;font-variant-numeric:tabular-nums;white-space:nowrap}',
-    '#act332 .h332{flex-basis:100%;opacity:.85;font-size:12px}',
+    '#act332 .h332{flex-basis:100%;opacity:.85;font-size:.75rem}',
     '#act332 .spin{flex:none}',
     /* flottante : en bas, au-dessus de la barre d'onglets et des messages ; ne gêne aucun toucher */
     '#act332.fl332{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom));z-index:1140;max-width:calc(100% - 24px);box-sizing:border-box;flex-wrap:nowrap;' +

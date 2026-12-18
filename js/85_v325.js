@@ -114,10 +114,10 @@ function openPrivacy325() {
 
 /* ---------- Styles ---------- */
 { const st = document.createElement('style'); st.id = 'css325'; st.textContent =
-    '.p325 .l325{margin:4px 0 8px 18px;padding:0;color:var(--slate);font-size:13px;line-height:1.45}.p325 .l325 li{margin:3px 0}'
+    '.p325 .l325{margin:4px 0 8px 18px;padding:0;color:var(--slate);font-size:.8125rem;line-height:1.45}.p325 .l325 li{margin:3px 0}'
   + '.p325 .chk{display:flex;gap:8px;align-items:flex-start;line-height:1.35}.p325 .chk input{flex:none;margin-top:2px}'
-  + '.pv325{font-size:14px;line-height:1.5;overflow-wrap:anywhere}.pv325 h4{font:700 15px var(--fT);color:var(--gold2);margin:16px 0 4px}'
-  + '.pv325 ul{margin:4px 0 8px 18px;padding:0}.pv325 li{margin:4px 0}.pv325 a{color:var(--gold2)}.pv325 .v325{color:var(--slate);font-size:12.5px;margin:0}';
+  + '.pv325{font-size:.875rem;line-height:1.5;overflow-wrap:anywhere}.pv325 h4{font:700 .9375rem var(--fT);color:var(--gold2);margin:16px 0 4px}'
+  + '.pv325 ul{margin:4px 0 8px 18px;padding:0}.pv325 li{margin:4px 0}.pv325 a{color:var(--gold2)}.pv325 .v325{color:var(--slate);font-size:.7813rem;margin:0}';
   document.head.appendChild(st); }
 
 /* ---------- Aide intégrée ---------- */
