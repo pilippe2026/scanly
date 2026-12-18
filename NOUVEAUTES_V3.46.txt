@@ -1,0 +1,18 @@
+SCANIBOOK V3.46 – Nouveautés
+============================
+
+Rejoindre la bibliothèque familiale par QR code (proposition 5 de la critique de la V3.40)
+
+- Sur l'appareil déjà relié à GitHub : Paramètres › Sauvegarde et appareils ›
+  « 📱 Ajouter un appareil (QR code) ». Un QR code et un code à 6 chiffres s'affichent,
+  valables 10 minutes (compte à rebours), puis le QR code disparaît.
+- Sur le nouvel appareil : à l'accueil « Déjà SCANIBOOK sur un autre appareil ? Rejoindre sa
+  bibliothèque », ou Paramètres › « 📷 Rejoindre une bibliothèque (QR code) ». La caméra s'ouvre
+  dans l'application (indispensable sur iPhone : l'application de l'écran d'accueil ne partage pas
+  ses réglages avec Safari). Aussi : « Photo du QR code… » ou coller le lien (ordinateur sans caméra).
+- On tape le code à 6 chiffres et le nom de l'appareil : pseudo, dépôt et jeton GitHub sont
+  enregistrés, puis la bibliothèque est récupérée (appareil vide) ou fusionnée livre par livre.
+- Sécurité : le jeton est chiffré dans le QR code (AES-GCM, clé tirée du code à 6 chiffres) ; le QR
+  code seul ne suffit pas. Avertissement affiché : ne pas photographier ni envoyer le QR code. En cas de
+  doute, créer un nouveau jeton sur GitHub. Moins de 15 ans sans accord parental : indisponible.
+- Aide « ? » › Sauvegarde et appareils : sujet « Ajouter un appareil par QR code ».
