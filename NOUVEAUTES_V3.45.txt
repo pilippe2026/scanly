@@ -1,0 +1,20 @@
+SCANIBOOK V3.45 – Nouveautés
+============================
+
+Défis pour tous (proposition 4 de la critique par profils et par âges de la V3.40)
+
+- Les défis de « Mes lectures » suivent l'âge de la personne qui lit (lecteur actif) :
+  · Enfant (mode enfant ou profil coché « enfant ») : « ⭐ Mes étoiles », 8 petits défis (une étoile,
+    trois, dix, vingt, une BD ou un manga, deux tomes d'une série, trois sortes d'histoires, trois
+    livres notés). Un défi réussi = une étoile qui s'envole, comme quand on finit un livre.
+  · 11 à 17 ans (tranche « 15 à 17 ans » ou « Moins de 15 ans ») : défis tournés vers les séries
+    (5 tomes d'une série, série terminée), les genres et les BD/mangas.
+  · Adultes : les 8 défis de la V3.40, inchangés (les défis déjà fêtés sont gardés).
+- Défi familial (dès deux lecteurs) en tête des défis : « Ensemble » additionne les livres lus par
+  chacun dans l'année, avec la part de chacun (objectif = la somme des objectifs, 10 par personne
+  sans objectif) ; « Lecture partagée » = un même livre lu par au moins deux lecteurs.
+- Tutoiement pour les moins de 18 ans dans les défis, la carte de lecture et leurs messages.
+- Correction : les défis et la carte de lecture d'un autre lecteur que le premier utilisaient la date
+  de lecture du premier lecteur.
+- Aide « ? » : sujet « Défis pour chaque âge et défi familial » ; visite guidée : l'étape « Mes
+  lectures » cite les défis (pas d'étape de plus).

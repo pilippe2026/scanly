@@ -166,11 +166,13 @@ document.addEventListener('click', e => {
 }, true);
 
 /* ---------- 2. Défis de lecture ---------- */
-const lus340 = (own, y) => own.filter(b => (typeof st327 === 'function' ? st327(b) : b.status) === 'Lu' && String(b.readDate || '').startsWith(y));
+/* date de lecture du lecteur actif (V3.45 : b.readDate = celle du premier lecteur) */
+const d340 = b => String((typeof readOf27 === 'function' ? readOf27(b).date : b.readDate) || '');
+const lus340 = (own, y) => own.filter(b => (typeof st327 === 'function' ? st327(b) : b.status) === 'Lu' && d340(b).startsWith(y));
 const bd340 = b => b.type === 'BD' || b.type === 'Manga' || b.type === 'Comics' || /bande dessin|manga|comics/i.test(b.genre || '');
 const DEFIS340 = [
   {k: 'first', ic: '📖', t: 'Premier livre', s: 'Finir un livre cette année', n: 1, v: L => L.length},
-  {k: 'month', ic: '🗓', t: 'Trois dans le mois', s: 'Finir 3 livres le même mois', n: 3, v: L => { const m = {}; L.forEach(b => { const k = String(b.readDate).slice(0, 7); m[k] = (m[k] || 0) + 1; }); return Math.max(0, ...Object.values(m)); }},
+  {k: 'month', ic: '🗓', t: 'Trois dans le mois', s: 'Finir 3 livres le même mois', n: 3, v: L => { const m = {}; L.forEach(b => { const k = d340(b).slice(0, 7); m[k] = (m[k] || 0) + 1; }); return Math.max(0, ...Object.values(m)); }},
   {k: 'pages', ic: '📚', t: 'Mille pages', s: 'Lire 1 000 pages dans l’année', n: 1000, v: L => L.reduce((s, b) => s + (Number(b.pages) || 0), 0)},
   {k: 'genres', ic: '🧭', t: 'Explorateur', s: 'Lire 4 genres différents', n: 4, v: L => new Set(L.map(b => norm(b.genre || '')).filter(Boolean)).size},
   {k: 'big', ic: '🧱', t: 'Gros pavé', s: 'Finir un livre de 400 pages ou plus', n: 1, v: L => L.filter(b => Number(b.pages) >= 400).length},
@@ -182,31 +184,36 @@ const DEFIS340 = [
   {k: 'critic', ic: '✍', t: 'Critique', s: 'Noter 5 livres lus dans l’année', n: 5, v: L => L.filter(b => b.rating).length}];
 function score340(year) {
   const own = books.filter(b => !b.wish && !b.unknown), L = lus340(own, year);
-  return DEFIS340.map(d => { const v = d.v(L, own) || 0; return {d, v, ok: v >= d.n, q: Math.min(100, Math.round(v / d.n * 100))}; });
+  const D = typeof defisFor345 === 'function' ? defisFor345() : DEFIS340;   // V3.45 : défis selon l'âge du lecteur
+  return D.map(d => { const v = d.v(L, own) || 0; return {d, v, ok: v >= d.n, q: Math.min(100, Math.round(v / d.n * 100))}; });
 }
 function seen340() { try { return JSON.parse(localStorage.getItem('scanly_defis340') || '{}') || {}; } catch (e) { return {}; } }
 /* fête les défis réussis depuis la dernière fois (une fois chacun) */
 function check340(year) {
   year = year || String(new Date().getFullYear());
-  const S = seen340(), first = !S[year], had = new Set(S[year] || []), R = score340(year), ok = R.filter(r => r.ok).map(r => r.d.k);
+  const K = typeof seenKey345 === 'function' ? seenKey345(year) : year;   // V3.45 : un carnet de défis par lecteur et par tranche
+  const S = seen340(), first = !S[K], had = new Set(S[K] || []), R = score340(year), ok = R.filter(r => r.ok).map(r => r.d.k);
   const nw = R.filter(r => r.ok && !had.has(r.d.k));
-  S[year] = [...new Set([...had, ...ok])]; try { localStorage.setItem('scanly_defis340', JSON.stringify(S)); } catch (e) {}
+  S[K] = [...new Set([...had, ...ok])]; try { localStorage.setItem('scanly_defis340', JSON.stringify(S)); } catch (e) {}
+  if (typeof famCheck345 === 'function') { try { famCheck345(year); } catch (e) {} }
   if (!first && nw.length && year === String(new Date().getFullYear()))
-    nw.forEach(r => { const m = `🏅 ${t340('Défi réussi')} : ${r.d.ic} ${t340(r.d.t)}`; if (typeof tip326 === 'function') tip326(m, 5000); else toast(m, 5000); });
+    nw.forEach(r => { if (typeof cele345 === 'function' && cele345(r)) return; const m = `🏅 ${t340('Défi réussi')} : ${r.d.ic} ${t340(r.d.t)}`; if (typeof tip326 === 'function') tip326(m, 5000); else toast(m, 5000); });
   return R;
 }
 /* section « Défis » de « Mes lectures » : appelée à la fin de reads327 (js/87_v327.js) */
 function defis340(v, o) {
   if (!v) return;
   const y = o && !o.all ? o.y : String(new Date().getFullYear()), R = check340(y), n = R.filter(r => r.ok).length;
-  const sec = document.createElement('section'); sec.className = 'rv327-card df340'; sec.id = 'df340';
-  sec.innerHTML = `<h3>${esc(t340('Défis'))} ${esc(y)} <small>${n} / ${R.length}</small></h3>
+  const kid = typeof set345 === 'function' && set345() === 'kid', vt = (a, b) => (typeof vt345 === 'function' ? vt345(a, b) : t340(a));
+  const sec = document.createElement('section'); sec.className = 'rv327-card df340' + (kid ? ' kid345' : ''); sec.id = 'df340';
+  sec.innerHTML = `<h3>${kid ? '⭐ ' + esc(t340('Mes étoiles')) : esc(t340('Défis'))} ${esc(y)} <small>${n} / ${R.length}</small></h3>
+    ${typeof famHTML345 === 'function' ? famHTML345(y) : ''}
     <div class="dfg340">${R.map(r => `<div class="dfc340${r.ok ? ' ok' : ''}" data-df340="${r.d.k}"><span class="dfi340" aria-hidden="true">${r.d.ic}</span>
       <span class="dft340"><b>${esc(t340(r.d.t))}</b><small>${esc(t340(r.d.s))}</small>
       <span class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="${r.d.n}" aria-valuenow="${Math.min(r.v, r.d.n)}" aria-label="${esc(t340(r.d.t))}"><i style="width:${r.q}%"></i></span>
       <small class="dfn340">${r.ok ? '✓ ' + esc(t340('Réussi')) : `${Math.min(r.v, r.d.n).toLocaleString('fr-FR')} / ${r.d.n.toLocaleString('fr-FR')}`}</small></span></div>`).join('')}</div>
     <div class="btns"><button type="button" class="btn g" id="card340" data-y340="${esc(y)}">📸 ${esc(t340('Ma carte de lecture'))}</button></div>
-    <p class="hint">${esc(t340(noc340() ? 'Le partage sera possible après l’accord d’un parent.' : 'Une image à partager avec vos amis : vos livres lus et vos défis, sans votre nom.'))}</p>`;
+    <p class="hint">${esc(noc340() ? t340('Le partage sera possible après l’accord d’un parent.') : vt('Une image à partager avec vos amis : vos livres lus et vos défis, sans votre nom.', 'Une image à partager avec tes amis : tes livres lus et tes défis, sans ton nom.'))}</p>`;
   const top = v.querySelector('.rv327-top'); if (top) top.after(sec); else (v.querySelector('.rv327') || v).appendChild(sec);
 }
 
@@ -215,7 +222,7 @@ const CARD340 = {busy: false, url: ''};
 function img340(src) { return Promise.race([srcToImg(src), new Promise((_, r) => setTimeout(() => r(new Error('timeout')), 4000))]); }
 function rr340(x, X, Y, W, H, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); }
 async function draw340(year) {
-  const own = books.filter(b => !b.wish && !b.unknown), L = lus340(own, year).sort((a, b) => String(b.readDate).localeCompare(String(a.readDate)));
+  const own = books.filter(b => !b.wish && !b.unknown), L = lus340(own, year).sort((a, b) => d340(b).localeCompare(d340(a)));
   const R = score340(year), ok = R.filter(r => r.ok), pages = L.reduce((s, b) => s + (Number(b.pages) || 0), 0);
   const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
   const pick = L.slice(0, 12), imgs = await Promise.all(pick.map(b => b.cover ? img340(b.cover).catch(() => null) : Promise.resolve(null)));
@@ -241,7 +248,7 @@ async function draw340(year) {
     if (!pick.length) { x.textAlign = 'center'; x.fillStyle = '#b8c4da'; x.font = 'italic 500 44px Georgia, serif'; x.fillText(t340('Ma pile à lire m’attend !'), W / 2, 700); }
     // défis réussis
     const yb = 1385 - 230; x.textAlign = 'left'; x.fillStyle = '#eef2f8'; x.font = '700 38px system-ui, sans-serif';
-    x.fillText(`🏅 ${ok.length} / ${R.length} ${t340(ok.length > 1 ? 'défis réussis' : 'défi réussi')}`, 80, yb);
+    x.fillText(`${typeof set345 === 'function' && set345() === 'kid' ? '⭐' : '🏅'} ${ok.length} / ${R.length} ${t340(ok.length > 1 ? 'défis réussis' : 'défi réussi')}`, 80, yb);
     x.font = '56px system-ui, sans-serif'; ok.slice(0, 8).forEach((r, i) => x.fillText(r.d.ic, 80 + i * 78, yb + 80));
     x.textAlign = 'right'; x.globalAlpha = .7; x.font = '700 34px Georgia, serif'; x.fillStyle = '#d9b45a'; x.fillText('SCANIBOOK', W - 80, H - 60); x.globalAlpha = 1;
   };
@@ -260,7 +267,7 @@ async function card340(year) {
     if (CARD340.url) URL.revokeObjectURL(CARD340.url); CARD340.url = URL.createObjectURL(blob);
     const body = $('#mbox .card340'); if (!body || !$('#modal').classList.contains('on')) return;
     const canShare = !!(navigator.share && navigator.canShare && navigator.canShare({files: [file]}));
-    body.innerHTML = `<p class="hint">${esc(t340('L’image montre vos livres lus et vos défis, sans votre nom. Vérifiez-la avant de l’envoyer.'))}</p>
+    body.innerHTML = `<p class="hint">${esc(typeof vt345 === 'function' ? vt345('L’image montre vos livres lus et vos défis, sans votre nom. Vérifiez-la avant de l’envoyer.', 'L’image montre tes livres lus et tes défis, sans ton nom. Vérifie-la avant de l’envoyer.') : t340('L’image montre vos livres lus et vos défis, sans votre nom. Vérifiez-la avant de l’envoyer.'))}</p>
       <div class="img304w"><img id="cardImg340" alt="${esc(t340('Ma carte de lecture'))}" src="${CARD340.url}"></div>
       <div class="btns"><button type="button" class="btn g" id="cardGo340">${esc(t340(canShare ? 'Partager / Enregistrer' : 'Enregistrer'))}</button></div>`;
     $('#cardGo340').addEventListener('click', async () => {

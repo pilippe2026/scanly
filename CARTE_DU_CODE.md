@@ -1,6 +1,6 @@
 # Carte du code SCANIBOOK
 
-Générée par `node outils/carte_du_code.js` (103 fichiers js/, 1716.2 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
+Générée par `node outils/carte_du_code.js` (103 fichiers js/, 1717.4 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
 
 ## Fonctions les plus modifiées
 
@@ -134,7 +134,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 95_v336.js | 7.8 Ko | « Lisible par tous » (critique par âges de la V3.35, version 1) | – |
 | 96_v337.js | 18.0 Ko | MODE SIMPLE ET MODE ENFANT (code parent) | – |
 | 97_v338.js | 23.7 Ko | CARNET DU LECTEUR | – |
-| 98_v339.js | 27.3 Ko | FAMILLE (profils lecteurs) | – |
-| 99_v340.js | 27.7 Ko | ADOS ET PARTAGE | – |
+| 98_v339.js | 27.4 Ko | FAMILLE (profils lecteurs) | – |
+| 99_v340.js | 28.9 Ko | ADOS ET PARTAGE | – |
 
 Total : 110 surcouches sur 81 fonctions, dont 26 remplacements complets.
