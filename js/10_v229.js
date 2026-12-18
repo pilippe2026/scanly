@@ -59,7 +59,7 @@ function openAdd29() {
   openModal(`<div class="dhead"><h3>Ajouter</h3><button class="x" data-close>×</button></div><div class="mbody sheet29">
     ${sheetBtn29('ad29Cam', '📷', 'Photographier une étagère', 'SCANIBOOK reconnaît toutes les tranches')}
     ${sheetBtn29('ad29Imp', '🖼', 'Importer des photos', 'Depuis la photothèque')}
-    ${sheetBtn29('ad29Rf', '▥', 'Scanner plusieurs livres', 'Codes-barres à la suite')}
+    ${sheetBtn29('ad29Rf', '▥', 'Scanner des codes-barres', 'En série : bip, pile, Terminer')}
     ${sheetBtn29('ad29Man', '✎', 'Ajouter un livre', 'Saisie manuelle, titre ou ISBN')}
     ${sheetBtn29('ad29Csv', '⇪', 'Importer une liste', 'Excel, Word, Pages, PDF, CSV ou photo d\'une liste')}
   </div>`, 'sm');
