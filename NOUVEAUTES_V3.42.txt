@@ -1,0 +1,26 @@
+SCANIBOOK V3.42 – Nouveautés
+============================
+
+Qui utilise cet appareil ?
+
+- Un seul assistant au premier lancement, à la place de la question d'âge : « Moi seulement »,
+  « Plusieurs personnes » ou « Un enfant ».
+  · Chaque personne : un prénom et une tranche d'âge (18 ans ou plus, 15 à 17 ans, 11 à 14 ans,
+    moins de 11 ans). Seule la tranche est gardée, jamais la date de naissance.
+  · Si quelqu'un a moins de 15 ans : accord du parent et code parent, dans le même assistant.
+  · Un adulte seul : deux touchers, puis l'accueil habituel.
+- L'âge appartient maintenant au profil (et suit la synchronisation des profils) :
+  · moins de 18 ans : pas d'intelligence artificielle ;
+  · 11 à 14 ans : mode simple proposé d'office (décochable) ;
+  · moins de 11 ans : mode enfant.
+  Choisir un profil en haut de l'écran applique son âge et son mode. Un profil enfant coupe
+  TOUJOURS l'IA, même si aucun code parent n'a encore été choisi (on vous propose alors d'en créer un).
+- Code de secours : à chaque nouveau code parent, un code de 8 caractères est affiché une seule fois
+  (à noter sur papier). « Code oublié ? » le demande, à la place de la multiplication.
+- Paramètres : nouveau thème « Famille et âge » qui réunit l'assistant (relançable), les profils
+  avec l'âge de chacun, « Âge et accord parental », le mode d'utilisation et le code parent
+  (changer le code, nouveau code de secours). Ils ne sont plus dans « Bibliothèque » ni dans
+  « Confidentialité et sécurité ».
+- Visite guidée : une seule étape « Famille et âge » remplace les étapes « Mode simple ou enfant »
+  et « Qui lit ? ».
+- Aide « ? » › Paramètres : sujet « Qui utilise cet appareil ? ».

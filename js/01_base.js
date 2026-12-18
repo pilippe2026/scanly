@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '3.40';
+const VERSION = '3.42';
 /* V3.25 : politique de sécurité (CSP, index.html) : plus d'attribut onerror="…" dans le HTML produit.
    <img data-oe="rm"> disparaît si l'image ne charge pas ; <img data-oe="ph" data-ph="…"> est remplacée par son HTML de secours. */
 document.addEventListener('error', e => { const t = e.target; if (!t || t.tagName !== 'IMG' || !t.dataset || !t.dataset.oe) return;
@@ -184,7 +184,7 @@ function paint332() {
 const MSG326 = {tips: [], nudges: [], gap: 0, iv: 0};
 function busy326() {
   const a = document.activeElement, typing = !!a && a !== document.body && (a.isContentEditable || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || (a.tagName === 'INPUT' && !/^(checkbox|radio|range|button|submit|file|color|reset)$/i.test(a.type || '')));
-  return typing || document.hidden || !!document.querySelector('#drawer.on,#modal.on,#help51.on,#tuto41.on,#zoom55.on,#raf77,#ask312,#pin337,#age340,#pinAsk340,#welcome.on,#w314.on,.ddw.open') || /\bz63on\b/.test(document.documentElement.className) || document.body.classList.contains('dnd');
+  return typing || document.hidden || !!document.querySelector('#drawer.on,#modal.on,#help51.on,#tuto41.on,#zoom55.on,#raf77,#ask312,#pin337,#age340,#pinAsk340,#who342,#rec342,#pinNew342,#welcome.on,#w314.on,.ddw.open') || /\bz63on\b/.test(document.documentElement.className) || document.body.classList.contains('dnd');
 }
 function msgOn326() { return !!document.querySelector('#toast.on,#undo.on'); }
 function tip326(m, ms = 6000, key = '') {
