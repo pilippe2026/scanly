@@ -1,0 +1,23 @@
+SCANIBOOK V3.39 – Nouveautés
+============================
+
+Famille : un profil par lecteur (proposition 4 de la critique par âges de la V3.35)
+
+- Paramètres › Bibliothèque › « Famille » : chaque lecteur a son avatar (16 au choix), son prénom
+  et une case « enfant ». Ajouter, renommer (ses lectures, son objectif et ses livres suivent),
+  retirer (ses lectures restent dans les fiches et reviennent s'il est rajouté). Le premier est le
+  lecteur principal, comme avant.
+- « Qui lit ? » : un avatar en haut de l'écran (dès qu'il y a deux lecteurs) choisit le lecteur
+  actif de cet appareil. La carte « Ma lecture » de la fiche (Je commence, page, J'ai fini, Je le
+  relis), « Mes lectures » (en cours, objectif de l'année, bilan, historique, pile à lire) et les
+  étoiles du mode enfant suivent ce lecteur. « Mes lectures » a aussi sa rangée d'avatars.
+- Fiche d'un livre : rangée « Famille » qui montre où en est chacun (Lu, En cours) ; toucher un
+  avatar lit pour cette personne. « Modifier la fiche » propose « Appartient à ».
+- Filtres › Famille › « Les livres de Léa » : les livres qui lui appartiennent, ou qu'elle lit ou
+  a lus. Bouton direct dans la fenêtre « Qui lit ? ».
+- Profil « enfant » : le choisir passe l'appareil en mode enfant (V3.37) si un code parent existe ;
+  revenir à un autre lecteur demande le code parent.
+- Tableau de bord : avatars sur les objectifs de chacun.
+- Les profils (avatars, case enfant) sont synchronisés et sauvegardés avec les lecteurs ; le lecteur
+  actif reste propre à chaque appareil.
+- Aide « ? » : nouveau sujet « Profils de la famille » ; une étape « Qui lit ? » dans la visite guidée.

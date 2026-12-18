@@ -23,6 +23,7 @@ const V27 = {
 };
 /* statut de lecture d'un livre pour un lecteur (le premier lecteur = les champs habituels de la fiche) */
 function readOf27(b, reader) {
+  if (b && b.__v339) reader = V27.me; else if (!reader && typeof who339 === 'function') reader = who339(); // V3.39 : lecteur actif (js/98_v339.js)
   if (!reader || reader === V27.me) return {status: b.status === 'Prêté' ? (b.prevStatus || 'À lire') : (b.status || 'À lire'), date: b.readDate || '', page: b.page || null};
   const r = (b.readers27 || {})[reader] || {}; return {status: r.status || 'À lire', date: r.date || '', page: r.page || null};
 }
@@ -230,7 +231,7 @@ bindFiche20 = function (b, isNew) {
     const tg = parseTags27($('#eTags27').value); if (tg.length) b.tags = tg; else delete b.tags;
     const pages = parseInt($('#ePages')?.value) || b.pages; if (b.page && pages && b.page >= pages && $('#eStatus') && $('#eStatus').value !== 'Lu' && await ask312('Dernière page atteinte : marquer ce livre comme « Lu » ?')) $('#eStatus').value = 'Lu';
     if (others.length) { const R = {...(b.readers27 || {})}; others.forEach((r, i) => { const st = d.querySelector(`[data-rd-st="${i}"]`).value, dt = d.querySelector(`[data-rd-date="${i}"]`).value, pp = parseInt(d.querySelector(`[data-rd-page="${i}"]`).value) || null;
-      if (st === 'À lire' && !dt && !pp) delete R[r]; else R[r] = {status: st, date: st === 'Lu' ? (dt || today()) : dt, page: pp}; }); if (Object.keys(R).length) b.readers27 = R; else delete b.readers27; }
+      if (st === 'À lire' && !dt && !pp) delete R[r]; else R[r] = {...(R[r] || {}), status: st, date: st === 'Lu' ? (dt || today()) : dt, page: pp}; }); if (Object.keys(R).length) b.readers27 = R; else delete b.readers27; }
     return orig.apply(this, arguments); };
   /* prêt : bouton Relancer */
   if (isLoaned(b) && b.loanTo) { const loan = body.querySelector('details[data-sec="loan"] .fsec20-body .btns') || body.querySelector('details[data-sec="loan"] .fsec20-body');
@@ -239,9 +240,9 @@ bindFiche20 = function (b, isNew) {
 
 /* filtres : étiquette et « lu par » */
 const passF27 = passF;
-passF = function (b) { return passF27(b) && (!F.tag27 || tagsOf27(b).includes(F.tag27)) && (!F.reader27 || readOf27(b, F.reader27).status === 'Lu'); };
+passF = function (b) { return passF27(b) && (!F.tag27 || tagsOf27(b).includes(F.tag27)) && (!F.reader27 || readOf27(b, F.reader27).status === 'Lu') && (typeof pass339 !== 'function' || pass339(b)); };
 const filterCount27 = filterCount19;
-filterCount19 = function () { return filterCount27() + (F.tag27 ? 1 : 0) + (F.reader27 ? 1 : 0); };
+filterCount19 = function () { return filterCount27() + (F.tag27 ? 1 : 0) + (F.reader27 ? 1 : 0) + (F.who339 ? 1 : 0); };
 const openFilters27 = openFilters19;
 openFilters19 = function () {
   openFilters27.apply(this, arguments); const panel = $('#mbox .filter-panel19'), apply = $('#filterApply19'); if (!panel || !apply) return;
@@ -251,6 +252,7 @@ openFilters19 = function () {
     const last = panel.querySelector('details:last-of-type'); (last || panel).after(d); }
   const reset = $('#filterReset19'); if (reset) reset.addEventListener('click', () => { if ($('#filterTag27')) $('#filterTag27').value = ''; if ($('#filterReader27')) $('#filterReader27').value = ''; });
   const orig = apply.onclick; apply.onclick = function () { F.tag27 = $('#filterTag27')?.value || ''; F.reader27 = $('#filterReader27')?.value || ''; return orig.apply(this, arguments); };
+  if (typeof filters339 === 'function') try { filters339(panel, apply); } catch (e) { console.warn('SCANIBOOK 3.39', e); }
 };
 document.addEventListener('click', e => { if (e.target.closest('#filterClear19')) { F.tag27 = ''; F.reader27 = ''; } }, true);
 
@@ -284,6 +286,7 @@ renderDash = function () {
     <div class="dcard wide"><h3>Mes listes (étiquettes)</h3>${tags.length ? `<div class="tags27">${tags.map(t => `<button type="button" class="tag27" data-taglist27="${esc(t)}" data-no-i18n>${esc(t)} <small>${books.filter(b => tagsOf27(b).includes(t)).length}</small></button>`).join('')}</div><p class="hint">Touchez une liste pour afficher ses livres dans le catalogue.</p>` : '<p class="hint">Ajoutez des étiquettes dans la fiche d\'un livre (section « Suivi de lecture et étiquettes ») : « À offrir », « Dédicacé »… Elles deviennent des listes ici.</p>'}</div>`;
   grid.insertAdjacentHTML('afterbegin', html);
   const ys = $('#dashYear27'); if (ys) ys.onchange = () => { dashYear27 = ys.value; renderDash(); };
+  if (typeof dash339 === 'function') try { dash339(); } catch (e) {}
 };
 $('#v-dash').addEventListener('click', async e => {
   const o = e.target.closest('[data-open27]'); if (o) return openBook(o.dataset.open27);
@@ -370,6 +373,7 @@ openSettings = function () {
   $('#pReaders27').onchange = e => { const L = parseTags27(e.target.value); V27.readers = L.length ? L : ['Moi']; e.target.value = V27.readers.join(', '); toast('Lecteurs enregistrés'); };
   $('#pNotif27').onchange = e => { if (e.target.checked) askNotif27(); else localStorage.setItem('scanly_loan_notif27', '0'); };
   $('#pRel27').onchange = e => localStorage.setItem('scanly_release_auto27', e.target.checked ? '1' : '0');
+  if (typeof settings339 === 'function') try { settings339(); } catch (e) { console.warn('SCANIBOOK 3.39', e); }
 };
 
 /* ---------- démarrage : rappels de prêt puis parutions (sans gêner le lancement) ---------- */
