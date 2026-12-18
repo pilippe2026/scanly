@@ -104,7 +104,7 @@ document.addEventListener('click', async e => {
   const b = NAV.cur && books.find(x => x.id === NAV.cur); if (!b || !dr.classList.contains('rd327')) return;
   if (t.closest('#rdStart327')) return act327(b, start327);
   if (t.closest('#rdDone327')) return act327(b, done327);
-  if (t.closest('#rdAgain327')) return act327(b, x => { setSt327(x, 'En cours'); x.readStart = today(); x.page = null; });
+  if (t.closest('#rdAgain327')) return act327(b, x => { if (typeof again338 === 'function') again338(x); setSt327(x, 'En cours'); x.readStart = today(); x.page = null; });
   if (t.closest('#rdPageOk327')) return page327(b, $('#rdPage327').value);
 }, true);
 document.addEventListener('input', e => { if (e.target && e.target.closest && e.target.closest('#rd327')) e.stopPropagation(); }, true); // pas de « modifications non enregistrées »
@@ -157,6 +157,7 @@ function reads327() {
     <section class="rv327-card"><h3>${all ? t327('Livres lus') : t327('Lus en') + ' ' + esc(y)} (${yr.length})</h3>${yr.length ? yr.slice(0, 200).map(b =>
       `<div class="rv327-row" data-open327="${esc(b.id)}">${cov(b)}<div class="rv327-t">${ttl(b)}<small>${b.readDate ? t327('fini le') + ' ' + esc(fmt327(b.readDate)) : t327('date de fin inconnue')}</small></div><div class="rv327-st">${b.rating ? '★'.repeat(b.rating) : ''}</div></div>`).join('')
       : `<p class="hint">${t327('Aucun livre terminé pour cette période.')}</p>`}</section></div>`;
+  if (typeof reads338 === 'function') try { reads338(v); } catch (e) { console.warn('SCANIBOOK V3.38', e); } // pile à lire, médiathèque, relectures, citations
 }
 document.addEventListener('click', async e => {
   const t = e.target && e.target.closest ? e.target : null; if (!t || !t.closest('#v-reads')) return;

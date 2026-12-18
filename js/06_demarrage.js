@@ -48,6 +48,7 @@ window.addEventListener('beforeunload', e => { if (BG.running) { e.preventDefaul
   if (!cfg.key) { if (books.length) tip326('Bienvenue dans SCANIBOOK ! Commencez par saisir votre clé Gemini (Paramètres).', 5000); } // V3.26 : bibliothèque vide → rappel dans l'accueil
   else if (late.length) setTimeout(() => tip326(`${late.length} prêt(s) en retard : ${late.slice(0, 3).map(b => `« ${b.title} » (${b.loanTo || '?'})`).join(', ')} – voir le Tableau de bord`, 8000), 900);
   else if (books.length && (!last || Date.now() - new Date(last) > (persisted ? 14 : 7) * 864e5)) setTimeout(() => tip326(persisted ? 'Pensez à enregistrer une sauvegarde de votre bibliothèque (Ctrl+S)' : 'Stockage non protégé par le navigateur : enregistrez une sauvegarde de votre bibliothèque (Paramètres › Sauvegarde et exports)', persisted ? 5000 : 8000), 900);
+  if (typeof boot338 === 'function') setTimeout(boot338, 2500); // V3.38 : retours en médiathèque
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) registerSW30();
 })();
 

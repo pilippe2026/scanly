@@ -6,7 +6,7 @@
    ===================================================================== */
 function renderAll() {
   reviewCache18=new Map(); ensureTypes20();
-  const own = books.filter(b => !b.wish).length, w = books.length - own, u = books.filter(b => b.unknown).length;
+  const own = books.filter(b => !b.wish && !b.lib338).length, w = books.filter(b => b.wish).length, u = books.filter(b => b.unknown).length;
   $('#hcount').textContent = own + ' ouvrage' + (own > 1 ? 's' : '') + (u ? ` · ${u} à identifier` : '') + (w ? ` · ${w} souhait${w > 1 ? 's' : ''}` : '');
   renderToolbar(); renderRoom(); renderCat(); renderList(); renderSeries(); renderDash();renderReviewQueue18();renderWishlist18(); updUndoBtns();
 }
@@ -182,7 +182,7 @@ VP.addEventListener('mouseleave', () => { if (CAM.move && !drag) { CAM.mx = CAM.
 function caseGroups() {
   const vis = b => CAM.ghost || !b.wish;
   const g = cases.map(c => ({...c, bs: books.filter(b => vis(b) && caseOf(b) === c.id)}));
-  const loose = books.filter(b => vis(b) && caseOf(b) === NONE); if (loose.length) g.push({id: NONE, name: 'Non rangés', bs: loose, photos: []});
+  const loose = books.filter(b => vis(b) && caseOf(b) === NONE && !b.lib338); // V3.38 : un emprunt en médiathèque n'est rangé nulle part if (loose.length) g.push({id: NONE, name: 'Non rangés', bs: loose, photos: []});
   return g;
 }
 /* V2.28: user-chosen unit names are never translated; system labels (Non rangés…) are. */
@@ -706,7 +706,7 @@ function coverHTML(b, cls = 'cover') {
   return b.cover ? `<img class="${cls}" loading="lazy" src="${esc(b.cover)}" alt="" data-ph="${esc(ph)}" data-oe="ph">` : ph;
 }
 function renderCat() {
-  const list = visible(), own = books.filter(b => !b.wish), val = own.reduce((s, b) => s + (Number(b.price) || 0), 0), wn = books.length - own.length, un = books.filter(b => b.unknown).length;
+  const list = visible(), own = books.filter(b => !b.wish && !b.lib338), val = own.reduce((s, b) => s + (Number(b.price) || 0), 0), wn = books.length - own.length, un = books.filter(b => b.unknown).length;
   $('#stats').innerHTML = `<div class="stat"><b>${own.length}</b><span>ouvrages</span></div><div class="stat"><b>${new Set(own.map(b => (b.author || '').split(',')[0].trim()).filter(Boolean)).size}</b><span>auteurs</span></div><div class="stat"><b>${new Set(own.map(b => b.series).filter(Boolean)).size}</b><span>séries</span></div><div class="stat"><b>${own.filter(b => b.status === 'Lu').length}</b><span>lus</span></div><div class="stat g"><b>${val ? Math.round(val).toLocaleString('fr-FR') + ' €' : '—'}</b><span>valeur estimée</span></div>${un ? `<div class="stat k"><b>${un}</b><span>à identifier</span></div>` : ''}${wn ? `<div class="stat"><b>${wn}</b><span>souhaits</span></div>` : ''}${list.length !== books.length ? `<div class="stat"><b>${list.length}</b><span>résultats</span></div>` : ''}`;
   // V3.08 : le catalogue montre la même couverture que la fiche et la pièce 3D (avant : une couverture partagée par 2 tomes
   // était remplacée ici seulement par une couverture générée → décalage). Le doute est signalé dans « À vérifier » (js/74_v308.js).
@@ -744,7 +744,7 @@ function seriesGroups() {
   books.forEach(b => { if (!b.series) return; const k = norm(b.series); if (!m.has(k)) m.set(k, {key: k, name: b.series, author: '', items: []}); const g = m.get(k); g.items.push(b); if (!g.author && b.author) g.author = b.author; });
   return [...m.values()].map(g => {
     const vn = b => Number(b.volume) || 0; // V3.34 : un tome enregistré en texte (« 3 ») compte comme le tome 3
-    const own = new Set(g.items.filter(b => !b.wish && vn(b)).map(vn)), wish = new Set(g.items.filter(b => b.wish && vn(b)).map(vn));
+    const own = new Set(g.items.filter(b => !b.wish && !b.lib338 && vn(b)).map(vn)), wish = new Set(g.items.filter(b => b.wish && vn(b)).map(vn));
     const meta = SMETA[g.key] || {}, max = Math.min(200, Math.max(meta.total || 0, ...g.items.map(vn), 1));
     const miss = []; for (let v = 1; v <= max; v++) if (!own.has(v)) miss.push(v);
     return {...g, own, wish, max, miss, meta};

@@ -1,0 +1,22 @@
+SCANIBOOK V3.38 – Nouveautés
+============================
+
+Carnet du lecteur (proposition 3 de la critique par âges de la V3.35)
+
+- Citations : dans la fiche d'un livre, « ❝ Citations » garde vos passages préférés avec leur page.
+  « Mes lectures » réunit les dernières citations de tous vos livres.
+- Relectures datées : « ↺ Je le relis » conserve la lecture précédente. La fiche affiche « Lu 3 fois »
+  et l'historique des dates ; « ＋ Une lecture passée » ajoute une ancienne lecture.
+  « Mes lectures » a une rubrique « Relectures ».
+- Emprunts en médiathèque : « Modifier la fiche » › « Mon exemplaire et médiathèque » › cochez
+  « Emprunté à une médiathèque ». Le livre entre dans vos lectures sans être rangé dans un meuble,
+  ne compte ni dans vos ouvrages ni dans les tomes possédés d'une série, et porte l'icône 🏛️.
+  « Mes lectures » liste les emprunts en cours avec la date de retour : ✓ Rendu, ＋3 semaines,
+  « Nouvel emprunt ». Rappel au lancement 3 jours avant la date de retour, et en cas de retard.
+- L'objet livre : édition / collection, traducteur, première édition, dédicace, état, provenance
+  (même section de la fiche), affichés dans la fiche en mode lecture (« 📕 Mon exemplaire »).
+- Pile à lire ordonnée : dans « Mes lectures », rangez la pile avec ↑ ↓ (le premier = prochaine
+  lecture), voyez depuis combien de temps chaque livre attend, « ▶ Je commence » directement.
+  Dans la fiche d'un livre à lire : « Pile à lire : n° 3 » et « ⇧ Lire ensuite ».
+- Tout est enregistré dans le livre : synchronisation et sauvegardes les gardent.
+- Aide « ? » : nouveau sujet « Carnet du lecteur » ; une étape ajoutée à la visite guidée.
