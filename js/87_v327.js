@@ -84,7 +84,7 @@ async function act327(b, fn) {
   if ($('#drawer').classList.contains('on') && NAV.cur === b.id) { openBook(b.id, false, true); const d = $('#dBody'); if (d) d.scrollTop = sc; }
 }
 const start327 = b => { setSt327(b, 'En cours'); if (!b.readStart) b.readStart = today(); };
-const done327 = b => { setSt327(b, 'Lu'); b.readDate = today(); if (b.pages) b.page = Number(b.pages); };
+const done327 = b => { setSt327(b, 'Lu'); b.readDate = today(); if (b.pages) b.page = Number(b.pages); if (typeof reward337 === 'function') reward337(b); }; // V3.37 : étoile en mode enfant
 async function page327(b, v) {
   const n = Math.max(0, parseInt(v) || 0);
   if (n && b.pages && n >= Number(b.pages) && await ask312(t327('Dernière page atteinte : marquer ce livre comme « Lu » ?'))) return act327(b, done327);

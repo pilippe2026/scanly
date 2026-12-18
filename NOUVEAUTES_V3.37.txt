@@ -1,0 +1,21 @@
+SCANIBOOK V3.37 – Nouveautés
+============================
+
+Mode simple et mode enfant (proposition 2 de la critique par âges de la V3.35)
+
+- Paramètres › nouveau thème « Mode d'utilisation » : Complet, Simple ou Enfant. Réglage propre
+  à l'appareil (non synchronisé) : la tablette d'un enfant peut être en mode Enfant pendant que le
+  téléphone du parent reste complet.
+- Mode Simple : les outils experts sont cachés (Comme sur les photos, vues 3D gauche / droite,
+  parallaxe, tranches photo, lecture rapide, Ranger, Imports, Mettre à jour, onglet « Tranche » du
+  livre 3D, Mettre en vitrine). Rien n'est perdu : revenir en Complet rend tout.
+- Mode Enfant, protégé par un code parent de 4 à 6 chiffres :
+  · pas d'intelligence artificielle (aucun appel à Gemini ou Claude), pas de partage (Conseiller,
+    Image), pas de sauvegarde ni de synchronisation, pas de Paramètres ni d'« À vérifier » ;
+  · ajout de livres par code-barres ou à la main seulement ;
+  · supprimer un livre ou une étagère demande le code (les livres vont dans la corbeille, 30 jours) ;
+  · grandes vignettes dans le Catalogue ;
+  · chaque livre fini (« J'ai fini ») rapporte une étoile ⭐ qui s'anime ; le compteur est en haut ;
+  · bouton « 🔒 Parents » en haut : avec le code, quitter le mode enfant ou ouvrir les paramètres.
+    Code oublié : une question de calcul pour adulte permet d'entrer. 3 erreurs = 30 s d'attente.
+- Aide « ? » : nouveau sujet « Mode simple et mode enfant » ; une étape ajoutée à la visite guidée.

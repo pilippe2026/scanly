@@ -166,6 +166,7 @@ async function newFromIsbn(isbn) {
    ===================================================================== */
 async function deleteBooks(ids, label, ask = true) {
   const set = new Set(ids), L = books.filter(b => set.has(b.id)); if (!L.length) return false;
+  if (typeof parent337 === 'function' && !(await parent337('Supprimer des livres'))) return false; // V3.37 : code parent en mode enfant
   if (ask && !await ask312(L.length === 1 ? `Supprimer « ${dispTitle(L[0])} » ?\nIl ira dans la corbeille (restaurable).` : `Supprimer ${L.length} livres ?\nIls iront dans la corbeille (restaurables depuis Paramètres › Corbeille).`)) return false;
   if(!await safetyPoint18('Avant suppression de livres'))return false;
   const batch = 'del_' + uid(), now = Date.now();

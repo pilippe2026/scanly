@@ -12,6 +12,7 @@
 'use strict';
 const SEC97 = [
   {k: 'look', ic: '🎨', t: 'Apparence et langue', s: 'Clair / sombre, taille du texte, contraste, langue, univers'},
+  {k: 'mode', ic: '👪', t: 'Mode d’utilisation', s: 'Complet, simple ou enfant (code parent)'},   // V3.37 (js/96_v337.js)
   {k: 'lib', ic: '📚', t: 'Bibliothèque', s: 'Meubles, lecteurs de la famille, rappels'},
   {k: 'ai', ic: '✦', t: 'Intelligence artificielle et sources', s: 'Clé IA, consommation, Google Books, BnF'},
   {k: 'tools', ic: '🖼', t: 'Couvertures et tranches', s: 'Chercher, corriger, compléter les fiches'},
@@ -91,6 +92,7 @@ function regroup97() {
   S.about.appendChild(hb);
   hb.querySelector('#pHelp97').addEventListener('click', () => { closeModal(); if (typeof openHelp51 === 'function') openHelp51(); });
   hb.querySelector('#pTour97').addEventListener('click', () => { closeModal(); if (typeof startTuto41 === 'function') startTuto41(); });
+  if (typeof mode337 === 'function') { try { put('mode', [mode337()]); } catch (e) { console.warn('SCANIBOOK 3.37', e); } }   // V3.37
   if (typeof priv325 === 'function') { try { put('priv', priv325()); } catch (e) { console.warn('SCANIBOOK 3.25', e); } }   // V3.25
   const dAdv = mark(secOf('#pWipe')); put('adv', kids(dAdv));
   // Sections ajoutées par d'autres versions et non classées : gardées telles quelles, avant « Avancé »
