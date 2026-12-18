@@ -35,12 +35,12 @@ function openReads325() {
 /* Onglet « Plus » */
 function openMore325() {
   const wish = books.filter(b => b.wish).length; let rv = 0;
-  try { rv = books.filter(b => reviewReasons18(b).length).length; } catch (e) {}
+  let cv = 0; try { const A = books.filter(b => reviewReasons18(b).length); rv = A.filter(b => reviewReasons18(b).some(k => k !== 'cover')).length; cv = A.filter(b => reviewReasons18(b).includes('cover')).length; } catch (e) {} // V3.35
   const sync = $('#hSync') && $('#hSync').style.display !== 'none';
   openModal(`<div class="dhead"><h3>Plus</h3><button class="x" data-close>×</button></div><div class="mbody sheet29 more325">
     ${sheetBtn29('mo325Wish', '♡', 'Souhaits', wish ? `${wish} livre${wish > 1 ? 's' : ''} à acquérir` : 'Les livres que vous voulez')}
     ${sheetBtn29('mo325Dash', '▤', 'Tableau de bord', 'Statistiques, valeur, séries, prêts')}
-    ${sheetBtn29('mo325Rev', '⚑', 'À vérifier', rv ? `${rv} livre${rv > 1 ? 's' : ''} : doublons, tranches incertaines, couvertures` : 'Rien à vérifier pour l’instant')}
+    ${sheetBtn29('mo325Rev', '⚑', 'À vérifier', rv ? `${rv} livre${rv > 1 ? 's' : ''} : doublons, non reconnus, incertains${cv ? ` · ${cv} sans couverture` : ''}` : cv ? `${cv} livre${cv > 1 ? 's' : ''} sans couverture` : 'Rien à vérifier pour l’instant')}
     ${sheetBtn29('mo325AI', '✦', 'Assistant IA', 'Recommandations et questions sur votre bibliothèque')}
     ${sheetBtn29('mo325Save', '⬇', 'Sauvegarder', typeof saveSub97 === 'function' ? saveSub97() : 'Enregistrer une copie de la bibliothèque')}
     ${sync ? sheetBtn29('mo325Sync', '☁', 'Synchroniser', 'Envoyer ou récupérer via GitHub') : ''}

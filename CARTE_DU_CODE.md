@@ -1,6 +1,6 @@
 # Carte du code SCANIBOOK
 
-Générée par `node outils/carte_du_code.js` (97 fichiers js/, 1604.5 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
+Générée par `node outils/carte_du_code.js` (98 fichiers js/, 1607.6 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
 
 ## Fonctions les plus modifiées
 
@@ -27,7 +27,7 @@ Pour changer l’une d’elles, lire TOUTES ses couches dans l’ordre.
 
 ## Crochets (socle V3.30)
 
-L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : chaque version s’enregistre avec `aide51(fn)` / `sujet51(thème, sujet)` (js/19_v251.js), `visite41(fn)` (js/14_v241.js), `ficheAvant(fn)` / `ficheApres(fn)` (js/03_fiche.js). 67 compléments d’aide, 29 de visite guidée, 24 crochets de fiche.
+L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : chaque version s’enregistre avec `aide51(fn)` / `sujet51(thème, sujet)` (js/19_v251.js), `visite41(fn)` (js/14_v241.js), `ficheAvant(fn)` / `ficheApres(fn)` (js/03_fiche.js). 68 compléments d’aide, 29 de visite guidée, 24 crochets de fiche.
 
 ## Fichiers
 
@@ -39,7 +39,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 00_splash.js | 0.3 Ko | V2.83 (fichier depuis la V3.25, politique de sécurité : plus de script écrit dans la page) : filet de sécurité | – |
 | 01_base.js | 64.6 Ko | SCANIBOOK – 01_base.js : Configuration, utilitaires, stockage IndexedDB, IA Gemini, images, reconnaissance, en | – |
 | 01_ia.js | 22.3 Ko | IA ÉCONOME : UN SEUL POINT D'ENTRÉE POUR TOUTE L'IA | – |
-| 02_piece.js | 96.8 Ko | SCANIBOOK – 02_piece.js : Rendu, univers, caméra, meubles, livres 3D, pièce, sélection, glisser-déposer, range | – |
+| 02_piece.js | 97.2 Ko | SCANIBOOK – 02_piece.js : Rendu, univers, caméra, meubles, livres 3D, pièce, sélection, glisser-déposer, range | – |
 | 03_fiche.js | 150.0 Ko | SCANIBOOK – 03_fiche.js : Fiche livre, reprise sur la photo d'origine, ajout d'un livre. Les fichiers js/ sont | modalExtraCleanup (remplace) |
 | 04_scan.js | 49.5 Ko | SCANIBOOK – 04_scan.js : Scanner, historique des imports, voix, assistant IA. Les fichiers js/ sont chargés da | – |
 | 05_parametres.js | 26.4 Ko | SCANIBOOK – 05_parametres.js : Sauvegarde, paramètres, stockage protégé, conversion des images. Les fichiers j | – |
@@ -75,7 +75,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 35_v269.js | 13.3 Ko | Les couvertures reviennent automatiquement. | – |
 | 36_v270.js | 27.3 Ko | La flèche ↶ annule TOUT, depuis n'importe quelle page. | undo (remplace), redo (remplace), pushUndo (remplace), updUndoBtns (remplace), persistUndo (remplace), showUndo |
 | 37_v271.js | 14.7 Ko | Laisser un espace (serre-livre) entre des livres d'une étagère. | openShelfMenu20 |
-| 38_v272.js | 24.7 Ko | « À vérifier » simplifié et doublons côte à côte. | reviewReasons18, renderReviewQueue18 (remplace) |
+| 38_v272.js | 25.1 Ko | « À vérifier » simplifié et doublons côte à côte. | reviewReasons18, renderReviewQueue18 (remplace) |
 | 39_v273.js | 6.3 Ko | Saisie manuelle de l'ISBN réparée. | addManual, openBarcode |
 | 40_v274.js | 9.4 Ko | Plus de lenteurs ni de blocages d'écran. | externImgs (remplace), spineURL, applyPerf52 |
 | 41_v275.js | 9.2 Ko | Les couvertures trouvées sur Internet sont enregistrées sur l'appareil. | sharedCovers (remplace) |
@@ -125,10 +125,11 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 86_v326.js | 3.0 Ko | Messages et accueil | – |
 | 87_v327.js | 21.8 Ko | FICHE LECTURE + « MES LECTURES » | setView, renderAll |
 | 88_v328.js | 12.4 Ko | IA ÉCONOME | – |
-| 89_v329.js | 7.2 Ko | ===================================================================== SCANIBOOK V3.29 — NAVIGATION UNIFIÉE 1.  | – |
+| 89_v329.js | 7.4 Ko | ===================================================================== SCANIBOOK V3.29 — NAVIGATION UNIFIÉE 1.  | – |
 | 90_v331.js | 6.2 Ko | ===================================================================== SCANIBOOK V3.31 — LISTES DE CHOIX PAR OR | – |
 | 91_v332.js | 9.1 Ko | ===================================================================== SCANIBOOK V3.32 — RECHERCHES VISIBLES, E | – |
 | 92_v333.js | 4.8 Ko | Nom du meuble, flèche ↶ et filtres | – |
 | 93_v334.js | 2.8 Ko | Corrections issues de la critique de la V3.33 | – |
+| 94_v335.js | 2.0 Ko | Suite de la critique de la V3.33 (démarrage et clé Gemini inchangés, choix de l'utilisateur) | – |
 
 Total : 110 surcouches sur 81 fonctions, dont 26 remplacements complets.
