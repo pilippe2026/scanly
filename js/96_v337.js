@@ -180,20 +180,20 @@ html.kid337 #mo325Rev,html.kid337 #viewSeg [data-v=review],html.kid337 #reco85,h
 html.kid337 #ad29Imp,html.kid337 #ad29Csv,html.kid337 #ad34Upd,html.kid337 #wkey326,html.kid337 #bAI,html.kid337 #bIdent,html.kid337 header .hmenu{display:none!important}
 html.kid337 .grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
 @media (max-width:600px){html.kid337 .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
-.star337{display:inline-flex;align-items:center;min-height:36px;padding:0 10px;border-radius:999px;background:rgba(255,215,90,.18);color:#ffd75a;font-weight:700;font-size:15px;white-space:nowrap}
+.star337{display:inline-flex;align-items:center;min-height:36px;padding:0 10px;border-radius:999px;background:rgba(255,215,90,.18);color:#ffd75a;font-weight:700;font-size:.9375rem;white-space:nowrap}
 .kid337b{gap:6px;min-width:44px;min-height:44px}
 @media (max-width:420px){.kid337b .lb{display:none}}
 .p337 .m337{display:grid;gap:8px}
 .m337b{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;min-height:56px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:transparent;color:inherit;cursor:pointer;font:inherit}
-.m337b .i337{font-size:22px;line-height:1.2;min-width:26px;text-align:center}
-.m337b b{display:block;font-size:15px}.m337b small{display:block;opacity:.8;font-size:13px;line-height:1.35;margin-top:2px}
+.m337b .i337{font-size:1.375rem;line-height:1.2;min-width:26px;text-align:center}
+.m337b b{display:block;font-size:.9375rem}.m337b small{display:block;opacity:.8;font-size:.8125rem;line-height:1.35;margin-top:2px}
 .m337b.on{border-color:var(--gold,#c9a24a);box-shadow:inset 0 0 0 1px var(--gold,#c9a24a)}
 .pin337f{display:grid;gap:6px;margin:10px 0;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}
-.pin337f[hidden]{display:none}.pin337f label{font-size:13px;font-weight:600}
-#pin337 .fld{width:100%;font-size:22px;letter-spacing:.3em;text-align:center;margin:6px 0}
+.pin337f[hidden]{display:none}.pin337f label{font-size:.8125rem;font-weight:600}
+#pin337 .fld{width:100%;font-size:1.375rem;letter-spacing:.3em;text-align:center;margin:6px 0}
 #pin337 .pinW337{margin:0 0 4px;opacity:.85}#pin337 .pinM337{min-height:1.2em;margin:2px 0;color:#c0392b;font-weight:600}
 #pin337 .lnk337{background:none;border:0;color:inherit;opacity:.75;text-decoration:underline;margin-top:10px;min-height:44px;cursor:pointer;font:inherit}
-.pop337{position:fixed;left:50%;top:42%;z-index:9999;font-size:96px;pointer-events:none;transform:translate(-50%,-50%) scale(.2);opacity:0;animation:pop337 1.5s ease-out forwards}
+.pop337{position:fixed;left:50%;top:42%;z-index:9999;font-size:6rem;pointer-events:none;transform:translate(-50%,-50%) scale(.2);opacity:0;animation:pop337 1.5s ease-out forwards}
 @keyframes pop337{25%{transform:translate(-50%,-50%) scale(1.15);opacity:1}60%{transform:translate(-50%,-60%) scale(1);opacity:1}100%{transform:translate(-50%,-90%) scale(.8);opacity:0}}
 @media (prefers-reduced-motion:reduce){.pop337{animation-duration:.01s}}`;
   document.head.appendChild(st); })();
