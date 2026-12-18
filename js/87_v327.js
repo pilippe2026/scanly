@@ -33,7 +33,9 @@ const fmt327 = d => { try { return d ? new Date(d + 'T12:00:00').toLocaleDateStr
 const pct327 = b => (b.pages && b.page ? Math.min(100, Math.round(b.page / b.pages * 100)) : null);
 
 /* ---------- 1. Fiche en mode lecture ---------- */
-function card327(b) {
+/* V3.39 : card327 / act327 / reads327 passent par la famille (js/98_v339.js) quand elle existe */
+function card327(b) { return typeof card339 === 'function' ? card339(b) : cardBase327(b); }
+function cardBase327(b) {
   const s = st327(b), p = pct327(b), loan = typeof isLoaned === 'function' && isLoaned(b);
   let read = '';
   if (!b.wish) {
@@ -77,7 +79,8 @@ function edit327(scroll = true) {
   const s = $('#dBody details.fsec20[data-sec=info]'); if (s) s.open = true;
   if (scroll && s) s.scrollIntoView({block: 'start', behavior: 'smooth'});
 }
-async function act327(b, fn) {
+function act327(b, fn) { return typeof act339 === 'function' ? act339(b, fn) : actBase327(b, fn); }
+async function actBase327(b, fn) {
   fn(b); await saveBook(b);
   const sc = $('#dBody') ? $('#dBody').scrollTop : 0;
   try { renderAll(); } catch (e) {}
@@ -127,7 +130,8 @@ document.addEventListener('click', e => {
 }); }
 
 /* ---------- 2. Vue « Mes lectures » ---------- */
-function reads327() {
+function reads327() { return typeof reads339 === 'function' ? reads339() : readsBase327(); }
+function readsBase327() {
   const v = $('#v-reads'); if (!v || !v.classList.contains('on')) return;
   const own = books.filter(b => !b.wish && !b.unknown), y = RD327.year, all = y === 'all';
   const cur = own.filter(b => st327(b) === 'En cours').sort((a, b) => String(b.readStart || '').localeCompare(String(a.readStart || '')) || (pct327(b) || 0) - (pct327(a) || 0));

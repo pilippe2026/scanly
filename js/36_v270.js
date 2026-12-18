@@ -23,7 +23,7 @@
    ===================================================================== */
 const J70 = (() => {
   const STORES = ['books', 'cases', 'imports', 'trash'];
-  const LSKEYS = ['scanly_theme', 'scanly_dusk', 'scanly_series', 'scanly_types', 'scanly_readers27', 'scanly_goal27'];
+  const LSKEYS = ['scanly_theme', 'scanly_dusk', 'scanly_series', 'scanly_types', 'scanly_readers27', 'scanly_goal27', 'scanly_prof339'];
   const eco = () => document.documentElement.classList.contains('eco52');
   const MAXG = () => eco() ? 20 : 40, MAXB = () => eco() ? 2.5e6 : 6e6;
   const J = {undo: [], redo: [], cur: null, gest: null, armed: false, suspend: 0, busy: false, seq: Date.now(), idb: null, dirty: new Set(), gone: new Set()};
