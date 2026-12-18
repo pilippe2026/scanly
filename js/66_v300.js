@@ -285,7 +285,7 @@ function wire300() {
   st.textContent = '.g300{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}' +
     '.c300{display:flex;flex-direction:column;gap:6px;background:rgba(127,127,127,.08);border-radius:10px;padding:8px}' +
     '.c300 img{width:100%;aspect-ratio:2/3;object-fit:contain;background:#fff;border-radius:6px}' +
-    '.c300t{display:flex;flex-direction:column;font-size:13px;line-height:1.25}.c300t span,.c300t small{opacity:.75}' +
+    '.c300t{display:flex;flex-direction:column;font-size:.8125rem;line-height:1.25}.c300t span,.c300t small{opacity:.75}' +
     '.c300b{display:flex;gap:6px}.c300b .btn{flex:1;min-height:40px}' +
     '#pBack300 .chk{display:flex;gap:8px;align-items:flex-start;margin:6px 0}' +
     '@media (max-width:520px){.g300{grid-template-columns:repeat(2,1fr)}}';

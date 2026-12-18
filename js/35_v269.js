@@ -119,7 +119,7 @@ document.addEventListener('click', ev => {
   if (a.dataset.o69 === 'go') coversMissing69(); else tip326(T28('Plus tard : Paramètres › Chercher les couvertures manquantes'), 6000);
 });
 { const st = document.createElement('style'); st.id = 'v269css';
-  st.textContent = `#offer69{margin:10px 0 4px;background:var(--card,#fff);color:var(--ink,#1e293b);border:1px solid var(--line,#d8d0bf);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+  st.textContent = `#offer69{margin:10px 0 4px;background:var(--card,#fff);color:var(--ink,#1e293b);border:1px solid var(--line,#d8d0bf);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:.875rem}
 #offer69 span{opacity:.8}#offer69 .btns{margin-top:4px;display:flex;gap:8px;flex-wrap:wrap}
 html[data-mode29=dark] #offer69{background:#13244b;color:#ECE7DC;border-color:#2a3d68}`;
   document.head.appendChild(st); }

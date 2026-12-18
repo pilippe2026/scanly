@@ -137,11 +137,11 @@ document.addEventListener('keydown', e => { if (LOC96.ids && (e.key === 'Escape'
 
 { const st = document.createElement('style'); st.id = 'css96';
   st.textContent = '#rev96{position:sticky;top:0;z-index:6;margin:0 0 10px;padding:10px 12px;border-radius:12px;background:var(--navy,#1b2a4a);color:var(--cream,#f5efe3);border:1px solid var(--gold,#d8b25a);box-shadow:0 4px 12px rgba(0,0,0,.18)}'
-    + '#rev96 .r96-t{font-size:13px;margin-bottom:8px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}#rev96 .r96-t b{color:var(--gold,#d8b25a)}'
-    + '#rev96 .r96-k{display:inline-block;padding:2px 8px;border-radius:999px;background:rgba(216,178,90,.22);border:1px solid rgba(216,178,90,.55);font-size:12px}#rev96 .r96-k.ok{background:#2e7d4f;border-color:#2e7d4f;color:#fff}'
-    + '#rev96 .r96-p{margin:0 0 8px;padding:8px;border-radius:10px;background:rgba(255,255,255,.08);font-size:13px;overflow-wrap:anywhere}#rev96 .r96-p b{color:var(--gold,#d8b25a)}#rev96 .r96-p .r96-b{margin-top:6px}'
+    + '#rev96 .r96-t{font-size:.8125rem;margin-bottom:8px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}#rev96 .r96-t b{color:var(--gold,#d8b25a)}'
+    + '#rev96 .r96-k{display:inline-block;padding:2px 8px;border-radius:999px;background:rgba(216,178,90,.22);border:1px solid rgba(216,178,90,.55);font-size:.75rem}#rev96 .r96-k.ok{background:#2e7d4f;border-color:#2e7d4f;color:#fff}'
+    + '#rev96 .r96-p{margin:0 0 8px;padding:8px;border-radius:10px;background:rgba(255,255,255,.08);font-size:.8125rem;overflow-wrap:anywhere}#rev96 .r96-p b{color:var(--gold,#d8b25a)}#rev96 .r96-p .r96-b{margin-top:6px}'
     + '#rev96 .r96-b{display:flex;flex-wrap:wrap;gap:6px}#rev96 .r96-b .btn{flex:1 1 auto;min-height:40px;justify-content:center;white-space:normal}'
-    + '#rev96 .r96-b .btn[data-r96="-1"],#rev96 .r96-b .btn[data-r96="1"]{flex:0 0 48px;font-size:20px}#rev96 .r96-x{margin-top:6px}'
+    + '#rev96 .r96-b .btn[data-r96="-1"],#rev96 .r96-b .btn[data-r96="1"]{flex:0 0 48px;font-size:1.25rem}#rev96 .r96-x{margin-top:6px}'
     + '#rev96 .btn.r96-ok{background:#2e7d4f;border-color:#7fc79c;color:#fff;font-weight:700}#rev96 .btn[disabled]{opacity:.45}'
     + '#unit .book.loc96 .fr{animation:none}#unit .locpin20.p96{animation-iteration-count:8}';
   document.head.appendChild(st); }

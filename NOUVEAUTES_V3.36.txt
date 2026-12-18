@@ -1,0 +1,21 @@
+SCANIBOOK V3.36 – Nouveautés
+============================
+
+Lisible par tous (critique par âges de la V3.35, version 1)
+
+- Zoom : le pincement à deux doigts fonctionne de nouveau sur toute l'application (il était bloqué).
+  Le meuble 3D garde son propre zoom. Sur écran tactile, les champs de saisie restent assez grands
+  pour qu'iPhone ne zoome plus tout seul quand on tape.
+- Taille du texte : Paramètres › Apparence et langue › Lisibilité : Normal, Grand (115 %) ou
+  Très grand (130 %). Toute l'application suit (fiches, listes, menus, aide), sauf les tranches du
+  meuble 3D et les vignettes de couverture. Sur Android, Mac et PC, la taille de texte du téléphone
+  ou du navigateur est aussi suivie. En Grand et Très grand, les boutons du bas de la fiche passent
+  à la ligne au lieu d'être coupés.
+- Contraste : Automatique (suit « Augmenter le contraste » de l'iPhone, de l'iPad ou du Mac),
+  Standard ou Élevé : textes secondaires, filets et liens dorés plus foncés (plus clairs en mode
+  sombre), plus aucun texte pâli.
+- Lecteurs d'écran (VoiceOver, TalkBack) : chaque bouton en icône (✦, ↶, 🔧, ✕, ‹ ›…) annonce
+  ce qu'il fait ; chaque champ sans étiquette annonce son texte d'exemple. Contour de focus visible
+  au clavier (Mac, PC).
+- Écran tactile : boutons, puces, menus et onglets d'au moins 44 points de haut (hors meuble 3D).
+- Aide « ? » : nouveau sujet « Lisible par tous » (thème Apparence).

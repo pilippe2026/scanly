@@ -38,13 +38,13 @@ try { const m = sessionStorage.getItem('scanly_sel76'); if (m === 'range' || m =
 html.sel76 #unit .book:not(.sel):not(.pre76):not(.anc76){opacity:.42;transition:none}
 html.sel76.eco52 #unit .book.sel{transform:translateY(-6px)!important}
 #selBar .m76{display:flex;gap:4px;flex:1 1 100%;align-items:center;flex-wrap:wrap}
-#selBar .m76 button{border:1px solid #ffffff40;background:#ffffff14;color:#fff;border-radius:999px;padding:5px 11px;font:600 12px/1.2 var(--fB,system-ui);cursor:pointer;min-height:32px}
+#selBar .m76 button{border:1px solid #ffffff40;background:#ffffff14;color:#fff;border-radius:999px;padding:5px 11px;font:600 .75rem/1.2 var(--fB,system-ui);cursor:pointer;min-height:32px}
 #selBar .m76 button.on{background:#3fd3ff;border-color:#3fd3ff;color:#04223a}
 #selBar .m76 .sp76{flex:1}
 #selBar #min76{min-width:36px;padding:5px 8px}
-#selBar .tip76{flex:1 1 100%;color:#c9e9ff;font-size:12px}
+#selBar .tip76{flex:1 1 100%;color:#c9e9ff;font-size:.75rem}
 #selBar .ch76{flex:1 1 100%;display:flex;gap:5px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 0 4px;max-width:100%}
-#selBar .ch76 button{flex:0 0 auto;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;border-radius:999px;background:#3fd3ff;color:#04223a;font:600 12px/1.2 var(--fB,system-ui);padding:5px 10px;cursor:pointer}
+#selBar .ch76 button{flex:0 0 auto;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;border-radius:999px;background:#3fd3ff;color:#04223a;font:600 .75rem/1.2 var(--fB,system-ui);padding:5px 10px;cursor:pointer}
 #selBar .ch76 button::after{content:' ✕';opacity:.7}
 #selBar .ch76 .more76{background:#ffffff22;color:#fff}
 #selBar .ch76 .more76::after{content:''}
@@ -56,7 +56,7 @@ html.win76 #viewport{cursor:crosshair}
   #selBar{max-height:46vh;overflow-y:auto;padding:8px 10px;gap:6px;width:calc(100% - 20px);max-width:calc(100% - 20px);box-sizing:border-box}
   #selBar .btn.sm{padding:6px 9px}
   #selBar .m76{gap:3px}
-  #selBar .m76 button{padding:5px 7px;font-size:11px}
+  #selBar .m76 button{padding:5px 7px;font-size:.6875rem}
 }`;
   document.head.appendChild(s);
 })();

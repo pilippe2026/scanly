@@ -55,7 +55,7 @@ const openBarcode73 = openBarcode;
 openBarcode = function () { const r = openBarcode73.apply(this, arguments); isbnField73($('#bcIn')); return r; };
 
 (function css73() { if ($('#css73')) return; const st = document.createElement('style'); st.id = 'css73';
-  st.textContent = '#aMsg73{min-height:1.2em;font-size:13px}#aMsg73.ok73{color:#2e7d4f}#aMsg73.bad73{color:#b3412e}html[data-mode29=dark] #aMsg73.ok73{color:#7fd3a0}html[data-mode29=dark] #aMsg73.bad73{color:#ff9d8a}#aIsbn{min-width:0;flex:1 1 auto;font-size:16px}#bcIn{font-size:16px}@media(max-width:480px){.row73{flex-wrap:wrap}.row73 #aIsbn{flex:1 1 100%}.row73 .btn{flex:1 1 0}}';
+  st.textContent = '#aMsg73{min-height:1.2em;font-size:.8125rem}#aMsg73.ok73{color:#2e7d4f}#aMsg73.bad73{color:#b3412e}html[data-mode29=dark] #aMsg73.ok73{color:#7fd3a0}html[data-mode29=dark] #aMsg73.bad73{color:#ff9d8a}#aIsbn{min-width:0;flex:1 1 auto;font-size:1rem}#bcIn{font-size:1rem}@media(max-width:480px){.row73{flex-wrap:wrap}.row73 #aIsbn{flex:1 1 100%}.row73 .btn{flex:1 1 0}}';
   document.head.appendChild(st); })();
 
 /* ---------- Aide (V2.61 : chaque version est expliquée) ---------- */

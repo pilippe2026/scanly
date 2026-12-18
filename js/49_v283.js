@@ -101,7 +101,7 @@ document.addEventListener('click', async e => {
   }, true); }
 (function () { const s = document.createElement('style'); s.id = 'css83b';
   s.textContent = '#dup83{position:sticky;top:0;z-index:6;margin:0 0 10px;padding:10px 12px;border-radius:12px;background:var(--navy);color:var(--cream);border:1px solid var(--gold);box-shadow:0 4px 12px rgba(0,0,0,.18)}' +
-    '#dup83 .d83-t{font-size:13px;margin-bottom:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#dup83 .d83-t b{color:var(--gold)}' +
+    '#dup83 .d83-t{font-size:.8125rem;margin-bottom:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#dup83 .d83-t b{color:var(--gold)}' +
     '#dup83 .d83-b{display:flex;flex-wrap:wrap;gap:6px}#dup83 .d83-b .btn{flex:1 1 auto;min-height:38px}';
   document.head.appendChild(s); })();
 

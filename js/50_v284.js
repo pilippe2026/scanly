@@ -533,9 +533,9 @@ function openBibSettings84() {
 
 /* ---------- Styles ---------- */
 (function () { const s = document.createElement('style'); s.id = 'css84';
-  s.textContent = '.t84{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}.t84 td,.t84 th{padding:5px 6px;border-bottom:1px solid rgba(127,127,127,.18);vertical-align:top;text-align:left}.t84 td:first-child{white-space:nowrap}'
+  s.textContent = '.t84{width:100%;border-collapse:collapse;font-size:.8125rem;margin:6px 0}.t84 td,.t84 th{padding:5px 6px;border-bottom:1px solid rgba(127,127,127,.18);vertical-align:top;text-align:left}.t84 td:first-child{white-space:nowrap}'
     + '.r84 td:nth-child(2){word-break:break-word}.o84{padding-left:22px;margin:6px 0}.o84 li{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid rgba(127,127,127,.15)}.o84 li label{flex:1 1 55%}.o84 small{flex:1 1 100%;order:3;margin-top:-4px}.mv84{display:flex;gap:4px;margin-left:auto}.mv84 .btn{min-width:36px;min-height:32px}'
-    + '#sites84{min-height:110px;font:13px/1.4 var(--fB, system-ui)}@media (max-width:520px){.t84 td:first-child{white-space:normal}.t84{font-size:12px}}';
+    + '#sites84{min-height:110px;font:.8125rem/1.4 var(--fB, system-ui)}@media (max-width:520px){.t84 td:first-child{white-space:normal}.t84{font-size:.75rem}}';
   document.head.appendChild(s); })();
 
 /* ---------- Aide intégrée ---------- */

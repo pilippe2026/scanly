@@ -125,8 +125,8 @@ document.addEventListener('change', e => { if (e.target && e.target.id === 'rc95
 
 { const st = document.createElement('style');
   st.textContent = '.rc95{margin:10px 0 4px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.rc95 .hint{flex:1 1 100%;margin:0}'
-    + '.rc95-w{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}.rc95-w input{width:18px;height:18px;margin:0}'
-    + '.rc95.on{padding:10px 12px;border:1px solid var(--line,#d8d0bf);border-radius:14px}.rc95-l{flex:1 1 220px;font-weight:600;font-size:14px}'
+    + '.rc95-w{display:flex;align-items:center;gap:6px;font-size:.8125rem;cursor:pointer}.rc95-w input{width:18px;height:18px;margin:0}'
+    + '.rc95.on{padding:10px 12px;border:1px solid var(--line,#d8d0bf);border-radius:14px}.rc95-l{flex:1 1 220px;font-weight:600;font-size:.875rem}'
     + '.rc95-bar{flex:1 1 100%;order:3;height:6px;border-radius:3px;background:rgba(127,127,127,.25);overflow:hidden}.rc95-bar i{display:block;height:100%;background:var(--gold2,#c9a24a)}'
     + '@media(max-width:600px){#rc95b{flex:1 1 100%;white-space:normal}}';
   document.head.appendChild(st); }

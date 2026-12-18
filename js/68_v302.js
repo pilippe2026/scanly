@@ -52,8 +52,8 @@ function hidden302() {
   if (el) try { new MutationObserver(() => { try { hidden302(); } catch (e) { console.warn('SCANIBOOK V3.02', e); } }).observe(el, {childList: true}); } catch (e) {} }
 
 (function () { const s = document.createElement('style'); s.id = 'css302';
-  s.textContent = '.hid302{margin:18px 2px 8px;color:var(--mut,#9aa)}.hid302 summary{cursor:pointer;font:600 13px var(--fT);color:var(--gold2);padding:6px 0;-webkit-tap-highlight-color:transparent}'
-    + '.hid302 ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}.hid302 li{font-size:13px;line-height:1.5}'
+  s.textContent = '.hid302{margin:18px 2px 8px;color:var(--mut,#9aa)}.hid302 summary{cursor:pointer;font:600 .8125rem var(--fT);color:var(--gold2);padding:6px 0;-webkit-tap-highlight-color:transparent}'
+    + '.hid302 ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}.hid302 li{font-size:.8125rem;line-height:1.5}'
     + '.lk302{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:left;text-decoration:underline dotted}';
   document.head.appendChild(s); })();
 

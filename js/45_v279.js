@@ -390,19 +390,19 @@ if (typeof openRafale27 === 'function') {
 .c79 .btns{flex-wrap:wrap}
 #c79Msg{min-height:1.2em;margin:8px 0 0}
 .sum79{margin-top:8px;display:flex;flex-direction:column;gap:4px}
-.sum79 .r79{display:flex;gap:8px;font-size:13.5px;line-height:1.3}
+.sum79 .r79{display:flex;gap:8px;font-size:.8438rem;line-height:1.3}
 .sum79 .r79 span{color:var(--slate);flex:0 0 42%;max-width:180px}
 .sum79 .r79 b{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
 .chs79{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
 .chs79:empty{display:none}
-.ch79{display:inline-block;max-width:100%;padding:3px 8px;border-radius:12px;background:rgba(40,60,110,.09);font-size:12px;overflow-wrap:anywhere}
+.ch79{display:inline-block;max-width:100%;padding:3px 8px;border-radius:12px;background:rgba(40,60,110,.09);font-size:.75rem;overflow-wrap:anywhere}
 .ch79 b{font-weight:700;margin-right:3px}
 html[data-mode29=dark] .ch79{background:rgba(255,255,255,.1)}
 .ck79{display:flex;gap:8px;align-items:center;margin-top:10px}
 #rf79St{min-height:0;margin:6px 0 0}
 .bad79{color:#b3412e}html[data-mode29=dark] .bad79{color:#ff9d8a}
 #rf79St:empty{display:none}
-.x79 input{font-size:16px}
+.x79 input{font-size:1rem}
 @media (max-width:480px){.c79 .btns .btn,.c79 .btns label.btn{flex:1 1 auto}}
 `;
   document.head.appendChild(s);
