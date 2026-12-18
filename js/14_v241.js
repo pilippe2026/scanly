@@ -48,12 +48,12 @@ function ui41() {
   o = document.createElement('div'); o.id = 'tuto41'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
   o.innerHTML = `<div class="t41-sh" data-s="t"></div><div class="t41-sh" data-s="b"></div><div class="t41-sh" data-s="l"></div><div class="t41-sh" data-s="r"></div><div class="t41-hole"></div><div class="t41-card" tabindex="-1"><div class="t41-top"><span class="t41-n"></span><button type="button" class="t41-x" data-act41="close" aria-label="${T28('Fermer le guide')}">×</button></div>
     <h3 class="t41-t"></h3><p class="t41-x2"></p>
-    <div class="t41-btns"><button type="button" class="btn s sm" id="t41A"></button><button type="button" class="btn g sm" id="t41B"></button></div>
+    <div class="t41-btns"><button type="button" class="btn s sm" id="t41A"></button><button type="button" class="btn g sm" id="t41B"></button><button type="button" class="btn s sm t41-full" id="t41F" data-act41="full" hidden></button></div>
     <label class="t41-off"><input type="checkbox" id="t41Off"> <span>${T28('Ne plus proposer ce guide à l’ouverture')}</span></label></div>`;
   document.body.appendChild(o);
   o.addEventListener('click', e => {
     const b = e.target.closest('[data-act41]'); if (!b) return; const a = b.dataset.act41;
-    if (a === 'next') go41(TUTO41.i + 1); else if (a === 'prev') go41(TUTO41.i - 1); else if (a === 'start') go41(1); else if (a === 'back') endTuto41(true); else endTuto41(false);
+    if (a === 'next') go41(TUTO41.i + 1); else if (a === 'prev') go41(TUTO41.i - 1); else if (a === 'start') go41(1); else if (a === 'back') endTuto41(true); else if (a === 'full') fullTuto41(); else endTuto41(false);
   });
   o.querySelector('#t41Off').onchange = e => tutoSet41(e.target.checked ? 'off' : (TUTO41.done ? 'done' : ''));
   return o;
@@ -88,6 +88,8 @@ async function go41(i) {
   else if (i === 0) { prev.dataset.act41 = 'close'; prev.textContent = T28('Plus tard'); next.dataset.act41 = 'start'; next.textContent = T28('Commencer la visite'); }
   else { prev.dataset.act41 = 'prev'; prev.textContent = T28('Précédent'); prev.disabled = i === 1; next.dataset.act41 = 'next'; next.textContent = T28(s.last ? 'Terminer' : 'Suivant'); }
   if (i === 0) prev.disabled = false;
+  { const f = o.querySelector('#t41F'), more = !tp && i > 0 && !!s.last && TUTO41.court > 0; f.hidden = !more; // V3.44 : visite courte → « Visite complète »
+    if (more) f.textContent = T28('Visite complète') + ` (+${TUTO41.court})`; }
   if (tp && typeof prep51 === 'function') { o.classList.add('on'); try { await prep51(s); } catch (e) { console.warn('SCANIBOOK aide', e); } if (tok !== TUTO41.tok) return; }
   o.querySelector('#t41Off').checked = tutoPref41() === 'off'; o.classList.add('on'); // visible avant la mesure de la fiche
   let el = s.sel ? vis41(s.sel) : null;
@@ -117,13 +119,21 @@ async function go41(i) {
   o.classList.add('on'); card.focus({preventScroll: true});
 }
 function running41(on) { try { if (on) sessionStorage.setItem('scanly_tuto41_run', '1'); else sessionStorage.removeItem('scanly_tuto41_run'); localStorage.setItem('scanly_tuto41_run', on ? String(Date.now()) : ''); } catch (e) {} }
-function startTuto41() { if (TUTO41.topic) endTuto41(false); running41(true);
+/* V3.44 : visite courte, adaptée au profil (js/103_v344.js visiteCourte344), à la première ouverture et par
+   « Visite courte » ; la visite complète reste dans l'aide. steps41() renvoie toujours TOUTES les étapes. */
+function tourSteps41(court) { const S = steps41(); TUTO41.court = 0;
+  if (!court || typeof visiteCourte344 !== 'function') return S;
+  try { const C = visiteCourte344(S); if (Array.isArray(C) && C.length > 1) { TUTO41.court = Math.max(0, S.length - C.length); return C; } } catch (e) { console.warn('SCANIBOOK visite courte', e); }
+  return S; }
+function fullTuto41() { const seen = new Set(TUTO41.steps.map(x => x.t)); TUTO41.steps = tourSteps41(false);
+  const j = TUTO41.steps.findIndex((x, k) => k > 0 && !seen.has(x.t)); go41(j > 0 ? j : 1); }
+function startTuto41(court) { if (TUTO41.topic) endTuto41(false); running41(true);
   if ($('#modal')?.classList.contains('on')) try { closeModal(); } catch (e) {}
   if (document.body.classList.contains('search29')) $('#qClose29')?.click();
   if (!$('#v-lib')?.classList.contains('on')) try { setView('lib'); } catch (e) {}
-  TUTO41.steps = steps41(); TUTO41.done = tutoPref41() === 'done'; go41(1);
+  TUTO41.steps = tourSteps41(court === 'court'); TUTO41.done = tutoPref41() === 'done'; go41(1);
 }
-function proposeTuto41() { TUTO41.topic = null; running41(true); TUTO41.steps = steps41(); TUTO41.done = false; go41(0); }
+function proposeTuto41() { TUTO41.topic = null; running41(true); TUTO41.steps = tourSteps41(true); TUTO41.done = false; go41(0); }
 function endTuto41(finished) { TUTO41.tok = (TUTO41.tok || 0) + 1;
   unscale41(); restoreView41(); const o = $('#tuto41'); if (o) o.classList.remove('on', 't41-topic');
   const tp = TUTO41.topic; if (tp) { TUTO41.topic = null; try { endTopic51(finished); } catch (e) { console.warn('SCANIBOOK aide', e); } return; } // V2.51 : sujet de l'aide
