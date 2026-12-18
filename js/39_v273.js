@@ -49,7 +49,7 @@ addManual = function () {
     if (s.key && !await ask312(tr73('Le code') + ' ' + s.c + ' ' + tr73('semble incorrect (clé de contrôle). Continuer quand même ?'))) return;
     inp.blur(); return newFromIsbn73(s.c, go); };
   inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go.onclick(); } }; // jamais « return false »
-  $('#aCam').onclick = () => openBarcode(c => newFromIsbn73(c));
+  $('#aCam').onclick = () => { closeModal(); openRafale27({solo: true}); }; // V3.43 : le scanner reste ouvert et enchaîne les livres
 };
 const openBarcode73 = openBarcode;
 openBarcode = function () { const r = openBarcode73.apply(this, arguments); isbnField73($('#bcIn')); return r; };
