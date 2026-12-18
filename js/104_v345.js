@@ -7,7 +7,7 @@
       - 11 à 17 ans (tranche « 15 à 17 ans » ou « Moins de 15 ans » de la V3.40, hors mode enfant) :
         défis tournés vers les séries, les genres et les BD/mangas ;
       - adulte : les 8 défis de la V3.40, inchangés.
-      L'âge d'un profil est lu dans FAM339.prof[nom].age s'il existe (adult | teen | child), sinon le
+      L'âge d'un profil est lu dans FAM339.prof[nom].age s'il existe (V3.42 : adult | teen | preteen | child), sinon le
       profil « enfant », le mode enfant, puis la tranche d'âge de l'appareil (scanly_age340).
    2. Défi familial (dès 2 lecteurs, V3.39) en tête des défis : « Ensemble » = livres lus par toute la
       famille dans l'année (objectif = somme des objectifs de chacun, 10 par personne sans objectif) avec
@@ -27,6 +27,7 @@ function age345(P) {
   P = P || who345();
   const pr = (typeof FAM339 !== 'undefined' && FAM339.prof[P]) || {};
   if (pr.age === 'adult' || pr.age === 'teen' || pr.age === 'child') return pr.age;
+  if (pr.age === 'preteen') return 'teen';   // V3.42 : 11–14 ans
   if (pr.kid) return 'child';
   if (typeof kid337 === 'function' && kid337()) return 'child';
   return (typeof AGE340 !== 'undefined' && AGE340.get()) || 'adult';
@@ -35,7 +36,7 @@ function age345(P) {
 function set345(P) {
   P = P || who345();
   const pr = (typeof FAM339 !== 'undefined' && FAM339.prof[P]) || {};
-  if (pr.kid || (typeof kid337 === 'function' && kid337())) return 'kid';
+  if (pr.kid || pr.age === 'child' || (typeof kid337 === 'function' && kid337())) return 'kid';
   const a = age345(P); return a === 'adult' ? 'adult' : 'teen';
 }
 const tu345 = P => set345(P) !== 'adult';
