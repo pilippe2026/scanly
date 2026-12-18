@@ -87,7 +87,7 @@ async function actBase327(b, fn) {
   if ($('#drawer').classList.contains('on') && NAV.cur === b.id) { openBook(b.id, false, true); const d = $('#dBody'); if (d) d.scrollTop = sc; }
 }
 const start327 = b => { setSt327(b, 'En cours'); if (!b.readStart) b.readStart = today(); };
-const done327 = b => { setSt327(b, 'Lu'); b.readDate = today(); if (b.pages) b.page = Number(b.pages); if (typeof reward337 === 'function') reward337(b); }; // V3.37 : étoile en mode enfant
+const done327 = b => { setSt327(b, 'Lu'); b.readDate = today(); if (b.pages) b.page = Number(b.pages); if (typeof reward337 === 'function') reward337(b); if (typeof check340 === 'function') setTimeout(() => { try { check340(); } catch (e) {} }, 600); }; // V3.37 : étoile en mode enfant
 async function page327(b, v) {
   const n = Math.max(0, parseInt(v) || 0);
   if (n && b.pages && n >= Number(b.pages) && await ask312(t327('Dernière page atteinte : marquer ce livre comme « Lu » ?'))) return act327(b, done327);
@@ -162,6 +162,7 @@ function readsBase327() {
       `<div class="rv327-row" data-open327="${esc(b.id)}">${cov(b)}<div class="rv327-t">${ttl(b)}<small>${b.readDate ? t327('fini le') + ' ' + esc(fmt327(b.readDate)) : t327('date de fin inconnue')}</small></div><div class="rv327-st">${b.rating ? '★'.repeat(b.rating) : ''}</div></div>`).join('')
       : `<p class="hint">${t327('Aucun livre terminé pour cette période.')}</p>`}</section></div>`;
   if (typeof reads338 === 'function') try { reads338(v); } catch (e) { console.warn('SCANIBOOK V3.38', e); } // pile à lire, médiathèque, relectures, citations
+  if (typeof defis340 === 'function') { try { defis340(v, {y, all}); } catch (e) { console.warn('SCANIBOOK 3.40 défis', e); } }   // V3.40 : défis de lecture
 }
 document.addEventListener('click', async e => {
   const t = e.target && e.target.closest ? e.target : null; if (!t || !t.closest('#v-reads')) return;

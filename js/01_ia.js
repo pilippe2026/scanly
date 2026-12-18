@@ -60,8 +60,9 @@ IA.provider = () => localStorage.getItem('scanly_ia_provider') === 'claude' ? 'c
 IA.relay = () => localStorage.getItem('scanly_ia_mode') === 'relais' ? String(localStorage.getItem('scanly_ia_relay') || '').trim().replace(/\/+$/, '') : '';
 IA.ckey = () => (localStorage.getItem('scanly_claude_key') || '').trim();
 /* l'IA est-elle utilisable ? (clé du fournisseur choisi, ou relais) */
-/* V3.37 : jamais d'IA en mode enfant (js/96_v337.js) */
-IA.kid = () => { try { return localStorage.getItem('scanly_mode337') === 'kid'; } catch (e) { return false; } };
+/* V3.37 : jamais d'IA en mode enfant (js/96_v337.js) ; V3.40 : ni avant 18 ans (js/99_v340.js, IA réservée aux adultes) */
+IA.minor = () => { try { return /^(teen|child)$/.test(localStorage.getItem('scanly_age340') || ''); } catch (e) { return false; } };
+IA.kid = () => { try { return localStorage.getItem('scanly_mode337') === 'kid' || IA.minor(); } catch (e) { return false; } };
 IA.ready = () => !IA.kid() && !!(IA.relay() || (IA.provider() === 'claude' ? IA.ckey() : (localStorage.getItem('scanly_key') || '').trim()));
 IA.name = () => IA.provider() === 'claude' ? 'Claude' : 'Gemini';
 IA.noKey = () => new Error(`Clé API ${IA.name()} manquante (⚙ Paramètres)`);
@@ -128,7 +129,7 @@ IA.over = task => {
   return null;
 };
 IA.gate = async task => {
-  if (IA.kid()) throw new Error(T28('Le mode enfant n’utilise pas l’intelligence artificielle.'));
+  if (IA.kid()) throw new Error(T28(IA.minor() && localStorage.getItem('scanly_mode337') !== 'kid' ? 'L’intelligence artificielle est réservée aux 18 ans et plus.' : 'Le mode enfant n’utilise pas l’intelligence artificielle.'));
   const why = IA.over(task); if (!why) return;
   if (IA.isBg(task)) throw new Error(why + ' : reprise demain (Paramètres › Intelligence artificielle).');
   if (localStorage.getItem('scanly_ia_capok') === day328()) return;
