@@ -1381,3 +1381,5 @@ body.touch29 #dFoot .btn{min-height:44px}
 /* Grand / Très grand : les boutons du bas de la fiche passent à la ligne au lieu d'être coupés */
 html:is(.ts336-1,.ts336-2) #dFoot .btns{flex-wrap:wrap!important}
 html:is(.ts336-1,.ts336-2) #dFoot .btn{flex:1 1 auto}
+/* V3.47 : couverture d'une autre édition */
+.alt347{display:inline-block;margin:.4rem 0 0;padding:.15rem .55rem;border-radius:999px;font-size:.8rem;background:rgba(255,255,255,.14);color:inherit;opacity:.9}

@@ -1,0 +1,14 @@
+SCANIBOOK V3.47 – Nouveautés
+============================
+
+Couverture d'une autre édition
+
+- Quand aucune base ouverte (Google Books, Open Library, BnF) n'a d'image pour l'ISBN exact du
+  livre, SCANIBOOK prend la couverture d'une autre édition du même livre (poche, grand format,
+  réédition), sans intelligence artificielle :
+  · Open Library : l'ISBN mène à l'œuvre, puis aux éditions de cette œuvre qui ont une image
+    (le français d'abord, et le même tome pour une série) ;
+  · BnF : les notices de même titre et même auteur avec un autre ISBN.
+- La fiche l'indique par « 📚 Couverture d'une autre édition » (l'ISBN de cette édition s'affiche
+  au survol). « Couverture incorrecte ? » ou « Modifier la couverture » permettent de la remplacer.
+- Aide « ? » › Ajouter des livres : sujet « Couverture d'une autre édition ».
