@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '3.46';
+const VERSION = '3.47';
 /* V3.25 : politique de sécurité (CSP, index.html) : plus d'attribut onerror="…" dans le HTML produit.
    <img data-oe="rm"> disparaît si l'image ne charge pas ; <img data-oe="ph" data-ph="…"> est remplacée par son HTML de secours. */
 document.addEventListener('error', e => { const t = e.target; if (!t || t.tagName !== 'IMG' || !t.dataset || !t.dataset.oe) return;
@@ -524,12 +524,18 @@ async function coverFor(b, avoid) { b._coverSrc21 = null; const u = await coverF
 async function coverFor21(b, avoid) {
   const v = b.volume, ser = b.series || '', au = b.author ? b.author.split(',')[0].trim().split(' ').pop() : '';
   const used = u => !u || (avoid && avoid.has(ckey(u)));
+  /* V3.47 : quand l'ISBN de la fiche est connu, une couverture trouvée par une AUTRE notice (autre ISBN) est
+     celle d'une autre édition du même livre : on la garde, marquée b.coverAlt347 = {k: adresse, isbn}. */
+  const isbn0 = b.isbn ? String(b.isbn).replace(/[^0-9X]/gi, '') : '';
+  const same347 = i => { const c = String(i || '').replace(/[^0-9X]/gi, ''); if (!c || !isbn0) return !c;
+    const t = x => (window.SCANLY_SOURCES && SCANLY_SOURCES.isbn13 ? SCANLY_SOURCES.isbn13(x) : x) || x; return t(c) === t(isbn0); };
+  const alt347 = (u, isbn) => { if (u && isbn0 && (isbn === 'oeuvre' || !same347(isbn))) b.coverAlt347 = {k: ckey(u), isbn: isbn === 'oeuvre' ? '' : String(isbn || '').replace(/[^0-9X]/gi, '')}; else if (u) delete b.coverAlt347; return u; };
   const tryIsbn = async (isbn, verify = true) => { const c = String(isbn || '').replace(/[^0-9X]/gi, ''); if (c.length < 10) return null;
     const it = (await gBooks('isbn:' + c, 3))[0], u = gbCover(it); if (it && verify && !gbMatch21(b, it) && window.CV21 && c === String(b.isbn || '').replace(/[^0-9X]/gi, '')) window.CV21.wrongIsbn = it.volumeInfo?.title || '?'; if (u && !used(u) && (!verify || gbMatch21(b, it))) return u;
     const rec = await olIsbnRecord21(c), o = rec?.cover && (rec.cover.medium || rec.cover.large || rec.cover.small); if (rec?.title && verify && window.CV21 && c === String(b.isbn || '').replace(/[^0-9X]/gi, '') && !titleMatch21(b, rec.title, rec.subtitle, (rec.authors || []).map(a => a.name).join(' '))) window.CV21.wrongIsbn = rec.title;
     return o && !used(o) && (!verify || titleMatch21(b, rec.title, rec.subtitle, (rec.authors || []).map(a => a.name).join(' '))) ? o : null; };
   // 1. ISBN connu
-  if (b.isbn) { const u = await tryIsbn(b.isbn); if (u) return u; }
+  if (b.isbn) { const u = await tryIsbn(b.isbn); if (u) return alt347(u, isbn0); }
   // 2. série + tome / titre dans Google Books
   const vtxt = vi => (vi.title || '') + ' ' + (vi.subtitle || '') + ' ' + (vi.seriesInfo?.bookDisplayNumber || '') + ' ' + (vi.seriesInfo?.volumeSeries?.[0]?.orderNumber || '');
   const qs = [];
@@ -538,11 +544,11 @@ async function coverFor21(b, avoid) {
   for (const q of qs) for (const it of await gBooks(q, 10)) { const vi = it.volumeInfo || {}, t = vtxt(vi), u = gbCover(it);
     if (used(u) || !gbMatch21(b, it)) continue;
     const okVol = !v || volMatch(t, v) || volMatch(b.title, v) && sim(b.title, t) >= .8;
-    if (okVol) return u; }
+    if (okVol) { const ids = vi.industryIdentifiers || []; return alt347(u, ids.length ? (ids.find(x => x.type === 'ISBN_13') || ids[0]).identifier : ''); } }
   // 3. Open Library (recherche dans les œuvres ET leurs éditions, V2.69)
   const C69 = window.CV21, f69 = C69 && C69.force ? {force: true} : {};
   try { const m = olPick69(b, await olSearch69(b, f69), used); if (C69) C69.ok++;
-    if (m && m.u) { if (!b.isbn && m.isbn) b.isbn = m.isbn; return m.u; }
+    if (m && m.u) { if (!b.isbn && m.isbn) b.isbn = m.isbn; return alt347(m.u, m.ed ? m.isbn : 'oeuvre'); }
     if (m && m.isbn && !b.isbn) { const u = await tryIsbn(m.isbn); if (u) { b.isbn = m.isbn; return u; } }
   } catch (e) { if (C69) { C69.err++; C69.msgs.add('Open Library : ' + e.message); } }
   // 3b. V2.69 : la BnF retrouve l'ISBN de l'édition française (titre + auteur), puis couverture par cet ISBN
@@ -550,7 +556,30 @@ async function coverFor21(b, avoid) {
     const ok = rows.filter(r => r.isbn && titleMatch21(b, r.title, r.subtitle, r.author) && (volMatch(r.title + ' ' + (r.subtitle || ''), v) || norm(r.title) === norm(b.title)));
     for (const r of ok.slice(0, 3)) { const u = await tryIsbn(r.isbn); if (u) { b.isbn = r.isbn; return u; } }
   } catch (e) { if (C69) { C69.err++; C69.msgs.add('BnF : ' + e.message); } }
+  // 3c. V3.47 : autres éditions du même livre (comme les sites de lecteurs qui regroupent les éditions d'une œuvre)
+  if (isbn0) { const u = await otherEdition347(b, isbn0, used, f69, tryIsbn); if (u) return alt347(u.u, u.isbn); }
   // 4. (retiré en V3.28) l'IA « de mémoire » inventait des ISBN : l'ISBN vient des bases ou de la recherche web vérifiée
+  return null;
+}
+/* V3.47 : couverture d'une autre édition, sans IA.
+   a) Open Library : l'ISBN mène à son œuvre (/isbn/…json → works), puis aux éditions de cette œuvre qui ont
+      une couverture (français d'abord, même tome). b) BnF : notices de même titre + auteur avec un autre ISBN,
+      couverture cherchée par cet ISBN (Google Books / Open Library, titre vérifié). */
+async function otherEdition347(b, isbn0, used, opt, tryIsbn) {
+  const C = window.CV21, v = b.volume;
+  try { const ed = await SCANLY_SOURCES.request(`https://openlibrary.org/isbn/${isbn0}.json`, 'json', opt || {}); if (C) C.ok++;
+    const wk = ed && ed.works && ed.works[0] && ed.works[0].key;
+    if (wk && /^\/works\/OL\d+W$/.test(wk)) { const r = await SCANLY_SOURCES.request(`https://openlibrary.org${wk}/editions.json?limit=50`, 'json', opt || {});
+      const L = (r && r.entries || []).filter(e => (e.covers || []).some(c => c > 0) && (!v || volMatch((e.title || '') + ' ' + (e.subtitle || ''), v) || !/\d/.test((e.title || '') + (e.subtitle || ''))));
+      const fr = e => (e.languages || []).some(l => /fre|fra/.test(l.key || '')) ? 0 : 1; L.sort((x, y) => fr(x) - fr(y));
+      for (const e of L) { const u = `https://covers.openlibrary.org/b/id/${e.covers.find(c => c > 0)}-M.jpg`; if (used(u)) continue;
+        const i = (e.isbn_13 || [])[0] || (e.isbn_10 || [])[0] || ''; if (i && String(i).replace(/[^0-9X]/gi, '') === isbn0) continue; return {u, isbn: i || 'oeuvre'}; } }
+  } catch (e) { if (C) { C.err++; C.msgs.add('Open Library : ' + e.message); } }
+  if (b.title) try { const rows = await SCANLY_SOURCES.lookup({title: b.title, author: b.author || ''}, opt || {}); if (C) C.ok++;
+    const t13 = x => SCANLY_SOURCES.isbn13 ? SCANLY_SOURCES.isbn13(String(x).replace(/[^0-9X]/gi, '')) : String(x);
+    const ok = rows.filter(r => r.isbn && t13(r.isbn) !== t13(isbn0) && titleMatch21(b, r.title, r.subtitle, r.author) && (volMatch(r.title + ' ' + (r.subtitle || ''), v) || norm(r.title) === norm(b.title)));
+    for (const r of ok.slice(0, 3)) { const u = await tryIsbn(r.isbn); if (u) return {u, isbn: r.isbn}; }
+  } catch (e) { if (C) { C.err++; C.msgs.add('BnF : ' + e.message); } }
   return null;
 }
 /* V2.21 : revérification stricte des couvertures automatiques */
