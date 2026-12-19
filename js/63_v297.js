@@ -93,7 +93,7 @@ function regroup97() {
   hb.innerHTML = '<button type="button" class="btn s" id="pHelp97">? Aide par thème</button><button type="button" class="btn s" id="pTour97">Visite guidée</button>';
   S.about.appendChild(hb);
   hb.querySelector('#pHelp97').addEventListener('click', () => { closeModal(); if (typeof openHelp51 === 'function') openHelp51(); });
-  hb.querySelector('#pTour97').addEventListener('click', () => { closeModal(); if (typeof startTuto41 === 'function') startTuto41(); });
+  hb.querySelector('#pTour97').addEventListener('click', () => { closeModal(); if (typeof startTuto41 === 'function') startTuto41('court'); }); // V3.44 : visite courte (complète dans l'aide)
   // V3.42 : « Famille et âge » = assistant, profils (déjà là), âge, mode, code parent
   if (typeof wiz342 === 'function') { try { S.mode.insertBefore(wiz342(), S.mode.children[1] || null); } catch (e) { console.warn('SCANIBOOK 3.42', e); } }
   if (typeof age340 === 'function') { try { put('mode', [age340()]); } catch (e) { console.warn('SCANIBOOK 3.40', e); } }   // V3.40

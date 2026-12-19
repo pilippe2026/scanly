@@ -77,7 +77,7 @@
   document.addEventListener('touchend', e => { if (!sw) return; const t = e.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y; const s1 = sw; sw = null;
     if (Date.now() - s1.time < 600 && Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy) && typeof goNav === 'function' && NAV.cur) goNav(dx < 0 ? 1 : -1); }, {passive: true});
   // astuces adaptées
-  const tip = document.querySelector('#welcome p'); if (tip) tip.textContent = 'Photographiez les tranches de vos livres, BD ou mangas avec votre iPhone ou votre iPad : SCANIBOOK les reconnaît et les range sur vos étagères.';
+  const tip = document.querySelector('#welcome p'); if (tip) tip.textContent = 'Commencez par le code-barres d’un livre : sa fiche se remplit toute seule. Plus tard, photographiez une étagère entière : SCANIBOOK reconnaît les tranches et les range.'; // V3.44 : le code-barres d'abord
   const w1 = document.querySelector('.wcard[data-act=cam] span'); if (w1) w1.textContent = 'Appareil photo';
   const w2 = document.querySelector('.wcard[data-act=imp] span'); if (w2) w2.textContent = 'Depuis Photos ou Fichiers';
 })();

@@ -353,7 +353,7 @@ function renderRoom(resetView) {
   // V3.26 : premier lancement = accueil seul (barres Meuble / Ambiance / outils masquées tant que la bibliothèque est vide) ;
   // rappel de la clé Gemini dans l'accueil ; astuce d'installation proposée après le premier livre.
   document.documentElement.classList.toggle('empty326', !books.length);
-  { const k = $('#wkey326'); if (k) k.hidden = !!cfg.key; }
+  // V3.44 : plus de rappel de clé dans l'accueil ; elle est demandée au premier usage de la photo d'étagère (askKey344)
   if (books.length && typeof a2hs326 === 'function') a2hs326();
   const dimmed = b => aiHits ? !aiHits.has(b.id) : !(passF(b) && matchQ(b, q));
   const T = THEMES[rt].unit, W0 = T.w, H0 = T.h, TOP = 46, GAP = 22;
@@ -429,7 +429,7 @@ $('#unit').addEventListener('mousemove', e => {
   t.innerHTML = `<b>${esc(dispTitle(b))}${b.volume && !norm(b.title).includes(String(b.volume)) ? ' – T' + b.volume : ''}</b><div class="m">${esc(b.author || (b.unknown ? 'Cliquez pour compléter la fiche' : 'Auteur inconnu'))}</div><div class="m">${[b.type, b.year, b.publisher].filter(Boolean).map(esc).join(' · ')}</div>${curCase === ALL && cn ? `<div class="m">${esc(cn)}</div>` : ''}${b.wish ? '<div style="color:var(--gold)">Liste de souhaits</div>' : ''}${isLoaned(b) ? `<div style="color:#ff9b8a">Prêté${b.loanTo ? ' à ' + esc(b.loanTo) : ''}${isLate(b) ? ' – en retard' : ''}</div>` : ''}${b.price && !b.wish ? `<div style="color:var(--gold)">${eur(b.price, b.priceSource)}</div>` : ''}<div class="m" style="margin-top:4px;font-size:.625rem">Clic : fiche · Double-clic : zoom · Glisser : déplacer · Ctrl+clic : sélectionner</div>`;
   t.style.display = 'block'; t.style.left = Math.min(e.clientX + 16, innerWidth - 300) + 'px'; t.style.top = Math.min(e.clientY + 16, innerHeight - 150) + 'px';
 });
-$('#welcome').addEventListener('click', e => { const c = e.target.closest('[data-act]'); if (!c) return; ({cam: () => openScan(null, 'cam'), imp: () => openScan(null, 'imp'), add: addManual, key: () => openSettings()})[c.dataset.act](); });
+$('#welcome').addEventListener('click', e => { const c = e.target.closest('[data-act]'); if (!c) return; ({cam: () => openScan(null, 'cam'), imp: () => openScan(null, 'imp'), add: addManual, key: () => openSettings(), bar: () => (typeof firstBar344 === 'function' ? firstBar344() : openBarcode(newFromIsbn))})[c.dataset.act](); });
 window.addEventListener('resize', () => applyView());
 
 /* =====================================================================
