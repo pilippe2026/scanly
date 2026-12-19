@@ -12,7 +12,7 @@ function closeModal() { if(modalLeaveGuard&&!modalLeaveGuard())return false;moda
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) closeModal(); });
 function stopCam() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } }
 function openScan(caseId = null, mode = '') {
-  if (!cfg.key) { toast('Ajoutez d\'abord votre clé Gemini'); return openSettings(); }
+  if (!cfg.key) { if (typeof askKey344 === 'function') return askKey344(() => openScan(caseId, mode)); toast('Ajoutez d\'abord votre clé Gemini'); return openSettings(); } // V3.44 : la clé est demandée ici seulement
   shots = []; detected = [];
   const sel = caseId || defaultCase() || '__new';
   openModal(`<div class="dhead"><h3>Scanner des tranches de livres</h3><button class="x" data-close>×</button></div><div class="mbody">

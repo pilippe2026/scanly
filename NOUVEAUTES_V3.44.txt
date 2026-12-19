@@ -1,0 +1,23 @@
+SCANIBOOK V3.44 – Nouveautés
+============================
+
+Démarrage sans clé (proposition 3 de la critique de la V3.40)
+
+- Premier livre par code-barres : quand la bibliothèque est vide, l'accueil commence par
+  « Scanner un code-barres ». Visez le code-barres au dos d'un livre (ou tapez l'ISBN) : un premier
+  meuble « Ma bibliothèque » est créé si besoin et la fiche s'ouvre, remplie par les bases de livres,
+  sans clé IA et sans réglage.
+- La clé IA n'est demandée qu'à la photo d'étagère : plus de rappel de clé dans l'accueil ni au
+  démarrage. En touchant « Photographier une étagère » ou « Importer des photos » sans clé, une
+  petite fenêtre explique à quoi elle sert et permet de la coller (Gemini « AIza… » ou Claude
+  « sk-ant-… », reconnue toute seule) ; la photo reprend aussitôt. « Scanner des codes-barres à la
+  place » et « Autres choix (relais, modèle) » restent proposés.
+  · Sans clé, le menu « Ajouter » met « Scanner plusieurs livres » (codes-barres) en tête et marque
+    la photo « clé IA demandée ».
+  · Moins de 18 ans et mode enfant : aucune clé proposée, direction les codes-barres.
+- Visite guidée découpée par profil : à la première ouverture, une visite courte adaptée au profil
+  (Complet 7 étapes, Simple ou moins de 18 ans 5, Enfant 4, au tutoiement). La dernière étape
+  propose « Visite complète (+N) », qui reprend aux étapes pas encore vues.
+  · Aide « ? » : « Visite courte » et « Visite guidée complète ». Paramètres › Aide › « Visite
+    guidée » lance la visite courte.
+- Aide « ? » : nouveau sujet « Démarrer sans clé IA » (thème Démarrer).
