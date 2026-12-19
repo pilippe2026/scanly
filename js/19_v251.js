@@ -184,7 +184,7 @@ function ui51() {
     if (e.target === o || e.target.closest('.h51-x')) return closeHelp51();
     const c = e.target.closest('[data-th51]'); if (c) { H51.theme = c.dataset.th51; filter51(); return; }
     if (e.target.closest('#h51Clr')) { const q = $('#h51Q'); q.value = ''; H51.q = ''; filter51(); if (!touch51()) q.focus(); return; }
-    if (e.target.closest('.h51-tour')) { closeHelp51(); startTuto41(); return; }
+    { const tb = e.target.closest('.h51-tour,.h51-court'); if (tb) { closeHelp51(); startTuto41(tb.dataset.court ? 'court' : ''); return; } } // V3.44 : courte ou complète
     const t = e.target.closest('[data-t51]'); if (t) startTopic51(t.dataset.t51);
   });
   const q = o.querySelector('#h51Q');
@@ -201,7 +201,8 @@ function render51() {
   o.querySelector('#h51Clr').setAttribute('aria-label', T28('Effacer'));
   const esc51 = s => esc(T28(s));
   o.querySelector('#h51Chips').innerHTML = `<button type="button" data-th51="">${esc51('Tous')}</button>` + TH.map(th => `<button type="button" data-th51="${th.k}"><span aria-hidden="true">${th.ic}</span> ${esc51(th.t)}</button>`).join('');
-  o.querySelector('#h51List').innerHTML = `<button type="button" class="h51-tour"><span class="h51-ic" aria-hidden="true">▶</span><span><b>${esc51('Visite guidée complète')}</b><small>${esc51('L’essentiel de SCANIBOOK en une minute')}</small></span></button>`
+  o.querySelector('#h51List').innerHTML = `<button type="button" class="h51-court" data-court="1"><span class="h51-ic" aria-hidden="true">▶</span><span><b>${esc51('Visite courte')}</b><small>${esc51('L’essentiel pour votre profil, en quelques étapes')}</small></span></button>`
+    + `<button type="button" class="h51-tour"><span class="h51-ic" aria-hidden="true">▶</span><span><b>${esc51('Visite guidée complète')}</b><small>${esc51('Toutes les fonctions, étape par étape')}</small></span></button>`
     + TH.map(th => `<section data-k51="${th.k}"><h4><span aria-hidden="true">${th.ic}</span> ${esc51(th.t)} <i></i></h4>${th.topics.map((tp, j) => {
       tp.hay = norm51([tp.t, tp.s, T28(tp.t), T28(tp.s), tp.kw, ...tp.steps.flatMap(s => [s.x, T28(s.x)])].join(' '));
       return `<button type="button" class="h51-t" data-t51="${th.k}.${j}"><span><b>${esc51(tp.t)}</b><small>${esc51(tp.s)}</small></span><span class="h51-go" aria-hidden="true">›</span></button>`; }).join('')}</section>`).join('')
@@ -215,7 +216,7 @@ function filter51() {
   for (const th of H51.data) { const sec = o.querySelector(`section[data-k51="${th.k}"]`); let n = 0;
     th.topics.forEach((tp, j) => { const ok = (!H51.theme || H51.theme === th.k) && words.every(w => tp.hay.includes(w)); sec.querySelector(`[data-t51="${th.k}.${j}"]`).hidden = !ok; if (ok) n++; });
     sec.hidden = !n; sec.querySelector('h4 i').textContent = n; total += n; }
-  o.querySelector('.h51-tour').hidden = !!(words.length || H51.theme);
+  o.querySelectorAll('.h51-tour,.h51-court').forEach(b => { b.hidden = !!(words.length || H51.theme); });
   o.querySelector('#h51Clr').hidden = !H51.q;
   const none = o.querySelector('.h51-none'); none.hidden = !!total;
   if (!total) none.textContent = T28('Aucun sujet ne correspond à « {0} ». Essayez un autre mot, par exemple « photo », « prêt » ou « sauvegarde ».').replace('{0}', H51.q.trim());

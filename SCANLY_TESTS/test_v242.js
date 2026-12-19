@@ -14,7 +14,7 @@ const reload=async page=>{await page.reload();await page.waitForFunction(()=>typ
  await page.click('#t41B');await page.waitForTimeout(800);let zmax=0;const N=await page.evaluate(()=>TUTO41.steps.length),titles=[];
  for(let i=1;i<N;i++){s=await g();const z=await page.evaluate(()=>[VIEW.z,TUTO41.steps[TUTO41.i].t]);zmax=Math.max(zmax,z[0]);titles.push(z[1]);if(s.big||s.cover>.02){check(false,'étape '+z[1]+' : voile',JSON.stringify(s));}await page.click('#t41B');await page.waitForTimeout(650);}
  check(zmax<=3.01,'zoom de la pièce limité pendant le guide (moins de mémoire)',zmax.toFixed(2));
- check(titles.includes('Assistant IA'),'le guide présente l\'assistant IA');
+ check(titles.includes('Assistant IA')||await page.evaluate(()=>TUTO41.court>0&&steps41().some(s=>s.t==='Assistant IA')),'le guide présente l\'assistant IA (V3.44 : dans la visite complète si la visite proposée est courte)');
  // 2. garde-fou : page fermée pendant le guide -> plus proposé automatiquement
  await page.evaluate(()=>{localStorage.removeItem('scanly_tuto41');localStorage.setItem('scanly_tuto41_run','123');});await reload(page);
  const gf=await page.evaluate(()=>({on:!!$('#tuto41.on'),pref:localStorage.getItem('scanly_tuto41')}));

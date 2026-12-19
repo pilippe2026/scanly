@@ -896,14 +896,14 @@ body.peek49 .drawer{top:max(40vh,230px);border-radius:18px 18px 0 0;box-shadow:0
 .h51-list section{margin-top:12px}
 .h51-list h4{margin:0 0 6px;font:600 .8125rem var(--fB);letter-spacing:.4px;color:var(--gold2);text-transform:uppercase}
 .h51-list h4 i{font-style:normal;font-weight:500;color:var(--slate);margin-left:4px}
-.h51-t,.h51-tour{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:12px;padding:10px 12px;margin-bottom:6px;cursor:pointer;font:.875rem var(--fB);min-height:48px}
-.h51-t>span:first-child,.h51-tour>span:last-child{flex:1;min-width:0}
-.h51-t b,.h51-tour b{display:block;font-weight:600}
-.h51-t small,.h51-tour small{display:block;color:var(--slate);font-size:.7813rem;margin-top:1px}
+.h51-t,.h51-tour,.h51-court{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:12px;padding:10px 12px;margin-bottom:6px;cursor:pointer;font:.875rem var(--fB);min-height:48px}
+.h51-t>span:first-child,.h51-tour>span:last-child,.h51-court>span:last-child{flex:1;min-width:0}
+.h51-t b,.h51-tour b,.h51-court b{display:block;font-weight:600}
+.h51-t small,.h51-tour small,.h51-court small{display:block;color:var(--slate);font-size:.7813rem;margin-top:1px}
 .h51-go{font-size:1.375rem;color:var(--gold2);line-height:1}
 .h51-t:hover{border-color:var(--gold);outline:none}.h51-t:focus-visible{border-color:var(--gold);outline:none}
-.h51-tour{background:var(--navy);color:var(--cream);border-color:var(--navy);margin-top:2px}
-.h51-tour small{color:#c9d3e6}
+.h51-tour,.h51-court{background:var(--navy);color:var(--cream);border-color:var(--navy);margin-top:2px}
+.h51-tour small,.h51-court small{color:#c9d3e6}
 .h51-ic{width:32px;height:32px;border-radius:50%;background:var(--gold);color:var(--navy);display:flex;align-items:center;justify-content:center;font-size:.8125rem;flex:0 0 auto}
 .h51-none{margin:18px 4px;color:var(--slate);text-align:center;font-size:.875rem}
 #tuto41.t41-topic .t41-off{display:none}
@@ -917,8 +917,8 @@ html[data-mode29="dark"] .h51-x{color:#eef1f6}
 html[data-mode29="dark"] :is(.h51-search input,.h51-chips button,.h51-t){background:#0f1d3e;color:#eef1f6;border-color:#2a3d68}
 html[data-mode29="dark"] .h51-chips button.on{background:var(--gold);color:#0B1F44;border-color:var(--gold)}
 html[data-mode29="dark"] :is(.h51-t small,.h51-none,.h51-list h4 i,.h51-search svg){color:#aab4c6}
-html[data-mode29="dark"] .h51-tour{background:var(--gold);color:#0B1F44;border-color:var(--gold)}
-html[data-mode29="dark"] .h51-tour small{color:#33415e}html[data-mode29="dark"] .h51-ic{background:#0B1F44;color:var(--gold)}
+html[data-mode29="dark"] .h51-tour,html[data-mode29="dark"] .h51-court{background:var(--gold);color:#0B1F44;border-color:var(--gold)}
+html[data-mode29="dark"] .h51-tour small,html[data-mode29="dark"] .h51-court small{color:#33415e}html[data-mode29="dark"] .h51-ic{background:#0B1F44;color:var(--gold)}
 #help51 [hidden]{display:none!important}
 
 /* ---------- V2.52 : mode économie (js/20_v252.js) – pièce en bas-relief, sans calques 3D par livre ---------- */
