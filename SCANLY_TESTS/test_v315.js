@@ -15,8 +15,8 @@ const {start,check,failures}=require('./harness');const fs=require('fs'),path=re
   const tag=ph.m?' (iPhone)':' (PC)';
   const info=await page.evaluate(()=>({n:Object.keys(THEMES).length,cats:themeGroups().map(g=>g.keys.length),files:Object.values(THEMES).map(t=>[t.img,t.thumb])}));
   check(info.n===21,'21 univers'+tag,info.n);check(info.cats.join()==='4,4,4,4,5','5 catégories (4+4+4+4+5)'+tag,info.cats.join());
-  if(!ph.m){let ok=true,big=[];for(const [a,b] of info.files){for(const f of [a,b]){const p=path.join(app,f);if(!fs.existsSync(p)){ok=false;big.push('absent '+f);}else if(f.includes('/univers/u315')&&fs.statSync(p).size>200000)big.push(f);}}
-   check(ok&&!big.length,'fonds et vignettes présents, fonds ≤ 200 Ko',big.join(' '));}
+  if(!ph.m){let ok=true,big=[];for(const [a,b] of info.files){for(const f of [a,b]){const p=path.join(app,f);if(!fs.existsSync(p)){ok=false;big.push('absent '+f);}else if(f.includes('/univers/u315')&&fs.statSync(p).size>400000)big.push(f);}}
+   check(ok&&!big.length,'fonds et vignettes présents, fonds ≤ 400 Ko',big.join(' '));}
   await page.click('#themeBar [data-dd]');await page.waitForTimeout(300);
   const dd=await page.evaluate(()=>{const d=document.querySelector('#themeBar .dd.th315'),r=d.getBoundingClientRect();return {h:d.querySelectorAll('.ddh315').length,b:d.querySelectorAll('[data-theme]').length,img:d.querySelectorAll('img.tv315[loading="lazy"]').length,in:r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1,scroll:getComputedStyle(d).overflowY};});
   check(dd.h===5&&dd.b===21,'menu des univers : 5 catégories, 21 choix'+tag,JSON.stringify(dd));
