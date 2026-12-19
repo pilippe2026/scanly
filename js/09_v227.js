@@ -38,12 +38,15 @@ const beep27 = (() => { let ctx = null; return (ok = true) => { try { ctx = ctx 
 /* =====================================================================
    1. SCAN D'ISBN EN RAFALE
    ===================================================================== */
-function openRafale27() {
-  const R = {items: [], seen: new Set(), done: false};
-  openModal(`<div class="dhead"><h3>Scanner plusieurs livres</h3><button class="x" data-close>×</button></div><div class="mbody">
-    <p class="hint" style="margin-top:0">Présentez les codes-barres l'un après l'autre : chaque code lu fait un bip et s'ajoute à la liste. Rangez tout à la fin.</p>
-    <div class="camwrap" style="aspect-ratio:16/9"><video id="bcVid" autoplay playsinline muted></video><div class="camframe" style="top:22%;right:14%;bottom:22%;left:14%;inset:22% 14%"><i></i><i></i><i></i><i></i></div>
-      <div class="camoff" id="bcOff">${I('isbn')}<div>Activation de la caméra…</div></div></div>
+/* V3.43 « Scan en série » : la fenêtre reste ouverte et enchaîne les livres (bip, vignettes empilées sur la vidéo,
+   compteur, bouton « Terminer » toujours visible en bas). opt.solo = ouverte depuis « Ajouter un livre › Webcam » :
+   avec un seul livre, « Terminer » ouvre sa fiche comme avant ; à partir de deux, le choix du rangement apparaît. */
+function openRafale27(opt = {}) {
+  const R = {items: [], seen: new Set(), done: false, solo: !!(opt && opt.solo)};
+  openModal(`<div class="dhead"><h3>Scanner en série</h3><button class="x" data-close>×</button></div><div class="mbody rf343${R.solo ? ' solo343' : ''}">
+    <p class="hint" style="margin-top:0">Présentez les codes-barres l'un après l'autre : chaque code lu fait un bip et s'ajoute à la pile. Touchez « Terminer » à la fin.</p>
+    <div class="camwrap" id="cam343" style="aspect-ratio:16/9"><video id="bcVid" autoplay playsinline muted></video><div class="camframe" style="top:22%;right:14%;bottom:22%;left:14%;inset:22% 14%"><i></i><i></i><i></i><i></i></div>
+      <div class="camoff" id="bcOff">${I('isbn')}<div>Activation de la caméra…</div></div><div class="pile343" id="pile343" aria-live="polite"></div><div class="ok343" id="ok343" aria-hidden="true"></div></div>
     <div class="btns"><button class="btn p" id="rfRead">Lire le code (IA)</button><span class="hint" id="rfMsg" style="align-self:center"></span></div>
     <div style="display:flex;gap:8px;margin-top:8px"><input class="fld" id="rfIn" placeholder="Ou tape un ISBN puis Entrée" inputmode="numeric"><button class="btn g" id="rfAdd">Ajouter</button></div>
     <div id="rfList" class="rf27-list"></div>
@@ -51,18 +54,20 @@ function openRafale27() {
       <div class="g3"><div><label class="l">Ranger dans</label><select class="fld" id="rfCase"><option value="">Non rangé (catalogue)</option>${cases.map(c => `<option value="${c.id}" ${c.id === defaultCase() ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}<option value="__wish">Liste de souhaits</option></select></div>
         <div><label class="l">Étagère (1 = haut)</label><input class="fld" id="rfRow" type="number" min="1" max="15" value="1"></div>
         <div><label class="l">Statut</label><select class="fld" id="rfStatus">${STATUS.filter(s => s !== 'Prêté').map(s => `<option>${s}</option>`).join('')}</select></div></div>
-      <div class="btns"><button class="btn p" id="rfSave" disabled>Ranger les livres</button></div></div></div>`, 'sm');
+      </div><div class="btns end343"><span class="n343" id="n343">0</span><button class="btn p" id="rfSave" disabled>Terminer</button></div></div>`, 'sm');
   const msg = t => { const m = $('#rfMsg'); if (m) m.textContent = t; };
   const draw = () => { const el = $('#rfList'); if (!el) return;
     el.innerHTML = R.items.length ? R.items.map((it, i) => `<div class="rf27-item ${it.state}"><span class="rf27-n">${i + 1}</span><div style="flex:1;min-width:0"><b data-no-i18n>${esc(it.r?.title || it.isbn)}</b><div class="hint" data-no-i18n>${it.state === 'wait' ? esc(T28('Recherche') + (it.step ? ' · ' + T28(String(it.step).replace(/…+$/, '')) : '') + '…') : it.state === 'ko' ? 'Introuvable : la fiche sera à compléter' : esc(it.r?.author || '')}${it.dup ? ' · <b style="color:var(--ko)">déjà dans votre bibliothèque</b>' : ''}</div></div><button class="x" data-rm="${i}" title="Retirer">×</button></div>`).join('')
       : '<p class="hint">Aucun livre pour l\'instant.</p>';
-    const wait = R.items.filter(it => it.state === 'wait').length; $('#rfSave').disabled = !R.items.length;   // V3.32 : rangement possible tout de suite
-    $('#rfSave').textContent = R.items.length ? `Ranger ${R.items.length} livre${R.items.length > 1 ? 's' : ''}` + (wait ? ` (${wait} ${T28('en recherche')})` : '') : 'Ranger les livres'; };
+    const wait = R.items.filter(it => it.state === 'wait').length, n = R.items.length; $('#rfSave').disabled = !n;   // V3.32 : rangement possible tout de suite
+    const one = R.solo && n === 1; const box = $('#mbox .rf343'); if (box) { box.classList.toggle('one343', one); box.classList.toggle('few343', R.solo && n < 2); }   // V3.43 : un seul livre depuis « Ajouter » = sa fiche
+    $('#rfSave').textContent = !n ? T28('Terminer') : one ? T28('Terminer : ouvrir la fiche') : `Terminer : ranger ${n} livre${n > 1 ? 's' : ''}` + (wait ? ` (${wait} ${T28('en recherche')})` : '');
+    pile343(R.items); };
   let queue = Promise.resolve();
   const add = code => { const c = cleanIsbn(code); if (c.length !== 10 && c.length !== 13) { msg('Code incomplet : réessaie.'); return; }
     if (!isbnValid(c)) { beep27(false); msg(`Code ${c} incorrect (clé de contrôle).`); return; }
-    if (R.seen.has(c)) { msg('Déjà dans la liste.'); return; } R.seen.add(c); beep27(true);
-    const it = {isbn: c, state: 'wait', dup: books.some(x => !x.wish && x.isbn && cleanIsbn(x.isbn) === c)}; R.items.push(it); msg(`${R.items.length} livre(s) scanné(s)`); draw();
+    if (R.seen.has(c)) { msg(T28('Déjà dans la pile.')); hit343(false); return; } R.seen.add(c); beep27(true); hit343(true);
+    const it = {isbn: c, state: 'wait', dup: books.some(x => !x.wish && x.isbn && cleanIsbn(x.isbn) === c)}; R.items.push(it); msg(`✓ ${R.items.length} livre${R.items.length > 1 ? 's' : ''} · ${T28('présentez le suivant')}`); draw();
     it.p = queue = queue.then(async () => { if (it.gone) return null; try { it.r = await isbnLookup(c, s => { it.step = s; draw(); }); it.state = it.r.found ? 'ok' : 'ko'; } catch (e) { it.state = 'ko'; } draw(); return it.r || null; }); };
   $('#rfAdd').onclick = () => { add($('#rfIn').value); $('#rfIn').value = ''; $('#rfIn').focus(); };
   $('#rfIn').onkeydown = e => { if (e.key === 'Enter') $('#rfAdd').onclick(); };
@@ -73,6 +78,7 @@ function openRafale27() {
     try { const o = await readBarcode328(v); /* V3.28 : une seule consigne code-barres */ if (o && o.isbn) add(o.isbn); else msg('Code non lu : rapproche le livre et réessaie.'); }
     catch (e) { msg(e.message); } };
   $('#rfSave').onclick = async () => {
+    if (R.solo && R.items.length === 1) { const it = R.items[0]; R.done = true; closeModal(); return typeof newFromIsbn73 === 'function' ? newFromIsbn73(it.isbn) : newFromIsbn(it.isbn); }
     const dest = $('#rfCase').value, wish = dest === '__wish', caseId = wish ? null : dest || null, row = clamp(parseInt($('#rfRow').value) || 1, 1, 15), status = $('#rfStatus').value;
     if (!await safetyPoint18('Avant ajout de livres scannés')) return;
     const made = []; let pos = caseId ? nextPos(caseId, row) : null;

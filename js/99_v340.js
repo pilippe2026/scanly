@@ -11,7 +11,7 @@
         (html.noc340). L'application marche quand même, en local.
       - Monter de tranche (ex. 17 → 18 ans) demande le code parent s'il existe, sinon une confirmation.
       - En mode enfant (V3.37) la question n'est pas posée : c'est déjà le parent qui a réglé l'appareil.
-      Paramètres › Confidentialité et sécurité › « Âge et accord parental » : changer, donner ou retirer l'accord.
+      Paramètres › Famille et âge (V3.42) › « Âge et accord parental » : changer, donner ou retirer l'accord.
    2. Défis de lecture dans « Mes lectures » (#df340, appelé par reads327, js/87_v327.js) : 8 défis par
       année calculés à partir des livres lus (aucune saisie). Un défi réussi est fêté une fois (tip326),
       mémorisé dans scanly_defis340 {année: [ids]} ; à la première ouverture, les défis déjà réussis sont
@@ -27,18 +27,23 @@ const t340 = s => (typeof T28 === 'function' ? T28(s) : s);
 const AGE340 = {
   get() { try { const a = localStorage.getItem('scanly_age340'); return a === 'adult' || a === 'teen' || a === 'child' ? a : ''; } catch (e) { return ''; } },
   consent() { try { return localStorage.getItem('scanly_consent340') || ''; } catch (e) { return ''; } },
-  set(a) { try { localStorage.setItem('scanly_age340', a); if (a !== 'child') localStorage.removeItem('scanly_consent340'); } catch (e) {} AGE340.apply(); },
+  /* V3.42 : a peut valoir 'preteen' (11–14 ans, gardé 'child' ici) ; l'âge est aussi écrit dans le profil actif (js/101_v342.js) */
+  set(a) { const a4 = a; if (a === 'preteen') a = 'child';
+    try { localStorage.setItem('scanly_age340', a); if (a !== 'child') localStorage.removeItem('scanly_consent340'); } catch (e) {}
+    if (typeof sync342 === 'function') sync342(a4); AGE340.apply(); },
   apply() {
     const a = AGE340.get(), h = document.documentElement;
-    h.classList.toggle('min340', a === 'teen' || a === 'child');
+    h.classList.toggle('min340', a === 'teen' || a === 'child' || (typeof kidProf342 === 'function' && kidProf342()));
     h.classList.toggle('noc340', noc340());
   }
 };
 const minor340 = () => { const a = AGE340.get(); return a === 'teen' || a === 'child'; };
 /* moins de 15 ans sans accord parental : rien ne doit quitter l'appareil */
 const noc340 = () => AGE340.get() === 'child' && !AGE340.consent();
-const RANK340 = {child: 0, teen: 1, adult: 2};
-const AGES340 = [['adult', '18 ans ou plus'], ['teen', '15 à 17 ans'], ['child', 'Moins de 15 ans']];
+const RANK340 = {child: 0, preteen: 0, teen: 1, adult: 2};
+/* V3.42 : quatre tranches (11–14 ans = mode simple proposé) ; 'preteen' et 'child' sont « moins de 15 ans » pour l'accord parental */
+const AGES340 = [['adult', '18 ans ou plus'], ['teen', '15 à 17 ans'], ['preteen', '11 à 14 ans'], ['child', 'Moins de 11 ans']];
+const age4of340 = () => (typeof age4342 === 'function' ? age4342() : AGE340.get());
 const hasPin340 = () => { try { return !!localStorage.getItem('scanly_pin337'); } catch (e) { return false; } };
 
 function close340(el) { if (el) el.remove(); setTimeout(() => { try { if (typeof tutoPref41 === 'function' && !tutoPref41() && !document.querySelector('#modal.on,#tuto41.on')) proposeTuto41(); } catch (e) {} }, 400); }
@@ -46,7 +51,7 @@ function close340(el) { if (el) el.remove(); setTimeout(() => { try { if (typeof
 /* écran 1 : la tranche d'âge (premier lancement, ou Paramètres) */
 function ask340(fromSettings) {
   const old = document.getElementById('age340'); if (old) old.remove();
-  const cur = AGE340.get(), el = document.createElement('div'); el.id = 'age340'; el.className = 'a312';
+  const cur = age4of340(), el = document.createElement('div'); el.id = 'age340'; el.className = 'a312';
   el.innerHTML = `<div class="a312-box age340" role="dialog" aria-modal="true" aria-labelledby="ageT340">
     <p class="a312-t" id="ageT340">${esc(t340(fromSettings ? 'Âge de la personne qui utilise cet appareil' : 'Bienvenue ! Quel âge avez-vous ?'))}</p>
     <p class="hint">${esc(t340('Certaines fonctions dépendent de l’âge : l’intelligence artificielle est réservée aux 18 ans et plus, et en France un parent donne son accord avant 15 ans. La réponse reste sur cet appareil.'))}</p>
@@ -57,8 +62,8 @@ function ask340(fromSettings) {
     const b = e.target.closest('[data-age340]'); if (!b) return;
     const k = b.dataset.age340; if (k === 'x') { el.remove(); return; }
     if (cur && RANK340[k] > RANK340[cur] && !(await up340(k))) return;
-    if (k === 'child') { AGE340.set('child'); el.remove(); consent340(!fromSettings); return; }
-    AGE340.set(k); fromSettings ? el.remove() : close340(el);
+    if (k === 'child' || k === 'preteen') { AGE340.set(k); el.remove(); consent340(!fromSettings); return; }
+    AGE340.set(k); if (typeof mode342 === 'function') await mode342(undefined, {sw: true}); fromSettings ? el.remove() : close340(el);
     if (k === 'teen') tip340('L’intelligence artificielle est réservée aux 18 ans et plus : ajoutez vos livres par code-barres, par ISBN ou à la main.');
     refresh340();
   });
@@ -110,34 +115,36 @@ function consent340(first) {
   const msg = el.querySelector('.msg340');
   el.addEventListener('click', async e => {
     const b = e.target.closest('[data-con340]'); if (!b) return;
-    if (b.dataset.con340 === 'later') { AGE340.apply(); first ? close340(el) : el.remove(); refresh340(); return; }
+    if (b.dataset.con340 === 'later') { AGE340.apply(); if (typeof mode342 === 'function') await mode342(undefined, {noPrompt: true, sw: true}); first ? close340(el) : el.remove(); refresh340(); return; }
     if (!el.querySelector('#conOk340').checked) { msg.textContent = t340('Cochez la case d’accord.'); return; }
     const a = el.querySelector('#conA340').value.trim();
     if (pin) { if (!(await checkPin337(a))) { msg.textContent = t340('Code incorrect'); return; } }
     else { const c = el.querySelector('#conB340').value.trim();
       if (!pinOK337(a)) { msg.textContent = t340('Le code doit faire 4 à 6 chiffres.'); return; }
       if (a !== c) { msg.textContent = t340('Les deux codes ne sont pas identiques.'); return; }
-      await setPin337(a); }
+      await setPin337(a, true); }   // V3.42 : montre le code de secours
     try { localStorage.setItem('scanly_consent340', new Date().toISOString().slice(0, 10)); } catch (er) {}
-    AGE340.apply(); first ? close340(el) : el.remove(); refresh340();
+    if (typeof sync342 === 'function') sync342(); AGE340.apply(); if (typeof mode342 === 'function') await mode342(undefined, {noPrompt: true, sw: true}); first ? close340(el) : el.remove(); refresh340();
     toast(t340('Accord parental enregistré'), 3000);
   });
   document.body.appendChild(el);
 }
 
 /* première ouverture : on pose la question une fois (pas en mode enfant, déjà réglé par un parent) */
+/* V3.42 : l'assistant « Qui utilise cet appareil ? » (js/101_v342.js) remplace cette question au premier lancement */
 function boot340() {
   AGE340.apply();
   if (AGE340.get() || (typeof kid337 === 'function' && kid337())) return;
-  setTimeout(() => { if (!AGE340.get() && !document.getElementById('age340')) ask340(false); }, 600);
+  setTimeout(() => { if (!AGE340.get() && !document.getElementById('age340') && !document.getElementById('who342')) { if (typeof wizard342 === 'function') wizard342(false); else ask340(false); } }, 600);
 }
 
-/* Paramètres › Confidentialité et sécurité : « Âge et accord parental » */
+/* Paramètres › Famille et âge (V3.42) : « Âge et accord parental » */
 function age340() {
   const a = AGE340.get(), w = document.createElement('div'); w.id = 'pAge340'; w.className = 'p340';
-  const lab = (AGES340.find(x => x[0] === a) || [0, 'Non renseigné'])[1], c = AGE340.consent();
+  const lab = (AGES340.find(x => x[0] === age4of340()) || [0, 'Non renseigné'])[1], c = AGE340.consent();
+  const who = typeof FAM339 !== 'undefined' && FAM339.on ? `${FAM339.av(who339())} <span data-no-i18n>${esc(who339())}</span> · ` : '';
   w.innerHTML = `<h4>${esc(t340('Âge et accord parental'))}</h4>
-    <p>${esc(t340('Tranche d’âge'))} : <b>${esc(t340(lab))}</b></p>
+    <p>${who}${esc(t340('Tranche d’âge'))} : <b>${esc(t340(lab))}</b></p>
     ${minor340() ? `<p class="hint">${esc(t340('L’intelligence artificielle est désactivée : elle est réservée aux 18 ans et plus.'))}</p>` : ''}
     ${a === 'child' ? `<p>${esc(t340('Accord parental'))} : <b>${c ? esc(t340('donné le')) + ' ' + esc(c) : esc(t340('en attente'))}</b></p>
       ${c ? '' : `<p class="hint">${esc(t340('Sans accord, l’application marche sur cet appareil seulement : ni synchronisation ni partage.'))}</p>`}` : ''}
@@ -150,7 +157,7 @@ document.addEventListener('click', async e => {
   if (t.closest('#pAgeChg340')) { closeModal(); ask340(true); return; }
   if (t.closest('#pAgeCon340')) {
     if (AGE340.consent()) { if (hasPin340() && !(await pinAsk340('Retirer l’accord parental'))) return;
-      try { localStorage.removeItem('scanly_consent340'); } catch (er) {} AGE340.apply(); closeModal(); toast(t340('Accord parental retiré : synchronisation et partage coupés.'), 4000); return; }
+      try { localStorage.removeItem('scanly_consent340'); } catch (er) {} if (typeof sync342 === 'function') sync342(); AGE340.apply(); closeModal(); toast(t340('Accord parental retiré : synchronisation et partage coupés.'), 4000); return; }
     closeModal(); consent340(false);
   }
 });
@@ -162,7 +169,7 @@ document.addEventListener('click', e => {
   const t = e.target && e.target.closest ? e.target : null; if (!t || !noc340()) return;
   if (!t.closest(GUARD340)) return;
   e.preventDefault(); e.stopImmediatePropagation();
-  toast(t340('Il faut d’abord l’accord d’un parent : Paramètres › Confidentialité et sécurité.'), 4000);
+  toast(t340('Il faut d’abord l’accord d’un parent : Paramètres › Famille et âge.'), 4000);
 }, true);
 
 /* ---------- 2. Défis de lecture ---------- */
@@ -311,12 +318,12 @@ if (typeof sujet51 === 'function') {
   sujet51('set', {k340: true, v: ['3.40'], t: 'Âge et accord parental', s: 'IA à partir de 18 ans, accord d’un parent avant 15 ans',
     kw: 'age ado adolescent mineur enfant parent accord parental consentement 15 ans 18 ans ia gemini claude rgpd',
     steps: [
-      {x: 'À la première ouverture, SCANIBOOK demande la tranche d’âge : 18 ans ou plus, 15 à 17 ans, ou moins de 15 ans. La réponse reste sur cet appareil.'},
+      {x: 'À la première ouverture, l’assistant « Qui utilise cet appareil ? » demande l’âge de chaque personne : 18 ans ou plus, 15 à 17 ans, 11 à 14 ans ou moins de 11 ans. Seule la tranche est gardée, dans le profil.'},
       {x: 'Avant 18 ans, l’intelligence artificielle est désactivée (ses conditions la réservent aux adultes) : on ajoute ses livres par code-barres, par ISBN ou à la main.'},
       {x: 'Avant 15 ans, un parent coche l’accord et saisit le code parent. Sans accord, tout marche sur l’appareil, mais ni synchronisation ni partage.'},
-      {x: 'Paramètres › « Confidentialité et sécurité » › « Âge et accord parental » : changer la tranche (le code parent est demandé pour monter), donner ou retirer l’accord.',
+      {x: 'Paramètres › « Famille et âge » › « Âge et accord parental » : changer la tranche du lecteur actif (le code parent est demandé pour monter), donner ou retirer l’accord.',
         prep: async () => { if (typeof openSettings !== 'function' || (typeof kid337 === 'function' && kid337())) return; openSettings(); if (typeof H51 !== 'undefined') H51.modal = true; await new Promise(r => setTimeout(r, 400));
-          const d = document.querySelector('#mbox details[data-k=v97priv]'); if (d) d.open = true; await new Promise(r => setTimeout(r, 200)); }, sel: ['#pAge340', '#mbox']}]});
+          const d = document.querySelector('#mbox details[data-k=v97mode]'); if (d) d.open = true; $('#pAge340')?.scrollIntoView({block: 'center'}); await new Promise(r => setTimeout(r, 200)); }, sel: ['#pAge340', '#mbox']}]});
   sujet51('read', {k340d: true, v: ['3.40'], t: 'Défis de lecture et carte à partager', s: '8 défis par année, une image de vos lectures',
     kw: 'defi defis badge medaille challenge objectif carte image partager amis instagram ado lectures annee',
     steps: [
