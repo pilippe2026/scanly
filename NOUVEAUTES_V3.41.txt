@@ -1,0 +1,18 @@
+SCANIBOOK V3.41 – Nouveautés
+============================
+
+Suggestions de livres
+
+- Nouvelle vue « Suggestions » : des livres proposés d'après votre bibliothèque, en lignes qui
+  défilent de côté (glisser du doigt sur iPhone / iPad, flèches ‹ › sur Mac / PC).
+  · 1re ligne « La suite de vos séries » : le tome manquant ou suivant de chaque série possédée.
+  · Puis une ligne par genre (ou par type si le genre est vide), dans l'ordre de ce qui compte le
+    plus chez vous (les livres lus et bien notés comptent double) : d'autres livres de vos auteurs
+    préférés de ce genre, puis des livres appréciés dans ce genre.
+  · Toucher une couverture : résumé, année, éditeur, puis « ♡ Ajouter à mes souhaits » ou
+    « Pas pour moi » (le livre ne sera plus proposé). « ↻ Renouveler » relance la recherche.
+  · Les livres déjà possédés ou souhaités ne sont jamais proposés, ni les contenus « adultes ».
+- Sans IA, donc gratuit : Google Books (Open Library si Google refuse), résultats gardés 7 jours,
+  une ligne n'est cherchée que lorsqu'elle arrive à l'écran.
+- Accès : bouton « Suggestions » du sélecteur de vues (Mac / PC), « Plus › Suggestions » (iPhone).
+- Aide « ? » › Trouver : sujet « Suggestions de livres ».
