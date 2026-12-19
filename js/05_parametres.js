@@ -128,6 +128,7 @@ function openSettings() {
     <label class="l">Jeton d'accès GitHub ${SY.token ? '(enregistré – laisse vide pour le garder)' : ''}</label><input class="fld" id="syToken" type="password" placeholder="github_pat_…" autocomplete="off"><p class="hint">Conseil sécurité : crée un jeton « Fine-grained » limité au seul dépôt de données (Repository access › Only select repositories), avec uniquement la permission Contents : Read and write, et une date d'expiration.</p>
     <div class="g2"><div><label class="l">Nom de cet appareil</label><input class="fld" id="syDev" value="${esc(SY.device)}"></div>
       <div><label class="l">&nbsp;</label><label class="hint" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="syAuto" ${SY.auto ? 'checked' : ''} style="accent-color:var(--navy)"> Synchronisation automatique</label></div></div>
+    <div id="pJoin346"></div>
     <div class="btns"><button class="btn s" id="syTest">Tester</button><button class="btn g" id="syPush">⬆ Envoyer cette bibliothèque</button><button class="btn p" id="syPull">⬇ Récupérer depuis GitHub</button><button class="btn s" id="syOff">Déconnecter</button></div>
     <p class="hint" id="syInfo"></p><p class="hint" id="syMsg"></p>
     <div class="step" style="margin-top:22px">Sauvegarde et exports</div>
