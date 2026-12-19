@@ -2567,7 +2567,7 @@ window.SCANLY_I18N_EXTRA={"Univers inspiré de la Bibliothèque nationale Franç
 "Scanner un code-barres":["Scan a barcode", "Escanear un código de barras", "바코드 스캔", "Barcode scannen"],
 "Votre premier livre en une minute, sans réglage":["Your first book in a minute, no setup", "Su primer libro en un minuto, sin ajustes", "설정 없이 1분 만에 첫 책 추가", "Ihr erstes Buch in einer Minute, ohne Einrichtung"],
 "Commencez par le code-barres d’un livre : sa fiche se remplit toute seule. Plus tard, photographiez une étagère entière : SCANIBOOK reconnaît les tranches et les range.":["Start with a book’s barcode: its record fills itself in. Later, photograph a whole shelf: SCANIBOOK recognises the spines and shelves them.", "Empiece por el código de barras de un libro: su ficha se rellena sola. Más tarde, fotografíe una estantería entera: SCANIBOOK reconoce los lomos y los coloca.", "책의 바코드로 시작하세요. 정보가 자동으로 채워집니다. 나중에 책장 전체를 촬영하면 SCANIBOOK이 책등을 인식해 정리합니다.", "Beginnen Sie mit dem Barcode eines Buches: Seine Karte füllt sich von selbst. Später fotografieren Sie ein ganzes Regal: SCANIBOOK erkennt die Buchrücken und ordnet sie ein."],
-"En série, sans clé IA":["In a row, no AI key", "En serie, sin clave de IA", "AI 키 없이 연속 스캔", "Nacheinander, ohne KI-Schlüssel"],
+"sans clé IA":["no AI key", "sin clave de IA", "AI 키 없이", "ohne KI-Schlüssel"],
 "clé IA demandée":["AI key needed", "clave de IA necesaria", "AI 키 필요", "KI-Schlüssel nötig"],
 "Visite courte":["Short tour", "Visita corta", "짧은 둘러보기", "Kurze Tour"],
 "L’essentiel pour votre profil, en quelques étapes":["The essentials for your profile, in a few steps", "Lo esencial para su perfil, en pocos pasos", "프로필에 맞춘 핵심, 몇 단계로", "Das Wichtigste für Ihr Profil, in wenigen Schritten"],
