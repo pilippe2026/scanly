@@ -1,0 +1,14 @@
+SCANIBOOK V3.48 – Nouveautés
+============================
+
+Suggestions : une vraie fiche quand on touche un livre
+
+- Toucher une couverture dans « Suggestions » ouvre une fiche complète :
+  auteur, type (Roman, BD, Manga, Jeunesse…), genre, série et numéro du tome,
+  nombre de tomes parus (et combien vous en avez), nombre de pages, éditeur,
+  date de parution, langue, ISBN et le résumé entier.
+- Les détails sont cherchés à l'ouverture, sans IA : notice complète Google Books,
+  puis bases de livres par ISBN (BnF, Open Library…), puis résumé par titre et auteur.
+  Ils sont gardés avec la suggestion (7 jours) : la fiche s'ouvre ensuite tout de suite.
+- « ♡ Ajouter à mes souhaits » garde tout : résumé, pages, type, genre, série et tome.
+- Aide « ? » › Trouver › « Suggestions de livres » mise à jour.

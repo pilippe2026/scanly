@@ -192,15 +192,87 @@ function renderSug341(force) {
     secs.forEach(s => SUG341.io.observe(s));
   } else rows.forEach(want341);
 }
+/* V3.48 : fiche complète au toucher. La ligne ne garde qu'un aperçu ; à l'ouverture, on complète
+   (notice Google Books du volume, puis bases par ISBN sans IA, puis résumé Google Books / Open Library),
+   on reconnaît la série et on compte ses tomes parus. Le résultat est gardé avec la suggestion (7 jours). */
+const SER348 = /^(.*?)\s*(?:[-–—,:(]\s*|\s)(?:tome|t\.|t|vol\.?|volume|livre|n°|#)\s*(\d{1,3})\b/i;
+function serieOf348(it) {
+  if (it.se) return {s: it.se, v: it.sv2 || null};
+  for (const t of [it.t + (it.st ? ' - ' + it.st : ''), it.st || '']) { const m = SER348.exec(t || ''); if (m && m[1].trim().length >= 3) return {s: m[1].replace(/[\s,:–—-]+$/, '').trim(), v: +m[2]}; }
+  return null;
+}
+function type348(row, it) {
+  const c = norm((it.cats || [it.cat]).join(' '));
+  if (/\bmanga\b/.test(c)) return 'Manga'; if (/\bcomics?\b|graphic novel|bandes? dessinee/.test(c)) return 'BD';
+  if (row && row.g && TYPES.includes(row.g)) return row.g;
+  const src = row && row.au && row.au.find(o => o.a && (it.a || '').includes(o.a)); if (src && src.b.type) return src.b.type;
+  if (/juvenile|young adult|jeunesse/.test(c)) return 'Jeunesse'; if (/cooking|crafts|self help|health/.test(c)) return 'Pratique';
+  if (/fiction|roman|literary|novel/.test(c)) return 'Roman'; if (c) return 'Essai';
+  return row && row.k === 'ser' && it.sk ? ((books.find(b => b.series && norm(b.series) === it.sk) || {}).type || '') : '';
+}
+async function enrich348(row, it) {
+  if (it.full348) return it;
+  const set = (k, v) => { if (v != null && v !== '' && (it[k] == null || it[k] === '')) it[k] = v; };
+  /* 1. la notice complète du volume Google Books (résumé entier, pages, catégories) */
+  if (/^gb:/.test(it.id) && !(typeof GB69 !== 'undefined' && GB69.down)) {
+    try { const key = typeof gbKey69 === 'function' ? gbKey69() : null;
+      const v = (await SCANLY_SOURCES.request('https://www.googleapis.com/books/v1/volumes/' + encodeURIComponent(it.id.slice(3)), 'json', {extra: key ? '?key=' + encodeURIComponent(key.k) : ''})).volumeInfo || {};
+      const d = String(v.description || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, ' ').replace(/[ \t]+/g, ' ').trim();
+      if (d.length > (it.d || '').length) it.d = d.slice(0, 3000);
+      set('n', v.pageCount || v.printedPageCount); set('p', v.publisher); set('st', v.subtitle); if (v.publishedDate) it.dt = v.publishedDate;
+      if (v.categories && v.categories.length) it.cats = v.categories; if (v.language) it.lg = v.language;
+      const ids = v.industryIdentifiers || []; set('i', ((ids.find(x => x.type === 'ISBN_13') || ids[0]) || {}).identifier);
+      if (v.seriesInfo && v.seriesInfo.bookDisplayNumber) it.sv2 = +v.seriesInfo.bookDisplayNumber || null;
+    } catch (e) {} }
+  /* 2. bases de livres par ISBN, sans IA (BnF, Open Library, Google…) */
+  const isbn = cleanIsbn(it.i || '');
+  if (isbn && SCANLY_SOURCES.validISBN(isbn) && (!it.d || !it.n || !it.p)) {
+    try { const r = await isbnLookup(isbn, null, {useAI: false, no322: true});
+      if (r) { if ((r.description || '').length > (it.d || '').length) it.d = String(r.description).slice(0, 3000);
+        set('n', r.pages); set('p', r.publisher); set('y', r.year); set('a', r.author); if (r.series) { it.se = r.series; it.sv2 = +r.volume || it.sv2 || null; } } } catch (e) {} }
+  /* 3. résumé par titre + auteur (Google Books, puis Open Library) */
+  if (!it.d || it.d.length < 60) { try { const r = await descFree324({title: it.t, author: it.a, isbn}); if (r && r.text) it.d = r.text.slice(0, 3000); } catch (e) {} }
+  if (/^ol:/.test(it.id) && (!it.d || !it.cats)) {
+    try { const o = await SCANLY_SOURCES.request('https://openlibrary.org' + it.id.slice(3) + '.json', 'json', {});
+      const d = typeof o.description === 'string' ? o.description : o.description && o.description.value; if (!it.d && d) it.d = String(d).slice(0, 3000);
+      if (!it.cats && Array.isArray(o.subjects)) it.cats = o.subjects.slice(0, 4); } catch (e) {} }
+  /* 4. série : nom, tome, nombre de tomes parus (au moins le plus grand trouvé) */
+  const S = serieOf348(it) || (it.sk ? {s: (books.find(b => b.series && norm(b.series) === it.sk) || {}).series || '', v: it.sv} : null);
+  if (S && S.s) { it.se = S.s; it.sv2 = S.v || it.sv2 || null;
+    const own = books.filter(b => b.series && norm(b.series) === norm(S.s));
+    let max = Math.max(0, ...own.map(b => +b.volume || 0), it.sv2 || 0);
+    const meta = typeof SMETA !== 'undefined' && SMETA[norm(S.s)]; if (meta && meta.total) { it.tot = meta.total; it.totSure = true; }
+    if (!it.totSure) { try { for (const x of await gb341('intitle:"' + S.s + '"', 40)) { if (!norm(x.t + ' ' + x.st).includes(norm(S.s))) continue;
+          const m = serieOf348(x); if (m && m.v && m.v < 200) max = Math.max(max, m.v); } } catch (e) {}
+      if (max > 1) it.tot = max; }
+    it.own = own.filter(b => !b.wish).length; }
+  it.ty = type348(row, it);
+  if (it.cats && typeof genre324 === 'function') { const g = it.cats.map(genre324).find(g => GENRES.includes(g)); if (g) it.ge = g; }
+  if (!it.ge && row && row.g && GENRES.includes(row.g)) it.ge = row.g;
+  it.full348 = Date.now(); try { memSave341(); } catch (e) {}
+  return it;
+}
+function body348(it) {
+  const date = it.dt && /^\d{4}-\d{2}/.test(it.dt) ? new Date(it.dt + (it.dt.length === 7 ? '-01' : '')).toLocaleDateString('fr-FR', it.dt.length > 7 ? {day: 'numeric', month: 'long', year: 'numeric'} : {month: 'long', year: 'numeric'}) : (it.y || '');
+  const L = {fr: 'français', en: 'anglais', es: 'espagnol', de: 'allemand', it: 'italien', ko: 'coréen', ja: 'japonais', nl: 'néerlandais', pt: 'portugais'};
+  const ser = it.se ? `<span data-no-i18n>${esc(it.se)}</span>${it.sv2 ? ' · tome ' + it.sv2 : ''}` : '';
+  const tomes = it.se && it.tot ? (it.totSure ? it.tot + ' tome' + (it.tot > 1 ? 's' : '') : 'au moins ' + it.tot + ' tome' + (it.tot > 1 ? 's' : '') + ' parus') + (it.own ? ` · vous en avez ${it.own}` : '') : '';
+  const rows = [['Auteur', it.a ? `<span data-no-i18n>${esc(it.a)}</span>` : ''], ['Type', esc(it.ty || '')], ['Genre', it.ge ? `<span data-no-i18n>${esc(it.ge)}</span>` : ''],
+    ['Série', ser], ['Tomes', tomes], ['Pages', it.n ? esc(it.n) : ''], ['Éditeur', it.p ? `<span data-no-i18n>${esc(it.p)}</span>` : ''], ['Parution', esc(date)],
+    ['Langue', esc(L[it.lg] || '')], ['ISBN', it.i ? `<span data-no-i18n>${esc(it.i)}</span>` : '']].filter(r => r[1]);
+  return `<dl class="dl348">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+    <h4 class="rs348">Résumé</h4>${it.d ? `<p class="ds341" data-no-i18n>${esc(it.d).replace(/\n+/g, '<br>')}</p>` : '<p class="hint">Aucun résumé trouvé dans les bases de livres.</p>'}`;
+}
 function open341(row, it) {
   if (!row || !it) return;
-  const meta = [it.y, it.p, it.n ? it.n + ' pages' : ''].filter(Boolean).map(x => esc(x)).join(' · ');
   openModal(`<div class="dhead"><h3>Suggestion</h3><button class="x" data-close aria-label="Fermer">×</button></div><div class="mbody det341">
     <div class="dc341"><span class="cv341 big341">${cover341(it)}</span><div><h3 data-no-i18n>${esc(it.t)}</h3>${it.st ? `<p data-no-i18n>${esc(it.st)}</p>` : ''}<p data-no-i18n><b>${esc(it.a || '')}</b></p>
-    ${meta ? `<p class="hint" data-no-i18n>${meta}</p>` : ''}<p class="why341">${esc(it.why || '')}</p></div></div>
-    ${it.d ? `<p class="ds341" data-no-i18n>${esc(it.d)}${it.d.length >= 900 ? '…' : ''}</p>` : ''}
+    <p class="why341">${esc(it.why || '')}</p></div></div>
+    <div id="sugBody348">${it.full348 ? body348(it) : '<p class="hint ld348"><span class="spin"></span> Recherche du résumé et des détails…</p>'}</div>
     <div class="act341"><button type="button" class="btn p" id="sugWish341">♡ Ajouter à mes souhaits</button><button type="button" class="btn s" id="sugHide341">Pas pour moi</button>
     ${it.u ? `<a class="btn s" href="${esc(it.u)}" target="_blank" rel="noopener noreferrer">Voir la notice ↗</a>` : ''}</div></div>`, 'sm');
+  if (!it.full348) enrich348(row, it).then(() => { const el = document.getElementById('sugBody348'); if (el) el.innerHTML = body348(it); })
+    .catch(e => { console.warn('SCANIBOOK suggestions', e); const el = document.getElementById('sugBody348'); if (el) el.innerHTML = body348(it); });
   $('#sugHide341').onclick = () => { hide341(it.id); closeModal(); redraw341(); toast('Ce livre ne sera plus proposé'); };
   $('#sugWish341').onclick = async () => { const bt = $('#sugWish341'); if (bt.disabled) return; bt.disabled = true;
     try { await wish341(row, it); closeModal(); renderAll(); redraw341(); toast('Ajouté à vos souhaits ♡'); } catch (e) { toast(e.message || String(e)); } finally { if (bt.isConnected) bt.disabled = false; } };
@@ -210,14 +282,14 @@ async function wish341(row, it) {
     const before = new Set(books.map(b => b.id)); await addWish(it.sk, it.sv, true);
     const b = books.find(x => !before.has(x.id)); if (!b) return;
     if (it.c && !b.cover) b.cover = it.c; if (it.i && !b.isbn) b.isbn = it.i; if (it.p && !b.publisher) b.publisher = it.p; if (it.y && !b.year) b.year = it.y;
-    if (it.d && !b.description) b.description = it.d;
+    if (it.d && !b.description) b.description = it.d; if (it.n && !b.pages) b.pages = it.n; if (it.ge && !b.genre) b.genre = it.ge;
     await saveBook(b); return;
   }
   const b = newBook({title: it.t, subtitle: it.st || '', author: it.a || '', isbn: it.i || '', publisher: it.p || '', year: it.y || null, pages: it.n || null,
     description: it.d || '', cover: it.c || '', wish: true, caseId: null, position: null, sug341: it.id});
-  if (row.g && GENRES.includes(row.g)) b.genre = row.g;
-  if (row.g && TYPES.includes(row.g)) b.type = row.g;
-  else { const src = row.au && row.au.find(o => o.a && (it.a || '').includes(o.a)); if (src && src.b.type) b.type = src.b.type; }
+  if (it.se) { b.series = it.se; if (it.sv2) b.volume = it.sv2; }
+  const g = it.ge || (row.g && GENRES.includes(row.g) ? row.g : ''); if (g) b.genre = g;
+  const ty = it.ty || type348(row, it); if (ty && TYPES.includes(ty)) b.type = ty;
   if (typeof wishDuplicates18 === 'function' && wishDuplicates18(b).length && !await ask312('Ce livre est déjà possédé ou souhaité. Ajouter quand même ?')) throw new Error('Rien n’a été ajouté');
   await saveBook(b);
 }
@@ -258,17 +330,19 @@ function redraw341() { const v = document.getElementById('v-sug'); if (!v || !v.
 .emp341{padding:10px 4px}.src341{margin:18px 4px 0;font-size:.8125rem}
 .det341 .dc341{display:flex;gap:14px;align-items:flex-start}.big341{width:7.5rem;flex:none}.det341 h3{margin:0 0 4px}.det341 p{margin:0 0 4px}
 .why341{font-size:.8125rem;color:var(--gold2);margin-top:6px!important}.ds341{margin:12px 0!important;font-size:.875rem;line-height:1.5;max-height:12rem;overflow:auto}
+.dl348{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:12px 0 4px;font-size:.875rem}.dl348 dt{opacity:.7}.dl348 dd{margin:0;font-weight:600}
+.rs348{margin:12px 0 4px;font:600 .9375rem var(--fT)}.ld348{margin:14px 0}.det341 .ds341{max-height:16rem}
 .act341{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.act341 .btn{min-height:44px;text-decoration:none;display:inline-flex;align-items:center}`;
   document.head.appendChild(s); })();
 
 /* ---------- Aide « ? » ---------- */
 if (typeof sujet51 === 'function') {
-  sujet51('find', {k341: true, v: ['3.41'], t: 'Suggestions de livres', s: 'Des idées de lecture d’après votre bibliothèque, par genre',
+  sujet51('find', {k341: true, v: ['3.41', '3.48'], t: 'Suggestions de livres', s: 'Des idées de lecture d’après votre bibliothèque, par genre',
     kw: 'suggestion suggestions idee idees proposer propositions recommandation recommandations decouvrir lire ensuite genre type serie suite tome suivant',
     steps: [
       {x: '« Suggestions » propose des livres qui ressemblent aux vôtres, en lignes qui défilent de côté : faites glisser une ligne du doigt (ou utilisez les flèches ‹ › sur ordinateur).',
         prep: async () => { if (typeof setView === 'function') setView('sug'); await new Promise(r => setTimeout(r, 300)); }, sel: ['#viewSeg [data-v="sug"]', '#tabs29 [data-tab="more"]', '#v-sug']},
       {x: 'La première ligne donne la suite de vos séries (tome manquant ou suivant). Les autres lignes suivent vos genres préférés : d’abord d’autres livres de vos auteurs, puis des livres appréciés dans ce genre.', sel: ['#v-sug .row341', '#v-sug']},
-      {x: 'Touchez une couverture : résumé, puis « ♡ Ajouter à mes souhaits » ou « Pas pour moi » (le livre ne sera plus proposé). « ↻ Renouveler » relance la recherche.', sel: ['#v-sug .cd341', '#v-sug']},
+      {x: 'Touchez une couverture : la fiche donne l’auteur, le type, le genre, la série et son nombre de tomes, les pages, l’éditeur, la date de parution et le résumé. Puis « ♡ Ajouter à mes souhaits » (ces informations sont gardées dans le souhait) ou « Pas pour moi » (le livre ne sera plus proposé). « ↻ Renouveler » relance la recherche.', sel: ['#v-sug .cd341', '#v-sug']},
       {x: 'Aucune IA n’est utilisée (gratuit) : les idées viennent de Google Books et d’Open Library et sont gardées une semaine. Sur iPhone : onglet « Plus » › « Suggestions ».'}]});
 }

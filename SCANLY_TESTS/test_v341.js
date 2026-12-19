@@ -53,9 +53,10 @@ const vol=(id,t,a,extra={})=>({id,volumeInfo:{title:t,authors:[a],language:'fr',
       s.querySelector('.ar341.r').click();await new Promise(r=>setTimeout(r,700));return t.scrollLeft;});
     check(sc>0,'flèche › fait défiler la ligne',sc);}
   // 4. Fiche d'une suggestion → souhaits
-  const n0=await page.evaluate(()=>books.length),q0=Q.length;
+  const n0=await page.evaluate(()=>books.length);
   await page.evaluate(()=>{[...document.querySelectorAll('#v-sug .row341[data-row341="g:Fantasy"] .cd341')].find(c=>/Fils-des-Brumes/.test(c.textContent)).click();});await w(400);
-  check(await vis('#sugWish341')&&/Résumé de Fils-des-Brumes/.test(await page.textContent('#mbox')),'fiche courte avec résumé');
+  await page.waitForFunction(()=>document.querySelector('#sugBody348 .dl348'),null,{timeout:8000}).catch(()=>{});const q0=Q.length; // V3.48 : la fiche se complète d'abord
+  check(await vis('#sugWish341')&&/Résumé de Fils-des-Brumes/.test(await page.textContent('#mbox')),'fiche avec résumé');
   await page.click('#sugWish341');await w(600);
   const wb=await page.evaluate(()=>{const b=books.find(x=>x.title==='Fils-des-Brumes');return b&&{wish:b.wish,genre:b.genre,cover:!!b.cover,isbn:!!b.isbn,case:b.caseId};});
   check(wb&&wb.wish&&wb.genre==='Fantasy'&&wb.cover&&wb.isbn&&!wb.case,'ajouté aux souhaits (genre, couverture, ISBN, hors meuble)',JSON.stringify(wb));
