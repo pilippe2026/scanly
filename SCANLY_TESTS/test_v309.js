@@ -3,7 +3,7 @@
 // Le service worker n'est pas visible par l'interception du harness : ce test sert le dossier avec un petit serveur local.
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 const {check,failures}=require('./harness');const APP=path.resolve(process.argv[2]);
-const AS=(require('fs').readFileSync(require('path').join(APP,'sw.js'),'utf8').match(/const ASSETS='([^']+)'/)||[])[1]||'scanibook-assets-1'; // nom du cache d'images lu dans sw.js (il change avec les images)
+const AS=(fs.readFileSync(path.join(APP,'sw.js'),'utf8').match(/const ASSETS='([^']+)'/)||[])[1]||'scanibook-assets-1'; // nom du cache d'images lu dans sw.js (il change quand une image change)
 const MIME={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'application/javascript','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
 const srv=http.createServer((q,r)=>{const f=path.join(APP,decodeURIComponent(new URL(q.url,'http://x').pathname.slice(1))||'index.html');
  if(!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end();}srv.hits.push(q.url);r.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream','cache-control':'no-cache'});r.end(fs.readFileSync(f));});
@@ -19,14 +19,14 @@ srv.hits=[];
  await page.waitForFunction(()=>navigator.serviceWorker&&navigator.serviceWorker.controller,null,{timeout:20000}).catch(()=>{});
  await page.waitForTimeout(1500);
  // 1. contenu des caches
- const C=await page.evaluate(async AS=>{const k=await caches.keys();const code=await caches.open('scanly-v'+VERSION),as=await caches.open(AS);
+ const C=await page.evaluate(async(AS)=>{const k=await caches.keys();const code=await caches.open('scanly-v'+VERSION),as=await caches.open(AS);
   const ck=(await code.keys()).map(r=>new URL(r.url).pathname),ak=(await as.keys()).map(r=>new URL(r.url).pathname);
   const scripts=[...document.querySelectorAll('script[src]')].map(s=>new URL(s.src).pathname);return {k,ck,ak,scripts,v:VERSION};},AS);
  check(C.k.includes('scanly-v'+C.v)&&C.k.includes(AS)&&C.k.length===2,'2 caches : code de la version + images permanentes',C.k.join());
  const miss=C.scripts.filter(s=>!C.ck.includes(s));check(!miss.length&&C.ck.includes('/index.html'),'chaque script de index.html est mis en cache par sw.js',miss.join());
  check(C.ak.some(p=>p.endsWith('/assets/symbole.png'))&&!C.ak.some(p=>/piece_(loft|magie|futur|bnf)/.test(p)),'images fixes en cache ; fonds d’univers non utilisés pas téléchargés',C.ak.join());
- await page.waitForFunction(async AS=>!!(await (await caches.open(AS)).match('js/vendor/zxing.min.js')),AS,{timeout:15000}).catch(()=>{});
- check(await page.evaluate(async AS=>!!(await (await caches.open(AS)).match('js/vendor/zxing.min.js')),AS),'lecteur de codes-barres copié en arrière-plan (hors ligne)');
+ await page.waitForFunction(async(AS)=>!!(await (await caches.open(AS)).match('js/vendor/zxing.min.js')),AS,{timeout:15000}).catch(()=>{});
+ check(await page.evaluate(async(AS)=>!!(await (await caches.open(AS)).match('js/vendor/zxing.min.js')),AS),'lecteur de codes-barres copié en arrière-plan (hors ligne)');
  check(!(await page.evaluate(()=>performance.getEntriesByType('resource').some(r=>/i18n_extra/.test(r.name))))&&!(await page.evaluate(()=>!!window.SCANLY_I18N_EXTRA)),'en français, i18n_extra.js n’est pas chargé');
  // 2. réouverture : rien ne passe par le réseau pour le code
  srv.hits=[];await page.reload();await ready();await page.waitForTimeout(800);

@@ -12,8 +12,8 @@
 'use strict';
 const SEC97 = [
   {k: 'look', ic: '🎨', t: 'Apparence et langue', s: 'Clair / sombre, taille du texte, contraste, langue, univers'},
-  {k: 'mode', ic: '👪', t: 'Mode d’utilisation', s: 'Complet, simple ou enfant (code parent)'},   // V3.37 (js/96_v337.js)
-  {k: 'lib', ic: '📚', t: 'Bibliothèque', s: 'Meubles, lecteurs de la famille, rappels'},
+  {k: 'mode', ic: '👪', t: 'Famille et âge', s: 'Qui utilise l’appareil, profils, âge, mode, code parent'},   // V3.37 (js/96_v337.js) puis V3.42 (js/101_v342.js)
+  {k: 'lib', ic: '📚', t: 'Bibliothèque', s: 'Meubles, rappels'},
   {k: 'ai', ic: '✦', t: 'Intelligence artificielle et sources', s: 'Clé IA, consommation, Google Books, BnF'},
   {k: 'tools', ic: '🖼', t: 'Couvertures et tranches', s: 'Chercher, corriger, compléter les fiches'},
   {k: 'save', ic: '☁', t: 'Sauvegarde et synchronisation', s: ''},
@@ -60,7 +60,9 @@ function regroup97() {
   // Bibliothèque : meubles, lecteurs, rappels
   const dCases = mark(secOf('#pCases')); sub('lib', 'Meubles (ordre des zones de la vue d’ensemble)'); put('lib', kids(dCases));
   const rd = body.querySelector('#pReaders27'), host27 = rd && rd.parentElement;
-  if (host27) { [...host27.children].forEach(c => { if (c.querySelector('#pImport27')) return; if (c.classList.contains('step')) { c.className = 'sub97'; } S.lib.appendChild(c); }); }
+  /* V3.42 : « Lecteurs de la famille » (jusqu'à « Rappels ») va dans le thème « Famille et âge » */
+  if (host27) { let fam = false; [...host27.children].forEach(c => { if (c.querySelector('#pImport27')) return;
+    if (c.classList.contains('step')) { fam = /Lecteurs/.test(c.textContent); c.className = 'sub97'; } (fam ? S.mode : S.lib).appendChild(c); }); }
   // IA et sources
   const dAI = mark(secOf('#pKey')), dSrc = mark(secOf('#pBnfAuto'));
   sub('ai', 'Fournisseur d’IA, clé et consommation'); put('ai', kids(dAI)); sub('ai', 'Sources bibliographiques'); put('ai', kids(dSrc));
@@ -92,8 +94,11 @@ function regroup97() {
   S.about.appendChild(hb);
   hb.querySelector('#pHelp97').addEventListener('click', () => { closeModal(); if (typeof openHelp51 === 'function') openHelp51(); });
   hb.querySelector('#pTour97').addEventListener('click', () => { closeModal(); if (typeof startTuto41 === 'function') startTuto41('court'); }); // V3.44 : visite courte (complète dans l'aide)
-  if (typeof mode337 === 'function') { try { put('mode', [mode337()]); } catch (e) { console.warn('SCANIBOOK 3.37', e); } }   // V3.37
-  if (typeof age340 === 'function') { try { put('priv', [age340()]); } catch (e) { console.warn('SCANIBOOK 3.40', e); } }   // V3.40
+  // V3.42 : « Famille et âge » = assistant, profils (déjà là), âge, mode, code parent
+  if (typeof wiz342 === 'function') { try { S.mode.insertBefore(wiz342(), S.mode.children[1] || null); } catch (e) { console.warn('SCANIBOOK 3.42', e); } }
+  if (typeof age340 === 'function') { try { put('mode', [age340()]); } catch (e) { console.warn('SCANIBOOK 3.40', e); } }   // V3.40
+  if (typeof mode337 === 'function') { try { sub('mode', 'Mode d’utilisation'); put('mode', [mode337()]); } catch (e) { console.warn('SCANIBOOK 3.37', e); } }   // V3.37
+  if (typeof code342 === 'function') { try { sub('mode', 'Code parent'); put('mode', [code342()]); } catch (e) { console.warn('SCANIBOOK 3.42', e); } }
   if (typeof priv325 === 'function') { try { put('priv', priv325()); } catch (e) { console.warn('SCANIBOOK 3.25', e); } }   // V3.25
   const dAdv = mark(secOf('#pWipe')); put('adv', kids(dAdv));
   // Sections ajoutées par d'autres versions et non classées : gardées telles quelles, avant « Avancé »

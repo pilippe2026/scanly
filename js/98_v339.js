@@ -106,10 +106,8 @@ async function setWho339(n, quiet) {
   const kidNow = typeof kid337 === 'function' && kid337();
   if (kidNow && !(await parent337('Changer de lecteur'))) return false;
   FAM339.who = n;
-  if (typeof MODE337 !== 'undefined') {
-    if (FAM339.kid(n) && !kidNow) { if (localStorage.getItem('scanly_pin337')) MODE337.set('kid'); else toast(t339('Pour protéger ce profil enfant, choisissez un code parent : Paramètres › Mode d’utilisation.'), 6000); }
-    else if (!FAM339.kid(n) && kidNow) { let prev = 'full'; try { prev = localStorage.getItem('scanly_mode337prev') || 'full'; } catch (e) {} MODE337.set(prev === 'simple' ? 'simple' : 'full'); }
-  }
+  /* V3.42 : âge et mode suivent le profil choisi (js/101_v342.js : enfant → mode enfant, code créé s'il manque ; 11–14 ans → simple) */
+  if (typeof mode342 === 'function') await mode342(n, {sw: true});
   head339();
   try { renderAll(); } catch (e) {}
   try { reads327(); } catch (e) {}
@@ -172,10 +170,10 @@ ficheApres(function (idOrBook, isNew = false) {
 function fam339() {
   const w = document.createElement('div'); w.id = 'pFam339'; w.className = 'p339';
   const R = V27.readers;
-  w.innerHTML = `<p class="hint">${esc(t339('Chaque lecteur a son avatar, ses lectures, son objectif et son bilan. Le premier est le lecteur principal. Cochez « enfant » pour qu’en le choisissant l’appareil passe en mode enfant.'))}</p>
+  w.innerHTML = `<p class="hint">${esc(t339('Chaque lecteur a son avatar, ses lectures, son objectif et son bilan. Le premier est le lecteur principal. Indiquez l’âge de chacun : moins de 18 ans, pas d’IA ; 11 à 14 ans, mode simple ; moins de 11 ans (ou « enfant » coché), mode enfant protégé par le code parent.'))}</p>
     <div class="fam339l">${R.map((n, i) => `<div class="famr339" data-n339="${esc(n)}">
       <button type="button" class="avb339" data-avb339="${i}" aria-label="${esc(t339('Choisir l’avatar de'))} ${esc(n)}" aria-expanded="false">${esc(FAM339.av(n))}</button>
-      <input class="fld" data-nm339="${i}" value="${esc(n)}" maxlength="40" aria-label="${esc(t339('Prénom'))}" data-no-i18n>
+      <input class="fld" data-nm339="${i}" value="${esc(n)}" maxlength="40" aria-label="${esc(t339('Prénom'))}" data-no-i18n>${typeof ageSel342 === 'function' ? ageSel342(n, i) : ''}
       ${i === 0 ? `<span class="hint main339">${esc(t339('principal'))}</span>` : `<label class="kid339"><input type="checkbox" data-kid339="${i}" ${FAM339.kid(n) ? 'checked' : ''}> ${esc(t339('enfant'))}</label><button type="button" class="btn s sm" data-rm339="${i}" aria-label="${esc(t339('Retirer'))} ${esc(n)}">✕</button>`}
       <div class="avg339" hidden>${AV339.map(a => `<button type="button" data-av339="${a}" aria-label="${a}">${a}</button>`).join('')}</div></div>`).join('')}</div>
     <div class="add339"><input class="fld" id="famNew339" maxlength="40" placeholder="${esc(t339('Prénom du nouveau lecteur'))}" aria-label="${esc(t339('Prénom du nouveau lecteur'))}" data-no-i18n><button type="button" class="btn p" id="famAdd339">＋ ${esc(t339('Ajouter'))}</button></div>
@@ -275,7 +273,7 @@ setInterval(() => { if (!document.hidden) { const c = $('#who339'); if (!!c !== 
 if (typeof sujet51 === 'function') sujet51('read', {k339: true, v: ['3.39'], t: 'Profils de la famille', s: 'Un avatar, des lectures et un objectif par personne',
   kw: 'famille profil profils lecteur lecteurs avatar enfant parent qui lit objectif personne livres de lea filtre appartient',
   steps: [
-    {x: 'Paramètres › Bibliothèque › « Famille » : ajoutez chaque lecteur, choisissez son avatar, renommez-le (ses lectures et son objectif suivent). Cochez « enfant » pour qu’en le choisissant l’appareil passe en mode enfant.',
+    {x: 'Paramètres › « Famille et âge » : ajoutez chaque lecteur, choisissez son avatar et son âge, renommez-le (ses lectures et son objectif suivent). Un profil enfant passe l’appareil en mode enfant quand on le choisit.',
       prep: async () => { if (typeof openSettings !== 'function' || (typeof kid337 === 'function' && kid337())) return; openSettings(); if (typeof H51 !== 'undefined') H51.modal = true; await new Promise(r => setTimeout(r, 400));
         const d = $('#pFam339')?.closest('details'); if (d) d.open = true; $('#pFam339')?.scrollIntoView({block: 'center'}); await new Promise(r => setTimeout(r, 250)); }, sel: ['#pFam339', '#mbox']},
     {x: '« Qui lit ? » : touchez l’avatar en haut de l’écran, ou en tête de « Mes lectures ». La carte « Ma lecture » de la fiche, « Mes lectures », l’objectif de l’année et le bilan suivent alors ce lecteur.', sel: ['#who339', '#hHelp41']},
@@ -285,6 +283,6 @@ if (typeof visite41 === 'function') visite41(function (S) {
   if (S.some(x => x && x.s339)) return S;
   const i = S.findIndex(x => x && x.s327);
   S.splice(i >= 0 ? i + 1 : Math.max(0, S.length - 1), 0, {s339: true, t: 'Qui lit ?', sel: ['#who339', '#tabs29 [data-tab="reads"]', '#hHelp41'],
-    x: 'À plusieurs à la maison ? Paramètres › Bibliothèque › « Famille » donne à chacun son avatar, ses lectures et son objectif. L’avatar en haut choisit qui lit.'});
+    x: 'À plusieurs à la maison ? Paramètres › « Famille et âge » donne à chacun son avatar, ses lectures et son objectif. L’avatar en haut choisit qui lit.'});
   return S;
 });

@@ -154,6 +154,6 @@ function initTuto41() { try { initAI42(); } catch (e) { console.warn('SCANIBOOK 
     else if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); go41(TUTO41.i - 1); } }, true);
   addEventListener('resize', () => { const o = $('#tuto41'); if (o && o.classList.contains('on')) { const i = TUTO41.i; setTimeout(() => go41(i), 250); } });
   try { if (localStorage.getItem('scanly_tuto41_run')) { localStorage.setItem('scanly_tuto41_run', ''); if (!tutoPref41()) tutoSet41('done'); } } catch (e) {} // fermé pendant le guide : on ne le repropose pas
-  if (!tutoPref41()) setTimeout(() => { if (tutoPref41() || $('#age340') || $('#modal')?.classList.contains('on') || $('#tuto41')?.classList.contains('on')) return; proposeTuto41(); }, 2500);
+  if (!tutoPref41()) setTimeout(() => { if (tutoPref41() || $('#age340') || $('#who342') || $('#modal')?.classList.contains('on') || $('#tuto41')?.classList.contains('on')) return; proposeTuto41(); }, 2500);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(initTuto41, 300)); else setTimeout(initTuto41, 300);

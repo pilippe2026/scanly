@@ -28,7 +28,7 @@ const seed=async page=>page.evaluate(async()=>{const c=await newCase('Salon',3);
   await page.evaluate(()=>{bookDirty=false;closeDrawer();});await page.waitForTimeout(300);
   await page.click('#tabs29 [data-tab=more]');await page.waitForTimeout(400);
   const M=await page.evaluate(()=>[...document.querySelectorAll('#mbox .more325 .sheet29-b')].map(b=>b.id.replace('mo325','')).join());
-  check(M==='Wish,Dash,Rev,AI,Save,Set,Help','« Plus » : Souhaits, Tableau de bord, À vérifier, IA, Sauvegarder, Paramètres, Aide',M);
+  check(M==='mo341Sug,Wish,Dash,Rev,AI,Save,Set,Help','« Plus » : Suggestions (V3.41), Souhaits, Tableau de bord, À vérifier, IA, Sauvegarder, Paramètres, Aide',M);
   await page.click('#mo325Wish');await page.waitForTimeout(500);
   const W=await page.evaluate(()=>({v:document.querySelector('.view.on').id,tab:tab29,t:document.querySelector('#vtitle325 h2')?.textContent,vis:!!document.querySelector('#vtitle325')?.offsetParent,seg:!!document.querySelector('#viewSeg').offsetParent}));
   check(W.v==='v-wish'&&W.tab==='more'&&W.t==='Souhaits'&&W.vis&&!W.seg,'Souhaits : titre en haut, onglet Plus allumé',JSON.stringify(W));
