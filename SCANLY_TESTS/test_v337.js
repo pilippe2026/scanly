@@ -36,6 +36,7 @@ const {start,check,failures}=require('./harness');const APP=process.argv[2],OUT=
   await page.fill('#pinA337','1234');await page.fill('#pinB337','1235');await page.click('#pinGo337');await w(150);
   check(/pas identiques/.test(await page.textContent('#pinMsg337')),'codes différents refusés');
   await page.fill('#pinB337','1234');await page.click('#pinGo337');await w(500);
+  const rec342=((await page.textContent('#rec342 .rec342'))||'').trim();await page.click('#rec342 [data-rec342]');await w(500); // V3.42 : code de secours
   const k=await page.evaluate(async()=>{let gate='';try{await IA.gate('assistant');}catch(e){gate=e.message;}
    return {kid:document.documentElement.classList.contains('kid337'),simple:document.documentElement.classList.contains('simple337'),modal:!!document.querySelector('#modal.on'),ready:IA.ready(),gate,pin:(localStorage.getItem('scanly_pin337')||'').length};});
   check(k.kid&&k.simple&&!k.modal&&k.pin>=8,'mode enfant activé, code enregistré haché',JSON.stringify(k));
@@ -70,9 +71,9 @@ const {start,check,failures}=require('./harness');const APP=process.argv[2],OUT=
   // 7. Code oublié : question de calcul
   await page.evaluate(()=>{MODE337.until=0;window.__p=parent337('test');});await w(200);
   await page.click('#pin337 [data-p337=forgot]');await w(150);
-  const q=await page.textContent('#pin337 .pinW337');const m=q.match(/(\d+) × (\d+)/);
-  await page.fill('#pinIn337',String(m?m[1]*m[2]:0));await page.click('#pin337 [data-p337="1"]');await w(200);
-  check(await page.evaluate(()=>window.__p),'code oublié : la question de calcul permet d’entrer',q);
+  const q=await page.textContent('#pin337 .pinW337');
+  await page.fill('#pinIn337',rec342);await page.click('#pin337 [data-p337="1"]');await w(300);
+  check(await page.evaluate(()=>window.__p),'code oublié : le code de secours (V3.42) permet d’entrer',q);
   // 8. Sortie par « 🔒 Parents »
   await page.evaluate(()=>{MODE337.until=0;});await page.click('#kid337');await w(200);
   await page.fill('#pinIn337','1234');await page.click('#pin337 [data-p337="1"]');await w(400);

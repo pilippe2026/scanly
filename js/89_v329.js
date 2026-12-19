@@ -19,7 +19,7 @@
 'use strict';
 const LIBV325 = ['lib', 'cat', 'list', 'series'];
 const NAV325 = {lib: 'lib', from: ''};
-const VTITLE325 = {dash: 'Tableau de bord', review: 'À vérifier', wish: 'Souhaits', reads: 'Mes lectures'};
+const VTITLE325 = {dash: 'Tableau de bord', review: 'À vérifier', wish: 'Souhaits', reads: 'Mes lectures', sug: 'Suggestions'};
 /* Onglet du bas correspondant à une vue */
 function navTab325(v) {
   if (LIBV325.includes(v)) { NAV325.lib = v; return 'lib'; }
@@ -38,6 +38,7 @@ function openMore325() {
   let cv = 0; try { const A = books.filter(b => reviewReasons18(b).length); rv = A.filter(b => reviewReasons18(b).some(k => k !== 'cover')).length; cv = A.filter(b => reviewReasons18(b).includes('cover')).length; } catch (e) {} // V3.35
   const sync = $('#hSync') && $('#hSync').style.display !== 'none';
   openModal(`<div class="dhead"><h3>Plus</h3><button class="x" data-close>×</button></div><div class="mbody sheet29 more325">
+    ${sheetBtn29('mo341Sug', '✧', 'Suggestions', 'Des livres choisis d’après votre bibliothèque')}
     ${sheetBtn29('mo325Wish', '♡', 'Souhaits', wish ? `${wish} livre${wish > 1 ? 's' : ''} à acquérir` : 'Les livres que vous voulez')}
     ${sheetBtn29('mo325Dash', '▤', 'Tableau de bord', 'Statistiques, valeur, séries, prêts')}
     ${sheetBtn29('mo325Rev', '⚑', 'À vérifier', rv ? `${rv} livre${rv > 1 ? 's' : ''} : doublons, non reconnus, incertains${cv ? ` · ${cv} sans couverture` : ''}` : cv ? `${cv} livre${cv > 1 ? 's' : ''} sans couverture` : 'Rien à vérifier pour l’instant')}
@@ -49,7 +50,7 @@ function openMore325() {
     <p class="hint v325">SCANIBOOK V${esc(String(VERSION))}</p>
   </div>`, 'sm');
   const go = f => () => { closeModal(); f(); };
-  $('#mo325Wish').onclick = go(() => setView('wish')); $('#mo325Dash').onclick = go(() => setView('dash')); $('#mo325Rev').onclick = go(() => setView('review'));
+  $('#mo341Sug').onclick = go(() => setView('sug')); $('#mo325Wish').onclick = go(() => setView('wish')); $('#mo325Dash').onclick = go(() => setView('dash')); $('#mo325Rev').onclick = go(() => setView('review'));
   $('#mo325AI').onclick = go(() => openAI()); $('#mo325Save').onclick = go(() => backupNow()); $('#mo325Set').onclick = go(() => openSettings());
   $('#mo325Help').onclick = go(() => (typeof openHelp51 === 'function' ? openHelp51() : $('#hHelp41')?.click()));
   if ($('#mo325Sync')) $('#mo325Sync').onclick = go(() => $('#hSync').click());
