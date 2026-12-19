@@ -1,6 +1,6 @@
 # Carte du code SCANIBOOK
 
-Générée par `node outils/carte_du_code.js` (103 fichiers js/, 1719.7 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
+Générée par `node outils/carte_du_code.js` (103 fichiers js/, 1721.7 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
 
 ## Fonctions les plus modifiées
 
@@ -14,9 +14,9 @@ Pour changer l’une d’elles, lire TOUTES ses couches dans l’ordre.
 | `coverFor` | 01_base.js | 46_v280.js:51 → 52_v286.js:100 → 55_v289.js:105 → 80_v319.js:131 |
 | `settingsHTML300` | 66_v300.js | 80_v319.js:176 → 81_v321.js:155 → 82_v322.js:107 → 84_v324.js:175 |
 | `openModal` | 04_scan.js | 29_v263.js:50 → 33_v267.js:11 → 57_v291.js:36 |
-| `addManual` | 03_fiche.js | 09_v227.js:100 → 39_v273.js:40 |
-| `bindFiche20` | 08_tactile_et_v2.js | 09_v227.js:211 → 84_v324.js:213 |
-| `renderSeries` | 02_piece.js | 09_v227.js:352 → 60_v294.js:47 |
+| `addManual` | 03_fiche.js | 09_v227.js:106 → 39_v273.js:40 |
+| `bindFiche20` | 08_tactile_et_v2.js | 09_v227.js:217 → 84_v324.js:213 |
+| `renderSeries` | 02_piece.js | 09_v227.js:358 → 60_v294.js:47 |
 | `closeDrawer` | 03_fiche.js | 15_v243.js:19 → 55_v289.js:21 |
 | `room56` | 23_v256.js | 24_v258.js:31 (REMPLACE) → 29_v263.js:93 |
 | `toolsHTML58` | 24_v258.js | 26_v260.js:32 (REMPLACE) → 44_v278.js:35 (REMPLACE) |
@@ -46,7 +46,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 06_demarrage.js | 106.6 Ko | SCANIBOOK – 06_demarrage.js : Boutons, raccourcis, démarrage, code-barres, corbeille, détourage, étagères, rec | parseJSON, recognize (remplace) |
 | 07_synchro.js | 22.9 Ko | SCANLY – 07_synchro.js : Synchronisation GitHub entre appareils. Les fichiers js/ sont chargés dans l'ordre pa | – |
 | 08_tactile_et_v2.js | 50.1 Ko | SCANIBOOK – 08_tactile_et_v2.js : Tactile iPhone/iPad, ajouts V2.20 et suivants (types, réglage fin, étagères) | – |
-| 09_v227.js | 47.4 Ko | SCANIBOOK – 09_v227.js : nouveautés V2.27. 1. Scan d'ISBN en rafale 5. Étiquettes libres et listes personnel | addManual, bindFiche20, passF, filterCount19, openFilters19, renderDash, renderWishlist18, renderSeries, openSettings |
+| 09_v227.js | 48.5 Ko | SCANIBOOK – 09_v227.js : nouveautés V2.27. 1. Scan d'ISBN en rafale 5. Étiquettes libres et listes personnel | addManual, bindFiche20, passF, filterCount19, openFilters19, renderDash, renderWishlist18, renderSeries, openSettings |
 | 10_v229.js | 12.8 Ko | design | – |
 | 11_v233.js | 20.5 Ko | IMPORT D'UNE LISTE DE LIVRES | – |
 | 12_v234.js | 21.7 Ko | METTRE À JOUR UNE ÉTAGÈRE PAR PHOTO | – |
@@ -56,7 +56,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 16_v246.js | 1.2 Ko | VERSION VISIBLE PARTOUT | – |
 | 17_v249.js | 12.8 Ko | « IDENTIFIER AVEC L'IA » FIABLE SUR UNE TRANCHE FINE | – |
 | 18_v250.js | 9.0 Ko | TRANCHES PLUS NETTES + LIVRE QUI SORT DE LA BIBLIOTHÈQUE | – |
-| 19_v251.js | 24.2 Ko | BIBLIOTHÈQUE D'AIDE PAR THÈME | – |
+| 19_v251.js | 25.1 Ko | BIBLIOTHÈQUE D'AIDE PAR THÈME | – |
 | 20_v252.js | 14.8 Ko | FLUIDITÉ ET COMPATIBILITÉ (iPhone, iPad, anciens iOS) | reviewFingerprint18 (remplace), reviewReasons18 (remplace) |
 | 21_v253.js | 5.9 Ko | FICHE OUVRAGE PLUS HAUTE SUR IPHONE | – |
 | 22_v255.js | 4.7 Ko | ZOOM SUR LE LIVRE DANS LA FICHE OUVRAGE | – |
@@ -82,7 +82,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 42_v276.js | 17.3 Ko | Sélectionner une série de livres pour la déplacer. | renderSelBar |
 | 43_v277.js | 31.1 Ko | Rafale guidée + fusion des chevauchements. | burst (remplace) |
 | 44_v278.js | 13.7 Ko | TOUS LES OUTILS DANS LE LIVRE 3D, FICHE PLUS CLAIRE | toolsHTML58 (remplace), openMenu60 |
-| 45_v279.js | 36.2 Ko | CODES-BARRES EN PHOTO (1 OU PLUSIEURS) + RECHERCHE EN FOND | openRafale27 |
+| 45_v279.js | 36.3 Ko | CODES-BARRES EN PHOTO (1 OU PLUSIEURS) + RECHERCHE EN FOND | openRafale27 |
 | 46_v280.js | 19.1 Ko | PRIX RÉEL, COUVERTURE ET TITRE COMPLET MIEUX TROUVÉS | coverFor, isbnLookup, finish79, applyTo79 |
 | 47_v281.js | 7.5 Ko | MODÈLES GEMINI À JOUR, DOS DÉTOURÉ, ZOOM 800 % | fetchT |
 | 48_v282.js | 7.5 Ko | ===================================================================== SCANIBOOK V2.82 1. Déplacer un livre : l | renderRoom, activeTheme, applyCam, renderThemeBar |
