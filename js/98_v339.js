@@ -73,7 +73,7 @@ function act339(b, fn) { const P = who339(); if (!FAM339.on || P === V27.me) ret
   return actBase327(b, x => { const v = view339(x, P); fn(v); back339(x, P, v); }); }
 function reads339() {
     const P = who339(), v = $('#v-reads');
-    if (FAM339.on && P !== V27.me) { const real = books; books = real.map(b => view339(b, P)); try { readsBase327(); } finally { books = real; } }
+    if (FAM339.on && P !== V27.me) { const real = books; FAM339.real = real; books = real.map(b => view339(b, P)); try { readsBase327(); } finally { books = real; FAM339.real = null; } }   // V3.45 : FAM339.real = vrais livres (défi familial)
     else readsBase327();
     if (v && v.classList.contains('on') && FAM339.on && !v.querySelector('.rv339')) {
       const h = v.querySelector('.rv327-head'); if (h) h.insertAdjacentHTML('afterend', `<div class="rv339" role="radiogroup" aria-label="${esc(t339('Qui lit ?'))}">${V27.readers.map(n =>
