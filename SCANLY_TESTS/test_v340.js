@@ -9,28 +9,28 @@ const {start,check,failures}=require('./harness');const APP=process.argv[2],OUT=
   await T.open(APP,800);await w(600);
   check(await page.evaluate(()=>VERSION>='3.40'),'version ≥ 3.40');
   const vis=sel=>page.evaluate(s=>{const e=document.querySelector(s);return !!e&&getComputedStyle(e).display!=='none'&&e.getClientRects().length>0;},sel);
-  // 1. Question d'âge au premier lancement
-  check(await vis('#age340')&&await page.evaluate(()=>$$('#age340 [data-age340]').length===3),'premier lancement : question d’âge (3 tranches)');
+  // 1. Âge au premier lancement : depuis la V3.42, par l'assistant « Qui utilise cet appareil ? » (test_v342.js)
+  check(await vis('#who342'),'premier lancement : assistant « Qui utilise cet appareil ? »');
   check(await page.evaluate(()=>busy326()),'les astuces attendent pendant la question');
   if(OUT)await page.screenshot({path:OUT+'_'+name+'_age.png'});
   // 2. 15–17 ans : IA coupée
-  await page.click('#age340 [data-age340=teen]');await w(300);
+  await page.click('#who342 [data-wk342=me]');await w(200);await page.click('#who342 [data-wa342=teen]');await w(300);await page.click('#who342 [data-wn342]');await w(400);
   const tn=await page.evaluate(async()=>{let gate='';try{await IA.gate('assistant');}catch(e){gate=e.message;}
-   return {age:localStorage.getItem('scanly_age340'),min:document.documentElement.classList.contains('min340'),noc:document.documentElement.classList.contains('noc340'),ready:IA.ready(),gate,box:!!document.querySelector('#age340')};});
+   return {age:localStorage.getItem('scanly_age340'),min:document.documentElement.classList.contains('min340'),noc:document.documentElement.classList.contains('noc340'),ready:IA.ready(),gate,box:!!document.querySelector('#age340,#who342')};});
   check(tn.age==='teen'&&tn.min&&!tn.noc&&!tn.box,'15–17 ans enregistré, sans accord parental à demander',JSON.stringify(tn));
   check(!tn.ready&&/18 ans/.test(tn.gate),'avant 18 ans : IA coupée avec un message clair',tn.gate);
   check(!(await vis('#hAI'))&&!(await vis('#welcome [data-act=cam]')),'bouton IA et photo d’étagère cachés');
   check(await vis('#welcome [data-act=add]'),'ajout à la main gardé');
   // 3. Paramètres : passer à 18 ans (confirmation, pas de code parent)
-  const openPriv=async()=>{await page.evaluate(()=>openSettings());await w(500);await page.evaluate(()=>{const d=document.querySelector('#mbox details[data-k=v97priv]');if(d)d.open=true;});await w(200);};
+  const openPriv=async()=>{await page.evaluate(()=>openSettings());await w(500);await page.evaluate(()=>{const d=document.querySelector('#mbox details[data-k=v97mode]');if(d)d.open=true;});await w(200);};
   await openPriv();
-  check(await page.evaluate(()=>!!document.querySelector('#mbox details[data-k=v97priv] #pAge340')&&/15 à 17/.test($('#pAge340').textContent)),'Paramètres › Confidentialité : « Âge et accord parental »');
+  check(await page.evaluate(()=>!!document.querySelector('#mbox details[data-k=v97mode] #pAge340')&&/15 à 17/.test($('#pAge340').textContent)),'Paramètres › Famille et âge : « Âge et accord parental »');
   await page.click('#pAgeChg340');await w(300);
   await page.click('#age340 [data-age340=adult]');await w(400);
   check(await page.evaluate(()=>localStorage.getItem('scanly_age340')==='adult'&&!document.documentElement.classList.contains('min340')&&!IA.kid()),'18 ans ou plus après confirmation');
   // 4. Moins de 15 ans, « Plus tard » : rien ne sort de l'appareil
   await openPriv();await page.click('#pAgeChg340');await w(300);
-  await page.click('#age340 [data-age340=child]');await w(300);
+  await page.click('#age340 [data-age340=preteen]');await w(300);
   check(await vis('#age340 #conOk340'),'moins de 15 ans : écran d’accord parental');
   if(OUT)await page.screenshot({path:OUT+'_'+name+'_accord.png'});
   await page.click('#age340 [data-con340=later]');await w(300);
@@ -44,6 +44,7 @@ const {start,check,failures}=require('./harness');const APP=process.argv[2],OUT=
   await page.check('#conOk340');await page.fill('#conA340','12');await page.fill('#conB340','12');await page.click('#age340 [data-con340=ok]');await w(150);
   check(/4 à 6 chiffres/.test(await page.textContent('#age340 .msg340')),'code trop court refusé');
   await page.fill('#conA340','2468');await page.fill('#conB340','2468');await page.click('#age340 [data-con340=ok]');await w(500);
+  check(await vis('#rec342 .rec342'),'nouveau code parent : code de secours affiché (V3.42)');await page.click('#rec342 [data-rec342]');await w(400);
   const cs=await page.evaluate(()=>({c:localStorage.getItem('scanly_consent340'),pin:(localStorage.getItem('scanly_pin337')||'').length,noc:document.documentElement.classList.contains('noc340'),min:document.documentElement.classList.contains('min340')}));
   check(/^\d{4}-\d\d-\d\d$/.test(cs.c||'')&&cs.pin>=8&&!cs.noc&&cs.min,'accord enregistré (date + code haché), IA toujours coupée',JSON.stringify(cs));
   // 6. Monter de tranche : code parent demandé
@@ -53,7 +54,7 @@ const {start,check,failures}=require('./harness');const APP=process.argv[2],OUT=
   await page.fill('#pinAIn340','1111');await page.click('#pinAsk340 [data-pa340="1"]');await w(300);
   check(/incorrect/i.test(await page.textContent('#pinAsk340 .msg340'))&&await page.evaluate(()=>localStorage.getItem('scanly_age340')==='child'),'mauvais code : tranche inchangée');
   await page.fill('#pinAIn340','2468');await page.click('#pinAsk340 [data-pa340="1"]');await w(400);
-  check(await page.evaluate(()=>localStorage.getItem('scanly_age340')==='adult'&&!localStorage.getItem('scanly_consent340')&&!document.documentElement.classList.contains('min340')),'bon code : 18 ans ou plus');
+  check(await page.evaluate(()=>localStorage.getItem('scanly_age340')==='adult'&&!localStorage.getItem('scanly_consent340')&&!document.documentElement.classList.contains('min340')&&!document.documentElement.classList.contains('simple337')),'bon code : 18 ans ou plus (mode simple des 11–14 ans retiré)');
   // 7. Défis de lecture
   const Y=String(new Date().getFullYear()),M=Y+'-03-';
   await page.evaluate(async([Y,M])=>{const c=await newCase('Salon',2);curCase=c.id;const L=[];
@@ -88,7 +89,7 @@ const {start,check,failures}=require('./harness');const APP=process.argv[2],OUT=
   check(T.errors.length===0,'aucune erreur JavaScript',T.errors.join(' | '));await T.close();}
  // 10. Les autres tests ne voient pas la question (harness : 18 ans ou plus par défaut) ; mode enfant : pas de question
  {const T=await start({viewport:{width:1280,height:900}});await T.open(APP,800);await T.page.waitForTimeout(1200);
-  check(!(await T.page.evaluate(()=>!!document.querySelector('#age340'))),'harness par défaut : pas de question d’âge');await T.close();}
+  check(!(await T.page.evaluate(()=>!!document.querySelector('#age340,#who342'))),'harness par défaut : pas de question d’âge');await T.close();}
  {const T=await start({viewport:{width:1280,height:900},age:true});await T.ctx.addInitScript(()=>localStorage.setItem('scanly_mode337','kid'));await T.open(APP,800);await T.page.waitForTimeout(1200);
-  check(!(await T.page.evaluate(()=>!!document.querySelector('#age340'))),'mode enfant : pas de question d’âge');await T.close();}
+  check(!(await T.page.evaluate(()=>!!document.querySelector('#age340,#who342'))),'mode enfant : pas de question d’âge');await T.close();}
  process.exit(failures()?1:0);})();

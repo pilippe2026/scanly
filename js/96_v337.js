@@ -42,7 +42,8 @@ async function hash337(s) {
   catch (e) { let h = 5381; for (const c of txt) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0; return 'd' + h; }
 }
 const pinOK337 = s => /^\d{4,6}$/.test(String(s || ''));
-async function setPin337(s) { localStorage.setItem('scanly_pin337', await hash337(s)); }
+/* V3.42 : chaque nouveau code parent s'accompagne d'un code de secours de 8 caractères (js/101_v342.js), montré une fois */
+async function setPin337(s, show) { localStorage.setItem('scanly_pin337', await hash337(s)); if (show && typeof rescue342 === 'function') await rescue342(); }
 async function checkPin337(s) { const h = localStorage.getItem('scanly_pin337'); return !!h && h === await hash337(String(s || '')); }
 
 /* parent337(raison) → Promise<boolean>. Hors mode enfant : true tout de suite. Un code juste vaut 60 s. */
@@ -64,7 +65,8 @@ function parent337(why) {
     const valid = async () => {
       if (Date.now() < MODE337.lockTo) { msg.textContent = t337('Trop d’essais : attendez 30 secondes.'); return; }
       const v = inp.value.trim();
-      if (gate) { if (Number(v) === gate) { toast(t337('Pensez à choisir un nouveau code : Paramètres › Mode d’utilisation.'), 6000); done(true); } else { msg.textContent = t337('Réponse incorrecte'); inp.value = ''; } return; }
+      if (gate === 'rec') { if (await checkRec342(v)) { toast(t337('Code de secours accepté. Choisissez un nouveau code parent : Paramètres › Famille et âge.'), 6000); done(true); } else { msg.textContent = t337('Code de secours incorrect'); inp.value = ''; } return; }
+      if (gate) { if (Number(v) === gate) { toast(t337('Pensez à choisir un nouveau code : Paramètres › Famille et âge.'), 6000); done(true); } else { msg.textContent = t337('Réponse incorrecte'); inp.value = ''; } return; }
       if (await checkPin337(v)) return done(true);
       inp.value = ''; MODE337.fails++;
       if (MODE337.fails >= 3) { MODE337.fails = 0; MODE337.lockTo = Date.now() + 30000; msg.textContent = t337('Trop d’essais : attendez 30 secondes.'); }
@@ -75,6 +77,10 @@ function parent337(why) {
       const b = e.target.closest('[data-p337]'); if (!b) { if (e.target === el) done(false); return; }
       const a = b.dataset.p337;
       if (a === '0') done(false); else if (a === '1') valid();
+      else if (a === 'forgot' && typeof hasRec342 === 'function' && hasRec342()) { gate = 'rec';   // V3.42 : code de secours remis au parent
+        el.querySelector('#pinT337').textContent = t337('Code de secours');
+        el.querySelector('.pinW337').textContent = t337('Saisissez le code de secours de 8 caractères noté à la création du code parent.');
+        inp.type = 'text'; inp.inputMode = 'text'; inp.removeAttribute('pattern'); inp.maxLength = 9; inp.autocapitalize = 'characters'; inp.value = ''; msg.textContent = ''; b.remove(); inp.focus(); }
       else if (a === 'forgot') { const x = 12 + Math.floor(Math.random() * 8), y = 6 + Math.floor(Math.random() * 4); gate = x * y;
         el.querySelector('#pinT337').textContent = t337('Question pour les parents :');
         el.querySelector('.pinW337').textContent = `${x} × ${y} = ?`; el.querySelector('.pinW337').setAttribute('data-no-i18n', '');
@@ -154,7 +160,8 @@ document.addEventListener('click', async e => {
   if (b) { const k = b.dataset.m337;
     if (k === 'kid') { if (kid337()) return; f.hidden = false; $('#pinA337').focus(); return; }
     f.hidden = true; if (kid337() && !(await parent337('Quitter le mode enfant'))) return;
-    MODE337.set(k); $$('#pMode337 [data-m337]').forEach(x => { const on = x.dataset.m337 === k; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); });
+    MODE337.set(k); if (typeof modeSet342 === 'function') modeSet342(k);   // V3.42 : le mode suit le profil actif
+    $$('#pMode337 [data-m337]').forEach(x => { const on = x.dataset.m337 === k; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); });
     const c = $('#pinChg337'); if (c) c.parentElement.remove();
     toast(t337(k === 'simple' ? 'Mode simple activé' : 'Mode complet activé'), 2500); return; }
   if (t.closest('#pinChg337')) { f.hidden = false; $('#pinA337').focus(); return; }
@@ -162,7 +169,7 @@ document.addEventListener('click', async e => {
     const a = $('#pinA337').value.trim(), c = $('#pinB337').value.trim(), msg = $('#pinMsg337');
     if (!pinOK337(a)) { msg.textContent = t337('Le code doit faire 4 à 6 chiffres.'); return; }
     if (a !== c) { msg.textContent = t337('Les deux codes ne sont pas identiques.'); return; }
-    await setPin337(a);
+    await setPin337(a, true);
     if (kid337()) { f.hidden = true; $('#pinA337').value = $('#pinB337').value = ''; toast(t337('Code parent enregistré'), 2500); return; }
     MODE337.set('kid'); MODE337.until = 0; closeModal();
     toast(t337('Mode enfant activé. Pour en sortir : bouton 🔒 Parents en haut.'), 6000);
@@ -206,15 +213,15 @@ setInterval(() => { if (kid337() && !document.hidden) head337(); }, 5000);
 if (typeof sujet51 === 'function') sujet51('set', {k337: true, v: ['3.37'], t: 'Mode simple et mode enfant', s: 'Moins d’outils, ou un espace protégé par un code parent',
   kw: 'mode simple enfant parent code verrou controle parental cacher outils experts debutant senior famille etoile recompense',
   steps: [
-    {x: 'Paramètres › « Mode d’utilisation » : Complet (toutes les fonctions), Simple (les outils experts sont cachés : détourage, tranches, rangement automatique, vues 3D avancées) ou Enfant.',
+    {x: 'Paramètres › « Famille et âge » › « Mode d’utilisation » : Complet (toutes les fonctions), Simple (les outils experts sont cachés : détourage, tranches, rangement automatique, vues 3D avancées) ou Enfant.',
       prep: async () => { if (typeof openSettings !== 'function') return; if (kid337()) return; openSettings(); if (typeof H51 !== 'undefined') H51.modal = true; await new Promise(r => setTimeout(r, 400));
-        const d = document.querySelector('#mbox details[data-k=v97mode]'); if (d) d.open = true; await new Promise(r => setTimeout(r, 200)); }, sel: ['#pMode337', '#mbox']},
+        const d = document.querySelector('#mbox details[data-k=v97mode]'); if (d) d.open = true; $('#pMode337')?.scrollIntoView({block: 'center'}); await new Promise(r => setTimeout(r, 200)); }, sel: ['#pMode337', '#mbox']},
     {x: 'Mode enfant : choisissez un code parent de 4 à 6 chiffres. L’enfant garde sa bibliothèque, ses lectures et l’ajout par code-barres. L’IA, le partage, la sauvegarde et les paramètres disparaissent, et supprimer un livre demande le code.', sel: ['#pMode337 [data-m337="kid"]', '#pMode337']},
     {x: 'Chaque livre fini (« J’ai fini ») rapporte une étoile ⭐ ; le compteur s’affiche en haut de l’écran.', sel: ['#star337', '#hHelp41']},
-    {x: 'Pour sortir du mode enfant : bouton « 🔒 Parents » en haut, puis le code. Code oublié : une question de calcul pour adulte permet d’entrer, puis choisissez un nouveau code.', sel: ['#kid337', '#hHelp41']}]});
+    {x: 'Pour sortir du mode enfant : bouton « 🔒 Parents » en haut, puis le code. Code oublié : « Code oublié ? » demande le code de secours de 8 caractères remis à la création du code, puis choisissez un nouveau code.', sel: ['#kid337', '#hHelp41']}]});
 if (typeof visite41 === 'function') visite41(function (S) {
   if (S.some(x => x && x.s337)) return S;
   S.splice(Math.max(0, S.length - 1), 0, {s337: true, t: 'Mode simple ou enfant', sel: ['#hSet', '#tabs29 [data-tab="more"]'],
-    x: 'Trop d’outils ? Paramètres › « Mode d’utilisation » propose un mode Simple, et un mode Enfant protégé par un code parent.'});
+    x: 'Trop d’outils ? Paramètres › « Famille et âge » propose un mode Simple, et un mode Enfant protégé par un code parent.'});
   return S;
 });
