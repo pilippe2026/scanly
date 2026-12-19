@@ -373,7 +373,7 @@ if (typeof openRafale27 === 'function') {
       read.insertAdjacentHTML('beforebegin', `<button class="btn p" id="rf79Shot" type="button">📸 ${esc(t79('Photographier'))}</button><label class="btn s" style="cursor:pointer" id="rf79Lab">${I('img')} ${esc(t79('Photos…'))}<input type="file" id="rf79File" accept="image/*" multiple hidden></label>`);
       read.classList.remove('p'); read.classList.add('s');
       const st = document.createElement('p'); st.id = 'rf79St'; st.className = 'hint'; st.setAttribute('aria-live', 'polite'); read.parentElement.after(st);
-      const h = $('#mbox .mbody > p.hint'); if (h) h.textContent = t79('Présentez les codes-barres l’un après l’autre (lecture automatique, bip à chaque livre), ou photographiez-en un ou plusieurs d’un coup : une photo du dos permet aussi de lire le prix, l’âge conseillé et le dépôt légal. Rangez tout à la fin.');
+      const h = $('#mbox .mbody > p.hint'); if (h) h.textContent = t79('Présentez les codes-barres l’un après l’autre (lecture automatique, bip à chaque livre), ou photographiez-en un ou plusieurs d’un coup : une photo du dos permet aussi de lire le prix, l’âge conseillé et le dépôt légal. Touchez « Terminer » à la fin.');
       $('#rf79Shot').onclick = () => { const v = $('#bcVid'); if (!v || !v.videoWidth) { toast(t79('Caméra non disponible : utilisez « Photos… »')); return; } rfShot79(v); };
       $('#rf79File').onchange = async e => { const fs = [...(e.target.files || [])]; e.target.value = '';
         for (const f of fs) { const u = URL.createObjectURL(f); try { await rfShot79(await srcToImg(u)); } catch (er) { toast(er.message); } finally { URL.revokeObjectURL(u); } } };

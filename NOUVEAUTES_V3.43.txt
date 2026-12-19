@@ -1,0 +1,17 @@
+SCANIBOOK V3.43 – Nouveautés
+============================
+
+Scan en série (proposition 2 de la critique de la V3.40)
+
+- Le scanner de codes-barres reste ouvert et enchaîne les livres : passez-les l'un après l'autre
+  devant la caméra, sans rien toucher entre deux livres.
+  · Chaque livre lu fait un bip (et vibre sur téléphone) et un ✓ vert s'affiche dans le cadre.
+  · Les couvertures s'empilent en bas à gauche de l'image, avec un compteur.
+  · Un code déjà scanné n'est pas ajouté deux fois (↺ orange, « Déjà dans la pile »).
+- « Terminer » reste toujours visible en bas de la fenêtre, avec le nombre de livres.
+  Choisissez le meuble, l'étagère et le statut : tout est rangé d'un coup, les fiches encore en
+  recherche se complètent ensuite toutes seules.
+- « Ajouter un livre › Webcam » ouvre le même scanner : avec un seul livre, « Terminer » ouvre sa fiche
+  comme avant ; à partir de deux, vous les rangez ensemble.
+- « ＋ Ajouter » : le bouton s'appelle maintenant « Scanner des codes-barres » (En série : bip, pile, Terminer).
+- Aide « ? » › Ajouter des livres › « Scanner des codes-barres » réécrite (3 étapes).
