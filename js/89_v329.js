@@ -6,8 +6,9 @@
         (boutons #viewSeg, plus de menu déroulant à 7 entrées).
       - Les autres vues (Souhaits, Tableau de bord, À vérifier, Mes lectures)
         affichent leur titre en haut ; l'onglet du bas reste allumé.
-      - « Plus » : Souhaits, Tableau de bord, À vérifier, Assistant IA,
-        Sauvegarder, Paramètres, Aide.
+      - « Plus » : Suggestions, Souhaits, Tableau de bord, À vérifier,
+        Sauvegarder, Paramètres (V3.53 : Assistant IA, Synchroniser et Aide
+        retirés, ils sont déjà en icônes en haut de l'écran).
    2. Une seule porte « Ajouter » : sur Mac / PC, le bouton doré « Ajouter » en
       haut ouvre le même menu que l'onglet Ajouter de l'iPhone ; les 3 boutons
       flottants disparaissent (js/06_demarrage.js, scanly.css).
@@ -36,24 +37,19 @@ function openReads325() {
 function openMore325() {
   const wish = books.filter(b => b.wish).length; let rv = 0;
   let cv = 0; try { const A = books.filter(b => reviewReasons18(b).length); rv = A.filter(b => reviewReasons18(b).some(k => k !== 'cover')).length; cv = A.filter(b => reviewReasons18(b).includes('cover')).length; } catch (e) {} // V3.35
-  const sync = $('#hSync') && $('#hSync').style.display !== 'none';
   openModal(`<div class="dhead"><h3>Plus</h3><button class="x" data-close>×</button></div><div class="mbody sheet29 more325">
     ${sheetBtn29('mo341Sug', '✧', 'Suggestions', 'Des livres choisis d’après votre bibliothèque')}
     ${sheetBtn29('mo325Wish', '♡', 'Souhaits', wish ? `${wish} livre${wish > 1 ? 's' : ''} à acquérir` : 'Les livres que vous voulez')}
     ${sheetBtn29('mo325Dash', '▤', 'Tableau de bord', 'Statistiques, valeur, séries, prêts')}
     ${sheetBtn29('mo325Rev', '⚑', 'À vérifier', rv ? `${rv} livre${rv > 1 ? 's' : ''} : doublons, non reconnus, incertains${cv ? ` · ${cv} sans couverture` : ''}` : cv ? `${cv} livre${cv > 1 ? 's' : ''} sans couverture` : 'Rien à vérifier pour l’instant')}
-    ${sheetBtn29('mo325AI', '✦', 'Assistant IA', 'Recommandations et questions sur votre bibliothèque')}
     ${sheetBtn29('mo325Save', '⬇', 'Sauvegarder', typeof saveSub97 === 'function' ? saveSub97() : 'Enregistrer une copie de la bibliothèque')}
-    ${sync ? sheetBtn29('mo325Sync', '☁', 'Synchroniser', 'Envoyer ou récupérer via GitHub') : ''}
     ${sheetBtn29('mo325Set', '⚙', 'Paramètres', 'Apparence, langue, clé IA, sauvegardes…')}
-    ${sheetBtn29('mo325Help', '?', 'Aide et visite guidée', 'Sujets par thème, recherche')}
     <p class="hint v325">SCANIBOOK V${esc(String(VERSION))}</p>
   </div>`, 'sm');
   const go = f => () => { closeModal(); f(); };
   $('#mo341Sug').onclick = go(() => setView('sug')); $('#mo325Wish').onclick = go(() => setView('wish')); $('#mo325Dash').onclick = go(() => setView('dash')); $('#mo325Rev').onclick = go(() => setView('review'));
-  $('#mo325AI').onclick = go(() => openAI()); $('#mo325Save').onclick = go(() => backupNow()); $('#mo325Set').onclick = go(() => openSettings());
-  $('#mo325Help').onclick = go(() => (typeof openHelp51 === 'function' ? openHelp51() : $('#hHelp41')?.click()));
-  if ($('#mo325Sync')) $('#mo325Sync').onclick = go(() => $('#hSync').click());
+  /* V3.53 : Assistant IA (✦), Synchroniser (☁) et Aide (?) ne sont plus ici : ils sont déjà en haut de l'écran */
+  $('#mo325Save').onclick = go(() => backupNow()); $('#mo325Set').onclick = go(() => openSettings());
 }
 /* Titre de la vue en haut (téléphone) quand la vue n'est pas une vue de la bibliothèque */
 function bar325(v) {
@@ -77,12 +73,13 @@ if (typeof themes51 === 'function') {
     if (all.some(p => p.knav329)) return T;
     const th = T.find(t => t.k === 'start') || T[0];
     const more = async () => { if (typeof tabs51 === 'function' && tabs51()) { openMore325(); await new Promise(r => setTimeout(r, 300)); } };
-    th.topics.unshift({knav329: true, v: ['3.29'], t: 'Se repérer : une seule navigation', s: 'Onglets du bas, vues en haut, bouton Ajouter',
+    th.topics.unshift({knav329: true, v: ['3.29', '3.53'], t: 'Se repérer : une seule navigation', s: 'Onglets du bas, vues en haut, bouton Ajouter',
       kw: 'navigation onglets menu vues liste catalogue series plus ajouter lectures prets souhaits tableau bord verifier cadrage',
       steps: [
         {x: 'Sur iPhone, cinq onglets en bas : Bibliothèque, Lectures, Ajouter, Prêts et « Plus ».', sel: ['#tabs29', '#viewSeg']},
         {x: 'Dans Bibliothèque, choisissez la vue en haut : Pièce 3D, Catalogue, Liste ou Séries. Sur iPhone, la Liste s’affiche en cartes (couverture, titre, auteur, statut).', sel: '#viewSeg'},
-        {x: '« Plus » regroupe Souhaits, Tableau de bord, À vérifier, Assistant IA, Sauvegarder, Paramètres et l’aide.', prep: more, sel: ['#mbox .more325', '#tabs29 [data-tab="more"]', '#viewSeg']},
+        {x: '« Plus » regroupe Suggestions, Souhaits, Tableau de bord, À vérifier, Sauvegarder et Paramètres.', prep: more, sel: ['#mbox .more325', '#tabs29 [data-tab="more"]', '#viewSeg']},
+        {x: 'L’Assistant IA (✦), la synchronisation (☁) et l’aide (?) restent en haut de l’écran : ils ne sont plus répétés dans « Plus ».', prep: () => { try { closeModal(); } catch (e) {} }, sel: ['#hAI', '#hHelp41', '#hSync']},
         {x: 'Pour ajouter des livres, une seule porte : l’onglet « Ajouter » sur iPhone, le bouton doré « Ajouter » en haut sur iPad, Mac et PC. Le même menu partout : photo d’étagère, photos, codes-barres, saisie, liste.', prep: () => { try { closeModal(); } catch (e) {} }, sel: ['#tabs29 [data-tab="add"]', '#hScan', '#hMenu']},
         {x: 'Sur téléphone, la pièce 3D se cadre toute seule sur le meuble : les tranches sont lisibles sans zoomer. Pincez pour zoomer davantage ; « Tout voir » (menu Vue) montre la pièce entière.', prep: async () => { try { setView('lib'); } catch (e) {} }, sel: ['#unit', '#viewport']}
       ]});
