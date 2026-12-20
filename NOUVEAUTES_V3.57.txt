@@ -1,0 +1,12 @@
+SCANIBOOK V3.57 – Nouveautés
+============================
+
+Vues « 3D gauche » et « 3D droite » de nouveau visibles
+
+- Depuis les étagères éclairées (V3.56), le meuble paraissait toujours de face
+  sur iPhone : le cadre étant passé à l'avant des niches, la petite rotation
+  de la pièce ne se voyait presque plus.
+- Devant un meuble à niches, « 3D gauche » et « 3D droite » tournent
+  maintenant plus franchement : on voit les flancs, les parois éclairées et la
+  profondeur des niches.
+- La vue d'ensemble de tous les meubles garde son angle habituel.
