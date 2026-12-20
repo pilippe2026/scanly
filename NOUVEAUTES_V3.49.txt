@@ -1,0 +1,14 @@
+SCANIBOOK V3.49 – Nouveautés
+============================
+
+Allègement : l'application s'ouvre avec 5 fichiers au lieu de 112
+
+- Tout le code de l'application est maintenant regroupé dans un seul fichier, js/scanibook.js,
+  au lieu de 108 petits fichiers chargés l'un après l'autre.
+- Il est aussi plus léger : 1,49 Mo au lieu de 1,93 Mo (les commentaires de travail sont retirés ;
+  environ 480 Ko seulement à télécharger grâce à la compression du site).
+- La première ouverture et chaque mise à jour sont plus rapides, surtout en 4G et sur iPhone :
+  le téléphone met en cache 9 fichiers au lieu de 116.
+- Rien ne change dans l'utilisation : mêmes écrans, mêmes fonctions, mêmes réglages, mêmes données.
+- Pour les prochaines versions : on continue à écrire dans les fichiers js/NN_*.js ; la commande
+  « node outils/regrouper.js » refait le fichier regroupé (voir CONTRIBUTING.md).

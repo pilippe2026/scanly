@@ -5,7 +5,9 @@
 //     ficheAvant / ficheApres, voir CONTRIBUTING.md) ;
 //  2. le nombre total de surcouches dépasse le plafond de outils/socle_max.json (on ne fait que baisser) ;
 //  3. un script de index.html manque dans la liste CODE de sw.js, ou CACHE ne contient pas la VERSION ;
-//  4. un fichier js/ ne se compile pas.
+//  4. un fichier js/ ne se compile pas ;
+//  5. (V3.49) js/scanibook.js ne correspond plus aux sources (lancer node outils/regrouper.js), un fichier js/NN_*.js
+//     manque dans outils/regroupement.json, ou index.html charge encore une source au lieu du fichier regroupé.
 'use strict';
 const fs = require('fs'), path = require('path'), {execFileSync} = require('child_process');
 const ROOT = path.resolve(__dirname, '..'), {files, layers, src} = require('./carte_du_code.js');
@@ -32,4 +34,11 @@ new RegExp(`CACHE\\s*=\\s*'[^']*v${(ver || 'x').replace('.', '\\.')}'`).test(sw)
 let syn = 0; for (const f of fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js'))) {
   try { execFileSync(process.execPath, ['--check', path.join(ROOT, 'js', f)], {stdio: 'pipe'}); } catch (e) { syn++; ko(`erreur de syntaxe : js/${f}\n${String(e.stderr).split('\n').slice(0, 4).join('\n')}`); } }
 if (!syn) ok('tous les fichiers js/ se compilent');
+// 5
+const RG = require('./regrouper.js'), liste = RG.CONF.fichiers;
+const oublies = fs.readdirSync(path.join(ROOT, 'js')).filter(f => /^\d+_.*\.js$/.test(f) && !/^00_/.test(f) && !liste.includes('js/' + f));
+oublies.length ? ko('fichiers absents de outils/regroupement.json (donc jamais chargés) : ' + oublies.join(', ')) : ok(`${liste.length} sources dans outils/regroupement.json`);
+const directs = scripts.filter(s => liste.includes(s));
+directs.length ? ko('index.html charge une source au lieu de ' + RG.CONF.sortie + ' : ' + directs.join(', ')) : ok('index.html charge ' + RG.CONF.sortie);
+RG.aJour() ? ok(RG.CONF.sortie + ' à jour') : ko(RG.CONF.sortie + ' périmé : lancez node outils/regrouper.js (première fois : npm install --prefix outils)');
 process.exit(errs.length ? 1 : 0);

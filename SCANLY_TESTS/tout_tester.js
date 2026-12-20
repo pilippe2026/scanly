@@ -11,6 +11,8 @@ const NOTER = process.argv.includes('--noter'), PART = (process.argv.find(a => /
 const args = process.argv.slice(2).filter(a => a !== '--noter' && !a.startsWith('--part='));
 const [app, filt] = args;
 if (!app) { console.log('Usage : node tout_tester.js "<dossier SCANIBOOK>" [filtre]'); process.exit(2); }
+// V3.49 : js/scanibook.js refait d'abord s'il ne correspond plus aux sources (voir outils/regrouper.js)
+{ const R = path.join(path.resolve(app), 'outils', 'regrouper.js'); if (fs.existsSync(R)) { const r = spawnSync(process.execPath, [R], {encoding: 'utf8'}); process.stdout.write(r.stdout || ''); if (r.status) { console.log(r.stderr); process.exit(2); } } }
 const KF = path.join(__dirname, 'echecs_connus.json'), known = fs.existsSync(KF) && !NOTER ? JSON.parse(fs.readFileSync(KF, 'utf8')) : {}, noted = {};
 const NEEDS_OLD = {'test_storage.js': 'demande une ancienne version en 2e argument (lancer_tests.js)'};
 const norm = s => s.replace(/\s+—.*$/, '').replace(/\d+(?:[.,]\d+)?/g, '#').trim();
