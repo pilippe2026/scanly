@@ -35,11 +35,24 @@ function meuble356(Wu, H, TOP, rowH, rowsN) {
    applyCam (js/02_piece.js) prend un angle plus fort, ROT356 degrés : on voit les parois, les flancs et la profondeur. */
 const ROT356 = 16;
 function camBase356() { const u = document.getElementById('unit'); return u && u.classList.contains('m356') ? ROT356 : 7; }
+/* V3.58 : sur iPhone / iPad / Mac (Safari), les calques 3D sont triés par la profondeur de leur CENTRE, sans découpe des plans.
+   Le mur (#wall) et le voile de nuit (#dusk), immenses et à z = 0, passaient alors DEVANT les livres éloignés du centre dès que la
+   pièce tournait ou qu'on dézoomait : livres qui disparaissent, parois et flancs cachés (« pas de 3D »). On les recule de WZ356 px,
+   avec une mise à l'échelle qui compense exactement la perspective : de face, l'image est identique (Chrome déjà correct). */
+const WZ356 = 600;
+let O356 = [0, 0];
+function wall356(ox, oy) {
+  if (ox === undefined) [ox, oy] = O356; else O356 = [ox, oy]; // sans argument (applyCam) : dernier cadrage connu
+  const on = !!(document.getElementById('unit') || {classList: {contains: () => false}}).classList.contains('m356'), P = 1700, s = (P + WZ356) / P;
+  ['wall', 'dusk'].forEach(id => { const e = document.getElementById(id); if (!e) return;
+    e.style.transformOrigin = on ? `${(ox + 60).toFixed(0)}px ${(oy + 60).toFixed(0)}px` : '';
+    e.style.transform = on ? `translateZ(-${WZ356}px) scale(${s.toFixed(4)})` : ''; });
+}
 
 /* ---------- Aide « ? » et visite complète ---------- */
 const t356 = s => (typeof T28 === 'function' ? T28(s) : s);
 if (typeof sujet51 === 'function') {
-  sujet51('look', {k356: true, v: ['3.56', '3.57'], t: 'Étagères éclairées', s: 'Niches en bois et montants lumineux, aux couleurs de l’univers',
+  sujet51('look', {k356: true, v: ['3.56', '3.57', '3.58'], t: 'Étagères éclairées', s: 'Niches en bois et montants lumineux, aux couleurs de l’univers',
     kw: 'etagere etageres eclairage lumiere led montants parois niche relief 3d bois meuble nuit univers ambiance',
     steps: [
       {x: 'Chaque étagère est une niche en bois : des LED cachées dans les parois éclairent le fond et donnent du relief. Le bois et la couleur de la lumière suivent l’univers choisi.',

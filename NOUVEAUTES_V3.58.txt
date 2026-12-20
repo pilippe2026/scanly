@@ -1,0 +1,5 @@
+SCANIBOOK V3.58 — 3D sur iPhone et iPad
+
+- Devant un meuble à niches éclairées, les vues « 3D gauche » et « 3D droite » tournent de nouveau sur iPhone, iPad et Mac (Safari).
+- Les livres ne disparaissent plus quand on dézoome : le mur de la pièce passait devant eux dans Safari.
+- Le mur est maintenant placé loin derrière le meuble : de face rien ne change, en 3D la profondeur se voit mieux.
