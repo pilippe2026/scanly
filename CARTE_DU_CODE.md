@@ -1,6 +1,6 @@
 # Carte du code SCANIBOOK
 
-Générée par `node outils/carte_du_code.js` (103 fichiers js/, 1729.9 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
+Générée par `node outils/carte_du_code.js` (103 fichiers js/, 1732.0 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
 
 ## Fonctions les plus modifiées
 
@@ -39,7 +39,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 00_splash.js | 0.7 Ko | V2.83 (fichier depuis la V3.25, politique de sécurité : plus de script écrit dans la page) : filet de sécurité | – |
 | 01_base.js | 68.1 Ko | SCANIBOOK – 01_base.js : Configuration, utilitaires, stockage IndexedDB, IA Gemini, images, reconnaissance, en | – |
 | 01_ia.js | 23.1 Ko | IA ÉCONOME : UN SEUL POINT D'ENTRÉE POUR TOUTE L'IA | – |
-| 02_piece.js | 97.5 Ko | SCANIBOOK – 02_piece.js : Rendu, univers, caméra, meubles, livres 3D, pièce, sélection, glisser-déposer, range | – |
+| 02_piece.js | 99.6 Ko | SCANIBOOK – 02_piece.js : Rendu, univers, caméra, meubles, livres 3D, pièce, sélection, glisser-déposer, range | – |
 | 03_fiche.js | 150.4 Ko | SCANIBOOK – 03_fiche.js : Fiche livre, reprise sur la photo d'origine, ajout d'un livre. Les fichiers js/ sont | modalExtraCleanup (remplace) |
 | 04_scan.js | 49.7 Ko | SCANIBOOK – 04_scan.js : Scanner, historique des imports, voix, assistant IA. Les fichiers js/ sont chargés da | – |
 | 05_parametres.js | 26.5 Ko | SCANIBOOK – 05_parametres.js : Sauvegarde, paramètres, stockage protégé, conversion des images. Les fichiers j | – |
@@ -47,7 +47,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 07_synchro.js | 23.0 Ko | SCANLY – 07_synchro.js : Synchronisation GitHub entre appareils. Les fichiers js/ sont chargés dans l'ordre pa | – |
 | 08_tactile_et_v2.js | 50.2 Ko | SCANIBOOK – 08_tactile_et_v2.js : Tactile iPhone/iPad, ajouts V2.20 et suivants (types, réglage fin, étagères) | – |
 | 09_v227.js | 48.5 Ko | SCANIBOOK – 09_v227.js : nouveautés V2.27. 1. Scan d'ISBN en rafale 5. Étiquettes libres et listes personnel | addManual, bindFiche20, passF, filterCount19, openFilters19, renderDash, renderWishlist18, renderSeries, openSettings |
-| 10_v229.js | 13.1 Ko | design | – |
+| 10_v229.js | 13.2 Ko | design | – |
 | 11_v233.js | 20.5 Ko | IMPORT D'UNE LISTE DE LIVRES | – |
 | 12_v234.js | 21.7 Ko | METTRE À JOUR UNE ÉTAGÈRE PAR PHOTO | – |
 | 13_v236.js | 10.6 Ko | REDRESSEMENT AUTOMATIQUE DES PHOTOS | – |

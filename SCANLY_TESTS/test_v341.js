@@ -29,7 +29,7 @@ const vol=(id,t,a,extra={})=>({id,volumeInfo:{title:t,authors:[a],language:'fr',
   // 1. Accès
   if(name==='iPhone'){await page.click('#tabs29 [data-tab="more"]');await w(400);
     check(await vis('#mo341Sug'),'Plus › « Suggestions »');await page.click('#mo341Sug');}
-  else{check(await vis('#viewSeg [data-v="sug"]'),'bouton « Suggestions » dans le sélecteur de vues');await page.click('#viewSeg [data-v="sug"]');}
+  else{check(await vis('#viewSeg [data-n355="more"]'),'bouton « Plus » dans le sélecteur de vues (V3.55)');await page.click('#viewSeg [data-n355="more"]');await w(400);check(await vis('#mo341Sug'),'Plus › « Suggestions »');await page.click('#mo341Sug');}
   await w(1500);
   check(await vis('#v-sug .sug341'),'vue Suggestions affichée');
   const rows=await page.evaluate(()=>[...document.querySelectorAll('#v-sug .row341')].map(s=>s.dataset.row341));

@@ -58,7 +58,7 @@ const seed=async page=>page.evaluate(async()=>{const c=await newCase('Salon',3);
  {console.log('— PC');const T=await start({viewport:{width:1440,height:900}});const {page}=T;await T.open(APP,600);await seed(page);await page.waitForTimeout(700);
   const P=await page.evaluate(()=>({fab:getComputedStyle(document.querySelector('#fab')).display,lb:document.querySelector('#hScan').textContent.trim(),z:VIEW.z,seg:[...document.querySelectorAll('#viewSeg button')].filter(b=>b.offsetParent).length,title:!!document.querySelector('#vtitle325')?.offsetParent}));
   check(P.fab==='none'&&P.lb==='Ajouter','une seule porte « Ajouter » en haut, plus de boutons flottants',JSON.stringify(P));
-  check(Math.abs(P.z-1)<.01&&P.seg>=7&&!P.title,'PC : pièce et sélecteur de vues inchangés',JSON.stringify(P));
+  check(P.z>=1&&P.seg>=7&&!P.title,'PC : pièce (cadrée depuis la V3.55) et sélecteur de vues',JSON.stringify(P));
   await page.click('#hScan');await page.waitForTimeout(400);
   check(await page.evaluate(()=>['ad29Cam','ad29Imp','ad29Rf','ad29Man','ad29Csv'].every(i=>document.getElementById(i))),'« Ajouter » ouvre le menu commun');
   await page.evaluate(()=>{closeModal();setView('list');});await page.waitForTimeout(400);

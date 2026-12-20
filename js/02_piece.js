@@ -106,9 +106,29 @@ function applyView(mode) {
 /* V3.29 : cadrage automatique sur téléphone et tablette en portrait (écran ≤ 900 px de large) : le meuble remplit la place
    libre entre les boutons du haut (meuble / univers) et la barre du bas, au lieu d'un tiers de l'écran. Zoom jamais réduit, au plus ×2,5. */
 function frame325(Vw, Vh) {
-  if (Vw > 900 || Vh < Vw * .9) return; const u = $('#unit'); if (!u) return;
+  if (Vw > 900) return frameWide355(Vw, Vh); // V3.55 : Mac / PC / iPad à l'horizontale
+  if (Vh < Vw * .9) return; const u = $('#unit'); if (!u) return;
   const R = VIEW.R, uw = parseFloat(u.style.width) || 0, uh = parseFloat(u.style.height) || 0, ux = parseFloat(u.style.left), uy = parseFloat(u.style.top); if (!uw || !uh || !isFinite(ux) || !isFinite(uy)) return;
   const top = 74, bot = 80, k = VIEW.k, z = clamp(Math.min(Vw * .94 / (uw * k), (Vh - top - bot) * .96 / (uh * k)), 1, 2.5); if (z <= 1.02) return;
+  const sc = k * z; VIEW.z = z; VIEW.px = -((ux + uw / 2) - 768 * R) * sc; VIEW.py = -((uy + uh / 2) - 512 * R) * sc + (top - bot) / 2;
+}
+/* V3.55 « Grand écran » : sur Mac / PC (fenêtre > 900 px de large), le meuble remplit l'espace libre entre les boutons
+   du haut (Meuble / Ambiance) et la barre du bas, au lieu d'environ un quart de la largeur. Quand c'est possible sans
+   couper le meuble, le zoom va jusqu'à ce que le fond de l'univers couvre toute la fenêtre (plus de bandes sur les côtés).
+   Au plus ×2,2 ; un meuble trop grand pour l'écran est réduit pour tenir en entier (pas la vue d'ensemble). */
+function frameWide355(Vw, Vh) {
+  const u = $('#unit'), vp = $('#viewport'); if (!u || !vp) return;
+  const R = VIEW.R, uw = parseFloat(u.style.width) || 0, uh = parseFloat(u.style.height) || 0, ux = parseFloat(u.style.left), uy = parseFloat(u.style.top); if (!uw || !uh || !isFinite(ux) || !isFinite(uy)) return;
+  const V = vp.getBoundingClientRect(), hb = s => { const e = $(s); if (!e || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(); return r.height ? r : null; };
+  let top = 16, bot = 16; ['#caseBar', '#themeBar'].forEach(s => { const r = hb(s); if (r && r.top < V.top + Vh / 3) top = Math.max(top, r.bottom - V.top + 8); });
+  const cb = hb('#camBar'); if (cb && cb.top > V.top + Vh / 2) bot = Math.max(bot, V.bottom - cb.top + 8);
+  top = Math.min(top, Vh * .2); bot = Math.min(bot, Vh * .2);
+  const k = VIEW.k, fitW = Vw * .9 / (uw * k), fitH = (Vh - top - bot) * .96 / (uh * k), fit = Math.min(fitW, fitH);
+  const cov = Math.max(Vw / (1536 * R * k), Vh / (1024 * R * k));
+  // meuble plus grand que l'écran (beaucoup de livres par étagère) : on le montre en entier (sauf la vue d'ensemble)
+  let z = fit >= 1 ? clamp(fit, 1, 2.2) : curCase !== ALL ? Math.max(fit, zMin()) : 1;
+  if (z >= 1 && z < cov && cov <= Math.min(Vw / (uw * k), (Vh - top - bot) / (uh * k))) z = cov;
+  if (Math.abs(z - 1) <= .02) return;
   const sc = k * z; VIEW.z = z; VIEW.px = -((ux + uw / 2) - 768 * R) * sc; VIEW.py = -((uy + uh / 2) - 512 * R) * sc + (top - bot) / 2;
 }
 function fitStage() { applyView(); }
@@ -728,7 +748,7 @@ function renderList() {
 $('#grid').onclick = e => { const b = e.target.closest('.bk'); if (b) openBook(b.dataset.id); };
 $('#tlist').onclick = e => { const ck = e.target.closest('[data-chk]'); if (ck) { ck.checked ? SEL.add(ck.dataset.chk) : SEL.delete(ck.dataset.chk); ck.closest('tr').classList.toggle('chk', ck.checked); renderListBar(); return renderSelBar(); } const th = e.target.closest('th[data-s]'); if (th) { F.sort = th.dataset.s; $('#fSort').value = F.sort; return renderAll(); } const tr = e.target.closest('tr[data-id]'); if (tr) openBook(tr.dataset.id); };
 
-function setView(v) {document.body.classList.toggle('utility-view',v==='wish'||v==='review'); $$('#viewSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v)); if (v === 'lib') applyView();if(v==='review')renderReviewQueue18();if(v==='wish')renderWishlist18();if(v==='sug'&&typeof renderSug341==='function')renderSug341();renderCompactFilters19();requestAnimationFrame(()=>$('#viewSeg button.on')?.scrollIntoView({block:'nearest',inline:'nearest'})); }
+function setView(v) {document.body.classList.toggle('utility-view',v==='wish'||v==='review'); $$('#viewSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v)); if (v === 'lib') applyView();if(v==='review')renderReviewQueue18();if(v==='wish')renderWishlist18();if(v==='sug'&&typeof renderSug341==='function')renderSug341();renderCompactFilters19();if(typeof nav355==='function')try{nav355(v);}catch(e){}requestAnimationFrame(()=>$('#viewSeg button.on')?.scrollIntoView({block:'nearest',inline:'nearest'})); }
 $('#viewSeg').onclick = e => { const b = e.target.closest('button'); if (b) setView(b.dataset.v); };
 /* setupCompactFilters19() est appelée dans js/03_fiche.js, juste après sa définition */
 $('#chips').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; F.type = c.dataset.t; renderAll(); };
