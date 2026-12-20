@@ -292,7 +292,11 @@ function wChange342(e) {
   if (t.dataset.wsimple342 != null) { const r = W.rows[+t.dataset.wsimple342]; if (r) r.mode = t.checked ? 'simple' : 'full'; }
 }
 /* enregistre les profils, applique l'âge et le mode du lecteur choisi */
-async function finish342() {
+async function finish342() {   // V3.54 : les réponses de l'assistant ne créent pas d'étape « ↶ Annuler »
+  const J = typeof J70 !== 'undefined' && J70.J; if (J) J.suspend++;
+  try { await finish342b(); } finally { if (J) J.suspend--; }
+}
+async function finish342b() {
   const W = W342, rows = W.rows.filter(r => r.n); if (!rows.length) return;
   const today = new Date().toISOString().slice(0, 10);
   // le premier profil remplace « Moi » (nom par défaut) : ses lectures suivent

@@ -77,6 +77,11 @@ function visiteCourte344(S) {
   if (add) add.x = p === 'kid' ? t344('Touche « Ajouter », puis scanne le code-barres au dos de ton livre : il arrive tout seul sur l’étagère.')
     : p === 'simple' && kid344() ? t344('Le plus rapide : « Ajouter » › scanner le code-barres d’un livre. Sa fiche se remplit toute seule. Vous pouvez aussi taper un titre ou un ISBN.')
     : t344('Le plus rapide pour commencer : « Ajouter » › scanner le code-barres d’un livre, sans aucun réglage. La photo d’étagère reconnaît toute une rangée d’un coup : la clé IA est demandée à ce moment-là.');
+  // V3.54 : visite courte = 40 mots au plus par étape (le détail reste dans la visite complète et l'aide)
+  if (lib && p !== 'kid') lib.x = IS_TOUCH ? t344('Pincez pour zoomer, glissez pour vous déplacer, touchez un livre pour ouvrir sa fiche.') : t344('Molette pour zoomer, glissez pour vous déplacer, cliquez sur un livre pour ouvrir sa fiche.');
+  { const v = mid.find(s => s.t === 'Les vues'); if (v) v.x = t344('Changez de vue en haut : Pièce 3D, Catalogue, Liste ou Séries. Lectures, prêts, souhaits et « À vérifier » ont aussi leur place.'); }
+  if (reads && p !== 'kid') reads.x = t344('Vos livres en cours, votre objectif de l’année et l’historique. Dans la fiche d’un livre, « Je commence » et « J’ai fini » suffisent.');
+  { const st = mid.find(s => s.t === 'Paramètres'); if (st) st.x = t344('Tous les réglages, rangés par thèmes : apparence, clé IA, couvertures, sauvegarde et synchronisation.'); }
   if (lib && p === 'kid') lib.x = t344('Glisse pour te déplacer, pince pour zoomer, touche un livre pour ouvrir sa fiche.');
   if (reads && p === 'kid') reads.x = t344('« Mes lectures » : marque « J’ai fini » quand tu as lu un livre, tu gagnes une étoile ⭐.');
   out.push(...mid);
