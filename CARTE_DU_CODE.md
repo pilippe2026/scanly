@@ -1,6 +1,6 @@
 # Carte du code SCANIBOOK
 
-Générée par `node outils/carte_du_code.js` (103 fichiers js/, 1728.4 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
+Générée par `node outils/carte_du_code.js` (103 fichiers js/, 1729.6 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
 
 ## Fonctions les plus modifiées
 
@@ -40,7 +40,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 01_base.js | 68.1 Ko | SCANIBOOK – 01_base.js : Configuration, utilitaires, stockage IndexedDB, IA Gemini, images, reconnaissance, en | – |
 | 01_ia.js | 23.1 Ko | IA ÉCONOME : UN SEUL POINT D'ENTRÉE POUR TOUTE L'IA | – |
 | 02_piece.js | 97.5 Ko | SCANIBOOK – 02_piece.js : Rendu, univers, caméra, meubles, livres 3D, pièce, sélection, glisser-déposer, range | – |
-| 03_fiche.js | 150.0 Ko | SCANIBOOK – 03_fiche.js : Fiche livre, reprise sur la photo d'origine, ajout d'un livre. Les fichiers js/ sont | modalExtraCleanup (remplace) |
+| 03_fiche.js | 150.4 Ko | SCANIBOOK – 03_fiche.js : Fiche livre, reprise sur la photo d'origine, ajout d'un livre. Les fichiers js/ sont | modalExtraCleanup (remplace) |
 | 04_scan.js | 49.7 Ko | SCANIBOOK – 04_scan.js : Scanner, historique des imports, voix, assistant IA. Les fichiers js/ sont chargés da | – |
 | 05_parametres.js | 26.5 Ko | SCANIBOOK – 05_parametres.js : Sauvegarde, paramètres, stockage protégé, conversion des images. Les fichiers j | – |
 | 06_demarrage.js | 106.5 Ko | SCANIBOOK – 06_demarrage.js : Boutons, raccourcis, démarrage, code-barres, corbeille, détourage, étagères, rec | parseJSON, recognize (remplace) |
@@ -56,7 +56,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 16_v246.js | 1.2 Ko | VERSION VISIBLE PARTOUT | – |
 | 17_v249.js | 12.8 Ko | « IDENTIFIER AVEC L'IA » FIABLE SUR UNE TRANCHE FINE | – |
 | 18_v250.js | 9.0 Ko | TRANCHES PLUS NETTES + LIVRE QUI SORT DE LA BIBLIOTHÈQUE | – |
-| 19_v251.js | 25.4 Ko | BIBLIOTHÈQUE D'AIDE PAR THÈME | – |
+| 19_v251.js | 25.5 Ko | BIBLIOTHÈQUE D'AIDE PAR THÈME | – |
 | 20_v252.js | 14.8 Ko | FLUIDITÉ ET COMPATIBILITÉ (iPhone, iPad, anciens iOS) | reviewFingerprint18 (remplace), reviewReasons18 (remplace) |
 | 21_v253.js | 5.9 Ko | FICHE OUVRAGE PLUS HAUTE SUR IPHONE | – |
 | 22_v255.js | 4.7 Ko | ZOOM SUR LE LIVRE DANS LA FICHE OUVRAGE | – |
@@ -64,7 +64,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 24_v258.js | 3.4 Ko | OUTILS DE TRANCHE ET DE COUVERTURE DANS LA VUE 3D | openZoom55, room56 (remplace) |
 | 25_v259.js | 5.2 Ko | redressement livre par livre (« Redresser » de la fiche, | autoQuad |
 | 26_v260.js | 6.0 Ko | DEUX BOUTONS « TRANCHE » ET « COUVERTURE » SOUS LE LIVRE 3D | toolsHTML58 (remplace) |
-| 27_v261.js | 12.9 Ko | L'AIDE SUIT CHAQUE VERSION | – |
+| 27_v261.js | 13.1 Ko | L'AIDE SUIT CHAQUE VERSION | – |
 | 28_v262.js | 6.3 Ko | TOUS LES OUTILS DE TRANCHE ET DE COUVERTURE DANS LE LIVRE 3D | ids60 (remplace) |
 | 29_v263.js | 11.5 Ko | TOUT SE FAIT DANS LE LIVRE 3D, DE FAÇON UNIFORME | openZoom55, room56, closeZoom55, openModal |
 | 30_v264.js | 8.9 Ko | LE LIVRE 3D RESPECTE LES PROPORTIONS DES PHOTOS | viewer3D (remplace), initViewer |
@@ -127,7 +127,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 88_v328.js | 12.4 Ko | IA ÉCONOME | – |
 | 89_v329.js | 7.5 Ko | ===================================================================== SCANIBOOK V3.29 — NAVIGATION UNIFIÉE 1.  | – |
 | 90_v331.js | 6.2 Ko | ===================================================================== SCANIBOOK V3.31 — LISTES DE CHOIX PAR OR | – |
-| 91_v332.js | 9.1 Ko | ===================================================================== SCANIBOOK V3.32 — RECHERCHES VISIBLES, E | – |
+| 91_v332.js | 9.5 Ko | ===================================================================== SCANIBOOK V3.32 — RECHERCHES VISIBLES, E | – |
 | 92_v333.js | 4.8 Ko | Nom du meuble, flèche ↶ et filtres | – |
 | 93_v334.js | 2.8 Ko | Corrections issues de la critique de la V3.33 | – |
 | 94_v335.js | 2.0 Ko | Suite de la critique de la V3.33 (démarrage et clé Gemini inchangés, choix de l'utilisateur) | – |

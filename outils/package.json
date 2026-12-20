@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "SCANIBOOK V3.49 – outil de regroupement (node outils/regrouper.js). Installer une fois : npm install --prefix outils",
+  "devDependencies": {
+    "terser": "5.51.4"
+  }
+}

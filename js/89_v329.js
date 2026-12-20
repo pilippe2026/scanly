@@ -7,7 +7,7 @@
       - Les autres vues (Souhaits, Tableau de bord, À vérifier, Mes lectures)
         affichent leur titre en haut ; l'onglet du bas reste allumé.
       - « Plus » : Suggestions, Souhaits, Tableau de bord, À vérifier,
-        Sauvegarder, Paramètres (V3.50 : Assistant IA, Synchroniser et Aide
+        Sauvegarder, Paramètres (V3.53 : Assistant IA, Synchroniser et Aide
         retirés, ils sont déjà en icônes en haut de l'écran).
    2. Une seule porte « Ajouter » : sur Mac / PC, le bouton doré « Ajouter » en
       haut ouvre le même menu que l'onglet Ajouter de l'iPhone ; les 3 boutons
@@ -48,7 +48,7 @@ function openMore325() {
   </div>`, 'sm');
   const go = f => () => { closeModal(); f(); };
   $('#mo341Sug').onclick = go(() => setView('sug')); $('#mo325Wish').onclick = go(() => setView('wish')); $('#mo325Dash').onclick = go(() => setView('dash')); $('#mo325Rev').onclick = go(() => setView('review'));
-  /* V3.50 : Assistant IA (✦), Synchroniser (☁) et Aide (?) ne sont plus ici : ils sont déjà en haut de l'écran */
+  /* V3.53 : Assistant IA (✦), Synchroniser (☁) et Aide (?) ne sont plus ici : ils sont déjà en haut de l'écran */
   $('#mo325Save').onclick = go(() => backupNow()); $('#mo325Set').onclick = go(() => openSettings());
 }
 /* Titre de la vue en haut (téléphone) quand la vue n'est pas une vue de la bibliothèque */
@@ -73,7 +73,7 @@ if (typeof themes51 === 'function') {
     if (all.some(p => p.knav329)) return T;
     const th = T.find(t => t.k === 'start') || T[0];
     const more = async () => { if (typeof tabs51 === 'function' && tabs51()) { openMore325(); await new Promise(r => setTimeout(r, 300)); } };
-    th.topics.unshift({knav329: true, v: ['3.29', '3.50'], t: 'Se repérer : une seule navigation', s: 'Onglets du bas, vues en haut, bouton Ajouter',
+    th.topics.unshift({knav329: true, v: ['3.29', '3.53'], t: 'Se repérer : une seule navigation', s: 'Onglets du bas, vues en haut, bouton Ajouter',
       kw: 'navigation onglets menu vues liste catalogue series plus ajouter lectures prets souhaits tableau bord verifier cadrage',
       steps: [
         {x: 'Sur iPhone, cinq onglets en bas : Bibliothèque, Lectures, Ajouter, Prêts et « Plus ».', sel: ['#tabs29', '#viewSeg']},

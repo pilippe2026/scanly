@@ -38,12 +38,13 @@ async function bgApply332(b0, r, snap, code, cov0, desc0) {
   if (code && cleanIsbn(b.isbn || '') !== cleanIsbn(code)) return [];
   if (!r.found) { if (b.unknown) toast(`${T28('ISBN')} ${cleanIsbn(code || b.isbn || '')} : ${T28('rien trouvé, la fiche reste à compléter (vue « À vérifier »)')}`, 6000); return []; }
   const map = typeof isbnFieldMap19 === 'object' ? isbnFieldMap19 : {title: 1, author: 1, series: 1, volume: 1, publisher: 1, year: 1, pages: 1, genre: 1, type: 1, price: 1};
-  const changed = [], s = snap || {};
+  const changed = [], s = snap || {}; let ser351 = 0;
   for (const k of Object.keys(map)) {
     const v = r[k]; if (v == null || v === '') continue;
     const cur = b[k] == null ? '' : String(b[k]), was = s[k] == null ? '' : String(s[k]);
     if (cur !== was || cur === String(v)) continue;
     if (k === 'type' && typeof TYPES !== 'undefined' && !TYPES.includes(v)) continue;
+    if (k === 'series' || k === 'volume') ser351 = 1;
     b[k] = NUM332.has(k) ? (Number(v) || null) : v; changed.push((typeof META_FIELDS === 'object' && META_FIELDS[k]) || k);
     if (k === 'price') b.priceSource = r.priceSource || null;
   }
@@ -56,6 +57,8 @@ async function bgApply332(b0, r, snap, code, cov0, desc0) {
   if (typeof applyX322 === 'function') applyX322(b, r);
   if (b.title) b.unknown = false;
   if (!changed.length) return changed;
+  /* V3.51 : livre ajouté il y a peu (hors photo d'étagère) dont la recherche vient de trouver la série ou le tome → rangé à sa place dans la série */
+  if (ser351 && !b.importId && b.addedAt > Date.now() - 6e5 && typeof range351 === 'function') { try { await range351(b, b.wish || !b.caseId ? {} : {caseId: b.caseId}); } catch (e) { console.warn('SCANIBOOK 3.51', e); } }
   await saveBook(b);
   if (typeof renderAll === 'function') renderAll();
   /* fiche de ce livre ouverte : rafraîchie si l'utilisateur n'est pas en train de la modifier */

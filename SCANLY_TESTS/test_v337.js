@@ -18,7 +18,7 @@ const {start,check,failures}=require('./harness');const APP=process.argv[2],OUT=
   check(s.sec&&s.n===3&&s.on==='full','Paramètres › Mode d’utilisation : 3 modes, Complet par défaut',JSON.stringify(s));
   if(OUT)await page.screenshot({path:OUT+'_'+name+'_modes.png'});
   // 2. Simple
-  check(await vis('#camBar .orig'),'mode complet : « Comme sur les photos » visible');
+  check(!(await vis('#camBar .orig')),'V3.52 : « Comme sur les photos » n’est plus dans la barre du bas (Paramètres › Bibliothèque)');
   await page.click('#pMode337 [data-m337=simple]');await w(200);
   await page.evaluate(()=>closeModal());await w(300);
   check(await page.evaluate(()=>document.documentElement.classList.contains('simple337')&&localStorage.getItem('scanly_mode337')==='simple'),'mode simple enregistré');

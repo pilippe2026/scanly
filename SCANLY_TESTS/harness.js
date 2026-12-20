@@ -1,7 +1,12 @@
 // Harness: serves an app folder at https://scanly.test/ by request interception (no server, no network).
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const MIME={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'application/javascript; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
+// V3.49 : l'application charge js/scanibook.js, fabriqué à partir des sources js/ : on le refait d'abord s'il est périmé
+// (sinon un test verrait l'ancien code). Dossier = 1er argument du test (comme partout dans SCANLY_TESTS).
+let regroupe=null;const regrouper=()=>regroupe||(regroupe=(async()=>{const app=process.argv[2],R=app&&path.join(path.resolve(app),'outils','regrouper.js');
+  if(R&&fs.existsSync(R))await require(R).assurer();})());
 async function start({viewport={width:1280,height:900},ctxOpts={},tuto=false,safe=null,age=false}={}){
+  await regrouper();
   const br=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});const ctx=await br.newContext({viewport,...ctxOpts});
   if(!tuto)await ctx.addInitScript(()=>{try{if(!localStorage.getItem('scanly_tuto41'))localStorage.setItem('scanly_tuto41','off');}catch(e){}}); // V2.41 : le guide ne gêne pas les autres tests
   if(!age)await ctx.addInitScript(()=>{try{if(!localStorage.getItem('scanly_age340'))localStorage.setItem('scanly_age340','adult');}catch(e){}}); // V3.40 : la question d'âge ne gêne pas les autres tests

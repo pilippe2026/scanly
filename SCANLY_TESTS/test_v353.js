@@ -1,4 +1,4 @@
-// V3.50 : onglet « Plus » (iPhone) allégé — Assistant IA, Synchroniser et Aide n'y sont plus répétés,
+// V3.53 : onglet « Plus » (iPhone) allégé — Assistant IA, Synchroniser et Aide n'y sont plus répétés,
 // ils restent visibles en icônes en haut de l'écran.
 const {start,check,failures}=require('./harness');const APP=process.argv[2],OUT=process.argv[3]||'';
 (async()=>{
@@ -6,7 +6,7 @@ const {start,check,failures}=require('./harness');const APP=process.argv[2],OUT=
   console.log('— '+name);const T=await start({viewport:vp,ctxOpts:{isMobile:true,hasTouch:true}});const {page}=T;const w=ms=>page.waitForTimeout(ms);
   await T.ctx.addInitScript(()=>{localStorage.setItem('scanly_zoomtip29','1');localStorage.setItem('scanly_read327','1');});
   await T.open(APP,800);await w(500);
-  check(await page.evaluate(()=>VERSION>='3.50'),'version ≥ 3.50');
+  check(await page.evaluate(()=>VERSION>='3.53'),'version ≥ 3.53');
   // synchro configurée : l'icône ☁ est en haut
   await page.evaluate(()=>{const s=$('#hSync');s.style.display='';s.innerHTML='<span data-i="cloud">'+I('cloud')+'</span>';});
   await page.tap('#tabs29 [data-tab="more"]');await w(400);
@@ -21,7 +21,7 @@ const {start,check,failures}=require('./harness');const APP=process.argv[2],OUT=
   await page.tap('#hHelp41');await w(500);
   check(await page.evaluate(()=>!!document.querySelector('#help51.on')),'le ? du haut ouvre l’aide');
   await page.evaluate(()=>{$('#help51')?.classList.remove('on');});
-  check(await page.evaluate(()=>themes51().flatMap(t=>t.topics||[]).some(p=>p.knav329&&(p.v||[]).includes('3.50')&&p.steps.some(s=>/restent en haut/.test(s.x)))),'aide mise à jour (3.50)');
+  check(await page.evaluate(()=>themes51().flatMap(t=>t.topics||[]).some(p=>p.knav329&&(p.v||[]).includes('3.53')&&p.steps.some(s=>/restent en haut/.test(s.x)))),'aide mise à jour (3.53)');
   check(T.errors.length===0,'aucune erreur JS',T.errors.join(' | '));
   await T.close();
  }

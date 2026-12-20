@@ -1,0 +1,18 @@
+SCANIBOOK V3.52 – Nouveautés
+============================
+
+Fiche, barre du bas et menu « Plus » harmonisés
+
+- Fiche d'un livre sur iPhone : « Supprimer » n'est plus coupé. C'est maintenant
+  un bouton corbeille rouge, entier, en bas à droite (le mot reste sur iPad, Mac, PC).
+- Barre du bas de la pièce 3D revue : ↶ Annuler, ↷ Rétablir, Zoom (toucher le
+  pourcentage = tout voir), Vue, Outils. Sur iPhone et iPad, chaque commande a son
+  icône dorée et un petit libellé dessous, comme les onglets.
+- « Remettre les livres exactement comme sur les photos » quitte cette barre : il est
+  dans Paramètres › Bibliothèque › Rangement, avec le choix du meuble (ou tous).
+  ↶ annule toujours.
+- Icônes dorées partout : onglets du bas (Bibliothèque, Lectures, Ajouter, Prêts,
+  Plus) et menu « Plus » (Sauvegarder, Paramètres… dessinés au trait, plus d'émoji
+  gris sur iPhone).
+- Aide : nouveau sujet « Barre du bas de la pièce » (Ranger et organiser), visite
+  guidée mise à jour.

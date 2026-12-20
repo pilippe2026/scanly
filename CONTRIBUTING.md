@@ -1,5 +1,21 @@
 # SCANIBOOK – règles pour chaque nouvelle version
 
+## 0. Un seul fichier de code chargé : js/scanibook.js (depuis la V3.49)
+
+L'application ne charge plus les fichiers `js/NN_*.js` un par un : `index.html` charge `js/scanibook.js`, fabriqué
+à partir d'eux (commentaires et blancs retirés, code inchangé, mode strict). On continue à travailler dans les
+fichiers sources `js/NN_*.js`, comme avant.
+
+- **Nouvelle version** : créer `js/NN_vXYZ.js` (qui commence par `'use strict';`), l'ajouter à la fin de
+  `outils/regroupement.json` (avant `i18n.js`), PAS dans `index.html` ni dans `sw.js`.
+- **Après chaque modification d'une source** : `node outils/regrouper.js` (refait `js/scanibook.js` et
+  `js/scanibook.js.map`). Première fois sur une machine : `npm install --prefix outils`. Les tests le font tout seuls
+  (`SCANLY_TESTS/harness.js`), et `node outils/verifier_socle.js` (donc GitHub) échoue si le fichier est périmé.
+- Ne jamais modifier `js/scanibook.js` à la main. En cas de conflit sur ce fichier ou sur sa carte (fusion de deux
+  versions) : garder n'importe lequel des deux, puis relancer `node outils/regrouper.js` et le committer.
+- Dans un seul fichier, deux sources ne peuvent pas déclarer le même nom au premier niveau (`const`, `let`,
+  `function`) : le regroupement échoue et le dit.
+
 ## 1. L'aide et la visite guidée suivent CHAQUE version (règle depuis la V2.61)
 
 Toute fonction visible ajoutée ou modifiée doit être expliquée dans l'aide intégrée :
@@ -56,11 +72,11 @@ et ressortent avec la recherche « nouveau ».
   iPad, Android, Mac, PC.
 - Mode économie V2.52 : pas de calque 3D par livre ni d'animation permanente ; iOS 14.5
   minimum (voir `js/20_v252.js`).
-- Monter la version : `VERSION` (`js/01_base.js`), `CACHE` et liste des fichiers de
-  `sw.js`, `<script>` dans `index.html`, `serveur.ps1`, `INSTALLER_SUR_IPHONE_IPAD_MAC.txt`,
+- Monter la version : `VERSION` (`js/01_base.js`), `CACHE` de `sw.js`, nouveau fichier dans
+  `outils/regroupement.json` puis `node outils/regrouper.js` (V3.49), `serveur.ps1`, `INSTALLER_SUR_IPHONE_IPAD_MAC.txt`,
   `LISEZMOI.txt`, et ajouter `nouveautes/NOUVEAUTES_Vx.yy.txt`.
-- Service worker (V3.09, « cache d'abord ») : tout script ajouté dans `index.html` DOIT être
-  ajouté à la liste `CODE` de `sw.js`, et `CACHE` DOIT changer à chaque version, sinon les
+- Service worker (V3.09, « cache d'abord ») : tout script ajouté dans `index.html` (rare depuis la V3.49 : le code
+  va dans `js/scanibook.js`) DOIT être ajouté à la liste `CODE` de `sw.js`, et `CACHE` DOIT changer à chaque version, sinon les
   appareils gardent l'ancienne version. Les fichiers de `assets/` et `js/vendor/` vont dans le
   cache permanent `ASSETS` : pour modifier une image, donnez-lui un NOUVEAU nom (ou changez
   `ASSETS`). Test : `SCANLY_TESTS/test_v309.js`.

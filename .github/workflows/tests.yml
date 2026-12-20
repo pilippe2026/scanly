@@ -40,5 +40,7 @@ jobs:
         run: |
           npm install --no-save --no-package-lock playwright@1.63.0
           npx playwright install --with-deps chromium
+      - name: Outil de regroupement (V3.49, js/scanibook.js)
+        run: npm install --prefix outils --no-package-lock
       - name: Tests (morceau ${{ matrix.part }}/4)
         run: node SCANLY_TESTS/tout_tester.js . --part=${{ matrix.part }}/4
