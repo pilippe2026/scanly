@@ -1,6 +1,6 @@
 # Carte du code SCANIBOOK
 
-Générée par `node outils/carte_du_code.js` (103 fichiers js/, 1729.6 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
+Générée par `node outils/carte_du_code.js` (103 fichiers js/, 1729.7 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
 
 ## Fonctions les plus modifiées
 
@@ -56,7 +56,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 16_v246.js | 1.2 Ko | VERSION VISIBLE PARTOUT | – |
 | 17_v249.js | 12.8 Ko | « IDENTIFIER AVEC L'IA » FIABLE SUR UNE TRANCHE FINE | – |
 | 18_v250.js | 9.0 Ko | TRANCHES PLUS NETTES + LIVRE QUI SORT DE LA BIBLIOTHÈQUE | – |
-| 19_v251.js | 25.4 Ko | BIBLIOTHÈQUE D'AIDE PAR THÈME | – |
+| 19_v251.js | 25.5 Ko | BIBLIOTHÈQUE D'AIDE PAR THÈME | – |
 | 20_v252.js | 14.8 Ko | FLUIDITÉ ET COMPATIBILITÉ (iPhone, iPad, anciens iOS) | reviewFingerprint18 (remplace), reviewReasons18 (remplace) |
 | 21_v253.js | 5.9 Ko | FICHE OUVRAGE PLUS HAUTE SUR IPHONE | – |
 | 22_v255.js | 4.7 Ko | ZOOM SUR LE LIVRE DANS LA FICHE OUVRAGE | – |
