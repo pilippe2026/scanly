@@ -120,16 +120,28 @@ function frameWide355(Vw, Vh) {
   const u = $('#unit'), vp = $('#viewport'); if (!u || !vp) return;
   const R = VIEW.R, uw = parseFloat(u.style.width) || 0, uh = parseFloat(u.style.height) || 0, ux = parseFloat(u.style.left), uy = parseFloat(u.style.top); if (!uw || !uh || !isFinite(ux) || !isFinite(uy)) return;
   const V = vp.getBoundingClientRect(), hb = s => { const e = $(s); if (!e || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(); return r.height ? r : null; };
-  let top = 16, bot = 16; ['#caseBar', '#themeBar'].forEach(s => { const r = hb(s); if (r && r.top < V.top + Vh / 3) top = Math.max(top, r.bottom - V.top + 8); });
-  const cb = hb('#camBar'); if (cb && cb.top > V.top + Vh / 2) bot = Math.max(bot, V.bottom - cb.top + 8);
-  top = Math.min(top, Vh * .2); bot = Math.min(bot, Vh * .2);
+  let top = 16, bot = 16; const B = []; // barres posées sur la pièce, en coordonnées de la fenêtre de la pièce
+  const bar = (r, t) => B.push({l: r.left - V.left - 8, r: r.right - V.left + 8, t: t - V.top - 8, b: r.bottom - V.top + 8});
+  ['#caseBar', '#themeBar'].forEach(s => { const r = hb(s); if (r && r.top < V.top + Vh / 3) { top = Math.max(top, r.bottom - V.top + 8); bar(r, r.top); } });
+  ['#camBar', '#selBar'].forEach(s => { const r = hb(s); if (!r) return; let t = r.top; // barre de sélection : ses boutons de mode dépassent au-dessus
+    $(s).querySelectorAll('*').forEach(c => { const q = c.getBoundingClientRect(); if (q.height && q.top < t) t = q.top; });
+    if (t > V.top + Vh / 2) { bot = Math.max(bot, V.bottom - t + 8); bar(r, t); } });
+  top = Math.min(top, Vh * .2); bot = Math.min(bot, Vh * .3);
   const k = VIEW.k, fitW = Vw * .9 / (uw * k), fitH = (Vh - top - bot) * .96 / (uh * k), fit = Math.min(fitW, fitH);
   const cov = Math.max(Vw / (1536 * R * k), Vh / (1024 * R * k));
   // meuble plus grand que l'écran (beaucoup de livres par étagère) : on le montre en entier (sauf la vue d'ensemble)
   let z = fit >= 1 ? clamp(fit, 1, 2.2) : curCase !== ALL ? Math.max(fit, zMin()) : 1;
   if (z >= 1 && z < cov && cov <= Math.min(Vw / (uw * k), (Vh - top - bot) / (uh * k))) z = cov;
-  if (Math.abs(z - 1) <= .02) return;
-  const sc = k * z; VIEW.z = z; VIEW.px = -((ux + uw / 2) - 768 * R) * sc; VIEW.py = -((uy + uh / 2) - 512 * R) * sc + (top - bot) / 2;
+  // position voulue, puis bornée comme dans applyView (une pièce plus petite que la fenêtre ne se déplace pas) :
+  // on réduit encore un peu si le meuble passerait alors sous une barre
+  const pos = z => { const sc = k * z, mx = Math.max(0, (1536 * R * sc - Vw) / 2), my = Math.max(0, (1024 * R * sc - Vh) / 2);
+    const px = clamp(-((ux + uw / 2) - 768 * R) * sc, -mx, mx), py = clamp(-((uy + uh / 2) - 512 * R) * sc + (top - bot) / 2, -my, my);
+    const l = Vw / 2 + px + (ux - 768 * R) * sc, t = Vh / 2 + py + (uy - 512 * R) * sc;
+    const r = l + uw * sc, b = t + uh * sc; // dans la fenêtre et sous aucune barre (les barres sont dans les coins ou au centre)
+    return {px, py, ok: l >= -1 && r <= Vw + 1 && t >= -1 && b <= Vh + 1 && !B.some(q => q.l < r && q.r > l && q.t < b && q.b > t)}; };
+  const lo = curCase !== ALL ? zMin() : 1; for (let i = 0; i < 40 && z * .97 >= lo && !pos(z).ok; i++) z *= .97;
+  if (Math.abs(z - 1) <= .02 || (z < 1 && !pos(z).ok)) return; // réduire sans tout montrer n'apporte rien : cadrage d'origine
+  const P = pos(z); VIEW.z = z; VIEW.px = P.px; VIEW.py = P.py;
 }
 function fitStage() { applyView(); }
 function applyCam() {
