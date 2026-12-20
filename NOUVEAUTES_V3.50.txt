@@ -1,0 +1,11 @@
+SCANIBOOK V3.50 – Nouveautés
+============================
+
+iPhone : l'onglet « Plus » allégé
+
+- L'onglet « Plus » (en bas à droite) ne répète plus les boutons déjà présents
+  en icônes en haut de l'écran : Assistant IA (✦), Synchroniser (☁) et
+  Aide et visite guidée (?) en sont retirés.
+- Il garde : Suggestions, Souhaits, Tableau de bord, À vérifier, Sauvegarder
+  et Paramètres. La liste est plus courte et plus lisible.
+- Aide « ? » › Démarrer › « Se repérer : une seule navigation » mise à jour.
