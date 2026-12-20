@@ -30,11 +30,13 @@ async function run(name,opt){
  for(const v of ['front','left','right']){
   await page.evaluate(v=>{CAM.view=v;applyCam();},v);await w(700);
   if(process.env.SHOT)await page.screenshot({path:`/tmp/v356_${name}_${v}.png`});
-  const tapN=()=>page.evaluate(()=>{const Ls=[...document.querySelectorAll('#unit .book')].filter(e=>{const r=e.getBoundingClientRect();return r.top>110&&r.bottom<innerHeight-90&&r.left>0&&r.right<innerWidth&&r.width>=3;});
-   if(!Ls.length)return 'aucun';const ok=Ls.filter(e=>{const r=e.getBoundingClientRect();const h=document.elementFromPoint(r.left+r.width/2,r.top+r.height*.6);return h&&h.closest('.book')===e;}).length;return [ok,Ls.length];});
-  const a1=await tapN();await page.evaluate(()=>{window.__m356=meuble356;window.meuble356=undefined;renderRoom();});await w(500);const a0=await tapN();
-  await page.evaluate(()=>{window.meuble356=window.__m356;renderRoom();});await w(500);
-  check(a1[0]>=a0[0],`vue ${v} : autant de livres touchables qu’avant les niches`,JSON.stringify({avec:a1,sans:a0}));
+  // livres visibles dont le centre ne renvoie pas le livre lui-même (perspective : un voisin peut le chevaucher, même sans niches)
+  const bad=()=>page.evaluate(()=>[...document.querySelectorAll('#unit .book')].filter(e=>{const r=e.getBoundingClientRect();return r.top>110&&r.bottom<innerHeight-90&&r.left>0&&r.right<innerWidth&&r.width>=3;})
+   .filter(e=>{const r=e.getBoundingClientRect();const h=document.elementFromPoint(r.left+r.width/2,r.top+r.height*.6);return !(h&&h.closest('.book')===e);}).map(e=>e.dataset.id));
+  const sw=async on=>{await page.evaluate(on=>{if(!on){window.__m356=meuble356;window.meuble356=undefined;}else window.meuble356=window.__m356;renderRoom();},on);await w(900);};
+  let b1=await bad();await sw(false);const b0=await bad();await sw(true);
+  let pire=b1.filter(id=>!b0.includes(id));if(pire.length){b1=await bad();pire=b1.filter(id=>!b0.includes(id));}
+  check(!pire.length,`vue ${v} : aucun livre touchable sans les niches ne le devient plus avec`,JSON.stringify({pire,avec:b1.length,sans:b0.length}));
  }
  await page.evaluate(()=>{CAM.view='front';applyCam();});
  // mode Nuit : lumière plus forte
