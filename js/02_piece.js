@@ -145,7 +145,8 @@ function frameWide355(Vw, Vh) {
 }
 function fitStage() { applyView(); }
 function applyCam() {
-  const base = {left: 7, front: 0, right: -7}[CAM.view] || 0, f = 1 / Math.sqrt(VIEW.R);
+  const a356 = typeof camBase356 === 'function' ? camBase356() : 7, base = {left: a356, front: 0, right: -a356}[CAM.view] || 0, // V3.57 : angle plus fort devant un meuble à niches
+    f = 1 / Math.sqrt(VIEW.R);
   const ry = base * f + (CAM.move ? CAM.mx * 2 * f : 0), rx = CAM.move ? -CAM.my * 1.5 * f : 0, z = CAM.view === 'front' ? 0 : -40;
   $('#scene').style.transform = `translateZ(${z}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
   $('#v-lib').classList.toggle('dusk', CAM.dusk);

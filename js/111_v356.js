@@ -30,10 +30,16 @@ function meuble356(Wu, H, TOP, rowH, rowsN) {
   return h;
 }
 
+/* V3.57 : avec le cadre à l'avant des niches, la rotation de la pièce (±7°) ne se voyait presque plus sur iPhone
+   (avant, les livres se décalaient par rapport au cadre placé au fond). En 3D gauche / droite devant un meuble à niches,
+   applyCam (js/02_piece.js) prend un angle plus fort, ROT356 degrés : on voit les parois, les flancs et la profondeur. */
+const ROT356 = 16;
+function camBase356() { const u = document.getElementById('unit'); return u && u.classList.contains('m356') ? ROT356 : 7; }
+
 /* ---------- Aide « ? » et visite complète ---------- */
 const t356 = s => (typeof T28 === 'function' ? T28(s) : s);
 if (typeof sujet51 === 'function') {
-  sujet51('look', {k356: true, v: ['3.56'], t: 'Étagères éclairées', s: 'Niches en bois et montants lumineux, aux couleurs de l’univers',
+  sujet51('look', {k356: true, v: ['3.56', '3.57'], t: 'Étagères éclairées', s: 'Niches en bois et montants lumineux, aux couleurs de l’univers',
     kw: 'etagere etageres eclairage lumiere led montants parois niche relief 3d bois meuble nuit univers ambiance',
     steps: [
       {x: 'Chaque étagère est une niche en bois : des LED cachées dans les parois éclairent le fond et donnent du relief. Le bois et la couleur de la lumière suivent l’univers choisi.',

@@ -32,7 +32,7 @@ async function run(name,opt){
   if(process.env.SHOT)await page.screenshot({path:`/tmp/v356_${name}_${v}.png`});
   // livres visibles dont le centre ne renvoie pas le livre lui-même (perspective : un voisin peut le chevaucher, même sans niches)
   const bad=()=>page.evaluate(()=>[...document.querySelectorAll('#unit .book')].filter(e=>{const r=e.getBoundingClientRect();return r.top>110&&r.bottom<innerHeight-90&&r.left>0&&r.right<innerWidth&&r.width>=3;})
-   .filter(e=>{const r=e.getBoundingClientRect();const h=document.elementFromPoint(r.left+r.width/2,r.top+r.height*.6);return !(h&&h.closest('.book')===e);}).map(e=>e.dataset.id));
+   .filter(e=>{const r=e.getBoundingClientRect();const h=document.elementFromPoint(r.left+r.width/2,r.top+r.height*.6);return h&&h.closest('#unit')&&h.closest('.book')!==e;}).map(e=>e.dataset.id)); // seulement ce qui, DANS le meuble, cache le livre (pas un message en bas d'écran)
   const sw=async on=>{await page.evaluate(on=>{if(!on){window.__m356=meuble356;window.meuble356=undefined;}else window.meuble356=window.__m356;renderRoom();},on);await w(900);};
   let b1=await bad();await sw(false);const b0=await bad();await sw(true);
   let pire=b1.filter(id=>!b0.includes(id));if(pire.length){b1=await bad();pire=b1.filter(id=>!b0.includes(id));}
