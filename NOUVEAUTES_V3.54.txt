@@ -1,0 +1,16 @@
+SCANIBOOK V3.54 – Nouveautés
+============================
+
+Premier lancement en un seul fil
+
+- Après « Qui utilise cet appareil ? », l'accueil reste libre : « Scanner un
+  code-barres » n'est plus caché par la visite guidée.
+- La visite guidée est proposée une fois votre premier livre enregistré et sa
+  fiche refermée. Pour la lancer tout de suite : lien « ▶ Visite guidée
+  (1 min) » sur l'accueil.
+- Visite courte plus courte : 40 mots au plus par étape (la première en faisait
+  environ 110). Le détail reste dans « ? » › « Visite guidée complète ».
+- Le choix de l'âge ne crée plus de pastille « ↶ Annuler : 18 ans ou plus » ;
+  pendant la visite, la pastille ↶ ne recouvre plus « Précédent ».
+- L'étape « Bienvenue » de la visite n'affiche plus de bouton blanc vide.
+- Aide « ? » › Démarrer › « Premier lancement » ajoutée.

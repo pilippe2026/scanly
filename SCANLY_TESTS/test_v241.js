@@ -41,7 +41,7 @@ const shown=page=>page.evaluate(()=>!!document.querySelector('#tuto41.on'));
  await T.close();}
  // bibliothèque vide (première installation) : le guide fonctionne aussi
  const T=await start({viewport:{width:390,height:844},ctxOpts:{hasTouch:true,isMobile:true},tuto:true});const {page}=T;await T.open(APP,3400);
- check(await shown(page),'nouvelle installation : guide proposé');await page.click('#t41B');await page.waitForTimeout(600);
+ check(!await shown(page),'nouvelle installation : pas de guide par-dessus l’accueil (V3.54)');await page.click('#wtour354');await page.waitForTimeout(600);
  const n=await page.evaluate(()=>TUTO41.steps.length);for(let i=1;i<n;i++){await page.click('#t41B');await page.waitForTimeout(450);}
  check(!await shown(page)&&T.errors.length===0,'nouvelle installation : visite complète sans erreur',T.errors.join(' | '));await T.close();
  console.log(failures()?`\n${failures()} échec(s)`:'\nTout est vert');process.exit(failures()?1:0);})();

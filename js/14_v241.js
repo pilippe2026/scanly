@@ -116,7 +116,7 @@ async function go41(i) {
       place41({left: ax + (r.left - ax) * kk, right: ax + (r.right - ax) * kk, top: ay + (r.top - ay) * kk, bottom: ay + (r.bottom - ay) * kk}, 8);
     } else place41(null);
   }
-  o.classList.add('on'); card.focus({preventScroll: true});
+  o.classList.add('on'); document.documentElement.classList.add('t354'); card.focus({preventScroll: true}); // V3.54 : t354 = visite à l'écran (la pastille ↶ s'efface)
 }
 function running41(on) { try { if (on) sessionStorage.setItem('scanly_tuto41_run', '1'); else sessionStorage.removeItem('scanly_tuto41_run'); localStorage.setItem('scanly_tuto41_run', on ? String(Date.now()) : ''); } catch (e) {} }
 /* V3.44 : visite courte, adaptée au profil (js/103_v344.js visiteCourte344), à la première ouverture et par
@@ -133,9 +133,10 @@ function startTuto41(court) { if (TUTO41.topic) endTuto41(false); running41(true
   if (!$('#v-lib')?.classList.contains('on')) try { setView('lib'); } catch (e) {}
   TUTO41.steps = tourSteps41(court === 'court'); TUTO41.done = tutoPref41() === 'done'; go41(1);
 }
-function proposeTuto41() { TUTO41.topic = null; running41(true); TUTO41.steps = tourSteps41(true); TUTO41.done = false; go41(0); }
+function proposeTuto41() { if (typeof attente354 === 'function' && attente354()) { differe354(); return; } // V3.54 : jamais par-dessus l'accueil ou une fiche
+  TUTO41.topic = null; running41(true); TUTO41.steps = tourSteps41(true); TUTO41.done = false; go41(0); }
 function endTuto41(finished) { TUTO41.tok = (TUTO41.tok || 0) + 1;
-  unscale41(); restoreView41(); const o = $('#tuto41'); if (o) o.classList.remove('on', 't41-topic');
+  unscale41(); restoreView41(); const o = $('#tuto41'); if (o) o.classList.remove('on', 't41-topic'); document.documentElement.classList.remove('t354');
   const tp = TUTO41.topic; if (tp) { TUTO41.topic = null; try { endTopic51(finished); } catch (e) { console.warn('SCANIBOOK aide', e); } return; } // V2.51 : sujet de l'aide
   running41(false);
   if (finished && tutoPref41() !== 'off') { tutoSet41('done'); TUTO41.done = true; }
