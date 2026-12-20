@@ -44,7 +44,7 @@ const seed=async page=>page.evaluate(async()=>{const c=await newCase('Salon',3);
   check(await page.evaluate(()=>!!document.querySelector('#mbox #ad29Cam')),'onglet Ajouter : menu d’ajout');
   await page.evaluate(()=>closeModal());
   const H=await page.evaluate(()=>{const all=themes51().flatMap(t=>t.topics||[]);const p=all.find(x=>x.knav329);return p?p.v.join()+'|'+p.steps.length:'';});
-  check(/3\.29\|5/.test(H),'aide : sujet « Se repérer : une seule navigation »',H);
+  check(/3\.29.*\|6/.test(H),'aide : sujet « Se repérer : une seule navigation »',H);
   check(!T.errors.length,'aucune erreur JavaScript',T.errors.join(' | '));
   await T.close();}
  {console.log('— iPhone SE');const T=await start({viewport:{width:320,height:568},ctxOpts:{hasTouch:true,isMobile:true}});const {page}=T;await T.open(APP,600);await seed(page);await page.waitForTimeout(700);
