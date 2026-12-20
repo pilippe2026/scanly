@@ -291,7 +291,7 @@ async function wish341(row, it) {
   const g = it.ge || (row.g && GENRES.includes(row.g) ? row.g : ''); if (g) b.genre = g;
   const ty = it.ty || type348(row, it); if (ty && TYPES.includes(ty)) b.type = ty;
   if (typeof wishDuplicates18 === 'function' && wishDuplicates18(b).length && !await ask312('Ce livre est déjà possédé ou souhaité. Ajouter quand même ?')) throw new Error('Rien n’a été ajouté');
-  await saveBook(b);
+  await range351(b); await saveBook(b);   // V3.51 : souhait à sa place dans la série
 }
 function redraw341() { const v = document.getElementById('v-sug'); if (!v || !v.classList.contains('on')) return;
   for (const row of SUG341.rows) { const sec = v.querySelector(`.row341[data-row341="${CSS.escape(row.k)}"]`); if (sec && row.items) drawRow341(sec, row); } }
