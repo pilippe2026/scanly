@@ -1,0 +1,19 @@
+SCANIBOOK V3.51 – Nouveautés
+============================
+
+Les nouveaux tomes se rangent dans l'ordre de la série
+
+- Un livre ou un souhait qui a une « Série » et un « Tome » se range tout seul à côté
+  des autres tomes de la série : juste après le tome précédent (ou juste avant le
+  tome suivant), sur le même meuble et la même étagère.
+- Fiche « Nouvel ouvrage » (à la main, par ISBN, par code-barres) : laissez « Position »
+  vide. Une position tapée est respectée ; un autre meuble choisi = rangement parmi
+  les tomes de ce meuble.
+- « Ajouter un souhait » et « ♡ Ajouter à mes souhaits » (Suggestions) : le souhait
+  apparaît en livre fantôme à sa place dans la série.
+- Plusieurs livres d'un coup (codes-barres, scan en série, import de fichier) : chaque
+  tome va à côté de sa série dans le meuble choisi. Si la série ou le tome n'est trouvé
+  qu'après l'enregistrement, le livre se range dès qu'il est trouvé.
+- « Je l'ai acheté › Ranger » propose déjà le meuble, l'étagère et la position du tome.
+- Les livres ajoutés par une photo d'étagère gardent l'ordre de la photo.
+- Aide « ? » › Ajouter › « Les tomes se rangent dans l'ordre de la série ».

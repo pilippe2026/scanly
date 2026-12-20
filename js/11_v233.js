@@ -193,7 +193,7 @@ function showList33(L0, notes, src, direct) {
     const caseId = $('#li33Case').value || null, wishTR = !!$('#li33Wish')?.checked, row = 1; let pos = caseId ? nextPos(caseId, row) : null;
     const made = pick.map(o => { const {toRead: tr, dup33, conf33, ...f} = o, w = wishTR && tr;
       return newBook({...f, wish: w, caseId: w ? null : caseId, row, position: w || !caseId ? null : pos++, addedAt: Date.now()}); });
-    await DB.putMany('books', made); books.push(...made); closeModal(); renderAll(); toast(`✔ ${made.length} livre(s) importé(s)`, 5000);
+    await DB.putMany('books', made); books.push(...made); await rangeMany351(made); closeModal(); renderAll(); toast(`✔ ${made.length} livre(s) importé(s)`, 5000);
     if ($('#li33Cov') ? $('#li33Cov').checked : true) covers27(made); };
 }
 openImport27 = openListImport33;   // toutes les entrées « Importer un fichier » mènent ici
