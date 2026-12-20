@@ -53,7 +53,7 @@ function initTabs29() {
     else if (t === 'more') openMore325(); };
   updateLoanDot29();
 }
-function updateLoanDot29() { const d = $('#tabs29 .dot29'); if (!d) return; const n = books.filter(b => isLoaned(b) && isLate(b)).length; d.hidden = !n; d.textContent = n || ''; }
+function updateLoanDot29() { const n = books.filter(b => isLoaned(b) && isLate(b)).length; ['#tabs29 .dot29', '#viewSeg .dot355'].forEach(s => { const d = $(s); if (d) { d.hidden = !n; d.textContent = n || ''; } }); } // V3.55 : aussi sur le bouton « Prêts » de l'ordinateur
 const sheetBtn29 = (id, icon, title, sub) => `<button type="button" class="sheet29-b" id="${id}"><span class="si">${icon}</span><span><b>${title}</b><small>${sub}</small></span></button>`;
 function openAdd29() {
   const rf = sheetBtn29('ad29Rf', '▥', 'Scanner des codes-barres', T28('En série : bip, pile, Terminer') + (cfg.key ? '' : ' · ' + T28('sans clé IA'))), nk = cfg.key ? '' : ' · ' + T28('clé IA demandée');
