@@ -332,7 +332,7 @@ if (typeof themes51 === 'function') {
       u.steps = [
         {x: '↶ annule la dernière action, quelle qu’elle soit : fiche modifiée, couverture ou tranche changée, détourage, séparation, livres ajoutés, supprimés ou déplacés, étagère, meuble, ambiance… Touchez-la plusieurs fois pour remonter plus loin. ↷ rétablit ce que vous venez d’annuler.', sel: ['#bUndo', '#camBar']},
         {x: 'Ailleurs que dans la pièce (fiche d’un livre, outils, listes, paramètres, zoom 3D), une pastille « ↶ Annuler : … » apparaît en bas à gauche pendant 8 secondes après chaque modification, puis disparaît. Au clavier : Ctrl+Z (Cmd+Z sur Mac), Ctrl+Y ou Cmd+Maj+Z pour rétablir.', prep: () => J70.paint(), sel: ['#undo70.on', '#bUndo']},
-        {x: 'Les 40 dernières actions sont gardées sur cet appareil, même après avoir fermé l’application (20 en mode économie). « Comme sur les photos » remet en plus chaque livre à sa place d’origine.', sel: ['#camBar .orig', '#camBar']}];
+        {x: 'Les 40 dernières actions sont gardées sur cet appareil, même après avoir fermé l’application (20 en mode économie). « Remettre comme sur les photos » (Paramètres › Bibliothèque) remet en plus chaque livre à sa place d’origine.', sel: ['#bUndo', '#camBar']}];
       u.v = [...new Set([...(u.v || []), '2.70'])];
     }
     return T;
