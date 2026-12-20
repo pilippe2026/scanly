@@ -1,0 +1,19 @@
+SCANIBOOK V3.56 – Nouveautés
+============================
+
+Étagères éclairées « Montants éclairés »
+
+- Chaque étagère devient une niche en bois veiné, avec un fond, deux parois et
+  un plafond : le meuble a du relief.
+- Des bandes LED verticales, cachées dans les parois, éclairent le fond des
+  niches depuis les côtés. En mode Nuit, la lumière est plus forte.
+- Le cadre du meuble passe à l'avant des niches, dans le même bois que les
+  tablettes.
+- Le bois et la couleur de la lumière suivent l'univers choisi (Serre,
+  Nordique, Club…).
+- En vue « 3D gauche » ou « 3D droite », on voit la profondeur des niches,
+  les parois et les flancs du meuble.
+- Les livres restent touchables comme avant. La vue d'ensemble de tous les
+  meubles est inchangée.
+- Sur iPhone, le meuble reste fluide : 7 petits plans en plus seulement.
+- Aide « ? » › Apparence : nouvelle rubrique « Étagères éclairées ».

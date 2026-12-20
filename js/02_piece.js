@@ -432,8 +432,9 @@ function renderRoom(resetView) {
     zx += zw; if (isAll && zi < zones.length - 1) html += divider3D(zx, 0, H - 4);
   });
   if (isAll) for (let i = 0; i < rowsN; i++) html += shelf3D(Math.round(TOP + (i + 1) * rowH - U.T), 0, Wu);
+  if (!isAll && typeof meuble356 === 'function') html = meuble356(Wu, H, TOP, rowH, rowsN) + html; // V3.56 : niches éclairées (js/111_v356.js)
   const u = $('#unit'); Object.assign(u.style, {left: T.x * R + Math.max(0, (W - Wu) / 2) + 'px', top: T.y * R + 'px', width: Wu + 'px', height: H + 'px'});
-  u.dataset.rowh = rowH; if (typeof unit98 === 'function') unit98(u, html); else u.innerHTML = html; $('#fx').style.transform = `scale(${R})`;
+  u.dataset.rowh = rowH; if (typeof unit98 === 'function') unit98(u, html); else u.innerHTML = html; u.classList.toggle('m356', !isAll && typeof meuble356 === 'function'); $('#fx').style.transform = `scale(${R})`;
   const key = curCase + '|' + rt; const reset = resetView || VIEW.key !== key || Math.abs(VIEW.R - R) > .01; VIEW.R = R; VIEW.key = key;
   applyView(reset ? 'reset' : null); applyCam();
   if (q || aiHits) $$('#unit .book:not(.dim)').forEach(el => el.classList.add('hit'));
