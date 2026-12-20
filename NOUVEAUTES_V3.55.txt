@@ -1,0 +1,18 @@
+SCANIBOOK V3.55 – Nouveautés
+============================
+
+Grand écran (Mac, PC, iPad à l'horizontale)
+
+- Le meuble remplit l'écran dès son ouverture (avant : environ un quart de la
+  largeur à 1440 px). Échap ou le pourcentage du zoom le recadrent.
+- Les vues sont regroupées comme sur iPhone : Pièce 3D, Catalogue, Liste,
+  Séries, puis Lectures, Prêts et « Plus ». Souhaits, Tableau de bord,
+  À vérifier, Suggestions et Paramètres sont dans « Plus ». Le bouton Prêts
+  affiche le nombre de prêts en retard.
+- Raccourcis clavier : 1 à 4 pour les vues de la bibliothèque, L Lectures,
+  P Prêts, M Plus, A Ajouter. La touche « ? » affiche la liste complète.
+- Fond de l'univers : plus de bandes à bords nets sur les côtés ; les bords de
+  l'image se fondent dans le décor flouté. Vos images d'univers ne sont pas
+  modifiées.
+- Aide « ? » › Démarrer › « Sur grand écran (Mac, PC) » ajoutée ; la visite
+  guidée présente les vues regroupées.

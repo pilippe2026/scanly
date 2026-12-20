@@ -42,7 +42,7 @@ async function run(name,opt,phone){
  check(await page.evaluate(()=>steps41().some(s=>s.t==='Paramètres')),'visite guidée : étape « Paramètres »');
  await page.evaluate(()=>closeModal());await page.waitForTimeout(200);
  const alt=await page.evaluate(()=>{const v=e=>{if(!e)return false;const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none';};
-   return {dash:v($('#viewSeg [data-v="dash"]'))||v($('#viewCompact19'))||v($('#tabs29 [data-tab="more"]')),ai:v($('#hAI'))};});
+   return {dash:v($('#viewSeg [data-v="dash"]'))||v($('#viewSeg [data-n355="more"]'))||v($('#viewCompact19'))||v($('#tabs29 [data-tab="more"]')),ai:v($('#hAI'))};});
  check(alt.dash&&alt.ai,'Tableau de bord / À vérifier (sélecteur de vue) et Assistant IA (✦) restent visibles',JSON.stringify(alt));
  if(tabs){await page.evaluate(()=>setView('dash'));check(await page.evaluate(()=>!$('#tabs29 [data-tab="me"]').classList.contains('on')),'le Tableau de bord n’allume plus l’onglet Paramètres');await page.evaluate(()=>setView('lib'));}
  check(!T.errors.length,'aucune erreur JavaScript',T.errors.join(' | '));
