@@ -101,6 +101,7 @@ function applyView(mode) {
   st.style.transform = `translate(-50%,-50%) translate(${VIEW.px.toFixed(1)}px,${VIEW.py.toFixed(1)}px) scale(${sc.toFixed(4)})`;
   const ox = 768 * R - VIEW.px / sc, oy = 512 * R - VIEW.py / sc;
   st.style.perspectiveOrigin = `${ox.toFixed(0)}px ${(oy - 60 / sc).toFixed(0)}px`; $('#scene').style.transformOrigin = `${ox.toFixed(0)}px ${oy.toFixed(0)}px`;
+  if (typeof wall356 === 'function') wall356(ox, oy - 60 / sc); // V3.58 : mur reculé (Safari)
   $('#zoomLbl').textContent = Math.round(VIEW.z * 100) + '%';
 }
 /* V3.29 : cadrage automatique sur téléphone et tablette en portrait (écran ≤ 900 px de large) : le meuble remplit la place
@@ -150,6 +151,7 @@ function applyCam() {
   const ry = base * f + (CAM.move ? CAM.mx * 2 * f : 0), rx = CAM.move ? -CAM.my * 1.5 * f : 0, z = CAM.view === 'front' ? 0 : -40;
   $('#scene').style.transform = `translateZ(${z}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
   $('#v-lib').classList.toggle('dusk', CAM.dusk);
+  if (typeof wall356 === 'function') wall356(); // V3.58
   $('#unit').style.setProperty('--ledOn', CAM.dusk ? 1 : (rt === 'salon' ? .35 : rt === 'bnf' ? .45 : .7));
   $$('#camBar [data-cam]').forEach(b => { const c = b.dataset.cam; b.classList.toggle('on', c === CAM.view || (c === 'move' && CAM.move) || (c === 'dusk' && CAM.dusk) || (c === 'ghost' && CAM.ghost) || (c === 'photo' && CAM.photo) || (c === 'select' && CAM.sel)); });
 }
