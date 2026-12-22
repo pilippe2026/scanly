@@ -90,7 +90,7 @@ async function analyse34() {
         if (box && box[2] - box[0] > 8 && box[3] - box[1] > 2) { try { sp = spineFromDetection(img, box, d.coins); } catch (e) { try { sp = spineData(img, box); } catch (e2) {} } }
         const title = d.titre && !d.illisible ? String(d.titre).trim() : '';
         det.push({title, author: title ? d.auteur || '' : '', series: d.serie || '', volume: parseInt(d.tome) || null, publisher: d.editeur || '', type: TYPES.includes(d.type) ? d.type : 'Autre',
-          isbn: d.isbn || '', conf: title ? +d.confiance || .6 : 0, rang: parseInt(d.rangee) || 1, row: base + (parseInt(d.rangee) || 1) - 1, shot: si, pos: parseInt(d.position) || 999, sp, box}); });
+          haut: d.haut_cm, isbn: d.isbn || '', conf: title ? +d.confiance || .6 : 0, rang: parseInt(d.rangee) || 1, row: base + (parseInt(d.rangee) || 1) - 1, shot: si, pos: parseInt(d.position) || 999, sp, box}); });
     }
   } catch (e) { $('#sMsg').textContent = 'Analyse interrompue : ' + e.message; $('#u34Go').disabled = false; modalLeaveGuard = null; return; }
   finally { if (prev == null) localStorage.removeItem('scanly_mode'); else localStorage.setItem('scanly_mode', prev); }
@@ -154,6 +154,8 @@ async function apply34() {
       confidence: d.conf, scanConfidence: d.conf, caseId, row: d.row, importId: imp.id, importOrder: k, addedAt: Date.now()});
     if (d.sp) { b.color = d.sp.color; b.spineImg = d.sp.crop; if (d.sp.quad) { b.quad = d.sp.quad; b.srcRef = {imp: imp.id, pi: pi[d.shot]}; } }
     d.made = b; return b; });
+  // V3.63 : taille d'après le format (échelle calculée sur tous les livres de la photo)
+  for (const si of used) sizes363(UPD34.det.filter(d => d.shot === si && d.sp).map(d => ({b: d.made || {type: d.type, publisher: d.publisher, series: d.series}, ...spSize363(d.sp), haut: d.haut})));
   // 2. livres d'autres meubles reconnus sur la photo : déplacés seulement si « ranger comme sur la photo » est coché
   const changed = new Set(made);
   // 3. ordre final de chaque étagère photographiée

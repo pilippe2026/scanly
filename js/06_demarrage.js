@@ -494,6 +494,15 @@ async function restoreOrigin() {
     const O = Object.assign({lv: true, ch: true}, window.W46 || {});
     // V2.47 : optimisation automatique de la photo pour le découpage : niveaux étirés et zones sombres éclaircies
     // (tranches noires côte à côte), puis bords de couleur en plus des bords de luminosité (rouge contre bleu de même clarté)
+    // V3.63 : éclairage égalisé : la clarté moyenne de chaque zone (grille lissée, sans marches) est ramenée à celle de la bande,
+    // un côté dans l'ombre ou un reflet ne change plus la force des bords
+    if (enh && (O.il ?? (window.LIGHT363 && window.LIGHT363.bad ? .7 : 0))) { const bs = Math.max(12, h / 5), nx = Math.max(2, Math.round(w / bs) + 1), ny = Math.max(2, Math.round(h / bs) + 1), S = new Float32Array(nx * ny), N = new Float32Array(nx * ny);
+      for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) { const i = Math.round(y / h * (ny - 1)) * nx + Math.round(x / w * (nx - 1)); S[i] += g[y * w + x]; N[i]++; }
+      let M = 0; for (let i = 0; i < S.length; i++) { S[i] /= Math.max(1, N[i]); M += S[i] / S.length; }
+      const S2 = S.map((v, i) => { const x = i % nx, y = i / nx | 0; let a = 0, n = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= nx || Y >= ny) continue; const p = (dx ? 1 : 2) * (dy ? 1 : 2); a += S[Y * nx + X] * p; n += p; } return a / n; });
+      const pw = O.il || .7, gn = S2.map(v => CL(Math.pow((M + 6) / (v + 6), pw), .5, 4));
+      for (let y = 0; y < h; y++) { const fy = y / h * (ny - 1), y0 = Math.min(ny - 2, fy | 0), ay = fy - y0; for (let x = 0; x < w; x++) { const fx = x / w * (nx - 1), x0 = Math.min(nx - 2, fx | 0), ax = fx - x0, i = y0 * nx + x0;
+        const j = y * w + x; g[j] = Math.min(255, g[j] * ((gn[i] * (1 - ax) + gn[i + 1] * ax) * (1 - ay) + (gn[i + nx] * (1 - ax) + gn[i + nx + 1] * ax) * ay)); } } }
     if (enh && O.lv) { const H = new Uint32Array(256); for (let j = 0; j < g.length; j += 3) H[g[j] | 0]++; const n = Math.ceil(g.length / 3), at = q => { let c = 0; for (let v = 0; v < 256; v++) { c += H[v]; if (c >= n * q) return v; } return 255; };
       const lo = at(.01), hi = Math.max(lo + 20, at(.99)), m = CL((at(.5) - lo) / (hi - lo), .05, .95), ga = CL(Math.log(.45) / Math.log(m), .5, 1.1), LUT = new Float32Array(256);
       for (let v = 0; v < 256; v++) LUT[v] = 255 * Math.pow(CL((v - lo) / (hi - lo), 0, 1), ga);
@@ -610,7 +619,9 @@ async function restoreOrigin() {
       // V2.67 : tranches larges et illustrées (romans d'une même série) : le découpage voit des dizaines de « bords » dans les dessins ;
       // l'IA reste le bon guide si ses livres sont nettement plus larges que les morceaux du découpage
       const cw67 = cuts.length > 2 ? med(cuts.slice(1).map((c, i) => c - cuts[i])) : 0, gw67 = med(Gs.map(o => o.b - o.a));
-      if (Gs.length >= 3 && (Gs.length >= (cuts.length - 1) * .5 || (gw67 >= cw67 * 1.6 && Gs.length >= (cuts.length - 1) * .25))) {
+      if (Gs.length >= 3 && (Gs.length >= (cuts.length - 1) * .5 || (gw67 >= cw67 * 1.6 && Gs.length >= (cuts.length - 1) * .25)
+        // V3.63 : photo sombre ou bruitée : des dizaines de faux bords ; l'IA reste le guide si ses livres remplissent la bande
+        || (gw67 >= cw67 * 1.6 && Gs.reduce((q, o) => q + o.b - o.a, 0) >= (Gs[Gs.length - 1].b - Gs[0].a) * .6))) {
         const gw = med(Gs.map(o => o.b - o.a)), nc = [], groups = [];
         Gs.forEach((o, i) => { const pv = Gs[i - 1]; if (!pv || o.a - pv.b > gw * .6) groups.push([o]); else groups[groups.length - 1].push(o); });
         // pics du profil de bords = bords possibles
@@ -640,7 +651,7 @@ async function restoreOrigin() {
           sel.forEach(j => nc.push(C[j].x)); for (let i = 0; i < N; i++) segG.set(KX(C[sel[i]].x), gr[i].d); gapEnd.set(KX(C[sel[N]].x), Math.min(gr[N - 1].b - gr[N - 1].a, gi < groups.length - 1 ? groups[gi + 1][0].b - groups[gi + 1][0].a : Infinity)); });
         // un bord très net vu par le découpage entre deux bords choisis = un livre que l'IA a fusionné ou oublié : on le garde
         const SC = (window.W46 && window.W46.strong) || .25, srt = [...new Set(nc.map(KX))].sort((p, q) => p - q);
-        for (let i = 0; i < srt.length - 1; i++) { const l = srt[i], r = srt[i + 1], ww = r - l;
+        for (let i = 0; i < srt.length - 1; i++) { const l = srt[i], r = srt[i + 1], ww = r - l; if (ww < gw * ((window.W46 && window.W46.sw) ?? 1.3)) continue;   // V3.63 : largeur d'un seul livre : c'est un trait du dessin
           cuts.filter(c => c > l && c < r && Ps[c] >= SC && c - l >= Math.max(minW, ww * .3) && r - c >= Math.max(minW, ww * .3)).forEach(c => { nc.push(c); if (gapEnd.has(l)) { gapEnd.delete(l); } }); }
         const sorted = [...new Set(nc.map(v => CL(Math.round(v), 1, wk - 2)))].sort((p, q) => p - q), fin = [];
         sorted.forEach(c => { if (!fin.length || c - fin[fin.length - 1] >= 3) fin.push(c); });
@@ -756,7 +767,7 @@ async function restoreOrigin() {
     try { const o = await gemini([{text: SCAN_PROMPT + '\n- ' + NOBOOK}, {inlineData: {mimeType: 'image/jpeg', data: url.split(',')[1]}}], {task: 'etagere', json: true, think: scanMode() === 'fast' ? 'off' : 'low', timeout: 240000});
       return asList(o).filter(d => d && Array.isArray(d.boite) && d.boite.length === 4 && d.boite.every(isFinite) && d.boite[2] > d.boite[0] && d.boite[3] > d.boite[1])
         .filter(d => !/sabre|épée|katana|vase|cadre|décor/i.test(d.titre || ''))
-        .map(d => { const [y0, x0, y1, x1] = d.boite.map(Number); return {t: d.illisible ? null : d.titre, a: d.auteur, s: d.serie, v: d.tome, e: d.editeur, ty: d.type, c: +d.confiance || 0, ii, x0: x0 / 1000, x1: x1 / 1000, y0: y0 / 1000, y1: y1 / 1000}; });
+        .map(d => { const [y0, x0, y1, x1] = d.boite.map(Number); return {t: d.illisible ? null : d.titre, a: d.auteur, s: d.serie, v: d.tome, e: d.editeur, ty: d.type, c: +d.confiance || 0, hc: +d.haut_cm || null, ii, x0: x0 / 1000, x1: x1 / 1000, y0: y0 / 1000, y1: y1 / 1000}; });
     } catch (e) { console.warn('SCANIBOOK lecture d\'ensemble', e); return []; }
   }
   function bandsFrom(G, W, H) {
@@ -859,7 +870,7 @@ JSON : [{"k":1,"un_seul":true,"titre":"…","auteur":"…","serie":"… ou null"
        livre de biais) est ajouté avec son cadre. */
   const xAtY = (a, b, y) => b[1] === a[1] ? (a[0] + b[0]) / 2 : a[0] + (b[0] - a[0]) * CL((y - a[1]) / (b[1] - a[1]), 0, 1);
   const lerp33 = (p, q, f) => [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f];
-  const gInfo = d => ({t: d.t || null, a: d.a || null, se: d.s || null, v: parseInt(d.v) || null, e: d.e || null, ty: d.ty, c: d.t ? Math.min(.75, d.c || .6) : 0});
+  const gInfo = d => ({t: d.t || null, a: d.a || null, se: d.s || null, v: parseInt(d.v) || null, e: d.e || null, ty: d.ty, hc: d.hc, c: d.t ? Math.min(.75, d.c || .6) : 0});
   const distinctG = (p, q) => !p.t || !q.t || norm(p.t) !== norm(q.t) || (parseInt(p.v) || 0) !== (parseInt(q.v) || 0);
   async function reconcile33(img, M, bands, W, H) {
     let split = 0, added = 0;
@@ -974,9 +985,11 @@ JSON : {"regroupements":[{"bandes":[8,9,10],"tranche":10}],"vides":[]}  (listes 
   recognize = async function (urls) {
     const out = [];
     for (let ii = 0; ii < urls.length; ii++) {
-      const img = await srcToImg(urls[ii]), W = img.naturalWidth, H = img.naturalHeight;
-      setMsg(`Photo ${ii + 1}/${urls.length} : lecture d'ensemble…`);
-      const G = await globalPass(urls[ii], ii), bands = gapBands33(bandsFrom(G, W, H), H);
+      const img0 = await srcToImg(urls[ii]);
+      setMsg(`Photo ${ii + 1}/${urls.length} : lecture d'ensemble…`); await sleep(0);
+      // V3.63 : photo remise de face (inclinaison, perspective) ; tout le découpage se fait dessus, les cadres sont reportés à la fin
+      const R63 = typeof rect363 === 'function' ? await rect363(img0) : null, G63 = R63 ? null : window.GEO363 || null, img = R63 ? R63.img : img0, W = img.naturalWidth, H = img.naturalHeight, W0 = img0.naturalWidth, H0 = img0.naturalHeight;
+      const G = await globalPass(R63 ? R63.url : urls[ii], ii), bands = gapBands33(bandsFrom(G, W, H), H);
       setMsg(`Photo ${ii + 1}/${urls.length} : découpage des tranches…`); await sleep(20);
       const S = [], RAW = bands.map(B => segmentBand(img, B));
       for (let r = 0; r < bands.length; r++) {
@@ -1042,12 +1055,14 @@ JSON : {"regroupements":[{"bandes":[8,9,10],"tranche":10}],"vides":[]}  (listes 
         if ([0, 1, 2, 3].every(i => Math.abs(q[i][0] - s.Q[i][0]) <= lim)) s.Q = q;
         else s.Q = s.Q.map((p, i) => [p[0], Math.abs(q[i][1] - p[1]) < w * 3 ? q[i][1] : p[1]]);
         if (SEG44) { const h = Math.abs(s.Q0[3][1] - s.Q0[0][1]) || 1; s.Q = s.Q.map((p, i) => Math.abs(p[1] - s.Q0[i][1]) > h * .025 ? [p[0], s.Q0[i][1]] : p); } });   // V2.47 : le haut et le bas viennent du découpage
+      if (typeof level363 === 'function') level363(M, G, W, H);   // V3.63 : hauts et bas remis d'accord avec les voisins
       dedupe33(M);
-      M.forEach(s => { const Qf = s.Q, refined = s.Q0 !== s.Q; const sp = s.merged || refined ? warp(img, s.Q) : s.sp, xs = s.Q.map(p => p[0]), ys = s.Q.map(p => p[1]);
-        const box = [Math.min(...ys) / H, Math.min(...xs) / W, Math.max(...ys) / H, Math.max(...xs) / W].map(v => Math.round(CL(v * 1000, 0, 1000)));
-        CACHE.set(box.join(','), {crop: sp.crop, color: sp.color, wpx: sp.wpx, hpx: sp.hpx, quad: s.Q.map(p => [+(p[0] / W).toFixed(5), +(p[1] / H).toFixed(5)]), tilt: s.tilt});
+      M.forEach(s => { const Qf = s.Q, refined = s.Q0 !== s.Q; const Qo = R63 ? s.Q.map(p => { const q = ap363(R63.Hi, p); return [CL(q[0], 0, W0), CL(q[1], 0, H0)]; }) : s.Q;   // V3.63 : cadre sur la photo d'origine
+        const sp = R63 ? warp(img0, Qo) : s.merged || refined ? warp(img, s.Q) : s.sp, xs = Qo.map(p => p[0]), ys = Qo.map(p => p[1]);
+        const box = [Math.min(...ys) / H0, Math.min(...xs) / W0, Math.max(...ys) / H0, Math.max(...xs) / W0].map(v => Math.round(CL(v * 1000, 0, 1000)));
+        CACHE.set(box.join(','), {crop: sp.crop, color: sp.color, wpx: sp.wpx, hpx: sp.hpx, ...(R63 ? size363(s.Q) : G63 ? size363(s.Q.map(p => ap363(G63.H, p))) : {}), quad: Qo.map(p => [+(p[0] / W0).toFixed(5), +(p[1] / H0).toFixed(5)]), tilt: s.tilt});
         pos[s.row] = (pos[s.row] || 0) + 1;
-        out.push({titre: s.t || null, illisible: !s.t, auteur: s.a || null, serie: s.se || null, tome: parseInt(s.v) || null, editeur: s.e || null, type: s.ty, rangee: rowMap[s.row], position: pos[s.row],
+        out.push({titre: s.t || null, illisible: !s.t, auteur: s.a || null, serie: s.se || null, tome: parseInt(s.v) || null, editeur: s.e || null, type: s.ty, haut_cm: s.hc || (s.g && s.g.hc) || null, rangee: rowMap[s.row], position: pos[s.row],
           confiance: s.t ? (s.c || .7) : 0, image: ii, boite: box, alternatives: []}); });
       console.log(`SCANIBOOK ${VER} : ${S.length} tranches découpées, ${M.length} livres après recollage`);
     }

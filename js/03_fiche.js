@@ -427,6 +427,8 @@ function showZoneReview(anchor,result,context,records){
   if(!await ask312(`Appliquer ${chosen.filter(r=>r.action==='add').length} ajout(s) et ${targets.size} remplacement(s) ?`))return;
   busy=true;$('#zoneApply').disabled=true;
   if(!await safetyPoint18('Avant application d’une zone rescannée')){busy=false;$('#zoneApply').disabled=false;return;}
+  // V3.63 : livres ajoutés = taille de leur format, plus celle du livre d'à côté
+  {const L=records.map(r=>({b:{type:TYPES.includes(r.d.type)?r.d.type:anchor.type,publisher:r.d.editeur||'',series:r.series},...spSize363(r.sp),haut:r.d.haut_cm}));sizes363(L);records.forEach((r,i)=>{const z=L[i].b;r.z363=z.hU?{hU:z.hU,wU:z.wU,pxMed:z.pxMed,cm363:z.cm363}:null;});}
   const beforeBooks=JSON.parse(JSON.stringify(books)),beforeImports=JSON.parse(JSON.stringify(imports)),beforeCases=JSON.parse(JSON.stringify(cases));SY.mute++;
   try{
    let imp=context.imp,pi=context.pi;
@@ -435,7 +437,7 @@ function showZoneReview(anchor,result,context,records){
    const made=[],changed=[];
    for(const r of chosen){const b=r.action==='replace'?books.find(b=>b.id===r.target):newBook({caseId:anchor.caseId,row:r.row,position:nextPos(anchor.caseId,r.row),title:r.title,author:r.author,series:r.series,volume:r.volume,type:TYPES.includes(r.d.type)?r.d.type:anchor.type,unknown:!r.title,scanConfidence:Number.isFinite(+r.d.confiance)?clamp(+r.d.confiance,0,1):null,importId:imp.id});
     if(r.action==='replace')preserveSpine18(b);b.spineImg=r.sp.crop;b.quad=r.quad;b.srcRef={imp:imp.id,pi};b.color=r.sp.color;b.spineOrig=null;
-    const h=b.hU||anchor.hU||170;b.hU=h;b.wU=clamp(Math.round(h*r.sp.wpx/Math.max(1,r.sp.hpx)),6,95);
+    if(r.action==='add'&&r.z363){Object.assign(b,r.z363);}else{const h=b.hU||anchor.hU||170;b.hU=h;b.wU=clamp(Math.round(h*r.sp.wpx/Math.max(1,r.sp.hpx)),6,95);}
     if(r.action==='replace'&&r.replaceInfo){Object.assign(b,{title:r.title,author:r.author,series:r.series,volume:r.volume,unknown:!r.title});}
     if(r.action==='add'){books.push(b);const row=books.filter(o=>o.caseId===b.caseId&&(o.row||1)===b.row&&!o.wish&&o.id!==b.id).sort((a,c)=>(a.position||999)-(c.position||999));const at=r.beforeId?row.findIndex(o=>o.id===r.beforeId):-1;row.splice(at<0?row.length:at,0,b);row.forEach((o,i)=>{o.position=i+1;if(!changed.some(c=>c.id===o.id))changed.push(o);});b.orig={caseId:b.caseId,row:b.row,position:b.position};made.push(b);}if(!changed.some(c=>c.id===b.id))changed.push(b);
    }
