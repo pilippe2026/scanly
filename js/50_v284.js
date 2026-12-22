@@ -362,7 +362,7 @@ if (typeof geminiWeb80 === 'function') { const g0 = geminiWeb80;
 const AUTO84 = {q: [], running: false, n: 0, ok: 0, timer: null, session: 0, pauseKey: 'scanly_auto84_pause'};
 const autoOn84 = () => localStorage.getItem('scanly_auto84') !== '0';
 const conf84 = b => { const c = b.scanConfidence ?? b.confidence; return c == null || c === '' ? null : +c; };
-const cand84 = b => !!(b && !b.wish && books.includes(b) && (b.spineImg || b.quad) && !b.ai84 && (b.ai84n || 0) < 3 && !b.reviewValidated
+const cand84 = b => !!(b && !b.wish && books.includes(b) && (hasImg360(b, 'spineImg') || b.quad) && !b.ai84 && (b.ai84n || 0) < 3 && !b.reviewValidated
   && (b.unknown || !b.title || (conf84(b) != null && conf84(b) < .6 && !b.reviewReadAt)));
 function todo84() { return books.filter(cand84); }
 function queue84(ids, delay = 2500) {
@@ -425,7 +425,7 @@ async function take84(b, r) {
 { const pm0 = DB.putMany.bind(DB);
   DB.putMany = async function (store, items) {
     const r = await pm0(store, items);
-    try { if (store === 'books' && Array.isArray(items) && autoOn84()) { const now = Date.now(), L = items.filter(b => b && (now - (b.addedAt || 0) < 120000) && !b.ai84 && (b.spineImg || b.quad) && (b.unknown || !b.title || (conf84(b) != null && conf84(b) < .6)));
+    try { if (store === 'books' && Array.isArray(items) && autoOn84()) { const now = Date.now(), L = items.filter(b => b && (now - (b.addedAt || 0) < 120000) && !b.ai84 && (hasImg360(b, 'spineImg') || b.quad) && (b.unknown || !b.title || (conf84(b) != null && conf84(b) < .6)));
       if (L.length) queue84(L.map(b => b.id)); } } catch (e) {}
     return r;
   }; }

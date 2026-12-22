@@ -151,7 +151,7 @@ const DOS324 = {busy: false, MAX: 12};
 DOS324.recheck = async function () {
   if (this.busy || typeof fetchImg300 !== 'function' || typeof verify300 !== 'function') return 0; this.busy = true; let n = 0;
   try { const L = pending300().filter(b => !b.cand324).slice(0, this.MAX);
-    for (const b of L) { if (b.backCover || !b.backCand300) continue; const c = b.backCand300;
+    for (const b of L) { if (hasImg360(b, 'backCover') || !b.backCand300) continue; const c = b.backCand300;
       const F = await fetchImg300(c.url); if (!F.img) { b.cand324 = Date.now(); continue; }
       let v = null; try { v = await verify300(b, F, await coverHash300(b), {ai: !!cfg.key}); if (v.state === 'ok') { b.backCover = jpeg300(F.img); b.backSrc89 = c.src; b.backUrl300 = c.url; delete b.backCand300; n++; } }
       finally { URL.revokeObjectURL(F.ou); }
@@ -165,7 +165,7 @@ DOS324.recheck = async function () {
 /* pourquoi un livre n'a pas de dos */
 function backWhy324() {
   const f = typeof fails300 === 'function' ? fails300() : {}, R = {noIsbn: 0, i979: 0, tried: 0, have: 0};
-  for (const b of books) { if (b.wish) continue; if (b.backCover) { R.have++; continue; } if (b.backCand300) continue;
+  for (const b of books) { if (b.wish) continue; if (hasImg360(b, 'backCover')) { R.have++; continue; } if (b.backCand300) continue;
     const i = typeof i13of300 === 'function' ? i13of300(b) : null;
     if (!i) R.noIsbn++; else { if (/^979/.test(i)) R.i979++; if (f[b.id]) R.tried++; } }
   return R;

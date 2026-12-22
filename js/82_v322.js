@@ -24,7 +24,7 @@ const miss322 = (r, all) => (all ? ['title', 'author', 'publisher', 'year', 'pag
 /* image de couverture en base64 (data URL, URL du site copiée, ou null) */
 async function coverData322(u) {
   if (!u) return null;
-  if (/^data:image\//.test(u)) return u;
+  if (/^data:image\//.test(u)) return u; if (isBlobImg(u)) return imgData360(u);
   if (typeof COV75 !== 'undefined' && COV75.grab) { try { const d = await COV75.grab(u); if (d) return d; } catch (e) {} }
   return null;
 }

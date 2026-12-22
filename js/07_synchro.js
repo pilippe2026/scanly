@@ -39,9 +39,9 @@ async function extern(o, imgs) { // remplace les images par leur empreinte
   if (o && typeof o === 'object') { const r = {}; for (const k of Object.keys(o)) r[k] = await extern(o[k], imgs); return r; }
   return o;
 }
-function intern(o, imgs) {
+function intern(o, imgs) { // image téléchargée -> data URL ; déjà rangée sur l'appareil -> sa référence suffit (V3.60)
   if (Array.isArray(o)) return o.map(v => intern(v, imgs));
-  if (typeof o === 'string' && o.startsWith(TAG)) return imgs.get(o.slice(TAG.length)) || null;
+  if (typeof o === 'string' && o.startsWith(TAG)) { const h = o.slice(TAG.length); return imgs.get(h) || (imgs.has(h) ? o : null); }
   if (o && typeof o === 'object') { const r = {}; for (const k of Object.keys(o)) r[k] = intern(o[k], imgs); return r; }
   return o;
 }
@@ -65,7 +65,7 @@ async function applyKeep359(target, imgs, base, rev, why) {
   for (let i = 0; i < 10; i++) {
     const r = await applyCore311(intern(target, imgs), i ? '' : why, () => SY.rev === rev);
     if (r !== 'edited') return {ok: r, edited, rev};
-    edited = true; const now = await snapshot(); rev = now.rev; now.imgs.forEach((v, k) => imgs.set(k, v));
+    edited = true; const now = await snapshot(); rev = now.rev; now.imgs.forEach((v, k) => { if (!imgs.get(k)) imgs.set(k, v); });
     target = mergeCore311(base, now.core, target).core; base = now.core;
   }
   throw new Error(T28('Des modifications sont en cours : la synchronisation reprendra ensuite'));
@@ -82,7 +82,9 @@ async function snapshot() {
     if (SY.rev === rev) break; raw = null;
   }
   if (!raw) throw new Error(T28('Des modifications sont en cours : la synchronisation reprendra ensuite'));
-  const imgs = new Map(), L = {}; for (const st of IMG_STORES) L[st] = await DB.resolve(raw[st]);
+  // V3.60 : les fiches enregistrées contiennent déjà les références (même empreinte) : aucune image n'est lue ici.
+  // imgs : empreinte -> '' (rangée sur l'appareil, lue seulement s'il faut l'envoyer) ou data URL
+  const L = raw, imgs = new Map((await DB.run('imgs', 'readonly', s => s.getAllKeys())).map(h => [h, '']));
   L.cases.sort((a, b) => a.createdAt - b.createdAt);
   const core = {app: 'SCANLY', version: VERSION, date: new Date().toISOString(), device: SY.device,
     books: await extern(L.books, imgs), cases: await extern(L.cases, imgs), imports: await extern(L.imports, imgs), trash: await extern(L.trash, imgs),
@@ -110,8 +112,8 @@ async function syncPush(force = false) {
     if (!force && h.hasData && SY.last && h.sha !== SY.last.sha) { SY.busy = false; syncPill(); return syncConflict(h); }
     if (!force && h.hasData && !SY.last && (books.length || cases.length)) { SY.busy = false; syncPill(); return syncConflict(h); }
     const {core, imgs, rev} = await snapshot(), tree = await gh(`/git/trees/${h.tree}?recursive=1`), have = new Set(tree.tree.map(t => t.path));
-    const todo = [...imgs.keys()].filter(k => !have.has(IMGP + k + '.txt')), entries = []; let n = 0;
-    await pool(todo, 4, async k => { const bl = await gh('/git/blobs', 'POST', {content: imgs.get(k), encoding: 'utf-8'}); entries.push({path: IMGP + k + '.txt', mode: '100644', type: 'blob', sha: bl.sha}); n++; syncMsg(`<span class="spin"></span> Envoi des images ${n}/${todo.length}…`); });
+    const todo = [...collectRefs(core, new Set())].filter(k => imgs.has(k) && !have.has(IMGP + k + '.txt')), entries = []; let n = 0;
+    await pool(todo, 4, async k => { const data = imgs.get(k) || await imgData360(TAG + k); if (!data) throw new Error('image illisible sur cet appareil'); const bl = await gh('/git/blobs', 'POST', {content: data, encoding: 'utf-8'}); entries.push({path: IMGP + k + '.txt', mode: '100644', type: 'blob', sha: bl.sha}); n++; syncMsg(`<span class="spin"></span> Envoi des images ${n}/${todo.length}…`); });
     if (entries.length < todo.length) throw new Error('certaines images n\'ont pas pu être envoyées, réessaie');
     const cb = await gh('/git/blobs', 'POST', {content: JSON.stringify(core), encoding: 'utf-8'}); entries.push({path: DIR + '/core.json', mode: '100644', type: 'blob', sha: cb.sha});
     const nt = await gh('/git/trees', 'POST', {base_tree: h.tree, tree: entries});

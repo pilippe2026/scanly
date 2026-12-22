@@ -188,7 +188,7 @@ document.addEventListener('click', e => {
 
 /* ---------- 4. Tous les livres : prix réels et couvertures ---------- */
 const Q80 = {running: false, stop: false};
-function webTodo80() { return books.filter(b => !b.wish && (b.isbn || (b.title && b.author)) && !b.web80 && (b.priceSource === 'Estimation IA' || (!b.cover && !b.coverManual))); }
+function webTodo80() { return books.filter(b => !b.wish && (b.isbn || (b.title && b.author)) && !b.web80 && (b.priceSource === 'Estimation IA' || (!hasImg360(b, 'cover') && !b.coverManual))); }
 async function queue80(L, quiet) {
   if (Q80.running || !L.length) return; Q80.running = true; Q80.stop = false; let k = 0, n = 0;
   const pill = t => { try { bgPill(t); } catch (e) {} };

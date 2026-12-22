@@ -25,7 +25,7 @@ function allCap98() { return compact98() ? (localStorage.getItem('scanly_allcap3
 
 /* ---------- Vignettes de tranches ---------- */
 const THUMB98 = {map: new Map(), q: [], qs: new Set(), busy: false, db: null, loaded: null, made: 0, active: false};
-const tkey98 = b => b.id + ':' + (b.spineImg.length < 120 ? b.spineImg : b.spineImg.length + ':' + b.spineImg.slice(-24));
+const tkey98 = b => { const s = String(imgKey360(b, 'spineImg')); return b.id + ':' + (s.length < 120 ? s : s.length + ':' + s.slice(-24)); }; // V3.60 : empreinte de l'image, la même à chaque ouverture
 function thumbDB98() {
   if (THUMB98.db) return Promise.resolve(THUMB98.db);
   return new Promise(res => { let r; try { r = indexedDB.open('SCANIBOOK_Thumbs98', 1); } catch (e) { return res(null); }
@@ -34,7 +34,7 @@ function thumbDB98() {
 function loadThumbs98() {
   if (THUMB98.loaded) return THUMB98.loaded;
   return THUMB98.loaded = thumbDB98().then(db => new Promise(res => { if (!db) return res();
-    try { const tx = db.transaction('t', 'readwrite'), st = tx.objectStore('t'), want = new Set(books.filter(b => b.spineImg).map(tkey98));
+    try { const tx = db.transaction('t', 'readwrite'), st = tx.objectStore('t'), want = new Set(books.filter(b => hasImg360(b, 'spineImg')).map(tkey98));
       const rq = st.openCursor(); rq.onsuccess = () => { const c = rq.result; if (!c) return;
         if (want.has(c.key) && c.value && c.value.size) { if (!THUMB98.map.has(c.key)) THUMB98.map.set(c.key, URL.createObjectURL(c.value)); } else c.delete(); // ménage : livres supprimés ou tranche changée
         c.continue(); };
@@ -64,7 +64,7 @@ async function runThumbs98() {
 }
 { const full = spineURL; THUMB98.full = b => full(b);
   spineURL = function (b) {
-    if (!THUMB98.active || !b || !b.spineImg) return full.apply(this, arguments);
+    if (!THUMB98.active || !b || !hasImg360(b, 'spineImg')) return full.apply(this, arguments);
     const k = tkey98(b), u = THUMB98.map.get(k); if (u) return u;
     if (THUMB98.ready) queueThumb98(b, k); // pas avant d'avoir relu celles déjà gardées sur l'appareil
     return ''; // en attendant : tranche de couleur (aucune photo pleine taille décodée)

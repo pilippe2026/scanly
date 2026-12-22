@@ -34,7 +34,7 @@ const vnum61 = v => parseFloat(String(v).replace(/^V/i, '')) || 0;
 /* ---------- Préparations ---------- */
 async function fiche61(id, spine) {
   const ok = b => !b.wish && !b.unknown;
-  const b = (spine && (books.find(x => ok(x) && x.spineImg) || books.find(x => !x.wish && x.spineImg))) || books.find(ok) || books.find(x => !x.wish) || books[0];
+  const b = (spine && (books.find(x => ok(x) && hasImg360(x, 'spineImg')) || books.find(x => !x.wish && hasImg360(x, 'spineImg')))) || books.find(ok) || books.find(x => !x.wish) || books[0];
   if (!b) return;
   openBook(b.id); H51.drawer = true; await wait51(160);
   const el = id && $(id); if (!el) return; const d = el.closest('details'); if (d && !d.open) { d.open = true; H51.fsec = d; }

@@ -157,7 +157,7 @@ function openBookBase(idOrBook, isNew = false, nav = false) {
     await saveBook(b); renderAll(); openBook(b.id, false, true);
     showUndo(`Taille alignée sur ${ser.n} autre(s) tome(s) de la série`, async () => { for (const k in old) if (old[k] == null) delete b[k]; else b[k] = old[k]; await saveBook(b); renderAll(); openBook(b.id, false, true); }); };
   if ($('#bCoverCheck21')) $('#bCoverCheck21').onclick = async e => { const btn = e.currentTarget; if (!await prepareToolBook()) return; btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Recherche…';
-    const avoid = new Set(books.filter(x => x !== b && x.cover && x.series && norm(x.series) === norm(b.series || '') && x.volume !== b.volume).map(x => ckey(x.cover)));
+    const avoid = new Set(books.filter(x => x !== b && hasImg360(x, 'cover') && x.series && norm(x.series) === norm(b.series || '') && x.volume !== b.volume).map(x => ckey(x.cover)));
     const old = b.cover, oldIsbn = b.isbn; avoid.add(ckey(old)); const r = await recheckCover21(b, avoid, true), info = b._cv21 || {}; delete b._cv21;
     if (r === 'unchecked') { btn.disabled = false; btn.textContent = 'Couverture incorrecte ?'; return toast('Aucune base de livres n’a répondu : couverture conservée. Détail : ' + (info.msgs || []).join(' · ') + '. Tu peux aussi utiliser « Ajouter une couverture ».', 9000); }
     await saveBook(b); renderAll(); openBook(b.id, false, true);
@@ -206,7 +206,7 @@ function openBookBase(idOrBook, isNew = false, nav = false) {
 /* V2.17: shared tool navigation, non-destructive cover crop and zone re-scan. */
 /* SCANIBOOK V2.18: review queue, wishlist, safety points and correction ergonomics. */
 const spineFields18=['spineImg','spineOrig','quad','srcRef','color','wU','hU'];
-function preserveSpine18(b){if(!books.some(o=>o===b)||!b.spineImg)return;const prev={};for(const k of spineFields18)if(k in b)prev[k]=JSON.parse(JSON.stringify(b[k]));b.previousSpine18=prev;}
+function preserveSpine18(b){if(!books.some(o=>o===b)||!hasImg360(b, 'spineImg'))return;const prev={};for(const k of spineFields18)if(k in b)prev[k]=JSON.parse(JSON.stringify(b[k]));b.previousSpine18=prev;}
 let reviewCache18=new Map();
 const REVIEW18={filter:'all',q:'',limit:60};
 const WISH18={q:'',priority:'',sort:'priority',limit:60};
@@ -322,7 +322,7 @@ async function showBriefSummary19(b,isNew){const box=$('#briefSummaryBox19'),but
 }
 
 async function prepareToolBook(){if(!bookDirty)return true;if(!await ask312('Enregistrer les modifications de la fiche avant d’ouvrir cet outil ? Annuler reste sur la fiche.'))return false;const save=$('#bSave');if(save?.onclick)await save.onclick();return !bookDirty;}
-function toolList(b, kind){const list=(NAV.list||navList()).filter(id=>books.some(o=>o.id===id&&(['cover','back','bnf','zone'].includes(kind)||o.spineImg)));if(!list.includes(b.id))list.unshift(b.id);return list;}
+function toolList(b, kind){const list=(NAV.list||navList()).filter(id=>books.some(o=>o.id===id&&(['cover','back','bnf','zone'].includes(kind)||hasImg360(o, 'spineImg'))));if(!list.includes(b.id))list.unshift(b.id);return list;}
 function toolNav(b,kind,guard=()=>true){
  const list=toolList(b,kind),at=list.indexOf(b.id),head=$('#mbox .dhead');if(!head)return;
  const n=document.createElement('div');n.className='tool-nav';n.innerHTML=`<button type="button" class="btn s sm" id="toolPrev" aria-label="Livre précédent" ${at>0?'':'disabled'}>‹</button><span>${at+1} / ${list.length}</span><button type="button" class="btn s sm" id="toolNext" aria-label="Livre suivant" ${at<list.length-1?'':'disabled'}>›</button>`;head.insertBefore(n,head.querySelector('[data-close]'));
@@ -439,7 +439,7 @@ function showZoneReview(anchor,result,context,records){
     if(r.action==='replace'&&r.replaceInfo){Object.assign(b,{title:r.title,author:r.author,series:r.series,volume:r.volume,unknown:!r.title});}
     if(r.action==='add'){books.push(b);const row=books.filter(o=>o.caseId===b.caseId&&(o.row||1)===b.row&&!o.wish&&o.id!==b.id).sort((a,c)=>(a.position||999)-(c.position||999));const at=r.beforeId?row.findIndex(o=>o.id===r.beforeId):-1;row.splice(at<0?row.length:at,0,b);row.forEach((o,i)=>{o.position=i+1;if(!changed.some(c=>c.id===o.id))changed.push(o);});b.orig={caseId:b.caseId,row:b.row,position:b.position};made.push(b);}if(!changed.some(c=>c.id===b.id))changed.push(b);
    }
-   imp.count=(imp.count||0)+made.length;const c=cases.find(c=>c.id===anchor.caseId);if(c)c.rows=Math.max(c.rows||3,...made.map(b=>b.row));SY.rev++;/* V3.59 : voir settle359 */await new Promise((resolve,reject)=>{const tx=DB.db.transaction(['books','imports','cases'],'readwrite');changed.forEach(b=>tx.objectStore('books').put(b));tx.objectStore('imports').put(imp);if(c)tx.objectStore('cases').put(c);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('Enregistrement annulé'));});SY.mute--;SY.dirty=true;if(syncOn()&&SY.auto){clearTimeout(SY.timer);SY.timer=setTimeout(()=>syncPush(),20000);}
+   imp.count=(imp.count||0)+made.length;const c=cases.find(c=>c.id===anchor.caseId);if(c)c.rows=Math.max(c.rows||3,...made.map(b=>b.row));SY.rev++;/* V3.59 : voir settle359 *//* V3.60 : images remplacées par leur référence, comme DB.put */const P360=[await DB.prep('books',[...changed]),await DB.prep('imports',[imp]),await DB.prep('cases',c?[c]:[])];await new Promise((resolve,reject)=>{const tx=DB.db.transaction(['books','imports','cases','imgs'],'readwrite');P360.forEach((p,i)=>{DB.writeImgs(tx,p.imgs);p.rows.forEach(o=>tx.objectStore(['books','imports','cases'][i]).put(o));});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('Enregistrement annulé'));});SY.mute--;SY.dirty=true;if(syncOn()&&SY.auto){clearTimeout(SY.timer);SY.timer=setTimeout(()=>syncPush(),20000);}
    applied=true;busy=false;modalLeaveGuard=null;closeModal();renderAll();openBook(anchor.id,false,true);
    showUndo(`${made.length} livre(s) ajouté(s), ${targets.size} corrigé(s)`,async()=>{const ids=new Set(beforeBooks.map(b=>b.id));await DB.delMany('books',books.filter(b=>!ids.has(b.id)).map(b=>b.id));await DB.putMany('books',beforeBooks);const impIds=new Set(beforeImports.map(i=>i.id));await DB.delMany('imports',imports.filter(i=>!impIds.has(i.id)).map(i=>i.id));await DB.putMany('imports',beforeImports);await DB.putMany('cases',beforeCases);await load();renderAll();toast('Nouvelle analyse annulée');});
   }catch(e){SY.mute=Math.max(0,SY.mute-1);const oldIds=new Set(beforeBooks.map(b=>b.id));await DB.delMany('books',books.filter(b=>!oldIds.has(b.id)).map(b=>b.id));await DB.putMany('books',beforeBooks);const oldImpIds=new Set(beforeImports.map(i=>i.id));await DB.delMany('imports',imports.filter(i=>!oldImpIds.has(i.id)).map(i=>i.id));await DB.putMany('imports',beforeImports);await DB.putMany('cases',beforeCases);await load();busy=false;$('#zoneApplyMsg')&&($('#zoneApplyMsg').textContent=e.message);$('#zoneApply')&&($('#zoneApply').disabled=false);}
@@ -462,7 +462,7 @@ function openCandidateSplit(anchor,result,context,records,i){
 }
 
 function openLoupe(b) {
-  const L = (NAV.list || navList()).filter(id => books.some(o => o.id === id && o.spineImg));
+  const L = (NAV.list || navList()).filter(id => books.some(o => o.id === id && hasImg360(o, 'spineImg')));
   if (!L.includes(b.id)) L.unshift(b.id);
   const idx = L.indexOf(b.id);
   openModal(`<div class="dhead"><h3 style="flex:1;min-width:0">${esc(dispTitle(b))}</h3><div style="display:flex;align-items:center;gap:8px"><button type="button" class="btn s sm" id="lpPrev" aria-label="Livre précédent" ${idx > 0 ? '' : 'disabled'}>‹</button><span aria-live="polite">${idx+1} / ${L.length}</span><button type="button" class="btn s sm" id="lpNext" aria-label="Livre suivant" ${idx < L.length-1 ? '' : 'disabled'}>›</button></div><button class="x" data-close>×</button></div><div class="mbody lp54" style="padding:0">
@@ -505,7 +505,7 @@ JSON : [{"k":1,"titre":"…","auteur":"…","serie":null,"tome":null,"editeur":"
 }
 async function openOrigin(b, options = {}) {
   const integrated = true;
-  const L=(NAV.list||navList()).filter(id=>books.some(o=>o.id===id&&o.spineImg&&origImport(o)));
+  const L=(NAV.list||navList()).filter(id=>books.some(o=>o.id===id&&hasImg360(o, 'spineImg')&&origImport(o)));
   const idx=L.indexOf(b.id);
   const imp = origImport(b); if (!imp) return toast('Photo d\'origine introuvable pour ce livre');
   let pi = b.srcRef?.pi ?? 0, src = (imp.hd && imp.hd[pi]) || (imp.photos && imp.photos[pi]);

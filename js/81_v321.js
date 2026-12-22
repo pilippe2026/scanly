@@ -18,8 +18,11 @@ const SP321 = {KEY: 'scanly_spine321', q: new Set(), busy: false, timer: 0, done
 SP321.on = () => localStorage.getItem(SP321.KEY) !== '0';
 /* empreinte rapide (FNV-1a) de l'image : sert à savoir si la tranche est encore celle qu'on a dessinée */
 function fp321(s) { s = String(s || ''); let h = 2166136261; const st = Math.max(1, Math.floor(s.length / 4000)); for (let i = 0; i < s.length; i += st) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return s.length + ':' + (h >>> 0).toString(36); }
-const isGen321 = b => !!(b && b.spineImg && b.spineGen321 && fp321(b.spineImg) === b.spineGen321);
-const need321 = b => b && !b.wish && (b.cover || (typeof digital323 === 'function' && digital323(b))) && !b.spineImg && SP321.on();   // V3.23 : numérique sans couverture aussi
+/* V3.60 : pour une image rangée, la longueur suffit à l'affichage (rien à lire) ; avant de REMPLACER la tranche, sure321 relit
+   l'image et compare l'empreinte entière : une photo de l'utilisateur ne peut pas être prise pour une tranche dessinée. */
+const isGen321 = b => !!(b && b.spineGen321 && (refOf360(b, 'spineImg') ? imgLen360(b, 'spineImg') === +b.spineGen321.split(':')[0] : b.spineImg && fp321(b.spineImg) === b.spineGen321));
+async function sure321(b) { return isGen321(b) && fp321(await imgData360(imgKey360(b, 'spineImg'))) === b.spineGen321; }
+const need321 = b => b && !b.wish && (hasImg360(b, 'cover') || (typeof digital323 === 'function' && digital323(b))) && !hasImg360(b, 'spineImg') && SP321.on();   // V3.23 : numérique sans couverture aussi
 /* V3.23 : la tranche dessinée prend exactement la forme du livre dans la pièce (bookDims) : pas d'étirement */
 const dimKey323 = b => { try { const d = bookDims(b); return d.w + 'x' + d.h; } catch (e) { return ''; } };
 

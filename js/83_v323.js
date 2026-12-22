@@ -66,7 +66,7 @@ const RG323 = {busy: false, timer: 0,
   async run() {
     if (this.busy || typeof gen321 !== 'function' || !SP321.on()) return 0; this.busy = true; let n = 0;
     try { for (const b0 of this.list()) { const b = books.find(x => x.id === b0.id); if (!b || !isGen321(b)) continue;
-        try { const r = await gen321(b); if (!r || !r.data || !isGen321(b)) continue;
+        try { const r = await gen321(b); if (!r || !r.data || !(await sure321(b))) continue;
           b.spineImg = r.data; b.spineGen321 = fp321(r.data); b.dim323 = dimKey323(b);
           const J = typeof J70 !== 'undefined' ? J70.J : null; if (J) J.suspend++;
           try { b.updatedAt = Date.now(); await DB.put('books', b); } finally { if (J) J.suspend--; } n++;

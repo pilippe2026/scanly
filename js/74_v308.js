@@ -23,19 +23,19 @@ reviewLabels18.samecov308 = 'Même couverture qu’un autre tome';
 function sameCovers308() {
   if (SC308.cache === reviewCache18 && SC308.map) return SC308.map;
   const m = new Map(), bad = sharedCovers();
-  if (bad.size) books.forEach(b => { if (!b.cover || !b.series || !b.volume) return; const k = ckey(b.cover); if (!bad.has(k)) return; const L = m.get(k); if (L) L.push(b); else m.set(k, [b]); });
+  if (bad.size) books.forEach(b => { if (!b.series || !b.volume || !hasImg360(b, 'cover')) return; const k = ckey(imgKey360(b, 'cover')); if (!bad.has(k)) return; const L = m.get(k); if (L) L.push(b); else m.set(k, [b]); });
   SC308.cache = reviewCache18; SC308.map = m; return m;
 }
 /* autres tomes qui portent la même couverture que b */
 function sameCoverOthers308(b) {
-  if (!b || !b.cover || !b.series || !b.volume) return [];
-  const L = sameCovers308().get(ckey(b.cover)) || [], me = norm(b.series) + '#' + b.volume;
+  if (!b || !b.series || !b.volume || !hasImg360(b, 'cover')) return [];
+  const L = sameCovers308().get(ckey(imgKey360(b, 'cover'))) || [], me = norm(b.series) + '#' + b.volume;
   return L.filter(o => o.id !== b.id && norm(o.series) + '#' + o.volume !== me);
 }
 { const before308 = reviewReasons18;
   reviewReasons18 = function (b) {
     const had = reviewCache18.has(b.id), r = before308(b);
-    if (!had && !b.wish && (r.length || b.reviewValidated !== fp52(b)) && !r.includes('samecov308') && sameCoverOthers308(b).length) { r.push('samecov308'); reviewCache18.set(b.id, r); }
+    if (!had && !b.wish && (r.length || !validated360(b)) && !r.includes('samecov308') && sameCoverOthers308(b).length) { r.push('samecov308'); reviewCache18.set(b.id, r); }
     return r;
   }; }
 

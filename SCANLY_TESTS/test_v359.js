@@ -15,12 +15,12 @@ const {start,check,failures}=require('./harness');const fakeGH=require('./fakegi
  await A.page.evaluate(async()=>{const c=await newCase('Salon',3),cv=document.createElement('canvas');cv.width=200;cv.height=300;const x=cv.getContext('2d');
   const im=i=>{for(let k=0;k<30;k++){x.fillStyle=`hsl(${i*17+k*40},60%,50%)`;x.fillRect(k*7,k*9+i,60,40);}return cv.toDataURL('image/jpeg',.8);};
   await DB.putMany('books',[...Array(12)].map((_,i)=>newBook({id:'b'+i,title:'L'+i,author:'A',caseId:c.id,row:1,position:i+1,spineImg:im(i),cover:im(100+i)})));await load();await syncPush(true);});
- await run(B,'syncPull');check((await get(B,'b3')).cov==='data:image','première récupération : couvertures reçues');
+ await run(B,'syncPull');check((await get(B,'b3')).cov.startsWith('blob:'),'première récupération : couvertures reçues');
 
  // 1. images : un seul prix changé → seul core.json est lu
  await ed(A,'b0',{price:5});await run(A,'syncPush');log=[];await run(B,'syncPull');
  let n=log.filter(k=>k==='GET /git/blobs/X').length,g=await get(B,'b0');
- check(n===1&&g.p===5&&g.cov==='data:image'&&!g.dirty,'récupération : aucune image retéléchargée (V3.58 : toutes les couvertures)',n+' lecture(s)');
+ check(n===1&&g.p===5&&g.cov.startsWith('blob:')&&!g.dirty,'récupération : aucune image retéléchargée (V3.58 : toutes les couvertures)',n+' lecture(s)');
 
  // 2. modification pendant un envoi : reste à envoyer, puis arrive sur A
  await ed(B,'b1',{price:1});let end=at('POST /git/commits',()=>ed(B,'b2',{title:'PENDANT ENVOI'}));await run(B,'syncPush');

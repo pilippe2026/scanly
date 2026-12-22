@@ -65,7 +65,7 @@ function text85(b, o) {
 }
 async function coverFile85(b) {
   try { const u = b.cover || ''; if (!u) return null;
-    if (/^§img:/.test(u)) return null; const r = await fetch(u); const bl = await r.blob(); if (!/^image\//.test(bl.type)) return null;
+    if (/^§img:/.test(u)) return null; const bl = isBlobImg(u) ? IMG74.blob.get(HASHOF.get(u)) : await (await fetch(u)).blob(); if (!/^image\//.test(bl.type)) return null;
     return new File([bl], 'couverture.' + (bl.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg'), {type: bl.type}); } catch (e) { return null; }
 }
 function openReco85(b) {

@@ -143,9 +143,9 @@ function setFail300(id, t) { const f = fails300(); if (t) f[id] = t; else delete
 /* livres à traiter : ISBN connu, pas de dos, pas de proposition en attente, pas d'échec récent */
 function todo300(all = false) {
   const f = fails300(), now = Date.now();
-  return books.filter(b => !b.wish && !b.backCover && !b.backCand300 && i13of300(b) && (all || !(f[b.id] && now - f[b.id] < DOS300.RETRY)));
+  return books.filter(b => !b.wish && !hasImg360(b, 'backCover') && !b.backCand300 && i13of300(b) && (all || !(f[b.id] && now - f[b.id] < DOS300.RETRY)));
 }
-const pending300 = () => books.filter(b => !b.backCover && b.backCand300 && b.backCand300.url);
+const pending300 = () => books.filter(b => !hasImg360(b, 'backCover') && b.backCand300 && b.backCand300.url);
 
 /* ---------- File d'attente en arrière-plan ---------- */
 const idle300 = () => document.visibilityState !== 'hidden' && navigator.onLine !== false && !(typeof COV75 !== 'undefined' && (COV75.busy || Date.now() - COV75.lastInput < 2000));
@@ -257,7 +257,7 @@ document.addEventListener('click', async e => {
 
 /* ---------- Paramètres : compteur, recherche en masse, dos à confirmer ---------- */
 function settingsHTML300() {
-  const have = books.filter(b => b.backCover).length, wait = pending300().length, miss = todo300(true).length;
+  const have = books.filter(b => hasImg360(b, 'backCover')).length, wait = pending300().length, miss = todo300(true).length;
   return `<div id="pBack300" class="p300"><p class="hint">${t300('Dos des livres (4e de couverture)')} : <b data-no-i18n>${have}</b>${wait ? ` · ${t300('à confirmer')} : <b data-no-i18n>${wait}</b>` : ''}${miss ? ` · ${t300('à chercher')} : <b data-no-i18n>${miss}</b>` : ''}</p>
     <label class="chk"><input type="checkbox" id="pBackAuto300" ${DOS300.on() ? 'checked' : ''}> ${t300('Chercher automatiquement le dos des livres qui ont un ISBN (en arrière-plan)')}</label>
     ${shopOn325() ? '' : `<p class="hint" id="pBackOff325">${t300('La recherche du dos utilise les photos des sites marchands (Amazon, E.Leclerc), désactivées par défaut. Pour l’activer : Paramètres › Confidentialité et sécurité. Sinon, photographiez le dos (fiche › Couverture).')}</p>`}

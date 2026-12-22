@@ -286,7 +286,7 @@ function bookDims(b) {
 function book3D(b, x, yBottom, s, dimmed) {
   const {w: w0, h: h0, d: d0} = bookDims(b), w = w0 * s, h = h0 * s, d = Math.min(64, d0 * Math.max(s, .8)), supportZ = U.D - 8, backZ = supportZ - d;
   const col = colOf(b), tc = txtCol(col), side = shade(col, .62), deco = hash(b.id) % 3, loan = isLoaned(b);
-  const ph = CAM.photo && b.spineImg && !b.faceOut && !b.wish ? spineURL(b) : '';
+  const ph = CAM.photo && hasImg360(b, 'spineImg') && !b.faceOut && !b.wish ? spineURL(b) : '';
   const label = b.unknown ? '?' : (b.series && b.volume ? b.series : b.title);
   const cls = ['book', dimmed && 'dim', b.wish && 'ghost', loan && 'loaned', b.faceOut && 'face', b.unknown && 'unk', SEL.has(b.id) && 'sel'].filter(Boolean).join(' ');
   const front = b.faceOut
@@ -656,13 +656,16 @@ async function autoSort(key) {
    ===================================================================== */
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0;
+/* V3.60 : content peut être une fonction asynchrone ; elle n'est appelée qu'une fois l'emplacement choisi (le navigateur refuse
+   d'ouvrir la fenêtre d'enregistrement trop longtemps après le clic) */
 async function saveFile(name, content, mime, ext, desc) {
-  const blob = content instanceof Blob ? content : new Blob([content], {type: mime});
+  let blob = null; const make = async () => { if (!blob) { const c = typeof content === 'function' ? await content() : content; blob = c instanceof Blob ? c : new Blob([c], {type: mime}); } return blob; };
   if (window.showSaveFilePicker) {
     try { const h = await window.showSaveFilePicker({suggestedName: name, types: [{description: desc, accept: {[mime]: [ext]}}]});
-      const w = await h.createWritable(); await w.write(blob); await w.close(); return h.name; }
+      const w = await h.createWritable(); await w.write(await make()); await w.close(); return h.name; }
     catch (e) { if (e.name === 'AbortError') return null; }
   }
+  await make();
   if (IS_IOS && navigator.canShare) { try { const f = new File([blob], name, {type: mime}); if (navigator.canShare({files: [f]})) { await navigator.share({files: [f], title: name}); return name; } }
     catch (e) { if (e.name === 'AbortError') return null; } }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); return name;
@@ -737,8 +740,10 @@ function sorted(list) {
   return list.sort(S[F.sort] || S.title);
 }
 const visible = () => sorted(books.filter(b => passF(b) && matchQ(b, F.q)));
-function coverHTML(b, cls = 'cover') {
+/* V3.60 : lazy (catalogue, liste) = l'image n'est prise sur l'appareil qu'à l'approche de l'écran (fillImgs360 après l'insertion) */
+function coverHTML(b, cls = 'cover', lazy = false) {
   const col = colOf(b), tc = txtCol(col), ph = `<div class="${cls} phc" style="background:linear-gradient(150deg,${shade(col, 1.15)},${col} 45%,${shade(col, .6)});color:${tc}"><span class="pht">${esc(b.series || dispTitle(b))}</span>${b.volume ? `<span class="phv">${b.volume}</span>` : (b.series ? '' : '')}${(() => { if (!b.series || !b.title) return ''; const sub = b.title.replace(new RegExp('^' + b.series.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*[-–:]?\\s*', 'i'), '').replace(/^(tome|t\.?)\s*\d+\s*[-–:]?\s*/i, '').replace(/^\d+\s*[-–:]?\s*/, '').trim(); return sub && norm(sub) !== norm(b.series) ? `<span class="phs">${esc(sub)}</span>` : ''; })()}<span class="pha">${esc(b.author || '')}</span></div>`;
+  const h = lazy && refOf360(b, 'cover'); if (h && !IMGCACHE.has(h)) return `<img class="${cls}" data-h360="${h}" alt="" data-ph="${esc(ph)}" data-oe="ph">`;
   return b.cover ? `<img class="${cls}" loading="lazy" src="${esc(b.cover)}" alt="" data-ph="${esc(ph)}" data-oe="ph">` : ph;
 }
 function renderCat() {
@@ -746,15 +751,25 @@ function renderCat() {
   $('#stats').innerHTML = `<div class="stat"><b>${own.length}</b><span>ouvrages</span></div><div class="stat"><b>${new Set(own.map(b => (b.author || '').split(',')[0].trim()).filter(Boolean)).size}</b><span>auteurs</span></div><div class="stat"><b>${new Set(own.map(b => b.series).filter(Boolean)).size}</b><span>séries</span></div><div class="stat"><b>${own.filter(b => b.status === 'Lu').length}</b><span>lus</span></div><div class="stat g"><b>${val ? Math.round(val).toLocaleString('fr-FR') + ' €' : '—'}</b><span>valeur estimée</span></div>${un ? `<div class="stat k"><b>${un}</b><span>à identifier</span></div>` : ''}${wn ? `<div class="stat"><b>${wn}</b><span>souhaits</span></div>` : ''}${list.length !== books.length ? `<div class="stat"><b>${list.length}</b><span>résultats</span></div>` : ''}`;
   // V3.08 : le catalogue montre la même couverture que la fiche et la pièce 3D (avant : une couverture partagée par 2 tomes
   // était remplacée ici seulement par une couverture générée → décalage). Le doute est signalé dans « À vérifier » (js/74_v308.js).
-  $('#grid').innerHTML = list.map(b => `<div class="bk${b.wish ? ' ghost' : ''}" data-id="${b.id}"><div class="cv">${coverHTML(b)}</div><div class="t">${b.unknown ? '❓ ' : ''}${fmtIcon323(b)}${esc(b.series && b.volume ? b.series + ' – T' + b.volume : dispTitle(b))}</div><div class="a">${esc(b.author || '')}${b.year ? ' · ' + b.year : ''}</div></div>`).join('') || `<div class="empty" style="grid-column:1/-1">Aucun ouvrage</div>`;
+  $('#grid').innerHTML = list.map(b => `<div class="bk${b.wish ? ' ghost' : ''}" data-id="${b.id}"><div class="cv">${coverHTML(b, 'cover', true)}</div><div class="t">${b.unknown ? '❓ ' : ''}${fmtIcon323(b)}${esc(b.series && b.volume ? b.series + ' – T' + b.volume : dispTitle(b))}</div><div class="a">${esc(b.author || '')}${b.year ? ' · ' + b.year : ''}</div></div>`).join('') || `<div class="empty" style="grid-column:1/-1">Aucun ouvrage</div>`;
+  fillImgs360($('#grid'));
 }
+const setImg360 = im => { const h = im.dataset.h360; if (!h) return; im.removeAttribute('data-h360'); const u = imgURL360(h); if (u) im.src = u; else im.outerHTML = im.dataset.ph; };
+const IO360 = new Map(); // zone qui défile -> observateur (la marge d'avance ne compte que si c'est elle qui sert de repère)
+const scroller360 = el => { for (let p = el; p && p !== document.body && p !== document.documentElement; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowY)) return p; return null; };
+function fillImgs360(root) { const L = root.querySelectorAll('img[data-h360]'); if (!L.length) return;
+  if (typeof IntersectionObserver !== 'function') return L.forEach(setImg360);
+  const zone = scroller360(root); let io = IO360.get(zone);
+  if (!io) IO360.set(zone, io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); setImg360(e.target); } }), {root: zone, rootMargin: '800px 0px'}));
+  L.forEach(im => io.observe(im)); }
+addEventListener('beforeprint', () => document.querySelectorAll('img[data-h360]').forEach(setImg360));
 function renderList() {
   const list = visible();
   // V3.29 : sous 600 px de large, la liste devient des cartes (couverture, titre, auteur, série, statut, note, emplacement)
   const cards = typeof CARDS325 !== 'undefined' && CARDS325.matches; $('#tlist').classList.toggle('cards325', cards);
   if (cards) { $('#tlist').innerHTML = list.map(b => { const st = b.wish ? 'Souhait' : isLoaned(b) ? `Prêté – ${esc(b.loanTo || '')}${isLate(b) ? ' (retard)' : ''}` : esc(b.status || 'À lire');
-      return `<tr data-id="${b.id}" class="c325${b.wish ? ' wish' : ''}${SEL.has(b.id) ? ' chk' : ''}"><td class="cv325">${coverHTML(b)}</td><td class="tx325"><b>${fmtIcon323(b)}${esc(dispTitle(b))}</b>${b.unknown ? ' <span class="badge k">à identifier</span>' : ''}${b.author ? `<small>${esc(b.author)}</small>` : ''}${b.series ? `<small class="sr325">${esc(b.series + (b.volume ? ' – T' + b.volume : ''))}</small>` : ''}<small class="st325"><span>${st}</span>${b.rating ? `<span class="rt325" aria-label="${b.rating}/5">${'★'.repeat(b.rating)}</span>` : ''}</small>${b.caseId ? `<small class="lc325">${esc(locOf(b))}</small>` : ''}</td><td class="ck325"><input type="checkbox" data-chk="${b.id}" aria-label="Cocher" ${SEL.has(b.id) ? 'checked' : ''}></td></tr>`; }).join('') || `<tr><td class="empty">Aucun ouvrage</td></tr>`;
-    return renderListBar(); }
+      return `<tr data-id="${b.id}" class="c325${b.wish ? ' wish' : ''}${SEL.has(b.id) ? ' chk' : ''}"><td class="cv325">${coverHTML(b, 'cover', true)}</td><td class="tx325"><b>${fmtIcon323(b)}${esc(dispTitle(b))}</b>${b.unknown ? ' <span class="badge k">à identifier</span>' : ''}${b.author ? `<small>${esc(b.author)}</small>` : ''}${b.series ? `<small class="sr325">${esc(b.series + (b.volume ? ' – T' + b.volume : ''))}</small>` : ''}<small class="st325"><span>${st}</span>${b.rating ? `<span class="rt325" aria-label="${b.rating}/5">${'★'.repeat(b.rating)}</span>` : ''}</small>${b.caseId ? `<small class="lc325">${esc(locOf(b))}</small>` : ''}</td><td class="ck325"><input type="checkbox" data-chk="${b.id}" aria-label="Cocher" ${SEL.has(b.id) ? 'checked' : ''}></td></tr>`; }).join('') || `<tr><td class="empty">Aucun ouvrage</td></tr>`;
+    fillImgs360($('#tlist')); return renderListBar(); }
   $('#tlist').innerHTML = `<tr><th style="width:34px"></th><th data-s="title">Titre</th><th data-s="author">Auteur</th><th data-s="series">Série</th><th>Type</th><th>Genre</th><th>Éditeur</th><th data-s="year">Année</th><th data-s="price">Prix</th><th>Statut</th><th data-s="rating">Note</th><th data-s="shelf">Emplacement</th></tr>` +
     (list.map(b => `<tr data-id="${b.id}" class="${b.wish ? 'wish' : ''}${SEL.has(b.id) ? ' chk' : ''}"><td><input type="checkbox" data-chk="${b.id}" ${SEL.has(b.id) ? 'checked' : ''}></td><td>${fmtIcon323(b)}<b>${esc(dispTitle(b))}</b>${b.unknown ? ' <span class="badge k">à identifier</span>' : ''}</td><td>${esc(b.author)}</td><td>${esc(b.series ? b.series + (b.volume ? ' T' + b.volume : '') : '')}</td><td>${esc(b.type)}</td><td>${esc(b.genre)}</td><td>${esc(b.publisher)}</td><td>${b.year || ''}</td><td>${eur(b.price, b.priceSource)}</td><td>${b.wish ? 'Souhait' : isLoaned(b) ? `Prêté – ${esc(b.loanTo || '')}${isLate(b) ? ' (retard)' : ''}` : esc(b.status || 'À lire')}</td><td style="color:var(--gold2)">${'★'.repeat(b.rating || 0)}</td><td class="hint">${b.caseId ? esc(locOf(b)) : '—'}</td></tr>`).join('') || `<tr><td colspan="12" class="empty">Aucun ouvrage</td></tr>`);
   // V3.35 : colonnes facultatives vides pour tous les livres affichés = masquées (Série, Genre, Éditeur, Année, Prix)

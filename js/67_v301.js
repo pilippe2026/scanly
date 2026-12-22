@@ -10,7 +10,7 @@
 'use strict';
 const FOL301 = {seen: new Map(), q: new Set(), busy: false, timer: 0, done: 0, KEY: 'scanly_back301'};
 FOL301.on = () => localStorage.getItem(FOL301.KEY) !== '0';
-const cov301 = b => (b && b.cover ? (typeof ckey === 'function' ? ckey(b.cover) : String(b.cover).slice(-80)) : '');
+const cov301 = b => (b && hasImg360(b, 'cover') ? ckey(imgKey360(b, 'cover')) : '');
 function seed301() { try { books.forEach(b => FOL301.seen.set(b.id, cov301(b))); } catch (e) {} }
 /* chaque enregistrement de livre : couverture nouvelle ou changée → dos à chercher */
 { const o = DB.putMany.bind(DB);
@@ -18,8 +18,8 @@ function seed301() { try { books.forEach(b => FOL301.seen.set(b.id, cov301(b)));
     const r = await o(...arguments);
     try { if (st === 'books' && Array.isArray(a)) for (const b of a) {
       if (!b || !b.id) continue; const k = cov301(b), before = FOL301.seen.get(b.id); FOL301.seen.set(b.id, k);
-      if (k && k !== before && before !== undefined && !b.backCover && !b.wish && FOL301.on()) FOL301.q.add(b.id);
-      else if (k && before === undefined && !b.backCover && !b.wish && FOL301.on() && Date.now() - (+b.addedAt || 0) < 120000) FOL301.q.add(b.id);   // livre ajouté avec sa couverture
+      if (k && k !== before && before !== undefined && !hasImg360(b, 'backCover') && !b.wish && FOL301.on()) FOL301.q.add(b.id);
+      else if (k && before === undefined && !hasImg360(b, 'backCover') && !b.wish && FOL301.on() && Date.now() - (+b.addedAt || 0) < 120000) FOL301.q.add(b.id);   // livre ajouté avec sa couverture
     } } catch (e) {}
     if (FOL301.q.size) { clearTimeout(FOL301.timer); FOL301.timer = setTimeout(() => IA.inBg(run301), 1200);   /* V3.28 : fond */ }
     return r; }; }
@@ -28,7 +28,7 @@ async function run301() {
   try {
     while (FOL301.q.size) {
       const id = FOL301.q.values().next().value; FOL301.q.delete(id);
-      const b = books.find(x => x.id === id); if (!b || b.backCover || !b.cover) continue;
+      const b = books.find(x => x.id === id); if (!b || hasImg360(b, 'backCover') || !hasImg360(b, 'cover')) continue;
       if (typeof DOS300 !== 'undefined' && DOS300.busy) { FOL301.q.add(id); await sleep(1500); continue; }
       let r = null;
       if (typeof find300 === 'function' && i13of300(b)) { try { r = await find300(b, {ai: !!cfg.key}); } catch (e) { r = null; } }
