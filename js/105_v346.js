@@ -50,8 +50,8 @@ const link346 = p => location.origin + location.pathname + '#j346=' + p;
 function payload346(text) { const s = String(text || '').trim(), m = s.match(/[#&?]j346=([A-Za-z0-9_-]{40,})/); if (m) return m[1]; return /^[A-Za-z0-9_-]{60,}$/.test(s) ? s : ''; }
 
 /* ---------- QR code (encodeur ZXing déjà fourni pour les codes-barres, chargé à la demande) ---------- */
-async function qrImg346(text) {
-  const Z = await loadZX79(), q = Z.QRCodeEncoder.encode(text, Z.QRCodeDecoderErrorCorrectionLevel.M), m = q.getMatrix(), n = m.getWidth(), quiet = 4, sc = Math.max(4, Math.ceil(400 / (n + 2 * quiet)));
+async function qrImg346(text) { // V3.62 : niveau L (écran net) = cases plus grandes, plus faciles à lire
+  const Z = await loadZX79(), q = Z.QRCodeEncoder.encode(text, Z.QRCodeDecoderErrorCorrectionLevel.L), m = q.getMatrix(), n = m.getWidth(), quiet = 4, sc = Math.max(4, Math.ceil(400 / (n + 2 * quiet)));
   const c = document.createElement('canvas'); c.width = c.height = (n + 2 * quiet) * sc; const g = c.getContext('2d');
   g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#000';
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (m.get(x, y) === 1) g.fillRect((x + quiet) * sc, (y + quiet) * sc, sc, sc);
@@ -73,7 +73,7 @@ async function share346() {
     <div class="btns"><button type="button" class="btn s" id="qrCopy346">${esc(t346('Copier le lien (ordinateur sans caméra)'))}</button><button type="button" class="btn s" data-close>${esc(t346('Terminé'))}</button></div>
     <p class="hint">${esc(t346('Valable 10 minutes. Fermer cette fenêtre efface le QR code. Si quelqu’un d’autre a pu voir le QR code et le code, créez un nouveau jeton sur GitHub et remplacez-le dans les Paramètres.'))}${typeof tokenWarn26 === 'function' ? tokenWarn26() : ''}</p></div>`, 'sm');
   let payload = '';
-  try { payload = await seal346({o: SY.owner, r: SY.repo, t: SY.token, e: exp, f: SY.device}, code);
+  try { payload = await seal346({o: SY.owner, r: SY.repo, t: SY.token, e: exp, f: SY.device, x: Math.floor((+localStorage.getItem('scanly_ghexp362') || 0) / 864e5) || undefined}, code);
     const src = await qrImg346(link346(payload)), box = document.getElementById('qrBox346'); if (!box) return;
     box.innerHTML = `<img id="qrImg346" src="${src}" alt="${esc(t346('QR code pour rejoindre la bibliothèque'))}">`; }
   catch (e) { const box = document.getElementById('qrBox346'); if (box) box.textContent = t346('Le QR code n’a pas pu être créé.') + ' ' + (e.message || ''); return; }
@@ -134,6 +134,7 @@ function join346(pre) {
     P.done = true;
     const dev = (document.getElementById('jnDev346')?.value || '').trim();
     localStorage.setItem('scanly_gh_owner', d.o); localStorage.setItem('scanly_gh_repo', d.r || 'scanly-data'); localStorage.setItem('scanly_gh_token', d.t);
+    if (d.x > 0) localStorage.setItem('scanly_ghexp362', String(d.x * 864e5)); else localStorage.removeItem('scanly_ghexp362'); // V3.62 : fin de validité de la clé
     if (dev) localStorage.setItem('scanly_device', dev); localStorage.setItem('scanly_sync_auto', '1'); localStorage.setItem('scanly_join346', JSON.stringify({date: Date.now(), from: d.f || ''}));
     SY.branch = null; syncPill(); closeModal();
     toast(t346('Appareil relié à la bibliothèque familiale') + (d.f ? ' (' + d.f + ')' : '') + '. ' + t346('Récupération en cours…'), 6000);
@@ -149,7 +150,7 @@ function pane346() {
   const on = syncOn();
   el.innerHTML = on
     ? `<button type="button" class="btn g" id="qr346">📱 ${esc(t346('Ajouter un appareil (QR code)'))}</button><span class="hint">${esc(t346('Reliez un autre appareil sans retaper le jeton : il lit ce QR code.'))}</span>`
-    : `<button type="button" class="btn p" id="jn346">📷 ${esc(t346('Rejoindre une bibliothèque (QR code)'))}</button><span class="hint">${esc(t346('Un autre appareil a déjà la bibliothèque ? Lisez son QR code au lieu de saisir le jeton.'))}</span>`;
+    : `<button type="button" class="btn g" id="su362">🧭 ${esc(t346('Relier cet appareil (pas à pas)'))}</button><span class="hint">${esc(t346('Premier appareil de la famille : trois étapes guidées, une seule fois.'))}</span><button type="button" class="btn p" id="jn346">📷 ${esc(t346('Rejoindre une bibliothèque (QR code)'))}</button><span class="hint">${esc(t346('Un autre appareil a déjà la bibliothèque ? Lisez son QR code au lieu de saisir le jeton.'))}</span>`;
 }
 document.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('#qr346,#jn346'); if (!t) return; if (t.id === 'qr346') share346(); else join346(); });
 
