@@ -1,0 +1,7 @@
+SCANIBOOK V3.61 — Recherche fluide et journal des erreurs
+
+- Recherche : la pièce n'est plus redessinée à chaque lettre ; les livres trouvés sont mis en valeur, les autres estompés, sans à-coup.
+- Catalogue et Liste de plus de 400 livres : les premiers livres apparaissent aussitôt, la suite se complète toute seule.
+- Nouveau « Journal des erreurs » dans Paramètres › Aide et à propos : copier, enregistrer ou effacer. Il reste sur l'appareil, les clés et jetons sont masqués.
+- Aide mise à jour (journal, fluidité).
+- Corrigé : les livres sans meuble (« Non rangés ») sont de nouveau visibles dans la pièce ; ils y manquaient depuis la V3.38.

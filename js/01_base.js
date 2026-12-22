@@ -7,7 +7,26 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '3.60';
+const VERSION = '3.61';
+/* V3.61 : journal des erreurs, gardé sur cet appareil seulement (jamais envoyé ni synchronisé), lu dans Paramètres › Aide et à propos
+   (js/112_v361.js). Placé ici pour noter aussi les erreurs du démarrage. Les clés et jetons sont masqués avant d'être écrits. */
+const LOG361 = {KEY: 'scanly_journal361', MAX: 60, list: null, busy: false,
+  load() { if (!this.list) { try { this.list = JSON.parse(localStorage.getItem(this.KEY) || '[]'); } catch (e) {} if (!Array.isArray(this.list)) this.list = []; } return this.list; },
+  clean: s => String(s == null ? '' : s).replace(/data:[a-z]+\/[^\s"')]{40,}/gi, 'data:…').replace(/(github_pat_|gh[a-z]_|sk-ant-|AIza)[\w-]+/g, '$1…').replace(/([?&](?:key|token|access_token|code)=)[^&\s"')]+/gi, '$1…').replace(/(Bearer|token)\s+[\w.-]{12,}/gi, '$1 …').replace(/#[^\s"')]{40,}/g, '#…'),
+  add(kind, err, where) {
+    if (this.busy) return; this.busy = true;
+    try { const msg = this.clean(err && err.message ? (err.name && err.name !== 'Error' ? err.name + ' : ' : '') + err.message : err).slice(0, 300); if (!msg.trim() || /ResizeObserver loop/.test(msg)) return;
+      const st = this.clean(where || (err && err.stack ? String(err.stack).split('\n').filter(l => /:\d+:\d+/.test(l)).slice(0, 4).map(l => l.trim().replace(/https?:\/\/[^\s()]*\//g, '')).join(' < ') : '')).slice(0, 400);
+      const L = this.load(), old = L.find(x => x.m === msg && x.k === kind && x.v === VERSION);
+      if (old) { old.n = (old.n || 1) + 1; old.t = Date.now(); if (st) old.w = st; L.splice(L.indexOf(old), 1); L.push(old); }
+      else L.push({t: Date.now(), v: VERSION, k: kind, m: msg, w: st, p: (document.querySelector('.view.on') || {id: ''}).id.slice(2), n: 1});
+      if (L.length > this.MAX) L.splice(0, L.length - this.MAX);
+      localStorage.setItem(this.KEY, JSON.stringify(L)); } catch (e) {} finally { this.busy = false; } },
+  clear() { this.list = []; try { localStorage.removeItem(this.KEY); } catch (e) {} }};
+addEventListener('error', e => { if (e.message) LOG361.add('erreur', e.error || e.message, e.error ? '' : String(e.filename || '').split('/').pop() + ':' + e.lineno); });
+addEventListener('unhandledrejection', e => { const r = e.reason; if (r && r.name === 'AbortError') return; LOG361.add('erreur', r || 'Promesse refusée'); });
+// erreurs déjà rattrapées par l'application (« SCANIBOOK … » dans la console) : notées comme avertissements
+{ const w = console.warn; console.warn = function (...a) { try { if (/^SCANIBOOK/.test(String(a[0]))) { const er = a.find(x => x instanceof Error); LOG361.add('avertissement', a.map(x => x instanceof Error ? x.message : typeof x === 'object' ? '' : String(x)).filter(Boolean).join(' '), er && er.stack ? String(er.stack).split('\n').filter(l => /:\d+:\d+/.test(l)).slice(0, 3).map(l => l.trim().replace(/https?:\/\/[^\s()]*\//g, '')).join(' < ') : ''); } } catch (e) {} return w.apply(console, a); }; }
 /* V3.25 : politique de sécurité (CSP, index.html) : plus d'attribut onerror="…" dans le HTML produit.
    <img data-oe="rm"> disparaît si l'image ne charge pas ; <img data-oe="ph" data-ph="…"> est remplacée par son HTML de secours. */
 document.addEventListener('error', e => { const t = e.target; if (!t || t.tagName !== 'IMG' || !t.dataset) return;
@@ -726,7 +745,11 @@ Ouvrages : ${JSON.stringify(input)}`;
 }
 
 /* ---------- Filtres ---------- */
-function matchQ(b, q) { if (!q) return true; return norm([b.title, b.author, b.series, b.publisher, b.genre, b.isbn, b.notes, b.loanTo].join(' ')).includes(norm(q)); }
+/* V3.61 : le texte simplifié de chaque livre est gardé tant que sa fiche ne change pas (avant : refait à chaque lettre, plusieurs fois) */
+const HAY361 = new WeakMap(), QN361 = {q: null, n: ''};
+function matchQ(b, q) { if (!q) return true; if (QN361.q !== q) { QN361.q = q; QN361.n = norm(q); }
+  const raw = [b.title, b.author, b.series, b.publisher, b.genre, b.isbn, b.notes, b.loanTo].join(' '); let h = HAY361.get(b);
+  if (!h || h.raw !== raw) HAY361.set(b, h = {raw, n: norm(raw)}); return h.n.includes(QN361.n); }
 function passF(b) { return (!F.type || b.type === F.type) && (!F.status || (F.status === '__wish' ? b.wish : F.status === '__unk' ? b.unknown : !b.wish && (b.status || 'À lire') === F.status)) && (!F.author || (b.author || '').split(',').map(a => a.trim()).includes(F.author)) && (!F.genre || b.genre === F.genre) && (!F.format || fmtOf323(b) === F.format); }
 const caseOf = b => b && b.caseId && cases.some(c => c.id === b.caseId) ? b.caseId : NONE;
 
