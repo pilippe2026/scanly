@@ -138,6 +138,10 @@ if (typeof themes51 === 'function') {
       dec.steps.push({s317: true, x: 'Si la vue d’ensemble fait malgré tout redémarrer l’application, SCANIBOOK se rouvre sur un meuble (plus de redémarrages en boucle ni de message « Un problème récurrent est survenu »), et la vue d’ensemble est ensuite dessinée en version la plus légère sur cet appareil.'});
       dec.v = [...new Set([...(dec.v || []), '3.17'])];
     }
+    if (dec && dec.steps && !dec.steps.some(s => s.s364)) {
+      dec.steps.push({s364: true, x: 'Vue d’ensemble : les planches et les étiquettes d’étagère sont à l’échelle des livres, et les livres « Non rangés » sont répartis sur toutes les étagères pour que tout reste lisible. Cette répartition ne change pas leur rangement.', prep: async () => { if (typeof view51 === 'function') await view51('lib'); }, sel: ['#caseBar', '#viewport']});
+      dec.v = [...new Set([...(dec.v || []), '3.64'])];
+    }
     return T;
   });
 }
