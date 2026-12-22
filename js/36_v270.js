@@ -95,7 +95,7 @@ const J70 = (() => {
   async function apply(g) {
     const ops = [...g.ops.values()], dbo = ops.filter(o => o.st !== 'ls'), lso = ops.filter(o => o.st === 'ls'), inv = new Map();
     const stores = [...new Set(dbo.map(o => o.st))];
-    if (stores.length) await new Promise((res, rej) => {
+    if (stores.length) await new Promise((res, rej) => { try { SY.rev++; } catch (e) {} // V3.59 : comptée dès le début
       const t = DB.db.transaction(stores, 'readwrite'); t._j70 = true;
       dbo.forEach(o => { const s = t.objectStore(o.st), r = oGet.call(s, o.id);
         r.onsuccess = () => inv.set(o.k, {k: o.k, st: o.st, id: o.id, b: r.result === undefined ? null : r.result, n: sizeOf(r.result)});

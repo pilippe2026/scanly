@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '3.58';
+const VERSION = '3.59';
 /* V3.25 : politique de sécurité (CSP, index.html) : plus d'attribut onerror="…" dans le HTML produit.
    <img data-oe="rm"> disparaît si l'image ne charge pas ; <img data-oe="ph" data-ph="…"> est remplacée par son HTML de secours. */
 document.addEventListener('error', e => { const t = e.target; if (!t || t.tagName !== 'IMG' || !t.dataset || !t.dataset.oe) return;
@@ -286,8 +286,10 @@ const DB = {
   delMany(st, ids) { return this.run(st, 'readwrite', s => { ids.forEach(id => s.delete(id)); }); },
   clear(st) { return this.run(st, 'readwrite', s => s.clear()); },
   /* remplace TOUTE la bibliothèque en une seule transaction : en cas de coupure, rien n'est à moitié écrit */
-  async replaceAll(data) { const prepared = {}, imgs = new Map();
+  /* V3.59 : guard() est appelé juste avant d'écrire, sans aucune attente entre les deux ; false = on n'écrit rien et on renvoie false */
+  async replaceAll(data, guard) { const prepared = {}, imgs = new Map();
     for (const st of IMG_STORES) { const p = await this.prep(st, data[st] || []); prepared[st] = p.rows; p.imgs.forEach((v, k) => imgs.set(k, v)); }
+    if (guard && !guard()) return false;
     return this.tx([...IMG_STORES, 'imgs'], 'readwrite', t => { this.writeImgs(t, imgs); for (const st of IMG_STORES) { const s = t.objectStore(st); s.clear(); prepared[st].forEach(o => s.put(o)); } }); },
   /* conversion unique des fiches enregistrées avant la V2.26 (images incluses dans la fiche) */
   async migrateImgs() { let n = 0;

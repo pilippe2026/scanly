@@ -16,7 +16,8 @@ const SY = {
   get device() { return localStorage.getItem('scanly_device') || (/iPhone/.test(navigator.userAgent) ? 'iPhone' : /iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'iPad' : /Mac/.test(navigator.platform) ? 'Mac' : /Win/.test(navigator.platform) ? 'PC' : 'Appareil'); },
   get last() { try { return JSON.parse(localStorage.getItem('scanly_sync_last') || 'null'); } catch (e) { return null; } },
   set last(v) { localStorage.setItem('scanly_sync_last', JSON.stringify(v)); },
-  get dirty() { return localStorage.getItem('scanly_sync_dirty') === '1'; }, set dirty(v) { localStorage.setItem('scanly_sync_dirty', v ? '1' : '0'); syncPill(); },
+  get dirty() { return localStorage.getItem('scanly_sync_dirty') === '1'; }, set dirty(v) { if (v) this.rev++; localStorage.setItem('scanly_sync_dirty', v ? '1' : '0'); syncPill(); },
+  rev: 0, writes: new Set(), // V3.59 : voir « modifications pendant une synchronisation »
   busy: false, mute: 0, timer: 0, branch: null, err: ''
 };
 const syncOn = () => !!(SY.owner && SY.repo && SY.token);
@@ -34,7 +35,7 @@ async function sha1(s) { const d = await crypto.subtle.digest('SHA-1', new TextE
 const isImg = v => typeof v === 'string' && v.startsWith('data:image') && v.length > 600;
 async function extern(o, imgs) { // remplace les images par leur empreinte
   if (Array.isArray(o)) return Promise.all(o.map(v => extern(v, imgs)));
-  if (isImg(o)) { const h = await sha1(o); imgs.set(h, o); return TAG + h; }
+  if (isImg(o)) { const h = await imgSha359(o); imgs.set(h, o); return TAG + h; }
   if (o && typeof o === 'object') { const r = {}; for (const k of Object.keys(o)) r[k] = await extern(o[k], imgs); return r; }
   return o;
 }
@@ -44,12 +45,49 @@ function intern(o, imgs) {
   if (o && typeof o === 'object') { const r = {}; for (const k of Object.keys(o)) r[k] = intern(o[k], imgs); return r; }
   return o;
 }
+/* =====================================================================
+   V3.59 – MODIFICATIONS PENDANT UNE SYNCHRONISATION
+   Avant : un livre modifié pendant un envoi était marqué « déjà envoyé » ; modifié pendant une récupération ou une
+   fusion, il était remplacé par l'ancienne version, sans message.
+   SY.rev augmente à chaque modification (au début de l'écriture, puis à la fin) ; SY.writes = écritures en cours.
+   Un envoi ou une récupération note SY.rev au départ : s'il a changé à l'arrivée, il y a eu une modification entre-temps.
+   ===================================================================== */
+async function settle359() { // attend les écritures en cours, puis laisse saveBook() ranger la fiche dans « books »
+  do { await Promise.allSettled([...SY.writes]); await new Promise(r => setTimeout(r, 0)); } while (SY.writes.size);
+}
+function pushLater359() { if (!syncOn() || !SY.auto) return; clearTimeout(SY.timer); SY.timer = setTimeout(() => syncPush(), 20000); }
+/* fin d'une synchronisation : ce qui a changé depuis « rev » reste à envoyer */
+function done359(rev) { SY.dirty = SY.rev !== rev; if (SY.dirty) pushLater359(); }
+/* Remplace la bibliothèque par « target » en gardant ce qui a été modifié depuis « base » (instantané de cet appareil
+   au début de la récupération, quand SY.rev valait « rev »). Renvoie {ok, edited, rev}. */
+async function applyKeep359(target, imgs, base, rev, why) {
+  let edited = false;
+  for (let i = 0; i < 10; i++) {
+    const r = await applyCore311(intern(target, imgs), i ? '' : why, () => SY.rev === rev);
+    if (r !== 'edited') return {ok: r, edited, rev};
+    edited = true; const now = await snapshot(); rev = now.rev; now.imgs.forEach((v, k) => imgs.set(k, v));
+    target = mergeCore311(base, now.core, target).core; base = now.core;
+  }
+  throw new Error(T28('Des modifications sont en cours : la synchronisation reprendra ensuite'));
+}
+const SHA359 = new Map(); // empreintes déjà calculées pendant cette synchronisation (vidé à la fin)
+async function imgSha359(s) { let h = SHA359.get(s); if (!h) { h = await sha1(s); SHA359.set(s, h); } return h; }
+/* Instantané de ce qui est ENREGISTRÉ (les 4 listes lues en une seule fois, dans une même transaction) et du numéro
+   de modification qui lui correspond : une modification est soit dans l'instantané, soit comptée après « rev ». */
 async function snapshot() {
-  const imgs = new Map(), trash = await DB.all('trash').catch(() => []);
+  let rev, raw, seriesMeta;
+  for (let i = 0; i < 20; i++) {
+    await settle359(); rev = SY.rev; seriesMeta = JSON.parse(JSON.stringify(SMETA)); raw = {};
+    await DB.tx([...IMG_STORES], 'readonly', t => { IMG_STORES.forEach(st => { t.objectStore(st).getAll().onsuccess = e => { raw[st] = e.target.result; }; }); });
+    if (SY.rev === rev) break; raw = null;
+  }
+  if (!raw) throw new Error(T28('Des modifications sont en cours : la synchronisation reprendra ensuite'));
+  const imgs = new Map(), L = {}; for (const st of IMG_STORES) L[st] = await DB.resolve(raw[st]);
+  L.cases.sort((a, b) => a.createdAt - b.createdAt);
   const core = {app: 'SCANLY', version: VERSION, date: new Date().toISOString(), device: SY.device,
-    books: await extern(books, imgs), cases: await extern(cases, imgs), imports: await extern(imports, imgs), trash: await extern(trash, imgs),
-    seriesMeta: SMETA, settings: {theme: localStorage.getItem('scanly_theme') || '', ghost: localStorage.getItem('scanly_ghost'), photo: localStorage.getItem('scanly_photo'), types: [...TYPES], genres323: [...GENRES], readers27: localStorage.getItem('scanly_readers27'), goal27: localStorage.getItem('scanly_goal27'), contacts85: localStorage.getItem('scanly_contacts85'), prof339: localStorage.getItem('scanly_prof339')}};
-  return {core, imgs};
+    books: await extern(L.books, imgs), cases: await extern(L.cases, imgs), imports: await extern(L.imports, imgs), trash: await extern(L.trash, imgs),
+    seriesMeta, settings: {theme: localStorage.getItem('scanly_theme') || '', ghost: localStorage.getItem('scanly_ghost'), photo: localStorage.getItem('scanly_photo'), types: [...TYPES], genres323: [...GENRES], readers27: localStorage.getItem('scanly_readers27'), goal27: localStorage.getItem('scanly_goal27'), contacts85: localStorage.getItem('scanly_contacts85'), prof339: localStorage.getItem('scanly_prof339')}};
+  return {core, imgs, rev};
 }
 async function headInfo() { // dernier envoi présent sur GitHub
   if (!SY.branch) { const rp = await gh(''); SY.branch = rp.default_branch || 'main'; SY.private = rp.private; }
@@ -71,7 +109,7 @@ async function syncPush(force = false) {
     if (h.empty) { await gh(`/contents/${DIR}/LISEZMOI.md`, 'PUT', {message: 'SCANLY : création du stockage', content: b64utf8('Stockage des données SCANLY (ne pas modifier à la main).\n')}); h = await headInfo(); }
     if (!force && h.hasData && SY.last && h.sha !== SY.last.sha) { SY.busy = false; syncPill(); return syncConflict(h); }
     if (!force && h.hasData && !SY.last && (books.length || cases.length)) { SY.busy = false; syncPill(); return syncConflict(h); }
-    const {core, imgs} = await snapshot(), tree = await gh(`/git/trees/${h.tree}?recursive=1`), have = new Set(tree.tree.map(t => t.path));
+    const {core, imgs, rev} = await snapshot(), tree = await gh(`/git/trees/${h.tree}?recursive=1`), have = new Set(tree.tree.map(t => t.path));
     const todo = [...imgs.keys()].filter(k => !have.has(IMGP + k + '.txt')), entries = []; let n = 0;
     await pool(todo, 4, async k => { const bl = await gh('/git/blobs', 'POST', {content: imgs.get(k), encoding: 'utf-8'}); entries.push({path: IMGP + k + '.txt', mode: '100644', type: 'blob', sha: bl.sha}); n++; syncMsg(`<span class="spin"></span> Envoi des images ${n}/${todo.length}…`); });
     if (entries.length < todo.length) throw new Error('certaines images n\'ont pas pu être envoyées, réessaie');
@@ -79,39 +117,42 @@ async function syncPush(force = false) {
     const nt = await gh('/git/trees', 'POST', {base_tree: h.tree, tree: entries});
     const date = new Date().toISOString(), cm = await gh('/git/commits', 'POST', {message: `SCANLY · ${SY.device} · ${date} · ${books.filter(b => !b.wish).length} livres`, tree: nt.sha, parents: [h.sha]});
     await gh('/git/refs/heads/' + SY.branch, 'PATCH', {sha: cm.sha, force: false});
-    SY.last = {sha: cm.sha, date, device: SY.device}; SY.dirty = false;
+    SY.last = {sha: cm.sha, date, device: SY.device}; done359(rev); // V3.59 : une modification faite après l'instantané reste à envoyer
     syncMsg(`Envoyé : ${books.filter(b => !b.wish).length} livres, ${todo.length} nouvelle(s) image(s)`); toast('☁ Bibliothèque envoyée', 2500);
   } catch (e) { SY.err = e.message; syncMsg('⚠ ' + esc(e.message)); toast('Synchronisation : ' + e.message, 6000); }
-  SY.busy = false; syncPill(); renderSyncInfo();
+  SHA359.clear(); SY.busy = false; syncPill(); renderSyncInfo();
 }
 async function syncPull(h) {
   if (!syncOn() || SY.busy) return; SY.busy = true; SY.err = ''; syncPill(); syncMsg('<span class="spin"></span> Récupération…');
   try {
+    const {core: before, imgs: local, rev} = await snapshot(); // V3.59 : état de départ ; toutes ses images (couvertures comprises) sont réutilisées
     h = h || await headInfo(); if (!h.hasData) throw new Error('aucune bibliothèque sur GitHub pour l\'instant : fais d\'abord « Envoyer » depuis l\'appareil principal');
     const tree = await gh(`/git/trees/${h.tree}?recursive=1`), map = new Map(tree.tree.map(t => [t.path, t.sha]));
     const core = JSON.parse(utf8b64((await gh('/git/blobs/' + map.get(DIR + '/core.json'))).content));
     const need = new Set(); JSON.stringify(core, (k, v) => { if (typeof v === 'string' && v.startsWith(TAG)) need.add(v.slice(TAG.length)); return v; });
-    const local = new Map(); for (const v of [...books, ...imports].flatMap(o => [o.spineImg, o.spineOrig, ...(o.photos || []), ...(o.hd || [])]).filter(isImg)) { const k = await sha1(v); if (need.has(k)) local.set(k, v); }
     const todo = [...need].filter(k => !local.has(k) && map.has(IMGP + k + '.txt')); let n = 0;
     await pool(todo, 5, async k => { const bl = await gh('/git/blobs/' + map.get(IMGP + k + '.txt')); local.set(k, utf8b64(bl.content)); n++; syncMsg(`<span class="spin"></span> Images ${n}/${todo.length}…`); });
-    const d = intern(core, local);
-    if (!await applyCore311(d, 'Avant récupération depuis un autre appareil')) { SY.busy = false; syncPill(); return; }
-    SY.last = {sha: h.sha, date: h.date, device: h.device}; SY.dirty = false;
+    const res = await applyKeep359(core, local, before, rev, 'Avant récupération depuis un autre appareil');
+    if (!res.ok) { SHA359.clear(); SY.busy = false; syncPill(); return; }
+    SY.last = {sha: h.sha, date: h.date, device: h.device};
+    if (res.edited) { SY.dirty = true; pushLater359(); } else done359(res.rev);
     syncMsg(`Récupéré : ${books.filter(b => !b.wish).length} livres (envoyés depuis ${esc(h.device)})`); toast(`☁ Bibliothèque récupérée depuis ${h.device}`, 3500);
   } catch (e) { SY.err = e.message; syncMsg('⚠ ' + esc(e.message)); toast('Synchronisation : ' + e.message, 6000); }
-  SY.busy = false; syncPill(); renderSyncInfo();
+  SHA359.clear(); SY.busy = false; syncPill(); renderSyncInfo();
 }
 /* V3.11 : écrit une bibliothèque complète (déjà « internée ») sur cet appareil, après un point de restauration */
-async function applyCore311(d, why) {
-  if (!await safetyPoint18(why)) return false;
-  SY.mute++;
-  try { await DB.replaceAll(d); } finally { SY.mute--; } // V2.26 : une seule transaction, jamais de bibliothèque à moitié écrite
+/* V3.59 : guard() = « rien n'a été modifié ici entre-temps », vérifié juste avant l'écriture ; sinon rien n'est écrit et on renvoie
+   'edited'. Une modification faite pendant l'écriture passe après elle (file d'attente d'IndexedDB) : elle est gardée. */
+async function applyCore311(d, why, guard) {
+  if (why && !await safetyPoint18(why)) return false;
+  if (await DB.replaceAll(d, guard) === false) return 'edited'; // V2.26 : une seule transaction, jamais de bibliothèque à moitié écrite
   if (d.seriesMeta) { SMETA = d.seriesMeta; localStorage.setItem('scanly_series', JSON.stringify(SMETA)); }
   if (d.settings?.theme && THEMES[d.settings.theme]) { theme = d.settings.theme; localStorage.setItem('scanly_theme', theme); }
   if (Array.isArray(d.settings?.types)) applyTypesSetting20(d.settings.types); if (Array.isArray(d.settings?.genres323)) applyGenresSetting323(d.settings.genres323);
   for (const k of ['readers27', 'goal27', 'contacts85', 'prof339']) if (typeof d.settings?.[k] === 'string') localStorage.setItem('scanly_' + k, d.settings[k]); // V2.27 : lecteurs et objectifs
   UNDO.stack = []; UNDO.redo = []; persistUndo(); SEL.clear();
-  await load(); rt = activeTheme(); applyTheme(); renderAll(); renderRoom(true);
+  for (let i = 0, r; i < 5; i++) { r = SY.rev; await load(); if (SY.rev === r && !SY.writes.size) break; await settle359(); } // modifié pendant la relecture : on relit
+  rt = activeTheme(); applyTheme(); renderAll(); renderRoom(true);
   return true;
 }
 /* =====================================================================
@@ -169,13 +210,12 @@ async function syncMerge(h) {
     h = h || await headInfo();
     const remote = await readCore311(h.sha); if (!remote.core) throw new Error('version distante illisible');
     let base = null; if (SY.last && SY.last.sha) try { base = (await readCore311(SY.last.sha)).core; } catch (e) { base = null; }
-    const {core: local, imgs} = await snapshot();
+    const {core: local, imgs, rev} = await snapshot();
     const {core: merged, st} = mergeCore311(base, local, remote.core);
     const need = new Set(); JSON.stringify(merged, (k, v) => { if (typeof v === 'string' && v.startsWith(TAG)) need.add(v.slice(TAG.length)); return v; });
     const todo = [...need].filter(k => !imgs.has(k) && remote.map.has(IMGP + k + '.txt')); let n = 0;
     await pool(todo, 5, async k => { const bl = await gh('/git/blobs/' + remote.map.get(IMGP + k + '.txt')); imgs.set(k, utf8b64(bl.content)); n++; syncMsg(`<span class="spin"></span> Images ${n}/${todo.length}…`); });
-    const d = intern(merged, imgs);
-    if (!await applyCore311(d, 'Avant fusion avec ' + h.device)) { SY.busy = false; syncPill(); return; }
+    if (!(await applyKeep359(merged, imgs, local, rev, 'Avant fusion avec ' + h.device)).ok) { SHA359.clear(); SY.busy = false; syncPill(); return; }
     SY.last = {sha: h.sha, date: h.date, device: h.device}; SY.merge311 = {date: new Date().toISOString(), device: h.device, ...st};
     try { localStorage.setItem('scanly_merge311', JSON.stringify(SY.merge311)); } catch (e) {}
     ok = true;
@@ -186,8 +226,8 @@ async function syncMerge(h) {
     if (st.conflicts) parts.push(T28(`${st.conflicts} champ(s) changé(s) des deux côtés : valeur de cet appareil gardée`));
     toast('☁ ' + T28('Versions fusionnées') + (parts.length ? ' : ' + parts.join(' · ') : ''), 6000);
   } catch (e) { SY.err = e.message; syncMsg('⚠ ' + esc(e.message)); toast('Synchronisation : ' + e.message, 6000); }
-  SY.busy = false; syncPill(); renderSyncInfo();
-  if (ok) { SY.dirty = true; await syncPush(true); } // la fusion part tout de suite (son parent est la version distante)
+  SHA359.clear(); SY.busy = false; syncPill(); renderSyncInfo();
+  if (ok) { SY.dirty = true; await syncPush(); } // la fusion part tout de suite ; si un autre appareil a encore envoyé entre-temps, on fusionne de nouveau (V3.59)
   else if (h && h.sha) syncConflictChoice(h); // en cas d'échec, l'ancien choix manuel reste possible
 }
 function syncConflict(h) { return syncMerge(h); }
@@ -214,8 +254,11 @@ async function syncBoot() {
   } catch (e) { SY.err = e.message; syncPill(); }
 }
 /* toute modification enregistrée -> envoi automatique 20 s plus tard */
-['put', 'putMany', 'del', 'delMany', 'clear'].forEach(m => { const f = DB[m].bind(DB); DB[m] = async (...a) => { const r = await f(...a);
-  if (!SY.mute && ['books', 'cases', 'imports', 'trash'].includes(a[0])) { SY.dirty = true; if (syncOn() && SY.auto) { clearTimeout(SY.timer); SY.timer = setTimeout(() => syncPush(), 20000); } } return r; }; });
+['put', 'putMany', 'del', 'delMany', 'clear'].forEach(m => { const f = DB[m].bind(DB); DB[m] = async (...a) => {
+  if (SY.mute || !['books', 'cases', 'imports', 'trash'].includes(a[0])) return f(...a);
+  SY.rev++; const w = f(...a); SY.writes.add(w); // V3.59 : comptée dès le début de l'écriture
+  let r; try { r = await w; } finally { SY.writes.delete(w); }
+  SY.dirty = true; pushLater359(); return r; }; });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SY.dirty && syncOn() && SY.auto && !SY.busy) { clearTimeout(SY.timer); syncPush(); } });
 function renderSyncInfo() { const el = $('#syInfo'); if (!el) return; const L = SY.last;
   el.innerHTML = !syncOn() ? 'Non configurée.' : `${SY.private === false ? '<b style="color:var(--ko)">⚠ Ce dépôt est PUBLIC : rendez-le privé (Settings › General › Change visibility).</b><br>' : ''}Cet appareil : <b>${esc(SY.device)}</b> · ${L ? `dernière synchro le ${new Date(L.date).toLocaleString('fr-FR')} (${esc(L.device)})` : 'jamais synchronisé'}${SY.dirty ? ' · <b>modifications à envoyer</b>' : ''}${merge311Info()}${tokenWarn26()}`; }
