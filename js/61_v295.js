@@ -19,7 +19,7 @@ const t95 = s => T28(s);
 /* livres concernés : ceux de la liste « Sans couverture » (avec la recherche en cours) */
 function list95() {
   const q = textNorm18(REVIEW18.q || ''), hit = b => !q || textNorm18([b.title, b.author, b.series, b.isbn].join(' ')).includes(q);
-  return sorted(books.filter(b => !b.wish && !b.cover && !b.coverManual && (b.title || b.isbn) && hit(b) && reviewReasons18(b).includes('cover')));
+  return sorted(books.filter(b => !b.wish && !hasImg360(b, 'cover') && !b.coverManual && (b.title || b.isbn) && hit(b) && reviewReasons18(b).includes('cover')));
 }
 
 /* enregistre dans UNE étape d'annulation, gardée d'un livre à l'autre */

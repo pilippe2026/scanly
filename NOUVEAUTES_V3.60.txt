@@ -1,0 +1,7 @@
+SCANIBOOK V3.60 — Images à la demande
+
+- Ouverture plus rapide : l'application ne lit que les fiches ; chaque couverture, tranche, dos ou photo d'étagère est chargé au moment où il s'affiche.
+- Catalogue et Liste plus rapides à ouvrir, surtout sur iPhone et avec beaucoup de livres.
+- Moins de mémoire utilisée.
+- Sauvegardes, synchronisation, annulation (↶) et livres validés dans « À vérifier » : rien ne change, toutes les images sont toujours incluses.
+- Aide mise à jour (sujet sur la fluidité).

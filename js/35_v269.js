@@ -15,7 +15,7 @@
    - Message unique (par session) quand Google Books refuse : explique et propose d'ajouter une clé.
    ===================================================================== */
 const COV69 = {running: false, offerKey: 'scanly_cov69_offer'};
-const missing69 = () => books.filter(b => !b.wish && b.title && !b.unknown && !b.cover && !b.coverManual);
+const missing69 = () => books.filter(b => !b.wish && b.title && !b.unknown && !hasImg360(b, 'cover') && !b.coverManual);
 
 /* recherche en arrière-plan des couvertures manquantes */
 async function coversMissing69(list, opts = {}) {

@@ -7,10 +7,14 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '3.59';
+const VERSION = '3.60';
 /* V3.25 : politique de sécurité (CSP, index.html) : plus d'attribut onerror="…" dans le HTML produit.
    <img data-oe="rm"> disparaît si l'image ne charge pas ; <img data-oe="ph" data-ph="…"> est remplacée par son HTML de secours. */
-document.addEventListener('error', e => { const t = e.target; if (!t || t.tagName !== 'IMG' || !t.dataset || !t.dataset.oe) return;
+document.addEventListener('error', e => { const t = e.target; if (!t || t.tagName !== 'IMG' || !t.dataset) return;
+  // V3.60 : adresse « blob: » perdue (Safari après une longue mise en veille) : l'image est relue une fois sur l'appareil
+  if (isBlobImg(t.src) && !t.dataset.relu360) { t.dataset.relu360 = '1'; e.stopImmediatePropagation(); const h = HASHOF.get(t.src), old = t.src;
+    IMG74.blob.delete(h); if (IMGCACHE.get(h) === old) IMGCACHE.delete(h); DB.loadImgs([h]).then(() => { t.src = imgURL360(h) || old + '#'; }, () => { t.src = old + '#'; }); return; }
+  if (!t.dataset.oe) return;
   if (t.dataset.oe === 'ph' && t.dataset.ph != null) t.outerHTML = t.dataset.ph; else t.remove(); }, true);
 /* V3.25 : images des sites marchands (Amazon, E.Leclerc) pour couvertures / dos : désactivées par défaut (conditions d'utilisation
    de ces sites). L'utilisateur peut les activer dans Paramètres › Confidentialité (localStorage scanly_shop325 = '1'). */
@@ -216,7 +220,7 @@ const lastName = b => (b.author || '').split(',')[0].trim().split(' ').pop();
 /* image de tranche : data URL -> URL objet (plus léger à afficher) */
 const SPURL = new Map();
 function spineURL(b) {
-  if (!b.spineImg) return '';
+  if (!b || !b.spineImg) return ''; if (isBlobImg(b.spineImg)) return b.spineImg; // V3.60 : image rangée, son adresse sert directement
   const k = b.id + ':' + b.spineImg.length; if (SPURL.has(k)) return SPURL.get(k);
   try { const [h, d] = b.spineImg.split(','), bin = atob(d), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
     const url = URL.createObjectURL(new Blob([u], {type: (h.match(/data:([^;]+)/) || [])[1] || 'image/jpeg'})); SPURL.set(k, url); return url; } catch (e) { return ''; }
@@ -226,12 +230,12 @@ function spineURL(b) {
    V2.26 : les images (tranches, couvertures, dos, photos d'origine) ne sont plus rangées DANS les fiches.
    Chaque image est stockée une seule fois dans le magasin « imgs » (en Blob, plus compact que le texte base64),
    repérée par son empreinte SHA-1 ; la fiche enregistrée ne garde qu'une référence « §img:<empreinte> ».
-   En mémoire, rien ne change : DB.all() remet les images à leur place, le reste de l'application est inchangé.
+   DB.all() remet les images à leur place ; depuis la V3.60 elles sont lues à la demande (voir plus bas).
    Les anciennes fiches (images incluses) restent lisibles et sont converties une fois au démarrage.
    Les points de restauration partagent les mêmes images au lieu de les recopier. */
 const IMG_TAG = '§img:', IMG_STORES = ['books', 'cases', 'imports', 'trash'];
 const isDataImg = v => typeof v === 'string' && v.startsWith('data:image') && v.length > 600;
-const IMGCACHE = new Map(); // empreinte -> data URL déjà relue
+const IMGCACHE = new Map(); // empreinte -> adresse « blob: » déjà créée (ou data URL si l'image n'est pas en base64)
 const HASHOF = new Map(); // data URL -> empreinte (évite de recalculer à chaque enregistrement)
 async function imgHash(s) { let h = HASHOF.get(s); if (!h) { h = await sha1Hex(s); HASHOF.set(s, h); } return h; }
 async function sha1Hex(s) { const d = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(s)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join(''); }
@@ -240,12 +244,58 @@ function dataURLToBlob(u) { const i = u.indexOf(','), head = u.slice(0, i); if (
   return {head, blob: new Blob([a], {type: (head.match(/^data:([^;]+)/) || [])[1] || 'image/jpeg'})}; }
 function blobToDataURL(rec) { if (typeof rec.data === 'string') return Promise.resolve(rec.data);
   return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => { const u = r.result; res(rec.head + u.slice(u.indexOf(','))); }; r.onerror = () => rej(r.error); r.readAsDataURL(rec.blob); }); }
-/* remplace les images d'un objet par leur référence ; out reçoit {h, rec} à écrire */
+/* =====================================================================
+   V3.60 – IMAGES À LA DEMANDE
+   Avant : à l'ouverture, toutes les images étaient relues et gardées en mémoire en texte base64 (3,4 s et 77 Mo pour
+   2 000 images). Maintenant l'ouverture ne prend que les Blob (de simples poignées vers le stockage) ; dans une fiche relue,
+   « b.cover », « b.spineImg », « imp.hd[0] »… sont des accesseurs qui créent une adresse « blob: » à la première lecture.
+   - Lire le champ donne une adresse utilisable partout (img, srcToImg, fetch) ; une image toute neuve reste une data URL.
+   - Pour savoir s'il y a une image, la comparer ou connaître sa taille SANS la charger, sur beaucoup de livres :
+     hasImg360 / imgKey360 / imgLen360. Pour obtenir la data URL (sauvegarde, envoi à l'IA) : await imgData360(v).
+   - Une adresse « blob: » ne vaut que pour cette ouverture : elle ne doit jamais être enregistrée telle quelle.
+     DB.put la remplace par la référence ; pour écrire dans une transaction à soi, passer par DB.prep.
+   ===================================================================== */
+const IMG74 = {stored: new Set(), blob: new Map(), head: new Map(), skipped: 0, written: 0}; // empreinte -> Blob rangé, en-tête « data:… »
+const isBlobImg = v => typeof v === 'string' && v.startsWith('blob:') && HASHOF.has(v);
+function imgURL360(h) { let u = IMGCACHE.get(h); if (u) return u; const bl = IMG74.blob.get(h); if (!bl) return null;
+  try { u = URL.createObjectURL(bl); } catch (e) { return null; } IMGCACHE.set(h, u); HASHOF.set(u, h); return u; }
+function lazyImg360(o, k, h) {
+  const get = () => imgURL360(h); get.h360 = h;
+  Object.defineProperty(o, k, {enumerable: true, configurable: true, get, set(v) { Object.defineProperty(this, k, {value: v, writable: true, enumerable: true, configurable: true}); }});
+}
+/* empreinte d'une image pas encore modifiée, sans la charger ('' sinon) */
+function refOf360(o, k) { const d = o && Object.getOwnPropertyDescriptor(o, k); return d ? d.get ? d.get.h360 || '' : isBlobImg(d.value) ? HASHOF.get(d.value) : '' : ''; }
+const hasImg360 = (o, k) => !!(refOf360(o, k) || (o && o[k]));
+/* identité stable d'une image (la même d'une ouverture à l'autre) */
+function imgKey360(o, k) { const h = refOf360(o, k); if (h) return IMG_TAG + h; const v = o && o[k], hh = isDataImg(v) && HASHOF.get(v); return hh ? IMG_TAG + hh : v; }
+/* longueur de la data URL, comme avant la V3.60 (elle sert dans les validations enregistrées) */
+function imgLen360(o, k) { const h = refOf360(o, k); if (!h) return o && o[k] ? o[k].length : undefined; const bl = IMG74.blob.get(h); return bl ? IMG74.head.get(h).length + 1 + 4 * Math.ceil(bl.size / 3) : undefined; }
+async function imgData360(v) { // adresse « blob: » ou référence -> data URL ; le reste est rendu tel quel
+  const h = isBlobImg(v) ? HASHOF.get(v) : typeof v === 'string' && v.startsWith(IMG_TAG) ? v.slice(IMG_TAG.length) : ''; if (!h) return v;
+  if (!IMG74.blob.has(h)) await DB.loadImgs([h]);
+  if (IMG74.blob.has(h)) return blobToDataURL({head: IMG74.head.get(h), blob: IMG74.blob.get(h)});
+  return IMGCACHE.get(h) || null;
+}
+/* copie complète d'une fiche ou d'une liste, images en data URL (sauvegarde) */
+async function full360(o) {
+  if (typeof o === 'string') return imgData360(o);
+  if (!o || typeof o !== 'object' || o instanceof Blob) return o;
+  if (Array.isArray(o) && o.length > 24) { const r = []; for (let i = 0; i < o.length; i += 24) r.push(...await Promise.all(o.slice(i, i + 24).map(full360))); return r; }
+  const r = Array.isArray(o) ? [] : {};
+  for (const k of Object.keys(o)) { const h = refOf360(o, k); r[k] = h ? await imgData360(IMG_TAG + h) : await full360(o[k]); }
+  return r;
+}
+/* remplace les images d'un objet par leur référence ; out reçoit {h, rec} à écrire.
+   V2.74 : une image déjà rangée n'est pas reconvertie ; writeImgs vérifie qu'elle est bien là */
 async function externImgs(o, out) {
-  if (Array.isArray(o)) { const r = []; for (const v of o) r.push(await externImgs(v, out)); return r; }
-  if (isDataImg(o)) { const h = await imgHash(o); if (!out.has(h)) { const b = dataURLToBlob(o); out.set(h, b ? {h, head: b.head, blob: b.blob} : {h, data: o}); } IMGCACHE.set(h, o); return IMG_TAG + h; }
-  if (o && typeof o === 'object' && !(o instanceof Blob)) { const r = {}; for (const k of Object.keys(o)) r[k] = await externImgs(o[k], out); return r; }
-  return o;
+  if (isDataImg(o)) { const h = await imgHash(o);
+    if (!out.has(h)) { if (IMG74.stored.has(h)) out.set(h, {h, lazy74: o}); else { const b = dataURLToBlob(o); out.set(h, b ? {h, head: b.head, blob: b.blob} : {h, data: o}); } }
+    return IMG_TAG + h; }
+  if (isBlobImg(o)) { const h = HASHOF.get(o); if (!out.has(h)) out.set(h, {h, lazy74: ''}); return IMG_TAG + h; }
+  if (!o || typeof o !== 'object' || o instanceof Blob) return o;
+  const r = Array.isArray(o) ? [] : {};
+  for (const k of Object.keys(o)) { const h = refOf360(o, k); if (h) { if (!out.has(h)) out.set(h, {h, lazy74: ''}); r[k] = IMG_TAG + h; } else r[k] = await externImgs(o[k], out); }
+  return r;
 }
 function collectRefs(o, set) {
   if (typeof o === 'string') { if (o.startsWith(IMG_TAG)) set.add(o.slice(IMG_TAG.length)); }
@@ -253,11 +303,12 @@ function collectRefs(o, set) {
   else if (o && typeof o === 'object') for (const k in o) collectRefs(o[k], set);
   return set;
 }
-function internImgs(o, map) {
-  if (typeof o === 'string') return o.startsWith(IMG_TAG) ? (map.get(o.slice(IMG_TAG.length)) ?? null) : o;
-  if (Array.isArray(o)) return o.map(v => internImgs(v, map));
-  if (o && typeof o === 'object') { const r = {}; for (const k of Object.keys(o)) r[k] = internImgs(o[k], map); return r; }
-  return o;
+function internImgs(o) { // après DB.loadImgs
+  if (typeof o === 'string' && o.startsWith(IMG_TAG)) return IMGCACHE.get(o.slice(IMG_TAG.length)) ?? null;
+  if (!o || typeof o !== 'object') return o;
+  const r = Array.isArray(o) ? [] : {};
+  for (const k of Object.keys(o)) { const v = o[k], h = typeof v === 'string' && v.startsWith(IMG_TAG) ? v.slice(IMG_TAG.length) : ''; if (h && IMG74.blob.has(h)) lazyImg360(r, k, h); else r[k] = internImgs(v); }
+  return r;
 }
 const DB = {
   db: null,
@@ -268,17 +319,22 @@ const DB = {
   tx(stores, mode, fn) { return new Promise((res, rej) => { const t = this.db.transaction(stores, mode); let out; try { out = fn(t); } catch (e) { try { t.abort(); } catch (x) {} return rej(e); }
     t.oncomplete = () => res(out && out.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('Enregistrement annulé')); }); },
   run(st, mode, fn) { return this.tx(st, mode, t => fn(t.objectStore(st))); },
-  /* lit les images manquantes du cache, en une transaction */
-  async loadImgs(hs) { const need = [...hs].filter(h => !IMGCACHE.has(h)); if (!need.length) return IMGCACHE;
+  /* prend les Blob des images pas encore connues, en une transaction, sans les lire */
+  async loadImgs(hs) { const need = [...hs].filter(h => !IMG74.blob.has(h) && !IMGCACHE.has(h)); if (!need.length) return;
     const recs = []; await this.tx('imgs', 'readonly', t => { const s = t.objectStore('imgs'); need.forEach(h => { const q = s.get(h); q.onsuccess = () => q.result && recs.push(q.result); }); });
-    for (const r of recs) { try { IMGCACHE.set(r.h, await blobToDataURL(r)); } catch (e) { console.warn('SCANIBOOK image illisible', r.h, e); } }
-    need.filter(h => !IMGCACHE.has(h)).forEach(h => console.warn('SCANIBOOK : image introuvable', h)); return IMGCACHE; },
-  async resolve(list) { const hs = collectRefs(list, new Set()); if (!hs.size) return list; const map = await this.loadImgs(hs); return internImgs(list, map); },
+    recs.forEach(r => { if (r.blob instanceof Blob) { IMG74.blob.set(r.h, r.blob); IMG74.head.set(r.h, r.head); } else if (typeof r.data === 'string') { IMGCACHE.set(r.h, r.data); HASHOF.set(r.data, r.h); } else return; IMG74.stored.add(r.h); });
+    need.filter(h => !IMG74.stored.has(h)).forEach(h => console.warn('SCANIBOOK : image introuvable', h)); },
+  async resolve(list) { const hs = collectRefs(list, new Set()); if (!hs.size) return list; await this.loadImgs(hs); return internImgs(list); },
   allRaw(st) { return this.run(st, 'readonly', s => s.getAll()); },
   async all(st) { const L = await this.allRaw(st); return IMG_STORES.includes(st) ? this.resolve(L) : L; },
   /* prépare les fiches (empreintes calculées AVANT d'ouvrir la transaction, sinon IndexedDB la ferme) */
   async prep(st, a) { const imgs = new Map(); if (!IMG_STORES.includes(st)) return {rows: a, imgs}; const rows = []; for (const o of a) rows.push(await externImgs(o, imgs)); return {rows, imgs}; },
-  writeImgs(t, imgs) { if (!imgs.size) return; const s = t.objectStore('imgs'); imgs.forEach(r => s.put(r)); },
+  writeImgs(t, imgs) { if (!imgs.size) return; const s = t.objectStore('imgs');
+    const add = r => { s.put(r); IMG74.written++; IMG74.stored.add(r.h); if (r.blob) { IMG74.blob.set(r.h, r.blob); IMG74.head.set(r.h, r.head); } };
+    imgs.forEach(r => { if (r.lazy74 === undefined) return add(r);
+      s.count(r.h).onsuccess = e => { if (e.target.result) { IMG74.skipped++; return; } // même transaction : rien ne peut l'effacer entre-temps
+        const bl = IMG74.blob.get(r.h), b = !bl && r.lazy74 ? dataURLToBlob(r.lazy74) : null; // effacée par le ménage mais encore en mémoire : réécrite
+        if (bl) add({h: r.h, head: IMG74.head.get(r.h), blob: bl}); else if (b) add({h: r.h, head: b.head, blob: b.blob}); else if (r.lazy74 || IMGCACHE.has(r.h)) add({h: r.h, data: r.lazy74 || IMGCACHE.get(r.h)}); }; }); },
   async putMany(st, a) { if (!a.length) return; const {rows, imgs} = await this.prep(st, a);
     return this.tx(imgs.size ? [st, 'imgs'] : st, 'readwrite', t => { this.writeImgs(t, imgs); const s = t.objectStore(st); rows.forEach(o => s.put(o)); }); },
   put(st, o) { return this.putMany(st, [o]); },
@@ -303,7 +359,7 @@ const DB = {
       const done = () => { if (left || !keys) return; dead = keys.filter(h => !used.has(h)); const s = t.objectStore('imgs'); dead.forEach(h => s.delete(h)); };
       t.objectStore('imgs').getAllKeys().onsuccess = e => { keys = e.target.result; done(); };
       IMG_STORES.forEach(st => { t.objectStore(st).getAll().onsuccess = e => { collectRefs(e.target.result, used); left--; done(); }; }); });
-    dead.forEach(h => { HASHOF.delete(IMGCACHE.get(h)); IMGCACHE.delete(h); }); return dead.length; }
+    dead.forEach(h => IMG74.stored.delete(h)); return dead.length; } // le Blob reste en mémoire : une fiche affichée ou ↶ peut encore s'en servir
 };
 
 /* ---------- État ---------- */
@@ -501,7 +557,7 @@ const volMatch = (txt, v) => !v || volRe(v).test(String(txt || ''));
 const gbCover = it => { const l = it?.volumeInfo?.imageLinks; const u = l && (l.thumbnail || l.smallThumbnail); return u ? u.replace('http://', 'https://').replace('&edge=curl', '') : null; };
 /* V2.0 : une couverture est « en double » seulement si elle sert à plusieurs tomes DIFFÉRENTS d'une même série */
 function sharedCovers() {
-  const m = new Map(); books.forEach(b => { if (!b.cover || !b.series || !b.volume) return; const k = b.cover.replace(/&zoom=\d/, ''); if (!m.has(k)) m.set(k, new Set()); m.get(k).add(norm(b.series) + '#' + b.volume); });
+  const m = new Map(); books.forEach(b => { if (!hasImg360(b, 'cover') || !b.series || !b.volume) return; const k = String(imgKey360(b, 'cover')).replace(/&zoom=\d/, ''); if (!m.has(k)) m.set(k, new Set()); m.get(k).add(norm(b.series) + '#' + b.volume); });
   const bad = new Set(); m.forEach((v, k) => { if (v.size > 1) bad.add(k); }); return bad;
 }
 let ckey = u => String(u || '').replace(/&zoom=\d/, ''); // V2.75 : « let » pour que js/41_v275.js compare les couvertures enregistrées par leur adresse d'origine
@@ -597,12 +653,12 @@ async function recheckCover21(b, avoid, force = false) {
   b.cover = null; return 'removed';
 }
 async function auditCovers21(btn) {
-  const todo = books.filter(b => b.cover && !b.coverManual && b.title && !b.unknown);
+  const todo = books.filter(b => hasImg360(b, 'cover') && !b.coverManual && b.title && !b.unknown);
   if (!todo.length) return toast('Aucune couverture automatique à revérifier');
   if (!await ask312(`Revérifier ${todo.length} couverture(s) trouvée(s) automatiquement ?\nUne couverture dont la notice ne correspond pas au titre (ou à la série + tome) est remplacée par la bonne, sinon retirée (la tranche/la carte s'affiche à la place).\nLes couvertures personnelles ne sont pas modifiées. Durée : plusieurs minutes pour une grande bibliothèque.`)) return;
   if (!await safetyPoint18('Avant revérification des couvertures')) return;
   const lbl = btn ? btn.innerHTML : '', R = {kept: 0, changed: 0, removed: 0, unchecked: 0}; let k = 0;
-  await pool(todo, 3, async b => { const avoid = new Set(books.filter(x => x !== b && x.cover && x.series && norm(x.series) === norm(b.series || '') && x.volume !== b.volume).map(x => ckey(x.cover)));
+  await pool(todo, 3, async b => { const avoid = new Set(books.filter(x => x !== b && hasImg360(x, 'cover') && x.series && norm(x.series) === norm(b.series || '') && x.volume !== b.volume).map(x => ckey(x.cover)));
     const r = await recheckCover21(b, avoid); delete b._cv21; R[r]++; if (r === 'changed' || r === 'removed') await DB.put('books', b);
     k++; if (btn) btn.innerHTML = `<span class="spin"></span> ${k}/${todo.length}`; });
   if (btn) btn.innerHTML = lbl; renderAll();
@@ -610,13 +666,13 @@ async function auditCovers21(btn) {
 }
 async function fixCovers(btn) {
   if(!await safetyPoint18('Avant correction groupée des couvertures'))return;
-  const bad = sharedCovers(), todo = books.filter(b => !b.wish && !b.coverManual && b.title && (!b.cover || bad.has(ckey(b.cover))));
+  const bad = sharedCovers(), todo = books.filter(b => !b.wish && !b.coverManual && b.title && (!hasImg360(b, 'cover') || bad.has(ckey(imgKey360(b, 'cover')))));
   if (!todo.length) return toast('Toutes les couvertures sont déjà en place');
   let n = 0, k = 0; const lbl = btn ? btn.innerHTML : '';
   todo.sort((a, b) => (a.series || a.title).localeCompare(b.series || b.title) || (a.volume || 0) - (b.volume || 0));
   // la 1re occurrence d'une couverture partagée la garde (souvent le tome 1), les autres en cherchent une propre
-  const keep = new Set(); todo.forEach(b => { if (b.cover && bad.has(ckey(b.cover)) && !keep.has(ckey(b.cover))) { keep.add(ckey(b.cover)); b._keep = true; } });
-  await pool(todo.filter(b => !b._keep), 3, async b => { const avoid = new Set([...bad, ...books.filter(x => x !== b && x.cover && x.series && norm(x.series) === norm(b.series || '') && x.volume !== b.volume).map(x => ckey(x.cover))]);
+  const keep = new Set(); todo.forEach(b => { const c = ckey(imgKey360(b, 'cover')); if (c && bad.has(c) && !keep.has(c)) { keep.add(c); b._keep = true; } });
+  await pool(todo.filter(b => !b._keep), 3, async b => { const avoid = new Set([...bad, ...books.filter(x => x !== b && hasImg360(x, 'cover') && x.series && norm(x.series) === norm(b.series || '') && x.volume !== b.volume).map(x => ckey(imgKey360(x, 'cover')))]);
     const u = await coverFor(b, avoid); if (u) { b.cover = u; n++; } else if (b.cover && bad.has(ckey(b.cover))) b.cover = null;
     await DB.put('books', b); k++; if (btn) btn.innerHTML = `<span class="spin"></span> ${k}/${todo.length}`; });
   todo.forEach(b => delete b._keep);
@@ -638,7 +694,7 @@ async function enrich(b, force = false) {
   const prevCover = b.cover;
   if (best && !gbMatch21(b, best)) best = null; // V2.21 : notice d'un autre livre -> ni infos ni couverture
   if (best && bs >= .6) applyGB(b, best, force);
-  if (b.volume && b.series && b.cover && b.cover !== prevCover && books.some(x => x !== b && x.series && norm(x.series) === norm(b.series) && x.volume !== b.volume && ckey(x.cover) === ckey(b.cover))) b.cover = prevCover || null;   // V2.0 : pas la couverture d'un autre tome de la série
+  if (b.volume && b.series && hasImg360(b, 'cover') && b.cover !== prevCover && books.some(x => x !== b && x.series && norm(x.series) === norm(b.series) && x.volume !== b.volume && ckey(x.cover) === ckey(b.cover))) b.cover = prevCover || null;   // V2.0 : pas la couverture d'un autre tome de la série
   if (!best || bs < .6 || !b.cover) await openLib(b);
   await SCANLY_SOURCES.supplement(b);
   if (!b.cover) { const u = await coverFor(b, sharedCovers()); if (u) b.cover = u; }

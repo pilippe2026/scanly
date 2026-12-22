@@ -132,7 +132,7 @@ async function render92(b, opt = {}) {
   const name = (dispTitle(b) || 'livre').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'livre';
   return new File([bl], name + '-3d.jpg', {type: 'image/jpeg'});
 }
-const key92 = b => [b.id, b.updatedAt || '', (b.cover || '').length, (b.spineImg || '').length, b.title, b.author].join('|');
+const key92 = b => [b.id, b.updatedAt || '', imgKey360(b, 'cover') || '', imgKey360(b, 'spineImg') || '', b.title, b.author].join('|');
 function image92(b) {
   if (!b) return Promise.resolve(null);
   const k = key92(b), c = R92.cache.get(b.id); if (c && c.key === k) return c.p;

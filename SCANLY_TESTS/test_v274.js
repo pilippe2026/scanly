@@ -45,7 +45,7 @@ const metrics=async cdp=>{const m=await cdp.send('Performance.getMetrics');const
     const h=HASHOF.get(row[1].spineImg);await DB.tx('imgs','readwrite',t=>t.objectStore('imgs').delete(h));await DB.put('books',row[1]);
     const back=await DB.tx('imgs','readonly',t=>t.objectStore('imgs').get(h));
     IMGCACHE.clear();HASHOF.clear();const fresh=(await DB.all('books')).find(b=>b.id===row[0].id);
-    return {n:row.length,w:w1-w0,s:s1-s0,newW:w2-w1,back:!!back,same:fresh.spineImg===row[0].spineImg};});
+    return {n:row.length,w:w1-w0,s:s1-s0,newW:w2-w1,back:!!back,same:await imgData360(imgKey360(fresh,'spineImg'))===row[0].spineImg};});
   check(im.w===0&&im.s>=im.n,'déplacement d’une étagère : aucune image réécrite',JSON.stringify(im));
   check(im.newW===1&&im.same,'nouvelle tranche : enregistrée et relue à l’identique',JSON.stringify(im));
   check(im.back,'image absente de l’appareil : réécrite automatiquement (rien ne peut manquer)');

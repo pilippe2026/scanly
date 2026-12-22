@@ -6,9 +6,9 @@
    ===================================================================== */
 async function backupNow() {
   if (!books.length && !cases.length) return toast('Rien à sauvegarder pour l\'instant');
-  const data = {app: 'SCANLY', version: VERSION, date: new Date().toISOString(), cases, imports, books: books.map(b => ({...b, shelfId: b.caseId})),
-    shelves: cases.map(c => ({id: c.id, name: c.name, photos: [], createdAt: c.createdAt})), seriesMeta: SMETA, types: [...TYPES], genres323: [...GENRES], readers27: localStorage.getItem('scanly_readers27'), goal27: localStorage.getItem('scanly_goal27'), contacts85: localStorage.getItem('scanly_contacts85'), prof339: localStorage.getItem('scanly_prof339')};
-  const n = await saveFile(`scanibook_sauvegarde_${today()}.json`, JSON.stringify(data), 'application/json', '.json', 'Sauvegarde SCANIBOOK');
+  const data = async () => ({app: 'SCANLY', version: VERSION, date: new Date().toISOString(), cases: await full360(cases), imports: await full360(imports), books: (await full360(books)).map(b => ({...b, shelfId: b.caseId})),
+    shelves: cases.map(c => ({id: c.id, name: c.name, photos: [], createdAt: c.createdAt})), seriesMeta: SMETA, types: [...TYPES], genres323: [...GENRES], readers27: localStorage.getItem('scanly_readers27'), goal27: localStorage.getItem('scanly_goal27'), contacts85: localStorage.getItem('scanly_contacts85'), prof339: localStorage.getItem('scanly_prof339')});
+  const n = await saveFile(`scanibook_sauvegarde_${today()}.json`, async () => JSON.stringify(await data()), 'application/json', '.json', 'Sauvegarde SCANIBOOK');
   if (n) { localStorage.setItem('scanly_lastsave', new Date().toISOString()); toast('Sauvegarde enregistrée : ' + n); renderDash(); }
 }
 async function openBackup() {
@@ -74,6 +74,7 @@ async function migrateImgs26() {
 }
 async function gcImgs26() {
   try { const db = await safetyDB18(), points = await new Promise((res, rej) => { const r = db.transaction('points').objectStore('points').getAll(); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    if (SY.busy) return setTimeout(gcImgs26, 15000); // V3.60 : une récupération compte sur les images déjà rangées
     const n = await DB.gcImgs(collectRefs(points, new Set())); if (n) console.info('SCANIBOOK : ' + n + ' image(s) inutilisée(s) effacée(s)'); }
   catch (e) { console.warn('SCANIBOOK : ménage des images reporté', e); } // en cas de doute on ne supprime rien
 }
@@ -180,7 +181,7 @@ function openSettings() {
   $('#pStraight').onclick = e => restraightenMany(books.filter(b => !b.wish), e.currentTarget);
   $('#pCov').onclick = e => fixCovers(e.currentTarget);
   $('#pCov21').onclick = e => auditCovers21(e.currentTarget);
-  $('#pEnr').onclick = async e => { const todo = books.filter(b => !b.wish && b.title && (!b.cover || !b.year || !b.isbn)); if (!todo.length) return toast('Toutes les fiches sont complètes');
+  $('#pEnr').onclick = async e => { const todo = books.filter(b => !b.wish && b.title && (!hasImg360(b, 'cover') || !b.year || !b.isbn)); if (!todo.length) return toast('Toutes les fiches sont complètes');
     closeModal(); bgComplete(todo, true, true); };
   $('#pWipe').onclick = async () => { if (!await ask312('Effacer TOUTE la bibliothèque ? Pensez à enregistrer une sauvegarde avant.') || !await ask312('Confirmer la suppression définitive ?')) return;
     if(!await safetyPoint18('Avant effacement de bibliothèque'))return;

@@ -26,7 +26,7 @@ const key87 = u => { try { return ckey(u); } catch (e) { return String(u || '');
 function badSet87(b) { return new Set((b && b.badCovers87) || []); }
 /* la couverture affichée est refusée pour ce livre (adresse d'origine, jamais une photo en data:) */
 function reject87(b) {
-  const k = key87(b.coverUrl75 || b.cover); if (!k || /^data:/i.test(k)) return;
+  const k = key87(b.coverUrl75 || b.cover); if (!k || /^(data:|blob:|§img:)/i.test(k)) return;
   const L = (b.badCovers87 || []).filter(x => x !== k); L.push(k); b.badCovers87 = L.slice(-12);
 }
 /* la recherche automatique n'utilise plus jamais une couverture refusée */
@@ -88,7 +88,7 @@ JSON : {"images":[{"page":"…","image":"…"}]}`);
 async function open87(b) {
   if (!b) return;
   const gen = ++CV87.gen, seen = new Set(), bad = badSet87(b), cur = b.cover ? key87(b.coverUrl75 || b.cover) : '';
-  const others = new Set(books.filter(x => x !== b && x.cover && x.series && norm(x.series) === norm(b.series || '') && x.volume !== b.volume).map(x => key87(x.coverUrl75 || x.cover)));
+  const others = new Set(books.filter(x => x !== b && hasImg360(x, 'cover') && x.series && norm(x.series) === norm(b.series || '') && x.volume !== b.volume).map(x => key87(x.coverUrl75 || hasImg360(x, 'cover'))));
   const found = []; let webDone = false, busy = 0;
   openModal(`<div class="dhead"><h3>${esc(t87('Choisissez la bonne couverture'))}</h3><button class="x" data-close>×</button></div><div class="mbody" id="cov87">
     <div class="c87-top">${b.cover ? `<div class="c87-old"><img src="${esc(b.cover)}" alt="" referrerpolicy="no-referrer"><span>${esc(t87('Refusée'))}</span></div>` : ''}

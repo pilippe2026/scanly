@@ -52,7 +52,7 @@ const {start,check,failures}=require('./harness');const APP=process.argv[2];
   // sites en panne : les couvertures enregistrées s'affichent quand même
   blockAll=true;await page.reload();await page.waitForFunction(()=>typeof books!=='undefined'&&books.length>0);await page.waitForTimeout(1500);
   await page.evaluate(()=>setView('cat'));await page.waitForTimeout(1500);
-  const sh=await page.evaluate(()=>{const im=$$('#grid img.cover');return {n:im.length,ok:im.filter(i=>i.complete&&i.naturalWidth>0&&i.src.startsWith('data:')).length};});
+  const sh=await page.evaluate(()=>{const im=$$('#grid img.cover');return {n:im.length,ok:im.filter(i=>i.complete&&i.naturalWidth>0&&/^(data|blob):/.test(i.src)).length};});
   check(sh.ok===14&&sh.n===14,'sites en panne : les couvertures enregistrées s’affichent (14 au Catalogue : le tome 2 au même visuel garde sa couverture neutre, comme avant)',JSON.stringify(sh));
   const p=await page.evaluate(async()=>{setView('lib');openSettings();await new Promise(r=>setTimeout(r,300));const e=$('#pCov75');return e?e.textContent:'';});
   check(/15/.test(p)&&/4/.test(p),'Paramètres : compteur des couvertures enregistrées',p);

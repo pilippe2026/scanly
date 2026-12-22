@@ -97,14 +97,20 @@ function dupCount52(b, force) {
     for (const o of L) { if (o.id === b.id || seen.has(o)) continue; seen.add(o); if (sameEdition18(o, b)) n++; } }
   return n;
 }
-const fp52 = (b, force) => JSON.stringify([b.title, b.author, b.isbn, b.cover, b.scanConfidence ?? b.confidence, b.series, b.volume, b.spineImg?.length, dupCount52(b, force)]);
+// V3.60 : une couverture rangée sur l'appareil compte par sa taille (« img:12345 »), sans être lue ; les validations d'avant contenaient l'image entière
+const cov360 = b => refOf360(b, 'cover') || (typeof b.cover === 'string' && b.cover.startsWith('data:')) ? 'img:' + (imgLen360(b, 'cover') || 0) : b.cover;
+const fp52 = (b, force) => JSON.stringify([b.title, b.author, b.isbn, cov360(b), b.scanConfidence ?? b.confidence, b.series, b.volume, imgLen360(b, 'spineImg'), dupCount52(b, force)]);
+const OLDFP360 = new Map();
+function oldFp360(s) { if (typeof s !== 'string' || !s.includes('"data:')) return s; let r = OLDFP360.get(s);
+  if (r === undefined) { r = s; try { const a = JSON.parse(s); if (typeof a[3] === 'string' && a[3].startsWith('data:')) { a[3] = 'img:' + a[3].length; r = JSON.stringify(a); } } catch (e) {} OLDFP360.set(s, r); } return r; }
+const validated360 = b => !!b.reviewValidated && oldFp360(b.reviewValidated) === fp52(b);
 reviewFingerprint18 = function (b) { return fp52(b, true); }; // « Valider » : index reconstruit (la fiche vient peut-être d'être modifiée)
 reviewReasons18 = function (b) {
   if (reviewCache18.has(b.id)) return reviewCache18.get(b.id); if (b.wish) return [];
   const reasons = [], conf = b.scanConfidence ?? b.confidence;
-  if (b.unknown || !b.title) reasons.push('unknown'); if (conf != null && +conf < .75) reasons.push('uncertain'); if (!b.cover) reasons.push('cover');
+  if (b.unknown || !b.title) reasons.push('unknown'); if (conf != null && +conf < .75) reasons.push('uncertain'); if (!hasImg360(b, 'cover')) reasons.push('cover');
   if (dupCount52(b)) reasons.push('duplicate');
-  if (b.reviewValidated === fp52(b)) { reviewCache18.set(b.id, []); return []; }
+  if (validated360(b)) { reviewCache18.set(b.id, []); return []; }
   reviewCache18.set(b.id, reasons); return reasons;
 };
 

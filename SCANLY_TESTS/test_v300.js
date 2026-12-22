@@ -38,7 +38,7 @@ async function run(name,opt){
  check(S.undo===u0,'recherche de fond : rien dans ↶',S.undo-u0);
  check(!hits.some(h=>/2744121932\.01\.PT03/.test(h)),'vues Amazon : on s’arrête à la première vue absente',hits.filter(h=>/2744121932/.test(h)).join(' '));
  const saved=await page.evaluate(async()=>{const r=await DB.all('books');return (r.find(b=>b.id==='A').backCover||'').slice(0,5);});
- check(/^(data:|§img)/.test(saved),'dos enregistré dans la bibliothèque',saved);
+ check(/^(data:|blob:|§img)/.test(saved),'dos enregistré dans la bibliothèque',saved);
  // Paramètres
  await page.evaluate(()=>openSettings());await page.waitForTimeout(400);
  const P=await page.evaluate(()=>{const p=$('#pBack300');if(!p)return null;const d=p.closest('details');if(d)d.open=true;p.scrollIntoView({block:'center'});return {t:p.textContent.replace(/\s+/g,' '),auto:$('#pBackAuto300').checked,ok:!!$('#pBackOk300'),run:!!$('#pBackRun300')};});

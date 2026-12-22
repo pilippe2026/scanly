@@ -71,7 +71,7 @@ const FIELDS72 = [
   ['Type', b => b.type], ['Genre', b => b.genre], ['Statut', b => b.status],
   ['Note', b => stars72(+b.rating || 0)], ['Prix', b => b.price != null && b.price !== '' ? eur(b.price, b.priceSource) : ''],
   ['Prêté à', b => b.loanTo], ['Notes', b => b.notes ? String(b.notes).slice(0, 80) + (String(b.notes).length > 80 ? '…' : '') : ''],
-  ['Couverture', b => b.cover ? tr72('Oui') : ''], ['Tranche photo', b => b.spineImg ? tr72('Oui') : '']
+  ['Couverture', b => hasImg360(b, 'cover') ? tr72('Oui') : ''], ['Tranche photo', b => hasImg360(b, 'spineImg') ? tr72('Oui') : '']
 ];
 function where72(b) {
   const c = cases.find(x => x.id === b.caseId); if (!c) return tr72('Non rangé');
@@ -82,7 +82,7 @@ function picHTML72(b) {
   if (b.cover) return coverHTML(b);
   const s = b.spineImg ? spineURL(b) : ''; return s ? `<img class="sp72" src="${esc(s)}" alt="">` : coverHTML(b);
 }
-function score72(b) { let n = 0; for (const [, f] of FIELDS72) if (f(b)) n++; if (b.cover) n += 2; if (b.description) n++; if (b.caseId) n++; return n; }
+function score72(b) { let n = 0; for (const [, f] of FIELDS72) if (f(b)) n++; if (hasImg360(b, 'cover')) n += 2; if (b.description) n++; if (b.caseId) n++; return n; }
 function groupHTML72(g, gi) {
   const vals = FIELDS72.map(([l, f]) => { const v = g.map(b => { const x = f(b); return x == null ? '' : String(x); }); return {l, v}; }).filter(r => r.v.some(Boolean));
   const diff = r => { const s = new Set(r.v.map(x => textNorm18(x).replace(/ /g, '') || String(x).trim())); return s.size > 1; };
