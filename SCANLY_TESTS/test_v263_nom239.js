@@ -22,7 +22,7 @@ const {start,check,failures}=require('./harness');const fs=require('fs'),path=re
   const t=await page.evaluate(async()=>{const out=[];for(const f of [()=>openSettings(),()=>openScan()]){try{f();await new Promise(r=>setTimeout(r,500));out.push($('#mbox')?.innerText||'');closeModal();}catch(e){out.push('ERR '+e.message);}}return {txt:out.join(' | '),chat:chatHTML};});
   check(!/SCANLY|ERR /i.test(t.txt)&&/SCANIBOOK/.test(t.chat)&&!/SCANLY/.test(t.chat),'paramètres, scan, assistant : SCANIBOOK',(t.txt.match(/.{0,40}(SCANLY|ERR ).{0,40}/i)||[''])[0]);
   // sauvegarde : nouveau nom de fichier, format inchangé (lisible par les versions précédentes)
-  const s=await page.evaluate(async()=>{let got=null;const o=saveFile;saveFile=async(name,data)=>{got={name,app:JSON.parse(data).app};return 1;};try{await backupNow();}catch(e){got=got||{err:e.message};}saveFile=o;return got;});
+  const s=await page.evaluate(async()=>{let got=null;const o=saveFile;saveFile=async(name,data)=>{if(typeof data==='function')data=await data();/* V3.60 : contenu préparé après le choix de l'emplacement */got={name,app:JSON.parse(data).app};return 1;};try{await backupNow();}catch(e){got=got||{err:e.message};}saveFile=o;return got;});
   check(s&&/^scanibook_sauvegarde_/.test(s.name)&&s.app==='SCANLY','sauvegarde scanibook_sauvegarde_….json, format inchangé',JSON.stringify(s));
   if(!touch){await page.evaluate(()=>localStorage.setItem('scanly_language','ko'));await page.reload();await page.waitForFunction(()=>typeof books!=='undefined'&&books.length>0);await page.waitForTimeout(900);
    const k=await page.evaluate(async()=>{openSettings();await new Promise(r=>setTimeout(r,300));const x=document.body.innerText;closeModal();return x;});
