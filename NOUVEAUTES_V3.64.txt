@@ -1,0 +1,9 @@
+SCANIBOOK V3.64 – Vue d'ensemble remise à l'échelle
+
+- Vue d'ensemble : les planches, les séparations et les étiquettes d'étagère sont réduites comme les livres (elles gardaient leur taille d'origine et paraissaient énormes).
+- Étiquettes « Étagère n » : visibles devant la planche (sur iPhone et iPad elles passaient derrière).
+- Livres « Non rangés » : dans la vue d'ensemble, ils sont répartis sur toutes les étagères au lieu d'une seule rangée très longue qui rapetissait tous les autres livres. Leur rangement n'est pas modifié.
+- Hauteur des étagères adaptée aux livres (moins de vide), dans toutes les ambiances.
+- Image exportée de la pièce : mêmes proportions.
+
+Aide « ? » mise à jour.

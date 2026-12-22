@@ -350,23 +350,31 @@ function decor3D(kind, xEnd, yB, s) {
   return stackFlat(xEnd - 130 * s, yB, s, ['#0B1F44', '#D4AF7C', '#64748B'], ball('sphere'));
 }
 /* V2.37 : numéro d'étagère sur le chant de la tablette (vue 3D) */
-function rowTag37(n, x, y, key) { return `<div class="rowtag37${key ? ' tap46' : ''}"${key ? ` data-shelfkey="${key}" title="Menu de l'étagère"` : ''} style="left:${x}px;top:${y + 1}px;transform:translateZ(${U.D + 2}px)"><span>${T28('Étagère')}</span> <b data-no-i18n>${n}</b></div>`; }
-function shelf3D(y, x, w, key) {
-  const D = U.D, T = U.T, k46 = key ? ` data-shelfkey="${key}" title="Menu de l'étagère"` : '';
+function rowTag37(n, x, y, key, e = 1) { return `<div class="rowtag37${key ? ' tap46' : ''}"${key ? ` data-shelfkey="${key}" title="Menu de l'étagère"` : ''} style="left:${x}px;top:${y + 1}px;transform:translateZ(${U.D + 2}px)${e < 1 ? ` scale(${e.toFixed(3)});transform-origin:0 0` : ''}"><span>${T28('Étagère')}</span> <b data-no-i18n>${n}</b></div>`; }
+function shelf3D(y, x, w, key, e = 1) { // V3.64 : e = échelle de la vue d'ensemble (planche, ombre et lueur réduites comme les livres)
+  const D = U.D, T = U.T * e, sc = h => e < 1 ? `;height:${(h * e).toFixed(1)}px` : '', k46 = key ? ` data-shelfkey="${key}" title="Menu de l'étagère"` : '';
   return `<div class="shelf" style="top:${y}px;left:${x}px;width:${w}px;height:${T}px;--D:${D}px">
-    <div class="sh-shadow" style="top:${T}px"></div><div class="sh-glow" style="top:${T}px"></div>
+    <div class="sh-shadow" style="top:${T}px${sc(30)}"></div><div class="sh-glow" style="top:${T}px${sc(170)}"></div>
     <div class="sh-top" style="top:0;transform:translateZ(${D}px) rotateX(-90deg)"></div>
     <div class="sh-bot" style="top:${T}px;transform:translateZ(${D}px) rotateX(-90deg)"></div>
-    <div class="sh-front${key ? ' tap46' : ''}"${k46} style="top:0;transform:translateZ(${D}px)"></div></div>`;
+    <div class="sh-front${key ? ' tap46' : ''}"${k46} style="top:0;transform:translateZ(${D}px)${sc(U.T)}"></div></div>`;
 }
-function divider3D(x, top, h) {
-  const w = 10, D = U.D;
+function divider3D(x, top, h, e = 1) {
+  const w = Math.max(3, 10 * e), D = U.D;
   return `<div class="divider" style="left:${x - w / 2}px;top:${top}px;width:${w}px;height:${h}px">
     <i style="top:0;right:0;bottom:0;left:0;inset:0;transform:translateZ(${D}px);background:var(--div);box-shadow:0 0 8px rgba(0,0,0,.4)"></i>
     <i style="left:0;top:0;width:${D}px;height:${h}px;transform-origin:left;transform:translateZ(${D}px) rotateY(90deg);background:var(--shBot);opacity:.9"></i>
     <i style="left:${w}px;top:0;width:${D}px;height:${h}px;transform-origin:left;transform:translateZ(${D}px) rotateY(90deg);background:var(--shBot);opacity:.7"></i></div>`;
 }
 const rowsOf = (g, n) => Array.from({length: n}, (_, i) => g.bs.filter(b => (b.row || 1) === i + 1).sort((a, b) => (a.position || 999) - (b.position || 999)));
+/* V3.64 : vue d'ensemble, les livres « Non rangés » (tous sur l'étagère 1, parfois plus de 100) sont répartis sur toutes les étagères,
+   sinon leur zone, très large, rapetissait tous les livres de la pièce. Affichage seulement : rien n'est modifié dans la bibliothèque. */
+function rowsAll364(g, n) {
+  const rows = rowsOf(g, n); if (curCase !== ALL || g.id !== NONE || n < 2) return rows;
+  const L = rows.flat(), max = rowWidth(L) / n, out = Array.from({length: n}, () => []); let i = 0, w = 0;
+  L.forEach(b => { const bw = rowWidth([b]); if (i < n - 1 && w + bw / 2 > max * (i + 1)) i++; out[i].push(b); w += bw; });
+  return out;
+}
 const rowWidth = r => r.reduce((s, b) => s + bookDims(b).w + 1 + (b.gapAfter > 0 ? b.gapAfter : 0), 0); // V2.71 : espaces (serre-livres) compris
 
 /* =====================================================================
@@ -401,44 +409,48 @@ function renderRoom(resetView) {
   const allB = zones.flatMap(g => g.bs), maxBH = Math.max(150, ...allB.map(b => bookDims(b).h));
   let s = clamp(((H0 - TOP) / 3 - U.T - GAP) / maxBH, .45, 1);
   // V3.14 : largeur d'un meuble = sa plus large étagère (auto) ou la largeur réglée (case.w314, en unités « livre ») ; réglée plus étroite → livres réduits (f314)
-  const rmax314 = zones.map(g => Math.max(0, ...rowsOf(g, rowsN).map(rowWidth))), in314 = zones.map((g, i) => { const c = cases.find(x => x.id === g.id), w = c && c.w314 > 0 ? c.w314 : 0; return w ? Math.max(w, rmax314[i] * .3) : rmax314[i]; });
+  const rmax314 = zones.map(g => Math.max(0, ...rowsAll364(g, rowsN).map(rowWidth))), in314 = zones.map((g, i) => { const c = cases.find(x => x.id === g.id), w = c && c.w314 > 0 ? c.w314 : 0; return w ? Math.max(w, rmax314[i] * .3) : rmax314[i]; });
   const f314 = zones.map((g, i) => rmax314[i] > in314[i] ? in314[i] / rmax314[i] : 1); VIEW.w314 = {rmax: rmax314, inner: in314, f: f314};
-  const needOf = () => zones.map((g, i) => Math.max(isAll ? 170 : 360, in314[i] * s + (isAll ? 40 + 14 * s : 48 + 24 * s)));
+  // V3.64 : quand la vue d'ensemble réduit les livres (V2.98), e réduit aussi les planches, les séparations, les marges et les étiquettes d'étagère
+  const s0 = s; let e = 1;
+  const needOf = () => zones.map((g, i) => Math.max(isAll ? Math.max(110, 170 * e) : 360, in314[i] * s + (isAll ? 40 * e + 14 * s : 48 + 24 * s)));
   let rowHneed = maxBH * s + U.T + GAP, need = needOf(), sumNeed = need.reduce((a, b) => a + b, 0);
   // V2.98 : vue d'ensemble sur iPhone/iPad, la pièce n'est plus agrandie au-delà de RC : les livres sont réduits à la place
   const RC = isAll && typeof allCap98 === 'function' ? allCap98() : 6;
-  const s0 = s;
-  for (let k = 0; k < 8 && RC < 6; k++) { const over = Math.max(sumNeed / (W0 * RC), (TOP + rowsN * rowHneed) / (H0 * RC)); if (over <= 1.001) break;
-    s = s / over * .98; rowHneed = maxBH * s + U.T + GAP; need = needOf(); sumNeed = need.reduce((a, b) => a + b, 0); }
+  for (let k = 0; k < 12 && RC < 6; k++) { const over = Math.max(sumNeed / (W0 * RC), (TOP + rowsN * rowHneed) / (H0 * RC)); if (over <= 1.001) break;
+    s = s / over * .98; e = s / s0; rowHneed = maxBH * s + (U.T + GAP) * e; need = needOf(); sumNeed = need.reduce((a, b) => a + b, 0); }
   R = clamp(Math.max(1, sumNeed / W0, (TOP + rowsN * rowHneed) / H0), 1, RC);
   VIEW.boost98 = s0 / s;
-  const W = W0 * R, H = H0 * R, rowH = (H - TOP) / rowsN;
+  const W = W0 * R, H0R = H0 * R, UT = U.T * e, pad = isAll ? 20 * e : 20,
+    // hauteur d'une étagère : proportionnée aux livres (au plus 1,6 fois le nécessaire) au lieu d'être étirée sur tout le mur
+    H = e < 1 ? Math.min(H0R, TOP + rowsN * rowHneed * 1.6) : H0R, rowH = (H - TOP) / rowsN, tagE = e < 1 ? Math.max(e, .3) : 1;
   $('#emptyMsg').style.display = !isAll && books.length && !zones[0].bs.length ? 'block' : 'none';
   const Wu = sumNeed; let zx = 0; // V3.14 : le meuble n'est plus étiré à la largeur du mur : il est centré dessus
   zones.forEach((g, zi) => {
     const zw = need[zi], sz = s * f314[zi];
     if (isAll) { html += `<div class="zonebg" style="left:${zx + 4}px;top:4px;width:${zw - 8}px;height:${H - 8}px"></div>`;
-      html += `<div class="plaque zl" data-goto="${g.id}" title="Ouvrir ce meuble" style="left:${zx + zw / 2}px;top:10px">${nm28(g)}<small>${g.bs.filter(b => !b.wish).length}</small></div>`; }
+      html += `<div class="plaque zl" data-goto="${g.id}" title="Ouvrir ce meuble" style="left:${zx + zw / 2}px;top:10px${e < 1 ? `;max-width:${Math.round(zw - 10)}px;padding:5px ${zw < 170 ? 6 : 14}px` : ''}">${nm28(g)}<small>${g.bs.filter(b => !b.wish).length}</small></div>`; }
     else if (books.length) html += `<div class="plaque" data-ren="${g.id}" title="Renommer" style="left:${Wu < 520 ? Wu / 2 : Math.min(Wu * .72, Wu - 160)}px;top:4px">${nm28(g)}<small>${g.bs.filter(b => !b.wish).length} ouvrage${g.bs.filter(b => !b.wish).length > 1 ? 's' : ''}</small></div>`;
-    rowsOf(g, rowsN).forEach((r, i) => {
-      const y = Math.round(TOP + (i + 1) * rowH - U.T); let x = zx + 20;
+    rowsAll364(g, rowsN).forEach((r, i) => {
+      const y = Math.round(TOP + (i + 1) * rowH - UT); let x = zx + pad;
       const sk46 = !isAll && g.id !== NONE && g.id !== 'demo' ? g.id + '|' + (i + 1) : '';
       if (!isAll) html += `<div class="rowgrp" data-rg="${i + 1}">${shelf3D(y, 0, Wu, sk46)}${g.id !== NONE && g.id !== 'demo' ? `<div class="shgrip" data-grip="${g.id}|${i + 1}" style="left:-52px;top:${y - 22}px" title="Cliquer : menu de l'étagère (sélectionner, supprimer). Maintenir puis glisser : déplacer l'étagère" aria-label="Étagère ${i + 1}"><i class="ghit46"></i><b class="g37n" data-no-i18n>${i + 1}</b></div>` : ''}`;
       html += dz(g.id, i + 1, zx, TOP + i * rowH, zw, rowH);
       if (CAM.sel) { const ids = r.filter(b => !b.wish).map(b => b.id), all = ids.length && ids.every(id => SEL.has(id));
-        html += `<button class="rowsel${all ? ' on' : ''}" data-rs="${g.id}|${i + 1}" style="left:${zx + 6}px;top:${TOP + i * rowH + 6}px">${all ? '☑' : '☐'} Étagère ${i + 1}${ids.length ? ` (${ids.length})` : ''}</button>`; }
-      if (!isAll || zi === 0) html += rowTag37(i + 1, zx + (isAll ? 10 : 24), y, sk46);
+        html += `<button class="rowsel${all ? ' on' : ''}" data-rs="${g.id}|${i + 1}" style="left:${zx + 6}px;top:${TOP + i * rowH + 6 * e}px${e < 1 ? `;transform:translateZ(125px) scale(${Math.max(e, .45).toFixed(3)});transform-origin:0 0` : ''}">${all ? '☑' : '☐'} Étagère ${i + 1}${ids.length ? ` (${ids.length})` : ''}</button>`; }
+      if (!isAll) html += rowTag37(i + 1, zx + 24, y, sk46);
       r.forEach(b => { html += book3D(b, x, y, sz, dimmed(b)); x += (bookDims(b).w + 1) * sz;
         if (b.gapAfter > 0 && typeof gap3D71 === 'function') { const gw = b.gapAfter * sz; html += gap3D71(b, x, y, sz, gw); x += gw; } }); // V2.71 : espace + serre-livre
       if (r.length && !(r[r.length - 1].gapAfter > 0) && x + 14 * sz < zx + zw - 6) html += bookend3D(x + 3, y, sz);
       if (!isAll && zx + zw - x > 190 * s) html += decor3D((i + hash(g.id)) % 3, zx + zw - 30, y, s);
       if (!isAll) html += '</div>';
     });
-    zx += zw; if (isAll && zi < zones.length - 1) html += divider3D(zx, 0, H - 4);
+    zx += zw; if (isAll && zi < zones.length - 1) html += divider3D(zx, 0, H - 4, e);
   });
-  if (isAll) for (let i = 0; i < rowsN; i++) html += shelf3D(Math.round(TOP + (i + 1) * rowH - U.T), 0, Wu);
+  if (isAll) for (let i = 0; i < rowsN; i++) { const y = Math.round(TOP + (i + 1) * rowH - UT);
+    html += shelf3D(y, 0, Wu, '', e) + rowTag37(i + 1, 10 * e, y, '', tagE); } // V3.64 : étiquette dessinée après la planche (pièce à plat sur iPhone : elle passait derrière)
   if (!isAll && typeof meuble356 === 'function') html = meuble356(Wu, H, TOP, rowH, rowsN) + html; // V3.56 : niches éclairées (js/111_v356.js)
-  const u = $('#unit'); Object.assign(u.style, {left: T.x * R + Math.max(0, (W - Wu) / 2) + 'px', top: T.y * R + 'px', width: Wu + 'px', height: H + 'px'});
+  const u = $('#unit'); Object.assign(u.style, {left: T.x * R + Math.max(0, (W - Wu) / 2) + 'px', top: T.y * R + (H0R - H) / 2 + 'px', width: Wu + 'px', height: H + 'px'});
   u.dataset.rowh = rowH; if (typeof unit98 === 'function') unit98(u, html); else u.innerHTML = html; u.classList.toggle('m356', !isAll && typeof meuble356 === 'function'); $('#fx').style.transform = `scale(${R})`;
   const key = curCase + '|' + rt; const reset = resetView || VIEW.key !== key || Math.abs(VIEW.R - R) > .01; VIEW.R = R; VIEW.key = key;
   applyView(reset ? 'reset' : null); applyCam();
@@ -492,7 +504,8 @@ function renderSelBar() {
 }
 function selectRow(key) {
   const i = key.lastIndexOf('|'), cid = key.slice(0, i), row = +key.slice(i + 1);
-  const ids = books.filter(b => !b.wish && caseOf(b) === cid && (b.row || 1) === row).map(b => b.id); if (!ids.length) return toast('Cette étagère est vide');
+  const gN = curCase === ALL && cid === NONE && caseGroups().find(g => g.id === NONE); // V3.64 : « Non rangés » réparti sur plusieurs étagères
+  const ids = (gN ? rowsAll364(gN, Math.max(...caseGroups().map(rowsCount)))[row - 1] || [] : books.filter(b => caseOf(b) === cid && (b.row || 1) === row)).filter(b => !b.wish).map(b => b.id); if (!ids.length) return toast('Cette étagère est vide');
   const all = ids.every(id => SEL.has(id)); ids.forEach(id => all ? SEL.delete(id) : SEL.add(id)); renderRoom(); renderList();
 }
 async function moveBooks(ids, dest, row, label) {
@@ -678,12 +691,12 @@ async function renderImage() {
   const x = cv.getContext('2d');
   try { x.drawImage(await srcToImg(T.img), 0, 0, cv.width, cv.height); } catch (e) { x.fillStyle = '#0B1F44'; x.fillRect(0, 0, cv.width, cv.height); }
   x.scale(f, f);
-  const ox = parseFloat($('#unit').style.left) || T.unit.x * R, oy = T.unit.y * R, px = el => ['left', 'top', 'width', 'height'].map(k => parseFloat(el.style[k]) || 0);
+  const ox = parseFloat($('#unit').style.left) || T.unit.x * R, oy = parseFloat($('#unit').style.top) || T.unit.y * R, px = el => ['left', 'top', 'width', 'height'].map(k => parseFloat(el.style[k]) || 0);
   const wood = rt === 'futur' ? ['#2a3a4f', '#0a1019'] : rt === 'magie' ? ['#7a4d28', '#3a2210'] : rt === 'bnf' ? ['#e9ebee', '#868c95'] : ['#d9b386', '#9c7146'];
   $$('#unit .zonebg').forEach(z => { const [l, t, w, h] = px(z); x.fillStyle = 'rgba(255,255,255,.05)'; x.fillRect(ox + l, oy + t, w, h); });
   $$('#unit .divider').forEach(d => { const [l, t, w, h] = px(d); x.fillStyle = wood[0]; x.fillRect(ox + l, oy + t, w, h); });
-  $$('#unit .shelf').forEach(s => { const [l, t, w] = px(s); x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(ox + l, oy + t + 16, w, 9);
-    const g = x.createLinearGradient(0, oy + t, 0, oy + t + 16); g.addColorStop(0, wood[0]); g.addColorStop(1, wood[1]); x.fillStyle = g; x.fillRect(ox + l, oy + t, w, 16);
+  $$('#unit .shelf').forEach(s => { const [l, t, w, h] = px(s); x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(ox + l, oy + t + h, w, h * 9 / 16);
+    const g = x.createLinearGradient(0, oy + t, 0, oy + t + h); g.addColorStop(0, wood[0]); g.addColorStop(1, wood[1]); x.fillStyle = g; x.fillRect(ox + l, oy + t, w, h);
     if (rt === 'futur') { x.fillStyle = '#4fd6ff'; x.fillRect(ox + l, oy + t, w, 2); } });
   const fit = (s, max) => { s = String(s); while (s.length > 1 && x.measureText(s).width > max) s = s.slice(0, -2); return s; };
   for (const el of $$('#unit .book')) { const b = books.find(z => z.id === el.dataset.id); if (!b) continue; const [l, t, w, h] = px(el), bx = ox + l, by = oy + t, col = colOf(b);
