@@ -1,0 +1,7 @@
+SCANIBOOK V3.59 — Synchro sans perte
+
+- Un livre modifié pendant une récupération ou une fusion garde votre modification (avant, l'ancienne version revenait sans message).
+- Un livre modifié pendant un envoi est envoyé juste après (avant, il était marqué « déjà envoyé » et pouvait être perdu si l'application était fermée aussitôt).
+- Les couvertures, dos et photos déjà présents sur l'appareil ne sont plus retéléchargés à chaque récupération : seules les images nouvelles le sont.
+- Si un autre appareil envoie sa bibliothèque pendant une fusion, les deux versions sont fusionnées de nouveau au lieu de se remplacer.
+- Aide « Synchroniser vos appareils » mise à jour.
