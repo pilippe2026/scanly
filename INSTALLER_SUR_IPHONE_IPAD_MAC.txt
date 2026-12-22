@@ -44,6 +44,10 @@ SYNCHRONISER SES DONNEES ENTRE APPAREILS (iPhone, iPad, Mac, PC) – gratuit
 Tes livres, etageres, meubles, infos IA, tranches et photos d'origine sont stockes dans
 un depot GitHub PRIVE qui t'appartient. Chaque appareil les envoie et les recupere.
 
+LE PLUS SIMPLE (V3.62) : Parametres > Sauvegarde et synchronisation > "Relier cet appareil (pas a pas)".
+L'assistant ouvre les pages GitHub deja remplies ; vous collez la cle, il verifie tout.
+Les autres appareils lisent ensuite un QR code. Les etapes A a C ci-dessous servent seulement a tout faire a la main.
+
 A. Creer le stockage (une seule fois, depuis le PC)
 1. Sur github.com : "+" > "New repository".
    - Repository name : scanly-data

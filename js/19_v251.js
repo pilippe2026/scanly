@@ -19,7 +19,7 @@ const norm51 = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toL
 /* ---------- Préparations : ouvrir ce qu'il faut pour montrer le sujet ---------- */
 async function settings51(id) {
   if (!$('#modal.on') || !$(id)) { try { closeModal(); } catch (e) {} openSettings(); H51.modal = true; await wait51(60); }
-  const el = $(id); if (!el) return; const d = el.closest('details'); if (d && !d.open) d.open = true;
+  const el = $(id); if (!el) return; for (let d = el.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) if (!d.open) d.open = true;
   el.scrollIntoView({block: 'center'}); await wait51(380);
 }
 async function addSheet51() {
@@ -153,7 +153,7 @@ function themesBase51() {
       {t: 'Enregistrer une sauvegarde', s: 'Un fichier complet de la bibliothèque', kw: 'sauvegarde sauvegarder fichier restaurer ouvrir backup',
         steps: [{x: 'Enregistrez un fichier de sauvegarde complet (Ctrl+S sur ordinateur). « Ouvrir une sauvegarde » le restaure.', prep: () => settings51('#pExp'), sel: '#pExp'}]},
       {t: 'Synchroniser vos appareils', s: 'iPhone, iPad, Mac et PC', v: ['3.11', '3.59'], kw: 'synchronisation synchro github appareils iphone ipad mac pc partager fusion conflit deux versions perte',
-        steps: [{x: 'Reliez iPhone, iPad, Mac et PC à votre dépôt GitHub privé : la bibliothèque se synchronise automatiquement.', prep: () => settings51('#syOwner'), sel: '#syOwner'},
+        steps: [{x: 'Reliez iPhone, iPad, Mac et PC à votre dépôt GitHub privé : la bibliothèque se synchronise automatiquement.', prep: () => settings51('#pJoin346'), sel: ['#pJoin346', '#syInfo']},
           {x: 'Vous avez modifié la bibliothèque sur deux appareils ? Rien n’est perdu : les deux versions sont fusionnées livre par livre. Ajouts et modifications des deux côtés sont gardés ; si le même champ d’un même livre a changé des deux côtés, la valeur de l’appareil qui fusionne est gardée. La dernière fusion est indiquée ici.', prep: () => settings51('#syInfo'), sel: '#syInfo'},
           {x: 'Vous pouvez continuer à modifier vos livres pendant une synchronisation : ce que vous changez est gardé, puis envoyé ensuite. Seules les images nouvelles sont téléchargées.', prep: () => settings51('#syInfo'), sel: '#syInfo'}]},
       {t: 'Points de restauration', s: 'Revenir à un état antérieur', kw: 'restauration retour arriere securite erreur perdu',

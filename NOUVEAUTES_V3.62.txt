@@ -1,0 +1,9 @@
+SCANIBOOK V3.62 — Famille sans casse-tête GitHub
+
+- Nouvel assistant « Relier cet appareil (pas à pas) » dans Paramètres › Sauvegarde et synchronisation : compte, rangement privé, clé d'accès. Les pages GitHub s'ouvrent déjà remplies.
+- Vous collez la clé : l'application trouve seule votre pseudo, vérifie que le rangement est bien privé et que la clé peut écrire, puis synchronise. En cas de souci, elle dit quoi corriger.
+- Ensuite, un QR code relie les autres appareils de la famille, comme avant.
+- La clé dure un an : rappel trois semaines avant la fin et bouton « Renouveler la clé d'accès ».
+- Le pseudo, le dépôt et le jeton restent accessibles dans « Réglages manuels ». Les appareils déjà reliés ne changent pas.
+- Le QR code affiche des cases plus grandes, plus faciles à lire.
+- Aide mise à jour.
