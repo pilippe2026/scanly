@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '3.62';
+const VERSION = '3.63';
 /* V3.61 : journal des erreurs, gardé sur cet appareil seulement (jamais envoyé ni synchronisé), lu dans Paramètres › Aide et à propos
    (js/112_v361.js). Placé ici pour noter aussi les erreurs du démarrage. Les clés et jetons sont masqués avant d'être écrits. */
 const LOG361 = {KEY: 'scanly_journal361', MAX: 60, list: null, busy: false,
@@ -493,11 +493,12 @@ Analyse la ou les photos : tranches de livres sur une étagère, couverture(s) o
 Repère CHAQUE ouvrage visible, sans en oublier aucun. Lis attentivement les textes des tranches (souvent verticaux, parfois à l'envers), les logos d'éditeurs (Gallimard, Folio, Le Livre de Poche, Pocket, J'ai lu, Dargaud, Dupuis, Casterman, Glénat, Delcourt, Soleil, Lombard, Kana, Pika, Ki-oon, Urban Comics, Panini…) et les numéros de tome.
 Corrige l'orthographe et complète l'auteur grâce à tes connaissances lorsque le titre est sans ambiguïté.
 Réponds UNIQUEMENT en JSON :
-{"livres":[{"titre":"… ou null","illisible":false,"auteur":"Prénom Nom ou null","serie":"… ou null","tome":nombre ou null,"editeur":"… ou null","type":"un parmi ${TYPES.join(', ')}","rangee":1,"position":1,"epaisseur":"fine|moyenne|epaisse","hauteur":"petite|normale|grande","isbn":"si lisible sinon null","confiance":0.0,"image":0,"boite":[ymin,xmin,ymax,xmax],"coins":[[x,y],[x,y],[x,y],[x,y]],"alternatives":[{"titre":"…","auteur":"…"}]}]}
+{"livres":[{"titre":"… ou null","illisible":false,"auteur":"Prénom Nom ou null","serie":"… ou null","tome":nombre ou null,"editeur":"… ou null","type":"un parmi ${TYPES.join(', ')}","rangee":1,"position":1,"epaisseur":"fine|moyenne|epaisse","hauteur":"petite|normale|grande","haut_cm":nombre ou null,"isbn":"si lisible sinon null","confiance":0.0,"image":0,"boite":[ymin,xmin,ymax,xmax],"coins":[[x,y],[x,y],[x,y],[x,y]],"alternatives":[{"titre":"…","auteur":"…"}]}]}
 Règles :
 - rangee = numéro d'étagère depuis le HAUT de la photo (1). position = ordre de GAUCHE à DROITE dans la rangée.
 - image = index de la photo (0 = première) ; boite = cadre PRÉCIS de la tranche entière (du haut au bas du livre) sur cette photo, coordonnées normalisées de 0 à 1000.
 - coins = les 4 coins RÉELS de la tranche, au format [x,y] normalisé de 0 à 1000, dans l'ordre haut-gauche, haut-droit, bas-droit, bas-gauche. Suis les bords exacts du livre, même s'il penche ou si la photo est en perspective ; n'englobe ni le fond ni les livres voisins.
+- haut_cm = hauteur réelle habituelle, en cm, de cette édition ou collection (ex. poche 17.8, manga 18, roman grand format 22.5, BD 30), d'après tes connaissances et non d'après la photo ; null si tu ne sais pas.
 - confiance de 0 à 1. Si confiance < 0.75, donne dans "alternatives" jusqu'à 2 autres identifications plausibles, sinon [].
 - Une tranche que tu ne peux pas lire DOIT quand même figurer dans la liste avec "titre": null et "illisible": true (avec sa boite, rangee et position). N'invente jamais de titre.
 - Ignore les objets qui ne sont pas des livres.`;

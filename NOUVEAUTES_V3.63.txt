@@ -1,0 +1,13 @@
+SCANIBOOK V3.63 – Détourage plus sûr, tailles par format
+
+DÉTOURAGE
+- Photo prise de biais, d'en haut, d'en bas ou penchée : elle est remise de face avant le découpage (planches et bords des livres servent de repères), puis les cadres sont reportés sur la photo d'origine.
+- Photo sombre, coin dans l'ombre, reflet : la lumière est égalisée pour chercher les bords (la photo enregistrée n'est pas modifiée).
+- Haut ou bas d'un livre mal placé alors que ses voisins sont d'accord : il est remis à leur niveau.
+- Un dessin sur une tranche large ne coupe plus le livre en deux.
+
+TAILLES
+- La taille d'un livre vient de son format (poche, roman, comics, BD…) et non plus de la photo : même format = même hauteur, d'une photo à l'autre.
+- Paramètres : bouton « Harmoniser les tailles » pour les livres déjà enregistrés (↶ annule).
+
+Aide « ? » et visite guidée mises à jour.

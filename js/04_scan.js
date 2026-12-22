@@ -126,19 +126,20 @@ async function analyze() {
         const ok = box && box[2] - box[0] > 8 && box[3] - box[1] > 2; let sp = null;
         if (ok) { try { sp = spineFromDetection(imgs[ii], box, d.coins); } catch (e) { console.warn(e); sp = spineData(imgs[ii], box); } }
         return {d, ii, box: ok ? box : null, sp}; });
-      const med = {}; batch.forEach((_, ii) => { const hs = items.filter(x => x.ii === ii && x.sp).map(x => x.sp.hpx).sort((a, b) => a - b); med[ii] = hs.length ? hs[Math.floor(hs.length / 2)] : 0; });
+      const SZ = {};   // V3.63 : taille d'après le format, plus d'après la hauteur médiane de chaque photo
       let maxRow = 0;
       for (const {d, ii, box, sp} of items) {
         const row = (parseInt(d.rangee) || 1) + rowOff; maxRow = Math.max(maxRow, row);
         const title = d.titre && !d.illisible ? String(d.titre).trim() : '';
         const b = newBook({title, unknown: !title, author: title ? d.auteur || '' : '', series: d.serie || '', volume: parseInt(d.tome) || null, publisher: d.editeur || '',
           type: TYPES.includes(d.type) ? d.type : 'Autre', isbn: d.isbn || '', thickness: d.epaisseur, height: d.hauteur, confidence: title ? d.confiance : 0,scanConfidence:title&&Number.isFinite(+d.confiance)?clamp(+d.confiance,0,1):0, row, position: parseInt(d.position) || 999});
-        if (sp) { b.color = sp.color; b.spineImg = sp.crop; if (med[ii]) { b.pxMed = med[ii]; b.hU = Math.round(clamp(170 * sp.hpx / med[ii], 90, 300)); b.wU = Math.round(clamp(170 * sp.wpx / med[ii], 6, 95)); } }
+        if (sp) { b.color = sp.color; b.spineImg = sp.crop; (SZ[ii] = SZ[ii] || []).push({b, ...spSize363(sp), haut: d.haut_cm}); }
         b._shot = batch[ii]; b._box = box;
         if (sp && sp.quad) { b.quad = sp.quad; const xs = sp.quad.map(p => p[0] * 1000), ys = sp.quad.map(p => p[1] * 1000); b._box = [Math.min(...ys), Math.min(...xs), Math.max(...ys), Math.max(...xs)]; }
         b._alts = (Array.isArray(d.alternatives) ? d.alternatives : []).filter(a => a && a.titre && norm(a.titre) !== norm(title)).slice(0, 2);
         b._dup = !!title && (books.some(x => !x.wish && keyOf(x) === keyOf(b)) || detected.some(x => x.title && keyOf(x) === keyOf(b))); b._sel = !b._dup; detected.push(b);
       }
+      Object.values(SZ).forEach(sizes363);
       if (!merge) rowOff = 0; // chaque photo garde ses propres étagères (modifiable dans le tableau)
     } catch (e) { toast((merge ? 'Assemblage' : 'Photo ' + (bi + 1)) + ' : ' + e.message, 5000); }
   }
