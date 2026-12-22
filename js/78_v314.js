@@ -108,7 +108,6 @@ if (typeof steps41 === 'function') {
   visite41(function (S41) {
     const S = S41, s = S.find(x => x && x.sel === '#caseBar');
     if (s && !s.s314) { s.s314 = true; s.x += ' Chaque meuble prend la largeur de sa plus large étagère ; son menu permet aussi de la régler (« ↔ Largeur du meuble »).'; }
-    if (s && !s.s364) { s.s364 = true; s.x += ' Dans la vue d’ensemble, tout est réduit ensemble (livres, planches, étiquettes) : zoomez pour lire les tranches.'; }
     return S;
   });
 }

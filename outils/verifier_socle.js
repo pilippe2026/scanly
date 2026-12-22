@@ -31,9 +31,9 @@ const miss = scripts.filter(s => !sw.includes(s));
 miss.length ? ko('scripts absents de la liste CODE de sw.js : ' + miss.join(', ')) : ok(`${scripts.length} scripts de index.html dans sw.js`);
 new RegExp(`CACHE\\s*=\\s*'[^']*v${(ver || 'x').replace('.', '\\.')}'`).test(sw) ? ok(`CACHE de sw.js = version ${ver}`) : ko(`CACHE de sw.js ne correspond pas à VERSION ${ver}`);
 // 4
-let syn = 0; for (const f of fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js'))) {
-  try { execFileSync(process.execPath, ['--check', path.join(ROOT, 'js', f)], {stdio: 'pipe'}); } catch (e) { syn++; ko(`erreur de syntaxe : js/${f}\n${String(e.stderr).split('\n').slice(0, 4).join('\n')}`); } }
-if (!syn) ok('tous les fichiers js/ se compilent');
+let syn = 0; for (const f of [...fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js')).map(f => 'js/' + f), 'i18n_extra.js', 'sw.js']) {
+  try { execFileSync(process.execPath, ['--check', path.join(ROOT, f)], {stdio: 'pipe'}); } catch (e) { syn++; ko(`erreur de syntaxe : ${f}\n${String(e.stderr).split('\n').slice(0, 4).join('\n')}`); } }
+if (!syn) ok('tous les fichiers js/, i18n_extra.js et sw.js se compilent');
 // 5
 const RG = require('./regrouper.js'), liste = RG.CONF.fichiers;
 const oublies = fs.readdirSync(path.join(ROOT, 'js')).filter(f => /^\d+_.*\.js$/.test(f) && !/^00_/.test(f) && !liste.includes('js/' + f));

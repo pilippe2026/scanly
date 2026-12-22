@@ -6,4 +6,4 @@ SCANIBOOK V3.64 – Vue d'ensemble remise à l'échelle
 - Hauteur des étagères adaptée aux livres (moins de vide), dans toutes les ambiances.
 - Image exportée de la pièce : mêmes proportions.
 
-Aide « ? » et visite guidée mises à jour.
+Aide « ? » mise à jour.

@@ -1,6 +1,6 @@
 # Carte du code SCANIBOOK
 
-Générée par `node outils/carte_du_code.js` (103 fichiers js/, 1758.9 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
+Générée par `node outils/carte_du_code.js` (103 fichiers js/, 1758.7 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
 
 ## Fonctions les plus modifiées
 
@@ -113,7 +113,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 75_v309.js | 2.1 Ko | OUVERTURE PLUS RAPIDE, APPLICATION PLUS LÉGÈRE | – |
 | 76_v312.js | 7.5 Ko | FICHE PLUS SIMPLE, CONFIRMATIONS DANS L'APPLICATION | – |
 | 77_v313.js | 3.8 Ko | CHANGER L'ISBN D'UN LIVRE EN LE SCANNANT, DIMENSIONS DU LIVRE | – |
-| 78_v314.js | 9.6 Ko | LARGEUR DES MEUBLES | – |
+| 78_v314.js | 9.4 Ko | LARGEUR DES MEUBLES | – |
 | 79_v315.js | 3.8 Ko | NOUVEAUX UNIVERS DE BIBLIOTHÈQUE | – |
 | 80_v319.js | 15.8 Ko | ISBN RETROUVÉS À LA BnF (SANS IA) : COUVERTURES ET DOS | coverFor, settingsHTML300 |
 | 81_v321.js | 15.7 Ko | TRANCHE DESSINÉE + PHOTOS PROPOSÉES APRÈS UN AJOUT PAR ISBN | settingsHTML300 |
