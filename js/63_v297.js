@@ -100,6 +100,7 @@ function regroup97() {
   if (typeof mode337 === 'function') { try { sub('mode', 'Mode d’utilisation'); put('mode', [mode337()]); } catch (e) { console.warn('SCANIBOOK 3.37', e); } }   // V3.37
   if (typeof code342 === 'function') { try { sub('mode', 'Code parent'); put('mode', [code342()]); } catch (e) { console.warn('SCANIBOOK 3.42', e); } }
   if (typeof priv325 === 'function') { try { put('priv', priv325()); } catch (e) { console.warn('SCANIBOOK 3.25', e); } }   // V3.25
+  if (typeof journal361 === 'function') { try { sub('about', 'Journal des erreurs'); put('about', [journal361()]); } catch (e) { console.warn('SCANIBOOK 3.61', e); } }   // V3.61
   const dAdv = mark(secOf('#pWipe')); put('adv', kids(dAdv));
   // Sections ajoutées par d'autres versions et non classées : gardées telles quelles, avant « Avancé »
   const rest = [...body.children].filter(c => c.tagName === 'DETAILS' && !used.has(c) && !c.classList.contains('sec97'));
