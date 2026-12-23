@@ -723,23 +723,8 @@ async function exportImageFile() {
   const cv = await renderImage(), blob = await new Promise(r => cv.toBlob(r, 'image/png'));
   const n = await saveFile(`scanly_bibliotheque_${today()}.png`, blob, 'image/png', '.png', 'Image PNG'); if (n) toast('Image enregistrée : ' + n);
 }
-async function printInventory() {
-  const cv = await renderImage(), img = cv.toDataURL('image/jpeg', .85), own = sorted(books.filter(b => !b.wish)), val = own.reduce((s, b) => s + (Number(b.price) || 0), 0);
-  const w = window.open('', '_blank'); if (!w) return toast('Autorise l\'ouverture de fenêtres pour imprimer');
-  const rows = own.map(b => `<tr><td>${b.cover ? `<img src="${esc(b.cover)}" data-oe="rm">` : ''}</td><td><b>${esc(dispTitle(b))}</b></td><td>${esc(b.author)}</td><td>${esc(b.series ? b.series + (b.volume ? ' T' + b.volume : '') : '')}</td><td>${esc(b.type)}</td><td>${esc(b.publisher)}</td><td>${b.year || ''}</td><td>${esc(b.isbn)}</td><td>${esc(locOf(b))}</td><td style="text-align:right;white-space:nowrap">${eur(b.price, b.priceSource)}</td></tr>`).join('');
-  w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Inventaire SCANIBOOK ${today()}</title><style>
-    body{font:12px "Segoe UI",Arial;color:#0B1F44;margin:24px}h1{font:800 22px "Segoe UI";margin:0}.sub{color:#64748B;margin:4px 0 10px}
-    img.lib{width:100%;border-radius:8px;margin:8px 0 16px}table{width:100%;border-collapse:collapse}th{background:#0B1F44;color:#F8F6F0;text-align:left;padding:5px;font-size:.6875rem}
-    td{border-bottom:1px solid #e4dfd3;padding:4px 5px;font-size:.6875rem;vertical-align:middle}td img{height:40px;border-radius:2px}tr{page-break-inside:avoid}.tot{margin-top:10px;font:700 .875rem "Segoe UI"}@page{margin:12mm}</style></head><body>
-    <h1>SCANIBOOK – Inventaire de ma bibliothèque</h1><div class="sub">Édité le ${new Date().toLocaleDateString('fr-FR')} · ${own.length} ouvrages · valeur estimée ${eur(val)}</div>
-    <img class="lib" src="${img}"><table><tr><th></th><th>Titre</th><th>Auteur</th><th>Série</th><th>Type</th><th>Éditeur</th><th>Année</th><th>ISBN</th><th>Emplacement</th><th>Prix</th></tr>${rows}</table>
-    <div class="tot">Valeur totale estimée : ${eur(val)}</div><p class="sub">Prix « ≈ » = estimation IA indicative.</p>
-    </body></html>`);
-  w.document.close();
-  /* V3.25 : la politique de sécurité interdit les scripts écrits dans la page : l'impression et les images manquantes sont gérées d'ici */
-  try { w.document.addEventListener('error', e => { if (e.target && e.target.tagName === 'IMG') e.target.remove(); }, true); } catch (e) {}
-  { let n = 0; const go = () => { try { if (w.closed) return; if (w.document.readyState === 'complete' || ++n > 40) return setTimeout(() => { try { w.print(); } catch (e) {} }, 500); } catch (e) { return; } setTimeout(go, 250); }; go(); } toast('Dans la fenêtre d\'impression, choisis « Microsoft Print to PDF » ou « Enregistrer au format PDF »', 6000);
-}
+/* V3.66 : valeur d'un livre possédé = prix payé, sinon prix indiqué / public / estimé (inventaire : js/116_v366.js) */
+const valOf366 = b => b.wish || b.lib338 ? 0 : Number(b.paid366) > 0 ? Number(b.paid366) : Number(b.price) || 0;
 
 /* =====================================================================
    CATALOGUE & LISTE
@@ -777,7 +762,7 @@ function fill361(el, list, card, head, empty) {
 function finish361() { [...PART361.run.values()].forEach(j => { clearTimeout(j.timer); j.step(true); }); }
 addEventListener('beforeprint', () => { PART361.all = true; finish361(); }); addEventListener('afterprint', () => { PART361.all = false; });
 function renderCat() {
-  const list = visible(), own = books.filter(b => !b.wish && !b.lib338), val = own.reduce((s, b) => s + (Number(b.price) || 0), 0), wn = books.length - own.length, un = books.filter(b => b.unknown).length;
+  const list = visible(), own = books.filter(b => !b.wish && !b.lib338), val = own.reduce((s, b) => s + valOf366(b), 0), wn = books.length - own.length, un = books.filter(b => b.unknown).length;
   $('#stats').innerHTML = `<div class="stat"><b>${own.length}</b><span>ouvrages</span></div><div class="stat"><b>${new Set(own.map(b => (b.author || '').split(',')[0].trim()).filter(Boolean)).size}</b><span>auteurs</span></div><div class="stat"><b>${new Set(own.map(b => b.series).filter(Boolean)).size}</b><span>séries</span></div><div class="stat"><b>${own.filter(b => b.status === 'Lu').length}</b><span>lus</span></div><div class="stat g"><b>${val ? Math.round(val).toLocaleString('fr-FR') + ' €' : '—'}</b><span>valeur estimée</span></div>${un ? `<div class="stat k"><b>${un}</b><span>à identifier</span></div>` : ''}${wn ? `<div class="stat"><b>${wn}</b><span>souhaits</span></div>` : ''}${list.length !== books.length ? `<div class="stat"><b>${list.length}</b><span>résultats</span></div>` : ''}`;
   // V3.08 : le catalogue montre la même couverture que la fiche et la pièce 3D (avant : une couverture partagée par 2 tomes
   // était remplacée ici seulement par une couverture générée → décalage). Le doute est signalé dans « À vérifier » (js/74_v308.js).
@@ -858,7 +843,7 @@ function renderSeries() {
   if (!S.length) { el.innerHTML = bar333 + '<div class="empty">Aucune série ne correspond au filtre.</div>'; return; }
   const totalMiss = S.reduce((a, s) => a + s.miss.filter(v => !s.wish.has(v)).length, 0);
   el.innerHTML = bar333 + `<div class="stats"><div class="stat"><b>${S.length}</b><span>séries</span></div><div class="stat"><b>${S.filter(s => !s.miss.length).length}</b><span>complètes${S.some(s => !s.meta.total) ? '*' : ''}</span></div><div class="stat g"><b>${S.reduce((a, s) => a + s.miss.length, 0)}</b><span>tomes manquants</span></div><div class="stat"><b>${books.filter(b => b.wish).length}</b><span>souhaits</span></div>
-    <div style="display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap"><button class="btn s" id="srAI">Nombre de tomes parus (IA)</button><button class="btn g" id="srAllWish" ${totalMiss ? '' : 'disabled'}>Tous les manquants → souhaits (${totalMiss})</button></div></div>
+    <div style="display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap"><button class="btn s" id="srAI">Nombre de tomes parus (IA)</button><button class="btn s" type="button" data-shop366>En librairie</button><button class="btn g" id="srAllWish" ${totalMiss ? '' : 'disabled'}>Tous les manquants → souhaits (${totalMiss})</button></div></div>
     <p class="hint" style="margin-top:-6px">Clic sur un tome manquant (gris) : ajout à la liste de souhaits. Il apparaît alors en « livre fantôme » à sa place sur l'étagère.</p>${S.some(s => !s.meta.total) ? '<p class="hint" style="margin-top:-6px">* Sans le nombre de tomes parus, une série est dite complète si aucun tome ne manque entre le 1 et votre dernier tome : touchez « Nombre de tomes parus (IA) ».</p>' : ''}
     <div class="sgrid">${S.map(s => { const pct = Math.round(s.own.size / s.max * 100);
       return `<div class="scard"><div class="sh"><div><b>${esc(s.name)}</b><div class="hint">${esc(s.author)} · ${s.meta.total ? `${s.meta.total} tomes parus${s.meta.status ? ' · ' + esc(s.meta.status) : ''} <i>(IA)</i>` : 'nombre de tomes parus inconnu'}</div></div><span class="pc">${s.meta.total ? `${s.own.size}/${s.max}` : `${s.own.size} tome${s.own.size > 1 ? 's' : ''}`}</span></div>
@@ -932,11 +917,10 @@ function dupGroupHTML(kind, items, why = '') {
     ${items.map(b => `<div class="dupi"><b>${esc(b.title)}${b.volume ? ' – T' + b.volume : ''}</b><span class="hint">${esc(b.author || '')} · ${esc(b.publisher || 'éditeur ?')} · ${b.year || '—'} · ${b.isbn ? 'ISBN ' + esc(b.isbn) : 'sans ISBN'} · ${esc(locOf(b))}</span><span style="margin-left:auto;display:flex;gap:6px"><button class="btn s sm" data-open="${b.id}">Fiche</button><button class="btn k sm" data-del="${b.id}">Supprimer</button></span></div>`).join('')}</div>`;
 }
 function renderDash() {
-  const own = books.filter(b => !b.wish), y = String(new Date().getFullYear()), val = own.reduce((s, b) => s + (Number(b.price) || 0), 0);
+  const own = books.filter(b => !b.wish), y = String(new Date().getFullYear()), val = own.reduce((s, b) => s + valOf366(b), 0);
   const loans = own.filter(isLoaned).sort((a, b) => String(a.loanDue || '9').localeCompare(String(b.loanDue || '9'))), late = loans.filter(isLate), unk = own.filter(b => b.unknown);
   const readY = countBy(own.filter(b => b.readDate), b => b.readDate.slice(0, 4)).sort((a, b) => a.l.localeCompare(b.l));
   const dec = countBy(own.filter(b => b.year), b => Math.floor(b.year / 10) * 10 + 's').sort((a, b) => a.l.localeCompare(b.l));
-  const valType = Object.entries(own.reduce((m, b) => { if (b.price) m[b.type || 'Autre'] = (m[b.type || 'Autre'] || 0) + Number(b.price); return m; }, {})).map(([l, v]) => ({l, v: Math.round(v)})).sort((a, b) => b.v - a.v);
   const S = seriesGroups(), dups = findDuplicates(), last = localStorage.getItem('scanly_lastsave');
   $('#v-dash').innerHTML = `<div class="stats">
       <div class="stat"><b>${own.length}</b><span>ouvrages</span></div>
@@ -954,7 +938,7 @@ function renderDash() {
       <div class="dcard"><h3>Genres principaux</h3>${barsSVG(countBy(own, b => b.genre).slice(0, 8))}</div>
       <div class="dcard"><h3>Livres lus par année</h3>${barsSVG(readY, {color: '#0B1F44'})}<p class="hint">Basé sur la date « Lu le » (remplie automatiquement quand vous passez un livre en « Lu »).</p></div>
       <div class="dcard"><h3>Époque de publication</h3>${barsSVG(dec, {color: '#64748B'})}</div>
-      ${valType.length ? `<div class="dcard"><h3>Valeur estimée par type</h3>${barsSVG(valType, {fmt: v => v.toLocaleString('fr-FR') + ' €'})}</div>` : ''}
+      ${dashValue366()}
       <div class="dcard"><h3>Auteurs les plus présents</h3>${barsSVG(countBy(own, b => (b.author || '').split(',')[0].trim() || null).slice(0, 8), {color: '#b8915b'})}</div>
       <div class="dcard wide"><h3>Prêts en cours (${loans.length})</h3>${loans.length ? `<table class="mini"><tr><th>Ouvrage</th><th>Prêté à</th><th>Depuis le</th><th>Retour prévu</th><th></th></tr>${loans.map(b => `<tr><td><b>${esc(b.title)}</b></td><td>${esc(b.loanTo || '—')}</td><td>${fmtD(b.loanDate)}</td><td style="${isLate(b) ? 'color:var(--ko);font-weight:700' : ''}">${fmtD(b.loanDue)}${isLate(b) ? ' – en retard' : ''}</td><td style="text-align:right"><button class="btn s sm" data-open="${b.id}">Fiche</button> <button class="btn g sm" data-ret="${b.id}">Rendu</button></td></tr>`).join('')}</table>` : '<p class="hint">Aucun prêt en cours. Pour prêter un livre : ouvre sa fiche et renseigne « Prêté à ».</p>'}</div>
       <div class="dcard wide"><h3>Doublons et éditions différentes</h3>${dups.length ? dups.map(g => dupGroupHTML(g.kind, g.items)).join('') : '<p class="hint">Aucun doublon évident (même titre, même auteur).</p>'}
