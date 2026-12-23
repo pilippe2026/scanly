@@ -91,7 +91,7 @@ async function aiCheck300(b, img) {
   const prompt = `Voici une image trouvée sur une fiche produit. Le livre recherché : ${JSON.stringify({titre: b.title || null, auteur: b.author || null, editeur: b.publisher || null, tome: b.volume || null, isbn: i13of300(b)})}.
 Cette image montre-t-elle la QUATRIÈME DE COUVERTURE (le dos, la face arrière : résumé, code-barres, prix…) de CE livre ? Une première de couverture, une page intérieure, une tranche ou un autre livre = non.
 JSON : {"dos":true|false,"meme_livre":true|false|null}`;
-  try { const o = await gemini([{text: prompt}, {inlineData: {mimeType: 'image/jpeg', data}}], {task: 'dos.verif', json: true, think: 'off', timeout: 60000}); return o && typeof o === 'object' ? o : null; }
+  try { const o = await gemini([{text: prompt}, {inlineData: {mimeType: 'image/jpeg', data}}], {task: 'dos.verif', json: true, think: 'off', timeout: 60000, limit: 90000}); return o && typeof o === 'object' ? o : null; }
   catch (e) { return null; }
 }
 /* renvoie {state:'ok'|'maybe'|'no', why} */

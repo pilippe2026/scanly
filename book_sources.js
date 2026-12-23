@@ -3,14 +3,18 @@
 'use strict';
 const KEY='scanly_biblio_cache_v1',TTL=30*86400000,NEG=86400000,MAX=150;
 let cache={};try{cache=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){}
-const pending=new Map(),failures=new Map();let olQueue=Promise.resolve(),lastOL=0;
+const pending=new Map(),failures=new Map();let lastOL=0;
+/* V3.71 : Open Library, une demande toutes les 1,1 s ; la plus récente passe d'abord (le livre que l'utilisateur regarde n'attend plus la file du fond) */
+const olWait=[];let olBusy=false;
+async function olNext(){if(olBusy)return;olBusy=true;try{while(olWait.length){const wait=Math.max(0,1100-(Date.now()-lastOL));if(wait)await new Promise(r=>setTimeout(r,wait));const j=olWait.pop();lastOL=Date.now();const p=j.run();p.then(j.ok,j.ko);await p.catch(()=>{});}}finally{olBusy=false;}}
+
 function store(k,value){cache[k]={at:Date.now(),value};const entries=Object.entries(cache).sort((a,b)=>b[1].at-a[1].at).slice(0,MAX);cache=Object.fromEntries(entries);try{localStorage.setItem(KEY,JSON.stringify(cache));}catch(e){cache=Object.fromEntries(entries.slice(0,30));try{localStorage.setItem(KEY,JSON.stringify(cache));}catch(e){}}}
 async function request(url,kind='json',options={}){
  const key=kind+':'+url,old=cache[key];if(!options.force&&old&&Date.now()-old.at<((old.value==null||old.value?.totalItems===0||Array.isArray(old.value?.docs)&&!old.value.docs.length||typeof old.value==='object'&&!Object.keys(old.value||{}).length)?NEG:TTL))return old.value;
  if(!options.force&&failures.has(key)&&Date.now()-failures.get(key)<300000)throw new Error('Service temporairement inaccessible ; réessayer dans quelques minutes');
  if(pending.has(key))return pending.get(key);
  const task=(async()=>{const run=async()=>{const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),8000),h332=typeof act332==='function'&&typeof host332==='function'&&host332(url)?act332(host332(url)):null;try{const r=await fetch(url+(options.extra||""),{signal:ctrl.signal});if(!r.ok)throw new Error('HTTP '+r.status);const value=kind==='json'?await r.json():await r.text();store(key,value);return value;}finally{clearTimeout(timer);if(h332)h332.end();}};
- if(url.startsWith('https://openlibrary.org/')){const q=olQueue.then(async()=>{const wait=Math.max(0,1100-(Date.now()-lastOL));if(wait)await new Promise(r=>setTimeout(r,wait));lastOL=Date.now();return run();});olQueue=q.catch(()=>{});return q;}return run();})();
+ if(url.startsWith('https://openlibrary.org/'))return new Promise((ok,ko)=>{olWait.push({run,ok,ko});olNext();});return run();})();
  pending.set(key,task);try{return await task;}catch(e){failures.set(key,Date.now());throw e;}finally{pending.delete(key);}
 }
 const clean=s=>String(s||'').replace(/[^0-9X]/gi,'').toUpperCase();

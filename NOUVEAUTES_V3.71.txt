@@ -1,0 +1,10 @@
+SCANIBOOK V3.71 – Couverture sans longue attente, et la bonne
+
+- La couverture est ajoutée au livre dès qu'elle est trouvée. Avant, un livre déjà enregistré ne la recevait qu'à la fin de toutes les recherches, dos compris (plus de 5 minutes dans un cas réel).
+- Couverture et dos se cherchent en même temps sur le web, avec une seule recherche chacun.
+- Le bandeau « Fiche, couverture et dos » s'arrête dès que la fiche et la couverture sont là, et au plus tard au bout de 75 secondes. Un dos trouvé après est quand même ajouté.
+- Une recherche web par l'IA qui ne répond pas est abandonnée au bout d'une minute en arrière-plan, de deux minutes quand vous la demandez.
+- Couverture d'un autre livre de la même série refusée : « La révolte des Bizarres » n'accepte plus celle de « Mortelle Adèle et la galaxie des Bizarres ».
+- Les recherches de fond d'une grande bibliothèque ne passent plus avant le livre que vous regardez.
+
+Aide « ? » mise à jour.

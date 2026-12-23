@@ -234,13 +234,15 @@ IA.run = async function (task, req) {
   const first = IA.modelFor(task); IA.pin();
   const chain = [first, ...IA.fallbacks(first)];
   let last = '';
+  const end = req.limit ? Date.now() + req.limit : Infinity, slow = () => new Error(last || T28('L\'IA met trop de temps à répondre'));   // V3.71 : durée totale, essais et pauses compris
   for (let mi = 0; mi < chain.length; mi++) {
     const model = chain[mi];
     for (let a = 0; a < 4; a++) {
-      const res = await call(model, R, task);
+      if (Date.now() >= end - 500) throw slow();
+      const res = await call(model, req.limit ? {...R, timeout: Math.min(req.timeout || 150000, end - Date.now())} : R, task);
       if (res.again) { a--; continue; }
       if (res.retry) { last = res.err; continue; }
-      if (res.wait) { last = res.err; if (res.wait > 4000) toast(`${T28('Limite de débit de l’IA : pause de')} ${Math.round(res.wait / 1000)} s…`, Math.min(res.wait, 8000)); PERF.waitMs += res.wait; await sleep(res.wait); continue; }
+      if (res.wait) { last = res.err; if (Date.now() + res.wait >= end) throw slow(); if (res.wait > 4000) toast(`${T28('Limite de débit de l’IA : pause de')} ${Math.round(res.wait / 1000)} s…`, Math.min(res.wait, 8000)); PERF.waitMs += res.wait; await sleep(res.wait); continue; }
       if (res.next) { last = res.err; if (res.dead && typeof markDead81 === 'function') markDead81(model, res.err); break; }
       if (mi > 0) IA.switched(first, model, last);
       if (!res.txt) throw new Error('Réponse IA vide');
@@ -258,7 +260,8 @@ IA.switched = (from, to, why) => {
   if (from === localStorage.getItem('scanly_model') && dead328(from)) localStorage.setItem('scanly_model', to);   // modèle retiré : remplacé par un équivalent
   toast(`${T28('Modèle IA')} « ${from} » ${T28('indisponible')}${why && /quota|journalier/i.test(why) ? ' (' + T28('quota du jour') + ')' : ''} : ${T28('SCANIBOOK utilise')} « ${to} » (${T28('même famille ou moins cher')}).`, 7000);
 };
-IA.web = async (task, prompt) => gemini([{text: prompt}], {task: task || 'web', web: true, json: true, timeout: 90000});   // via gemini() : un remplacement de gemini() (tests, extensions) vaut pour tous les appels
+/* V3.71 : durée totale limitée (avant : 4 essais de 90 s par modèle, plusieurs minutes sans réponse) */
+IA.web = async (task, prompt) => gemini([{text: prompt}], {task: task || 'web', web: true, json: true, timeout: task === 'web.auto' ? 60000 : 90000, limit: task === 'web.auto' ? 60000 : 120000});   // via gemini() : un remplacement de gemini() (tests, extensions) vaut pour tous les appels
 /* traitement en arrière-plan : les appels comptent dans la part « fond » du plafond */
 IA.inBg = async fn => { IA.bg++; try { return await fn(); } finally { IA.bg--; } };
 
