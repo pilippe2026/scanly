@@ -812,6 +812,9 @@ html[data-mode29=dark] .u34-sum .ok{color:#7fd08c}html[data-mode29=dark] .u34-su
 .t41-sh{position:fixed;background:rgba(5,12,30,.74);pointer-events:auto}
 .t41-hole{position:fixed;border-radius:14px;border:3px solid var(--gold);box-sizing:border-box;pointer-events:none}
 .t41-card{position:fixed;width:min(360px,calc(100vw - 24px));box-sizing:border-box;background:var(--cream);color:var(--navy);border-radius:16px;padding:14px 16px 12px;box-shadow:0 18px 48px rgba(0,0,0,.45);transition:top .38s cubic-bezier(.2,.8,.3,1),left .38s cubic-bezier(.2,.8,.3,1);outline:none}
+/* V3.72 : écran bas (iPhone couché, petit iPhone) : le texte défile dans la carte, les boutons restent visibles */
+.t41-card{display:flex;flex-direction:column;max-height:calc(100vh - 24px)}.t41-card>*{flex:none}.t41-card>.t41-x2{flex:0 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+@supports (height:100dvh){.t41-card{max-height:calc(100dvh - 24px)}}
 #tuto41.t41-center .t41-card{left:50%!important;top:50%!important;transform:translate(-50%,-50%)}
 .t41-top{display:flex;justify-content:space-between;align-items:center;min-height:20px}
 .t41-n{font:600 .75rem var(--fB);color:var(--gold2,#a8854f);letter-spacing:.5px}

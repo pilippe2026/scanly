@@ -117,7 +117,7 @@ function themesBase51() {
         steps: [{x: 'Retrouvez chaque import : déplacez-le en entier vers un autre meuble ou remettez-le comme sur la photo.', prep: () => dd51(DD51.tools), sel: '#camBar [data-act="imports"]'}]}
     ]},
     {k: 'find', ic: '🔍', t: 'Rechercher', topics: [
-      {t: 'Rechercher un livre', s: 'Titre, auteur, tome, étiquette', v: '3.72', kw: 'chercher trouver ou est recherche loupe mots ordre tome etiquette citation isbn',
+      {t: 'Rechercher un livre', s: 'Titre, auteur, tome, étiquette', v: ['3.72'], kw: 'chercher trouver ou est recherche loupe mots ordre tome etiquette citation isbn',
         steps: [{x: 'Tapez un ou plusieurs mots, dans n’importe quel ordre : « camus etranger », « asterix 3 »… Titre, auteur, série, tome, éditeur, ISBN, étiquettes et citations sont cherchés. La pièce montre aussitôt où se trouve le livre.', sel: '.hsearch'}]},
       {t: 'Recherche vocale', s: '« Où est Le Petit Prince ? »', kw: 'voix vocale micro parler dicter',
         steps: [{x: 'Touchez le micro et dites par exemple « Où est Le Petit Prince ? ».', sel: ['#qMic', '.hsearch']}]},

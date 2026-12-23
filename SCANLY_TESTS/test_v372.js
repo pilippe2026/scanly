@@ -34,6 +34,6 @@ const {start,check,failures}=require('./harness');const APP=process.argv[2];
  const note=async d=>{await ev(async d=>{const b=books.find(b=>b.title==='L’Étranger');b.description=d;delete b.descLang99;setView('lib');openBook(b.id);},d);await w(800);const r=await ev(()=>/langue d.origine/.test(document.querySelector('#dBody').innerText));await ev(()=>closeFiche89());await w(300);return r;};
  check(!(await note('Meursault apprend la mort de sa mère à Alger')),'résumé français court : aucune proposition de traduction');
  check(await note('The story of a man who is in the city with his mother and the sea, and that was not what they have at the end of it.'),'résumé anglais : proposition gardée');
- check(await ev(()=>{const P=themes51().flatMap(t=>t.topics);return P.some(p=>p.v==='3.72'&&/ordre/.test(p.steps[0].x));}),'aide à jour');
+ check(await ev(()=>{const P=themes51().flatMap(t=>t.topics);return P.some(p=>(p.v||[]).includes('3.72')&&/ordre/.test(p.steps[0].x));}),'aide à jour');
  check(T.errors.length===0,'aucune erreur JavaScript',T.errors.join(' | '));await T.close();console.log(failures()?`✘ ${failures()} échec(s)`:'✔ tout est bon');process.exit(failures()?1:0);
 })().catch(e=>{console.log('✘ PLANTAGE',e);process.exit(1);});
