@@ -117,12 +117,13 @@ function themesBase51() {
         steps: [{x: 'Retrouvez chaque import : déplacez-le en entier vers un autre meuble ou remettez-le comme sur la photo.', prep: () => dd51(DD51.tools), sel: '#camBar [data-act="imports"]'}]}
     ]},
     {k: 'find', ic: '🔍', t: 'Rechercher', topics: [
-      {t: 'Rechercher un livre', s: 'Titre, auteur, série', kw: 'chercher trouver ou est recherche loupe',
-        steps: [{x: 'Un titre, un auteur, une série… La pièce montre aussitôt où se trouve le livre.', sel: '.hsearch'}]},
+      {t: 'Rechercher un livre', s: 'Titre, auteur, tome, étiquette', v: '3.72', kw: 'chercher trouver ou est recherche loupe mots ordre tome etiquette citation isbn',
+        steps: [{x: 'Tapez un ou plusieurs mots, dans n’importe quel ordre : « camus etranger », « asterix 3 »… Titre, auteur, série, tome, éditeur, ISBN, étiquettes et citations sont cherchés. La pièce montre aussitôt où se trouve le livre.', sel: '.hsearch'}]},
       {t: 'Recherche vocale', s: '« Où est Le Petit Prince ? »', kw: 'voix vocale micro parler dicter',
         steps: [{x: 'Touchez le micro et dites par exemple « Où est Le Petit Prince ? ».', sel: ['#qMic', '.hsearch']}]},
       {t: 'Filtrer et trier', s: 'Statut, auteur, genre, ordre', kw: 'filtre filtrer trier tri statut auteur genre',
-        steps: [{x: 'Filtrez par statut (à lire, lu, prêté…), auteur ou genre, et choisissez l’ordre de tri. Les filtres ne modifient jamais vos livres.', prep: tb51, sel: ['#filtersOpen19', '#fStatus']}]},
+        steps: [{x: 'Filtrez par statut (à lire, lu, prêté…), auteur ou genre, et choisissez l’ordre de tri. Les filtres ne modifient jamais vos livres.', prep: tb51, sel: ['#filtersOpen19', '#fStatus']},
+          {x: 'Un livre prêté garde son statut de lecture : il reste dans « Lu » et dans vos totaux. Avec plusieurs lecteurs, le filtre et les totaux suivent le lecteur actif.', prep: tb51, sel: ['#filtersOpen19', '#fStatus']}]},
       {t: 'Assistant IA', s: 'Recommandations, tomes manquants…', kw: 'ia intelligence artificielle assistant question gemini recommandation',
         steps: [{x: 'Posez une question sur votre bibliothèque : recommandations, tomes manquants, où se trouve un livre… L’assistant peut ensuite montrer les livres dans la pièce.', sel: '#hAI'}]}
     ]},

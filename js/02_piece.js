@@ -761,9 +761,12 @@ function fill361(el, list, card, head, empty) {
 }
 function finish361() { [...PART361.run.values()].forEach(j => { clearTimeout(j.timer); j.step(true); }); }
 addEventListener('beforeprint', () => { PART361.all = true; finish361(); }); addEventListener('afterprint', () => { PART361.all = false; });
+/* V3.72 : un seul calcul des livres lus pour le catalogue et le tableau de bord : lecteur actif, livres prêtés et emprunts de médiathèque compris */
+const lus372 = y => books.filter(b => !b.wish && (y ? readIn27(b, undefined, y) : readOf27(b).status === 'Lu'));
+const who372 = () => FAM339.on ? `<span data-no-i18n> · ${esc(who339())}</span>` : '';
 function renderCat() {
-  const list = visible(), own = books.filter(b => !b.wish && !b.lib338), val = own.reduce((s, b) => s + valOf366(b), 0), wn = books.length - own.length, un = books.filter(b => b.unknown).length;
-  $('#stats').innerHTML = `<div class="stat"><b>${own.length}</b><span>ouvrages</span></div><div class="stat"><b>${new Set(own.map(b => (b.author || '').split(',')[0].trim()).filter(Boolean)).size}</b><span>auteurs</span></div><div class="stat"><b>${new Set(own.map(b => b.series).filter(Boolean)).size}</b><span>séries</span></div><div class="stat"><b>${own.filter(b => b.status === 'Lu').length}</b><span>lus</span></div><div class="stat g"><b>${val ? Math.round(val).toLocaleString('fr-FR') + ' €' : '—'}</b><span>valeur estimée</span></div>${un ? `<div class="stat k"><b>${un}</b><span>à identifier</span></div>` : ''}${wn ? `<div class="stat"><b>${wn}</b><span>souhaits</span></div>` : ''}${list.length !== books.length ? `<div class="stat"><b>${list.length}</b><span>résultats</span></div>` : ''}`;
+  const list = visible(), own = books.filter(b => !b.wish && !b.lib338), val = own.reduce((s, b) => s + valOf366(b), 0), wn = books.filter(b => b.wish).length, un = books.filter(b => b.unknown).length;
+  $('#stats').innerHTML = `<div class="stat"><b>${own.length}</b><span>ouvrages</span></div><div class="stat"><b>${new Set(own.map(b => (b.author || '').split(',')[0].trim()).filter(Boolean)).size}</b><span>auteurs</span></div><div class="stat"><b>${new Set(own.map(b => b.series).filter(Boolean)).size}</b><span>séries</span></div><div class="stat"><b>${lus372().length}</b><span>lus${who372()}</span></div><div class="stat g"><b>${val ? Math.round(val).toLocaleString('fr-FR') + ' €' : '—'}</b><span>valeur estimée</span></div>${un ? `<div class="stat k"><b>${un}</b><span>à identifier</span></div>` : ''}${wn ? `<div class="stat"><b>${wn}</b><span>souhaits</span></div>` : ''}${list.length !== books.length ? `<div class="stat"><b>${list.length}</b><span>résultats</span></div>` : ''}`;
   // V3.08 : le catalogue montre la même couverture que la fiche et la pièce 3D (avant : une couverture partagée par 2 tomes
   // était remplacée ici seulement par une couverture générée → décalage). Le doute est signalé dans « À vérifier » (js/74_v308.js).
   fill361($('#grid'), list, b => `<div class="bk${b.wish ? ' ghost' : ''}" data-id="${b.id}"><div class="cv">${coverHTML(b, 'cover', true)}</div><div class="t">${b.unknown ? '❓ ' : ''}${fmtIcon323(b)}${esc(b.series && b.volume ? b.series + ' – T' + b.volume : dispTitle(b))}</div><div class="a">${esc(b.author || '')}${b.year ? ' · ' + b.year : ''}</div></div>`, '', `<div class="empty" style="grid-column:1/-1">Aucun ouvrage</div>`);
@@ -782,10 +785,10 @@ function renderList() {
   const list = visible();
   // V3.29 : sous 600 px de large, la liste devient des cartes (couverture, titre, auteur, série, statut, note, emplacement)
   const cards = typeof CARDS325 !== 'undefined' && CARDS325.matches; $('#tlist').classList.toggle('cards325', cards);
-  if (cards) { fill361($('#tlist'), list, b => { const st = b.wish ? 'Souhait' : isLoaned(b) ? `Prêté – ${esc(b.loanTo || '')}${isLate(b) ? ' (retard)' : ''}` : esc(b.status || 'À lire');
+  if (cards) { fill361($('#tlist'), list, b => { const st = b.wish ? 'Souhait' : isLoaned(b) ? `Prêté – ${esc(b.loanTo || '')}${isLate(b) ? ' (retard)' : ''}` : esc(readSt372(b));
       return `<tr data-id="${b.id}" class="c325${b.wish ? ' wish' : ''}${SEL.has(b.id) ? ' chk' : ''}"><td class="cv325">${coverHTML(b, 'cover', true)}</td><td class="tx325"><b>${fmtIcon323(b)}${esc(dispTitle(b))}</b>${b.unknown ? ' <span class="badge k">à identifier</span>' : ''}${b.author ? `<small>${esc(b.author)}</small>` : ''}${b.series ? `<small class="sr325">${esc(b.series + (b.volume ? ' – T' + b.volume : ''))}</small>` : ''}<small class="st325"><span>${st}</span>${b.rating ? `<span class="rt325" aria-label="${b.rating}/5">${'★'.repeat(b.rating)}</span>` : ''}</small>${b.caseId ? `<small class="lc325">${esc(locOf(b))}</small>` : ''}</td><td class="ck325"><input type="checkbox" data-chk="${b.id}" aria-label="Cocher" ${SEL.has(b.id) ? 'checked' : ''}></td></tr>`; }, '', `<tr><td class="empty">Aucun ouvrage</td></tr>`);
     fillImgs360($('#tlist')); return renderListBar(); }
-  fill361($('#tlist'), list, b => `<tr data-id="${b.id}" class="${b.wish ? 'wish' : ''}${SEL.has(b.id) ? ' chk' : ''}"><td><input type="checkbox" data-chk="${b.id}" ${SEL.has(b.id) ? 'checked' : ''}></td><td>${fmtIcon323(b)}<b>${esc(dispTitle(b))}</b>${b.unknown ? ' <span class="badge k">à identifier</span>' : ''}</td><td>${esc(b.author)}</td><td>${esc(b.series ? b.series + (b.volume ? ' T' + b.volume : '') : '')}</td><td>${esc(b.type)}</td><td>${esc(b.genre)}</td><td>${esc(b.publisher)}</td><td>${b.year || ''}</td><td>${eur(b.price, b.priceSource)}</td><td>${b.wish ? 'Souhait' : isLoaned(b) ? `Prêté – ${esc(b.loanTo || '')}${isLate(b) ? ' (retard)' : ''}` : esc(b.status || 'À lire')}</td><td style="color:var(--gold2)">${'★'.repeat(b.rating || 0)}</td><td class="hint">${b.caseId ? esc(locOf(b)) : '—'}</td></tr>`,
+  fill361($('#tlist'), list, b => `<tr data-id="${b.id}" class="${b.wish ? 'wish' : ''}${SEL.has(b.id) ? ' chk' : ''}"><td><input type="checkbox" data-chk="${b.id}" ${SEL.has(b.id) ? 'checked' : ''}></td><td>${fmtIcon323(b)}<b>${esc(dispTitle(b))}</b>${b.unknown ? ' <span class="badge k">à identifier</span>' : ''}</td><td>${esc(b.author)}</td><td>${esc(b.series ? b.series + (b.volume ? ' T' + b.volume : '') : '')}</td><td>${esc(b.type)}</td><td>${esc(b.genre)}</td><td>${esc(b.publisher)}</td><td>${b.year || ''}</td><td>${eur(b.price, b.priceSource)}</td><td>${b.wish ? 'Souhait' : isLoaned(b) ? `Prêté – ${esc(b.loanTo || '')}${isLate(b) ? ' (retard)' : ''}` : esc(readSt372(b))}</td><td style="color:var(--gold2)">${'★'.repeat(b.rating || 0)}</td><td class="hint">${b.caseId ? esc(locOf(b)) : '—'}</td></tr>`,
     `<tr><th style="width:34px"></th><th data-s="title">Titre</th><th data-s="author">Auteur</th><th data-s="series">Série</th><th>Type</th><th>Genre</th><th>Éditeur</th><th data-s="year">Année</th><th data-s="price">Prix</th><th>Statut</th><th data-s="rating">Note</th><th data-s="shelf">Emplacement</th></tr>`, `<tr><td colspan="12" class="empty">Aucun ouvrage</td></tr>`);
   // V3.35 : colonnes facultatives vides pour tous les livres affichés = masquées (Série, Genre, Éditeur, Année, Prix)
   { const t = $('#tlist'); [[3, 'series'], [5, 'genre'], [6, 'publisher'], [7, 'year'], [8, 'price']].forEach(([n, k]) => t.classList.toggle('h335-' + n, list.length > 0 && !list.some(b => b[k]))); }
@@ -906,27 +909,30 @@ function donutSVG(data) {
     return `<path d="M${x1},${y1}A${R},${R} 0 ${lg} 1 ${x2},${y2}L${x3},${y3}A${r},${r} 0 ${lg} 0 ${x4},${y4}Z" fill="${PAL[i % PAL.length]}"/>`; }).join('');
   return `<div style="display:flex;gap:16px;align-items:center"><svg viewBox="0 0 144 144" width="144">${arcs}<text x="72" y="78" text-anchor="middle" font-size="20" font-weight="800" class="dt303" fill="#0B1F44">${tot}</text></svg><div>${data.map((d, i) => `<div class="hint" style="display:flex;align-items:center;gap:6px;margin:2px 0"><i style="width:10px;height:10px;border-radius:2px;background:${PAL[i % PAL.length]};display:inline-block"></i>${esc(d.l)} <b class="dt303">${d.v}</b></div>`).join('')}</div></div>`;
 }
+/* V3.72 : mêmes doublons que « À vérifier » (dupGroups72 : même ISBN, même série et tome, même titre), « Garder les 2 » et « Valider » compris.
+   S'y ajoutent les éditions différentes : même titre et même auteur, ISBN ou éditeur différents. */
 function findDuplicates() {
-  const m = new Map();
+  const D = dupGroups72(), seen = new Set(D.flat().map(b => b.id)), m = new Map(), ok = (a, b) => (a.dupOK72 || []).includes(b.id) || (b.dupOK72 || []).includes(a.id);
   books.filter(b => !b.wish && b.title).forEach(b => { const k = norm(b.title).replace(/\b(tome|t|vol|volume|n)\b/g, '').replace(/\s+/g, ' ').trim() + '|' + (b.volume || '') + '|' + norm(lastName(b)); if (!m.has(k)) m.set(k, []); m.get(k).push(b); });
-  return [...m.values()].filter(g => g.length > 1).map(g => { const isb = new Set(g.map(b => String(b.isbn || '').replace(/\D/g, '')).filter(Boolean)), pub = new Set(g.map(b => norm(b.publisher)).filter(Boolean));
-    return {kind: isb.size > 1 || pub.size > 1 ? 'edition' : 'doublon', items: g}; });
+  const diff = g => new Set(g.map(b => String(b.isbn || '').replace(/\D/g, '')).filter(Boolean)).size > 1 || new Set(g.map(b => norm(b.publisher)).filter(Boolean)).size > 1;
+  const E = [...m.values()].filter(g => g.length > 1 && !g.every(b => seen.has(b.id)) && !g.every((b, i) => g.every((o, k) => i === k || ok(b, o))) && diff(g));
+  return [...D.map(g => ({kind: diff(g) ? 'edition' : 'doublon', items: g, why: dupWhy72(g)})), ...E.map(g => ({kind: 'edition', items: g}))];
 }
 function dupGroupHTML(kind, items, why = '') {
   return `<div class="dupg"><span class="badge ${kind === 'doublon' ? 'k' : 'g'}">${kind === 'doublon' ? 'Doublon' : 'Éditions différentes'}</span>${why ? `<span class="hint"> ${esc(why)}</span>` : ''}
     ${items.map(b => `<div class="dupi"><b>${esc(b.title)}${b.volume ? ' – T' + b.volume : ''}</b><span class="hint">${esc(b.author || '')} · ${esc(b.publisher || 'éditeur ?')} · ${b.year || '—'} · ${b.isbn ? 'ISBN ' + esc(b.isbn) : 'sans ISBN'} · ${esc(locOf(b))}</span><span style="margin-left:auto;display:flex;gap:6px"><button class="btn s sm" data-open="${b.id}">Fiche</button><button class="btn k sm" data-del="${b.id}">Supprimer</button></span></div>`).join('')}</div>`;
 }
 function renderDash() {
-  const own = books.filter(b => !b.wish), y = String(new Date().getFullYear()), val = own.reduce((s, b) => s + valOf366(b), 0);
+  const own = books.filter(b => !b.wish && !b.lib338), y = String(new Date().getFullYear()), val = own.reduce((s, b) => s + valOf366(b), 0);
   const loans = own.filter(isLoaned).sort((a, b) => String(a.loanDue || '9').localeCompare(String(b.loanDue || '9'))), late = loans.filter(isLate), unk = own.filter(b => b.unknown);
-  const readY = countBy(own.filter(b => b.readDate), b => b.readDate.slice(0, 4)).sort((a, b) => a.l.localeCompare(b.l));
+  const readY = countBy(lus372().map(b => readOf27(b)).filter(r => r.date), r => r.date.slice(0, 4)).sort((a, b) => a.l.localeCompare(b.l));
   const dec = countBy(own.filter(b => b.year), b => Math.floor(b.year / 10) * 10 + 's').sort((a, b) => a.l.localeCompare(b.l));
   const S = seriesGroups(), dups = findDuplicates(), last = localStorage.getItem('scanly_lastsave');
   $('#v-dash').innerHTML = `<div class="stats">
       <div class="stat"><b>${own.length}</b><span>ouvrages</span></div>
       ${val ? `<div class="stat g"><b>${Math.round(val).toLocaleString('fr-FR')} €</b><span>valeur estimée</span></div>` : ''}
-      <div class="stat"><b>${own.filter(b => b.status === 'Lu').length}</b><span>lus au total</span></div>
-      <div class="stat"><b>${own.filter(b => (b.readDate || '').startsWith(y)).length}</b><span>lus en ${y}</span></div>
+      <div class="stat"><b>${lus372().length}</b><span>lus au total${who372()}</span></div>
+      <div class="stat"><b>${lus372(y).length}</b><span>lus en ${y}${who372()}</span></div>
       <div class="stat"><b>${S.filter(s => !s.miss.length).length}/${S.length}</b><span>séries complètes</span></div>
       <div class="stat ${unk.length ? 'k' : ''}"><b>${unk.length}</b><span>à identifier</span></div>
       <div class="stat ${late.length ? 'k' : ''}"><b>${loans.length}</b><span>${late.length ? `prêts en cours (${late.length} en retard)` : 'prêts en cours'}</span></div>
@@ -941,7 +947,7 @@ function renderDash() {
       ${dashValue366()}
       <div class="dcard"><h3>Auteurs les plus présents</h3>${barsSVG(countBy(own, b => (b.author || '').split(',')[0].trim() || null).slice(0, 8), {color: '#b8915b'})}</div>
       <div class="dcard wide"><h3>Prêts en cours (${loans.length})</h3>${loans.length ? `<table class="mini"><tr><th>Ouvrage</th><th>Prêté à</th><th>Depuis le</th><th>Retour prévu</th><th></th></tr>${loans.map(b => `<tr><td><b>${esc(b.title)}</b></td><td>${esc(b.loanTo || '—')}</td><td>${fmtD(b.loanDate)}</td><td style="${isLate(b) ? 'color:var(--ko);font-weight:700' : ''}">${fmtD(b.loanDue)}${isLate(b) ? ' – en retard' : ''}</td><td style="text-align:right"><button class="btn s sm" data-open="${b.id}">Fiche</button> <button class="btn g sm" data-ret="${b.id}">Rendu</button></td></tr>`).join('')}</table>` : '<p class="hint">Aucun prêt en cours. Pour prêter un livre : ouvre sa fiche et renseigne « Prêté à ».</p>'}</div>
-      <div class="dcard wide"><h3>Doublons et éditions différentes</h3>${dups.length ? dups.map(g => dupGroupHTML(g.kind, g.items)).join('') : '<p class="hint">Aucun doublon évident (même titre, même auteur).</p>'}
+      <div class="dcard wide"><h3>Doublons et éditions différentes</h3>${dups.length ? dups.map(g => dupGroupHTML(g.kind, g.items, g.why)).join('') : '<p class="hint">Aucun doublon évident (même ISBN, même tome ou même titre).</p>'}
         <div class="btns" style="margin-top:6px"><button class="btn s" id="dbAI">Analyse IA approfondie (traductions, rééditions, titres différents)</button></div><div style="margin-top:10px">${dupAIhtml}</div></div>
     </div>`;
 }
