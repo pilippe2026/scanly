@@ -1,5 +1,5 @@
 /* =====================================================================
-   SCANIBOOK V3.66 – TOMES MANQUANTS, SOUHAITS ET VALEUR DE LA COLLECTION
+   SCANIBOOK V3.69 – TOMES MANQUANTS, SOUHAITS ET VALEUR DE LA COLLECTION
    1. « En librairie » (vues Séries et Souhaits) : openShop366. Les tomes manquants de chaque série et les
       souhaits, à cocher pendant l'achat. Tout vient de l'appareil : marche sans connexion. Les coches sont
       gardées dans scanly_shop366 (cet appareil seulement) : {q: '', t: {clé: date}}, clé = « s|série|tome »
@@ -192,7 +192,7 @@ async function deliver366(title, name, make, back) {
     if (can) $('#outShare366').addEventListener('click', async () => { try { await navigator.share({files: [file], title}); } catch (e) { if (!e || e.name !== 'AbortError') toast(t366('Partage impossible : utilisez « Enregistrer ».')); } });
     $('#outSave366').addEventListener('click', async () => { const n = await saveFile(name, blob, mime, pdf ? '.pdf' : '.jpg', pdf ? 'PDF' : 'JPEG'); if (n) toast(t366('Fichier enregistré') + ' : ' + n); });
     $('#outBack366').addEventListener('click', () => back());
-  } catch (e) { console.warn('SCANIBOOK 3.66', e); const m = $('#outMsg366'); if (m && box.isConnected) m.textContent = t366('Le document n’a pas pu être créé.'); }
+  } catch (e) { console.warn('SCANIBOOK 3.69', e); const m = $('#outMsg366'); if (m && box.isConnected) m.textContent = t366('Le document n’a pas pu être créé.'); }
   finally { S366.busy = false; }
 }
 
@@ -335,12 +335,12 @@ html[data-mode29=dark] .foot366{background:#0f1d3d}
 /* ---------- Aide « ? » et visite guidée ---------- */
 if (typeof sujet51 === 'function') {
   const go = async v => { if (typeof view51 === 'function') await view51(v); };
-  sujet51('read', {k366: true, v: ['3.66'], t: 'En librairie : tomes manquants et souhaits', s: 'Une liste à cocher, même sans connexion',
+  sujet51('read', {k366: true, v: ['3.69'], t: 'En librairie : tomes manquants et souhaits', s: 'Une liste à cocher, même sans connexion',
     kw: 'librairie magasin achat acheter tome manquant souhait cocher liste hors connexion partager image pdf cadeau noel anniversaire',
     steps: [{x: 'Séries (ou Souhaits) › « En librairie ». Pour chaque série, les tomes que vous avez et ceux qui manquent. Touchez un numéro pour le cocher : la liste marche sans connexion.', prep: () => go('series'), sel: ['#v-series [data-shop366]', '#v-series']},
       {x: '« Ranger les livres achetés » ajoute les livres cochés à votre bibliothèque, chaque tome à côté de sa série. Le prix payé est facultatif.', prep: () => go('series'), sel: ['#v-series [data-shop366]', '#v-series']},
       {x: 'Souhaits › « Partager ma liste » : souhaits, tomes manquants ou les deux, en image, PDF ou texte. Vos notes et l’emplacement de vos livres n’y figurent pas.', prep: () => go('wish'), sel: ['#wishShare27', '#v-wish']}]});
-  sujet51('read', {k366v: true, v: ['3.66'], t: 'Valeur de la collection et assurance', s: 'Prix payés, inventaire PDF ou Excel',
+  sujet51('read', {k366v: true, v: ['3.69'], t: 'Valeur de la collection et assurance', s: 'Prix payés, inventaire PDF ou Excel',
     kw: 'valeur prix paye achat assurance inventaire pdf excel csv sinistre collection euro',
     steps: [{x: 'Tableau de bord › « Valeur de la collection » : le prix payé compte en premier, sinon le prix public, indiqué ou estimé. Chaque total est affiché à part.', prep: () => go('dash'), sel: ['#dVal366', '#v-dash']},
       {x: '« Prix payés et export assurance » : saisissez vos prix d’achat, puis créez l’inventaire PDF ou le tableau Excel à envoyer à l’assureur.', prep: () => go('dash'), sel: ['#dVal366 [data-value366]', '#v-dash']}]});

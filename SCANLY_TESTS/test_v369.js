@@ -1,10 +1,10 @@
-// V3.66 : liste « En librairie » (tomes manquants + souhaits, cochable hors connexion), achat rangé dans la série avec prix payé,
+// V3.69 : liste « En librairie » (tomes manquants + souhaits, cochable hors connexion), achat rangé dans la série avec prix payé,
 // partage en image et PDF, valeur de la collection et export assurance (PDF, CSV), champs de la fiche.
 const {start,check,failures}=require('./harness');const fs=require('fs');const APP=process.argv[2],OUT=process.argv[3]||'';
 const IP={viewport:{width:390,height:844},ctxOpts:{isMobile:true,hasTouch:true,deviceScaleFactor:2}};
 async function run(name,opt,lang){
  console.log('— '+name);const T=await start(opt);const {page}=T,w=ms=>page.waitForTimeout(ms),ev=(f,a)=>page.evaluate(f,a);
- const shot=async n=>{if(OUT)await page.screenshot({path:`${OUT}/v366_${name}_${n}.png`});};
+ const shot=async n=>{if(OUT)await page.screenshot({path:`${OUT}/v369_${name}_${n}.png`});};
  await T.ctx.addInitScript(()=>{localStorage.setItem('scanly_zoomtip29','1');localStorage.setItem('scanly_cov69_offer','x');localStorage.setItem('scanly_read327','1');delete window.showSaveFilePicker;});
  await T.open(APP,600);
  await ev(async lang=>{if(lang)localStorage.setItem('scanly_language',lang);const c=await newCase('Salon',3);localStorage.setItem('scanly_case',c.id);const L=[];let p=1;
@@ -16,7 +16,7 @@ async function run(name,opt,lang){
   L.push(newBook({title:'Astro 4',series:'Astro',volume:4,author:'Zoé Étoile',wish:true}));
   await DB.putMany('books',L);},lang);
  await page.reload();await page.waitForFunction(()=>typeof books!=='undefined'&&DB.db&&books.length>=11,null,{timeout:20000});await w(1000);
- check(await ev(()=>VERSION>='3.66'),'version ≥ 3.66');
+ check(await ev(()=>VERSION>='3.69'),'version ≥ 3.69');
  // 1. liste en librairie, hors connexion
  await ev(()=>setView('series'));await w(400);await T.ctx.setOffline(true);await page.click('#v-series [data-shop366]');await w(300);await shot('librairie');
  const A=await ev(()=>({v:[...document.querySelectorAll('.ch366 [data-tick366]')].map(b=>b.textContent).join(),w:[...document.querySelectorAll('.wr366')].length,gold:document.querySelector('.ch366 .w366').textContent,own:/1–3, 5, 8/.test(document.querySelector('.sr366').textContent),
@@ -43,15 +43,15 @@ async function run(name,opt,lang){
  const save=async sel=>{const [d]=await Promise.all([page.waitForEvent('download'),page.click(sel)]);const f=await d.path();return {n:d.suggestedFilename(),b:fs.readFileSync(f)};};
  await page.fill('#vOwn366','Famille Étoile');const csv=await save('#vCsv366');const ct=csv.b.toString('utf8');check(/\.csv$/.test(csv.n)&&ct.split('\n').length===11&&/"7,50"/.test(ct)&&!/Numérique|Médiathèque/.test(ct),'CSV assurance',csv.n);
  const pdfOK=b=>{const s=b.toString('latin1'),x=+s.match(/startxref\n(\d+)/)[1],off=[...s.slice(x).matchAll(/(\d{10}) 00000 n/g)].map(m=>+m[1]);return s.startsWith('%PDF-1.4')&&s.slice(x,x+4)==='xref'&&off.length>5&&off.every((o,i)=>s.slice(o,o+12).startsWith(`${i+1} 0 obj`));};
- await page.click('#vPdf366');await page.waitForSelector('#outSave366',{timeout:20000});await shot('pdf_assurance');const pdf=await save('#outSave366');check(/\.pdf$/.test(pdf.n)&&pdfOK(pdf.b),'inventaire PDF valide',pdf.b.length+' octets');if(OUT)fs.writeFileSync(`${OUT}/v366_${name}_assurance.pdf`,pdf.b);
+ await page.click('#vPdf366');await page.waitForSelector('#outSave366',{timeout:20000});await shot('pdf_assurance');const pdf=await save('#outSave366');check(/\.pdf$/.test(pdf.n)&&pdfOK(pdf.b),'inventaire PDF valide',pdf.b.length+' octets');if(OUT)fs.writeFileSync(`${OUT}/v369_${name}_assurance.pdf`,pdf.b);
  // 5. partage
  await ev(async()=>{closeModal();const L=[];for(let i=0;i<30;i++)L.push(newBook({title:'Envie '+i,author:'G',wish:true,wishReason:'SECRET',notes:'SECRET'}));books.push(...L);await DB.putMany('books',L);renderAll();setView('wish');});await w(400);
  check(await ev(()=>!!document.querySelector('#v-wish [data-shop366]')),'« En librairie » aussi dans Souhaits');
  await page.click('#wishShare27');await page.click('[data-kind366=both]');const tx=await ev(()=>document.querySelector('#wsTxt').value);check(/Envie 3/.test(tx)&&/Astro.*7/.test(tx)&&!/SECRET|Salon/.test(tx),'texte : souhaits et manquants, rien de privé');await shot('partage');
  await page.click('#wsImg366');await page.waitForSelector('#outSave366',{timeout:20000});const im=await ev(async()=>{const i=document.querySelector('.out366 img');await i.decode();return [i.naturalWidth,i.naturalHeight];});check(im[0]===1080&&im[1]>4000,'image',im.join('×'));
- const jpg=await save('#outSave366');check(/\.jpg$/.test(jpg.n)&&jpg.b[0]===0xFF&&jpg.b[1]===0xD8,'image JPEG enregistrée');if(OUT)fs.writeFileSync(`${OUT}/v366_${name}_souhaits.jpg`,jpg.b);
+ const jpg=await save('#outSave366');check(/\.jpg$/.test(jpg.n)&&jpg.b[0]===0xFF&&jpg.b[1]===0xD8,'image JPEG enregistrée');if(OUT)fs.writeFileSync(`${OUT}/v369_${name}_souhaits.jpg`,jpg.b);
  await page.click('#outBack366');check(await ev(()=>document.querySelector('[data-kind366=both]').getAttribute('aria-pressed')==='true'),'Retour : même choix');
- await page.click('#wsPdf366');await page.waitForSelector('#outSave366',{timeout:20000});const p2=await save('#outSave366');check(pdfOK(p2.b)&&/\/Count [3-6]/.test(p2.b.toString('latin1')),'PDF des souhaits sur plusieurs pages');if(OUT)fs.writeFileSync(`${OUT}/v366_${name}_souhaits.pdf`,p2.b);
+ await page.click('#wsPdf366');await page.waitForSelector('#outSave366',{timeout:20000});const p2=await save('#outSave366');check(pdfOK(p2.b)&&/\/Count [3-6]/.test(p2.b.toString('latin1')),'PDF des souhaits sur plusieurs pages');if(OUT)fs.writeFileSync(`${OUT}/v369_${name}_souhaits.pdf`,p2.b);
  // 6. fiche
  const F=await ev(async()=>{closeModal();const b=books.find(x=>x.series==='Astro'&&x.volume===4);openBook(b.id);await new Promise(r=>setTimeout(r,500));const v=document.querySelector('#ePaid366').value,ex=document.querySelector('#rd327')?.textContent||'';document.querySelector('#ePaid366').value='8';await document.querySelector('#bSave').onclick({});await new Promise(r=>setTimeout(r,500));return {v,show:/7,50/.test(ex),after:books.find(x=>x.id===b.id).paid366,d:!!books.find(x=>x.id===b.id).bought366};});
  check(F.v==='7.5'&&F.show&&F.after===8&&F.d,'fiche : prix payé affiché, modifié, enregistré',JSON.stringify(F));

@@ -320,7 +320,7 @@ body{font-family:-apple-system,"Segoe UI",sans-serif;background:#F8F6F0;color:#0
 <h1>Ma liste de souhaits</h1><p class="s">${L.length} livre${L.length > 1 ? 's' : ''} · mise à jour le ${new Date().toLocaleDateString('fr-FR')} · créée avec SCANIBOOK</p><div class="g">
 ${L.map(b => `<div class="c">${cov(b)}${wishPriority18(b) === 'high' ? '<div class="h">★ PRIORITAIRE</div>' : ''}<b>${esc(dispTitle(b))}</b><span>${esc(b.author || '')}</span>${b.isbn ? `<span>ISBN ${esc(b.isbn)}</span>` : ''}${b.wishTarget ? `<span>env. ${esc(Number(b.wishTarget).toLocaleString('fr-FR'))} €</span>` : ''}${safeBuyLink18(b.wishLink || '') ? `<a href="${esc(safeBuyLink18(b.wishLink))}" rel="noopener">Où l'acheter</a>` : ''}</div>`).join('')}
 </div></body></html>`; }
-/* openWishShare27 : V3.66, js/116_v366.js */
+/* openWishShare27 : V3.69, js/119_v369.js */
 const renderWish27 = renderWishlist18;
 renderWishlist18 = function () { renderWish27.apply(this, arguments); const head = $('#v-wish .enhance-head'); if (!head || $('#wishShare27')) return;
   const b = document.createElement('button'); b.type = 'button'; b.className = 'btn s'; b.id = 'wishShare27'; b.textContent = 'Partager ma liste'; b.onclick = () => openWishShare27(); head.append(b);

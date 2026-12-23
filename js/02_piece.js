@@ -394,7 +394,7 @@ function renderRoom(resetView) {
   const nrt = activeTheme(); if (nrt !== rt || !$('#v-lib').classList.contains('th-' + nrt)) { rt = nrt; applyTheme(); }
   renderCaseBar(groups); renderThemeBar(); renderSelBar();
   $('#caseBar').style.display = 'flex';
-  $('#welcome').classList.toggle('on', !books.length);
+  $('#welcome').classList.toggle('on', !books.length); if (!books.length && typeof accueil367 === 'function') accueil367();
   // V3.26 : premier lancement = accueil seul (barres Meuble / Ambiance / outils masquées tant que la bibliothèque est vide) ;
   // rappel de la clé Gemini dans l'accueil ; astuce d'installation proposée après le premier livre.
   document.documentElement.classList.toggle('empty326', !books.length);
@@ -723,7 +723,7 @@ async function exportImageFile() {
   const cv = await renderImage(), blob = await new Promise(r => cv.toBlob(r, 'image/png'));
   const n = await saveFile(`scanly_bibliotheque_${today()}.png`, blob, 'image/png', '.png', 'Image PNG'); if (n) toast('Image enregistrée : ' + n);
 }
-/* V3.66 : valeur d'un livre possédé = prix payé, sinon prix indiqué / public / estimé (inventaire : js/116_v366.js) */
+/* V3.69 : valeur d'un livre possédé = prix payé, sinon prix indiqué / public / estimé (inventaire : js/119_v369.js) */
 const valOf366 = b => b.wish || b.lib338 ? 0 : Number(b.paid366) > 0 ? Number(b.paid366) : Number(b.price) || 0;
 
 /* =====================================================================

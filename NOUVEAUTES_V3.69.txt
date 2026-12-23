@@ -1,4 +1,4 @@
-SCANIBOOK V3.66 – TOMES MANQUANTS, SOUHAITS ET VALEUR DE LA COLLECTION
+SCANIBOOK V3.69 – TOMES MANQUANTS, SOUHAITS ET VALEUR DE LA COLLECTION
 
 • En librairie (vues Séries et Souhaits) : la liste des tomes manquants de chaque série et de vos souhaits, à cocher pendant l'achat, même sans connexion. « Ranger les livres achetés » les ajoute à la bibliothèque, chaque tome à côté de sa série, avec le prix payé si vous le voulez.
 • Partager ma liste : souhaits, tomes manquants ou les deux, en image, en PDF ou en texte. Ni vos notes, ni l'emplacement de vos livres.
