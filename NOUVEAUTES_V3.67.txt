@@ -1,0 +1,20 @@
+SCANIBOOK V3.67 – Lecture pour tous
+
+PILE À LIRE (« Mes lectures »)
+- Glissez la poignée ⠿ d'un livre pour changer l'ordre (doigt, souris ou clavier) ; la liste défile toute seule près des bords.
+- Le livre du haut est présenté en grand comme « Prochaine lecture ».
+- iPhone : lignes plus courtes ; toucher la poignée affiche ↑ ↓ et « Je commence ».
+- Famille : chaque lecteur a son propre ordre. Corrigé : « Je commence » depuis la pile changeait la lecture du lecteur principal.
+
+RÉSUMÉ À VOIX HAUTE
+- Dans la fiche, « 🔊 Écouter le résumé » le lit en entier avec la voix de l'appareil, sans IA ni clé.
+
+ENFANTS (mode enfant)
+- Grandes couvertures dans la fiche, « Mes lectures » et le Catalogue ; la fiche va à l'essentiel (sans ISBN, prix, éditeur).
+- Le titre est lu avant le résumé, un peu plus lentement.
+
+MOINS DE 18 ANS
+- « Ajouter » et l'accueil proposent d'abord « Scanne toute ton étagère » (scan en série) au lieu de laisser un vide à la place de la photo d'étagère.
+- « Mettre à jour une étagère » (photo + IA, réservée aux adultes) n'y est plus affiché.
+
+Aide « ? » et visite guidée mises à jour (français, anglais, espagnol, coréen, allemand).

@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '3.65';
+const VERSION = '3.68';
 /* V3.61 : journal des erreurs, gardé sur cet appareil seulement (jamais envoyé ni synchronisé), lu dans Paramètres › Aide et à propos
    (js/112_v361.js). Placé ici pour noter aussi les erreurs du démarrage. Les clés et jetons sont masqués avant d'être écrits. */
 const LOG361 = {KEY: 'scanly_journal361', MAX: 60, list: null, busy: false,
@@ -715,7 +715,7 @@ async function enrich(b, force = false) {
   if (best && !gbMatch21(b, best)) best = null; // V2.21 : notice d'un autre livre -> ni infos ni couverture
   if (best && bs >= .6) applyGB(b, best, force);
   if (b.volume && b.series && hasImg360(b, 'cover') && b.cover !== prevCover && books.some(x => x !== b && x.series && norm(x.series) === norm(b.series) && x.volume !== b.volume && ckey(x.cover) === ckey(b.cover))) b.cover = prevCover || null;   // V2.0 : pas la couverture d'un autre tome de la série
-  /* V3.65 : couverture par ISBN d'abord (déjà demandée pendant la lecture des notices) : évite la file lente d'Open Library */
+  /* V3.68 : couverture par ISBN d'abord (déjà demandée pendant la lecture des notices) : évite la file lente d'Open Library */
   if (!b.cover && !b.coverManual) { const u = await coverAhead365(b); if (u && !sharedCovers().has(ckey(u))) b.cover = u; }
   if (!best || bs < .6 || !b.cover) await openLib(b);
   await SCANLY_SOURCES.supplement(b);

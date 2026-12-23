@@ -25,7 +25,7 @@ function seed301() { try { books.forEach(b => FOL301.seen.set(b.id, cov301(b)));
     return r; }; }
 async function run301() {
   if (FOL301.busy) return; FOL301.busy = true;
-  const lane = async () => {   // V3.65 : 3 livres à la fois
+  const lane = async () => {   // V3.68 : 3 livres à la fois
     while (FOL301.q.size) {
       const id = FOL301.q.values().next().value; FOL301.q.delete(id);
       const b = books.find(x => x.id === id); if (!b || hasImg360(b, 'backCover') || !hasImg360(b, 'cover')) continue;

@@ -284,7 +284,7 @@ async function bib84(b, opt = {}) {
     const T = S.filter(s => s.text), q = {title: b.title || '', author: b.author || '', series: b.series || '', volume: b.volume || null};
     const tm = r => typeof titleMatch21 === 'function' ? titleMatch21(b.title ? b : {...b, title: b.series}, r.title, r.subtitle, r.authors.join(' ')) : sim(b.title, r.title) >= .7;
     const good = () => recs.filter(r => r.mode === 'text' && tm(r) && (!b.volume || !r.volume || +r.volume === +b.volume));
-    if (full) await pool(T, 3, s => run(s, 'text', q)); else await soon365(T.slice(0, 4).map(s => run(s, 'text', q)), () => false, () => good().some(r => r.isbns.length));   // V3.65 : une base lente ne retient plus les autres
+    if (full) await pool(T, 3, s => run(s, 'text', q)); else await soon365(T.slice(0, 4).map(s => run(s, 'text', q)), () => false, () => good().some(r => r.isbns.length));   // V3.68 : une base lente ne retient plus les autres
     matches = good();
     // ISBN d'abord : l'ISBN le plus cité par les notices concordantes est revérifié dans toutes les bases
     if (!isbn) { const cnt = new Map(); matches.forEach(r => r.isbns.slice(0, 6).forEach(i => cnt.set(i, (cnt.get(i) || 0) + (BIB84.W[r.src] || .5))));
@@ -374,7 +374,7 @@ async function save84(b) {
   const J = typeof J70 !== 'undefined' ? J70.J : null; if (J) J.suspend++;   // action automatique : pas dans ↶
   try { b.updatedAt = Date.now(); await DB.put('books', b); } finally { if (J) J.suspend--; }
 }
-/* V3.65 : travail à la chaîne. Avant : lire 4 tranches, compléter les 4 fiches une par une, attendre, puis lire les 4 suivantes.
+/* V3.68 : travail à la chaîne. Avant : lire 4 tranches, compléter les 4 fiches une par une, attendre, puis lire les 4 suivantes.
    Maintenant les lectures s'enchaînent (2 files, une seule dès que l'IA demande de ralentir) pendant que les fiches des livres
    déjà lus se complètent à côté (4 à la fois : bases, couverture, puis dos), et les images du lot suivant sont préparées pendant
    que l'IA répond. Les deux files avancent chacune dans des livres voisins : l'indice « voisins déjà lus » est conservé. */
@@ -397,7 +397,7 @@ async function run84() {
   const finish = (b, r, n) => comp.push(sem(async () => {
     if (weak365(r)) { r = await better365(b, r, n); if (!books.includes(b)) return; if (read84(b, r)) AUTO84.ok++; await save84(b); }
     if (b.ai84 && b.ai84.applied && books.includes(b)) { await fill84(b, r); if (books.includes(b)) await save84(b); }
-    if (AUTO84.running) show(); refresh(); }).catch(e => console.warn('SCANIBOOK V3.65 fiche', e)));
+    if (AUTO84.running) show(); refresh(); }).catch(e => console.warn('SCANIBOOK V3.68 fiche', e)));
   const lane = async w => {
     while (AUTO84.q.length && !stop) {
       if (!cfg.key || !autoOn84()) break;
@@ -449,7 +449,7 @@ async function take84(b, r) { const ok = read84(b, r); if (b.ai84.applied) await
 { const pm0 = DB.putMany.bind(DB);
   DB.putMany = async function (store, items) {
     const r = await pm0(store, items);
-    try { if (store === 'books' && Array.isArray(items)) saved365(items); } catch (e) {}   // V3.65 : fiche, couverture et dos trouvés pendant la vérification
+    try { if (store === 'books' && Array.isArray(items)) saved365(items); } catch (e) {}   // V3.68 : fiche, couverture et dos trouvés pendant la vérification
     try { if (store === 'books' && Array.isArray(items) && autoOn84()) { const now = Date.now(), L = items.filter(b => b && (now - (b.addedAt || 0) < 120000) && !b.ai84 && (hasImg360(b, 'spineImg') || b.quad) && (b.unknown || !b.title || (conf84(b) != null && conf84(b) < .6)));
       if (L.length) queue84(L.map(b => b.id)); } } catch (e) {}
     return r;

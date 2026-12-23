@@ -30,7 +30,7 @@ function seriesGuess49(b, nb) {
 }
 const nbTxt49 = o => `« ${o.title} »${o.series ? ` (série ${o.series}${o.volume ? `, tome ${o.volume}` : ''})` : ''}${o.author ? ` – ${o.author}` : ''}`;
 function canvasOf49(img, w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; return [c, x]; }
-async function spineImages49(b) { const p = PREP365.get(b.id); if (p) { PREP365.delete(b.id); const r = await p; if (r && r.imgs.length) return r; } return spineDraw49(b); }   // V3.65 : souvent déjà prêtes
+async function spineImages49(b) { const p = PREP365.get(b.id); if (p) { PREP365.delete(b.id); const r = await p; if (r && r.imgs.length) return r; } return spineDraw49(b); }   // V3.68 : souvent déjà prêtes
 async function spineDraw49(b) {
   const out = []; let sp = null, ctx = null;
   const imp = typeof origImport === 'function' ? origImport(b) : null, full = imp && (imp.hd?.[b.srcRef?.pi ?? 0] || imp.photos?.[b.srcRef?.pi ?? 0]);

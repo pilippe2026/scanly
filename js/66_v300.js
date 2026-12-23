@@ -111,7 +111,7 @@ async function verify300(b, F, fronts, opt) {
 async function find300(b, opt = {}) {
   if (!b || b.backCover) return null;
   const C = cands300(b); if (!C.length) return null;
-  /* V3.65 : la 1re vue de chaque site est demandée tout de suite, ensemble, pendant le calcul de l'empreinte de la couverture */
+  /* V3.68 : la 1re vue de chaque site est demandée tout de suite, ensemble, pendant le calcul de l'empreinte de la couverture */
   const W = new Map(), first = new Set(); for (const c of C) if (!first.has(c.seq)) { first.add(c.seq); W.set(c.url, fetchImg300(c.url)); }
   const take = u => { const p = W.get(u); if (p) { W.delete(u); return p; } return fetchImg300(u); };
   const fronts = await coverHash300(b), deadSeq = new Set(); let maybe = null;
