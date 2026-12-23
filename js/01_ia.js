@@ -239,7 +239,8 @@ IA.run = async function (task, req) {
     const model = chain[mi];
     for (let a = 0; a < 4; a++) {
       if (Date.now() >= end - 500) throw slow();
-      const res = await call(model, req.limit ? {...R, timeout: Math.min(req.timeout || 150000, end - Date.now())} : R, task);
+      if (req.limit) R.timeout = Math.min(req.timeout || 150000, end - Date.now());   // même objet R : l'appel y note l'outil web refusé (R.tools)
+      const res = await call(model, R, task);
       if (res.again) { a--; continue; }
       if (res.retry) { last = res.err; continue; }
       if (res.wait) { last = res.err; if (Date.now() + res.wait >= end) throw slow(); if (res.wait > 4000) toast(`${T28('Limite de débit de l’IA : pause de')} ${Math.round(res.wait / 1000)} s…`, Math.min(res.wait, 8000)); PERF.waitMs += res.wait; await sleep(res.wait); continue; }
