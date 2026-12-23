@@ -164,7 +164,7 @@ document.addEventListener('click', async e => {
 function refresh340() { try { if ($('#v-reads.on') && typeof reads327 === 'function') reads327(); } catch (e) {} }
 
 /* garde : sans accord parental, les boutons de partage et de synchronisation (cachés) ne font rien */
-const GUARD340 = '#hSync,#mo325Sync,#reco85,#bReco85,#card340';
+const GUARD340 = '#hSync,#mo325Sync,#reco85,#bReco85,#card340,#wishShare27,#shShare366,#wsShare,#outShare366';
 document.addEventListener('click', e => {
   const t = e.target && e.target.closest ? e.target : null; if (!t || !noc340()) return;
   if (!t.closest(GUARD340)) return;
