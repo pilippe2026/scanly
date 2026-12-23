@@ -1,6 +1,6 @@
 # Carte du code SCANIBOOK
 
-Générée par `node outils/carte_du_code.js` (103 fichiers js/, 1766.6 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
+Générée par `node outils/carte_du_code.js` (103 fichiers js/, 1768.2 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
 
 ## Fonctions les plus modifiées
 
@@ -39,9 +39,9 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 01_base.js | 80.4 Ko | SCANIBOOK – 01_base.js : Configuration, utilitaires, stockage IndexedDB, IA Gemini, images, reconnaissance, en | – |
 | 01_ia.js | 23.7 Ko | IA ÉCONOME : UN SEUL POINT D'ENTRÉE POUR TOUTE L'IA | – |
 | 02_piece.js | 106.5 Ko | SCANIBOOK – 02_piece.js : Rendu, univers, caméra, meubles, livres 3D, pièce, sélection, glisser-déposer, range | – |
-| 03_fiche.js | 151.0 Ko | SCANIBOOK – 03_fiche.js : Fiche livre, reprise sur la photo d'origine, ajout d'un livre. Les fichiers js/ sont | modalExtraCleanup (remplace) |
+| 03_fiche.js | 151.3 Ko | SCANIBOOK – 03_fiche.js : Fiche livre, reprise sur la photo d'origine, ajout d'un livre. Les fichiers js/ sont | modalExtraCleanup (remplace) |
 | 04_scan.js | 50.1 Ko | SCANIBOOK – 04_scan.js : Scanner, historique des imports, voix, assistant IA. Les fichiers js/ sont chargés da | – |
-| 05_parametres.js | 27.0 Ko | SCANIBOOK – 05_parametres.js : Sauvegarde, paramètres, stockage protégé, conversion des images. Les fichiers j | – |
+| 05_parametres.js | 27.6 Ko | SCANIBOOK – 05_parametres.js : Sauvegarde, paramètres, stockage protégé, conversion des images. Les fichiers j | – |
 | 06_demarrage.js | 109.2 Ko | SCANIBOOK – 06_demarrage.js : Boutons, raccourcis, démarrage, code-barres, corbeille, détourage, étagères, rec | parseJSON, recognize (remplace) |
 | 07_synchro.js | 27.2 Ko | SCANLY – 07_synchro.js : Synchronisation GitHub entre appareils. Les fichiers js/ sont chargés dans l'ordre pa | – |
 | 08_tactile_et_v2.js | 50.2 Ko | SCANIBOOK – 08_tactile_et_v2.js : Tactile iPhone/iPad, ajouts V2.20 et suivants (types, réglage fin, étagères) | – |
@@ -55,7 +55,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 16_v246.js | 1.2 Ko | VERSION VISIBLE PARTOUT | – |
 | 17_v249.js | 13.2 Ko | « IDENTIFIER AVEC L'IA » FIABLE SUR UNE TRANCHE FINE | – |
 | 18_v250.js | 9.0 Ko | TRANCHES PLUS NETTES + LIVRE QUI SORT DE LA BIBLIOTHÈQUE | – |
-| 19_v251.js | 26.3 Ko | BIBLIOTHÈQUE D'AIDE PAR THÈME | – |
+| 19_v251.js | 26.7 Ko | BIBLIOTHÈQUE D'AIDE PAR THÈME | – |
 | 20_v252.js | 15.6 Ko | FLUIDITÉ ET COMPATIBILITÉ (iPhone, iPad, anciens iOS) | reviewFingerprint18 (remplace), reviewReasons18 (remplace) |
 | 21_v253.js | 5.9 Ko | FICHE OUVRAGE PLUS HAUTE SUR IPHONE | – |
 | 22_v255.js | 4.7 Ko | ZOOM SUR LE LIVRE DANS LA FICHE OUVRAGE | – |
@@ -74,7 +74,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 35_v269.js | 13.3 Ko | Les couvertures reviennent automatiquement. | – |
 | 36_v270.js | 27.4 Ko | La flèche ↶ annule TOUT, depuis n'importe quelle page. | undo (remplace), redo (remplace), pushUndo (remplace), updUndoBtns (remplace), persistUndo (remplace), showUndo |
 | 37_v271.js | 14.7 Ko | Laisser un espace (serre-livre) entre des livres d'une étagère. | openShelfMenu20 |
-| 38_v272.js | 25.2 Ko | « À vérifier » simplifié et doublons côte à côte. | reviewReasons18, renderReviewQueue18 (remplace) |
+| 38_v272.js | 25.5 Ko | « À vérifier » simplifié et doublons côte à côte. | reviewReasons18, renderReviewQueue18 (remplace) |
 | 39_v273.js | 6.3 Ko | Saisie manuelle de l'ISBN réparée. | addManual, openBarcode |
 | 40_v274.js | 6.8 Ko | Plus de lenteurs ni de blocages d'écran. | applyPerf52 |
 | 41_v275.js | 9.5 Ko | Les couvertures trouvées sur Internet sont enregistrées sur l'appareil. | sharedCovers (remplace) |
@@ -93,7 +93,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 55_v289.js | 11.6 Ko | « Enregistrer » ne ferme plus la fiche ouvrage. | closeDrawer, coverFor |
 | 56_v290.js | 14.7 Ko | « COUVERTURE INCORRECTE ? » : NOUVELLE RECHERCHE + PROPOSITIONS | coverFor21 |
 | 57_v291.js | 19.3 Ko | En sortant de n'importe quel outil, on revient à la fiche ouvrage. | openZoom55, openModal, renderRoom, msgHTML63, openScan |
-| 58_v292.js | 23.4 Ko | « CONSEILLER » EN UN APPUI, AVEC UNE IMAGE 3D DU LIVRE | openReco85 |
+| 58_v292.js | 23.2 Ko | « CONSEILLER » EN UN APPUI, AVEC UNE IMAGE 3D DU LIVRE | openReco85 |
 | 59_v293.js | 14.4 Ko | REPHOTOGRAPHIER UNE ÉTAGÈRE : L'ORDRE DE LA PHOTO EST RESPECTÉ | addDetected, rows38, renderReview |
 | 60_v294.js | 5.6 Ko | ===================================================================== SCANIBOOK V2.94 — Onglet Séries : les lo | renderSeries |
 | 61_v295.js | 10.5 Ko | « À vérifier » › « Sans couverture » : relancer la recherche en masse. | renderReviewQueue18 |

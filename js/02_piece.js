@@ -163,7 +163,7 @@ $('#camBar').onclick = e => {
   if (c === 'move') { tg('move', 'scanly_move'); CAM.mx = CAM.my = 0; }
   else if (c === 'dusk') tg('dusk', 'scanly_dusk');
   else if (c === 'ghost') { tg('ghost', 'scanly_ghost'); toast(CAM.ghost ? 'Liste de souhaits affichée sur les étagères' : 'Liste de souhaits masquée'); return renderRoom(); }
-  else if (c === 'select') { CAM.sel = !CAM.sel; toast(CAM.sel ? 'Mode sélection : clique sur des livres ou sur « Étagère n » pour tout cocher, puis Déplacer ou Supprimer' : 'Mode sélection désactivé', 5000); return renderRoom(); }
+  else if (c === 'select') { CAM.sel = !CAM.sel; toast(CAM.sel ? 'Mode sélection : cliquez sur des livres ou sur « Étagère n » pour tout cocher, puis Déplacer ou Supprimer' : 'Mode sélection désactivé', 5000); return renderRoom(); }
   else if (c === 'photo') { tg('photo', 'scanly_photo'); toast(CAM.photo ? 'Tranches réelles (photos) affichées' : 'Tranches dessinées (titre + couleur)'); return renderRoom(); }
   else { CAM.view = c; localStorage.setItem('scanly_cam', c); }
   $('#scene').style.transition = 'transform .7s cubic-bezier(.2,.7,.2,1)'; applyCam();
@@ -946,7 +946,7 @@ function renderDash() {
       <div class="dcard"><h3>Époque de publication</h3>${barsSVG(dec, {color: '#64748B'})}</div>
       ${dashValue366()}
       <div class="dcard"><h3>Auteurs les plus présents</h3>${barsSVG(countBy(own, b => (b.author || '').split(',')[0].trim() || null).slice(0, 8), {color: '#b8915b'})}</div>
-      <div class="dcard wide"><h3>Prêts en cours (${loans.length})</h3>${loans.length ? `<table class="mini"><tr><th>Ouvrage</th><th>Prêté à</th><th>Depuis le</th><th>Retour prévu</th><th></th></tr>${loans.map(b => `<tr><td><b>${esc(b.title)}</b></td><td>${esc(b.loanTo || '—')}</td><td>${fmtD(b.loanDate)}</td><td style="${isLate(b) ? 'color:var(--ko);font-weight:700' : ''}">${fmtD(b.loanDue)}${isLate(b) ? ' – en retard' : ''}</td><td style="text-align:right"><button class="btn s sm" data-open="${b.id}">Fiche</button> <button class="btn g sm" data-ret="${b.id}">Rendu</button></td></tr>`).join('')}</table>` : '<p class="hint">Aucun prêt en cours. Pour prêter un livre : ouvre sa fiche et renseigne « Prêté à ».</p>'}</div>
+      <div class="dcard wide"><h3>Prêts en cours (${loans.length})</h3>${loans.length ? `<table class="mini"><tr><th>Ouvrage</th><th>Prêté à</th><th>Depuis le</th><th>Retour prévu</th><th></th></tr>${loans.map(b => `<tr><td><b>${esc(b.title)}</b></td><td>${esc(b.loanTo || '—')}</td><td>${fmtD(b.loanDate)}</td><td style="${isLate(b) ? 'color:var(--ko);font-weight:700' : ''}">${fmtD(b.loanDue)}${isLate(b) ? ' – en retard' : ''}</td><td style="text-align:right"><button class="btn s sm" data-open="${b.id}">Fiche</button> <button class="btn g sm" data-ret="${b.id}">Rendu</button></td></tr>`).join('')}</table>` : '<p class="hint">Aucun prêt en cours. Pour prêter un livre : ouvrez sa fiche et renseignez « Prêté à ».</p>'}</div>
       <div class="dcard wide"><h3>Doublons et éditions différentes</h3>${dups.length ? dups.map(g => dupGroupHTML(g.kind, g.items, g.why)).join('') : '<p class="hint">Aucun doublon évident (même ISBN, même tome ou même titre).</p>'}
         <div class="btns" style="margin-top:6px"><button class="btn s" id="dbAI">Analyse IA approfondie (traductions, rééditions, titres différents)</button></div><div style="margin-top:10px">${dupAIhtml}</div></div>
     </div>`;

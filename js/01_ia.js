@@ -158,7 +158,7 @@ async function gemCall328(model, req, task) {
   if (r.status === 429 || r.status >= 500) {
     if (r.status === 429 && /per ?day|PerDay|daily/i.test(msg)) return {next: true, err: 'Quota gratuit journalier atteint pour ' + model};
     const ri = (d.error && d.error.details || []).find(x => String(x['@type'] || '').includes('RetryInfo'));
-    return {wait: Math.min(60000, ri ? parseFloat(ri.retryDelay) * 1000 + 500 : 3000), err: r.status === 429 ? 'Quota gratuit atteint, réessaie dans une minute.' : 'Service IA momentanément indisponible.'};
+    return {wait: Math.min(60000, ri ? parseFloat(ri.retryDelay) * 1000 + 500 : 3000), err: r.status === 429 ? 'Quota gratuit atteint, réessayez dans une minute.' : 'Service IA momentanément indisponible.'};
   }
   if (r.status === 400 && /thinking/i.test(msg) && tc && typeof noThink !== 'undefined') { noThink.add(model); return {again: true}; }
   if (r.status === 400 && req.web && body.tools.length > 1) { req.tools = [{google_search: {}}]; return {again: true}; }
@@ -196,7 +196,7 @@ async function claudeCall328(model, req, task) {
     catch (e) { PERF.aiMs += performance.now() - t0; return {retry: true, err: e.name === 'AbortError' ? 'L\'IA met trop de temps à répondre' : 'Connexion à l\'IA impossible'}; }
     const d = await r.json().catch(() => ({})); PERF.aiCalls++; PERF.aiMs += performance.now() - t0;
     const msg = (d.error && d.error.message) || '';
-    if (r.status === 429 || r.status === 529 || r.status >= 500) return {wait: Math.min(60000, (parseFloat(r.headers.get('retry-after')) || 3) * 1000), err: r.status === 429 ? 'Limite de débit Claude atteinte, réessaie dans une minute.' : 'Service IA momentanément indisponible.'};
+    if (r.status === 429 || r.status === 529 || r.status >= 500) return {wait: Math.min(60000, (parseFloat(r.headers.get('retry-after')) || 3) * 1000), err: r.status === 429 ? 'Limite de débit Claude atteinte, réessayez dans une minute.' : 'Service IA momentanément indisponible.'};
     if (r.status === 401 || r.status === 403) throw new Error('Clé API Claude refusée (⚙ Paramètres) : ' + msg);
     if (r.status === 404) return {next: true, err: msg || model};
     if (!r.ok) throw new Error(msg || ('Erreur IA ' + r.status));

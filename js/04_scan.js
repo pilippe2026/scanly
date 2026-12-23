@@ -335,7 +335,7 @@ window.addEventListener('drop', e => { e.preventDefault(); dragN = 0; $('#dropal
 function openImports() {
   const L = [...imports].sort((a, b) => b.date.localeCompare(a.date));
   openModal(`<div class="dhead"><h3>Imports</h3><button class="x" data-close>×</button></div><div class="mbody">
-    <p class="hint" style="margin-top:0">Chaque photo importée forme un lot. Tu peux déplacer tout un lot vers un autre meuble ou une autre étagère (y compris un nouveau meuble), le remettre dans l'ordre de la photo, ou le supprimer. Tout est annulable avec ↶ (Ctrl+Z).</p>
+    <p class="hint" style="margin-top:0">Chaque photo importée forme un lot. Vous pouvez déplacer tout un lot vers un autre meuble ou une autre étagère (y compris un nouveau meuble), le remettre dans l'ordre de la photo, ou le supprimer. Tout est annulable avec ↶ (Ctrl+Z).</p>
     ${L.length ? L.map(imp => { const bs = books.filter(b => b.importId === imp.id), where = [...new Set(bs.map(b => cases.find(c => c.id === b.caseId)?.name || 'Non rangés'))].join(', '), un = bs.filter(b => b.unknown).length;
       return `<div class="impc" data-imp="${imp.id}"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b style="font:700 .875rem var(--fT)">${new Date(imp.date).toLocaleString('fr-FR', {dateStyle: 'short', timeStyle: 'short'})}</b> · ${bs.length} livre(s)${un ? ` · <span style="color:var(--ko)">${un} à identifier</span>` : ''}<div class="hint">Actuellement : ${esc(where || '—')}${imp.legacy ? ' · import antérieur à la V1.5 (ordre d\'origine = position au passage en V1.5)' : ''}</div></div></div>
         ${imp.photos?.length ? `<div class="ph">${imp.photos.map(p => `<img src="${p}" alt="">`).join('')}</div>` : ''}

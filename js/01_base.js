@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '3.72';
+const VERSION = '3.73';
 /* V3.61 : journal des erreurs, gardé sur cet appareil seulement (jamais envoyé ni synchronisé), lu dans Paramètres › Aide et à propos
    (js/112_v361.js). Placé ici pour noter aussi les erreurs du démarrage. Les clés et jetons sont masqués avant d'être écrits. */
 const LOG361 = {KEY: 'scanly_journal361', MAX: 60, list: null, busy: false,
@@ -790,6 +790,6 @@ function registerSW30() {
   }).catch(() => {});
   sw.addEventListener('controllerchange', () => { if (!hadCtrl || reloaded) return; reloaded = true;
     const busy = document.querySelector('#modal.on, #drawer.on') || document.activeElement?.matches?.('input,textarea,select');
-    if (busy) { toast('Nouvelle version de SCANIBOOK prête : ferme et rouvre l\'app pour l\'utiliser', 8000); return; }
+    if (busy) { toast('Nouvelle version de SCANIBOOK prête : fermez et rouvrez l\'app pour l\'utiliser', 8000); return; }
     location.reload(); });
 }

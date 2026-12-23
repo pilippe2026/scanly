@@ -1,0 +1,9 @@
+SCANIBOOK V3.73 – Finitions
+
+- « À vérifier » s'ouvre plus vite avec une grande bibliothèque : les couvertures se chargent quand vous arrivez dessus.
+- Fiche d'un livre : le bouton affiche « Conseiller » en entier, sans « … ». Un appui long permet toujours de choisir la personne.
+- L'alerte de prêt en retard renvoie vers l'onglet « Prêts », là où se trouvent les prêts.
+- Tous les messages vous vouvoient (sauf les modes enfant et ado).
+- Export Excel (CSV) complet : étiquettes, citations, état de lecture même si le livre est prêté, emprunts en médiathèque. Les colonnes d'avant n'ont pas bougé.
+
+Aide « ? » mise à jour.
