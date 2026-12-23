@@ -149,7 +149,7 @@ async function analyze() {
   $('#sProg').style.display = 'none'; $('#sGo').disabled = false;
   { const T = window.SCAN_T; if (T && T.steps.length) { const L = T.steps[T.steps.length - 1]; if (L.ms == null) L.ms = performance.now() - L.t; } }
   $('#sMsg').textContent = `Mode ${scanMode() === 'fast' ? 'rapide' : 'précis'} · ${PERF.aiCalls} appel(s) IA · durée ${fmtDur(performance.now() - tScan)}${window.SCAN_T && window.SCAN_T.steps.length ? ' (' + window.SCAN_T.steps.filter(x => x.ms > 500).map(x => x.k.replace(/^lecture d'ensemble$/, 'ensemble').replace(/^regroupement des morceaux.*$/, 'regroupement').replace(/^lecture des tranches$/, 'lecture').replace(/^découpage des tranches$/, 'découpage') + ' ' + fmtDur(x.ms)).join(', ') + ')' : ''}${PERF.waitMs > 2000 ? ` (dont ${fmtDur(PERF.waitMs)} d'attente quota)` : ''}${unk ? ` · ${unk} livre(s) non reconnu(s), ajouté(s) avec des champs vides` : ''}`;
-  renderReview(true);
+  renderReview(true); reviewAhead365();   // V3.70 : fiches et couvertures cherchées pendant la vérification
 }
 function rebindScan() {
   $('#sCase').onchange = () => $('#sNew').style.display = $('#sCase').value === '__new' ? 'block' : 'none';
@@ -306,12 +306,15 @@ async function bgComplete(list, useGB, useAI) {
     const alive = () => L.filter(b => books.includes(b));
     const refresh = force => { const now = performance.now(); if (force || now - lastR > 2500) { lastR = now; if (!drag && !pan && !$('#drawer').classList.contains('on')) renderAll(); } };
     PERF.reset();
-    if (job.useGB) { const t = performance.now();
-      await pool(alive(), 5, async b => { await enrich(b); if (books.includes(b)) await DB.put('books', b); k++; bgPill(`<span class="spin"></span> Fiches ${k}/${n} · Google Books`); refresh(); });
-      tGB = performance.now() - t; }
-    if (job.useAI) { const t = performance.now(), A = alive(); bgPill(`<span class="spin"></span> Complément IA 0/${A.length}`);
-      await aiComplete(A, async (done, ch) => { if (ch) await DB.putMany('books', ch.filter(b => books.includes(b))); bgPill(`<span class="spin"></span> Complément IA ${done}/${A.length}`); refresh(); });
-      tAI = performance.now() - t; }
+    /* V3.70 : par paquets de 25 ; le complément IA d'un paquet part dès que ses notices sont trouvées, pendant que le paquet suivant est cherché */
+    const A = alive(), ia = []; let doneAI = 0, t1 = 0;
+    for (let c = 0; c < A.length; c += 25) { const P = A.slice(c, c + 25);
+      if (job.useGB) { const t = performance.now();
+        await pool(P, 5, async b => { await enrichAhead365(b); if (books.includes(b)) await DB.put('books', b); k++; bgPill(`<span class="spin"></span> Fiches ${k}/${n} · Google Books`); refresh(); });
+        tGB += performance.now() - t; }
+      if (job.useAI) { t1 = t1 || performance.now(); if (k >= A.length || !job.useGB) bgPill(`<span class="spin"></span> Complément IA ${doneAI}/${A.length}`);
+        const Q = P.filter(b => books.includes(b)); ia.push(aiComplete(Q, async (done, ch) => { if (!ch) return; await DB.putMany('books', ch.filter(b => books.includes(b))); doneAI += ch.length; if (k >= A.length || !job.useGB) bgPill(`<span class="spin"></span> Complément IA ${doneAI}/${A.length}`); refresh(); })); } }
+    await Promise.all(ia); if (t1) tAI = performance.now() - t1;
     refresh(true);
     const tot = performance.now() - t0;
     const detail = [job.useGB && `Google Books ${fmtDur(tGB)}`, job.useAI && `IA ${fmtDur(tAI)} (${PERF.aiCalls} appel${PERF.aiCalls > 1 ? 's' : ''}${PERF.waitMs > 2000 ? `, dont ${fmtDur(PERF.waitMs)} d'attente quota` : ''})`].filter(Boolean).join(' · ');

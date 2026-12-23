@@ -43,7 +43,7 @@ async function coverByIsbn80(isbn) {
   const i10 = isbn10of80(i13), L = [`https://covers.openlibrary.org/b/isbn/${i13}-L.jpg?default=false`];
   if (i10 && shopOn325()) L.push(`https://m.media-amazon.com/images/P/${i10}.01._SCLZZZZZZZ_.jpg`, `https://images-na.ssl-images-amazon.com/images/P/${i10}.01.LZZZZZZZ.jpg`);
   const h = act332('Couverture');   // V3.32
-  try { for (const u of L) if (await imgOk80(u)) return u; } finally { h.end(); }
+  try { const P = L.map(u => imgOk80(u)); for (let i = 0; i < L.length; i++) if (await P[i]) return L[i]; } finally { h.end(); }
   return null;
 }
 { const cf0 = coverFor;

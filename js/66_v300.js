@@ -111,12 +111,15 @@ async function verify300(b, F, fronts, opt) {
 async function find300(b, opt = {}) {
   if (!b || b.backCover) return null;
   const C = cands300(b); if (!C.length) return null;
+  /* V3.70 : la 1re vue de chaque site est demandée tout de suite, ensemble, pendant le calcul de l'empreinte de la couverture */
+  const W = new Map(), first = new Set(); for (const c of C) if (!first.has(c.seq)) { first.add(c.seq); W.set(c.url, fetchImg300(c.url)); }
+  const take = u => { const p = W.get(u); if (p) { W.delete(u); return p; } return fetchImg300(u); };
   const fronts = await coverHash300(b), deadSeq = new Set(); let maybe = null;
   DOS300.tries++;
-  for (const c of C) {
+  try { for (const c of C) {
     if (DOS300.stop && opt.bulk) break;
     if (deadSeq.has(c.seq)) continue;
-    let F = await fetchImg300(c.url);
+    let F = await take(c.url);
     if (!F.img && c.alt) F = await fetchImg300(c.alt);
     if (!F.img) { if (F.miss || F.err) deadSeq.add(c.seq); continue; }   // vues numérotées : la suivante n'existe pas non plus
     try {
@@ -124,7 +127,7 @@ async function find300(b, opt = {}) {
       if (v.state === 'ok') { const data = jpeg300(F.img); return (DOS300.last = {state: 'ok', url: c.url, src: c.src, why: v.why, data}); }
       if (v.state === 'maybe' && !maybe) maybe = {state: 'maybe', url: c.url, src: c.src, why: v.why};
     } finally { URL.revokeObjectURL(F.ou); }
-  }
+  } } finally { W.forEach(p => p.then(F => { if (F.ou) URL.revokeObjectURL(F.ou); }).catch(() => {})); }
   return (DOS300.last = maybe);
 }
 /* enregistre un dos trouvé (pas d'étape ↶ en arrière-plan, comme les couvertures V2.75) */
