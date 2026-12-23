@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '3.70';
+const VERSION = '3.71';
 /* V3.61 : journal des erreurs, gardé sur cet appareil seulement (jamais envoyé ni synchronisé), lu dans Paramètres › Aide et à propos
    (js/112_v361.js). Placé ici pour noter aussi les erreurs du démarrage. Les clés et jetons sont masqués avant d'être écrits. */
 const LOG361 = {KEY: 'scanly_journal361', MAX: 60, list: null, busy: false,
@@ -586,9 +586,22 @@ async function olIsbnCover(isbn) { // Open Library : couverture directe par ISBN
   try { const rr = await SCANLY_SOURCES.request(`https://openlibrary.org/api/books?bibkeys=ISBN:${c}&format=json&jscmd=data`);
     const d = rr['ISBN:' + c]; return d && d.cover ? (d.cover.medium || d.cover.large || d.cover.small) : null; } catch (e) { return null; }
 }
+/* V3.71 : deux titres qui ne partagent que des petits mots et un mot courant ne sont pas le même livre (« La révolte des Bizarres »
+   et « Mortelle Adèle et la galaxie des Bizarres » : la, des, bizarres = 3 mots sur 4). On compare les mots qui comptent :
+   si CHAQUE titre garde un mot absent de l'autre, il en faut au moins 80 % en commun. */
+const STOP371 = new Set('le la les un une des du de et ou en au aux dans sur par pour avec sans son sa ses ce ces qui que the of and an in to tome tomes vol volume livre partie integrale edition der die das und el los las y'.split(' '));
+const sig371 = s => [...new Set(norm(s).split(' ').filter(w => w.length > 1 && !/^\d+$/.test(w) && !STOP371.has(w)))];
+const near371 = (a, b) => { if (a === b) return true; if (Math.min(a.length, b.length) < 4 || Math.abs(a.length - b.length) > 1) return false;   // pluriel, une lettre mal lue
+  let i = 0; while (i < a.length && a[i] === b[i]) i++; return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i); };
+function other371(mine, title, more) {
+  const A = sig371(mine), B = sig371(title), F = [...B, ...sig371(more)]; if (!A.length || !B.length) return false;
+  const inA = A.filter(w => F.some(x => near371(w, x))).length, left = B.some(w => !A.some(x => near371(w, x)));
+  return inA < A.length && left && inA / Math.min(A.length, F.length) < .8;
+}
 /* V2.21 : une couverture n'est retenue que si la notice correspond VRAIMENT au livre (titre, sinon série + tome ; auteur si connu). */
 function titleMatch21(b, title, subtitle, authors) {
   const full = (title || '') + ' ' + (subtitle || ''), ts = Math.max(sim(b.title, full), sim(b.title, title)), nb = norm(b.title), nt = norm(title);
+  if (other371(b.title, title, subtitle) && !(b.series && b.volume && sim(b.series, full) >= .7 && volMatch(full, b.volume))) return false;
   const short = nb.split(' ').filter(w => w.length > 1).length <= 2;
   let ok = short ? (nt === nb || nt.startsWith(nb + ' ') || nb.startsWith(nt + ' ') && nt.length > 3 || ts >= 1 && norm(full).includes(nb)) : ts >= .7;
   if (!ok && b.series && b.volume) ok = sim(b.series, full) >= .7 && volMatch(full, b.volume);
@@ -733,7 +746,7 @@ async function aiComplete(list, onP) {
 Formats : type = un parmi ${TYPES.join(', ')} ; genre = genre court (Policier, Science-fiction, Fantasy, Aventure, Humour, Historique, Biographie, Classique, Thriller, Romance, Jeunesse, Poésie, Théâtre…) ; annee = année de 1re publication ; prix_eur = prix indicatif neuf (nombre) ; resume = UNE phrase de 25 mots maximum, sans spoiler.
 JSON : [{"i":0, ...champs demandés}]
 Ouvrages : ${JSON.stringify(input)}`;
-    try { const out = await gemini([{text: prompt}], {task: 'enrichir', json: true, think: 'off', timeout: 90000});
+    try { const out = await gemini([{text: prompt}], {task: 'enrichir', json: true, think: 'off', timeout: 90000, limit: list.length === 1 ? 45000 : 0});
       for (const o of (Array.isArray(out) ? out : out.livres || [])) { const b = ch[o.i]; if (!b) continue;
         if (!b.author && o.auteur) b.author = o.auteur;
         if ((!b.type || b.type === 'Autre') && TYPES.includes(o.type)) b.type = o.type;

@@ -44,11 +44,11 @@ Pour éviter une autre recherche sur ce même livre, ajoute au MÊME objet JSON,
 const isbnOk328 = v => { const i = String(v || '').replace(/[^0-9X]/gi, ''); return SCANLY_SOURCES.validISBN(i) ? SCANLY_SOURCES.isbn13(i) : null; };
 function merge328(M, flow, o) {   // fiche web du livre = union de toutes les réponses reçues
   M = M || {pages_web: []}; o = o || {};
-  const P = M.pages_web || (M.pages_web = []), add = (page, site, cv, ds) => {
+  const P = M.pages_web || (M.pages_web = []), add = (page, site, cv, ds, ti) => {
     if (!page && !cv && !ds) return; const x = page && P.find(q => q.page === page);
-    if (x) { x.couverture = x.couverture || cv || null; x.dos = x.dos || ds || null; } else P.push({page: page || '', site: site || 'web', couverture: cv || null, dos: ds || null}); };
+    if (x) { x.couverture = x.couverture || cv || null; x.dos = x.dos || ds || null; if (ti && !x.titre) x.titre = ti; } else P.push({page: page || '', site: site || 'web', couverture: cv || null, dos: ds || null, ...(ti ? {titre: ti} : {})}); };
   (Array.isArray(o.pages_web) ? o.pages_web : []).forEach(q => q && add(q.page, q.site, q.couverture, q.dos));
-  (Array.isArray(o.pages) ? o.pages : []).forEach(q => q && add(q.page, q.site, flow === 'couv' ? q.image : q.couverture, flow === 'dos' ? q.dos : null));
+  (Array.isArray(o.pages) ? o.pages : []).forEach(q => q && add(q.page, q.site, flow === 'couv' ? q.image : q.couverture, flow === 'dos' ? q.dos : null, q.titre));
   const cv = o.couverture_url || (typeof o.couverture === 'string' ? o.couverture : null); if (cv && !P.some(q => q.couverture === cv)) add('', 'web', cv, null);
   for (const [k, v] of Object.entries(o)) if (!['pages', 'pages_web', 'couverture', 'couverture_url', 'isbn'].includes(k) && v != null && v !== '' && M[k] == null) M[k] = v;
   if (typeof o.pages === 'number' && M.nb_pages == null) M.nb_pages = o.pages;
@@ -66,7 +66,7 @@ function view328(flow, M) {
   const P = M.pages_web || [], cov = (P.find(q => q.couverture) || {}).couverture || null;
   if (flow === 'fiche') return {titre: M.titre, sous_titre: M.sous_titre, auteur: M.auteur, editeur: M.editeur, collection: M.collection, date_parution: M.date_parution, annee: M.annee, pages: M.nb_pages,
     prix_eur: M.prix_eur, prix_source: M.prix_source, couverture_url: cov, age: M.age, resume: M.resume, genre: M.genre, type: M.type};
-  if (flow === 'couv') return {isbn: M.isbnc || null, pages: P.filter(q => q.couverture).map(q => ({page: q.page, site: q.site, image: q.couverture}))};
+  if (flow === 'couv') return {isbn: M.isbnc || null, pages: P.filter(q => q.couverture).map(q => ({page: q.page, site: q.site, image: q.couverture, titre: q.titre}))};
   if (flow === 'dos') return {pages: P.map(q => ({page: q.page, site: q.site, dos: q.dos, couverture: q.couverture}))};
   return {titre: M.titre, sous_titre: M.sous_titre, auteur: M.auteur, serie: M.serie, tome: M.tome, editeur: M.editeur, annee: M.annee, isbn13_papier: M.isbn13_papier,
     isbn10_papier: M.isbn10_papier, isbn13_numerique: M.isbn13_numerique, page_isbn: M.page_isbn, couverture: cov};

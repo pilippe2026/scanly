@@ -53,7 +53,7 @@ const BIB84 = {
 try { BIB84.st = JSON.parse(localStorage.getItem(BIB84.stKey) || '{}') || {}; } catch (e) { BIB84.st = {}; }
 const saveSt84 = () => { try { localStorage.setItem(BIB84.stKey, JSON.stringify(BIB84.st)); } catch (e) {} };
 async function slot84() { if (BIB84.active < 6) { BIB84.active++; return; } await new Promise(r => BIB84.waiters.push(r)); BIB84.active++; }
-function free84() { BIB84.active--; const w = BIB84.waiters.shift(); if (w) w(); }
+function free84() { BIB84.active--; const w = BIB84.waiters.pop(); if (w) w(); }
 async function get84(url, kind = 'json', opt = {}) {
   const k = kind + ':' + url; if (BIB84.cache.has(k)) return BIB84.cache.get(k);
   await slot84();
@@ -245,7 +245,7 @@ Compare-les : regroupe les doublons, écarte celles qui décrivent un autre livr
 Ne recopie QUE des valeurs présentes dans les notices, sinon null.
 Notices : ${JSON.stringify(P)}
 JSON : {"titre":"…","sous_titre":"… ou null","auteurs":["…"],"editeur":"…","annee":nombre,"pages":nombre,"serie":"… ou null","tome":nombre ou null,"notice_fiable":i,"doublons":[[i,j]],"ecartees":[i],"confiance":0.0,"raison":"une phrase"}`;
-  const o = await gemini([{text: prompt}], {task: 'arbitrage', json: true, think: 'off', timeout: 60000}) || {};
+  const o = await gemini([{text: prompt}], {task: 'arbitrage', json: true, think: 'off', timeout: 30000, limit: 30000}) || {};
   const map = {titre: 'title', sous_titre: 'subtitle', auteurs: 'authors', editeur: 'publisher', annee: 'year', pages: 'pages', serie: 'series', tome: 'volume'};
   const drop = new Set((Array.isArray(o.ecartees) ? o.ecartees : []).map(Number)), keep = pool.filter((_, i) => !drop.has(i));
   const res = {v: {...merged.v}, prov: {...merged.prov}, conflicts: [], score: merged.score, ai: true, why: String(o.raison || '').slice(0, 240), conf: +o.confiance || 0, best: Number.isInteger(o.notice_fiable) ? o.notice_fiable : null, dups: Array.isArray(o.doublons) ? o.doublons : []};

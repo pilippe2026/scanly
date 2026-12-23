@@ -75,11 +75,12 @@ async function coverWeb86(b, opt = {}) {
   try { o = await webPass86(`Trouve sur le web la PREMIÈRE DE COUVERTURE de ce livre : ${JSON.stringify(D)}.
 Cherche d'abord par ISBN s'il est connu, sinon par titre + auteur (+ éditeur, collection, tome). Petits éditeurs et autoédition compris : site de l'éditeur ou de l'auteur, puis libraires et sites d'occasion, dans cet ordre : ${S}.
 OUVRE les pages trouvées et recopie EXACTEMENT, caractère pour caractère, l'adresse https de l'image de couverture telle qu'elle est écrite dans la page (balise meta og:image, ou image principale du produit). N'invente et ne reconstruis JAMAIS une adresse. Vérifie que la page décrit bien ce livre (titre, auteur, tome).
-Réponds UNIQUEMENT par un objet JSON : {"isbn":"ISBN-13 de cette édition ou null","pages":[{"page":"adresse de la page","site":"nom du site","image":"adresse exacte de l'image ou null"}]} (6 pages au plus, la plus fiable d'abord).`); } catch (e) { if (opt.throwWeb) throw e; return null; }
-  const pages = (Array.isArray(o.pages) ? o.pages : []).filter(p => p && typeof p === 'object').slice(0, 8);
+Réponds UNIQUEMENT par un objet JSON : {"isbn":"ISBN-13 de cette édition ou null","pages":[{"page":"adresse de la page","site":"nom du site","titre":"titre du livre tel qu'il est écrit sur la page","image":"adresse exacte de l'image ou null"}]} (6 pages au plus, la plus fiable d'abord).`); } catch (e) { if (opt.throwWeb) throw e; return null; }
+  const autre = (t, st) => !!(t && b.title && other371(b.title, t, [st, b.series].filter(Boolean).join(' ')));   // V3.71 : page d'un autre livre
+  const pages = (Array.isArray(o.pages) ? o.pages : []).filter(p => p && typeof p === 'object' && !autre(p.titre)).slice(0, 8);
   { const u = await pick86(pages.map(p => p.image), tried); if (ok(u)) { const p = pages.find(x => cleanUrl86(x.image) === u); return done(u, p && (p.site || p.page) || 'web'); } }
   const wi = String(o.isbn || '').replace(/[^0-9X]/gi, '');
-  if (SCANLY_SOURCES.validISBN(wi)) { try { const u = await coverByIsbn80(wi); if (ok(u)) { if (!SCANLY_SOURCES.validISBN(b.isbn)) b.isbn = SCANLY_SOURCES.isbn13(wi); return done(u, 'ISBN (web)'); } } catch (e) {} }
+  if (SCANLY_SOURCES.validISBN(wi) && !autre(o.titre, o.sous_titre)) { try { const u = await coverByIsbn80(wi); if (ok(u)) { if (!SCANLY_SOURCES.validISBN(b.isbn)) b.isbn = SCANLY_SOURCES.isbn13(wi); return done(u, 'ISBN (web)'); } } catch (e) {} }
   // 4. 2e passage : relire les pages trouvées pour y lire l'adresse réelle de l'image
   const pl = pages.map(p => cleanUrl86(p.page)).filter(Boolean).slice(0, 5);
   if (opt.deep === false || !pl.length) return null;

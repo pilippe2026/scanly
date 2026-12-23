@@ -1,6 +1,6 @@
 # Carte du code SCANIBOOK
 
-Générée par `node outils/carte_du_code.js` (103 fichiers js/, 1761.0 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
+Générée par `node outils/carte_du_code.js` (103 fichiers js/, 1763.7 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
 
 ## Fonctions les plus modifiées
 
@@ -11,7 +11,7 @@ Pour changer l’une d’elles, lire TOUTES ses couches dans l’ordre.
 | `renderRoom` | 02_piece.js | 34_v268.js:18 → 48_v282.js:28 → 49_v283.js:29 → 54_v288.js:28 → 57_v291.js:179 → 64_v298.js:92 |
 | `reviewReasons18` | 03_fiche.js | 20_v252.js:109 (REMPLACE) → 38_v272.js:43 → 49_v283.js:57 → 74_v308.js:37 |
 | `openZoom55` | 22_v255.js | 23_v256.js:54 (REMPLACE) → 24_v258.js:37 → 29_v263.js:95 → 57_v291.js:119 |
-| `coverFor` | 01_base.js | 46_v280.js:51 → 52_v286.js:100 → 55_v289.js:105 → 80_v319.js:131 |
+| `coverFor` | 01_base.js | 46_v280.js:51 → 52_v286.js:101 → 55_v289.js:105 → 80_v319.js:131 |
 | `settingsHTML300` | 66_v300.js | 80_v319.js:176 → 81_v321.js:158 → 82_v322.js:107 → 84_v324.js:175 |
 | `openModal` | 04_scan.js | 29_v263.js:50 → 33_v267.js:11 → 57_v291.js:36 |
 | `addManual` | 03_fiche.js | 09_v227.js:106 → 39_v273.js:40 |
@@ -22,7 +22,7 @@ Pour changer l’une d’elles, lire TOUTES ses couches dans l’ordre.
 | `toolsHTML58` | 24_v258.js | 26_v260.js:32 (REMPLACE) → 44_v278.js:35 (REMPLACE) |
 | `renderReviewQueue18` | 03_fiche.js | 38_v272.js:119 (REMPLACE) → 61_v295.js:115 |
 | `isbnLookup` | 06_demarrage.js | 46_v280.js:57 → 50_v284.js:336 |
-| `coverWeb86` | 52_v286.js | 71_v305.js:84 → 73_v307.js:83 |
+| `coverWeb86` | 52_v286.js | 71_v305.js:84 → 73_v307.js:84 |
 
 ## Crochets (socle V3.30)
 
@@ -36,8 +36,8 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 00_langue.js | 0.2 Ko | V3.09 (fichier depuis la V3.25) : traductions supplémentaires seulement hors français | – |
 | 00_moderne.js | 0.3 Ko | V3.25 : test de syntaxe moderne (?. et ??). Un navigateur trop ancien ne sait pas lire ce fichier : SCANLY_MOD | – |
 | 00_splash.js | 0.7 Ko | V2.83 (fichier depuis la V3.25, politique de sécurité : plus de script écrit dans la page) : filet de sécurité | – |
-| 01_base.js | 77.5 Ko | SCANIBOOK – 01_base.js : Configuration, utilitaires, stockage IndexedDB, IA Gemini, images, reconnaissance, en | – |
-| 01_ia.js | 23.1 Ko | IA ÉCONOME : UN SEUL POINT D'ENTRÉE POUR TOUTE L'IA | – |
+| 01_base.js | 79.1 Ko | SCANIBOOK – 01_base.js : Configuration, utilitaires, stockage IndexedDB, IA Gemini, images, reconnaissance, en | – |
+| 01_ia.js | 23.7 Ko | IA ÉCONOME : UN SEUL POINT D'ENTRÉE POUR TOUTE L'IA | – |
 | 02_piece.js | 105.6 Ko | SCANIBOOK – 02_piece.js : Rendu, univers, caméra, meubles, livres 3D, pièce, sélection, glisser-déposer, range | – |
 | 03_fiche.js | 151.0 Ko | SCANIBOOK – 03_fiche.js : Fiche livre, reprise sur la photo d'origine, ajout d'un livre. Les fichiers js/ sont | modalExtraCleanup (remplace) |
 | 04_scan.js | 50.1 Ko | SCANIBOOK – 04_scan.js : Scanner, historique des imports, voix, assistant IA. Les fichiers js/ sont chargés da | – |
@@ -88,7 +88,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 49_v283.js | 9.1 Ko | ===================================================================== SCANIBOOK V2.83 1. Écran d'ouverture ani | reviewReasons18, renderRoom, sameEdition18 (remplace), dupWhy72 (remplace) |
 | 50_v284.js | 62.0 Ko | RECONNAISSANCE IA AUTOMATIQUE DES TRANCHES + MOTEUR BIBLIOGRAPHIQUE MONDIAL | isbnLookup, enrich, web80, geminiWeb80 |
 | 51_v285.js | 17.4 Ko | CONSEILLER UN LIVRE À QUELQU'UN (SMS / E-MAIL) | – |
-| 52_v286.js | 11.0 Ko | COUVERTURE INTROUVABLE : RECHERCHE SUR TOUT LE WEB | coverFor, webFill80, webOne80 |
+| 52_v286.js | 11.3 Ko | COUVERTURE INTROUVABLE : RECHERCHE SUR TOUT LE WEB | coverFor, webFill80, webOne80 |
 | 54_v288.js | 2.6 Ko | « Vue d'ensemble » ne fait plus redémarrer l'application sur iPhone. | renderRoom |
 | 55_v289.js | 11.6 Ko | « Enregistrer » ne ferme plus la fiche ouvrage. | closeDrawer, coverFor |
 | 56_v290.js | 14.7 Ko | « COUVERTURE INCORRECTE ? » : NOUVELLE RECHERCHE + PROPOSITIONS | coverFor21 |
@@ -108,7 +108,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 70_v304.js | 5.9 Ko | MENU OUTILS (🔧) DE LA BARRE DU BAS : UN SEUL APPUI | fitDD (remplace) |
 | 71_v305.js | 9.1 Ko | COUVERTURE INTROUVABLE : RETROUVER D'ABORD L'ISBN SUR LE WEB | desc86 (remplace), coverWeb86 |
 | 72_v306.js | 6.0 Ko | EN-TÊTE QUI TIENT SUR TOUS LES ÉCRANS | bgPill (remplace) |
-| 73_v307.js | 7.4 Ko | COUVERTURE INTROUVABLE : RECHERCHE D'ISBN PLUS TOLÉRANTE + DIAGNOSTIC | coverWeb86, match305 (remplace), id305 |
+| 73_v307.js | 7.6 Ko | COUVERTURE INTROUVABLE : RECHERCHE D'ISBN PLUS TOLÉRANTE + DIAGNOSTIC | coverWeb86, match305 (remplace), id305 |
 | 74_v308.js | 5.7 Ko | LE CATALOGUE MONTRE LA MÊME COUVERTURE QUE LA FICHE ET LA PIÈCE 3D | reviewReasons18 |
 | 75_v309.js | 2.1 Ko | OUVERTURE PLUS RAPIDE, APPLICATION PLUS LÉGÈRE | – |
 | 76_v312.js | 7.5 Ko | FICHE PLUS SIMPLE, CONFIRMATIONS DANS L'APPLICATION | – |
@@ -123,7 +123,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 85_v325.js | 15.1 Ko | Sécurité et conformité | – |
 | 86_v326.js | 3.0 Ko | Messages et accueil | – |
 | 87_v327.js | 22.7 Ko | FICHE LECTURE + « MES LECTURES » | setView, renderAll |
-| 88_v328.js | 12.4 Ko | IA ÉCONOME | – |
+| 88_v328.js | 12.5 Ko | IA ÉCONOME | – |
 | 89_v329.js | 7.5 Ko | ===================================================================== SCANIBOOK V3.29 — NAVIGATION UNIFIÉE 1.  | – |
 | 90_v331.js | 6.2 Ko | ===================================================================== SCANIBOOK V3.31 — LISTES DE CHOIX PAR OR | – |
 | 91_v332.js | 9.5 Ko | ===================================================================== SCANIBOOK V3.32 — RECHERCHES VISIBLES, E | – |

@@ -90,18 +90,27 @@ function merge365(b, t) {
 }
 
 /* ---------- 1. Fiche : la suite cherchée pendant la vérification ---------- */
-const PEND365 = new Map();   // livre → {t : fiche préparée, done, conf}
-async function gather365(t, onStep) {
-  const step = () => { try { onStep(); } catch (e) {} };
-  await IA.inBg(() => enrich(t)); step();
-  const back = async () => { let r = null; try { r = await find300(t, {ai: !!cfg.key}); } catch (e) {}
-    if (r && r.state === 'ok') Object.assign(t, {backCover: r.data, backSrc89: r.src, backUrl300: r.url}); else if (r && r.state === 'maybe') t.backCand300 = {url: r.url, src: r.src}; step(); };
-  const rest = async () => { if (cfg.key && (!t.genre || !t.description || !t.year || !t.publisher)) await IA.inBg(() => aiComplete([t])); step(); };
-  await Promise.all([back(), rest()]);
-  /* bases muettes : une recherche web par l'IA, pour ce seul livre (bouton demandé par l'utilisateur), dans la limite des plafonds */
-  if (cfg.key && navigator.onLine && !IA.over('web.auto')) await IA.inBg(async () => {
-    if (!t.cover) { try { const r = await coverWeb86(t, {engine: false, deep: false}); if (r) { t.cover = r.url; t.coverSrc86 = r.src; step(); } } catch (e) {} }
-    if (!t.backCover && !t.backCand300) { try { const r = await backWeb89(t, {cover: t.cover}); if (r) { t.backCover = r.url; t.backSrc89 = r.src; step(); } } catch (e) {} } });
+const PEND365 = new Map();   // livre → {t : fiche préparée, done : affichage fini, end : plus rien en cours, conf}
+/* V3.71 : cas réel, 351 s d'attente. Les recherches web se suivaient (ISBN, 2e question, couverture, dos), chacune avec plusieurs essais de
+   90 s, et le livre enregistré ne recevait rien avant la toute dernière. Maintenant : couverture et dos cherchés en même temps, une seule
+   recherche web chacun, durée totale limitée, et chaque élément est donné au livre dès qu'il est trouvé. */
+const TIME365 = {bases: 15000, all: 75000};
+async function gather365(t, onStep, J = {}) {
+  let sig = ''; const step = () => { const s = [...KEYS365, 'price', 'type'].map(k => t[k] == null ? '' : typeof t[k] === 'object' ? 1 : t[k]).join('|') + [t.cover, t.backCover, t.backCand300].map(x => x ? String(x.url || x).length : 0) + !!J.rec;
+    if (s === sig) return; sig = s; try { onStep(); } catch (e) {} };
+  const tick = setInterval(step, 700), web = () => cfg.key && navigator.onLine && !IA.over('web.auto');
+  try {
+    const E = IA.inBg(() => enrich(t)).catch(() => {}).then(() => { J.rec = true; step(); });
+    await Promise.race([E, sleep(TIME365.bases)]);   // bases lentes : elles continuent, la suite n'attend plus
+    /* bases muettes : une recherche web par l'IA, pour ce seul livre (bouton demandé par l'utilisateur), dans la limite des plafonds */
+    const cover = async () => { if (t.cover || !web()) return; try { const r = await IA.inBg(() => coverWeb86(t, {engine: false, deep: false, quick: true})); if (r && !t.cover) { t.cover = r.url; t.coverSrc86 = r.src; } } catch (e) {} step(); };
+    const back = async () => { let r = null; try { r = await find300(t, {ai: !!cfg.key}); } catch (e) {}
+      if (r && r.state === 'ok') Object.assign(t, {backCover: r.data, backSrc89: r.src, backUrl300: r.url}); else if (r && r.state === 'maybe') t.backCand300 = {url: r.url, src: r.src}; step();
+      if (t.backCover || t.backCand300 || !web()) return;
+      try { const w = await IA.inBg(() => backWeb89(t, {cover: t.cover, deep: false})); if (w && w.url !== t.cover) { t.backCover = w.url; t.backSrc89 = w.src; } } catch (e) {} step(); };
+    const rest = async () => { if (cfg.key && (!t.genre || !t.description || !t.year || !t.publisher)) await IA.inBg(() => aiComplete([t])); step(); };
+    await Promise.all([E, cover(), back(), rest()]);
+  } finally { clearInterval(tick); }
   return t;
 }
 function complete365(b, o, box, r) {
@@ -121,8 +130,11 @@ function complete365(b, o, box, r) {
     for (const [k, id] of [['series', '#eSeries'], ['volume', '#eVol']]) { const f = $('#dBody ' + id); if (f && !f.value && t[k]) f.value = String(t[k]); }
     syncForm80(t); bookDirty = true; };
   const job = act332('Fiche, couverture et dos', {job: true, hint: 'Vous pouvez enregistrer sans attendre'}); paint();
-  J.p = gather365(t, paint).catch(e => console.warn('SCANIBOOK V3.70 fiche', e)).then(async () => { J.done = true; job.end(); paint();
-    const s = books.find(x => x.id === b.id); if (s && mine() && J.saved && same365(s, t)) await give365(s, J); });
+  const give = async () => { const s = books.find(x => x.id === b.id); if (s && mine() && J.saved && same365(s, t)) await give365(s, J); };
+  /* le bandeau s'arrête dès que la fiche et la couverture sont là (le dos continue sans bruit), et de toute façon après TIME365.all */
+  const G = gather365(t, () => { if (J.rec && t.cover) job.end(); paint(); give().catch(() => {}); }, J).catch(e => console.warn('SCANIBOOK V3.71 fiche', e))
+    .then(async () => { J.end = J.done = true; job.end(); paint(); await give(); });
+  J.p = Promise.race([G, sleep(TIME365.all).then(() => { if (!J.end) { J.done = true; job.end(); paint(); } })]);
   return J.p;
 }
 function html365(J) {
@@ -133,8 +145,10 @@ function html365(J) {
 }
 /* donne la fiche préparée au livre enregistré (sans étape ↶ : suite de l'enregistrement) */
 async function give365(b, J) {
-  PEND365.delete(b.id); const got = merge365(b, J.t);
-  if (J.conf != null) { b.scanConfidence = Math.max(conf84(b) || 0, J.conf, J.t.bib84 && J.t.bib84.n > 0 ? .8 : 0); b.ai84 = b.ai84 || {at: Date.now(), conf: J.conf, trust: true, applied: true}; }   // déjà lue : la file de fond ne la relit pas
+  if (J.end) PEND365.delete(b.id); const first = !J.given, got = merge365(b, J.t); J.given = true;
+  const c0 = conf84(b) || 0, c1 = J.conf != null ? Math.max(c0, J.conf, J.t.bib84 && J.t.bib84.n > 0 ? .8 : 0) : c0;
+  if (!first && !got.length && c1 <= c0) return;   // rien de nouveau depuis la dernière fois
+  if (J.conf != null) { b.scanConfidence = c1; b.ai84 = b.ai84 || {at: Date.now(), conf: J.conf, trust: true, applied: true}; }   // déjà lue : la file de fond ne la relit pas
   await save84(b); try { renderAll(); } catch (e) {}
   if (got.includes('cover') || got.includes('back')) toast(T28(got.includes('cover') && got.includes('back') ? 'Couverture et dos ajoutés' : got.includes('cover') ? 'Couverture ajoutée' : 'Dos du livre ajouté'), 4000);
   refresh300(b);
@@ -142,7 +156,7 @@ async function give365(b, J) {
 /* appelé après chaque enregistrement de livres (js/50_v284.js) */
 function saved365(L) {
   if (!PEND365.size) return;
-  for (const b of L) { const J = b && PEND365.get(b.id); if (!J || !b.title) continue; if (!same365(b, J.t)) continue; J.saved = true; if (J.done) setTimeout(() => give365(b, J).catch(() => {}), 0); }
+  for (const b of L) { const J = b && PEND365.get(b.id); if (!J || !b.title) continue; if (!same365(b, J.t)) continue; J.saved = true; setTimeout(() => { if (PEND365.get(b.id) === J) give365(b, J).catch(() => {}); }, 0); }   // V3.71 : ce qui est déjà trouvé est donné tout de suite
 }
 
 /* ---------- 3. Photo d'étagère : fiches préparées pendant la vérification du tableau ---------- */
@@ -168,10 +182,10 @@ async function enrichAhead365(b) {
   document.head.appendChild(s); }
 
 /* ---------- Aide « ? » et visite guidée ---------- */
-if (typeof sujet51 === 'function') sujet51('add', {k365: true, v: ['3.70'], t: 'Tranche lue : fiche, couverture et dos ensemble', s: 'Tout se cherche pendant que vous vérifiez',
+if (typeof sujet51 === 'function') sujet51('add', {k365: true, v: ['3.70', '3.71'], t: 'Tranche lue : fiche, couverture et dos ensemble', s: 'Tout se cherche pendant que vous vérifiez',
   kw: 'identifier ia tranche rapide vitesse couverture dos isbn annee pages genre resume temps masque arriere plan verifier',
   steps: [{x: 'Fiche › Tranche › « Identifier avec l’IA » : dès que le titre est lu, SCANIBOOK cherche en même temps l’ISBN, l’éditeur, l’année, les pages, le genre, le résumé, la couverture et le dos. Les cases vides se remplissent sous vos yeux ; ce que vous avez saisi n’est jamais remplacé.'},
-    {x: 'N’attendez pas : touchez Enregistrer dès que le titre est bon. La couverture et le dos rejoignent le livre enregistré quand ils sont trouvés. « Titre confirmé par » indique les bases de livres qui connaissent ce titre.'},
+    {x: 'N’attendez pas : touchez Enregistrer dès que le titre est bon. La couverture et le dos rejoignent le livre enregistré un par un, dès qu’ils sont trouvés ; la recherche affichée s’arrête au bout de 75 secondes au plus. « Titre confirmé par » indique les bases de livres qui connaissent ce titre.'},
     {x: 'Après une photo d’étagère, les fiches des livres reconnus se préparent pendant que vous vérifiez le tableau. Une tranche mal lue est comparée aux bases de livres, puis relue seule par l’IA avant de vous être proposée.'},
     {x: 'Le dos vient surtout des sites marchands : autorisez-les dans les Paramètres pour en trouver davantage. Aucun site n’a le dos de tous les livres ; sinon, photographiez-le.'}]});
 if (typeof visite41 === 'function') visite41(function (S) {

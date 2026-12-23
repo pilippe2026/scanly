@@ -32,6 +32,7 @@ match305 = function (b, o) {
   const tOk = sim(b.title || '', o.titre || '') >= .5 || (b.series && ot.includes(norm(b.series))) || (bt && ot.includes(bt)) || (bt && sim(bt, ot) >= .6);
   if (!tOk) { why307('titre', o.titre); return false; }
   const bv = num307(b.volume), ov = num307(o.tome);
+  if (!(bv != null && bv === ov) && other371(b.title, o.titre || '', [o.sous_titre, o.serie].filter(Boolean).join(' '))) { why307('titre', o.titre); return false; }   // V3.71 : un autre livre de la même série
   if (bv != null && ov != null && bv !== ov) { why307('tome', o.tome); return false; }
   return true;
 };

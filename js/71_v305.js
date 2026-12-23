@@ -88,7 +88,7 @@ function apply305(b, r) {
     if (r || opt.web === false || !b || !cfg.key || !navigator.onLine) return r;
     // 2. pas d'ISBN : le retrouver sur le web, puis la couverture par ISBN
     const manual = opt.deep !== false;
-    if (!hasIsbn() && (b.title || b.author) && (manual || !b.id305)) {
+    if (!opt.quick && !hasIsbn() && (b.title || b.author) && (manual || !b.id305)) {   // V3.71 : quick = une seule recherche web, image et ISBN ensemble
       (opt.onStep || (() => {}))(t305('Recherche de l’ISBN sur le web (Babelio, Fnac, Amazon…)…'));
       let I = null; try { I = await id305(b); } catch (e) { if (opt.throwWeb) throw e; }
       if (I) {
