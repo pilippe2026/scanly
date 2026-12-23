@@ -1,4 +1,4 @@
-SCANIBOOK V3.68 – Tranches lues plus vite, fiche + couverture + dos en même temps
+SCANIBOOK V3.70 – Tranches lues plus vite, fiche + couverture + dos en même temps
 
 - « Identifier avec l'IA » : dès que le titre est lu, l'ISBN, l'éditeur, l'année, les pages, le genre, le résumé, la couverture et le dos sont cherchés tout seuls. Les cases vides se remplissent pendant que vous vérifiez.
 - Enregistrer n'attend plus rien : la couverture et le dos rejoignent le livre enregistré quand ils sont trouvés.

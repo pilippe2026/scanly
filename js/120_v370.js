@@ -1,5 +1,5 @@
 /* =====================================================================
-   SCANIBOOK V3.68 – TRANCHES LUES PLUS VITE, FICHE + COUVERTURE + DOS EN TEMPS MASQUÉ
+   SCANIBOOK V3.70 – TRANCHES LUES PLUS VITE, FICHE + COUVERTURE + DOS EN TEMPS MASQUÉ
    Constat (V3.64) :
    - « Identifier avec l'IA » ne remplissait que titre, auteur, série, tome, éditeur et type ; ISBN, année, pages,
      genre, résumé, couverture et dos demandaient d'autres boutons, après l'enregistrement ;
@@ -121,7 +121,7 @@ function complete365(b, o, box, r) {
     for (const [k, id] of [['series', '#eSeries'], ['volume', '#eVol']]) { const f = $('#dBody ' + id); if (f && !f.value && t[k]) f.value = String(t[k]); }
     syncForm80(t); bookDirty = true; };
   const job = act332('Fiche, couverture et dos', {job: true, hint: 'Vous pouvez enregistrer sans attendre'}); paint();
-  J.p = gather365(t, paint).catch(e => console.warn('SCANIBOOK V3.68 fiche', e)).then(async () => { J.done = true; job.end(); paint();
+  J.p = gather365(t, paint).catch(e => console.warn('SCANIBOOK V3.70 fiche', e)).then(async () => { J.done = true; job.end(); paint();
     const s = books.find(x => x.id === b.id); if (s && mine() && J.saved && same365(s, t)) await give365(s, J); });
   return J.p;
 }
@@ -168,7 +168,7 @@ async function enrichAhead365(b) {
   document.head.appendChild(s); }
 
 /* ---------- Aide « ? » et visite guidée ---------- */
-if (typeof sujet51 === 'function') sujet51('add', {k365: true, v: ['3.68'], t: 'Tranche lue : fiche, couverture et dos ensemble', s: 'Tout se cherche pendant que vous vérifiez',
+if (typeof sujet51 === 'function') sujet51('add', {k365: true, v: ['3.70'], t: 'Tranche lue : fiche, couverture et dos ensemble', s: 'Tout se cherche pendant que vous vérifiez',
   kw: 'identifier ia tranche rapide vitesse couverture dos isbn annee pages genre resume temps masque arriere plan verifier',
   steps: [{x: 'Fiche › Tranche › « Identifier avec l’IA » : dès que le titre est lu, SCANIBOOK cherche en même temps l’ISBN, l’éditeur, l’année, les pages, le genre, le résumé, la couverture et le dos. Les cases vides se remplissent sous vos yeux ; ce que vous avez saisi n’est jamais remplacé.'},
     {x: 'N’attendez pas : touchez Enregistrer dès que le titre est bon. La couverture et le dos rejoignent le livre enregistré quand ils sont trouvés. « Titre confirmé par » indique les bases de livres qui connaissent ce titre.'},

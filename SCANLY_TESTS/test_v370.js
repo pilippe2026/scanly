@@ -1,4 +1,4 @@
-// V3.68 : tranches lues à la chaîne ; fiche, couverture et dos cherchés pendant la vérification ; lecture faible vérifiée puis relue.
+// V3.70 : tranches lues à la chaîne ; fiche, couverture et dos cherchés pendant la vérification ; lecture faible vérifiée puis relue.
 // Réseau simulé avec des délais réalistes (IA 4 s, bases 0,5 s, une base très lente). BANC=1 : ne mesure que les durées (sert à comparer deux versions).
 const {start,check,failures}=require('./harness');const APP=process.argv[2],BANC=!!process.env.BANC;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));

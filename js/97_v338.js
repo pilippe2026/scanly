@@ -67,7 +67,7 @@ function card338(b) {
       : `<button type="button" class="linkbtn20" id="qAdd338">＋ ${t338('Ajouter une citation')}</button>`}</div>`;
   const E = b.ed338 || {};
   const ex = [row('Édition', esc(E.ed || '')), row('Traduction', E.trd ? esc(E.trd) : ''), row('Première édition', E.first ? '✓' : ''),
-    row('Dédicace', esc(E.ded || '')), row('État', E.etat ? esc(t338(E.etat)) : ''), row('Provenance', esc(E.prov || ''))].join('');
+    row('Dédicace', esc(E.ded || '')), row('État', E.etat ? esc(t338(E.etat)) : ''), row('Provenance', esc(E.prov || '')), row('Prix payé', b.paid366 != null ? eur(b.paid366) : ''), row('Acheté le', b.bought366 ? esc(fmt327(b.bought366)) : '')].join('');
   if (ex) h += `<div class="c338"><h4>📕 ${t338('Mon exemplaire')}</h4><dl class="rd327-info">${ex}</dl></div>`;
   return h;
 }
@@ -86,6 +86,8 @@ function form338(b, isNew) {
       <div><label class="l" for="eTrd338">${t338('Traduit par')}</label><input class="fld" id="eTrd338" value="${esc(E.trd || '')}" placeholder="${t338('Traducteur et langue d’origine')}"></div></div>
     <div class="g2"><div><label class="l" for="eDed338">${t338('Dédicace')}</label><input class="fld" id="eDed338" value="${esc(E.ded || '')}" placeholder="${t338('ex. Signé par l’auteur, Salon du livre 2024')}"></div>
       <div><label class="l" for="eEtat338">${t338('État')}</label><select class="fld" id="eEtat338"><option value="">—</option>${ETATS338.map(x => `<option value="${x}" ${E.etat === x ? 'selected' : ''}>${t338(x)}</option>`).join('')}</select></div></div>
+    <div class="g2"><div><label class="l" for="ePaid366">${t338('Prix payé (€)')}</label><input class="fld" id="ePaid366" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(b.paid366 ?? '')}"></div>
+      <div><label class="l" for="eBought366">${t338('Acheté le')}</label><input class="fld" id="eBought366" type="date" max="${today()}" value="${esc(b.bought366 || '')}"></div></div>
     <div class="g2"><div><label class="l" for="eProv338">${t338('Provenance')}</label><input class="fld" id="eProv338" value="${esc(E.prov || '')}" placeholder="${t338('ex. Cadeau de Marie, bouquiniste…')}"></div>
       <div><label class="chk338"><input type="checkbox" id="eFirst338" ${E.first ? 'checked' : ''}> ${t338('Première édition / édition originale')}</label></div></div>
     <div class="fsub20"><label class="chk338"><input type="checkbox" id="eLib338" ${L ? 'checked' : ''}> 🏛️ ${t338('Emprunté à une médiathèque (je ne le possède pas)')}</label>
@@ -100,6 +102,7 @@ function form338(b, isNew) {
   sv.onclick = async function () {
     const v = id => ($(id) ? $(id).value.trim() : ''), e = {ed: v('#eEd338'), trd: v('#eTrd338'), ded: v('#eDed338'), etat: v('#eEtat338'), prov: v('#eProv338'), first: !!($('#eFirst338') && $('#eFirst338').checked)};
     Object.keys(e).forEach(k => { if (!e[k]) delete e[k]; }); if (Object.keys(e).length) b.ed338 = e; else delete b.ed338;
+    { const p = paidOf366(v('#ePaid366')), d = v('#eBought366'); if (p == null) delete b.paid366; else b.paid366 = p; if (d) b.bought366 = d; else delete b.bought366; }   // V3.69
     if ($('#eLib338') && $('#eLib338').checked) { const dd = v('#eLibD338') || today(); b.lib338 = {n: v('#eLibN338'), d: dd, due: v('#eLibR338') || addDays(dd, 21), ...(b.lib338 && b.lib338.ret ? {ret: b.lib338.ret} : {})};
       if ($('#eCase')) $('#eCase').value = ''; if (b.lib338.n) localStorage.setItem('scanly_lib338', b.lib338.n); }
     else delete b.lib338;

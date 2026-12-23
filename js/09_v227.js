@@ -320,19 +320,11 @@ body{font-family:-apple-system,"Segoe UI",sans-serif;background:#F8F6F0;color:#0
 <h1>Ma liste de souhaits</h1><p class="s">${L.length} livre${L.length > 1 ? 's' : ''} · mise à jour le ${new Date().toLocaleDateString('fr-FR')} · créée avec SCANIBOOK</p><div class="g">
 ${L.map(b => `<div class="c">${cov(b)}${wishPriority18(b) === 'high' ? '<div class="h">★ PRIORITAIRE</div>' : ''}<b>${esc(dispTitle(b))}</b><span>${esc(b.author || '')}</span>${b.isbn ? `<span>ISBN ${esc(b.isbn)}</span>` : ''}${b.wishTarget ? `<span>env. ${esc(Number(b.wishTarget).toLocaleString('fr-FR'))} €</span>` : ''}${safeBuyLink18(b.wishLink || '') ? `<a href="${esc(safeBuyLink18(b.wishLink))}" rel="noopener">Où l'acheter</a>` : ''}</div>`).join('')}
 </div></body></html>`; }
-function openWishShare27() {
-  if (!books.some(b => b.wish)) return toast('Ta liste de souhaits est vide');
-  openModal(`<div class="dhead"><h3>Partager ma liste de souhaits</h3><button class="x" data-close>×</button></div><div class="mbody">
-    <p class="hint" style="margin-top:0">Envoyez votre liste à vos proches (anniversaire, Noël…). Elle ne contient ni vos notes, ni l'emplacement de vos livres.</p>
-    <textarea class="fld" id="wsTxt" rows="8" data-no-i18n>${esc(wishText27())}</textarea>
-    <div class="btns">${navigator.share ? '<button class="btn p" id="wsShare">Partager…</button>' : ''}<button class="btn s" id="wsCopy">Copier le texte</button><button class="btn g" id="wsPage">Page web (fichier à envoyer)</button></div></div>`, 'sm');
-  if ($('#wsShare')) $('#wsShare').onclick = async () => { try { await navigator.share({title: 'Ma liste de souhaits', text: $('#wsTxt').value}); } catch (e) {} };
-  $('#wsCopy').onclick = async () => { try { await navigator.clipboard.writeText($('#wsTxt').value); toast('Liste copiée'); } catch (e) { $('#wsTxt').select(); } };
-  $('#wsPage').onclick = async () => { const n = await saveFile(`liste_de_souhaits_${today()}.html`, wishPage27(), 'text/html', '.html', 'Page web'); if (n) toast('Page enregistrée : ' + n + ' – envoie-la par e-mail ou message'); };
-}
+/* openWishShare27 : V3.69, js/119_v369.js */
 const renderWish27 = renderWishlist18;
 renderWishlist18 = function () { renderWish27.apply(this, arguments); const head = $('#v-wish .enhance-head'); if (!head || $('#wishShare27')) return;
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn s'; b.id = 'wishShare27'; b.textContent = 'Partager ma liste'; b.onclick = openWishShare27; head.append(b); };
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn s'; b.id = 'wishShare27'; b.textContent = 'Partager ma liste'; b.onclick = () => openWishShare27(); head.append(b);
+  const c = document.createElement('button'); c.type = 'button'; c.className = 'btn s'; c.dataset.shop366 = ''; c.textContent = T28('En librairie'); head.append(c); };
 
 /* =====================================================================
    7. ALERTES DE PARUTION (séries en cours, vérifiées par l'IA au plus une fois par semaine)

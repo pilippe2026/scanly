@@ -34,9 +34,9 @@ async function importFile(f) {
 }
 $('#jsonIn').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) importFile(f); };
 async function exportCsv() {
-  const cols = [['title', 'Titre'], ['author', 'Auteur'], ['series', 'Série'], ['volume', 'Tome'], ['type', 'Type'], ['genre', 'Genre'], ['publisher', 'Éditeur'], ['year', 'Année'], ['isbn', 'ISBN'], ['pages', 'Pages'], ['price', 'Prix €'], ['priceSource', 'Source prix'], ['status', 'Statut'], ['wish', 'Souhait'], ['rating', 'Note'], ['readDate', 'Lu le'], ['loanTo', 'Prêté à'], ['loanDue', 'Retour prévu'], ['case', 'Meuble'], ['row', 'Étagère'], ['position', 'Position'], ['notes', 'Notes']];
+  const cols = [['title', 'Titre'], ['author', 'Auteur'], ['series', 'Série'], ['volume', 'Tome'], ['type', 'Type'], ['genre', 'Genre'], ['publisher', 'Éditeur'], ['year', 'Année'], ['isbn', 'ISBN'], ['pages', 'Pages'], ['price', 'Prix €'], ['priceSource', 'Source prix'], ['paid366', 'Prix payé €'], ['bought366', 'Acheté le'], ['status', 'Statut'], ['wish', 'Souhait'], ['rating', 'Note'], ['readDate', 'Lu le'], ['loanTo', 'Prêté à'], ['loanDue', 'Retour prévu'], ['case', 'Meuble'], ['row', 'Étagère'], ['position', 'Position'], ['notes', 'Notes']];
   const cn = Object.fromEntries(cases.map(c => [c.id, c.name])), q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-  const csv = '\ufeff' + cols.map(c => c[1]).join(';') + '\n' + books.map(b => cols.map(([k]) => q(k === 'case' ? cn[b.caseId] : k === 'wish' ? (b.wish ? 'oui' : '') : k === 'title' ? dispTitle(b) : k === 'price' && b.price != null ? String(b.price).replace('.', ',') : b[k])).join(';')).join('\n');
+  const csv = '\ufeff' + cols.map(c => c[1]).join(';') + '\n' + books.map(b => cols.map(([k]) => q(k === 'case' ? cn[b.caseId] : k === 'wish' ? (b.wish ? 'oui' : '') : k === 'title' ? dispTitle(b) : (k === 'price' || k === 'paid366') && b[k] != null ? String(b[k]).replace('.', ',') : b[k])).join(';')).join('\n');
   const n = await saveFile(`scanly_catalogue_${today()}.csv`, csv, 'text/csv', '.csv', 'Fichier CSV (Excel)'); if (n) toast('Export enregistré : ' + n);
 }
 /* ---------- V2.25 : stockage protégé (le navigateur ne doit pas effacer la bibliothèque) ----------
@@ -177,7 +177,7 @@ function openSettings() {
     if (mv.length && await ask312(`Supprimer aussi ses ${mv.length} livre(s) (corbeille) ?\nOK = supprimer les livres · Annuler = les garder en « Non rangés »`)) await deleteBooks(mv.map(b => b.id), 'Meuble « ' + c.name + ' »', false);
     else { mv.forEach(b => b.caseId = null); await DB.putMany('books', mv); } await DB.del('cases', id); cases = cases.filter(x => x.id !== id); renderAll(); openSettings(); };
   $('#pNewCase').onclick = async () => { const n = prompt('Nom du nouveau meuble :'); if (!n) return; curCase = (await newCase(n)).id; renderAll(); openSettings(); };
-  renderStore25(); $('#pExp').onclick = backupNow; $('#pImp').onclick = openBackup; $('#pCsv').onclick = exportCsv; $('#pImg').onclick = exportImageFile; $('#pPdf').onclick = printInventory;
+  renderStore25(); $('#pExp').onclick = backupNow; $('#pImp').onclick = openBackup; $('#pCsv').onclick = exportCsv; $('#pImg').onclick = exportImageFile; $('#pPdf').onclick = openValue366;
   $('#pSize363').onclick = e => harmonize363(e.currentTarget);
   $('#pStraight').onclick = e => restraightenMany(books.filter(b => !b.wish), e.currentTarget);
   $('#pCov').onclick = e => fixCovers(e.currentTarget);
