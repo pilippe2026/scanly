@@ -1,0 +1,10 @@
+SCANIBOOK V3.65 – Tranches lues plus vite, fiche + couverture + dos en même temps
+
+- « Identifier avec l'IA » : dès que le titre est lu, l'ISBN, l'éditeur, l'année, les pages, le genre, le résumé, la couverture et le dos sont cherchés tout seuls. Les cases vides se remplissent pendant que vous vérifiez.
+- Enregistrer n'attend plus rien : la couverture et le dos rejoignent le livre enregistré quand ils sont trouvés.
+- Reconnaissance en arrière-plan : l'IA enchaîne les tranches pendant que les fiches des livres déjà lus se complètent à côté (4 à la fois). Une base de livres lente ne bloque plus les autres. Pas d'appel IA de plus pour une lecture normale.
+- Photo d'étagère : les fiches des livres reconnus se préparent pendant que vous vérifiez le tableau.
+- Qualité : une lecture faible, ou un titre absent du texte lu, est comparée aux bases de livres, puis relue seule par l'IA. La fiche indique quelles bases confirment le titre.
+- Le dos se trouve surtout sur les sites marchands (à autoriser dans les Paramètres).
+
+Aide « ? » et visite guidée mises à jour.

@@ -21,11 +21,11 @@ function seed301() { try { books.forEach(b => FOL301.seen.set(b.id, cov301(b)));
       if (k && k !== before && before !== undefined && !hasImg360(b, 'backCover') && !b.wish && FOL301.on()) FOL301.q.add(b.id);
       else if (k && before === undefined && !hasImg360(b, 'backCover') && !b.wish && FOL301.on() && Date.now() - (+b.addedAt || 0) < 120000) FOL301.q.add(b.id);   // livre ajouté avec sa couverture
     } } catch (e) {}
-    if (FOL301.q.size) { clearTimeout(FOL301.timer); FOL301.timer = setTimeout(() => IA.inBg(run301), 1200);   /* V3.28 : fond */ }
+    if (FOL301.q.size) { clearTimeout(FOL301.timer); FOL301.timer = setTimeout(() => IA.inBg(run301), 300);   /* V3.28 : fond */ }
     return r; }; }
 async function run301() {
   if (FOL301.busy) return; FOL301.busy = true;
-  try {
+  const lane = async () => {   // V3.65 : 3 livres à la fois
     while (FOL301.q.size) {
       const id = FOL301.q.values().next().value; FOL301.q.delete(id);
       const b = books.find(x => x.id === id); if (!b || hasImg360(b, 'backCover') || !hasImg360(b, 'cover')) continue;
@@ -37,8 +37,9 @@ async function run301() {
         if (r.state === 'ok') { FOL301.done++; refresh300(b); if (NAV.cur === b.id) toast(t300('Dos du livre ajouté') + ` (${r.src})`, 5000); }
         else if (NAV.cur === b.id) { toast(t300('Dos trouvé : à confirmer'), 5000); refresh300(b); }
       } else if (typeof setFail300 === 'function' && navigator.onLine !== false && i13of300(b) && shopOn325()) setFail300(b.id, Date.now());
-      await sleep(300);
-    }
+      await sleep(200);
+    } };
+  try { await Promise.all([lane(), lane(), lane()]);
   } catch (e) { console.warn('SCANIBOOK V3.01', e); }
   finally { FOL301.busy = false; }
 }

@@ -5,7 +5,7 @@
       livres déjà titrés (bgComplete filtre b.title) : une tranche « Non reconnu » restait vide
       tant qu'on ne touchait pas « Identifier avec l'IA » dans sa fiche.
       Maintenant : chaque tranche non reconnue (ou lue avec une confiance < 60 %) entre dans une
-      file traitée en fond, une à la fois (quota Gemini respecté : pause entre deux appels,
+      file traitée en fond, par petits lots (quota Gemini respecté : pause entre deux appels,
       arrêt jusqu'au lendemain si le quota journalier est atteint). Même lecture que le bouton
       manuel (identifySpine49 : tranche HD, tournée, dans son contexte, voisins). Une lecture
       sûre est appliquée, puis la fiche est complétée par le moteur ci-dessous ; une lecture
@@ -277,18 +277,19 @@ async function bib84(b, opt = {}) {
   const agree = L => L.length >= 3 && new Set(L.map(r => norm(r.title).slice(0, 18))).size === 1;
   const isbnPass = async () => { const IS = S.filter(s => s.isbn && !st[s.id]?.isbn);
     if (full) { await pool(IS, 6, s => run(s, 'isbn', isbn)); IS.forEach(s => st[s.id] && (st[s.id].isbn = 1)); return; }
-    for (let k = 0; k < IS.length; k += 3) { const batch = IS.slice(k, k + 3); await Promise.all(batch.map(s => run(s, 'isbn', isbn))); batch.forEach(s => st[s.id] && (st[s.id].isbn = 1)); if (agree(exactOf())) break; } };
-  if (isbn) await isbnPass();
+    for (let k = 0; k < IS.length; k += 3) { const batch = IS.slice(k, k + 3); await soon365(batch.map(s => run(s, 'isbn', isbn)), () => agree(exactOf()), () => exactOf().length >= 2); batch.forEach(s => st[s.id] && (st[s.id].isbn = 1)); if (agree(exactOf())) break; } };
+  if (isbn) { if (opt.onIsbn) opt.onIsbn(isbn); await isbnPass(); }
   let exact = exactOf(), matches = [];
   if (!exact.length && (b.title || b.series)) {
     const T = S.filter(s => s.text), q = {title: b.title || '', author: b.author || '', series: b.series || '', volume: b.volume || null};
-    await pool(full ? T : T.slice(0, 4), 3, s => run(s, 'text', q));
     const tm = r => typeof titleMatch21 === 'function' ? titleMatch21(b.title ? b : {...b, title: b.series}, r.title, r.subtitle, r.authors.join(' ')) : sim(b.title, r.title) >= .7;
-    matches = recs.filter(r => r.mode === 'text' && tm(r) && (!b.volume || !r.volume || +r.volume === +b.volume));
+    const good = () => recs.filter(r => r.mode === 'text' && tm(r) && (!b.volume || !r.volume || +r.volume === +b.volume));
+    if (full) await pool(T, 3, s => run(s, 'text', q)); else await soon365(T.slice(0, 4).map(s => run(s, 'text', q)), () => false, () => good().some(r => r.isbns.length));   // V3.65 : une base lente ne retient plus les autres
+    matches = good();
     // ISBN d'abord : l'ISBN le plus cité par les notices concordantes est revérifié dans toutes les bases
     if (!isbn) { const cnt = new Map(); matches.forEach(r => r.isbns.slice(0, 6).forEach(i => cnt.set(i, (cnt.get(i) || 0) + (BIB84.W[r.src] || .5))));
       const lang = zone84(b), pref = [...cnt].sort((a, c) => c[1] - a[1] || (zone84({isbn: c[0]}) === lang) - (zone84({isbn: a[0]}) === lang));
-      if (pref.length && (pref[0][1] >= .9 || matches.length === 1)) { isbn = pref[0][0]; await isbnPass(); exact = exactOf(); } }
+      if (pref.length && (pref[0][1] >= .9 || matches.length === 1)) { isbn = pref[0][0]; if (opt.onIsbn) opt.onIsbn(isbn); await isbnPass(); exact = exactOf(); } }
   }
   const poolR = exact.length ? exact : matches;
   // auteurs : formes d'autorité VIAF / IdRef (qualité + dédoublonnage)
@@ -327,7 +328,7 @@ function apply84(b, R, over = []) {
 const on84 = () => localStorage.getItem('scanly_bib84') !== '0';
 { const en0 = enrich;
   enrich = async function (b) {
-    if (b && on84() && (I84.ok(b.isbn) || b.title)) { try { const R = await bib84(b, {}); apply84(b, R); } catch (e) { console.warn('SCANIBOOK V2.84 moteur', e); } }
+    if (b && on84() && (I84.ok(b.isbn) || b.title)) { try { const R = await bib84(b, {onIsbn: i => ahead365(b, i)}); apply84(b, R); } catch (e) { console.warn('SCANIBOOK V2.84 moteur', e); } }
     return b && b.title ? en0.apply(this, arguments) : b;
   }; }
 { const lk0 = isbnLookup;
@@ -373,43 +374,61 @@ async function save84(b) {
   const J = typeof J70 !== 'undefined' ? J70.J : null; if (J) J.suspend++;   // action automatique : pas dans ↶
   try { b.updatedAt = Date.now(); await DB.put('books', b); } finally { if (J) J.suspend--; }
 }
+/* V3.65 : travail à la chaîne. Avant : lire 4 tranches, compléter les 4 fiches une par une, attendre, puis lire les 4 suivantes.
+   Maintenant les lectures s'enchaînent (2 files, une seule dès que l'IA demande de ralentir) pendant que les fiches des livres
+   déjà lus se complètent à côté (4 à la fois : bases, couverture, puis dos), et les images du lot suivant sont préparées pendant
+   que l'IA répond. Les deux files avancent chacune dans des livres voisins : l'indice « voisins déjà lus » est conservé. */
 async function run84() {
   if (AUTO84.running || !AUTO84.q.length) return;
   if (!cfg.key || !autoOn84()) return;
   if (+localStorage.getItem(AUTO84.pauseKey) > Date.now()) return;
-  AUTO84.running = true; const total = AUTO84.q.length; let k = 0, lastR = 0;
+  AUTO84.running = true; const total = AUTO84.q.length; let k = 0, lastR = 0, stop = false, inCall = 0;
   const pill = t => { try { bgPill(t); } catch (e) {} };
+  const show = () => pill(`<span class="spin"></span> ${esc(t84('IA tranches'))} ${k}/${Math.max(total, k)} · ${AUTO84.ok} ${esc(t84('reconnue(s)'))}`);
   const refresh = force => { const now = performance.now(); if (force || now - lastR > 3000) { lastR = now; try { if (!drag && !pan && !$('#drawer').classList.contains('on')) renderAll(); } catch (e) {} } };
-  try {
-    /* V3.28 : les tranches partent par lots (scanly_auto84_lot, 4 par défaut) dans UNE demande à l'IA :
-       4 fois moins d'appels (le quota gratuit compte les appels), même consigne et même jugement qu'à l'unité. */
-    const lot = clamp(+localStorage.getItem('scanly_auto84_lot') || 4, 1, 6);
-    while (AUTO84.q.length) {
+  let seen = PERF.waitMs, slow = false; const slowed = () => { if (PERF.waitMs > seen) slow = true; seen = PERF.waitMs; return slow; }, comp = [], sem = sem365(4);
+  /* V3.28 : les tranches partent par lots (scanly_auto84_lot, 4 par défaut) dans UNE demande à l'IA :
+     4 fois moins d'appels (le quota gratuit compte les appels), même consigne et même jugement qu'à l'unité. */
+  const lot = clamp(+localStorage.getItem('scanly_auto84_lot') || 4, 1, 6), gap = +localStorage.getItem('scanly_auto84_gap') || 800;
+  const from = w => (w && AUTO84.q.length > 2 * lot ? AUTO84.q.length >> 1 : 0);
+  const pick = w => { const L = []; let i = from(w); while (AUTO84.q.length && L.length < lot) { if (i >= AUTO84.q.length) i = 0; const id = AUTO84.q.splice(i, 1)[0], b = books.find(x => x.id === id); if (cand84(b)) L.push(b); } return L; };
+  const back = L => { AUTO84.q.unshift(...L.map(b => b.id)); k -= L.length; stop = true; };
+  /* une lecture : sûre → appliquée tout de suite, fiche complétée à côté ; faible → vérifiée (bases, puis relecture seule) à côté aussi */
+  const finish = (b, r, n) => comp.push(sem(async () => {
+    if (weak365(r)) { r = await better365(b, r, n); if (!books.includes(b)) return; if (read84(b, r)) AUTO84.ok++; await save84(b); }
+    if (b.ai84 && b.ai84.applied && books.includes(b)) { await fill84(b, r); if (books.includes(b)) await save84(b); }
+    if (AUTO84.running) show(); refresh(); }).catch(e => console.warn('SCANIBOOK V3.65 fiche', e)));
+  const lane = async w => {
+    while (AUTO84.q.length && !stop) {
       if (!cfg.key || !autoOn84()) break;
-      const L = [];
-      while (AUTO84.q.length && L.length < lot) { const b = books.find(x => x.id === AUTO84.q[0]); AUTO84.q.shift(); if (cand84(b)) L.push(b); }
-      if (!L.length) continue;
-      k += L.length; pill(`<span class="spin"></span> ${esc(t84('IA tranches'))} ${k}/${Math.max(total, k)} · ${AUTO84.ok} ${esc(t84('reconnue(s)'))}`);
-      try { const R = await identifyMany49(L, 'tranche.auto');
-        for (const b of L) { const r = R.get(b.id);
-          if (!r) { b.ai84n = (b.ai84n || 0) + 1; if (b.ai84n >= 3) b.ai84 = {at: Date.now(), err: 'non lu'}; if (books.includes(b)) await save84(b); continue; }
-          if (books.includes(b)) { const got = await take84(b, r); if (got) AUTO84.ok++; await save84(b); } }
-        refresh(); }
+      if (w && slowed()) break;   // l'IA limite le débit : une seule file
+      const L = pick(w); if (!L.length) continue;
+      k += L.length; show();
+      try { const ask = identifyMany49(L, 'tranche.auto'); inCall++;
+        ask.catch(() => {}).then(() => { inCall--; });
+        setTimeout(() => { if (inCall && !stop) prep365(AUTO84.q.slice(from(w), from(w) + lot)); }, 400);
+        const R = await ask;
+        for (const b of L) { const r = R.get(b.id); if (!books.includes(b)) continue;
+          if (!r) { b.ai84n = (b.ai84n || 0) + 1; if (b.ai84n >= 3) b.ai84 = {at: Date.now(), err: 'non lu'}; await save84(b); continue; }
+          if (!weak365(r)) { if (read84(b, r)) AUTO84.ok++; await save84(b); }
+          finish(b, r, L.length); }
+        show(); refresh(); }
       catch (e) { const m = String(e.message || '');
-        if (/journalier|per ?day|daily/i.test(m)) { localStorage.setItem(AUTO84.pauseKey, String(Date.now() + 6 * 3600000)); toast(t84('Reconnaissance IA des tranches en pause : quota Gemini du jour atteint. Elle reprendra toute seule plus tard.'), 8000); AUTO84.q.unshift(...L.map(b => b.id)); k -= L.length; break; }
-        if (/Plafond/i.test(m)) { const t = new Date(); t.setHours(24, 5, 0, 0); localStorage.setItem(AUTO84.pauseKey, String(t.getTime())); toast(t84('Reconnaissance IA des tranches en pause : plafond IA du jour atteint (Paramètres › Intelligence artificielle). Reprise demain.'), 8000); AUTO84.q.unshift(...L.map(b => b.id)); k -= L.length; break; }
-        if (/Clé API|API key/i.test(m)) { AUTO84.q.unshift(...L.map(b => b.id)); k -= L.length; break; }
+        if (/journalier|per ?day|daily/i.test(m)) { if (!stop) toast(t84('Reconnaissance IA des tranches en pause : quota Gemini du jour atteint. Elle reprendra toute seule plus tard.'), 8000); localStorage.setItem(AUTO84.pauseKey, String(Date.now() + 6 * 3600000)); back(L); break; }
+        if (/Plafond/i.test(m)) { const t = new Date(); t.setHours(24, 5, 0, 0); if (!stop) toast(t84('Reconnaissance IA des tranches en pause : plafond IA du jour atteint (Paramètres › Intelligence artificielle). Reprise demain.'), 8000); localStorage.setItem(AUTO84.pauseKey, String(t.getTime())); back(L); break; }
+        if (/Clé API|API key/i.test(m)) { back(L); break; }
         for (const b of L) { b.ai84n = (b.ai84n || 0) + 1; if (b.ai84n >= 3) b.ai84 = {at: Date.now(), err: m.slice(0, 120)}; if (books.includes(b)) await save84(b); } }
-      AUTO84.n += L.length; await sleep(+localStorage.getItem('scanly_auto84_gap') || 1500);
-    }
-  } finally { AUTO84.running = false; }
+      AUTO84.n += L.length; if (AUTO84.q.length) await sleep(gap);
+    } };
+  try { await Promise.all([lane(0), AUTO84.q.length > lot ? sleep(300).then(() => lane(1)) : null]); await Promise.all(comp); }
+  finally { AUTO84.running = false; }
   refresh(true);
   if (k) { pill(`${AUTO84.ok} ${esc(t84('tranche(s) reconnue(s) par l’IA'))}`); setTimeout(() => { if (!AUTO84.running) pill(''); }, 10000);
     toast(`${t84('Reconnaissance IA des tranches terminée')} : ${AUTO84.ok}/${k}`, 6000); AUTO84.ok = 0; }
   if (AUTO84.q.length && !AUTO84.running && autoOn84() && cfg.key && !(+localStorage.getItem(AUTO84.pauseKey) > Date.now())) queue84([], 4000);
 }
 /* applique une lecture IA : sûre -> appliquée (puis moteur bibliographique) ; douteuse -> proposition gardée */
-async function take84(b, r) {
+function read84(b, r) {
   const o = r.o || {}; b.ai84 = {at: Date.now(), lu: r.lu || '', conf: Math.round((r.conf || 0) * 100) / 100, trust: !!r.trust, titre: o.titre || null, auteur: o.auteur || null, serie: o.serie || null, tome: parseInt(o.tome) || null, why: r.contra ? 'voisins' : r.noRead ? 'illisible' : ''};
   if (!r.trust || !o.titre) return false;
   const set = () => { b.title = String(o.titre).trim(); if (o.auteur) b.author = o.auteur; if (o.serie) b.series = o.serie; if (parseInt(o.tome)) b.volume = parseInt(o.tome); if (o.editeur && !b.publisher) b.publisher = o.editeur;
@@ -418,13 +437,19 @@ async function take84(b, r) {
   else if (sim(b.title, o.titre) >= .8 || norm(b.title) === norm(o.titre)) { b.scanConfidence = Math.max(conf84(b) || 0, r.conf); b.ai84.confirmed = true; }
   else if (r.conf >= .8 && (conf84(b) || 0) < .5) { b.prevScan84 = {title: b.title, author: b.author, series: b.series, volume: b.volume}; set(); }
   else return false;
-  if (b.ai84.applied) { try { await enrich(b); } catch (e) {} }
   return !!(b.ai84.applied || b.ai84.confirmed);
 }
+/* la fiche d'un livre reconnu : bases de livres + couverture ; un titre lu ET connu des bases n'est plus « incertain » */
+async function fill84(b, r) {
+  try { await enrich(b); } catch (e) {}
+  if (known365(b, r)) { b.scanConfidence = Math.max(conf84(b) || 0, .8); b.ai84.known = b.bib84.src; }
+}
+async function take84(b, r) { const ok = read84(b, r); if (b.ai84.applied) await fill84(b, r); return ok; }
 /* tout livre arrivé avec une tranche non reconnue entre dans la file (photo d'étagère, rafale, séparation…) */
 { const pm0 = DB.putMany.bind(DB);
   DB.putMany = async function (store, items) {
     const r = await pm0(store, items);
+    try { if (store === 'books' && Array.isArray(items)) saved365(items); } catch (e) {}   // V3.65 : fiche, couverture et dos trouvés pendant la vérification
     try { if (store === 'books' && Array.isArray(items) && autoOn84()) { const now = Date.now(), L = items.filter(b => b && (now - (b.addedAt || 0) < 120000) && !b.ai84 && (hasImg360(b, 'spineImg') || b.quad) && (b.unknown || !b.title || (conf84(b) != null && conf84(b) < .6)));
       if (L.length) queue84(L.map(b => b.id)); } } catch (e) {}
     return r;
@@ -549,7 +574,7 @@ if (typeof themes51 === 'function') {
         {k84: true, t: 'Reconnaissance IA automatique des tranches', s: 'Plus besoin de lancer « Identifier avec l’IA »', v: ['2.84'],
           kw: 'reconnaissance automatique ia tranche non reconnu arriere plan fond identifier quota gemini file attente',
           steps: [
-            {x: 'Après « Ajouter » (photo d’étagère, rafale guidée), chaque tranche non reconnue ou lue avec moins de 60 % de confiance est relue toute seule en arrière-plan par l’IA, une à la fois : même lecture que le bouton « Identifier avec l’IA » de la fiche (tranche agrandie, tournée, avec ses voisins). La pastille en haut indique l’avancement.', sel: ['#bgJob', '#viewport']},
+            {x: 'Après « Ajouter » (photo d’étagère, rafale guidée), chaque tranche non reconnue ou lue avec moins de 60 % de confiance est relue toute seule en arrière-plan par l’IA, par petits lots : même lecture que le bouton « Identifier avec l’IA » de la fiche (tranche agrandie, tournée, avec ses voisins). La pastille en haut indique l’avancement.', sel: ['#bgJob', '#viewport']},
             {x: 'Une lecture sûre est appliquée puis la fiche est complétée par le moteur bibliographique ; une lecture douteuse reste à vérifier (fiche › « Identifier avec l’IA »). Si le quota Gemini du jour est atteint, la file se met en pause et reprend plus tard. Réglage et « Lancer maintenant » : Paramètres › Moteur bibliographique.', prep: async () => { if (typeof openSettings === 'function') { openSettings(); H51.modal = true; await wait51(300); $('#pBib84')?.scrollIntoView({block: 'center'}); } }, sel: ['#pBib84', '#mbox']}]},
         {k84b: true, t: 'Moteur bibliographique mondial', s: 'Toutes les grandes bases, ISBN d’abord, l’IA compare', v: ['2.84'],
           kw: 'moteur bibliographique bases notices isbn open library google books bnf wikidata internet archive crossref data.bnf viaf idref europeana worldcat sudoc library of congress dnb sources provenance fiable doublons',
