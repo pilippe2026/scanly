@@ -123,8 +123,9 @@ function bindIdent49(b) {
         <div class="fiche-tools20">${r.guess ? `<button type="button" class="btn g sm" data-i49="g">${T28('Utiliser')} : ${esc(gTxt)} (${T28('d\'après les voisins')})</button>` : ''}${o.titre ? `<button type="button" class="btn s sm" data-i49="ai">${T28('Utiliser quand même la proposition de l\'IA')}</button>` : ''}</div>`;
       btn.closest('.fiche-tools20')?.after(box);
       box.onclick = ev => { const k = ev.target.closest('[data-i49]'); if (!k) return;
-        if (k.dataset.i49 === 'g') { const g = guessFields49(r.guess); fillFields49(g); complete365(b, g, box, null); toast(T28('Série et tome pré-remplis d’après les voisins : la suite de la fiche est cherchée, vérifiez puis Enregistrer'), 7000); }
-        else { fillFields49(o); complete365(b, o, box, r); toast(T28('Champs pré-remplis : vérifie puis clique sur Enregistrer')); } };
+        if (k.dataset.i49 === 'g') { const g = guessFields49(r.guess); fillFields49(g); complete365(b, g, null, null); toast(T28('Série et tome pré-remplis d’après les voisins : la suite de la fiche est cherchée, vérifiez puis Enregistrer'), 7000); }
+        else { fillFields49(o); complete365(b, o, null, r); toast(T28('Champs pré-remplis : vérifie puis clique sur Enregistrer')); }
+        box.remove(); };
       if (!o.titre && !r.guess) toast(T28('L\'IA ne parvient pas à lire cette tranche : complète le titre à la main'), 4500);
     } catch (er) { btn.disabled = false; btn.textContent = T28('Identifier avec l\'IA'); toast(er.message, 4000); } };
 }
