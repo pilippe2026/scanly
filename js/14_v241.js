@@ -35,7 +35,7 @@ function stepsBase41() {
     {t: 'Vos meubles', x: 'Choisissez le meuble affiché, ou la vue d’ensemble de toute la bibliothèque.', sel: '#caseBar'},
     {t: 'Le décor', x: 'Changez l’ambiance de la pièce : une vingtaine d’univers rangés par catégorie (élégants, naturels, imaginaires, saisonniers).', sel: '#themeBar'},
     {t: 'Ajouter des livres', x: 'Photographiez une étagère : SCANIBOOK reconnaît les tranches. Vous pouvez aussi importer des photos, scanner des codes-barres, saisir un livre ou importer une liste.', sel: ['#tabs29 [data-tab="add"]', '#hScan', '#hMenu']},
-    {t: 'Rechercher', x: 'Tapez un ou plusieurs mots, dans n’importe quel ordre : « camus etranger », « asterix 3 »… Titre, auteur, série, tome, éditeur, ISBN, étiquettes et citations sont cherchés. La pièce montre aussitôt où se trouve le livre.', sel: '.hsearch'},
+    {t: 'Rechercher', x: 'Tapez des mots dans n’importe quel ordre : « camus etranger », « asterix 3 ». La pièce montre où est le livre.', sel: '.hsearch'},
     {t: 'Assistant IA', x: 'Posez une question sur votre bibliothèque : recommandations, tomes manquants, où se trouve un livre… L’assistant peut ensuite montrer les livres dans la pièce.', sel: '#hAI'},
     {t: 'Les vues', x: touch ? 'En haut : Pièce 3D, Catalogue, Liste ou Séries. En bas : Lectures, Ajouter, Prêts, et « Plus » pour les souhaits, le tableau de bord, « À vérifier » et les paramètres.' : 'Passez de la pièce 3D au catalogue, à la liste, aux séries, au tableau de bord, à « À vérifier » ou aux souhaits.', sel: ['#viewSeg']},
     {t: 'Annuler, zoomer, ranger', x: '↶ annule, ↷ rétablit, le pourcentage règle le zoom (touchez-le pour tout voir). Pour remettre les livres comme sur les photos d’origine : Paramètres › Bibliothèque.', sel: '#camBar'},
@@ -81,7 +81,7 @@ async function go41(i) {
   unscale41(); TUTO41.i = i; const s = S[i], o = ui41(), card = o.querySelector('.t41-card');
   o.classList.toggle('t41-topic', !!tp);
   o.querySelector('.t41-n').textContent = tp ? T28(tp.theme) + (S.length > 1 ? ` · ${i + 1} / ${S.length}` : '') : i ? `${i} / ${S.length - 1}` : '';
-  o.querySelector('.t41-t').textContent = T28(s.t); o.querySelector('.t41-x2').textContent = T28(s.x);
+  o.querySelector('.t41-t').textContent = T28(s.t); o.querySelector('.t41-x2').textContent = T28(s.x); o.querySelector('.t41-x2').scrollTop = 0;
   const prev = o.querySelector('#t41A'), next = o.querySelector('#t41B');
   if (tp) { prev.disabled = false; prev.dataset.act41 = i ? 'prev' : 'close'; prev.textContent = T28(i ? 'Précédent' : 'Fermer');
     const last = i === S.length - 1; next.dataset.act41 = last ? 'back' : 'next'; next.textContent = T28(last ? 'Retour à l’aide' : 'Suivant'); }

@@ -117,7 +117,7 @@ function themesBase51() {
         steps: [{x: 'Retrouvez chaque import : déplacez-le en entier vers un autre meuble ou remettez-le comme sur la photo.', prep: () => dd51(DD51.tools), sel: '#camBar [data-act="imports"]'}]}
     ]},
     {k: 'find', ic: '🔍', t: 'Rechercher', topics: [
-      {t: 'Rechercher un livre', s: 'Titre, auteur, tome, étiquette', v: '3.72', kw: 'chercher trouver ou est recherche loupe mots ordre tome etiquette citation isbn',
+      {t: 'Rechercher un livre', s: 'Titre, auteur, tome, étiquette', v: ['3.72'], kw: 'chercher trouver ou est recherche loupe mots ordre tome etiquette citation isbn',
         steps: [{x: 'Tapez un ou plusieurs mots, dans n’importe quel ordre : « camus etranger », « asterix 3 »… Titre, auteur, série, tome, éditeur, ISBN, étiquettes et citations sont cherchés. La pièce montre aussitôt où se trouve le livre.', sel: '.hsearch'}]},
       {t: 'Recherche vocale', s: '« Où est Le Petit Prince ? »', kw: 'voix vocale micro parler dicter',
         steps: [{x: 'Touchez le micro et dites par exemple « Où est Le Petit Prince ? ».', sel: ['#qMic', '.hsearch']}]},
@@ -162,7 +162,7 @@ function themesBase51() {
         steps: [{x: 'SCANIBOOK garde des points de restauration automatiques : revenez à un état antérieur en cas d’erreur.', prep: () => settings51('#pSafety'), sel: '#pSafety'}]},
       {t: 'Corbeille', s: 'Récupérer un livre supprimé', kw: 'corbeille supprime efface recuperer restaurer',
         steps: [{x: 'Les livres supprimés restent dans la corbeille : vous pouvez les restaurer.', prep: () => settings51('#pTrash'), sel: '#pTrash'}]},
-      {t: 'Exporter', s: 'Excel, image, inventaire PDF', v: '3.73', kw: 'etiquettes citations mediatheque export exporter excel csv pdf inventaire assurance image imprimer',
+      {t: 'Exporter', s: 'Excel, image, inventaire PDF', v: ['3.73'], kw: 'etiquettes citations mediatheque export exporter excel csv pdf inventaire assurance image imprimer',
         steps: [{x: 'Exportez pour Excel, enregistrez une image de la bibliothèque ou un inventaire PDF pour l’assurance.', prep: () => settings51('#pCsv'), sel: [() => $('#pCsv')?.parentElement, '#pCsv']},
           {x: 'Le fichier Excel contient aussi vos étiquettes, vos citations, l’état de lecture (même d’un livre prêté) et vos emprunts en médiathèque.', prep: () => settings51('#pCsv'), sel: '#pCsv'}]}
     ]},

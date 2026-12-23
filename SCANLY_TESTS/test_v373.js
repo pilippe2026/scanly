@@ -33,6 +33,6 @@ const fs=require('fs'),path=require('path');const {start,check,failures}=require
  check(h.indexOf('Notes')===23&&h.slice(24).join()==='Étiquettes,Citations,Lecture,Médiathèque,Emprunté le,À rendre le,Rendu le','CSV : anciennes colonnes en place, nouvelles à la suite',H);
  check(c('Nana','Étiquettes')==='Classique, À offrir'&&c('Nana','Citations')==='« Une "belle" phrase ; courte » (p. 12) | « Sans page »'&&c('Nana','Statut')==='Prêté'&&c('Nana','Lecture')==='Lu'&&c('Nana','Prix €')==='7,5','CSV : étiquettes, citations, lecture d’un livre prêté',JSON.stringify(row('Nana')));
  check(c('Emprunt','Médiathèque')==='Médiathèque Hugo'&&c('Emprunt','À rendre le')==='2099-01-23'&&c('Souhait','Lecture')===''&&c('Souhait','Souhait')==='oui','CSV : emprunts et souhaits');
- check(await ev(()=>themes51().flatMap(t=>t.topics).some(p=>p.v==='3.73'&&p.steps.some(s=>/étiquettes/.test(s.x)))),'aide à jour');
+ check(await ev(()=>themes51().flatMap(t=>t.topics).some(p=>(p.v||[]).includes('3.73')&&p.steps.some(s=>/étiquettes/.test(s.x)))),'aide à jour');
  check(T.errors.length===0,'aucune erreur JavaScript',T.errors.join(' | '));await T.close();console.log(failures()?`✘ ${failures()} échec(s)`:'✔ tout est bon');process.exit(failures()?1:0);
 })().catch(e=>{console.log('✘ PLANTAGE',e);process.exit(1);});
