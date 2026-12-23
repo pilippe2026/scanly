@@ -10,7 +10,7 @@
       codes-barres est copié une fois, en arrière-plan, pour marcher hors ligne.
    3. Les autres requêtes du site : réseau d'abord avec repli sur le cache (comme avant). */
 const CACHE='scanly-v3.66';
-const ASSETS='scanibook-assets-4';
+const ASSETS='scanibook-assets-5';
 const CODE=['./','./index.html','./scanly.css','./js/00_splash.js','./js/00_moderne.js','./js/00_ancien.js','./js/00_langue.js','./js/scanibook.js','./i18n_extra.js'];
 /* V3.49 : le code de l’application est regroupé dans js/scanibook.js (node outils/regrouper.js) : 9 fichiers mis en cache au lieu de 116. */
 const STATIC=['./assets/symbole.png','./assets/symbole_inverse.png','./assets/fonts/outfit-600.woff2','./assets/icon-64.png'];
