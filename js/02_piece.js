@@ -394,7 +394,7 @@ function renderRoom(resetView) {
   const nrt = activeTheme(); if (nrt !== rt || !$('#v-lib').classList.contains('th-' + nrt)) { rt = nrt; applyTheme(); }
   renderCaseBar(groups); renderThemeBar(); renderSelBar();
   $('#caseBar').style.display = 'flex';
-  $('#welcome').classList.toggle('on', !books.length);
+  $('#welcome').classList.toggle('on', !books.length); if (!books.length && typeof accueil367 === 'function') accueil367();
   // V3.26 : premier lancement = accueil seul (barres Meuble / Ambiance / outils masquées tant que la bibliothèque est vide) ;
   // rappel de la clé Gemini dans l'accueil ; astuce d'installation proposée après le premier livre.
   document.documentElement.classList.toggle('empty326', !books.length);
