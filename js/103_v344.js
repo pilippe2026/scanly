@@ -22,6 +22,9 @@ const profil344 = () => { const m = typeof MODE337 !== 'undefined' ? MODE337.get
 /* ---------- 1. Premier livre par code-barres ---------- */
 async function firstBar344() {
   if (typeof openBarcode !== 'function') return addManual();
+  if (kid344() && typeof openRafale27 === 'function') { // V3.67 : moins de 18 ans, directement le scan en série (un seul livre = sa fiche)
+    try { if (!cases.length) { const c = await newCase(t344('Ma bibliothèque'), 4); curCase = c.id; } } catch (e) { console.warn('SCANIBOOK premier meuble', e); }
+    return openRafale27({solo: true}); }
   openBarcode(async code => {
     try { if (!cases.length && typeof newCase === 'function') { const c = await newCase(t344('Ma bibliothèque'), 4); curCase = c.id; } } catch (e) { console.warn('SCANIBOOK premier meuble', e); }
     return typeof newFromIsbn73 === 'function' ? newFromIsbn73(code) : newFromIsbn(code);
@@ -38,7 +41,7 @@ const KEY344 = {
     return !!cfg.key; }
 };
 function askKey344(next) {
-  if (kid344()) { toast(t344('La photo d’étagère n’est pas disponible sur ce profil : scannez les codes-barres de vos livres.'), 5000);
+  if (kid344()) { toast(t344('Ici, on scanne en série : un bip par livre, et toute l’étagère arrive dans l’appli !'), 5000);
     if (typeof openRafale27 === 'function') openRafale27(); return; }
   openModal(`<div class="dhead"><h3>${esc(t344('Photo d’étagère : une clé IA à ajouter'))}</h3><button class="x" data-close>×</button></div><div class="mbody k344">
     <p>${esc(t344('Pour reconnaître toute une rangée de tranches sur une photo, SCANIBOOK utilise une intelligence artificielle (Google Gemini ou Claude) avec votre propre clé. Tout le reste fonctionne sans clé : codes-barres, ISBN, saisie, lectures, prêts.'))}</p>
