@@ -1,7 +1,7 @@
 /* =====================================================================
    SCANIBOOK V3.29 — NAVIGATION UNIFIÉE
    1. iPhone / téléphone (et iPad en portrait) : une seule navigation.
-      - En bas : Bibliothèque, Lectures, Ajouter, Prêts, Plus (js/10_v229.js).
+      - En bas : Bibliothèque, Lectures, Ajouter, Prêts et emprunts, Plus (js/10_v229.js).
       - En haut, dans l'onglet Bibliothèque : Pièce 3D · Catalogue · Liste · Séries
         (boutons #viewSeg, plus de menu déroulant à 7 entrées).
       - Les autres vues (Souhaits, Tableau de bord, À vérifier, Mes lectures)
@@ -76,7 +76,7 @@ if (typeof themes51 === 'function') {
     th.topics.unshift({knav329: true, v: ['3.29', '3.53'], t: 'Se repérer : une seule navigation', s: 'Onglets du bas, vues en haut, bouton Ajouter',
       kw: 'navigation onglets menu vues liste catalogue series plus ajouter lectures prets souhaits tableau bord verifier cadrage',
       steps: [
-        {x: 'Sur iPhone, cinq onglets en bas : Bibliothèque, Lectures, Ajouter, Prêts et « Plus ».', sel: ['#tabs29', '#viewSeg']},
+        {x: 'Sur iPhone, cinq onglets en bas : Bibliothèque, Lectures, Ajouter, Prêts et emprunts, et « Plus ».', sel: ['#tabs29', '#viewSeg']},
         {x: 'Dans Bibliothèque, choisissez la vue en haut : Pièce 3D, Catalogue, Liste ou Séries. Sur iPhone, la Liste s’affiche en cartes (couverture, titre, auteur, statut).', sel: '#viewSeg'},
         {x: '« Plus » regroupe Suggestions, Souhaits, Tableau de bord, À vérifier, Sauvegarder et Paramètres.', prep: more, sel: ['#mbox .more325', '#tabs29 [data-tab="more"]', '#viewSeg']},
         {x: 'L’Assistant IA (✦), la synchronisation (☁) et l’aide (?) restent en haut de l’écran : ils ne sont plus répétés dans « Plus ».', prep: () => { try { closeModal(); } catch (e) {} }, sel: ['#hAI', '#hHelp41', '#hSync']},

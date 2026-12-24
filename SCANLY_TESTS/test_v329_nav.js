@@ -7,7 +7,7 @@ const seed=async page=>page.evaluate(async()=>{const c=await newCase('Salon',3);
  {console.log('— iPhone');const T=await start({viewport:{width:390,height:844},ctxOpts:{hasTouch:true,isMobile:true}});const {page}=T;await T.open(APP,600);await seed(page);await page.waitForTimeout(900);
   check(await page.evaluate(()=>VERSION>='3.29'),'version ≥ 3.29');
   const tb=await page.evaluate(()=>[...document.querySelectorAll('#tabs29 button')].map(b=>b.dataset.tab+':'+b.textContent.trim()).join());
-  check(tb==='lib:Bibliothèque,reads:Lectures,add:Ajouter,loan:Prêts,more:Plus','5 onglets : Bibliothèque, Lectures, Ajouter, Prêts, Plus',tb);
+  check(tb==='lib:Bibliothèque,reads:Lectures,add:Ajouter,loan:Prêts et emprunts,more:Plus','5 onglets : Bibliothèque, Lectures, Ajouter, Prêts et emprunts, Plus',tb);
   const top=await page.evaluate(()=>({sel:!!document.querySelector('#viewCompact19')?.offsetParent,seg:[...document.querySelectorAll('#viewSeg button')].filter(b=>b.offsetParent).map(b=>b.dataset.v).join(),fab:getComputedStyle(document.querySelector('#fab')).display}));
   check(!top.sel&&top.seg==='lib,cat,list,series','en haut : 4 boutons de vues, plus de menu déroulant',JSON.stringify(top));
   check(top.fab==='none','pas de bouton flottant');

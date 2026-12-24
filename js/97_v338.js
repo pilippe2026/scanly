@@ -7,8 +7,8 @@
       la fiche affiche « Lu N fois » et l'historique ; « ＋ Une lecture passée » ajoute une date de fin ancienne.
    3. Emprunts en médiathèque : b.lib338 = {n: nom, d: emprunté le, due: à rendre le, ret: rendu le}.
       Un livre emprunté n'est rangé dans aucun meuble (ni dans « Non rangés »), ne compte pas dans « ouvrages »
-      ni dans les tomes possédés d'une série, porte l'icône 🏛️. « Mes lectures » liste les emprunts en cours
-      (Rendu, +3 semaines, Nouvel emprunt) ; rappel au lancement 3 jours avant la date de retour et en retard.
+      ni dans les tomes possédés d'une série, porte l'icône 🏛️. L'onglet « Prêts et emprunts » liste les emprunts en cours
+      (Rendu, +3 semaines, Nouvel emprunt ; js/128_v413.js, V4.13) ; rappel au lancement 3 jours avant la date de retour et en retard.
    4. L'objet livre : section « Mon exemplaire » de la fiche (Modifier) : édition, traducteur, première édition,
       dédicace, état, provenance → b.ed338 = {ed, trd, first, ded, etat, prov} ; affichés en lecture seule.
    5. Pile à lire ordonnée (« Mes lectures », rangée depuis la V3.75 dans js/121_v375.js) : ordre (b.pal338 = rang), « attend depuis… »,
@@ -133,17 +133,11 @@ document.addEventListener('click', async e => {
 }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'rrIn338') { e.preventDefault(); $('#rrOk338').click(); } });
 
-/* ---------- 2. « Mes lectures » : emprunts, pile à lire ordonnée, relectures, citations ---------- */
+/* ---------- 2. « Mes lectures » : pile à lire ordonnée, relectures, citations ---------- */
 function reads338(v) {
   const root = v && v.querySelector('.rv327'); if (!root) return;
   const cov = b => `<div class="rv327-cv">${coverHTML(b, 'cover')}</div>`;
   const ttl = b => `<b data-no-i18n>${esc(typeof dispTitle === 'function' ? dispTitle(b) : b.title)}</b><small data-no-i18n>${esc(b.author || '')}</small>`;
-  const L = books.filter(libOn338).sort((a, b) => String(a.lib338.due || '').localeCompare(String(b.lib338.due || '')));
-  const lib = `<section class="rv327-card" id="rvLib338"><h3>🏛️ ${t338('Emprunts en médiathèque')} (${L.length})</h3>
-    ${L.map(b => `<div class="rv327-row" data-id="${esc(b.id)}">${cov(b)}<div class="rv327-t" data-open327="${esc(b.id)}">${ttl(b)}<small class="${libLate338(b) ? 'late338' : ''}">${libLate338(b) ? '⚠️ ' + t338('En retard : à rendre le') : t338('À rendre le')} ${esc(fmt327(b.lib338.due))}${b.lib338.n ? ' · <span data-no-i18n>' + esc(b.lib338.n) + '</span>' : ''}</small></div>
-      <div class="rv327-b"><button type="button" class="btn p sm" data-libret338="${esc(b.id)}">✓ ${t338('Rendu')}</button><button type="button" class="btn s sm" data-libext338="${esc(b.id)}">＋3 ${t338('sem.')}</button></div></div>`).join('')
-      || `<p class="hint">${t338('Notez ici les livres empruntés : ils entrent dans vos lectures sans être rangés dans vos meubles.')}</p>`}
-    <button type="button" class="btn s sm" id="rvLibNew338">＋ ${t338('Nouvel emprunt')}</button></section>`;
   /* V3.75 : seules les lectures choisies (rang posé) sont numérotées ; le reste de la pile se range dans « Ranger ma pile » (js/121_v375.js) */
   const P = pile338(), S = choisis375(P), top = S.length ? S : P.slice(0, 1), rest = P.slice(top.length), shown = S338.allPile ? top.slice(0, 200) : top.slice(0, 10);
   const pile = `<section class="rv327-card" id="rvPal338"><h3>📚 ${t338('Pile à lire')} (${P.length})</h3>
@@ -157,7 +151,7 @@ function reads338(v) {
   const Q = books.flatMap(b => (b.quotes338 || []).map(q => ({b, q}))).sort((a, b) => String(b.q.d || '').localeCompare(String(a.q.d || '')));
   const qq = Q.length ? `<section class="rv327-card" id="rvQ338"><h3>❝ ${t338('Mes citations')} (${Q.length})</h3>${Q.slice(0, 12).map(({b, q}) => `<blockquote class="q338" data-open327="${esc(b.id)}"><p data-no-i18n>${esc(q.t).slice(0, 400).replace(/\n/g, '<br>')}</p><footer data-no-i18n>${esc(dispTitle(b))}${b.author ? ', ' + esc(b.author) : ''}${q.p ? ' · p. ' + esc(q.p) : ''}</footer></blockquote>`).join('')}</section>` : '';
   const first = root.querySelector('.rv327-card'); // après « En cours »
-  if (first) first.insertAdjacentHTML('afterend', pile + lib); else root.insertAdjacentHTML('beforeend', pile + lib);
+  if (first) first.insertAdjacentHTML('afterend', pile); else root.insertAdjacentHTML('beforeend', pile);
   root.insertAdjacentHTML('beforeend', rr + qq); suivre375();
 }
 document.addEventListener('click', async e => {
@@ -165,11 +159,8 @@ document.addEventListener('click', async e => {
   const id = k => { const el = t.closest(`[data-${k}]`); return el && books.find(x => x.id === el.dataset[k]); };
   const done = async (b, msg) => { await saveBook(b); try { renderAll(); } catch (er) {} reads327(); if (msg) toast(msg, 2000); };
   let b;
-  if ((b = id('libret338'))) { b.lib338 = {...b.lib338, ret: today()}; return done(b, t338('Emprunt rendu') + ' : ' + dispTitle(b)); }
-  if ((b = id('libext338'))) { b.lib338 = {...b.lib338, due: addDays(b.lib338.due && b.lib338.due > today() ? b.lib338.due : today(), 21)}; return done(b, t338('À rendre le') + ' ' + fmt327(b.lib338.due)); }
   if ((b = id('go338'))) { commence367(b); return done(b, t338('Bonne lecture !')); }
   if (t.closest('#rvPalAll338')) { S338.allPile = !S338.allPile; return reads327(); }
-  if (t.closest('#rvLibNew338')) { const nb = newBook({caseId: null, lib338: {n: lastLib338(), d: today(), due: addDays(today(), 21)}}); return openBook(nb, true); }
 }, true);
 
 /* ---------- 3. Rappel des retours en médiathèque (au lancement, une fois par jour) ---------- */
@@ -177,7 +168,7 @@ function boot338() {
   const soon = addDays(today(), 3), L = books.filter(b => libOn338(b) && b.lib338.due && b.lib338.due <= soon);
   const k = 'scanly_lib338_tip'; if (!L.length || localStorage.getItem(k) === today()) return;
   localStorage.setItem(k, today()); const late = L.filter(libLate338).length;
-  tip326(`🏛️ ${late ? late + ' ' + t338(late > 1 ? 'emprunts en retard' : 'emprunt en retard') : t338('À rendre bientôt à la médiathèque')} : ${L.slice(0, 3).map(b => '« ' + dispTitle(b) + ' » (' + fmtD(b.lib338.due) + ')').join(', ')} – ${t338('voir « Mes lectures »')}`, 8000);
+  tip326(`🏛️ ${late ? late + ' ' + t338(late > 1 ? 'emprunts en retard' : 'emprunt en retard') : t338('À rendre bientôt à la médiathèque')} : ${L.slice(0, 3).map(b => '« ' + dispTitle(b) + ' » (' + fmtD(b.lib338.due) + ')').join(', ')} – ${t338('voir l’onglet « Prêts et emprunts »')}`, 8000);
 }
 
 /* ---------- CSS (tailles en rem) ---------- */
@@ -204,13 +195,13 @@ if (typeof sujet51 === 'function') {
     steps: [
       {x: 'Dans la fiche d’un livre, « ❝ Citations » garde vos passages préférés avec leur page ; « ↺ Je le relis » conserve la lecture précédente : la fiche affiche « Lu 3 fois » et les dates. « ＋ Une lecture passée » ajoute une ancienne lecture.', prep: fiche, sel: ['#qq338', '#rd327', '#dBody']},
       {x: '« ✏️ Modifier la fiche » › « Mon exemplaire et médiathèque » : édition, traducteur, première édition, dédicace, état, provenance. Cochez « Emprunté à une médiathèque » pour un livre que vous ne possédez pas : il n’est rangé dans aucun meuble et porte l’icône 🏛️.', prep: fiche, sel: ['#bEdit327', '#rd327']},
-      {x: '« Mes lectures » : la pile à lire (« Ranger ma pile » pour choisir l’ordre, « attend depuis… » montre les oubliés), les emprunts en médiathèque avec leur date de retour (✓ Rendu, ＋3 semaines, rappel 3 jours avant), vos relectures et vos citations.', prep: lect, sel: ['#rvPal338', '#v-reads']}]});
+      {x: '« Mes lectures » : la pile à lire (« Ranger ma pile » pour choisir l’ordre, « attend depuis… » montre les oubliés), vos relectures et vos citations. Les emprunts en médiathèque sont dans l’onglet « Prêts et emprunts ».', prep: lect, sel: ['#rvPal338', '#v-reads']}]});
 }
 if (typeof visite41 === 'function') {
   visite41(function (S41) {
     const S = S41;
     if (!S.some(x => x && x.s338)) { const i = S.findIndex(x => x && x.s327);
-      S.splice(i >= 0 ? i + 1 : S.length, 0, {s338: true, t: 'Carnet du lecteur', sel: ['#tabs29 [data-tab="reads"]', '#viewSeg [data-v="reads"]', '#viewCompact19'], x: 'Citations et relectures dans la fiche d’un livre ; pile à lire dans l’ordre de votre choix et emprunts en médiathèque (avec rappel de retour) dans « Mes lectures ».'}); }
+      S.splice(i >= 0 ? i + 1 : S.length, 0, {s338: true, t: 'Carnet du lecteur', sel: ['#tabs29 [data-tab="reads"]', '#viewSeg [data-v="reads"]', '#viewCompact19'], x: 'Citations et relectures dans la fiche d’un livre ; pile à lire dans l’ordre de votre choix dans « Mes lectures ».'}); }
     return S;
   });
 }

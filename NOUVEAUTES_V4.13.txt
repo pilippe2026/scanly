@@ -1,0 +1,9 @@
+SCANIBOOK V4.13 – Prêts et emprunts au même endroit
+
+- L'onglet « Prêts » s'appelle maintenant « Prêts et emprunts » (iPhone, iPad, Mac et PC ; raccourci clavier P inchangé).
+- Il réunit les livres que vous avez prêtés et vos emprunts en médiathèque, qui étaient auparavant dans « Mes lectures ».
+- Emprunts : ✓ Rendu, ＋3 semaines, Nouvel emprunt, comme avant.
+- Livres prêtés : nouveau bouton « ✓ Rendu » à côté de « Relancer ». Touchez le livre pour ouvrir sa fiche.
+- La pastille rouge de l'onglet compte les retards des deux côtés.
+
+Aucune donnée modifiée. Aide « ? » et visite guidée mises à jour.
