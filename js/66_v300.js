@@ -136,8 +136,8 @@ async function apply300(b, r, {undoable = false} = {}) {
   if (r.state === 'ok') { b.backCover = r.data; b.backSrc89 = r.src; b.backUrl300 = r.url; delete b.backCand300; }
   else if (r.state === 'maybe') { if (b.backCand300 && b.backCand300.url === r.url) return false; b.backCand300 = {url: r.url, src: r.src}; }
   else return false;
-  const J = !undoable && typeof J70 !== 'undefined' ? J70.J : null; if (J) J.suspend++;
-  try { await DB.put('books', b); } finally { if (J) J.suspend--; }
+  const J = !undoable && typeof J70 !== 'undefined' ? J70.J : null; if (J) J.tait(b.id);
+  try { await DB.put('books', b); } finally { if (J) J.rend(b.id); }
   r.state === 'ok' ? DOS300.done++ : DOS300.cand++;
   return true;
 }

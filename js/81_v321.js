@@ -87,8 +87,8 @@ async function apply321(b, {save = true, undoable = false} = {}) {
   const r = await gen321(b); if (!r || !r.data || b.spineImg) return false;
   b.spineImg = r.data; b.spineGen321 = fp321(r.data); b.dim323 = dimKey323(b); if (!b.color || b.color === '#8b6f47') b.color = r.color;
   SP321.done++;
-  if (save && books.some(o => o.id === b.id)) { const J = !undoable && typeof J70 !== 'undefined' ? J70.J : null; if (J) J.suspend++;
-    try { b.updatedAt = Date.now(); await DB.put('books', b); } finally { if (J) J.suspend--; } }
+  if (save && books.some(o => o.id === b.id)) { const J = !undoable && typeof J70 !== 'undefined' ? J70.J : null; if (J) J.tait(b.id);
+    try { b.updatedAt = Date.now(); await DB.put('books', b); } finally { if (J) J.rend(b.id); } }
   return true;
 }
 async function run321() {
