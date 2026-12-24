@@ -75,6 +75,21 @@ function place41(rect, pad) {
   if (top + ch > H - m && y - ch - m < m) top = Math.max(m, (H - ch) / 2); // élément très grand : carte centrée
   top = Math.max(m, Math.min(top, H - ch - m)); card.style.top = top + 'px'; card.style.left = Math.max(m, Math.min(W - cw - m, x + w / 2 - cw / 2)) + 'px';
 }
+/* V3.77 : sur un appareil lent, l'élément montré peut apparaître ou bouger juste après la pose du halo (tableau de bord,
+   fiche qui s'ouvre) : pendant 3 s, le halo le suit, et un élément sous le bord de l'écran est ramené à l'écran. */
+function suivre377(s, tok) {
+  if (!s.sel || TUTO41.scaled) return;
+  let vu = '', n = 0, ramene = false;
+  const pas = () => {
+    if (tok !== TUTO41.tok || TUTO41.scaled) return clearInterval(id);
+    if (++n > 20) clearInterval(id);
+    const el = vis41(s.sel); if (!el) return;
+    let r = el.getBoundingClientRect();
+    if (!ramene && !el.closest('#viewport') && r.height < innerHeight && (r.top > innerHeight - 24 || r.bottom < 24)) { ramene = true; el.scrollIntoView({block: 'center'}); r = el.getBoundingClientRect(); }
+    const k = [r.left, r.top, r.width, r.height].map(Math.round).join(); if (k !== vu) { vu = k; place41(r, 8); }
+  };
+  const id = setInterval(pas, 150); pas();
+}
 async function go41(i) {
   const S = TUTO41.steps, tp = TUTO41.topic; if (i < 0) i = 0; if (i >= S.length) return endTuto41(true);
   const tok = TUTO41.tok = (TUTO41.tok || 0) + 1; // V2.51 : un clic rapide sur « Suivant » annule l'étape en cours de préparation
@@ -116,6 +131,7 @@ async function go41(i) {
       const ax = ox === 'left' ? r.left : ox === 'right' ? r.right : (r.left + r.right) / 2, ay = oy === 'top' ? r.top : oy === 'bottom' ? r.bottom : (r.top + r.bottom) / 2, kk = TUTO41.scaled ? k : 1;
       place41({left: ax + (r.left - ax) * kk, right: ax + (r.right - ax) * kk, top: ay + (r.top - ay) * kk, bottom: ay + (r.bottom - ay) * kk}, 8);
     } else place41(null);
+    suivre377(s, tok);
   }
   TUTO41.pret = tok; // V3.74 : étape en place (les tests n'attendent plus un délai fixe)
   o.classList.add('on'); document.documentElement.classList.add('t354'); card.focus({preventScroll: true}); // V3.54 : t354 = visite à l'écran (la pastille ↶ s'efface)
