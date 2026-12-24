@@ -227,8 +227,7 @@ function press92(el, b) {
   el.addEventListener('click', e => { if (long) { e.preventDefault(); e.stopImmediatePropagation(); long = false; } }, true);
 }
 function fiche92(b) {
-  const pill = $('#dBody #reco85'); if (pill) { press92(pill, b); pill.title = t85('Appui : envoyer avec l’image 3D · appui long : choisir la personne, petit mot');
-    const sp = pill.querySelector('span'); if (sp && !pill.querySelector('.l92')) sp.insertAdjacentHTML('afterend', '<small class="l92" aria-hidden="true">…</small>'); }
+  const pill = $('#dBody #reco85'); if (pill) { press92(pill, b); pill.title = t85('Appui : envoyer avec l’image 3D · appui long : choisir la personne, petit mot'); } // V3.73 : plus de « … » après « Conseiller » (il faisait croire à un mot coupé)
   const bt = $('#dBody #bReco85');
   if (bt) { bt.textContent = t85('Conseiller (envoi direct, image 3D)');
     if (!$('#dBody #bReco92')) { const w = document.createElement('button'); w.type = 'button'; w.className = 'btn s sm'; w.id = 'bReco92'; w.textContent = t85('Conseiller… (choisir, petit mot)');
@@ -247,7 +246,7 @@ if (typeof IC60 !== 'undefined') IC60.bReco92 = 'reco85';
 
 /* ---------- Styles ---------- */
 (function () { const s = document.createElement('style'); s.id = 'css92';
-  s.textContent = '.reco85 .l92{opacity:.6;margin-left:-2px;font-weight:700}.reco85{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}'
+  s.textContent = '.reco85{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}'
     + '.pvw92{display:-webkit-box;display:flex;gap:10px;align-items:center;margin:10px 0 2px}.pv92{width:96px;height:96px;border-radius:10px;-o-object-fit:cover;object-fit:cover;-webkit-box-flex:0;flex:0 0 auto;background:#16213a}.pvw92 .s92{margin:0;font-size:.7813rem;line-height:1.35;opacity:.8}'
     + '.r92c{text-align:center}.r92c .pv92{width:200px;height:200px;margin:6px auto}';
   document.head.appendChild(s); })();

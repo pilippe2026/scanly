@@ -114,7 +114,7 @@ function bindIdent49(b) {
       const r = await identifySpine49(b), o = r.o, box = document.createElement('div'); box.id = 'ident49'; box.className = 'ident49';
       btn.disabled = false; btn.textContent = T28('Identifier avec l\'IA');
       const pct = v => Math.round(v * 100) + ' %', gTxt = r.guess ? `${r.guess.series}${r.guess.volume ? ' – ' + T28('tome') + ' ' + r.guess.volume : ''}` : '';
-      if (r.trust) { fillFields49(o); btn.textContent = `${T28('Proposé')} (${T28('confiance')} ${pct(r.conf)}) – ${T28('vérifie puis Enregistrer')}`; toast(T28('Champs pré-remplis : vérifie puis clique sur Enregistrer'));
+      if (r.trust) { fillFields49(o); btn.textContent = `${T28('Proposé')} (${T28('confiance')} ${pct(r.conf)}) – ${T28('vérifiez puis enregistrez')}`; toast(T28('Champs pré-remplis : vérifiez puis cliquez sur Enregistrer'));
         if (r.lu) box.innerHTML = `<span class="hint">${T28('Texte lu sur la tranche')} : « ${esc(r.lu)} »</span>`;
         btn.closest('.fiche-tools20')?.after(box); complete365(b, o, box, r); return; }
       // proposition douteuse ou illisible : l'utilisateur choisit
@@ -124,7 +124,7 @@ function bindIdent49(b) {
       btn.closest('.fiche-tools20')?.after(box);
       box.onclick = ev => { const k = ev.target.closest('[data-i49]'); if (!k) return;
         if (k.dataset.i49 === 'g') { const g = guessFields49(r.guess); fillFields49(g); complete365(b, g, null, null); toast(T28('Série et tome pré-remplis d’après les voisins : la suite de la fiche est cherchée, vérifiez puis Enregistrer'), 7000); }
-        else { fillFields49(o); complete365(b, o, null, r); toast(T28('Champs pré-remplis : vérifie puis clique sur Enregistrer')); }
+        else { fillFields49(o); complete365(b, o, null, r); toast(T28('Champs pré-remplis : vérifiez puis cliquez sur Enregistrer')); }
         box.remove(); };
       if (!o.titre && !r.guess) toast(T28('L\'IA ne parvient pas à lire cette tranche : complète le titre à la main'), 4500);
     } catch (er) { btn.disabled = false; btn.textContent = T28('Identifier avec l\'IA'); toast(er.message, 4000); } };

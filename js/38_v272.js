@@ -79,7 +79,7 @@ function where72(b) {
   return `${esc(c.name)} · ${tr72('étagère')} ${b.row || 1}${p ? ` · ${p}${p === 1 ? tr72('er') : tr72('e')} ${tr72('livre en partant de la gauche')}` : ''}`;
 }
 function picHTML72(b) {
-  if (b.cover) return coverHTML(b);
+  if (hasImg360(b, 'cover')) return coverHTML(b, 'cover', true); // V3.73 : l'image n'est prise sur l'appareil qu'à l'approche de l'écran (fillImgs360)
   const s = b.spineImg ? spineURL(b) : ''; return s ? `<img class="sp72" src="${esc(s)}" alt="">` : coverHTML(b);
 }
 function score72(b) { let n = 0; for (const [, f] of FIELDS72) if (f(b)) n++; if (hasImg360(b, 'cover')) n += 2; if (b.description) n++; if (b.caseId) n++; return n; }
@@ -142,6 +142,7 @@ renderReviewQueue18 = function () {
     ${!gShow.length && !lShow.length ? `<p class="rv72-empty">${tr72(f === 'all' && cnt.cover ? 'Rien d’urgent à vérifier.' : 'Aucun élément à vérifier.')}</p>` : ''}
     ${groups72.length > lim || list.length > lim ? `<button type="button" class="btn s" id="reviewMore">${tr72('Afficher davantage')}</button>` : ''}
   </div>`;
+  fillImgs360(root);
   $('#reviewReread').onclick = () => rereadUncertain18();
   $('#reviewSearch').onchange = e => { REVIEW18.q = e.target.value; REVIEW18.limit = 60; renderReviewQueue18(); };
   if ($('#reviewMore')) $('#reviewMore').onclick = () => { REVIEW18.limit += 60; renderReviewQueue18(); };
@@ -246,6 +247,7 @@ function back72(on) {
     + '.dup72-acts{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}.dup72-acts .btn{flex:1 1 180px;justify-content:center;white-space:normal}'
     + '.rv72-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-top:6px}'
     + '.rv72-card{position:relative;display:flex;gap:12px;align-items:flex-start;padding:10px 26px 10px 10px;border:1px solid var(--line,#d9d2c3);border-radius:12px;background:var(--white,#fff);cursor:pointer;-webkit-tap-highlight-color:transparent}'
+    + '@supports (content-visibility:auto){.rv72>.dup72{content-visibility:auto;contain-intrinsic-size:auto 620px}.rv72-grid>.rv72-card{content-visibility:auto;contain-intrinsic-size:auto 126px}}'
     + '.rv72-card:hover{border-color:var(--gold,#d8b25a)}.rv72-card:active{background:var(--cream,#f5efe3)}'
     + '.rv72-card .enhance-cover{flex:0 0 auto;width:70px;display:flex;justify-content:center}.rv72-card .enhance-cover img,.rv72-card .enhance-cover .cover{max-width:70px;max-height:104px}.rv72-card img.sp72{max-width:34px}'
     + '.rv72-txt{min-width:0;flex:1}.rv72-txt h3{margin:0 0 2px;font-size:.9375rem}.rv72-txt p{margin:0 0 4px}'

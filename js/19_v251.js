@@ -117,12 +117,13 @@ function themesBase51() {
         steps: [{x: 'Retrouvez chaque import : déplacez-le en entier vers un autre meuble ou remettez-le comme sur la photo.', prep: () => dd51(DD51.tools), sel: '#camBar [data-act="imports"]'}]}
     ]},
     {k: 'find', ic: '🔍', t: 'Rechercher', topics: [
-      {t: 'Rechercher un livre', s: 'Titre, auteur, série', kw: 'chercher trouver ou est recherche loupe',
-        steps: [{x: 'Un titre, un auteur, une série… La pièce montre aussitôt où se trouve le livre.', sel: '.hsearch'}]},
+      {t: 'Rechercher un livre', s: 'Titre, auteur, tome, étiquette', v: ['3.72'], kw: 'chercher trouver ou est recherche loupe mots ordre tome etiquette citation isbn',
+        steps: [{x: 'Tapez un ou plusieurs mots, dans n’importe quel ordre : « camus etranger », « asterix 3 »… Titre, auteur, série, tome, éditeur, ISBN, étiquettes et citations sont cherchés. La pièce montre aussitôt où se trouve le livre.', sel: '.hsearch'}]},
       {t: 'Recherche vocale', s: '« Où est Le Petit Prince ? »', kw: 'voix vocale micro parler dicter',
         steps: [{x: 'Touchez le micro et dites par exemple « Où est Le Petit Prince ? ».', sel: ['#qMic', '.hsearch']}]},
       {t: 'Filtrer et trier', s: 'Statut, auteur, genre, ordre', kw: 'filtre filtrer trier tri statut auteur genre',
-        steps: [{x: 'Filtrez par statut (à lire, lu, prêté…), auteur ou genre, et choisissez l’ordre de tri. Les filtres ne modifient jamais vos livres.', prep: tb51, sel: ['#filtersOpen19', '#fStatus']}]},
+        steps: [{x: 'Filtrez par statut (à lire, lu, prêté…), auteur ou genre, et choisissez l’ordre de tri. Les filtres ne modifient jamais vos livres.', prep: tb51, sel: ['#filtersOpen19', '#fStatus']},
+          {x: 'Un livre prêté garde son statut de lecture : il reste dans « Lu » et dans vos totaux. Avec plusieurs lecteurs, le filtre et les totaux suivent le lecteur actif.', prep: tb51, sel: ['#filtersOpen19', '#fStatus']}]},
       {t: 'Assistant IA', s: 'Recommandations, tomes manquants…', kw: 'ia intelligence artificielle assistant question gemini recommandation',
         steps: [{x: 'Posez une question sur votre bibliothèque : recommandations, tomes manquants, où se trouve un livre… L’assistant peut ensuite montrer les livres dans la pièce.', sel: '#hAI'}]}
     ]},
@@ -131,7 +132,8 @@ function themesBase51() {
         steps: [{x: 'Dans la fiche d’un livre : À lire, En cours, Lu… Les étoiles en haut de la fiche donnent votre note.', prep: () => fiche51('#eStatus'), sel: '#eStatus'}]},
       {t: 'Prêter un livre', s: 'À qui, jusqu’à quand, rappels', kw: 'pret preter emprunt rendre retard rappel ami',
         steps: [{x: 'Indiquez à qui vous prêtez le livre et la date de retour : SCANIBOOK vous rappelle les prêts en retard.', prep: () => fiche51('#eLoan'), sel: '#eLoan'},
-          {x: 'L’onglet Prêts liste tous les prêts en cours ; un point rouge signale un retard.', sel: '#tabs29 [data-tab="loan"]', need: true}]},
+          {x: 'L’onglet Prêts liste tous les prêts en cours ; un point rouge signale un retard.', sel: '#tabs29 [data-tab="loan"]', need: true},
+          {x: 'Au démarrage, un message signale les prêts en retard : ouvrez l’onglet « Prêts » pour les relancer.', sel: ['#tabs29 [data-tab="loan"]', '[data-n355="loan"]']}]},
       {t: 'Liste de souhaits', s: 'Les livres que vous voulez', kw: 'souhait envie acheter cadeau wishlist fantome',
         steps: [{x: 'Notez les livres que vous voulez, avec une priorité. Dans la pièce, le menu Vue › Souhaits les montre en livres fantômes.', prep: async () => { await view51('wish'); if (!tabs51()) await tb51(); }, sel: ['#tabs29 [data-tab="wish"]', '#viewSeg [data-v="wish"]', '#viewCompact19']}]},
       {t: 'Séries et tomes manquants', s: 'Compléter vos collections', kw: 'serie tome manquant collection bd manga parution',
@@ -160,8 +162,9 @@ function themesBase51() {
         steps: [{x: 'SCANIBOOK garde des points de restauration automatiques : revenez à un état antérieur en cas d’erreur.', prep: () => settings51('#pSafety'), sel: '#pSafety'}]},
       {t: 'Corbeille', s: 'Récupérer un livre supprimé', kw: 'corbeille supprime efface recuperer restaurer',
         steps: [{x: 'Les livres supprimés restent dans la corbeille : vous pouvez les restaurer.', prep: () => settings51('#pTrash'), sel: '#pTrash'}]},
-      {t: 'Exporter', s: 'Excel, image, inventaire PDF', kw: 'export exporter excel csv pdf inventaire assurance image imprimer',
-        steps: [{x: 'Exportez pour Excel, enregistrez une image de la bibliothèque ou un inventaire PDF pour l’assurance.', prep: () => settings51('#pCsv'), sel: [() => $('#pCsv')?.parentElement, '#pCsv']}]}
+      {t: 'Exporter', s: 'Excel, image, inventaire PDF', v: ['3.73'], kw: 'etiquettes citations mediatheque export exporter excel csv pdf inventaire assurance image imprimer',
+        steps: [{x: 'Exportez pour Excel, enregistrez une image de la bibliothèque ou un inventaire PDF pour l’assurance.', prep: () => settings51('#pCsv'), sel: [() => $('#pCsv')?.parentElement, '#pCsv']},
+          {x: 'Le fichier Excel contient aussi vos étiquettes, vos citations, l’état de lecture (même d’un livre prêté) et vos emprunts en médiathèque.', prep: () => settings51('#pCsv'), sel: '#pCsv'}]}
     ]},
     {k: 'set', ic: '⚙️', t: 'Réglages', topics: [
       {t: 'Clé IA Gemini', s: 'Activer la reconnaissance et l’assistant', kw: 'cle api gemini google ia intelligence artificielle',

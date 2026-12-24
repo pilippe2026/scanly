@@ -48,7 +48,7 @@ function openRafale27(opt = {}) {
     <div class="camwrap" id="cam343" style="aspect-ratio:16/9"><video id="bcVid" autoplay playsinline muted></video><div class="camframe" style="top:22%;right:14%;bottom:22%;left:14%;inset:22% 14%"><i></i><i></i><i></i><i></i></div>
       <div class="camoff" id="bcOff">${I('isbn')}<div>Activation de la caméra…</div></div><div class="pile343" id="pile343" aria-live="polite"></div><div class="ok343" id="ok343" aria-hidden="true"></div></div>
     <div class="btns"><button class="btn p" id="rfRead">Lire le code (IA)</button><span class="hint" id="rfMsg" style="align-self:center"></span></div>
-    <div style="display:flex;gap:8px;margin-top:8px"><input class="fld" id="rfIn" placeholder="Ou tape un ISBN puis Entrée" inputmode="numeric"><button class="btn g" id="rfAdd">Ajouter</button></div>
+    <div style="display:flex;gap:8px;margin-top:8px"><input class="fld" id="rfIn" placeholder="Ou tapez un ISBN puis Entrée" inputmode="numeric"><button class="btn g" id="rfAdd">Ajouter</button></div>
     <div id="rfList" class="rf27-list"></div>
     <div class="rf27-end">
       <div class="g3"><div><label class="l">Ranger dans</label><select class="fld" id="rfCase"><option value="">Non rangé (catalogue)</option>${cases.map(c => `<option value="${c.id}" ${c.id === defaultCase() ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}<option value="__wish">Liste de souhaits</option></select></div>
@@ -64,7 +64,7 @@ function openRafale27(opt = {}) {
     $('#rfSave').textContent = !n ? T28('Terminer') : one ? T28('Terminer : ouvrir la fiche') : `Terminer : ranger ${n} livre${n > 1 ? 's' : ''}` + (wait ? ` (${wait} ${T28('en recherche')})` : '');
     pile343(R.items); };
   let queue = Promise.resolve();
-  const add = code => { const c = cleanIsbn(code); if (c.length !== 10 && c.length !== 13) { msg('Code incomplet : réessaie.'); return; }
+  const add = code => { const c = cleanIsbn(code); if (c.length !== 10 && c.length !== 13) { msg('Code incomplet : réessayez.'); return; }
     if (!isbnValid(c)) { beep27(false); msg(`Code ${c} incorrect (clé de contrôle).`); return; }
     if (R.seen.has(c)) { msg(T28('Déjà dans la pile.')); hit343(false); return; } R.seen.add(c); beep27(true); hit343(true);
     const it = {isbn: c, state: 'wait', dup: books.some(x => !x.wish && x.isbn && cleanIsbn(x.isbn) === c)}; R.items.push(it); msg(`✓ ${R.items.length} livre${R.items.length > 1 ? 's' : ''} · ${T28('présentez le suivant')}`); draw();
@@ -74,8 +74,8 @@ function openRafale27(opt = {}) {
   $('#rfList').onclick = e => { const x = e.target.closest('[data-rm]'); if (!x) return; const [it] = R.items.splice(+x.dataset.rm, 1); it.gone = true; R.seen.delete(it.isbn); draw(); };
   $('#rfCase').onchange = () => { $('#rfRow').disabled = !$('#rfCase').value || $('#rfCase').value === '__wish'; };
   $('#rfCase').onchange();
-  $('#rfRead').onclick = async () => { const v = $('#bcVid'); if (!v || !v.videoWidth) return toast('Caméra non disponible : tape l\'ISBN'); msg('Lecture du code…');
-    try { const o = await readBarcode328(v); /* V3.28 : une seule consigne code-barres */ if (o && o.isbn) add(o.isbn); else msg('Code non lu : rapproche le livre et réessaie.'); }
+  $('#rfRead').onclick = async () => { const v = $('#bcVid'); if (!v || !v.videoWidth) return toast('Caméra non disponible : tapez l\'ISBN'); msg('Lecture du code…');
+    try { const o = await readBarcode328(v); /* V3.28 : une seule consigne code-barres */ if (o && o.isbn) add(o.isbn); else msg('Code non lu : rapproche le livre et réessayez.'); }
     catch (e) { msg(e.message); } };
   $('#rfSave').onclick = async () => {
     if (R.solo && R.items.length === 1) { const it = R.items[0]; R.done = true; closeModal(); return typeof newFromIsbn73 === 'function' ? newFromIsbn73(it.isbn) : newFromIsbn(it.isbn); }
@@ -93,7 +93,7 @@ function openRafale27(opt = {}) {
   draw();
   (async () => {
     try { stopCam(); stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: 'environment'}, width: {ideal: 1280}, height: {ideal: 720}}, audio: false}); if (!$('#bcVid')) return stopCam(); $('#bcVid').srcObject = stream; $('#bcOff').style.display = 'none'; }
-    catch (e) { const off = $('#bcOff'); if (off) off.innerHTML = `${I('isbn')}<div>Caméra indisponible : tape les ISBN ci-dessous.</div>`; return; }
+    catch (e) { const off = $('#bcOff'); if (off) off.innerHTML = `${I('isbn')}<div>Caméra indisponible : tapez les ISBN ci-dessous.</div>`; return; }
     let det = null; if ('BarcodeDetector' in window) { try { if ((await window.BarcodeDetector.getSupportedFormats()).includes('ean_13')) det = new window.BarcodeDetector({formats: ['ean_13', 'ean_8', 'upc_a']}); } catch (e) {} }
     msg(det ? 'Détection automatique : passez les livres un par un.' : 'Touchez « Lire le code » pour chaque livre (ou tapez l\'ISBN).');
     if (!det) return; let last = '', lastAt = 0;
@@ -114,7 +114,7 @@ function loanText27(b) { const late = isLate(b);
 function openLoanRemind27(b) {
   const txt = loanText27(b);
   openModal(`<div class="dhead"><h3>Relancer ${esc(b.loanTo || 'l\'emprunteur')}</h3><button class="x" data-close>×</button></div><div class="mbody">
-    <p class="hint" style="margin-top:0">${b.loanReminded ? 'Dernière relance le ' + fmtD(b.loanReminded) + '. ' : ''}Modifie le message si besoin, puis choisis comment l'envoyer.</p>
+    <p class="hint" style="margin-top:0">${b.loanReminded ? 'Dernière relance le ' + fmtD(b.loanReminded) + '. ' : ''}Modifiez le message si besoin, puis choisissez comment l'envoyer.</p>
     <textarea class="fld" id="lrTxt" rows="7" data-no-i18n>${esc(txt)}</textarea>
     <div class="btns"><button class="btn p" id="lrSms">SMS</button><button class="btn s" id="lrMail">E-mail</button>${navigator.share ? '<button class="btn s" id="lrShare">Partager…</button>' : ''}<button class="btn s" id="lrCopy">Copier</button></div></div>`, 'sm');
   const done = async () => { b.loanReminded = today(); await saveBook(b); };
@@ -137,7 +137,7 @@ async function checkLoans27() {
     if (ok) { b.loanNotified = t; await saveBook(b); } }
 }
 async function askNotif27() {
-  if (!('Notification' in window)) return toast(IS_IOS ? 'Sur iPhone / iPad, ajoute d\'abord SCANIBOOK à l\'écran d\'accueil, puis ouvre-le depuis l\'icône.' : 'Ce navigateur ne gère pas les notifications.', 7000);
+  if (!('Notification' in window)) return toast(IS_IOS ? 'Sur iPhone / iPad, ajoutez d\'abord SCANIBOOK à l\'écran d\'accueil, puis ouvrez-le depuis l\'icône.' : 'Ce navigateur ne gère pas les notifications.', 7000);
   const p = await Notification.requestPermission(); toast(p === 'granted' ? '✔ Rappels de prêt activés' : 'Notifications refusées (réglages du navigateur)', 5000); if (p === 'granted') { localStorage.setItem('scanly_loan_notif27', '1'); checkLoans27(); }
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && DB.db) checkLoans27(); });
@@ -287,7 +287,7 @@ renderDash = function () {
         <p class="hint" style="margin:6px 0 0">Auteur le plus lu : <b data-no-i18n>${top(b => (b.author || '').split(',')[0].trim() || null)}</b><br>Genre favori : <b data-no-i18n>${top(b => b.genre || b.type)}</b><br>Coup de cœur : <b data-no-i18n>${best ? esc(dispTitle(best)) + ' ' + '★'.repeat(best.rating) : '—'}</b></p></div>
     </div></div>
     ${soon.length ? `<div class="dcard wide"><h3>Prêts à relancer (${soon.length})</h3>${soon.map(b => `<div class="cur27"><b data-no-i18n>${esc(dispTitle(b))}</b> <span class="hint" data-no-i18n>${esc(b.loanTo || '?')} · ${isLate(b) ? '<b style="color:var(--ko)">en retard depuis le ' + fmtD(b.loanDue) + '</b>' : 'à rendre le ' + fmtD(b.loanDue)}${b.loanReminded ? ' · relancé le ' + fmtD(b.loanReminded) : ''}</span> <button type="button" class="btn s sm" data-remind27="${b.id}">Relancer</button></div>`).join('')}
-      ${'Notification' in window && Notification.permission !== 'granted' ? '<p class="hint">Reçois une notification à l\'échéance : <button type="button" class="linkbtn20" id="notif27">activer les rappels</button> (l\'application doit être ouverte de temps en temps).</p>' : ''}</div>` : ''}
+      ${'Notification' in window && Notification.permission !== 'granted' ? '<p class="hint">Recevez une notification à l\'échéance : <button type="button" class="linkbtn20" id="notif27">activer les rappels</button> (l\'application doit être ouverte de temps en temps).</p>' : ''}</div>` : ''}
     ${rel.length ? `<div class="dcard wide"><h3>Nouveautés dans vos séries (${rel.length})</h3>${rel.map(r => `<div class="cur27"><b data-no-i18n>${esc(r.name)}</b> <span class="hint">tome${r.to - r.from > 1 ? 's' : ''} ${r.from + 1}${r.to - r.from > 1 ? ' à ' + r.to : ''} paru${r.to - r.from > 1 ? 's' : ''} (estimation IA, à vérifier)</span> <button type="button" class="btn g sm" data-relwish27="${esc(r.key)}">→ souhaits</button> <button type="button" class="btn s sm" data-relseen27="${esc(r.key)}">Vu</button></div>`).join('')}</div>` : ''}
     <div class="dcard wide"><h3>Mes listes (étiquettes)</h3>${tags.length ? `<div class="tags27">${tags.map(t => `<button type="button" class="tag27" data-taglist27="${esc(t)}" data-no-i18n>${esc(t)} <small>${books.filter(b => tagsOf27(b).includes(t)).length}</small></button>`).join('')}</div><p class="hint">Touchez une liste pour afficher ses livres dans le catalogue.</p>` : '<p class="hint">Ajoutez des étiquettes dans la fiche d\'un livre (section « Suivi de lecture et étiquettes ») : « À offrir », « Dédicacé »… Elles deviennent des listes ici.</p>'}</div>`;
   grid.insertAdjacentHTML('afterbegin', html);

@@ -34,9 +34,12 @@ async function importFile(f) {
 }
 $('#jsonIn').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) importFile(f); };
 async function exportCsv() {
-  const cols = [['title', 'Titre'], ['author', 'Auteur'], ['series', 'Série'], ['volume', 'Tome'], ['type', 'Type'], ['genre', 'Genre'], ['publisher', 'Éditeur'], ['year', 'Année'], ['isbn', 'ISBN'], ['pages', 'Pages'], ['price', 'Prix €'], ['priceSource', 'Source prix'], ['paid366', 'Prix payé €'], ['bought366', 'Acheté le'], ['status', 'Statut'], ['wish', 'Souhait'], ['rating', 'Note'], ['readDate', 'Lu le'], ['loanTo', 'Prêté à'], ['loanDue', 'Retour prévu'], ['case', 'Meuble'], ['row', 'Étagère'], ['position', 'Position'], ['notes', 'Notes']];
+  const cols = [['title', 'Titre'], ['author', 'Auteur'], ['series', 'Série'], ['volume', 'Tome'], ['type', 'Type'], ['genre', 'Genre'], ['publisher', 'Éditeur'], ['year', 'Année'], ['isbn', 'ISBN'], ['pages', 'Pages'], ['price', 'Prix €'], ['priceSource', 'Source prix'], ['paid366', 'Prix payé €'], ['bought366', 'Acheté le'], ['status', 'Statut'], ['wish', 'Souhait'], ['rating', 'Note'], ['readDate', 'Lu le'], ['loanTo', 'Prêté à'], ['loanDue', 'Retour prévu'], ['case', 'Meuble'], ['row', 'Étagère'], ['position', 'Position'], ['notes', 'Notes'], ['tags', 'Étiquettes'], ['quotes', 'Citations'], ['read', 'Lecture'], ['libName', 'Médiathèque'], ['libFrom', 'Emprunté le'], ['libDue', 'À rendre le'], ['libRet', 'Rendu le']];
+  // V3.73 : étiquettes, citations, état de lecture (même si le livre est prêté) et emprunts de médiathèque, à la suite des colonnes d'avant
+  const plus = {tags: b => (b.tags || []).join(', '), quotes: b => (b.quotes338 || []).map(c => `« ${c.t} »${c.p ? ' (p. ' + c.p + ')' : ''}`).join(' | '), read: b => b.wish ? '' : readOf27(b).status,
+    libName: b => b.lib338?.n, libFrom: b => b.lib338?.d, libDue: b => b.lib338?.due, libRet: b => b.lib338?.ret};
   const cn = Object.fromEntries(cases.map(c => [c.id, c.name])), q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-  const csv = '\ufeff' + cols.map(c => c[1]).join(';') + '\n' + books.map(b => cols.map(([k]) => q(k === 'case' ? cn[b.caseId] : k === 'wish' ? (b.wish ? 'oui' : '') : k === 'title' ? dispTitle(b) : (k === 'price' || k === 'paid366') && b[k] != null ? String(b[k]).replace('.', ',') : b[k])).join(';')).join('\n');
+  const csv = '\ufeff' + cols.map(c => c[1]).join(';') + '\n' + books.map(b => cols.map(([k]) => q(plus[k] ? plus[k](b) : k === 'case' ? cn[b.caseId] : k === 'wish' ? (b.wish ? 'oui' : '') : k === 'title' ? dispTitle(b) : (k === 'price' || k === 'paid366') && b[k] != null ? String(b[k]).replace('.', ',') : b[k])).join(';')).join('\n');
   const n = await saveFile(`scanly_catalogue_${today()}.csv`, csv, 'text/csv', '.csv', 'Fichier CSV (Excel)'); if (n) toast('Export enregistré : ' + n);
 }
 /* ---------- V2.25 : stockage protégé (le navigateur ne doit pas effacer la bibliothèque) ----------
@@ -61,7 +64,7 @@ async function renderStore25() {
   const ios = typeof IS_IOS !== 'undefined' && IS_IOS && !(navigator.standalone || matchMedia('(display-mode: standalone)').matches);
   el.innerHTML = STORE25.persisted
     ? `<b style="color:var(--ok, #2c7a4b)">✔ Stockage protégé</b> : le navigateur ne videra pas la bibliothèque pour libérer de la place.${used}`
-    : `<b style="color:var(--ko)">⚠ Stockage non protégé</b> : le navigateur peut effacer la bibliothèque s'il manque de place.${ios ? ' Sur iPhone / iPad, ajoute SCANIBOOK à l\'écran d\'accueil (Partager › Sur l\'écran d\'accueil) puis ouvre-le depuis l\'icône.' : ''} Gardez des sauvegardes récentes.${used}
+    : `<b style="color:var(--ko)">⚠ Stockage non protégé</b> : le navigateur peut effacer la bibliothèque s'il manque de place.${ios ? ' Sur iPhone / iPad, ajoutez SCANIBOOK à l\'écran d\'accueil (Partager › Sur l\'écran d\'accueil) puis ouvrez-le depuis l\'icône.' : ''} Gardez des sauvegardes récentes.${used}
        <br><button class="btn s" id="pPersist25" style="margin-top:6px">Protéger le stockage</button>`;
   const b = $('#pPersist25'); if (b) b.onclick = async () => { const ok = await askPersist25(true); renderStore25(); toast(ok ? '✔ Stockage protégé' : 'Le navigateur a refusé pour l\'instant : il accepte souvent quand SCANIBOOK est installé et utilisé régulièrement.', 6000); };
 }
@@ -133,7 +136,7 @@ function openSettings() {
     <div class="btns"><button class="btn s" id="syTest">Tester</button><button class="btn g" id="syPush">⬆ Envoyer cette bibliothèque</button><button class="btn p" id="syPull">⬇ Récupérer depuis GitHub</button><button class="btn s" id="syOff">Déconnecter</button></div>
     <p class="hint" id="syInfo"></p><p class="hint" id="syMsg"></p>
     <div class="step" style="margin-top:22px">Sauvegarde et exports</div>
-    <p class="hint">Les données sont stockées dans ce navigateur. Tu choisis à chaque fois où enregistrer, dans l'explorateur Windows (PC, clé USB, OneDrive…). Dernière sauvegarde : <b>${last ? new Date(last).toLocaleString('fr-FR') : 'jamais'}</b></p>
+    <p class="hint">Les données sont stockées dans ce navigateur. Vous choisissez à chaque fois où enregistrer, dans l'explorateur Windows (PC, clé USB, OneDrive…). Dernière sauvegarde : <b>${last ? new Date(last).toLocaleString('fr-FR') : 'jamais'}</b></p>
     <p class="hint" id="pStore25"><span class="spin"></span></p>
     <div class="btns"><button class="btn g" id="pExp">Enregistrer une sauvegarde… (Ctrl+S)</button><button class="btn s" id="pImp">Ouvrir une sauvegarde…</button></div>
     <div class="btns"><button class="btn s" id="pCsv">Exporter pour Excel (CSV)…</button><button class="btn s" id="pImg">Image de la bibliothèque…</button><button class="btn s" id="pPdf">Inventaire PDF (assurance)…</button></div>

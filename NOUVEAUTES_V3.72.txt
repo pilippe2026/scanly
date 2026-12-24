@@ -1,0 +1,20 @@
+SCANIBOOK V3.72 – Recherche et chiffres justes
+
+RECHERCHE
+- Les mots se cherchent dans n'importe quel ordre : « camus etranger », « zola nana », « dune pocket » trouvent le livre.
+- Le tome compte : « asterix 3 », « asterix tome 3 » ou « asterix t3 ».
+- Les étiquettes et les citations sont cherchées aussi. Un ISBN se tape avec ou sans tirets.
+
+LIVRES LUS ET COMPTEURS
+- Un livre lu puis prêté reste compté comme lu, et reste dans le filtre « Lu ».
+- Les emprunts de médiathèque ne comptent plus comme ouvrages dans le tableau de bord, ni comme souhaits dans le catalogue. Vous les avez lus : ils comptent dans les livres lus, partout.
+- Famille : le filtre de statut, la liste et les totaux « lus » suivent le lecteur actif.
+
+DOUBLONS ET RÉSUMÉ
+- Le tableau de bord montre les mêmes doublons que « À vérifier » (même ISBN, même tome, même titre).
+- Un résumé court en français n'affiche plus « ajoutez une clé Gemini pour le traduire ».
+
+VISITE GUIDÉE
+- iPhone couché ou petit écran : le bouton « Suivant » reste toujours visible, le texte défile dans la carte.
+
+Aide « ? » mise à jour.

@@ -100,6 +100,7 @@ function renderDesc99() {
   const got = cachedDesc99(b, lang);
   if (got != null) { show(got, got !== b.description); return; }
   show(b.description, false);
+  if (!cfg.key && !(b.descLang99 && b.descLang99.l && b.descLang99.l !== lang)) return; // V3.72 : langue non reconnue (résumé court) : rien à proposer
   if (!cfg.key) { bar.innerHTML = `<span class="hint">${esc(t99('Résumé dans sa langue d’origine : ajoutez une clé Gemini (Paramètres › Intelligence artificielle) pour le traduire.'))}</span>`; return; }
   box.classList.add('wait99'); bar.innerHTML = `<span class="hint">${esc(t99('Traduction du résumé…'))}</span>`;
   const id = b.id;

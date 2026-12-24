@@ -27,7 +27,7 @@ async function run(name,opt,safe){
  const why=await page.evaluate(()=>[...document.querySelectorAll('.dup72 .dup72-h .hint')].map(e=>e.textContent));check(why.some(w=>/Même titre/.test(w)),'raison affichée : « Même titre et même auteur »',JSON.stringify(why));
  const ch=await page.evaluate(()=>{const b=books.find(x=>/chocolaterie/.test(x.title));return reviewReasons18(b);});
  check(ch.includes('isbn83')&&!ch.includes('duplicate'),'Charlie : alerte « ISBN partagé à vérifier » à la place',JSON.stringify(ch));
- const card=await page.evaluate(()=>document.querySelector('#v-review').innerText.includes('ISBN partagé à vérifier'));check(card,'l’alerte est visible dans la liste');
+ const card=await page.evaluate(async()=>{const c=[...document.querySelectorAll('#v-review .rv72-card')].find(x=>/chocolaterie/.test(x.textContent));if(!c)return false;c.scrollIntoView();/* V3.73 : une carte n'est dessinée qu'à l'approche de l'écran */await new Promise(r=>setTimeout(r,300));return c.innerText.includes('ISBN partagé à vérifier');});check(card,'l’alerte est visible dans la liste');
  // passer de doublon en doublon
  await page.evaluate(()=>{const s=[...document.querySelectorAll('.dup72')].find(e=>/Matilda/.test(e.textContent));s.scrollIntoView();});
  await page.click('.dup72 .dup72-col:first-child .dup72-pic');await page.waitForTimeout(700);

@@ -46,7 +46,7 @@ window.addEventListener('beforeunload', e => { if (BG.running) { e.preventDefaul
   const persisted = await askPersist25(); // V2.25 : demande ET vérifie le stockage protégé
   const late = books.filter(isLate), last = localStorage.getItem('scanly_lastsave');
   // V3.44 : plus de rappel de clé au démarrage (elle est demandée au premier usage de la photo d'étagère)
-  if (late.length) setTimeout(() => tip326(`${late.length} prêt(s) en retard : ${late.slice(0, 3).map(b => `« ${b.title} » (${b.loanTo || '?'})`).join(', ')} – voir le Tableau de bord`, 8000), 900);
+  if (late.length) setTimeout(() => tip326(`${late.length} prêt(s) en retard : ${late.slice(0, 3).map(b => `« ${b.title} » (${b.loanTo || '?'})`).join(', ')} – voir l’onglet « Prêts »`, 8000), 900);
   else if (books.length && (!last || Date.now() - new Date(last) > (persisted ? 14 : 7) * 864e5)) setTimeout(() => tip326(persisted ? 'Pensez à enregistrer une sauvegarde de votre bibliothèque (Ctrl+S)' : 'Stockage non protégé par le navigateur : enregistrez une sauvegarde de votre bibliothèque (Paramètres › Sauvegarde et exports)', persisted ? 5000 : 8000), 900);
   if (typeof boot338 === 'function') setTimeout(boot338, 2500); // V3.38 : retours en médiathèque
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) registerSW30();
@@ -132,12 +132,12 @@ function openBarcode(onCode, title = 'Scanner le code-barres ISBN') {
     <label class="l" style="margin-top:14px">Ou saisis l'ISBN</label>
     <div style="display:flex;gap:8px"><input class="fld" id="bcIn" placeholder="978…"><button class="btn g" id="bcOk">Valider</button></div></div>`, 'sm');
   let done = false;
-  const found = code => { const c = cleanIsbn(code); if (done) return; if (c.length !== 10 && c.length !== 13) { $('#bcMsg').textContent = 'Code incomplet : réessaie.'; return; }
+  const found = code => { const c = cleanIsbn(code); if (done) return; if (c.length !== 10 && c.length !== 13) { $('#bcMsg').textContent = 'Code incomplet : réessayez.'; return; }
     if (!isbnValid(c) && !confirm(`Le code ${c} semble incorrect (clé de contrôle). Continuer quand même ?`)) return;
     done = true; closeModal(); onCode(c); };
   const readImg = async src => { $('#bcMsg').innerHTML = '<span class="spin"></span> Lecture du code…';
     try { const o = await readBarcode328(src);   // V3.28 : lecteur de l'appareil d'abord, IA ensuite
-      const n = cleanIsbn(o.isbn); if (n.length >= 10) found(n); else $('#bcMsg').textContent = 'Code non lu : rapproche le livre, évite les reflets et réessaie.';
+      const n = cleanIsbn(o.isbn); if (n.length >= 10) found(n); else $('#bcMsg').textContent = 'Code non lu : rapproche le livre, évite les reflets et réessayez.';
     } catch (e) { $('#bcMsg').textContent = e.message; } };
   $('#bcOk').onclick = () => found($('#bcIn').value); $('#bcIn').onkeydown = e => { if (e.key === 'Enter') found($('#bcIn').value); }; // V2.73
   $('#bcRead').onclick = () => { const v = $('#bcVid'); if (!v || !v.videoWidth) return toast('Caméra non disponible : utilise une photo ou la saisie'); readImg(resize(v, 1280, .92)); };
@@ -194,7 +194,7 @@ async function trashHTML() {
 function renderListBar() {
   const bar = $('#listBar'); if (!bar) return; const vis = visible(), nv = vis.filter(b => SEL.has(b.id)).length;
   bar.innerHTML = `<div class="lbar"><label class="hint" style="display:flex;gap:6px;align-items:center;color:var(--navy)"><input type="checkbox" id="lbAll" ${vis.length && nv === vis.length ? 'checked' : ''}> Tout cocher (${vis.length} affiché${vis.length > 1 ? 's' : ''})</label>
-    <span class="hint">Astuce : filtre d'abord (type, statut, recherche…) puis coche tout.</span><span class="tsp"></span>
+    <span class="hint">Astuce : filtrez d'abord (type, statut, recherche…) puis cochez tout.</span><span class="tsp"></span>
     ${SEL.size ? `<b>${SEL.size} coché${SEL.size > 1 ? 's' : ''}</b><span class="hint">Déplacer vers</span><select id="lbCase" class="tsel">${caseOptions(cases.some(c => c.id === curCase) ? curCase : '')}</select><span class="hint">étagère</span><input id="lbRow" type="number" min="1" max="15" value="1" class="tsel" style="width:60px">
     <button class="btn g sm" id="lbMove">Déplacer</button><button class="btn k sm" id="lbDel">Supprimer (${SEL.size})</button><button class="btn s sm" id="lbClr">Décocher</button>` : ''}</div>`;
   $('#lbAll').onchange = e => { vis.forEach(b => e.target.checked ? SEL.add(b.id) : SEL.delete(b.id)); renderList(); renderSelBar(); };
@@ -373,7 +373,7 @@ async function openQuadEditor({src, quad, title = 'Ajuster le détourage', onSav
   const bb = quadBox(Q), bw = bb.x1 - bb.x0, bh = bb.y1 - bb.y0;
   const R = {x0: clamp(bb.x0 - Math.max(.8 * bw, .12 * bh), 0, IW), y0: clamp(bb.y0 - .1 * bh, 0, IH), x1: clamp(bb.x1 + Math.max(.8 * bw, .12 * bh), 0, IW), y1: clamp(bb.y1 + .1 * bh, 0, IH)};
   openModal(`<div class="dhead"><h3>${esc(title)}</h3><button class="x" data-close>×</button></div><div class="mbody">
-    <p class="hint" style="margin-top:0">Faites glisser les 4 coins dorés sur les bords réels de la tranche (y compris si le livre penche). Les carrés au milieu des côtés déplacent un bord entier ; glisser à l'intérieur déplace tout le cadre. Pour un réglage fin : zoome (＋, pincer ou molette), une loupe apparaît pendant le déplacement ; touche un coin puis utilise les flèches pour l'ajuster au pixel près. L'aperçu montre la tranche redressée, telle qu'elle apparaîtra sur l'étagère.</p>
+    <p class="hint" style="margin-top:0">Faites glisser les 4 coins dorés sur les bords réels de la tranche (y compris si le livre penche). Les carrés au milieu des côtés déplacent un bord entier ; glisser à l'intérieur déplace tout le cadre. Pour un réglage fin : zoome (＋, pincer ou molette), une loupe apparaît pendant le déplacement ; touchez un coin puis utilisez les flèches pour l'ajuster au pixel près. L'aperçu montre la tranche redressée, telle qu'elle apparaîtra sur l'étagère.</p>
     <div class="fe20-wrap"><div class="fe20-area" id="qeArea"></div><div class="fe20-side"><div class="hint">Aperçu redressé</div><img id="qePrev" alt=""></div></div>
     ${fineToolbar20()}
     <div class="btns"><button class="btn s" id="qeAuto">Détection automatique</button><button class="btn s" id="qeStraight">Rectangle droit</button><span class="tsp"></span><button class="btn s" data-close>Annuler</button><button class="btn g" id="qeOk">Appliquer</button></div></div>`);
@@ -447,7 +447,7 @@ async function restoreOrigin() {
   if (!L.length) return toast('Aucun livre importé par photo ici : rien à remettre');
   const n = L.filter(b => b.orig.caseId !== (b.caseId || null) || b.orig.row !== (b.row || 1) || b.orig.position !== b.position).length;
   if (!n) return toast('Tout est déjà rangé comme sur les photos d\'origine');
-  if (!await ask312(`Remettre ${n} livre(s) et leurs étagères exactement comme sur les photos d'origine ?\n(Tu pourras annuler avec ↶)`)) return;
+  if (!await ask312(`Remettre ${n} livre(s) et leurs étagères exactement comme sur les photos d'origine ?\n(Vous pourrez annuler avec ↶)`)) return;
   await reorderByOrig(L, 'Retour à l\'état des photos'); showUndo(`${n} livre(s) remis comme sur les photos`);
 }
 
