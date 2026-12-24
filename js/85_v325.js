@@ -23,22 +23,22 @@ function priv325() {
     <div class="btns"><button type="button" class="btn g" id="pPrivOpen325">${t325('Confidentialité, sources et à propos')}</button></div>
     <div class="btns"><button type="button" class="btn k" data-effacer377>${t325('Tout effacer de cet appareil')}</button></div>
     <div class="sub97">${t325('Clés enregistrées sur cet appareil')}</div>
-    <p class="hint" id="pKeys325">${t325('Clé Gemini')} : <b>${k ? t325('enregistrée') : t325('aucune')}</b> · ${cl ? `${t325('Clé Claude')} : <b>${t325('enregistrée')}</b> · ` : ''}${t325('Jeton GitHub')} : <b>${g ? t325('enregistré') : t325('aucun')}</b></p>
+    <p class="hint" id="pKeys325">${VENTE379 ? `${t325('Code d’accès IA')} : <b>${IA.code() ? t325('enregistré') : t325('aucun')}</b> · ` : `${t325('Clé Gemini')} : <b>${k ? t325('enregistrée') : t325('aucune')}</b> · ${cl ? `${t325('Clé Claude')} : <b>${t325('enregistrée')}</b> · ` : ''}`}${t325('Jeton GitHub')} : <b>${g ? t325('enregistré') : t325('aucun')}</b></p>
     <ul class="l325">
-      <li>${t325('Clé Gemini : dans Google Cloud, limitez-la à « Generative Language API » et activez la facturation (offre payante) : avec l’offre gratuite, Google peut lire vos photos pour améliorer ses produits.')}</li>
+      ${VENTE379 ? '' : `<li>${t325('Clé Gemini : dans Google Cloud, limitez-la à « Generative Language API » et activez la facturation (offre payante) : avec l’offre gratuite, Google peut lire vos photos pour améliorer ses produits.')}</li>`}
       <li>${t325('Jeton GitHub : prenez un jeton « fine-grained » limité au seul dépôt de synchronisation, droit « Contents » en lecture et écriture, avec une date d’expiration.')}</li>
       ${host ? `<li>${t325('Toutes les pages publiées sous cette adresse partagent le même stockage du navigateur :')} <b data-no-i18n>${esc(host)}</b>. ${t325('N’y publiez pas d’autre site, ou utilisez un nom de domaine dédié.')}</li>` : ''}
     </ul>
-    <div class="btns"><button type="button" class="btn s" id="pForget325" ${k || g || cl ? '' : 'disabled'}>${t325('Oublier les clés sur cet appareil')}</button></div>
+    <div class="btns"><button type="button" class="btn s" id="pForget325" ${k || g || cl || IA.code() ? '' : 'disabled'}>${t325('Oublier les clés sur cet appareil')}</button></div>
     ${reglages379()}
-    <div class="sub97">${t325('Sites marchands')}</div>
+    ${VENTE379 ? '' : `<div class="sub97">${t325('Sites marchands')}</div>
     <label class="chk"><input type="checkbox" id="pShop325" ${shopOn325() ? 'checked' : ''} ${src379() ? 'disabled' : ''}> ${t325('Utiliser les images d’Amazon et d’E.Leclerc (couvertures et dos des livres)')}</label>
-    <p class="hint">${t325('Désactivé par défaut : ces sites n’autorisent pas la récupération automatique de leurs images. Si vous l’activez, c’est sous votre responsabilité et pour votre usage personnel.')}</p>
+    <p class="hint">${t325('Désactivé par défaut : ces sites n’autorisent pas la récupération automatique de leurs images. Si vous l’activez, c’est sous votre responsabilité et pour votre usage personnel.')}</p>`}
     <p class="hint" id="pPrivMsg325" aria-live="polite"></p>`;
   const msg = s => { const m = w.querySelector('#pPrivMsg325'); if (m) m.textContent = s; };
   w.querySelector('#pPrivOpen325').addEventListener('click', () => openPrivacy325());
   brancher379(w, msg);
-  w.querySelector('#pShop325').addEventListener('change', e => {
+  if (!VENTE379) w.querySelector('#pShop325').addEventListener('change', e => {
     localStorage.setItem('scanly_shop325', e.target.checked ? '1' : '0');
     msg(e.target.checked ? t325('Images des sites marchands activées.') : t325('Images des sites marchands désactivées.'));
     if (e.target.checked && typeof DOS300 !== 'undefined' && DOS300.schedule) DOS300.schedule(20000);
@@ -47,14 +47,14 @@ function priv325() {
     if (!await ask312(t325('Effacer les clés d’IA et le jeton GitHub de cet appareil ? Vos livres ne sont pas touchés. L’IA et la synchronisation seront arrêtées ici jusqu’à ce que vous les saisissiez à nouveau.'))) return;
     forgetKeys325();
     e.target.disabled = true; const s = w.querySelector('#pKeys325');
-    if (s) s.innerHTML = `${t325('Clé Gemini')} : <b>${t325('aucune')}</b> · ${t325('Jeton GitHub')} : <b>${t325('aucun')}</b>`;
+    if (s) s.innerHTML = `${VENTE379 ? t325('Code d’accès IA') : t325('Clé Gemini')} : <b>${VENTE379 ? t325('aucun') : t325('aucune')}</b> · ${t325('Jeton GitHub')} : <b>${t325('aucun')}</b>`;
     const pk = document.getElementById('pKey'), st = document.getElementById('syToken'); if (pk) pk.value = ''; if (st) st.value = '';
     msg(t325('Clés effacées de cet appareil.'));
   });
   return [w];
 }
 function forgetKeys325() {
-  ['scanly_key', 'scanly_claude_key', 'scanly_ia_relay_token', 'scanly_gh_token', 'scanly_sync_last'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+  ['scanly_key', 'scanly_claude_key', 'scanly_ia_relay_token', 'scanly_ia_stop400', 'scanly_gh_token', 'scanly_sync_last'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
   try { if (typeof syncPill === 'function') syncPill(); } catch (e) {}
 }
 
@@ -71,7 +71,7 @@ const SRC325 = [
   ['Europeana', 'https://www.europeana.eu', {fr: 'métadonnées (CC0)', en: 'metadata (CC0)'}],
   ['Crossref', 'https://www.crossref.org', {fr: 'métadonnées des publications', en: 'publication metadata'}],
   ['Google Gemini', 'https://ai.google.dev', {fr: 'reconnaissance des photos, traductions et recherches sur le web, si vous le choisissez', en: 'photo recognition, translations and web searches, if you choose it'}],
-  ['Claude (Anthropic)', 'https://www.anthropic.com', {fr: 'mêmes usages que Gemini, si vous le choisissez', en: 'same uses as Gemini, if you choose it'}]
+  ['Claude (Anthropic)', 'https://www.anthropic.com', VENTE379 ? {fr: 'reconnaissance des photos, traductions et recherches sur le web, avec votre code d’accès', en: 'photo recognition, translations and web searches, with your access code'} : {fr: 'mêmes usages que Gemini, si vous le choisissez', en: 'same uses as Gemini, if you choose it'}]
 ];
 const OSS325 = [
   ['ZXing-js 0.23.0', 'https://github.com/zxing-js/library', 'Apache License 2.0', {fr: 'lecture des codes-barres', en: 'barcode reading'}],
@@ -80,11 +80,11 @@ const OSS325 = [
 /* V3.77 : résumé court en tête, puis chaque point à déplier. À relire à CHAQUE version qui envoie, garde ou partage une donnée nouvelle. */
 const CONTACT377 = 'https://github.com/pilippe2026/scanly/issues';
 function privacyHTML325(en) {
-  const L = (fr, eng) => en ? eng : fr, src = SRC325.filter(x => !src379() || x[0] !== 'Google Books').map(([n, u, d]) => `<li><a href="${u}" target="_blank" rel="noopener noreferrer">${n}</a> : ${L(d.fr, d.en)}</li>`).join('');
+  const L = (fr, eng) => en ? eng : fr, src = SRC325.filter(x => (!src379() || x[0] !== 'Google Books') && !(VENTE379 && x[0] === 'Google Gemini')).map(([n, u, d]) => `<li><a href="${u}" target="_blank" rel="noopener noreferrer">${n}</a> : ${L(d.fr, d.en)}</li>`).join('');
   const oss = OSS325.map(([n, u, lic, d]) => `<li><a href="${u}" target="_blank" rel="noopener noreferrer">${n}</a> (${lic}) : ${L(d.fr, d.en)}</li>`).join('');
   const shop = shopOn325(), libre = src379(), S = (t, h) => `<details><summary><h4>${t}</h4></summary>${h}</details>`, a = (u, t) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`;
   return `<div class="pv325" data-no-i18n>
-  <p class="v325">SCANIBOOK V${VERSION} · ${L('version bêta', 'beta version')}</p>
+  <p class="v325">SCANIBOOK V${VERSION}${VENTE379 ? (pret400() ? '' : ' · ' + L('édition de préparation, pas encore en vente', 'preparation edition, not on sale yet')) : ' · ' + L('version bêta', 'beta version')}</p>
   <ul class="bref377">
     <li>${L('Vos livres, photos et réglages sont enregistrés <b>sur cet appareil</b>. Pas de compte, pas de publicité, pas de mesure d’audience.', 'Your books, photos and settings are stored <b>on this device</b>. No account, no ads, no analytics.')}</li>
     <li>${L('Pour remplir une fiche, l’ISBN, le titre ou l’auteur sont envoyés à des <b>bases de livres</b>. Jamais votre nom.', 'To fill in a record, the ISBN, title or author is sent to <b>book databases</b>. Never your name.')}</li>
@@ -102,13 +102,13 @@ function privacyHTML325(en) {
     'Your library is copied to YOUR private GitHub repository: books, photos, reading, loans, but also your contacts (name, phone, e-mail) and the reader profiles, children included (first name, age bracket, parental consent). GitHub, in the United States, hosts it under its own terms. Keys (AI, GitHub) are never included in sync data or backups. The QR code that links a family device contains the GitHub key, encrypted and valid for 10 minutes.')}</p>`)}
   ${S(L('3. Ce qui est envoyé à d’autres services', '3. What is sent to other services'), `<ul>
     <li>${L('Recherches de livres, couvertures et suggestions : ISBN, titre, auteur, série ou genre sont envoyés aux bases citées plus bas. Comme tout site, elles voient l’adresse internet (IP) de votre appareil.', 'Book look-ups, covers and suggestions: ISBN, title, author, series or genre are sent to the databases listed below. Like any website, they see your device’s internet (IP) address.')}</li>
-    <li>${L('Intelligence artificielle : les photos (étagères, couvertures, codes-barres) et les textes nécessaires sont envoyés au service choisi dans les Paramètres, Google Gemini ou Claude (Anthropic), avec VOTRE clé, ou à travers le serveur relais si vous en avez indiqué un. Ne photographiez pas de documents personnels. L’IA peut se tromper : vérifiez ses réponses. Un résumé traduit par elle porte la mention « Traduit par IA ».', 'Artificial intelligence: the photos (shelves, covers, barcodes) and texts it needs are sent to the service chosen in Settings, Google Gemini or Claude (Anthropic), with YOUR key, or through the relay server if you entered one. Do not photograph personal documents. AI can be wrong: check its answers. A summary it translated is marked “Translated by AI”.')}</li>
-    <li>${L('Conditions de Google (API Gemini) : il faut avoir 18 ans ou plus. Avec l’offre gratuite, Google peut utiliser et faire relire par des personnes ce qui est envoyé pour améliorer ses produits ; pour les utilisateurs de l’Espace économique européen, de Suisse et du Royaume-Uni, seule l’offre payante est autorisée. Activez donc la facturation sur votre clé.', 'Google terms (Gemini API): you must be 18 or older. On the free tier, Google may use what you send, including human review, to improve its products; for users in the European Economic Area, Switzerland and the UK only paid services are allowed. So turn on billing for your key.')} ${a('https://ai.google.dev/gemini-api/terms', L('Lire les conditions', 'Read the terms'))}</li>
+    ${VENTE379 ? iaPriv400(L, a) : `<li>${L('Intelligence artificielle : les photos (étagères, couvertures, codes-barres) et les textes nécessaires sont envoyés au service choisi dans les Paramètres, Google Gemini ou Claude (Anthropic), avec VOTRE clé, ou à travers le serveur relais si vous en avez indiqué un. Ne photographiez pas de documents personnels. L’IA peut se tromper : vérifiez ses réponses. Un résumé traduit par elle porte la mention « Traduit par IA ».', 'Artificial intelligence: the photos (shelves, covers, barcodes) and texts it needs are sent to the service chosen in Settings, Google Gemini or Claude (Anthropic), with YOUR key, or through the relay server if you entered one. Do not photograph personal documents. AI can be wrong: check its answers. A summary it translated is marked “Translated by AI”.')}</li>`}
+    ${VENTE379 ? '' : `<li>${L('Conditions de Google (API Gemini) : il faut avoir 18 ans ou plus. Avec l’offre gratuite, Google peut utiliser et faire relire par des personnes ce qui est envoyé pour améliorer ses produits ; pour les utilisateurs de l’Espace économique européen, de Suisse et du Royaume-Uni, seule l’offre payante est autorisée. Activez donc la facturation sur votre clé.', 'Google terms (Gemini API): you must be 18 or older. On the free tier, Google may use what you send, including human review, to improve its products; for users in the European Economic Area, Switzerland and the UK only paid services are allowed. So turn on billing for your key.')} ${a('https://ai.google.dev/gemini-api/terms', L('Lire les conditions', 'Read the terms'))}</li>`}
     <li>${L('Recherche vocale : c’est votre navigateur qui transforme la voix en texte. Selon l’appareil, il peut envoyer l’enregistrement à son éditeur (Apple, Google, Microsoft…). SCANIBOOK ne garde pas le son. « Écouter le résumé » utilise la voix de l’appareil ; certaines voix marchent aussi en ligne.', 'Voice search: your browser turns speech into text. Depending on the device, it may send the recording to its maker (Apple, Google, Microsoft…). SCANIBOOK keeps no sound. “Listen to the summary” uses the device’s voice; some voices also work online.')}</li>
-    <li>${L('Sites marchands (Amazon, E.Leclerc) : ', 'Shops (Amazon, E.Leclerc): ')}<b>${shop ? L('activés par vous', 'turned on by you') : L('désactivés', 'off')}</b>. ${L('Ils ne sont utilisés pour les images de couverture et de dos que si vous les activez dans Paramètres › Confidentialité et sécurité.', 'They are used for cover and back images only if you turn them on in Settings › Privacy and security.')}</li>
-    <li>${L('Google Books : ', 'Google Books: ')}<b>${libre ? L('coupé (sources autorisées seulement)', 'off (authorised sources only)') : L('utilisé', 'in use')}</b>. ${L('Réglage « Sources autorisées seulement » dans Paramètres › Confidentialité et sécurité : ni Google Books, ni site marchand ; images prises seulement auprès de bibliothèques et de fonds ouverts.', 'Setting “Authorised sources only” in Settings › Privacy and security: no Google Books, no shops; images only from libraries and open collections.')}</li>
+    ${VENTE379 ? '' : `<li>${L('Sites marchands (Amazon, E.Leclerc) : ', 'Shops (Amazon, E.Leclerc): ')}<b>${shop ? L('activés par vous', 'turned on by you') : L('désactivés', 'off')}</b>. ${L('Ils ne sont utilisés pour les images de couverture et de dos que si vous les activez dans Paramètres › Confidentialité et sécurité.', 'They are used for cover and back images only if you turn them on in Settings › Privacy and security.')}</li>`}
+    ${VENTE379 ? '' : `<li>${L('Google Books : ', 'Google Books: ')}<b>${libre ? L('coupé (sources autorisées seulement)', 'off (authorised sources only)') : L('utilisé', 'in use')}</b>. ${L('Réglage « Sources autorisées seulement » dans Paramètres › Confidentialité et sécurité : ni Google Books, ni site marchand ; images prises seulement auprès de bibliothèques et de fonds ouverts.', 'Setting “Authorised sources only” in Settings › Privacy and security: no Google Books, no shops; images only from libraries and open collections.')}</li>`}
     <li>${L('« Conseiller un livre » et les listes partagées : l’envoi est fait par les applications de votre appareil, jamais par SCANIBOOK.', '“Recommend a book” and shared lists: your device’s own apps send them, never SCANIBOOK.')} ${L('Les couvertures y sont dessinées par l’application, sauf si vous demandez les vraies.', 'Covers in them are drawn by the app unless you ask for the real ones.')}</li>
-    <li>${L('Hébergement : l’application est servie par GitHub Pages (GitHub, Inc., États-Unis), qui peut enregistrer l’adresse IP des visiteurs pour sa sécurité.', 'Hosting: the app is served by GitHub Pages (GitHub, Inc., United States), which may log visitors’ IP addresses for security.')}</li>
+    ${VENTE379 ? heb400(L) : `<li>${L('Hébergement : l’application est servie par GitHub Pages (GitHub, Inc., États-Unis), qui peut enregistrer l’adresse IP des visiteurs pour sa sécurité.', 'Hosting: the app is served by GitHub Pages (GitHub, Inc., United States), which may log visitors’ IP addresses for security.')}</li>`}
   </ul>`)}
   ${S(L('4. Enfants et adolescents', '4. Children and teenagers'), `
   <p>${L('Moins de 15 ans : tant qu’un parent n’a pas donné son accord, l’application bloque toute recherche en ligne, la synchronisation, le partage et le micro. Le parent peut retirer son accord dans Paramètres › Famille et âge. Moins de 18 ans : l’intelligence artificielle est coupée.', 'Under 15: until a parent gives consent, the app blocks all online look-ups, sync, sharing and the microphone. The parent can withdraw consent in Settings › Family and age. Under 18: artificial intelligence is off.')}</p>`)}
@@ -121,9 +121,9 @@ function privacyHTML325(en) {
   ${S(L('7. Sources des notices', '7. Record sources'), `<ul>${src}</ul>
   <p>${L('Les couvertures et les dos restent la propriété de leurs éditeurs, illustrateurs et photographes. Ils sont affichés pour le catalogage personnel de vos propres livres. Vous êtes ayant droit et souhaitez un retrait ? Écrivez-nous (point 9).', 'Covers and back covers remain the property of their publishers, illustrators and photographers. They are shown for the personal cataloguing of your own books. Are you a rights holder asking for a removal? Contact us (point 9).')}</p>`)}
   ${S(L('8. Logiciels libres et licence', '8. Open-source software and licence'), `<ul>${oss}</ul>
-  <p>${L('© 2026 SCANIBOOK. Tous droits réservés (fichier LICENSE du dépôt). Application en version bêta, fournie sans garantie.', '© 2026 SCANIBOOK. All rights reserved (LICENSE file in the repository). Beta software, provided without warranty.')}</p>`)}
+  ${VENTE379 ? `<p>${L('© 2026 SCANIBOOK. Tous droits réservés.', '© 2026 SCANIBOOK. All rights reserved.')}</p>` : `<p>${L('© 2026 SCANIBOOK. Tous droits réservés (fichier LICENSE du dépôt). Application en version bêta, fournie sans garantie.', '© 2026 SCANIBOOK. All rights reserved (LICENSE file in the repository). Beta software, provided without warranty.')}</p>`}`)}
   ${S(L('9. Contact', '9. Contact'), `
-  <p>${L('Une question, une demande sur vos données, un retrait d’image :', 'A question, a request about your data, an image removal:')} ${a(CONTACT377, L('page de contact du projet', 'project contact page'))}. ${L('Cette page est publique et demande un compte GitHub : n’y écrivez aucune donnée personnelle.', 'This page is public and needs a GitHub account: do not write any personal data there.')}</p>`)}
+  ${VENTE379 ? contact400(L) : `<p>${L('Une question, une demande sur vos données, un retrait d’image :', 'A question, a request about your data, an image removal:')} ${a(CONTACT377, L('page de contact du projet', 'project contact page'))}. ${L('Cette page est publique et demande un compte GitHub : n’y écrivez aucune donnée personnelle.', 'This page is public and needs a GitHub account: do not write any personal data there.')}</p>`}`)}
 </div>`;
 }
 function openPrivacy325() {

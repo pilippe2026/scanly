@@ -26,6 +26,7 @@ const HELP_SKIP61 = {
   '2.61': 'Mise à jour de l’aide elle-même (badges « Nouveau » visibles dans l’aide)',
   '3.10': 'Socle : carte du code et tests pour les prochaines versions ; traductions anglaises, espagnoles, coréennes et allemandes complétées (rien de nouveau à expliquer)',
   '3.30': 'Socle : aide, visite guidée et fiche rangées sans surcouches, tests lancés automatiquement sur GitHub (aucun changement visible)',
+  '4.00': 'Préparation de l’édition vendue (serveur, codes d’accès) : rien de visible dans la bêta',
   '3.49': 'Allègement : le code est regroupé en un seul fichier (js/scanibook.js), l’application s’ouvre plus vite (aucun changement visible)'
 };
 const H61 = {zoom: false};

@@ -42,7 +42,7 @@ function reglages379() {
   const n = src379() ? 0 : ailleurs379();
   return `<div class="sub97">${t379('Sources des livres')}</div>
     ${VENTE379 ? '' : `<label class="chk"><input type="checkbox" id="pSrc379" ${src379() ? 'checked' : ''}> ${t379('Sources autorisées seulement')}</label>`}
-    <p class="hint">${t379('Sans Google Books ni sites marchands : fiches, couvertures et suggestions viennent des bibliothèques (BnF, Sudoc…), d’Open Library et de vos photos. Certains résumés et couvertures ne seront plus trouvés.')}${n ? ` <b data-no-i18n>${n}</b> ${t379('couverture(s) restée(s) sur un autre site seront remplacées par un dessin ; vos fiches ne sont pas modifiées.')}` : ''}</p>
+    <p class="hint">${VENTE379 ? t379('Fiches, couvertures et suggestions viennent des bibliothèques (BnF, Sudoc…), d’Open Library et de vos photos.') : t379('Sans Google Books ni sites marchands : fiches, couvertures et suggestions viennent des bibliothèques (BnF, Sudoc…), d’Open Library et de vos photos. Certains résumés et couvertures ne seront plus trouvés.')}${n ? ` <b data-no-i18n>${n}</b> ${t379('couverture(s) restée(s) sur un autre site seront remplacées par un dessin ; vos fiches ne sont pas modifiées.')}` : ''}</p>
     <div class="sub97">${t379('Images partagées')}</div>
     <label class="chk"><input type="checkbox" id="pPart379" ${partage379() ? 'checked' : ''}> ${t379('Montrer les vraies couvertures')}</label>
     <p class="hint">${t379('Par défaut, « Conseiller », les listes et la carte de lecture montrent une couverture dessinée : les vraies sont protégées par le droit d’auteur. Cochez seulement pour un envoi privé.')}</p>`;

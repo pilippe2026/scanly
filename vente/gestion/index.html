@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>SCANIBOOK – Clients</title><link rel="icon" href="../assets/icon-64.png"><link rel="stylesheet" href="gestion.css"></head>
+<body><main>
+<h1>Clients SCANIBOOK</h1>
+<form id="entree"><label for="mdp">Mot de passe de gestion</label><input id="mdp" type="password" autocomplete="current-password"><button>Ouvrir</button></form>
+<p id="msg" role="status" aria-live="polite"></p>
+<section id="page" hidden>
+  <p id="etat"></p>
+  <form id="nouveau"><h2>Nouveau client</h2>
+    <label>Nom ou numéro de commande<input id="nom" maxlength="80" required></label>
+    <label>Plafond d’IA par mois (€)<input id="plafond" inputmode="decimal"></label>
+    <label>Fin de l’accès (vide = sans fin)<input id="fin" type="date"></label>
+    <button>Créer le code d’accès</button></form>
+  <div id="code" hidden><p>Code à donner au client. Il n’est affiché qu’une fois :</p><output id="valeur"></output><button type="button" id="copier">Copier</button></div>
+  <h2>Codes existants</h2><ul id="liste"></ul>
+</section></main><script src="gestion.js"></script></body></html>
