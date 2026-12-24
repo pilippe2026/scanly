@@ -13,7 +13,7 @@ const fs=require('fs'),path=require('path');const {start,check,failures}=require
   await DB.putMany('books',L.map((o,i)=>newBook({...o,caseId:o.wish||o.lib338?null:c.id,position:i+1})));});
  await page.reload();await page.waitForFunction(()=>typeof books!=='undefined'&&DB.db&&books.length===83,null,{timeout:20000});
  const tip=await page.waitForFunction(()=>{const m=document.body.innerText.match(/1 prêt\(s\) en retard[^\n]*/);return m&&m[0];},null,{timeout:9000}).then(h=>h.jsonValue(),()=>'');
- check(/onglet « Prêts »/.test(tip)&&!/Tableau de bord/.test(tip),'alerte de prêt : renvoie vers l’onglet Prêts',tip);
+ check(/onglet « Prêts et emprunts »/.test(tip)&&!/Tableau de bord/.test(tip),'alerte de prêt : renvoie vers l’onglet Prêts',tip);
  await page.reload();await page.waitForFunction(()=>typeof books!=='undefined'&&DB.db&&books.length===83&&document.querySelector('#unit .book'),null,{timeout:20000});await w(600);
  // À vérifier : images à l'approche de l'écran
  await ev(()=>setView('review'));await w(700);

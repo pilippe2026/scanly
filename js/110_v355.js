@@ -13,7 +13,7 @@
 'use strict';
 const t355 = s => (typeof T28 === 'function' ? T28(s) : s);
 const MORE355 = ['dash', 'review', 'wish', 'sug'];
-const KEYS355 = [['1', 'Pièce 3D'], ['2', 'Catalogue'], ['3', 'Liste'], ['4', 'Séries'], ['L', 'Lectures'], ['P', 'Prêts'], ['M', 'Plus (souhaits, tableau de bord, À vérifier, suggestions, paramètres)'],
+const KEYS355 = [['1', 'Pièce 3D'], ['2', 'Catalogue'], ['3', 'Liste'], ['4', 'Séries'], ['L', 'Lectures'], ['P', 'Prêts et emprunts'], ['M', 'Plus (souhaits, tableau de bord, À vérifier, suggestions, paramètres)'],
   ['A', 'Ajouter des livres'], ['Ctrl/⌘ + F', 'Rechercher'], ['Ctrl/⌘ + Z', 'Annuler'], ['+ / −', 'Zoom dans la pièce'], ['Échap', 'Recadrer le meuble / fermer'], ['?', 'Cette liste']];
 
 /* ---------- 2. Barre des vues regroupée ---------- */
@@ -25,7 +25,7 @@ function initNav355() {
   const sr = seg.querySelector('[data-v="series"]'); if (sr && !seg.querySelector('.sep355')) { const i = document.createElement('i'); i.className = 'sep355'; i.setAttribute('aria-hidden', 'true'); sr.after(i); }
   const add = (n, html, title, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'b355'; b.dataset.n355 = n; b.innerHTML = html; b.title = title;
     b.addEventListener('click', e => { e.stopPropagation(); fn(); }); seg.appendChild(b); return b; };
-  add('loan', t355('Prêts') + '<i class="dot355" hidden></i>', t355('Prêts en cours — raccourci : P'), () => openLoans29());
+  add('loan', t355('Prêts et emprunts') + '<i class="dot355" hidden></i>', t355('Livres prêtés et empruntés — raccourci : P'), () => openLoans29());
   const m = add('more', t355('Plus') + ' <span aria-hidden="true">▾</span>', t355('Souhaits, tableau de bord, À vérifier, suggestions, paramètres — raccourci : M'), () => openMore325());
   m.setAttribute('aria-haspopup', 'dialog');
   try { updateLoanDot29(); } catch (e) {}
@@ -83,8 +83,8 @@ if (typeof sujet51 === 'function') {
     kw: 'grand ecran ordinateur mac pc clavier raccourcis touches cadrage zoom meuble vues onglets plus prets lectures',
     steps: [
       {x: 'Sur Mac et PC, le meuble remplit l’écran dès son ouverture. Échap ou le pourcentage du zoom le recadrent ; + et − zooment.', prep: async () => { if (typeof setView === 'function') setView('lib'); await new Promise(r => setTimeout(r, 250)); }, sel: ['#unit', '#camBar']},
-      {x: 'En haut, comme sur iPhone : Pièce 3D, Catalogue, Liste, Séries, puis Lectures, Prêts et « Plus » (souhaits, tableau de bord, À vérifier, suggestions, paramètres).', sel: ['#viewSeg .b355[data-n355="more"]', '#tabs29', '#viewSeg']},
-      {x: 'Raccourcis : 1 à 4 pour les vues, L Lectures, P Prêts, M Plus, A Ajouter, Ctrl/⌘+F rechercher. Touche « ? » : la liste complète.', sel: ['#viewSeg', '#hHelp41']}]});
+      {x: 'En haut, comme sur iPhone : Pièce 3D, Catalogue, Liste, Séries, puis Lectures, Prêts et emprunts, et « Plus » (souhaits, tableau de bord, À vérifier, suggestions, paramètres).', sel: ['#viewSeg .b355[data-n355="more"]', '#tabs29', '#viewSeg']},
+      {x: 'Raccourcis : 1 à 4 pour les vues, L Lectures, P Prêts et emprunts, M Plus, A Ajouter, Ctrl/⌘+F rechercher. Touche « ? » : la liste complète.', sel: ['#viewSeg', '#hHelp41']}]});
   /* les sujets qui montraient un bouton passé dans « Plus » montrent maintenant « Plus » */
   aide51(T => { T.flatMap(t => t.topics || []).forEach(p => (p.steps || []).forEach(s => {
     const L = Array.isArray(s.sel) ? s.sel : s.sel ? [s.sel] : [];
@@ -93,6 +93,6 @@ if (typeof sujet51 === 'function') {
 if (typeof visite41 === 'function') visite41(function (S) {
   const v = S.find(s => s && s.t === 'Les vues'), wide = innerWidth > 900 && !(typeof IS_TOUCH !== 'undefined' && IS_TOUCH);
   // on ne remplace que la phrase d'origine : les compléments ajoutés par d'autres versions restent
-  if (v && wide && !v.s355 && /^Passez de la pièce 3D[^.]*\./.test(v.x || '')) { v.s355 = true; v.x = v.x.replace(/^Passez de la pièce 3D[^.]*\./, t355('Pièce 3D, Catalogue, Liste ou Séries ; puis Lectures, Prêts et « Plus » pour les souhaits, le tableau de bord, « À vérifier » et les paramètres. Raccourcis : 1 à 4, L, P, M ; « ? » les liste tous.')); }
+  if (v && wide && !v.s355 && /^Passez de la pièce 3D[^.]*\./.test(v.x || '')) { v.s355 = true; v.x = v.x.replace(/^Passez de la pièce 3D[^.]*\./, t355('Pièce 3D, Catalogue, Liste ou Séries ; puis Lectures, Prêts et emprunts, et « Plus » pour les souhaits, le tableau de bord, « À vérifier » et les paramètres. Raccourcis : 1 à 4, L, P, M ; « ? » les liste tous.')); }
   return S;
 });

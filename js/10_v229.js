@@ -39,7 +39,7 @@ let tab29 = 'lib';
 function setTab29(t) { tab29 = t; $$('#tabs29 button').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); }
 /* V3.25 (navigation unifiée) : Bibliothèque, Lectures, Ajouter, Prêts, Plus. Les vues Pièce 3D / Catalogue / Liste / Séries
    se choisissent en haut, dans l'onglet Bibliothèque (js/89_v329.js) ; Souhaits, Tableau de bord, À vérifier, Paramètres sont dans « Plus ». */
-const TABS29 = [['lib', 'Bibliothèque'], ['reads', 'Lectures'], ['add', 'Ajouter'], ['loan', 'Prêts'], ['more', 'Plus']];
+const TABS29 = [['lib', 'Bibliothèque'], ['reads', 'Lectures'], ['add', 'Ajouter'], ['loan', 'Prêts et emprunts'], ['more', 'Plus']];
 function initTabs29() {
   if ($('#tabs29')) return;
   const nav = document.createElement('nav'); nav.id = 'tabs29'; nav.setAttribute('aria-label', 'Navigation');
@@ -53,7 +53,7 @@ function initTabs29() {
     else if (t === 'more') openMore325(); };
   updateLoanDot29();
 }
-function updateLoanDot29() { const n = books.filter(b => isLoaned(b) && isLate(b)).length; ['#tabs29 .dot29', '#viewSeg .dot355'].forEach(s => { const d = $(s); if (d) { d.hidden = !n; d.textContent = n || ''; } }); } // V3.55 : aussi sur le bouton « Prêts » de l'ordinateur
+function updateLoanDot29() { const n = books.filter(b => (isLoaned(b) && isLate(b)) || libLate338(b)).length; ['#tabs29 .dot29', '#viewSeg .dot355'].forEach(s => { const d = $(s); if (d) { d.hidden = !n; d.textContent = n || ''; } }); } // V3.55 : aussi sur le bouton de l'ordinateur ; V4.13 : emprunts en retard compris
 const sheetBtn29 = (id, icon, title, sub) => `<button type="button" class="sheet29-b" id="${id}"><span class="si">${icon}</span><span><b>${title}</b><small>${sub}</small></span></button>`;
 function openAdd29() {
   const rf = sheetBtn29('ad29Rf', '▥', 'Scanner des codes-barres', T28('En série : bip, pile, Terminer') + (cfg.key ? '' : ' · ' + T28('sans clé IA'))), nk = cfg.key ? '' : ' · ' + T28('clé IA demandée'), min = IA.kid(); // V3.67 : sans IA (moins de 18 ans), le scan en série est mis en avant
@@ -70,17 +70,7 @@ function openAdd29() {
   $('#ad29Cam').onclick = go(() => $('#fabCam').click()); $('#ad29Imp').onclick = go(() => $('#fabImp').click());
   $('#ad29Rf').onclick = go(() => openRafale27()); $('#ad29Man').onclick = go(() => addManual()); $('#ad29Csv').onclick = go(() => openImport27());
 }
-function openLoans29() {
-  const L = books.filter(b => isLoaned(b)).sort((a, b) => (a.loanDue || '9999').localeCompare(b.loanDue || '9999'));
-  openModal(`<div class="dhead"><h3>Prêts en cours <span class="badge">${L.length}</span></h3><button class="x" data-close>×</button></div><div class="mbody">
-    ${L.length ? L.map(b => { const late = isLate(b); return `<div class="loan29${late ? ' late' : ''}"><div class="lc">${coverHTML(b)}</div><div class="lt"><b data-no-i18n>${esc(dispTitle(b))}</b>
-      <small><span data-no-i18n>${esc(b.loanTo || '?')}</span>${b.loanDue ? ` · ${late ? 'en retard depuis le ' : 'à rendre le '}${fmtD(b.loanDue)}` : ''}</small></div>
-      <div class="la"><button type="button" class="btn s sm" data-l29open="${b.id}">Fiche</button><button type="button" class="btn ${late ? 'g' : 's'} sm" data-l29rem="${b.id}">Relancer</button></div></div>`; }).join('')
-      : '<p class="empty29">Aucun prêt en cours. Pour prêter un livre : ouvrez sa fiche et renseignez « Prêté à ».</p>'}
-  </div>`, 'sm');
-  $('#mbox').onclick = e => { const o = e.target.closest('[data-l29open]'), r = e.target.closest('[data-l29rem]');
-    if (o) { closeModal(); openBook(o.dataset.l29open); } else if (r) { const b = books.find(x => x.id === r.dataset.l29rem); closeModal(); if (b) openLoanRemind27(b); } };
-}
+/* openLoans29 (livres prêtés + emprunts en médiathèque) : js/128_v413.js */
 /* Onglet allumé selon la vue (V3.25, navTab325 dans js/89_v329.js) : bibliothèque, lectures ou « Plus » */
 { const orig = setView; setView = function (v) { orig.apply(this, arguments); setTab29(navTab325(v)); }; }
 

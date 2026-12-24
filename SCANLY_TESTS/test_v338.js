@@ -56,9 +56,9 @@ const {start,check,failures}=require('./harness');const APP=process.argv[2],OUT=
   // 4. Mes lectures : pile ordonnée + emprunts + rappel
   await page.evaluate(async()=>{const b=books.find(b=>b.title==='Livre 1');b.lib338.due=addDays(today(),-2);await saveBook(b);});
   await page.evaluate(()=>openReads325());await w(600);
-  const R=await page.evaluate(()=>({pal:pile338().map(b=>b.title),lib:$$('#rvLib338 [data-libret338]').length,late:!!document.querySelector('#rvLib338 .late338'),re:!!document.querySelector('#rvRe338'),q:$$('#rvQ338 .q338').length}));
+  const R=await page.evaluate(()=>({pal:pile338().map(b=>b.title),lib:$$('#v-reads [data-libret338]').length,re:!!document.querySelector('#rvRe338'),q:$$('#rvQ338 .q338').length}));
   check(R.pal.join()==='Livre 3,Livre 2,Livre 1','pile à lire : la plus ancienne d’abord',R.pal.join());
-  check(R.lib===1&&R.late,'emprunt en retard listé',JSON.stringify(R));
+  check(R.lib===0,'V4.13 : emprunts retirés de « Mes lectures » (onglet « Prêts et emprunts »)',JSON.stringify(R));
   check(R.re&&R.q===1,'relectures et citations dans « Mes lectures »',JSON.stringify(R));
   await page.evaluate(async()=>{const P=pile338();await choisir375([P[1],P[0],P[2]]);reads327();});await w(400);
   const P=await page.evaluate(()=>$$('#rvPal338 .pal338r').map(e=>books.find(b=>b.id===e.dataset.id).title).join());
@@ -66,9 +66,10 @@ const {start,check,failures}=require('./harness');const APP=process.argv[2],OUT=
   if(OUT)await page.screenshot({path:OUT+'_'+name+'_lectures.png',fullPage:true});
   const tip=await page.evaluate(()=>{localStorage.removeItem('scanly_lib338_tip');MSG326.tips=[];MSG326.gap=0;boot338();return MSG326.tips.map(t=>t.m).join('|')+'|'+(document.querySelector('#toast')||{}).textContent;});
   check(/retard/.test(tip)&&/Livre 1/.test(tip),'rappel de retour au lancement',tip);
-  await tap('#rvLib338 [data-libret338]');await w(500);
+  await page.evaluate(()=>openLoans29());await w(400);check(await page.evaluate(()=>$$('#emp413 .loan29.late').length===1),'emprunt en retard listé');
+  await tap('#emp413 [data-libret338]');await w(700);
   b=await bk(1);
-  check(b.lib338.ret&&!(await page.evaluate(()=>$$('#rvLib338 [data-libret338]').length)),'« Rendu » : emprunt clos');
+  check(b.lib338.ret&&!(await page.evaluate(()=>$$('#emp413 [data-libret338]').length)),'« Rendu » : emprunt clos');await page.evaluate(()=>closeModal());
   // 5. Fiche d'un livre à lire : rang et « Lire ensuite »
   await open(3);
   check(/n° 2/.test(await page.textContent('#rd327 .pal338')),'fiche : rang dans la pile');

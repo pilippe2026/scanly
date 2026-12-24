@@ -46,7 +46,7 @@ window.addEventListener('beforeunload', e => { if (BG.running) { e.preventDefaul
   const persisted = await askPersist25(); // V2.25 : demande ET vérifie le stockage protégé
   const late = books.filter(isLate), last = localStorage.getItem('scanly_lastsave');
   // V3.44 : plus de rappel de clé au démarrage (elle est demandée au premier usage de la photo d'étagère)
-  if (late.length) setTimeout(() => tip326(`${late.length} prêt(s) en retard : ${late.slice(0, 3).map(b => `« ${b.title} » (${b.loanTo || '?'})`).join(', ')} – voir l’onglet « Prêts »`, 8000), 900);
+  if (late.length) setTimeout(() => tip326(`${late.length} prêt(s) en retard : ${late.slice(0, 3).map(b => `« ${b.title} » (${b.loanTo || '?'})`).join(', ')} – voir l’onglet « Prêts et emprunts »`, 8000), 900);
   else if (books.length && (!last || Date.now() - new Date(last) > (persisted ? 14 : 7) * 864e5)) setTimeout(() => tip326(persisted ? 'Pensez à enregistrer une sauvegarde de votre bibliothèque (Ctrl+S)' : 'Stockage non protégé par le navigateur : enregistrez une sauvegarde de votre bibliothèque (Paramètres › Sauvegarde et exports)', persisted ? 5000 : 8000), 900);
   if (typeof boot338 === 'function') setTimeout(boot338, 2500); // V3.38 : retours en médiathèque
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) registerSW30();
