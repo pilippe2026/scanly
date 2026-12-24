@@ -72,11 +72,11 @@ async function olByIsbn(isbn, options = {}) {
 /* Recherche complète à partir d'un ISBN : Google Books + Open Library + IA */
 async function isbnLookup(isbn, onStep, options = {}) {
   isbn = cleanIsbn(isbn);const errors=[];options={...options,onError:e=>errors.push(e)};
-  onStep && onStep('Google Books…');
+  onStep && onStep(src379() ? 'Open Library…' : 'Google Books…');
   const [gb, ol] = await Promise.all([gBooks('isbn:' + isbn, 5,options), olByIsbn(isbn,options)]);
   const it = gb[0], v = it?.volumeInfo || {}, s = it?.saleInfo || {};
   const r = {isbn, sources: []};
-  if (it) { r.sources.push('Google Books');
+  if (it) { r.sources.push('Google Books'); r.gb379 = it.id;
     Object.assign(r, {title: v.title, subtitle: v.subtitle, author: (v.authors || []).join(', '), publisher: v.publisher, year: v.publishedDate ? parseInt(v.publishedDate) : null,
       pages: v.pageCount, description: v.description, genre: (v.categories || [])[0],
       cover: (v.imageLinks?.thumbnail || v.imageLinks?.smallThumbnail || '').replace('http://', 'https://').replace('&edge=curl', '') || null});
@@ -118,6 +118,7 @@ function applyIsbn(b, r) {
   for (const k of Object.keys(META_FIELDS)) { if(k==='cover'&&b.coverManual)continue; const v = r[k]; if (v == null || v === '') continue; if (String(b[k] ?? '') !== String(v)) { b[k] = v; changed.push(META_FIELDS[k]); } }
   if (r.price != null) b.priceSource = r.priceSource;
   if(r.bnfRef)b.bnfRef=r.bnfRef;
+  if (r.gb379) b.gb379 = r.gb379;
   if (typeof applyX322 === 'function') applyX322(b, r); // V3.22 : collection, âge, parution, sources web
   if (b.title) b.unknown = false;
   return changed;

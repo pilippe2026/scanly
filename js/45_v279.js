@@ -287,7 +287,7 @@ async function finish79(J) {
   const r = J.look && J.look.r;
   if (r && r.found && !J.lookDone) { J.lookDone = true; const hadPrice = b.price != null && b.price !== '';
     for (const k of Object.keys(META_FIELDS)) { const v = r[k]; if (v == null || v === '' || k === 'isbn') continue; if (k === 'cover' && b.coverManual) continue; if (b[k] == null || b[k] === '') { b[k] = v; done.push(META_FIELDS[k]); } }
-    if (!hadPrice && r.price != null) b.priceSource = r.priceSource; if (r.bnfRef && !b.bnfRef) b.bnfRef = r.bnfRef; }
+    if (!hadPrice && r.price != null) b.priceSource = r.priceSource; if (r.bnfRef && !b.bnfRef) b.bnfRef = r.bnfRef; if (r.gb379 && !b.gb379) b.gb379 = r.gb379; }
   done.push(...applyTo79(b, F));
   const shown = ficheShows79(b);
   if (shown) {   // champs du formulaire : on ne remplit que les cases vides (sauf prix estimé remplacé par le prix imprimé)

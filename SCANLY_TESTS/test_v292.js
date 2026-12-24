@@ -5,7 +5,7 @@ const UA_IPAD='Mozilla/5.0 (iPad; CPU OS 17_5 like Mac OS X) AppleWebKit/605.1.1
 let run=async function(name,opt){
  console.log('— '+name);const touch=!!opt.ctxOpts?.hasTouch;
  const T=await start(opt);const {page}=T;
- await T.ctx.addInitScript(()=>{window.__sh=[];window.__shMode='ok';window.__href=[];
+ await T.ctx.addInitScript(()=>{localStorage.setItem('scanly_partage379','1');window.__sh=[];window.__shMode='ok';window.__href=[];
   const rd=f=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f);});
   navigator.canShare=d=>true;
   navigator.share=async d=>{if(window.__shMode==='deny'){window.__shMode='ok';throw new DOMException('geste perdu','NotAllowedError');}

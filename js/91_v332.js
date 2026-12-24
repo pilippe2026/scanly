@@ -51,7 +51,7 @@ async function bgApply332(b0, r, snap, code, cov0, desc0) {
   if (!b.coverManual && r.cover && (!b.cover || b.cover === cov0) && b.cover !== r.cover) { b.cover = r.cover; changed.push('couverture'); }
   if (r.description && (!b.description || b.description === desc0) && b.description !== r.description) { b.description = r.description; changed.push('résumé'); }
   if (r.subtitle && !b.subtitle) b.subtitle = r.subtitle;
-  if (r.bnfRef && !b.bnfRef) b.bnfRef = r.bnfRef;
+  if (r.bnfRef && !b.bnfRef) b.bnfRef = r.bnfRef; if (r.gb379 && !b.gb379) b.gb379 = r.gb379;
   if (r.prov84 && !b.prov84) b.prov84 = r.prov84;
   if (r.sources) { b.isbnSources19 = r.sources; b.isbnVerified19 = cleanIsbn(code || r.isbn || ''); }
   if (typeof applyX322 === 'function') applyX322(b, r);

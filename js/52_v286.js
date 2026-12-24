@@ -29,7 +29,7 @@ const COV86 = {manual: null, calls: 0, last: null};
 /* une image de couverture : se charge, assez grande, plus haute que large */
 function imgOk86(url, ms = 8000) {
   return new Promise(res => {
-    if (!url || !/^https:\/\//i.test(url) || /\.svg(\?|$)|logo|favicon|sprite|placeholder|no[-_]?image|default[-_]cover/i.test(url)) return res(false);
+    if (!srcOk379(url) || !url || !/^https:\/\//i.test(url) || /\.svg(\?|$)|logo|favicon|sprite|placeholder|no[-_]?image|default[-_]cover/i.test(url)) return res(false);
     const im = new Image(); let done = false; const end = v => { if (!done) { done = true; clearTimeout(t); im.onload = im.onerror = null; res(v); } };
     const t = setTimeout(() => end(false), ms);
     im.onload = () => { const w = im.naturalWidth, h = im.naturalHeight; end(w >= 90 && h >= 120 && h / w >= 1.05 && h / w <= 2.3); };
@@ -68,7 +68,7 @@ async function coverWeb86(b, opt = {}) {
   const arks = [...new Set(((R && R.recs) || []).map(r => /ark:\/12148\/cb\w+/.exec(r.url || '')).filter(Boolean).map(m => m[0]))].slice(0, 2);
   for (const a of arks) { const u = `https://catalogue.bnf.fr/couverture?&appName=NE&idArk=${a}&couverture=1`; if (!tried.has(u)) { tried.add(u); if (await imgOk86(u) && ok(u)) return done(u, 'BnF'); } }
   // 3. recherche web IA dédiée à la couverture
-  if (opt.web === false || !cfg.key || !navigator.onLine) return null;
+  if (opt.web === false || src379() || !cfg.key || !navigator.onLine) return null;   // V3.79 : pas d'image prise au hasard du web
   step(t86('Recherche de la couverture sur le web (éditeur, auteur, libraires)…'));
   const D = desc86(b), S = sites86(b).join(', ');
   let o = {};
@@ -101,7 +101,7 @@ window.addEventListener('click', e => { const btn = e.target.closest && e.target
     let u = null; try { u = await cf0.apply(this, arguments); } catch (e) {}
     if (u || !b || b.id !== COV86.manual) return u;
     COV86.manual = null;
-    try { const r = await coverWeb86(b, {avoid, onStep: m => toast(m, 7000)}); if (r) { b.coverSrc86 = r.src; u = r.url; } else if (!cfg.key) toast(t86('Ajoutez votre clé Gemini (Paramètres) pour chercher la couverture sur les sites des éditeurs et des libraires.'), 6000); } catch (e) {}
+    try { const r = await coverWeb86(b, {avoid, onStep: m => toast(m, 7000)}); if (r) { b.coverSrc86 = r.src; u = r.url; } else if (!cfg.key && !src379()) toast(t86('Ajoutez votre clé Gemini (Paramètres) pour chercher la couverture sur les sites des éditeurs et des libraires.'), 6000); } catch (e) {}
     return u;
   }; }
 /* recherche web (V2.80) : un livre resté sans couverture a droit à la recherche dédiée */

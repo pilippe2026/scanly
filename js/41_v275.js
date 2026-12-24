@@ -52,7 +52,7 @@ const COV75 = {src: new Map(), busy: false, done: 0, fail: 0, timer: 0, lastInpu
     } finally { URL.revokeObjectURL(ou); }
   }
   COV75.grab = grab;
-  const todo = () => { const f = fails(), now = Date.now(); return books.filter(b => !refOf360(b, 'cover') && isWeb(b.cover) && !(f[b.cover] && now - f[b.cover] < RETRY)); };
+  const todo = () => { const f = fails(), now = Date.now(); return books.filter(b => !refOf360(b, 'cover') && isWeb(b.cover) && srcOk379(b.cover) && !(f[b.cover] && now - f[b.cover] < RETRY)); };
   COV75.todo = todo;
   /* enregistre la couverture d'un livre ; true si c'est fait */
   async function one(b) {

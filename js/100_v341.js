@@ -182,7 +182,7 @@ function drawRow341(sec, row) {
   const trk = sec.querySelector('.trk341'); if (!trk) return;
   const list = view341(row);
   if (!list.length) { trk.innerHTML = `<p class="hint emp341">${SUG341.offline ? 'Pas de connexion : réessayez plus tard.' : row.k === 'ser' ? 'Vos séries sont complètes, ou leurs tomes suivants ne sont pas encore parus.' : 'Rien de nouveau à proposer pour l’instant.'}</p>`; sec.classList.add('done341'); arrows341(sec); return; }
-  trk.innerHTML = list.map((it, i) => card341(it, row.k, i)).join(''); sec.classList.add('done341'); arrows341(sec); hero376();
+  source379(list); trk.innerHTML = list.map((it, i) => card341(it, row.k, i)).join(''); sec.classList.add('done341'); arrows341(sec); hero376();
 }
 function arrows341(sec) {
   const trk = sec.querySelector('.trk341'), l = sec.querySelector('.ar341.l'), r = sec.querySelector('.ar341.r'); if (!trk || !l || !r) return;
@@ -209,11 +209,11 @@ function renderSug341(force) {
   v.innerHTML = `<div class="sug341"><div class="hd341"><div><h2>Suggestions</h2><p class="hint">${n ? `D’après vos ${n} livre${n > 1 ? 's' : ''}` : 'Des idées pour votre âge'}</p></div>
     <button type="button" class="btn s" id="sugRe341" title="Chercher de nouvelles suggestions">↻ Renouveler</button></div>
     <div class="fl376" role="group" aria-label="Choisir un genre"><button type="button" data-f376="" aria-pressed="true">Pour vous</button>${rows.map(r => `<button type="button" data-f376="${esc(r.k)}" aria-pressed="false"${r.k === 'ser' ? '' : ' data-no-i18n'}>${r.k === 'ser' ? 'Vos séries' : esc(r.label)}</button>`).join('')}</div>
-    <div id="hero376" class="attente376"></div>
+    <div id="goo379"></div><div id="hero376" class="attente376"></div>
     ${rows.map(r => `<section class="row341" data-row341="${esc(r.k)}"><div class="tt376"><div><h3>${r.k === 'ser' ? 'La suite de vos séries' : `<span data-no-i18n>${esc(r.label)}</span>`}</h3><p>${r.k === 'ser' ? esc(r.sub) : aut(r) ? `<span>Parce que vous lisez</span> <span data-no-i18n>${esc(aut(r))}</span>` : esc(r.sub)}</p></div>
       <button type="button" class="vt376" data-f376="${esc(r.k)}" aria-label="${esc('Tout voir : ' + r.label)}"><span>Tout voir</span> ›</button></div>
       <div class="wrap341"><button type="button" class="ar341 l" disabled aria-label="Défiler vers la gauche">‹</button><div class="trk341" role="list">${'<span class="cd341 sk341"><span class="cv341"></span><b></b><small></small></span>'.repeat(6)}</div><button type="button" class="ar341 r" disabled aria-label="Défiler vers la droite">›</button></div></section>`).join('')}
-    <p class="hint src341">Suggestions sans IA, d’après Google Books et Open Library. « Pas pour moi » masque un livre pour toujours.</p></div>`;
+    <p class="hint src341">${src379() ? 'Suggestions sans IA, d’après Open Library.' : 'Suggestions sans IA, d’après Google Books et Open Library.'} « Pas pour moi » masque un livre pour toujours.</p></div>`;
   const secs = [...v.querySelectorAll('.row341')];
   if ('IntersectionObserver' in window) {
     SUG341.io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; const row = rows.find(r => r.k === e.target.dataset.row341); if (row) want341(row); SUG341.io && SUG341.io.unobserve(e.target); }), {rootMargin: '400px 0px'});
@@ -360,7 +360,7 @@ function open341(row, it) {
     <div class="act341"><button type="button" class="or376" id="sugWish341">♡ Ajouter à mes souhaits</button><button type="button" class="cl376" id="sugHide341">Pas pour moi</button></div></div></div>
     <div id="sugBody348">${pret ? body348(it) : '<p class="hint ld348"><span class="spin"></span> Recherche du résumé et des détails…</p>'}</div>
     ${autres.length ? `<h4 class="rs348">Dans le même esprit</h4><div class="mm376">${autres.map((x, i) => `<button type="button" data-mm376="${i}" aria-label="${esc(x.t + (x.a ? ', ' + x.a : ''))}"><span class="cv341">${cover341(x)}</span></button>`).join('')}</div>` : ''}
-    ${it.u ? `<p class="no376"><a href="${esc(it.u)}" target="_blank" rel="noopener noreferrer">Voir la notice ↗</a></p>` : ''}</div>`, 'sug376');
+    ${/^gb:/.test(it.id) ? logo379(it.id.slice(3)) : it.u ? `<p class="no376"><a href="${esc(it.u)}" target="_blank" rel="noopener noreferrer">Voir la notice ↗</a></p>` : ''}</div>`, 'sug376');
   const box = $('#mbox .det341'); box.scrollTop = 0; SUG341.vue = it;
   const fin = () => { if (!garde378(it, row.k === 'ser')) { if (SUG341.vue === it && document.getElementById('sugBody348')) closeModal(); redraw341(); hero376(); return void toast('Ce livre ne convient pas à votre âge : il n’est plus proposé.'); }   // V3.78 : la notice complète précise parfois le rayon
     const el = document.getElementById('sugBody348'); if (el && SUG341.vue === it) el.innerHTML = body348(it); };   // une autre suggestion a pu être ouverte entre-temps

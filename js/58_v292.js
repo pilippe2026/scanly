@@ -88,8 +88,9 @@ function face92(ctx, img, P, proj, n) {
 function poly92(ctx, pts, fill) { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); }
 async function render92(b, opt = {}) {
   const S = opt.size || 1080, cv = document.createElement('canvas'); cv.width = S; cv.height = S; const ctx = cv.getContext('2d');
-  let cov = b.cover && !/^§img:/.test(b.cover) ? await loadImg92(b.cover) : null;
-  const spSrc = b.spineImg && !/^§img:/.test(b.spineImg) ? (typeof spineURL === 'function' ? spineURL(b) || b.spineImg : b.spineImg) : '';
+  const vrai = partage379();   // V3.79 : sinon couverture et tranche dessinées
+  let cov = vrai && b.cover && !/^§img:/.test(b.cover) ? await loadImg92(b.cover) : null;
+  const spSrc = vrai && b.spineImg && !/^§img:/.test(b.spineImg) ? (typeof spineURL === 'function' ? spineURL(b) || b.spineImg : b.spineImg) : '';
   let sp = spSrc ? await loadImg92(spSrc) : null;
   // proportions : couverture d'après sa photo, épaisseur d'après la photo de tranche (comme le livre 3D V2.64)
   const cr = cov ? clamp(cov.naturalWidth / cov.naturalHeight, .45, 1.6) : (b.type === 'Manga' ? .66 : .68);
@@ -132,7 +133,7 @@ async function render92(b, opt = {}) {
   const name = (dispTitle(b) || 'livre').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'livre';
   return new File([bl], name + '-3d.jpg', {type: 'image/jpeg'});
 }
-const key92 = b => [b.id, b.updatedAt || '', imgKey360(b, 'cover') || '', imgKey360(b, 'spineImg') || '', b.title, b.author].join('|');
+const key92 = b => [partage379(), b.id, b.updatedAt || '', imgKey360(b, 'cover') || '', imgKey360(b, 'spineImg') || '', b.title, b.author].join('|');
 function image92(b) {
   if (!b) return Promise.resolve(null);
   const k = key92(b), c = R92.cache.get(b.id); if (c && c.key === k) return c.p;
@@ -197,10 +198,11 @@ function extendWin92(b) {
   const h = box.querySelector('.h85'); if (h) { const L = (b.reco85 || []).filter(r => r.to).slice(-3).reverse(), nd = (b.reco85 || []).filter(r => !r.to).length;
     h.innerHTML = (L.length ? `${esc(t85('Déjà conseillé à'))} ${L.map(r => `<b data-no-i18n>${esc(r.to)}</b> (${fmtD(r.d)})`).join(', ')}` : '') + (nd ? `${L.length ? ' · ' : ''}${esc(t85('Envois directs'))} : ${nd}` : ''); }
   if (note && P.note && !note.value) { note.value = P.note; note.dispatchEvent(new Event('input')); }
-  if (o85) o85.insertAdjacentHTML('beforeend', `<label><input type="checkbox" id="img92" ${R92.img ? 'checked' : ''}> ${esc(t85('Image 3D du livre'))}</label><label><input type="checkbox" id="dir92" ${R92.direct ? 'checked' : ''}> ${esc(t85('Envoi direct au prochain appui'))}</label>`);
+  if (o85) o85.insertAdjacentHTML('beforeend', `<label><input type="checkbox" id="img92" ${R92.img ? 'checked' : ''}> ${esc(t85('Image 3D du livre'))}</label><label><input type="checkbox" id="vrai379" ${partage379() ? 'checked' : ''}> ${esc(t85('Vraie couverture (usage privé)'))}</label><label><input type="checkbox" id="dir92" ${R92.direct ? 'checked' : ''}> ${esc(t85('Envoi direct au prochain appui'))}</label>`);
   const pv = document.createElement('div'); pv.className = 'pvw92'; pv.innerHTML = `<img class="pv92" id="pv92" alt=""><p class="s92">${esc(t85('Appui sur « Conseiller » : la feuille de partage s’ouvre directement (Messages, Mail…) avec le petit mot, le résumé et cette image. Appui long : cette fenêtre.'))}</p>`;
   const lab = [...box.querySelectorAll('label')].find(l => /Message/.test(l.textContent) && !l.querySelector('input')); (lab || box.querySelector('#txt85')).before(pv);
-  image92(b).then(f => { const im = $('#mbox #pv92'); if (im && f) im.src = URL.createObjectURL(f); else if (im) im.remove(); });
+  const voir = () => image92(b).then(f => { const im = $('#mbox #pv92'); if (im && f) im.src = URL.createObjectURL(f); else if (im) im.remove(); }); voir();
+  box.addEventListener('change', e => { if (e.target && e.target.id === 'vrai379') { regle379('scanly_partage379', e.target.checked); voir(); } });
   const save = () => { const n = $('#mbox #note85'), v = $('#mbox #vous85'), i = $('#mbox #img92'), d = $('#mbox #dir92');
     if (n) R92.set('note', n.value.trim()); if (v) R92.set('vous', v.checked); if (i) R92.set('img', i.checked); if (d) R92.set('direct', d.checked); };
   box.addEventListener('change', save); box.addEventListener('input', e => { if (e.target && e.target.id === 'note85') save(); });

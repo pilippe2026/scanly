@@ -30,12 +30,14 @@ function priv325() {
       ${host ? `<li>${t325('Toutes les pages publiées sous cette adresse partagent le même stockage du navigateur :')} <b data-no-i18n>${esc(host)}</b>. ${t325('N’y publiez pas d’autre site, ou utilisez un nom de domaine dédié.')}</li>` : ''}
     </ul>
     <div class="btns"><button type="button" class="btn s" id="pForget325" ${k || g || cl ? '' : 'disabled'}>${t325('Oublier les clés sur cet appareil')}</button></div>
+    ${reglages379()}
     <div class="sub97">${t325('Sites marchands')}</div>
-    <label class="chk"><input type="checkbox" id="pShop325" ${shopOn325() ? 'checked' : ''}> ${t325('Utiliser les images d’Amazon et d’E.Leclerc (couvertures et dos des livres)')}</label>
+    <label class="chk"><input type="checkbox" id="pShop325" ${shopOn325() ? 'checked' : ''} ${src379() ? 'disabled' : ''}> ${t325('Utiliser les images d’Amazon et d’E.Leclerc (couvertures et dos des livres)')}</label>
     <p class="hint">${t325('Désactivé par défaut : ces sites n’autorisent pas la récupération automatique de leurs images. Si vous l’activez, c’est sous votre responsabilité et pour votre usage personnel.')}</p>
     <p class="hint" id="pPrivMsg325" aria-live="polite"></p>`;
   const msg = s => { const m = w.querySelector('#pPrivMsg325'); if (m) m.textContent = s; };
   w.querySelector('#pPrivOpen325').addEventListener('click', () => openPrivacy325());
+  brancher379(w, msg);
   w.querySelector('#pShop325').addEventListener('change', e => {
     localStorage.setItem('scanly_shop325', e.target.checked ? '1' : '0');
     msg(e.target.checked ? t325('Images des sites marchands activées.') : t325('Images des sites marchands désactivées.'));
@@ -78,9 +80,9 @@ const OSS325 = [
 /* V3.77 : résumé court en tête, puis chaque point à déplier. À relire à CHAQUE version qui envoie, garde ou partage une donnée nouvelle. */
 const CONTACT377 = 'https://github.com/pilippe2026/scanly/issues';
 function privacyHTML325(en) {
-  const L = (fr, eng) => en ? eng : fr, src = SRC325.map(([n, u, d]) => `<li><a href="${u}" target="_blank" rel="noopener noreferrer">${n}</a> : ${L(d.fr, d.en)}</li>`).join('');
+  const L = (fr, eng) => en ? eng : fr, src = SRC325.filter(x => !src379() || x[0] !== 'Google Books').map(([n, u, d]) => `<li><a href="${u}" target="_blank" rel="noopener noreferrer">${n}</a> : ${L(d.fr, d.en)}</li>`).join('');
   const oss = OSS325.map(([n, u, lic, d]) => `<li><a href="${u}" target="_blank" rel="noopener noreferrer">${n}</a> (${lic}) : ${L(d.fr, d.en)}</li>`).join('');
-  const shop = shopOn325(), S = (t, h) => `<details><summary><h4>${t}</h4></summary>${h}</details>`, a = (u, t) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`;
+  const shop = shopOn325(), libre = src379(), S = (t, h) => `<details><summary><h4>${t}</h4></summary>${h}</details>`, a = (u, t) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`;
   return `<div class="pv325" data-no-i18n>
   <p class="v325">SCANIBOOK V${VERSION} · ${L('version bêta', 'beta version')}</p>
   <ul class="bref377">
@@ -104,7 +106,8 @@ function privacyHTML325(en) {
     <li>${L('Conditions de Google (API Gemini) : il faut avoir 18 ans ou plus. Avec l’offre gratuite, Google peut utiliser et faire relire par des personnes ce qui est envoyé pour améliorer ses produits ; pour les utilisateurs de l’Espace économique européen, de Suisse et du Royaume-Uni, seule l’offre payante est autorisée. Activez donc la facturation sur votre clé.', 'Google terms (Gemini API): you must be 18 or older. On the free tier, Google may use what you send, including human review, to improve its products; for users in the European Economic Area, Switzerland and the UK only paid services are allowed. So turn on billing for your key.')} ${a('https://ai.google.dev/gemini-api/terms', L('Lire les conditions', 'Read the terms'))}</li>
     <li>${L('Recherche vocale : c’est votre navigateur qui transforme la voix en texte. Selon l’appareil, il peut envoyer l’enregistrement à son éditeur (Apple, Google, Microsoft…). SCANIBOOK ne garde pas le son. « Écouter le résumé » utilise la voix de l’appareil ; certaines voix marchent aussi en ligne.', 'Voice search: your browser turns speech into text. Depending on the device, it may send the recording to its maker (Apple, Google, Microsoft…). SCANIBOOK keeps no sound. “Listen to the summary” uses the device’s voice; some voices also work online.')}</li>
     <li>${L('Sites marchands (Amazon, E.Leclerc) : ', 'Shops (Amazon, E.Leclerc): ')}<b>${shop ? L('activés par vous', 'turned on by you') : L('désactivés', 'off')}</b>. ${L('Ils ne sont utilisés pour les images de couverture et de dos que si vous les activez dans Paramètres › Confidentialité et sécurité.', 'They are used for cover and back images only if you turn them on in Settings › Privacy and security.')}</li>
-    <li>${L('« Conseiller un livre » et les listes partagées : l’envoi est fait par les applications de votre appareil, jamais par SCANIBOOK.', '“Recommend a book” and shared lists: your device’s own apps send them, never SCANIBOOK.')}</li>
+    <li>${L('Google Books : ', 'Google Books: ')}<b>${libre ? L('coupé (sources autorisées seulement)', 'off (authorised sources only)') : L('utilisé', 'in use')}</b>. ${L('Réglage « Sources autorisées seulement » dans Paramètres › Confidentialité et sécurité : ni Google Books, ni site marchand ; images prises seulement auprès de bibliothèques et de fonds ouverts.', 'Setting “Authorised sources only” in Settings › Privacy and security: no Google Books, no shops; images only from libraries and open collections.')}</li>
+    <li>${L('« Conseiller un livre » et les listes partagées : l’envoi est fait par les applications de votre appareil, jamais par SCANIBOOK.', '“Recommend a book” and shared lists: your device’s own apps send them, never SCANIBOOK.')} ${L('Les couvertures y sont dessinées par l’application, sauf si vous demandez les vraies.', 'Covers in them are drawn by the app unless you ask for the real ones.')}</li>
     <li>${L('Hébergement : l’application est servie par GitHub Pages (GitHub, Inc., États-Unis), qui peut enregistrer l’adresse IP des visiteurs pour sa sécurité.', 'Hosting: the app is served by GitHub Pages (GitHub, Inc., United States), which may log visitors’ IP addresses for security.')}</li>
   </ul>`)}
   ${S(L('4. Enfants et adolescents', '4. Children and teenagers'), `
@@ -144,7 +147,7 @@ if (typeof themes51 === 'function') {
     const th = T.find(t => t.k === 'set') || T[T.length - 1];
     const prep = async () => { if (typeof openSettings !== 'function') return; openSettings(); await new Promise(r => setTimeout(r, 400));
       const d = document.querySelector('#pPrivOpen325')?.closest('details'); if (d) d.open = true; (d || document.querySelector('#mbox'))?.scrollIntoView?.({block: 'nearest'}); await new Promise(r => setTimeout(r, 200)); };
-    if (th && !all.some(p => p.k325)) th.topics.unshift({k325: true, v: ['3.25', '3.77'], t: 'Confidentialité et sécurité', s: 'Vos données, vos clés, les sources',
+    if (th && !all.some(p => p.k325)) th.topics.unshift({k325: true, v: ['3.25', '3.77', '3.79'], t: 'Confidentialité et sécurité', s: 'Vos données, vos clés, les sources',
       kw: 'confidentialite vie privee securite rgpd donnees cle gemini jeton github amazon leclerc sources licence a propos csp',
       steps: [
         {x: 'Paramètres › Confidentialité et sécurité : vos livres restent sur l’appareil. « Confidentialité, sources et à propos » dit en quelques lignes ce qui est gardé, ce qui est envoyé et à qui. Touchez un titre pour le détail.', prep, sel: ['#pPrivOpen325', '#mbox']},

@@ -32,6 +32,7 @@ META_FIELDS.subtitle = 'sous-titre';
 function isbn10of80(i) { i = cleanIsbn(i); if (i.length === 10) return i; if (!/^978\d{10}$/.test(i)) return null;
   const c = i.slice(3, 12); let s = 0; for (let k = 0; k < 9; k++) s += (10 - k) * +c[k]; const d = (11 - s % 11) % 11; return c + (d === 10 ? 'X' : String(d)); }
 function imgOk80(url, ms = 7000) {
+  if (!srcOk379(url)) return Promise.resolve(false);
   return new Promise(res => { if (!url || !/^https:\/\//.test(url)) return res(false);
     const im = new Image(); let done = false; const end = v => { if (!done) { done = true; clearTimeout(t); im.onload = im.onerror = null; res(v); } };
     const t = setTimeout(() => end(false), ms);
@@ -66,7 +67,7 @@ const WEB80 = {calls: 0, off: false, why: ''};
    livre sont regroupées en une seule fiche web (webAsk328, js/88_v328.js). */
 async function geminiWeb80(prompt, task) {
   if (!cfg.key) throw new Error(t80('Clé API Gemini manquante (⚙ Paramètres)').replace('Gemini', IA.name()));
-  WEB80.calls++;
+  WEB80.calls++; if (src379()) prompt += SANS379;
   return typeof webAsk328 === 'function' ? webAsk328(prompt, task) : IA.web(task || 'web', prompt);
 }
 async function web80(b) {

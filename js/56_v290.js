@@ -62,7 +62,7 @@ async function cands87(b, add, opt = {}) {
 }
 /* recherche web IA : plusieurs couvertures possibles, adresses recopiées des pages */
 async function web87(b, add, opt = {}) {
-  if (!cfg.key || !navigator.onLine || typeof webPass86 !== 'function') return 0;
+  if (src379() || !cfg.key || !navigator.onLine || typeof webPass86 !== 'function') return 0;
   const D = desc86(b), S = sites86(b).join(', '); let n = 0; const ad = async (u, s) => { if (await add(u, s)) n++; };
   const bad = [...badSet87(b)].filter(u => /^https:/i.test(u)).slice(0, 6);
   let o = {}; try { o = await webPass86(`Trouve sur le web la PREMIÈRE DE COUVERTURE de ce livre : ${JSON.stringify(D)}.
@@ -99,14 +99,14 @@ async function open87(b) {
   const box = () => document.getElementById('cov87');
   const status = () => { const s = $('#st87'); if (!s) return;
     s.innerHTML = busy ? `<span class="spin"></span> ${esc(t87(webDone ? 'Recherche de la couverture sur le web (éditeur, auteur, libraires)…' : 'Recherche dans les bases de livres…'))} ${found.length ? '· ' + found.length + ' ' + esc(t87('proposition(s)')) : ''}`
-      : found.length ? esc(found.length + ' ' + t87('proposition(s) : touchez la bonne couverture.')) : esc(t87(cfg.key ? 'Aucune autre couverture trouvée. Photographiez la couverture ou retirez-la.' : 'Aucune autre couverture dans les bases. Ajoutez votre clé Gemini (Paramètres) pour chercher sur les sites des éditeurs et des libraires, ou photographiez la couverture.'));
-    const w = $('#w87'); if (w) { w.disabled = !!busy || !cfg.key; w.style.display = cfg.key ? '' : 'none'; } };
+      : found.length ? esc(found.length + ' ' + t87('proposition(s) : touchez la bonne couverture.')) : esc(t87(cfg.key || src379() ? 'Aucune autre couverture trouvée. Photographiez la couverture ou retirez-la.' : 'Aucune autre couverture dans les bases. Ajoutez votre clé Gemini (Paramètres) pour chercher sur les sites des éditeurs et des libraires, ou photographiez la couverture.'));
+    const w = $('#w87'); if (w) { w.disabled = !!busy || !cfg.key; w.style.display = cfg.key && !src379() ? '' : 'none'; } };
   const add = async (raw, src) => {
     if (gen !== CV87.gen || !box()) return false;
     const u = typeof cleanUrl86 === 'function' ? cleanUrl86(raw) : String(raw || ''); if (!u) return false;
     const k = key87(u); if (seen.has(k) || bad.has(k) || k === cur || others.has(k)) return false; seen.add(k);
     if (!await imgOk86(u) || gen !== CV87.gen || !box()) return false;
-    found.push({u, src}); const g = $('#g87');
+    found.push({u, src}); const g = $('#g87'); if (src === 'Google Books' && !$('#cov87 .g379')) g.insertAdjacentHTML('beforebegin', logo379());
     if (g) g.insertAdjacentHTML('beforeend', `<button type="button" class="c87-t" data-i87="${found.length - 1}"><img src="${esc(u)}" alt="" referrerpolicy="no-referrer"><span>${esc(String(src || 'web').slice(0, 40))}</span></button>`);
     status(); return true; };
   const web = async () => { if (webDone || !cfg.key) return; webDone = true; busy++; status(); try { await web87(b, add, {gen}); } finally { busy--; status(); } };

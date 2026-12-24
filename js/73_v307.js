@@ -67,6 +67,7 @@ JSON seulement : {"titre":"…","sous_titre":"… ou null","auteur":"…","serie
 
 /* raison de l'échec, lisible par l'utilisateur */
 function msg307(b) {
+  if (src379()) return '';
   if (!cfg.key) return t307('Recherche web impossible : ajoutez votre clé Gemini (Paramètres).');
   if (!navigator.onLine) return t307('Pas de connexion Internet.');
   const w = ID305.why, l = ID305.log[ID305.log.length - 1] || {};
