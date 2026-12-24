@@ -107,10 +107,11 @@ html[data-mode29=dark] .sheet29-b .si .i352{color:var(--gold)}`;
 })();
 
 /* ---------- Aide ---------- */
-if (typeof sujet51 === 'function') sujet51('order', {k352: true, v: ['3.52'], t: 'Barre du bas de la pièce', s: 'Annuler, rétablir, zoom, vue, outils',
+if (typeof sujet51 === 'function') sujet51('order', {k352: true, v: ['3.52', '3.74'], t: 'Barre du bas de la pièce', s: 'Annuler, rétablir, zoom, vue, outils',
   kw: 'barre bas annuler retablir zoom vue outils origine photos remettre parametres corbeille supprimer icones',
   steps: [
     {x: 'En bas de la pièce 3D : ↶ Annuler, ↷ Rétablir, le Zoom (touchez le pourcentage pour tout voir), Vue (angle, nuit, tranches photo) et Outils (sélection, ranger, imports, image).', sel: ['#camBar']},
-    {x: '« Remettre comme sur les photos » a quitté cette barre : il est dans Paramètres › Bibliothèque › Rangement. Choisissez le meuble (ou tous), puis touchez le bouton ; ↶ annule.', prep: () => { try { openSettings(); const d = document.querySelector('#mbox details[data-k="v97lib"]'); if (d) d.open = true; } catch (e) {} }, sel: ['#pOrigBtn352', '#mbox']},
+    {x: 'Sur un iPhone tenu à l’horizontale aussi, ↶ et ↷ restent dans la barre du bas de la pièce.', sel: ['#bUndo', '#camBar']},
+    {x: '« Remettre comme sur les photos » a quitté cette barre : il est dans Paramètres › Bibliothèque › Rangement. Choisissez le meuble (ou tous), puis touchez le bouton ; ↶ annule.', prep: () => settings51('#pOrigBtn352'), sel: ['#pOrigBtn352', '#mbox']},
     {x: 'Dans la fiche d’un livre sur iPhone, « Supprimer » est le bouton corbeille rouge en bas à droite ; « Suivant › » enregistre puis ouvre le livre suivant.', prep: () => { try { closeModal(); } catch (e) {} }, sel: ['#bDel', '#tabs29', '#camBar']}
   ]});

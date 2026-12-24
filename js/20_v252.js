@@ -103,7 +103,9 @@ const fp52 = (b, force) => JSON.stringify([b.title, b.author, b.isbn, cov360(b),
 const OLDFP360 = new Map();
 function oldFp360(s) { if (typeof s !== 'string' || !s.includes('"data:')) return s; let r = OLDFP360.get(s);
   if (r === undefined) { r = s; try { const a = JSON.parse(s); if (typeof a[3] === 'string' && a[3].startsWith('data:')) { a[3] = 'img:' + a[3].length; r = JSON.stringify(a); } } catch (e) {} OLDFP360.set(s, r); } return r; }
-const validated360 = b => !!b.reviewValidated && oldFp360(b.reviewValidated) === fp52(b);
+// V3.74 : une image enregistrée ou une tranche dessinée en arrière-plan ne fait plus revenir une alerte validée ; une couverture perdue, oui
+const sameBut374 = (s, t) => { if (s === t) return true; try { const a = JSON.parse(s), b = JSON.parse(t); if (a[3] && !b[3]) return false; a[3] = b[3] = a[7] = b[7] = 0; return JSON.stringify(a) === JSON.stringify(b); } catch (e) { return false; } };
+const validated360 = b => !!b.reviewValidated && sameBut374(oldFp360(b.reviewValidated), fp52(b));
 reviewFingerprint18 = function (b) { return fp52(b, true); }; // « Valider » : index reconstruit (la fiche vient peut-être d'être modifiée)
 reviewReasons18 = function (b) {
   if (reviewCache18.has(b.id)) return reviewCache18.get(b.id); if (b.wish) return [];

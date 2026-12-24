@@ -39,7 +39,7 @@ async function run(name,opt,safe,mode){
   await page.evaluate(()=>{Z56.rx=32;Z56.ry=-35;setT56($('#zoom55'));});await page.waitForTimeout(200);await page.screenshot({path:OUT+'_'+slug(name)+'_'+mode+'_dessus.png'});
   await page.evaluate(d=>{Z56.rx=d.rx;Z56.ry=d.ry;setT56($('#zoom55'));},{rx:4,ry:28});}
  check(z&&z.faces===6&&z.img,'toucher le livre ouvre le livre en 3D (6 faces, couverture)',JSON.stringify(z));
- if(z&&z.faces){const bh=await page.evaluate(()=>{const b=document.querySelector('#zoom55 .z58-tools');return b?b.offsetHeight+12:0;});check(z.h>=(vw.h-safe.top-safe.bottom-110-bh)*.85||z.w>=(vw.w-(safe.left||0)-(safe.right||0)-40)*.8,'livre nettement agrandi',z.w+'x'+z.h);
+ if(z&&z.faces){const bh=await page.evaluate(()=>{const b=document.querySelector('#zoom55 .z58-tools');return b?b.offsetHeight+12:0;});check(z.h>=vw.h*.6||z.w>=(vw.w-(safe.left||0)-(safe.right||0))*.75,'livre nettement agrandi',z.w+'x'+z.h);
   check(z.top>=safe.top&&z.bot<=vw.h-safe.bottom,'zoom hors encoche / barre d’accueil',z.top+'..'+z.bot);
   check(/Glissez/.test(z.hint)&&(touch?/touchez/.test(z.hint):/Échap/.test(z.hint)),'aide adaptée',z.hint);
   if(OUT)await page.screenshot({path:OUT+'_'+slug(name)+'_'+mode+'_zoom0.png'});

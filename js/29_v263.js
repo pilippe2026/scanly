@@ -145,7 +145,7 @@ if (typeof themes51 === 'function') {
     const tp = all.find(p => (p.steps || []).some(s => s.s62)) || all.find(p => /outils barre tranche/.test(p.kw || '')) || all.find(p => /zoom3d/.test(p.kw || ''));
     if (tp && tp.steps && !tp.steps.some(s => s.s63)) {
       tp.steps = tp.steps.filter(s => !s.s62);   // le bouton du bas de la fiche n'existe plus
-      tp.steps.push({s63: true, x: 'Tout se fait dans le livre 3D : la rubrique « Tranche photographiée » n’est plus dans la fiche. En haut, ‹ et › passent au livre précédent ou suivant. Les messages de l’IA (lecture de la tranche, proposition, livre non reconnu) s’affichent juste au-dessus de « Tranche » et « Couverture ». En sortant d’un outil, vous revenez au livre 3D, sur la même face.',
+      tp.steps.push({s63: true, x: 'Tout se fait dans le livre 3D : la rubrique « Tranche photographiée » n’est plus dans la fiche. En haut, ‹ et › passent au livre précédent ou suivant. Les messages de l’IA (lecture de la tranche, proposition, livre non reconnu) s’affichent juste au-dessus de « Tranche » et « Couverture ». En sortant d’un outil, vous revenez à la fiche du livre.',
         prep: async () => { if (typeof zoom61 === 'function') await zoom61(); else { await fiche51('#b3v'); try { openZoom55(); } catch (e) {} await wait51(200); } },
         sel: ['#zoom55 .z63-top', '#zoom55 .z58-tools', '#drawer']});
       tp.steps.push({s63: true, x: 'Dans chaque outil (agrandir, détourage, redresser, séparer, photo d’origine, couverture, dos du livre, rescanner une zone), ‹ et › en haut de la fenêtre passent aussi au livre précédent ou suivant.',

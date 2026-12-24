@@ -24,7 +24,7 @@ let run=async function(name,opt){
  const I=f.inSec;check(I.eTitle==='info'&&I.eIsbn==='info'&&I.eSeries==='info'&&I.eType==='edit78'&&I.ePub==='edit78'&&I.ePrice==='edit78'&&I.eStatus==='reading27'&&I.eRead==='reading27'&&I.eCase==='place'&&I.eFmt==='place','champs dans la bonne rubrique',JSON.stringify(I));
  check(f.ref,'lien Notice BnF gardé');
  if(OUT)await page.screenshot({path:OUT+'/fiche_'+name+'.png'});
- const tap=async(sel)=>{const r=await page.evaluate(s=>{const el=$(s);if(!el.closest('#zoom55'))el.scrollIntoView({block:'center'});const e=el.getBoundingClientRect();return {x:e.left+e.width/2,y:e.top+e.height/2};},sel);if(touch)await page.touchscreen.tap(r.x,r.y);else await page.mouse.click(r.x,r.y);await page.waitForTimeout(500);};
+ const tap=async(sel)=>{const r=await page.evaluate(s=>{const el=$(s);el.scrollIntoView({block:el.closest('#zoom55')?'nearest':'center'});const e=el.getBoundingClientRect();return {x:e.left+e.width/2,y:e.top+e.height/2};},sel);if(touch)await page.touchscreen.tap(r.x,r.y);else await page.mouse.click(r.x,r.y);await page.waitForTimeout(500);};
  await tap('#b3v');
  const z=await page.evaluate(()=>{const o=$('#zoom55.on');if(!o)return null;const st=o.querySelector('.z56-stage').getBoundingClientRect();
   return {tabs:[...o.querySelectorAll('.z60-tab')].map(t=>t.dataset.grp60),clip:[...o.querySelectorAll('.z60-tab span')].filter(s=>s.scrollWidth>s.clientWidth+1).map(s=>s.textContent),
@@ -46,7 +46,7 @@ let run=async function(name,opt){
  check(!e2.zoom&&e2.drawer,'après l’outil de notice : on reste sur la fiche',JSON.stringify(e2));
  await tap('#b3v');await tap('#zoom55 .z60-tab[data-grp60="cover"]');await tap('#zoom55 .z60-item[data-t58="bCoverOpen"]');await page.waitForTimeout(500);
  await page.evaluate(()=>closeModal());await page.waitForTimeout(1300);
- check(await page.evaluate(()=>Z55.open),'outil de couverture : retour au livre 3D (inchangé)');
+ check(await page.evaluate(()=>!Z55.open&&$('#drawer').classList.contains('on')),'outil de couverture : retour à la fiche (V2.91)');
  await page.evaluate(()=>closeZoom55());await page.waitForTimeout(200);
  await page.evaluate(()=>{const t=$('#toast');if(t)t.classList.remove('on');});await tap('#tap78');if(!await page.evaluate(()=>Z55.open)){await page.waitForTimeout(800);await tap('#tap78');}check(await page.evaluate(()=>Z55.open),'toucher le texte ouvre le livre 3D');
  await page.evaluate(()=>closeZoom55());

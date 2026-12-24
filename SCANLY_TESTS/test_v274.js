@@ -81,7 +81,7 @@ const metrics=async cdp=>{const m=await cdp.send('Performance.getMetrics');const
   // 9. aide et visite guidée
   const h=await page.evaluate(()=>{const t=themes51().flatMap(x=>x.topics).find(p=>p.s74);return t?{v:t.v,n:t.steps.length,ok:t.steps.some(s=>/V2\.74/.test(s.x))}:null;});
   check(h&&h.v.includes('2.74')&&h.ok,'aide : rubrique « Affichage de la pièce 3D » mise à jour (V2.74)',JSON.stringify(h));
-  check(/Économie/.test(await page.evaluate(()=>steps41().find(s=>s.t==='Profil et paramètres')?.x||'')),'visite guidée mise à jour');
+  check(await page.evaluate(()=>themes51().flatMap(t=>t.topics).some(p=>p.steps.some(s=>/Économie/.test(s.x)))),'aide « ? » : mode Économie expliqué');
   check(!T.errors.length,'aucune erreur JavaScript',T.errors.join(' | '));
   await T.close();
  }

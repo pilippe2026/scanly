@@ -55,7 +55,7 @@ async function run(name,opt,safe){
  const fi=await page.evaluate(()=>({on:!!$('#zoom55.on'),t:$('#eTitle').value}));
  check(!fi.on&&fi.t==='Titre sûr','« Vérifier et enregistrer » : retour à la fiche pré-remplie',JSON.stringify(fi));
  await page.evaluate(()=>{bookDirty=false;openBook(NAV.list[0],false,true);});await page.waitForTimeout(400);
- // outils : retour au livre 3D à la sortie
+ // outils : retour à la fiche à la sortie (V2.91, choix de l'utilisateur)
  await open();await page.evaluate(()=>{Z56.ry=100;setT56($('#zoom55'));});
  for(const [grp,id,kind] of [['spine','bLoupe','loupe'],['spine','bQuad','quad'],['spine','bSplit','split'],['cover','bCoverOpen','cover'],['cover','bBackOpen','back']]){
   if(!await page.evaluate(()=>!!$('#zoom55.on'))){await open();}
@@ -64,16 +64,17 @@ async function run(name,opt,safe){
   check(has&&m.modal&&!m.zoom&&m.nav,'outil « '+id+' » : ouvert, avec livre précédent / suivant',JSON.stringify(m));
   if(OUT&&kind==='cover')await page.screenshot({path:OUT+'_'+slug(name)+'_4_outil_couverture.png'});
   await page.evaluate(()=>{modalLeaveGuard=null;const x=$('#mbox [data-close]');if(x)x.click();else closeModal();});await page.waitForTimeout(800);
-  const back=await page.evaluate(()=>({zoom:!!$('#zoom55.on'),ry:Math.round(Z56.ry),modal:$('#modal').classList.contains('on')}));
-  check(back.zoom&&!back.modal&&back.ry===100,'sortie de « '+id+' » : retour au livre 3D, même face',JSON.stringify(back));
+  const back=await page.evaluate(()=>({zoom:!!$('#zoom55.on'),fiche:$('#drawer').classList.contains('on')&&!!$('#b3v'),modal:$('#modal').classList.contains('on')}));
+  check(!back.zoom&&!back.modal&&back.fiche,'sortie de « '+id+' » : retour à la fiche',JSON.stringify(back));
  }
- // navigation dans un outil puis sortie : livre 3D du nouveau livre
+ // navigation dans un outil puis sortie : fiche du nouveau livre
+ await open();
  await tapSel('#zoom55 .z60-tab[data-grp60="cover"]');await tapSel('#zoom55 .z60-item[data-t58="bCoverOpen"]');await page.waitForTimeout(400);
  await page.evaluate(()=>$('#toolNext').click());await page.waitForTimeout(500);
  const nx=await page.evaluate(()=>({cur:NAV.cur,i:NAV.list.indexOf(NAV.cur),modal:$('#modal').classList.contains('on'),h:$('#mbox h3')?.textContent}));
  check(nx.i===1&&nx.modal,'outil Couverture : › passe au livre suivant',JSON.stringify(nx));
  await page.evaluate(()=>{modalLeaveGuard=null;$('#mbox [data-close]').click();});await page.waitForTimeout(800);
- L=await lay();check(L&&/2 \/ 3/.test(L.pos),'sortie après navigation : livre 3D du livre affiché',L&&L.pos);
+ const af=await page.evaluate(()=>({zoom:!!$('#zoom55.on'),i:NAV.list.indexOf(NAV.cur),same:$('#eTitle').value===(books.find(b=>b.id===NAV.cur).title||'')}));check(!af.zoom&&af.i===1&&af.same,'sortie après navigation : fiche du livre affiché',JSON.stringify(af));await open();
  // fermer la vue 3D : on reste sur la fiche (pas de retour intempestif)
  await page.keyboard.press('Escape');await page.waitForTimeout(300);
  await page.evaluate(()=>{const b=books.find(x=>x.id===NAV.cur);openCoverTool(b);});await page.waitForTimeout(300);await page.evaluate(()=>{modalLeaveGuard=null;closeModal();});await page.waitForTimeout(800);

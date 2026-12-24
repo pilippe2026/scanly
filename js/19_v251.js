@@ -23,8 +23,7 @@ async function settings51(id) {
   el.scrollIntoView({block: 'center'}); await wait51(380);
 }
 async function addSheet51() {
-  if (tabs51()) { openAdd29(); H51.modal = true; await wait51(380); return; }
-  if (!vis41('#fabCam') && vis41('#fabMenu')) { $('#fab').classList.add('open'); H51.fab = true; await wait51(320); } // iPhone à l'horizontale : bouton +
+  if (typeof openAdd29 === 'function') { openAdd29(); H51.modal = true; await wait51(380); return; } // V3.74 : la même fenêtre « Ajouter » partout (iPhone à l'horizontale, iPad, Mac et PC aussi)
 }
 async function tb51() { // barre des vues repliée (iPhone à l'horizontale) : on la déplie
   if (vis41(['#viewCompact19', '#viewSeg']) || !vis41('#tbToggle')) return;
@@ -33,7 +32,7 @@ async function tb51() { // barre des vues repliée (iPhone à l'horizontale) : o
 async function fiche51(id) {
   const b = books.find(x => !x.wish && !x.unknown) || books.find(x => !x.wish) || books[0]; if (!b) return;
   openBook(b.id); H51.drawer = true; await wait51(120);
-  const el = $(id); if (!el) return; const d = el.closest('details'); if (d && !d.open) { d.open = true; H51.fsec = d; }
+  const el = $(id); if (!el) { await wait51(380); return; } const d = el.closest('details'); if (d && !d.open) { d.open = true; H51.fsec = d; }
   el.scrollIntoView({block: 'center'}); await wait51(380);
 }
 async function dd51(sel) {
@@ -43,13 +42,23 @@ async function dd51(sel) {
 async function view51(v) { try { setView(v); } catch (e) {} await wait51(150); }
 function closeOpened51() {
   $$('.ddw.open').forEach(w => w.classList.remove('open'));
-  if (H51.fab) { H51.fab = false; $('#fab').classList.remove('open'); }
+  if (H51.fiche312) { localStorage.setItem('scanly_fiche312', H51.fiche312); H51.fiche312 = null; apply312(); if (typeof RD327 !== 'undefined') RD327.edit = null; }
   if (H51.tb) { H51.tb = false; document.body.classList.remove('tbopen'); $('#tbToggle').textContent = '▾'; }
   if (H51.fsec) { H51.fsec.open = false; H51.fsec = null; }
+  // V3.74 : une fiche, une fenêtre ou le livre 3D ouverts par une étape se referment aussi (avant, la fiche restait devant les sujets suivants)
+  const S = H51.save; try { if (S && !S.zoom && typeof Z55 !== 'undefined' && Z55.open) closeZoom55(); } catch (e) {}
+  if (S && !S.drawer && $('#drawer').classList.contains('on')) H51.drawer = true;
+  if (S && !S.modal && $('#modal').classList.contains('on')) H51.modal = true;
   if (H51.drawer) { H51.drawer = false; try { bookDirty = false; closeDrawer(); } catch (e) {} }
   if (H51.modal) { H51.modal = false; try { closeModal(); } catch (e) {} }
 }
-async function prep51(s) { await wait51(0); closeOpened51(); if (s.prep) await s.prep(); } // hors du clic en cours (qui refermerait menus et barres)
+async function prep51(s) { await wait51(0);
+  const el = !s.prep && s.sel && vis41(s.sel); if (el && el.closest('#drawer.on, #modal.on, #zoom55.on, .ddw.open')) return; // V3.74 : étape suivante au même endroit : il reste ouvert
+  closeOpened51();
+  if (s.prep) return s.prep();
+  const L = [].concat(s.sel || []), f = L.includes('#dBody') ? L[0] : L.find(x => typeof x === 'string' && x.startsWith('#dBody ')); if (f && !vis41(s.sel)) await fiche51(f); // V3.74 : l'étape parle de la fiche : on l'ouvre
+  if (s.sel && !vis41(s.sel) && L.some(x => /viewSeg|viewCompact19|filtersOpen19/.test(x))) await tb51(); // V3.74 : cible dans la barre des vues repliée
+} // hors du clic en cours (qui refermerait menus et barres)
 
 /* ---------- Les sujets, par thème ---------- */
 const DD51 = {
@@ -135,11 +144,11 @@ function themesBase51() {
           {x: 'L’onglet Prêts liste tous les prêts en cours ; un point rouge signale un retard.', sel: '#tabs29 [data-tab="loan"]', need: true},
           {x: 'Au démarrage, un message signale les prêts en retard : ouvrez l’onglet « Prêts » pour les relancer.', sel: ['#tabs29 [data-tab="loan"]', '[data-n355="loan"]']}]},
       {t: 'Liste de souhaits', s: 'Les livres que vous voulez', kw: 'souhait envie acheter cadeau wishlist fantome',
-        steps: [{x: 'Notez les livres que vous voulez, avec une priorité. Dans la pièce, le menu Vue › Souhaits les montre en livres fantômes.', prep: async () => { await view51('wish'); if (!tabs51()) await tb51(); }, sel: ['#tabs29 [data-tab="wish"]', '#viewSeg [data-v="wish"]', '#viewCompact19']}]},
+        steps: [{x: 'Notez les livres que vous voulez, avec une priorité. Dans la pièce, le menu Vue › Souhaits les montre en livres fantômes.', prep: async () => { await view51('wish'); if (!tabs51()) await tb51(); }, sel: ['#tabs29 [data-tab="wish"]', '#viewSeg [data-v="wish"]', '#viewCompact19', '#v-wish']}]},
       {t: 'Séries et tomes manquants', s: 'Compléter vos collections', kw: 'serie tome manquant collection bd manga parution',
         steps: [{x: 'La vue Séries regroupe les tomes et signale ceux qui manquent. L’IA peut aussi vérifier chaque semaine les nouveaux tomes parus.', prep: async () => { await view51('series'); await tb51(); }, sel: ['#viewSeg [data-v="series"]', '#viewCompact19']}]},
       {t: 'Tableau de bord', s: 'Statistiques de la bibliothèque', kw: 'statistiques tableau bord chiffres valeur doublons',
-        steps: [{x: 'Les chiffres de votre bibliothèque : nombre de livres, valeur estimée, lectures par année, prêts, doublons…', prep: async () => { await view51('dash'); await tb51(); }, sel: ['#viewSeg [data-v="dash"]', '#viewCompact19']}]}
+        steps: [{x: 'Les chiffres de votre bibliothèque : nombre de livres, valeur estimée, lectures par année, prêts, doublons…', prep: async () => { await view51('dash'); await tb51(); }, sel: ['#viewSeg [data-v="dash"]', '#viewCompact19', '#v-dash']}]}
     ]},
     {k: 'look', ic: '🎨', t: 'Apparence', topics: [
       {t: 'Changer de décor', s: 'Salon, loft, grande bibliothèque…', kw: 'decor univers theme ambiance piece fond',
@@ -241,13 +250,15 @@ function startTopic51(id) {
   const [k, j] = String(id).split('.'), th = (H51.data || themes51()).find(x => x.k === k), tp = th && th.topics[+j]; if (!tp) return;
   closeHelp51();
   if (!H51.save) { let sec = null; try { sec = localStorage.getItem('scanly_setsec29'); } catch (e) {}
-    H51.save = {view: ($('.view.on')?.id || 'v-lib').slice(2), tab: typeof tab29 !== 'undefined' ? tab29 : null, sec}; }
+    H51.save = {view: ($('.view.on')?.id || 'v-lib').slice(2), tab: typeof tab29 !== 'undefined' ? tab29 : null, sec,
+      drawer: $('#drawer').classList.contains('on'), modal: $('#modal').classList.contains('on'), zoom: typeof Z55 !== 'undefined' && !!Z55.open}; }
   if (!$('#v-lib')?.classList.contains('on')) try { setView('lib'); } catch (e) {}
   const steps = tp.steps.filter(s => !s.need || vis41(s.sel)).map(s => ({...s, t: s.t || tp.t}));
   TUTO41.topic = {t: tp.t, theme: th.t, id}; TUTO41.steps = steps; go41(0);
 }
 function endTopic51(back) {
   closeOpened51(); const S = H51.save; H51.save = null;
+  if (S && typeof OUT49 !== 'undefined' && OUT49.saved) OUT49.saved.view = S.view; // V3.74 : la fiche refermée ne ramène plus à la vue de l'étape
   if (S) { try { const cur = ($('.view.on')?.id || 'v-lib').slice(2); if (cur !== S.view) setView(S.view); if (S.tab && typeof setTab29 === 'function') setTab29(S.tab); } catch (e) {}
     try { if (S.sec == null) localStorage.removeItem('scanly_setsec29'); else localStorage.setItem('scanly_setsec29', S.sec); } catch (e) {} }
   if (back) openHelp51();

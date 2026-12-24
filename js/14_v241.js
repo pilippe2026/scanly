@@ -93,7 +93,8 @@ async function go41(i) {
   if (tp && typeof prep51 === 'function') { o.classList.add('on'); try { await prep51(s); } catch (e) { console.warn('SCANIBOOK aide', e); } if (tok !== TUTO41.tok) return; }
   o.querySelector('#t41Off').checked = tutoPref41() === 'off'; o.classList.add('on'); // visible avant la mesure de la fiche
   let el = s.sel ? vis41(s.sel) : null;
-  if ((s.room || s.grip) && $('#unit .book') && typeof zoomToBox === 'function') {
+  const surBarre = s.room && el && !el.closest('#unit') && !el.contains($('#unit')); // V3.74 : l'étape montre une barre ou un bouton : le halo va sur lui, pas sur les livres
+  if ((s.room || s.grip) && !surBarre && $('#unit .book') && typeof zoomToBox === 'function') {
     // zoom réel de la pièce sur le détail (premiers livres de l'étagère 1, ou le rond et sa plaquette)
     if (!TUTO41.view) TUTO41.view = {...VIEW, cam: CAM.view, camLS: localStorage.getItem('scanly_cam')};
     try { const g = $('#unit .rowgrp'), els = s.grip ? [...(g ? g.querySelectorAll('.book') : [])].slice(0, 3) : [...$$('#unit .book')].slice(0, 6);
@@ -116,6 +117,7 @@ async function go41(i) {
       place41({left: ax + (r.left - ax) * kk, right: ax + (r.right - ax) * kk, top: ay + (r.top - ay) * kk, bottom: ay + (r.bottom - ay) * kk}, 8);
     } else place41(null);
   }
+  TUTO41.pret = tok; // V3.74 : étape en place (les tests n'attendent plus un délai fixe)
   o.classList.add('on'); document.documentElement.classList.add('t354'); card.focus({preventScroll: true}); // V3.54 : t354 = visite à l'écran (la pastille ↶ s'efface)
 }
 function running41(on) { try { if (on) sessionStorage.setItem('scanly_tuto41_run', '1'); else sessionStorage.removeItem('scanly_tuto41_run'); localStorage.setItem('scanly_tuto41_run', on ? String(Date.now()) : ''); } catch (e) {} }

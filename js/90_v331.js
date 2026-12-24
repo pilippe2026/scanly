@@ -91,5 +91,5 @@ function trierTout331(root) { for (const s of (root || document).querySelectorAl
 if (typeof sujet51 === 'function') sujet51('order', {k331: true, v: ['3.31'], t: 'Listes de choix par ordre alphabétique', s: 'Type, genre, format, statut, auteur, meuble…',
   kw: 'ordre alphabetique trier tri liste choix type genre format statut auteur meuble etiquette menu deroulant',
   steps: [
-    {x: 'Toutes les listes de choix (type, genre, format, statut, auteur, meuble, étiquette) sont classées par ordre alphabétique, sans tenir compte des accents ni des majuscules : « À lire » se range avec les A.', sel: ['#fGenre', '#fAuthor', '#fStatus']},
+    {x: 'Toutes les listes de choix (type, genre, format, statut, auteur, meuble, étiquette) sont classées par ordre alphabétique, sans tenir compte des accents ni des majuscules : « À lire » se range avec les A.', prep: tb51, sel: ['#fGenre', '#fAuthor', '#fStatus', '#filtersOpen19']},
     {x: 'Les entrées spéciales restent à leur place : « Tous… », « Aucun » ou « Non rangé » en haut, « Autre » et « ＋ Nouveau… » en bas. Les listes qui ont un ordre logique (tri, années, priorité, taille du livre) ne changent pas.', sel: ['#fSort']}]});

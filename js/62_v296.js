@@ -69,8 +69,13 @@ async function act96(k) {
     await saveBook(b);
     renderAll(); NAV.list = L; openBook(id, false, true);
     if (k === 'apply') (async () => { // complète ensuite (éditeur, ISBN, couverture…) sans faire attendre
+      // V3.74 : la recherche travaille sur une copie ; si vous avez touché ↶ ou modifié la fiche entre-temps, rien n'est écrasé
+      const S = x => JSON.stringify(x), t = {...b, ai84: {...b.ai84}}, av = {...t};
+      try { await enrich(t); } catch (e) {}
+      if (!books.includes(b) || b.title !== av.title || !(b.ai84 && b.ai84.applied)) return;
+      const neuf = Object.keys(t).filter(k => S(t[k]) !== S(av[k]) && S(b[k]) === S(av[k])); if (!neuf.length) return;
       const J = typeof J70 !== 'undefined' ? J70.J : null; if (J) J.suspend++; // automatique : pas une étape de ↶
-      try { await enrich(b); if (books.includes(b)) await saveBook(b); } catch (e) {} finally { if (J) J.suspend--; }
+      try { neuf.forEach(k => { b[k] = t[k]; }); await saveBook(b); } catch (e) {} finally { if (J) J.suspend--; }
       if (NAV.cur === id && !bookDirty && $('#drawer').classList.contains('on')) { renderAll(); openBook(id, false, true); } })();
     return toast(k === 'apply' ? t96('Proposition appliquée.') + ' ↶ ' + t96('pour annuler') : t96('Proposition ignorée.'), 2500);
   }

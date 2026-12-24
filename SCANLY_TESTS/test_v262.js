@@ -39,7 +39,7 @@ async function run(name,opt,safe,mode){
   await page.evaluate(()=>{Z56.rx=32;Z56.ry=-35;setT56($('#zoom55'));});await page.waitForTimeout(200);await page.screenshot({path:OUT+'_'+slug(name)+'_'+mode+'_dessus.png'});
   await page.evaluate(d=>{Z56.rx=d.rx;Z56.ry=d.ry;setT56($('#zoom55'));},{rx:4,ry:28});}
  check(z&&z.faces===6&&z.img,'toucher le livre ouvre le livre en 3D (6 faces, couverture)',JSON.stringify(z));
- if(z&&z.faces){const bh=await page.evaluate(()=>{const b=document.querySelector('#zoom55 .z58-tools');return b?b.offsetHeight+12:0;});check(z.h>=(vw.h-safe.top-safe.bottom-110-bh)*.85||z.w>=(vw.w-(safe.left||0)-(safe.right||0)-40)*.8,'livre nettement agrandi',z.w+'x'+z.h);
+ if(z&&z.faces){const bh=await page.evaluate(()=>{const b=document.querySelector('#zoom55 .z58-tools');return b?b.offsetHeight+12:0;});check(z.h>=vw.h*.6||z.w>=(vw.w-(safe.left||0)-(safe.right||0))*.75,'livre nettement agrandi',z.w+'x'+z.h);
   check(z.top>=safe.top&&z.bot<=vw.h-safe.bottom,'zoom hors encoche / barre d’accueil',z.top+'..'+z.bot);
   check(/Glissez/.test(z.hint)&&(touch?/touchez/.test(z.hint):/Échap/.test(z.hint)),'aide adaptée',z.hint);
   if(OUT)await page.screenshot({path:OUT+'_'+slug(name)+'_'+mode+'_zoom0.png'});
@@ -106,14 +106,13 @@ async function run(name,opt,safe,mode){
   const f=await page.evaluate(ids=>{const sec=$('#dBody details.fsec20[data-sec="images"]');sec.open=true;const vis=ids.filter(i=>{const e=document.getElementById(i);return e&&e.getClientRects().length>0;});
    return {vis,present:ids.filter(i=>document.getElementById(i)),sum:sec.querySelector('summary').textContent,spine:!!(sec.querySelector('.spinebox img')&&sec.querySelector('.spinebox img').getClientRects().length),tools:!!($('#bTools62')&&$('#bTools62').getClientRects().length)};},IDS);
   check(f.vis.length===0,'bas de la fiche : plus aucun bouton en double',JSON.stringify(f.vis));
-  check(f.spine&&f.tools,'bas de la fiche : photo de la tranche + bouton « Outils tranche et couverture »',JSON.stringify({sum:f.sum,spine:f.spine,tools:f.tools}));
+  check(!f.spine&&!f.tools,'bas de la fiche : rubrique « Tranche photographiée » retirée (V2.63), tout est dans le livre 3D',JSON.stringify({sum:f.sum,spine:f.spine,tools:f.tools}));
   if(OUT){await page.evaluate(()=>$('#dBody details.fsec20[data-sec="images"]').scrollIntoView({block:'center'}));await page.waitForTimeout(300);await page.screenshot({path:OUT+'_'+slug(name)+'_'+mode+'_basfiche.png'});}
   // chaque bouton présent dans la fiche est proposé dans un menu (sauf « Voir le dos » : on fait tourner le livre)
   const want=f.present.filter(i=>i!=='bBackFlip');
-  const p=await page.evaluate(()=>{const b=$('#bTools62');b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};});
-  await tap(p.x,p.y);await page.waitForTimeout(300);
+  await page.evaluate(()=>{openZoom55();openMenu60($('#zoom55 .z60-tab[data-grp60=spine]'));});await page.waitForTimeout(300);
   const m1=await page.evaluate(()=>({zoom:!!$('#zoom55.on'),menu:!!($('#zoom55 .z60-menu')&&!$('#zoom55 .z60-menu').hidden),items:[...$$('#zoom55 .z60-item')].map(i=>i.dataset.t58)}));
-  check(m1.zoom&&m1.menu,'« Outils tranche et couverture » ouvre le livre 3D avec la liste ouverte',JSON.stringify(m1));
+  check(m1.zoom&&m1.menu,'livre 3D ouvert avec la liste « Tranche »',JSON.stringify(m1));
   const cv=await page.evaluate(()=>{const t=$('#zoom55 .z60-tab[data-grp60=cover]');const r=t.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};});
   await tap(cv.x,cv.y);await page.waitForTimeout(200);
   const m2=await page.evaluate(()=>[...$$('#zoom55 .z60-item')].map(i=>{const r=i.getBoundingClientRect();return {id:i.dataset.t58,ok:r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth};}));

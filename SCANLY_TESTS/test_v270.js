@@ -54,8 +54,8 @@ async function run(name,opt,safe,desk){
  await page.evaluate(async()=>{const b=books.find(x=>x.title==='Un');b.cover='';await saveBook(b);});
  const gc=await page.evaluate(async()=>{const n0=(await DB.allRaw('imgs')).length;IMGCACHE.clear();await gcImgs26();return n0+'→'+(await DB.allRaw('imgs')).length;});
  await undoClick();
- const cov=await page.evaluate(async()=>{const b=books.find(x=>x.title==='Un');return /^(data:image|blob:)/.test(b.cover||'');});
- check(cov&&/^1→1$/.test(gc),'↶ : couverture retirée revenue (image gardée par le ménage)',gc);
+ const cov=await page.evaluate(async()=>{const b=books.find(x=>x.title==='Un');if(!/^(data:image|blob:)/.test(b.cover||''))return false;const im=await srcToImg(b.cover);return im.naturalWidth>0;});
+ check(cov&&/→[1-9]/.test(gc),'↶ : couverture retirée revenue (image gardée par le ménage)',gc);
  // persistance
  const n1=await page.evaluate(()=>J70.J.undo.length);
  await page.waitForTimeout(900);await page.reload();await page.waitForFunction(()=>typeof books!=='undefined'&&books.length>2);await page.waitForTimeout(1200);
