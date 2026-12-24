@@ -67,7 +67,7 @@ const layers=async page=>{const cdp=await page.context().newCDPSession(page);awa
   const r=await page.evaluate(()=>{const oldFP=b=>JSON.stringify([b.title,b.author,b.isbn,b.cover,b.scanConfidence??b.confidence,b.series,b.volume,b.spineImg?.length,books.filter(o=>o.id!==b.id&&!o.wish&&sameEdition18(o,b)).length]);
    books.slice(0,100).forEach(b=>b.reviewValidated=oldFP(b));
    const oldR=b=>{if(b.wish)return[];const r=[];if(b.unknown||!b.title)r.push('unknown');if((b.scanConfidence??b.confidence)!=null&&+(b.scanConfidence??b.confidence)<.75)r.push('uncertain');if(!b.cover)r.push('cover');if(books.some(o=>o.id!==b.id&&!o.wish&&sameEdition18(o,b)))r.push('duplicate');if(b.reviewValidated===oldFP(b))return[];return r;};
-   reviewCache18=new Map();let diff=0,dups=0;for(const b of books){const a=JSON.stringify(oldR(b));if(a!==JSON.stringify(reviewReasons18(b).filter(k=>k!=='isbn83')))diff++; /* V2.83 : alerte « ISBN partagé » en plus */if(a.includes('dup'))dups++;}
+   reviewCache18=new Map();let diff=0,dups=0;for(const b of books){const a=JSON.stringify(oldR(b));if(a!==JSON.stringify(reviewReasons18(b).filter(k=>k!=='isbn83'&&k!=='samecov308')))diff++; /* V2.83 : alerte « ISBN partagé » en plus ; V3.08 : « même couverture » aussi */if(a.includes('dup'))dups++;}
    for(const b of books.slice(0,200))if(reviewFingerprint18(b)!==oldFP(b))diff++;
    const t=performance.now();renderReviewQueue18();return {diff,dups,ms:Math.round(performance.now()-t)};});
   check(r.diff===0&&r.dups>100,'« À vérifier » : exactement les mêmes alertes et doublons qu\'avant (1 500 livres)',JSON.stringify(r));

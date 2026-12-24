@@ -126,13 +126,13 @@ if (typeof themes51 === 'function') {
     const T = T51, all = T.flatMap(t => t.topics || []);
     const th = T.find(t => t.k === 'set') || T[T.length - 1];
     const prep = async () => { if (typeof openSettings !== 'function') return; openSettings(); await new Promise(r => setTimeout(r, 400));
-      const d = document.querySelector('#mbox details[data-k=v97priv]'); if (d) d.open = true; await new Promise(r => setTimeout(r, 200)); };
+      const d = document.querySelector('#pPrivOpen325')?.closest('details'); if (d) d.open = true; (d || document.querySelector('#mbox'))?.scrollIntoView?.({block: 'nearest'}); await new Promise(r => setTimeout(r, 200)); };
     if (th && !all.some(p => p.k325)) th.topics.unshift({k325: true, v: ['3.25'], t: 'Confidentialité et sécurité', s: 'Vos données, vos clés, les sources',
       kw: 'confidentialite vie privee securite rgpd donnees cle gemini jeton github amazon leclerc sources licence a propos csp',
       steps: [
-        {x: 'Paramètres › Confidentialité et sécurité : vos livres restent sur l’appareil. « Confidentialité, sources et à propos » explique ce qui est envoyé à Google Gemini, aux bases de livres et à GitHub, et cite les sources.', prep, sel: ['#pPrivOpen325', '#hSet']},
-        {x: 'Clés : limitez la clé Gemini à « Generative Language API » avec la facturation activée, et prenez un jeton GitHub limité au dépôt de synchronisation. « Oublier les clés sur cet appareil » les efface (avant de prêter ou de vendre l’appareil).', sel: ['#pForget325', '#hSet']},
-        {x: 'Les images d’Amazon et d’E.Leclerc (couvertures, dos) sont désactivées par défaut. Cochez la case pour les utiliser quand même, pour votre usage personnel.', sel: ['#pShop325', '#hSet']}]});
+        {x: 'Paramètres › Confidentialité et sécurité : vos livres restent sur l’appareil. « Confidentialité, sources et à propos » explique ce qui est envoyé à Google Gemini, aux bases de livres et à GitHub, et cite les sources.', prep, sel: ['#pPrivOpen325', '#mbox']},
+        {x: 'Clés : limitez la clé Gemini à « Generative Language API » avec la facturation activée, et prenez un jeton GitHub limité au dépôt de synchronisation. « Oublier les clés sur cet appareil » les efface (avant de prêter ou de vendre l’appareil).', prep, sel: ['#pForget325', '#mbox']},
+        {x: 'Les images d’Amazon et d’E.Leclerc (couvertures, dos) sont désactivées par défaut. Cochez la case pour les utiliser quand même, pour votre usage personnel.', prep, sel: ['#pShop325', '#mbox']}]});
     return T;
   });
 }

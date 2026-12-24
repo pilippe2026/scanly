@@ -1,6 +1,6 @@
 // V2.49 : « Identifier avec l'IA » sur une tranche fine (tome de série entre deux tomes reconnus).
 const {start,check,failures}=require('./harness');const APP=process.argv[2];
-const seed=async page=>page.evaluate(async()=>{localStorage.setItem('scanly_zoomtip29','1');localStorage.setItem('scanly_key','k');const c=await newCase('Salon',3);
+const seed=async page=>page.evaluate(async()=>{localStorage.setItem('scanly_zoomtip29','1');localStorage.setItem('scanly_key','k');localStorage.setItem('scanly_auto84','0');/* V2.84 : la reconnaissance automatique est testée à part */const c=await newCase('Salon',3);
   // photo d'origine : étagère de tranches fines
   const W=1200,H=800,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.fillStyle='#ccc';x.fillRect(0,0,W,H);
   for(let i=0;i<30;i++){x.fillStyle=['#5a3a4a','#2a5a7a','#4a2a3a'][i%3];x.fillRect(100+i*30,150,26,520);x.fillStyle='#e8d070';x.fillRect(108+i*30,300,10,200);}

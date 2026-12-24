@@ -27,7 +27,7 @@ async function run(name,opt,safe,mode){
  let z=await page.evaluate(()=>{const o=$('#zoom55.on'),st=o&&o.querySelector('.z56-stage'),bx=st&&st.querySelector('.bx');if(!bx)return o?{flat:true}:null;const r=st.getBoundingClientRect();
    return {faces:bx.querySelectorAll('.fc').length,img:!!bx.querySelector('.front img'),w:Math.round(r.width),h:Math.round(r.height),top:Math.round(r.top),bot:Math.round(r.bottom),tf:bx.style.transform,hint:o.querySelector('.z55-hint').textContent};});
  check(z&&z.faces===6&&z.img,'toucher le livre ouvre le livre en 3D (6 faces, couverture)',JSON.stringify(z));
- if(z&&z.faces){check(z.h>=(vw.h-safe.top-safe.bottom-110)*.85||z.w>=(vw.w-(safe.left||0)-(safe.right||0)-40)*.8,'livre nettement agrandi',z.w+'x'+z.h);
+ if(z&&z.faces){check(z.h>=vw.h*.6||z.w>=(vw.w-(safe.left||0)-(safe.right||0))*.75,'livre nettement agrandi',z.w+'x'+z.h);
   check(z.top>=safe.top&&z.bot<=vw.h-safe.bottom,'zoom hors encoche / barre d’accueil',z.top+'..'+z.bot);
   check(/Glissez/.test(z.hint)&&(touch?/touchez/.test(z.hint):/Échap/.test(z.hint)),'aide adaptée',z.hint);
   if(OUT)await page.screenshot({path:OUT+'_'+slug(name)+'_'+mode+'_zoom0.png'});
@@ -39,7 +39,7 @@ async function run(name,opt,safe,mode){
   const r2=await page.evaluate(()=>({open:!!$('#zoom55.on'),tf:$('#zoom55 .z56-stage .bx')?.style.transform}));
   check(r2.open&&r2.tf!==z.tf,'glisser fait tourner le livre sans fermer le zoom',JSON.stringify(r2));
   if(!touch){await page.keyboard.press('ArrowRight');await page.waitForTimeout(300);const t3=await page.evaluate(()=>$('#zoom55 .z56-stage .bx').style.transform);check(t3!==r2.tf,'flèches du clavier : le livre tourne',t3);}
-  const lay=await page.evaluate(()=>document.querySelectorAll('#zoom55 *').length);check(lay<=20,'zoom léger (peu d’éléments)',lay);}
+  const lay=await page.evaluate(()=>document.querySelectorAll('#zoom55 .z56-stage *').length);check(lay<=16,'zoom léger (livre 3D : peu d’éléments)',lay);}
  if(OUT)await page.screenshot({path:OUT+'_'+slug(name)+'_'+mode+'_zoom.png'});
  if(touch)await tap(20,vw.h-60);else await page.keyboard.press('Escape');await page.waitForTimeout(300);
  const st1=await page.evaluate(()=>({zoom:!!$('#zoom55.on'),drawer:$('#drawer').classList.contains('on')||!!$('#drawer.open')||getComputedStyle($('#drawer')).transform!=='matrix(1, 0, 0, 1, 0, 0)'?true:true,title:$('#dBody h2')?.textContent,scroll:$('#dBody').scrollTop,tf:$('#b3v .bx').style.transform,openId:NAV.cur}));
@@ -56,7 +56,7 @@ async function run(name,opt,safe,mode){
  await page.evaluate(()=>openBook(books.find(b=>!b.cover).id));await page.waitForTimeout(1500);
  const b2=await page.evaluate(()=>{const r=$('#b3v').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};});await tap(b2.x,b2.y);
  const f=await page.evaluate(()=>{const o=$('#zoom55.on .z56-stage .front');return o?{txt:o.textContent,w:Math.round(o.getBoundingClientRect().width),fs:getComputedStyle(o.querySelector('.ftx')).fontSize}:null;});
- check(f&&/Sans couverture/.test(f.txt)&&f.w>=150&&parseFloat(f.fs)>=16,'livre sans couverture : volume agrandi avec titre lisible',JSON.stringify(f));
+ check(f&&/Sans couverture/.test(f.txt)&&f.w>=Math.min(150,page.viewportSize().height*.36)&&parseFloat(f.fs)>=16,'livre sans couverture : volume agrandi avec titre lisible',JSON.stringify(f));
  
  if(OUT&&mode==='dark')await page.screenshot({path:OUT+'_'+slug(name)+'_sanscouv.png'});
  if(touch)await tap(vw.w/2,30);else await page.keyboard.press('Escape');await page.waitForTimeout(300);

@@ -5,9 +5,9 @@ async function run(name,opt){console.log('— '+name);const T=await start(opt);c
   await DB.putMany('books',[newBook({title:'Sans tranche',author:'A',caseId:c.id,row:1,position:1}),newBook({title:'Avec tranche',author:'B',caseId:c.id,row:1,position:2,spineImg:sp.toDataURL('image/jpeg')})]);localStorage.setItem('scanly_case',c.id);});
  await page.reload();await page.waitForFunction(()=>typeof books!=='undefined'&&books.length>1);await page.waitForTimeout(800);
  const info=await page.evaluate(()=>{const TH=themes51();const out=[];TH.forEach(th=>th.topics.forEach((tp,j)=>tp.steps.forEach((s,i)=>{if(s.z62)out.push({id:th.k+'.'+j,i,t:tp.t,x:s.x.slice(0,70),v:(tp.v||[]).includes('2.62')});})));
-  const ou=TH.flatMap(t=>t.topics).find(p=>/outils barre tranche/.test(p.kw||''));return {out,ou:ou&&ou.steps.length,ouS62:ou&&ou.steps.some(s=>s.s62)};});
+  const ou=TH.flatMap(t=>t.topics).find(p=>/outils barre tranche/.test(p.kw||''));return {out,ou:ou&&ou.steps.length,ouS62:ou&&ou.steps.some(s=>/Tout se fait dans le livre 3D/.test(s.x)&&/vous revenez à la fiche/.test(s.x))};});
  check(info.out.length>=4&&info.out.every(o=>/^Touchez le livre en haut de la fiche/.test(o.x)&&o.v),'sujets d’aide des outils réécrits vers le livre 3D (et marqués V2.62)',JSON.stringify(info.out.map(o=>o.t)));
- check(info.ouS62,'sujet « Outils sous le livre 3D » : étape « Outils tranche et couverture »',JSON.stringify(info));
+ check(info.ouS62,'sujet « Outils sous le livre 3D » : tout se fait dans le livre 3D (V2.63), retour à la fiche (V2.91)',JSON.stringify(info));
  const cov=await page.evaluate(()=>typeof helpCoverage61==='function'?helpCoverage61(['2.62']).filter(r=>!r.ok).map(r=>r.v):[]);
  check(cov.length===0,'garde-fou de l’aide : V2.62 expliquée',JSON.stringify(cov));
  for(const o of info.out){

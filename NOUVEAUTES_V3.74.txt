@@ -1,0 +1,9 @@
+SCANIBOOK V3.74 – Tests fiables
+
+- iPhone tenu à l'horizontale : les flèches ↶ ↷ sont de retour dans la barre du bas de la pièce, et le livre 3D s'affiche plus grand.
+- « À vérifier » : un livre que vous avez validé ne revient plus dans la liste quand sa couverture est simplement enregistrée sur l'appareil.
+- Aide « ? » : chaque sujet montre le bon endroit, sur iPhone, iPad, Mac et PC. Les sujets « Ajouter » ouvrent la fenêtre « Ajouter » partout.
+- Aide « ? » : quand un sujet se termine, vous revenez à l'écran de départ, et votre choix « fiche simple » ou « fiche complète » est conservé.
+- Visite guidée : le bouton « Suivant » reste visible sur les petits écrans.
+
+En coulisses : les 51 contrôles automatiques ignorés jusqu'ici ont été corrigés ou remis à jour. Un seul reste à part, il a besoin d'une vraie photo d'étagère.

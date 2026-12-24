@@ -18,7 +18,7 @@ async function run(name,opt,safe,touch){
   localStorage.setItem('scanly_case',c.id);});
  await page.reload();await page.waitForFunction(()=>typeof books!=='undefined'&&books.length>7);await page.waitForTimeout(900);
  const ev=async(fn,arg)=>{await page.evaluate(()=>document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})));return page.evaluate(fn,arg);};
- const tap=async sel=>{const el=await page.$(sel);if(!el)throw new Error('absent '+sel);await el.scrollIntoViewIfNeeded();if(touch)await el.tap();else await el.click();await page.waitForTimeout(350);};
+ const tap=async sel=>{const el=page.locator(sel).first();if(touch)await el.tap();else await el.click();await page.waitForTimeout(350);};
  const go=async()=>{await ev(()=>{closeDrawer&&closeDrawer();setView('review');});await page.waitForTimeout(300);};
  await go();
  const s=await ev(()=>({chips:$$('#v-review [data-f72]').map(b=>b.dataset.f72+':'+b.querySelector('b').textContent).join(' '),groups:$$('#v-review .dup72').length,cards:$$('#v-review .rv72-card').length,old:$$('#v-review [data-review-open],[data-review-tool]').length}));

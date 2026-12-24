@@ -42,9 +42,9 @@ const reload=async page=>{await page.reload();await page.waitForFunction(()=>typ
    const p=await page.evaluate(async()=>(await srcToImg(books.find(b=>b.title==='Trolls 3').spineImg)).naturalHeight);check(p===720,'tranche améliorée conservée après rechargement',p);
   }
   // fiche : vignette plus grande, livre sans couverture tourné vers la tranche
-  const f=await page.evaluate(async()=>{const b=books.find(x=>x.title==='Trolls 4');openBook(b.id);await new Promise(r=>setTimeout(r,1700));const im=$('.spinebox img'),r=im.getBoundingClientRect();
-    return {h:Math.round(r.height),ry:$('#b3v').dataset.ry,tf:getComputedStyle($('#b3v .bx')).transform};});
-  check(f.h>=200,'fiche : tranche photographiée affichée en grand',f.h+' px (avant : 200 px max)');
+  const f=await page.evaluate(async()=>{const b=books.find(x=>x.title==='Trolls 4');openBook(b.id);await new Promise(r=>setTimeout(r,1700));const im=$('#b3v .fc.spine'),r={height:im.offsetHeight,photo:/url\(/.test(getComputedStyle(im).backgroundImage)||!!im.querySelector('img')};
+    return {h:Math.round(r.height),photo:r.photo,ry:$('#b3v').dataset.ry,tf:getComputedStyle($('#b3v .bx')).transform};});
+  check(f.photo&&f.h>=150,'fiche : tranche photographiée affichée sur le livre 3D',f.h+' px, photo : '+f.photo);
   check(f.ry==='64','fiche : livre sans couverture présenté côté tranche',f.ry);
   await page.evaluate(()=>closeDrawer());await page.waitForTimeout(400);
   // livre qui sort, depuis l'onglet Liste

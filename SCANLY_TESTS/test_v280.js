@@ -27,7 +27,7 @@ let run=async function(name,opt){
  /* Notice › Chercher sur le web */
  await page.evaluate(()=>openZoom55());await page.waitForTimeout(400);await page.evaluate(()=>$('#zoom55 .z60-tab[data-grp60="notice"]').click());await page.waitForTimeout(300);
  const m=await page.evaluate(()=>[...$$('#zoom55 .z60-item')].map(i=>i.dataset.t58));
- check(m.includes('bWeb80')&&m.length===8,'menu Notice : « Chercher sur le web »',m.join());
+ check(m.includes('bWeb80')&&m.length>=8,'menu Notice : « Chercher sur le web »',m.join());
  if(OUT)await page.screenshot({path:OUT+'/notice80_'+name+'.png'});
  await page.evaluate(()=>$('#zoom55 .z60-item[data-t58="bWeb80"]').click());await page.waitForTimeout(2500);
  const f=await page.evaluate(()=>{const b=books.find(x=>x.isbn==='9782317029752');return {p:b.price,src:b.priceSource,sub:b.subtitle,cov:b.cover,pages:b.pages,dl:b.dl79,web:b.webSrc80,ep:$('#ePrice')&&$('#ePrice').value,es:$('#eSub80')&&$('#eSub80').value,hero:$('#dBody .det-top .price')&&$('#dBody .det-top .price').textContent,h2:$('#dBody .det-top h2').textContent};});

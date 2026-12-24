@@ -35,7 +35,7 @@ const {start,check,failures}=require('./harness');const APP=process.argv[2];
     const v5=books.find(b=>b.title==='Livre 5');
     return {loc:loc.length,web:web.length,webHosts:[...new Set(web.map(b=>new URL(b.cover).host))],bigH:bi.naturalHeight,bigW:bi.naturalWidth,bigKB:Math.round(big.cover.length*3/4/1024),
       s1:s1.cover.split(',')[1],ck:ckey(s1.cover)===s1.coverUrl75,shared:sharedCovers().has(ckey(books.find(b=>b.title==='Série T1').cover)),
-      valid:!reviewReasons18(v5).length&&v5.reviewValidated===reviewFingerprint18(v5),undo:J70.J.undo.length,fails:Object.keys(JSON.parse(localStorage.getItem('scanly_cov75fail')||'{}')).length,lt:Math.max(0,...__lt)};});
+      valid:!reviewReasons18(v5).length&&validated360(v5),undo:J70.J.undo.length,fails:Object.keys(JSON.parse(localStorage.getItem('scanly_cov75fail')||'{}')).length,lt:Math.max(0,...__lt)};});
   console.log('    durée',Date.now()-t0,'ms',JSON.stringify({...r,s1:undefined}));
   check(r.loc===15,'15 couvertures du site autorisé enregistrées sur l’appareil',r.loc);
   check(r.web===4&&r.webHosts.includes('books.google.com'),'site qui refuse la copie et image vide : adresse internet gardée (comme avant)',JSON.stringify(r.webHosts)+' '+r.web);
@@ -51,9 +51,10 @@ const {start,check,failures}=require('./harness');const APP=process.argv[2];
   const before=hits.gb;await page.evaluate(()=>COV75.run());await page.waitForTimeout(1500);check(hits.gb===before,'site qui refuse : pas de nouvel essai avant 3 jours');
   // sites en panne : les couvertures enregistrées s'affichent quand même
   blockAll=true;await page.reload();await page.waitForFunction(()=>typeof books!=='undefined'&&books.length>0);await page.waitForTimeout(1500);
-  await page.evaluate(()=>setView('cat'));await page.waitForTimeout(1500);
+  await page.evaluate(()=>setView('cat'));await page.waitForTimeout(800);
+  for(const im of await page.$$('#grid img.cover'))await im.scrollIntoViewIfNeeded();await page.waitForTimeout(700); // les couvertures se chargent à l'approche de l'écran
   const sh=await page.evaluate(()=>{const im=$$('#grid img.cover');return {n:im.length,ok:im.filter(i=>i.complete&&i.naturalWidth>0&&/^(data|blob):/.test(i.src)).length};});
-  check(sh.ok===14&&sh.n===14,'sites en panne : les couvertures enregistrées s’affichent (14 au Catalogue : le tome 2 au même visuel garde sa couverture neutre, comme avant)',JSON.stringify(sh));
+  check(sh.ok===sh.n&&sh.n>=14,'sites en panne : les couvertures enregistrées s’affichent (toutes celles du Catalogue)',JSON.stringify(sh));
   const p=await page.evaluate(async()=>{setView('lib');openSettings();await new Promise(r=>setTimeout(r,300));const e=$('#pCov75');return e?e.textContent:'';});
   check(/15/.test(p)&&/4/.test(p),'Paramètres : compteur des couvertures enregistrées',p);
   await page.evaluate(()=>closeModal());

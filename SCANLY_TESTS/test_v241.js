@@ -8,7 +8,7 @@ const shown=page=>page.evaluate(()=>!!document.querySelector('#tuto41.on'));
  const T=await start({viewport:vp,ctxOpts:touch?{hasTouch:true,isMobile:true}:{},tuto:true});const {page}=T;await T.open(APP,300);await seed(page);await reload(page);
  // 1re ouverture : proposition
  const p=await page.evaluate(()=>({on:!!$('#tuto41.on'),txt:$('#tuto41 .t41-card').innerText,box:!!$('#t41Off'),help:(()=>{const b=$('#hHelp41'),r=b&&b.getBoundingClientRect();return b&&r.width>20&&r.left>=0&&r.right<=innerWidth&&r.top>=0;})()}));
- check(p.on&&/Bienvenue dans SCANEBOOK/.test(p.txt)&&/Commencer la visite/.test(p.txt)&&p.box,'guide proposé à l\'ouverture, avec la case « Ne plus proposer »',p.txt.slice(0,80));
+ check(p.on&&/Bienvenue dans SCANIBOOK/.test(p.txt)&&/Commencer la visite/.test(p.txt)&&p.box,'guide proposé à l\'ouverture, avec la case « Ne plus proposer »',p.txt.slice(0,80));
  check(p.help,'bouton « ? » visible dans l\'en-tête');
  await page.click('#t41A');check(!await shown(page),'« Plus tard » ferme le guide');
  await reload(page);check(await shown(page),'reproposé à l\'ouverture suivante (ni terminé ni décoché)');

@@ -103,7 +103,7 @@ if (typeof sujet51 === 'function') {
     kw: 'debut demarrer commencer premier livre code barre isbn cle ia gemini claude sans cle visite courte complete profil',
     steps: [
       {x: 'Bibliothèque vide : « Scanner un code-barres » est en tête de l’accueil. Visez le code-barres au dos d’un livre : sa fiche se remplit toute seule (titre, auteur, couverture), sans clé et sans réglage.',
-        prep: async () => { if (typeof setView === 'function') setView('lib'); await new Promise(r => setTimeout(r, 250)); }, sel: ['#welcome [data-act=bar]', '#tabs29 [data-tab="add"]', '#hScan']},
+        prep: async () => { if (typeof setView === 'function') setView('lib'); await new Promise(r => setTimeout(r, 250)); }, sel: ['#welcome [data-act=bar]', '#tabs29 [data-tab="add"]', '#hScan', '#hMenu']},
       {x: 'La clé IA (Gemini ou Claude) n’est demandée qu’en touchant « Photographier une étagère » : collez-la dans la fenêtre qui s’ouvre et la photo reprend aussitôt. « Scanner des codes-barres à la place » reste possible.',
         sel: ['#tabs29 [data-tab="add"]', '#hScan', '#hMenu']},
       {x: 'La visite guidée proposée à la première ouverture est courte et suit votre profil (Complet, Simple, Enfant). « ? » › « Visite guidée complète » montre toutes les fonctions.', sel: '#hHelp41'}]});

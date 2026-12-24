@@ -29,7 +29,7 @@ function room56(o) {
 }
 function build56(o) {
   const d = Z56.dims, st = o.querySelector('.z56-stage'); if (!d || !st) return;
-  const r = room56(o), k = Math.max(.5, Math.min(r.w / Math.hypot(d.W, d.D) * .92, r.h / (d.H * 1.22)));
+  const r = room56(o), k = Math.max(.5, Math.min(r.w / Math.hypot(d.W, d.D) * .92, r.h / (d.H * (innerHeight <= 500 ? 1.1 : 1.22))));
   const W = Math.round(d.W * k), H = Math.round(d.H * k), D = Math.max(8, Math.round(d.D * k)), F = d.F;
   /* V2.57 : volume toujours fermé. Les 6 faces se rejoignent exactement (plus de jour aux arêtes) ;
      une face absente reçoit une couleur de secours. Couverture / dos du livre / tranche photographiée

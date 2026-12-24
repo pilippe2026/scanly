@@ -19,7 +19,7 @@ async function run(name,opt,phone){
   return {h:$('#mbox .dhead h3').textContent.trim(),all:secs.every(c=>c.tagName==='DETAILS'),n:$$('#mbox details.sec97').length,titles:$$('#mbox details.sec97 summary .step').map(s=>s.textContent),
    open:$$('#mbox details[open]').length,miss:IDS.filter(i=>!$(i)||!$(i).closest('details.sec97')),
    dup:['#me29Dash','#me29Rev','#me29AI','#pReview','#pWish','.me29'].filter(s=>$(s)),
-   save:$('#s97save').textContent,inv:/Invalid/.test(body.textContent),ver:/2\.97/.test($('#s97about').textContent)};},IDS);
+   save:$('#s97save').textContent,inv:/Invalid/.test(body.textContent),ver:$('#s97about').textContent.includes(VERSION)};},IDS);
  check(r.h==='Paramètres'&&r.all&&r.n>=10,'Paramètres : 10 thèmes ou plus, tout est rangé dans un thème',JSON.stringify(r.titles));
  check(r.open===0,'au départ, tous les thèmes sont repliés (vue d’ensemble)');
  check(!r.miss.length,'chaque réglage existant reste accessible dans un thème',r.miss.join(','));
@@ -44,7 +44,7 @@ async function run(name,opt,phone){
  const alt=await page.evaluate(()=>{const v=e=>{if(!e)return false;const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none';};
    return {dash:v($('#viewSeg [data-v="dash"]'))||v($('#viewSeg [data-n355="more"]'))||v($('#viewCompact19'))||v($('#tabs29 [data-tab="more"]')),ai:v($('#hAI'))};});
  check(alt.dash&&alt.ai,'Tableau de bord / À vérifier (sélecteur de vue) et Assistant IA (✦) restent visibles',JSON.stringify(alt));
- if(tabs){await page.evaluate(()=>setView('dash'));check(await page.evaluate(()=>!$('#tabs29 [data-tab="me"]').classList.contains('on')),'le Tableau de bord n’allume plus l’onglet Paramètres');await page.evaluate(()=>setView('lib'));}
+ if(tabs){await page.evaluate(()=>setView('dash'));check(await page.evaluate(()=>!($('#tabs29 [data-tab="me"]')?.classList.contains('on'))),'le Tableau de bord n’allume plus l’onglet Paramètres');await page.evaluate(()=>setView('lib'));}
  check(!T.errors.length,'aucune erreur JavaScript',T.errors.join(' | '));
  await T.close();
 }

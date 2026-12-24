@@ -108,9 +108,10 @@ if (typeof themes51 === 'function') {
   aide51(function (T51) {
     const T = T51, all = T.flatMap(t => t.topics || []);
     const fiche323 = async full => { const b = books.find(x => !x.wish) || books[0]; if (!b || typeof openBook !== 'function') return;
-      if (full) { localStorage.setItem('scanly_fiche312', 'full'); if (typeof F312 !== 'undefined') F312.simple = false; if (typeof apply312 === 'function') apply312(); }
+      if (full && F312.simple) { H51.fiche312 = localStorage.getItem('scanly_fiche312') || 'simple'; localStorage.setItem('scanly_fiche312', 'full'); apply312(); } // V3.74 : le temps de l'étape (closeOpened51 remet le choix du lecteur)
+      if (full && typeof RD327 !== 'undefined') RD327.edit = b.id; // V3.74 : la fiche s'ouvre sur ses champs (sinon mode lecture, sans la liste)
       openBook(b.id); await new Promise(r => setTimeout(r, 600));
-      const s = document.querySelector('#dBody details.fsec20[data-sec=edit78]'); if (full && s) s.open = true; };
+      const s = document.querySelector('#dBody details.fsec20[data-sec=edit78]'); if (full && s) { s.open = true; s.querySelector('#eGenre')?.scrollIntoView({block: 'center'}); await new Promise(r => setTimeout(r, 200)); } };
     const th = T.find(t => t.k === 'order') || T[0];
     if (!all.some(p => p.k323)) {
       th.topics.unshift({k323: true, v: ['3.23'], t: 'Livres numériques et audio', s: 'Format papier, numérique (Kindle…) ou audio',

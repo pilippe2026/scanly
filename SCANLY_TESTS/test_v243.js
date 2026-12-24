@@ -2,13 +2,13 @@
 const {start,check,failures}=require('./harness');const APP=process.argv[2];
 const seed=async page=>{await page.evaluate(async()=>{localStorage.setItem('scanly_zoomtip29','1');const c=await newCase('Salon',3);const L=[];for(let r=1;r<=3;r++)for(let p=1;p<=8;p++)L.push(newBook({title:'Livre '+r+'-'+p,author:'A',caseId:c.id,row:r,position:p}));await DB.putMany('books',L);localStorage.setItem('scanly_case',c.id);});};
 const reload=async page=>{await page.reload();await page.waitForFunction(()=>typeof books!=='undefined'&&books.length>0);await page.waitForTimeout(1500);};
-(async()=>{for(const [nom,vp,touch,full] of [['iPhone',{width:390,height:844},true,true],['iPhone SE',{width:320,height:568},true,true],['iPhone paysage',{width:844,height:390},true,true],['iPad',{width:820,height:1180},true,true],['iPad paysage',{width:1180,height:820},true,false],['Mac',{width:1440,height:900},false,false],['PC',{width:1280,height:800},false,false]]){
+(async()=>{for(const [nom,vp,touch] of [['iPhone',{width:390,height:844},true,true],['iPhone SE',{width:320,height:568},true,true],['iPhone paysage',{width:844,height:390},true,true],['iPad',{width:820,height:1180},true,true],['iPad paysage',{width:1180,height:820},true,false],['Mac',{width:1440,height:900},false,false],['PC',{width:1280,height:800},false,false]]){
  console.log(` Écran ${nom} ${vp.width}×${vp.height}`);
  const T=await start({viewport:vp,ctxOpts:touch?{hasTouch:true,isMobile:true}:{}});const {page}=T;await T.open(APP,300);await seed(page);await reload(page);
  const before=await page.evaluate(()=>({z:VIEW.z,n:document.querySelectorAll('#unit .book').length}));
  if(touch)await page.tap('#hAI');else await page.click('#hAI');await page.waitForTimeout(500);
- const o=await page.evaluate(()=>({open:$('#drawer').classList.contains('on'),pause:document.body.classList.contains('ai43'),stage:getComputedStyle($('#stage')).display,focus:document.activeElement===$('#aiQ')}));
- check(o.open,'le bouton IA ouvre l\'assistant',JSON.stringify(o));
+ const o=await page.evaluate(()=>({open:$('#drawer').classList.contains('on'),pause:document.body.classList.contains('ai43'),stage:getComputedStyle($('#stage')).display,focus:document.activeElement===$('#aiQ'),full:$('#drawer').offsetWidth>=innerWidth-2}));const full=o.full; /* iPhone couché : l'assistant est à côté de la pièce, comme sur iPad couché */
+ check(o.full===(vp.width<=820),'assistant plein écran sur écran étroit seulement',JSON.stringify(o));check(o.open,'le bouton IA ouvre l\'assistant',JSON.stringify(o));
  check(full?(o.pause&&o.stage==='none'):(!o.pause&&o.stage!=='none'),full?'pièce 3D en pause pendant l\'assistant plein écran':'pièce 3D conservée à côté de l\'assistant',JSON.stringify(o));
  check(touch?!o.focus:o.focus,touch?'pas de clavier automatique sur écran tactile':'champ prêt à écrire au clavier',JSON.stringify(o));
  // poser une question pendant la pause

@@ -103,7 +103,7 @@ if (typeof sujet51 === 'function') sujet51('add', {k332: true, v: ['3.32'], t: '
   kw: 'recherche en cours progression attente lent bloque fige rien ne se passe enregistrer code barre scan isbn couverture patienter',
   steps: [
     {x: 'Après un scan de code-barres (ou un ISBN tapé), la fiche s’ouvre tout de suite. Un bandeau « ⟳ Recherche du livre » indique l’étape en cours (Google Books, BnF, bibliothèques nationales, couverture, lecture IA…) et le temps écoulé.', sel: ['#tabs29 [data-tab="add"]', '#hScan', '#hMenu']},
-    {x: 'Inutile d’attendre : « Ajouter à ma bibliothèque » et « Enregistrer » répondent immédiatement. La recherche continue en arrière-plan et complète le livre enregistré (titre, couverture, résumé…) ; un message le confirme.', sel: ['#drawer #bSave', '#tabs29 [data-tab="add"]', '#hScan']},
+    {x: 'Inutile d’attendre : « Ajouter à ma bibliothèque » et « Enregistrer » répondent immédiatement. La recherche continue en arrière-plan et complète le livre enregistré (titre, couverture, résumé…) ; un message le confirme.', sel: ['#drawer #bSave', '#tabs29 [data-tab="add"]', '#hScan', '#hMenu']},
     {x: 'Partout ailleurs (couverture, recherche web, Infos IA, BnF…), une pastille « ⟳ » montre la recherche en cours et le bouton touché tourne jusqu’à la fin. En scannant plusieurs livres, chaque ligne affiche son étape et « Ranger » est possible sans attendre.', sel: ['#tabs29 [data-tab="add"]', '#hScan', '#hMenu']}]});
 
 /* ---------- Visite guidée ---------- */

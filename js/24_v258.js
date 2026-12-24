@@ -30,7 +30,7 @@ function toolsHTML58() {
 room56 = function (o) {
   const cs = getComputedStyle(o), hint = o.querySelector('.z55-hint'), bar = o.querySelector('.z58-tools');
   return {w: o.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
-    h: o.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (hint ? hint.offsetHeight + 14 : 0) - (bar ? bar.offsetHeight + 12 : 0)};
+    h: o.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (hint ? hint.offsetHeight + (parseFloat(getComputedStyle(hint).marginTop) || 0) : 0) - (bar ? bar.offsetHeight + (parseFloat(getComputedStyle(bar).marginTop) || 0) : 0)};
 };
 const openZoom3D58 = openZoom55;
 openZoom55 = function () {

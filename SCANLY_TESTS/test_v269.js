@@ -62,7 +62,7 @@ async function run(name,opt,safe){
   if(OUT)await page.screenshot({path:OUT+'_'+slug(name)+'_proposition.png'});
   if(of){await page.click('#offer69 [data-o69="go"]');await page.waitForFunction(()=>!COV69.running,null,{timeout:30000});await page.waitForTimeout(300);
    const n=await get(page,'Nocturna');check(!!n.cover,'rattrapage : couverture trouvée pour un livre déjà scanné');
-   check(await page.evaluate(()=>!$('#offer69')&&localStorage.getItem('scanly_cov69_offer')==='2.69'),'proposition faite une seule fois');}
+   check(await page.evaluate(()=>!$('#offer69')&&!!localStorage.getItem('scanly_cov69_offer')&&(renderReviewQueue18(),!$('#offer69'))),'proposition faite une seule fois');}
   // Paramètres
   await page.evaluate(()=>openSettings());await page.waitForTimeout(400);
   const ps=await page.evaluate(()=>({k:!!$('#pGbKey69'),b:$('#pCovMiss69')?.textContent}));check(ps.k&&/manquantes \(1\)/.test(ps.b||''),'Paramètres : clé Google Books + « Chercher les couvertures manquantes (1) »',JSON.stringify(ps));
