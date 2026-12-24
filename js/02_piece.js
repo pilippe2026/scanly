@@ -97,12 +97,13 @@ function applyView(mode) {
   VIEW.z = clamp(VIEW.z, Math.min(zMin(), 1), ZMAX81);
   const sc = VIEW.k * VIEW.z, Sw = 1536 * R * sc, Sh = 1024 * R * sc, mx = Math.max(0, (Sw - Vw) / 2), my = Math.max(0, (Sh - Vh) / 2);
   VIEW.px = clamp(VIEW.px, -mx, mx); VIEW.py = clamp(VIEW.py, -my, my);
+  if (typeof cull381 === 'function') cull381(sc, Vw, Vh); // V3.81 : livres loin de l'écran masqués
   const st = $('#stage'); st.style.width = 1536 * R + 'px'; st.style.height = 1024 * R + 'px';
   st.style.transform = `translate(-50%,-50%) translate(${VIEW.px.toFixed(1)}px,${VIEW.py.toFixed(1)}px) scale(${sc.toFixed(4)})`;
   const ox = 768 * R - VIEW.px / sc, oy = 512 * R - VIEW.py / sc;
   st.style.perspectiveOrigin = `${ox.toFixed(0)}px ${(oy - 60 / sc).toFixed(0)}px`; $('#scene').style.transformOrigin = `${ox.toFixed(0)}px ${oy.toFixed(0)}px`;
   if (typeof wall356 === 'function') wall356(ox, oy - 60 / sc); // V3.58 : mur reculé (Safari)
-  $('#zoomLbl').textContent = Math.round(VIEW.z * 100) + '%';
+  const zl = $('#zoomLbl'), zt = Math.round(VIEW.z * 100) + '%'; if (zl.textContent !== zt) zl.textContent = zt; // V3.81 : réécrit à chaque mouvement, il obligeait à recalculer toute la page
 }
 /* V3.29 : cadrage automatique sur téléphone et tablette en portrait (écran ≤ 900 px de large) : le meuble remplit la place
    libre entre les boutons du haut (meuble / univers) et la barre du bas, au lieu d'un tiers de l'écran. Zoom jamais réduit, au plus ×2,5. */
@@ -203,7 +204,7 @@ let pan = null, pxRaf = 0;
 VP.addEventListener('mousedown', e => { if ((e.button !== 0 && e.button !== 1) || (e.button === 0 && e.target.closest('.book,.plaque,.rowsel,.shgrip'))) return;
   pan = {x: e.clientX, y: e.clientY, px: VIEW.px, py: VIEW.py, moved: false}; e.preventDefault(); });
 window.addEventListener('mousemove', e => {
-  if (pan) { const dx = e.clientX - pan.x, dy = e.clientY - pan.y; if (Math.abs(dx) + Math.abs(dy) > 4) { pan.moved = true; VP.classList.add('panning'); } VIEW.px = pan.px + dx; VIEW.py = pan.py + dy; applyView(); return; }
+  if (pan) { const dx = e.clientX - pan.x, dy = e.clientY - pan.y; if (Math.abs(dx) + Math.abs(dy) > 4) { pan.moved = true; VP.classList.add('panning'); } VIEW.px = pan.px + dx; VIEW.py = pan.py + dy; panSoon381(); return; }
   if (!CAM.move || drag || !e.target.closest || !e.target.closest('#viewport')) return; const r = VP.getBoundingClientRect();
   CAM.mx = ((e.clientX - r.left) / r.width - .5) * 2; CAM.my = ((e.clientY - r.top) / r.height - .5) * 2;
   if (!pxRaf) pxRaf = requestAnimationFrame(() => { pxRaf = 0; $('#scene').style.transition = 'transform .5s ease-out'; applyCam(); });
