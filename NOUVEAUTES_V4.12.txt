@@ -1,4 +1,4 @@
-SCANIBOOK V3.81 – En-tête lisible et déplacement fluide
+SCANIBOOK V4.12 – En-tête lisible et déplacement fluide
 
 - Bandeau du haut blanc sur iPhone : corrigé. Il apparaissait en mode sombre avec le contraste élevé (réglage iPhone « Augmenter le contraste ») : le nom de l'application et la loupe devenaient invisibles. L'en-tête reste maintenant bleu nuit.
 - Même défaut corrigé sur les messages en bas de l'écran, qui s'affichaient en crème sur blanc.

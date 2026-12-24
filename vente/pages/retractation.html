@@ -1,0 +1,18 @@
+<!--titre:Renoncer au contrat – SCANIBOOK-->
+<h1>Renoncer au contrat</h1>
+<p>Vous avez 14 jours après votre achat pour changer d’avis, sans donner de raison. Le remboursement est total, l’abonnement s’arrête et le code est coupé. Vos livres restent sur votre appareil.</p>
+<p>Après ces 14 jours, ou pour garder l’accès jusqu’à la fin du mois payé : <a href="/vente/resiliation/">résilier votre contrat</a>.</p>
+<form id="declarer" data-op="retracter" class="carte">
+<label>Prénom et nom<input id="nom" autocomplete="name" maxlength="120" required></label>
+<label>Numéro de commande (sur la facture)<input id="commande" placeholder="CMD-XXXXX-XXXXX" autocapitalize="characters" autocomplete="off" maxlength="40" required></label>
+<label>E-mail utilisé pour l’achat<input id="mail" type="email" autocomplete="email" maxlength="200" required></label>
+<button>Continuer</button>
+</form>
+<section id="verifier" class="carte" hidden>
+<p id="declaration"></p>
+<div class="b"><button type="button" id="confirmer">Confirmer la rétractation</button><button type="button" class="s" id="modifier">Modifier</button></div>
+</section>
+<p id="msg" role="status" aria-live="polite"></p>
+<section id="accuse" class="carte" hidden><h2>Rétractation enregistrée</h2><p id="texte"></p><button type="button" id="garder">Enregistrer l’accusé de réception</button></section>
+<p>Vous pouvez aussi écrire à {{contact_lien}}, ou envoyer ce modèle par courrier :</p>
+<blockquote>À l’attention de {{editeur}}, {{adresse}}, {{contact}} : je vous notifie ma rétractation du contrat portant sur l’{{nom}}. Commandé le : … Numéro de commande : … Nom : … Adresse : … Date : … Signature (sur papier seulement) :</blockquote>

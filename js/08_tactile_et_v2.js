@@ -52,12 +52,12 @@
   document.addEventListener('touchmove',e=>{
     if(pinch&&e.touches.length===2){e.preventDefault();const [a,b]=e.touches,d=Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)),f=d/pinch.d;pinch.d=d;
       const cx=(a.clientX+b.clientX)/2,cy=(a.clientY+b.clientY)/2;
-      if(pinch.zone.id==='viewport')pinch381(f,cx,cy,cx-pinch.cx,cy-pinch.cy); // V3.81 : un seul dessin par image (zoom + déplacement)
+      if(pinch.zone.id==='viewport')pinch412(f,cx,cy,cx-pinch.cx,cy-pinch.cy); // V4.12 : un seul dessin par image (zoom + déplacement)
       else pinch.zone.dispatchEvent(new WheelEvent('wheel',{bubbles:true,cancelable:true,clientX:cx,clientY:cy,deltaY:-Math.log(f)/.0015}));
       pinch.cx=cx;pinch.cy=cy;return;}
     if(!st||!e.touches.length)return;e.preventDefault();const t=point(e.touches[0]);st.last=t;
     if(Math.hypot(t.clientX-st.x,t.clientY-st.y)>8){st.moved=true;clearTimeout(lpTimer);lastTap.t=0;}
-    if(st.room&&!st.armed){if(st.moved){VIEW.px=st.px+t.clientX-st.x;VIEW.py=st.py+t.clientY-st.y;panSoon381();}return;}
+    if(st.room&&!st.armed){if(st.moved){VIEW.px=st.px+t.clientX-st.x;VIEW.py=st.py+t.clientY-st.y;panSoon412();}return;}
     if(st.down)fire('mousemove',t,null);
   },{passive:false});
   document.addEventListener('touchend',e=>{

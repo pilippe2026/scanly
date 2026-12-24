@@ -1,4 +1,4 @@
-// V3.81 : en-tête et messages lisibles en mode sombre + contraste élevé ; livres loin de l'écran masqués sans jamais manquer à l'écran ;
+// V4.12 : en-tête et messages lisibles en mode sombre + contraste élevé ; livres loin de l'écran masqués sans jamais manquer à l'écran ;
 // déplacement au doigt sans recalcul de la mise en page.
 const {start,check,failures}=require('./harness');const APP=process.argv[2];
 const IP={viewport:{width:390,height:844},ctxOpts:{isMobile:true,hasTouch:true,deviceScaleFactor:2,colorScheme:'dark',userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'}};
@@ -7,7 +7,7 @@ const IP={viewport:{width:390,height:844},ctxOpts:{isMobile:true,hasTouch:true,d
   const c=await newCase('Salon',5),c2=await newCase('Bureau',2),L=[];for(let i=0;i<400;i++)L.push(newBook({title:'Livre '+i,caseId:c.id,row:1+Math.floor(i/80),position:i,wU:24}));for(let i=0;i<6;i++)L.push(newBook({title:'B '+i,caseId:c2.id,row:1,position:i,wU:24}));
   await DB.putMany('books',L);localStorage.setItem('scanly_case',c.id);});
  await page.reload();await page.waitForFunction(()=>books.length>=406&&document.querySelectorAll('#unit .book').length>=400);await w(1200);
- check(await page.evaluate(()=>+VERSION.replace(/^3\./,'3.')>=3.81),'version ≥ 3.81');
+ check(await page.evaluate(()=>+VERSION>=4.12),'version ≥ 4.12');
  const contrast=sel=>page.evaluate(sel=>{const e=document.querySelector(sel),P=c=>c.match(/[\d.]+/g).map(Number),L=c=>{const [r,g,b]=P(c).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4;});return .2126*r+.7152*g+.0722*b;};const s=getComputedStyle(e),a=L(s.color),b=L(s.backgroundColor);return +((Math.max(a,b)+.05)/(Math.min(a,b)+.05)).toFixed(1);},sel);
  for(const hc of ['on','off'])for(const mode of ['dark','light']){await page.evaluate(([h,m])=>{document.documentElement.classList.toggle('hc336',h==='on');document.documentElement.dataset.mode29=m;toast('Message d’essai',300);},[hc,mode]);
   const a=await contrast('header'),b=await contrast('.toast');check(a>=7&&b>=7,`en-tête et messages lisibles — ${mode}, contraste ${hc}`,a+' / '+b);}
@@ -28,8 +28,8 @@ const IP={viewport:{width:390,height:844},ctxOpts:{isMobile:true,hasTouch:true,d
  check(Math.abs(z1/z0-.2)<.03,'pincement : le zoom suit les doigts',(z1/z0).toFixed(2)+' attendu 0,20');await ok('après le pincement',0);
  for(const v of ['left','right']){await page.evaluate(v=>{VIEW.z=3;applyView();CAM.view=v;$('#scene').style.transition='none';applyCam();},v);await w(600);await ok('3D '+v,100);}
  await page.evaluate(()=>{CAM.view='front';applyCam();applyView('all');});await w(300);await ok('Tout voir',0);
- await page.evaluate(()=>{VIEW.z=3.4;applyView();});await w(400);await page.evaluate(()=>{const e=document.querySelector('#unit .book.far381');zoomBook(e.dataset.id);});await w(400);await ok('aller à un livre éloigné',200);
- await page.evaluate(()=>{curCase=ALL;renderRoom(true);});await w(500);const all=await page.evaluate(()=>document.querySelectorAll('.far381').length);check(all===0,'vue d’ensemble : rien de masqué',all);
+ await page.evaluate(()=>{VIEW.z=3.4;applyView();});await w(400);await page.evaluate(()=>{const e=document.querySelector('#unit .book.far412');zoomBook(e.dataset.id);});await w(400);await ok('aller à un livre éloigné',200);
+ await page.evaluate(()=>{curCase=ALL;renderRoom(true);});await w(500);const all=await page.evaluate(()=>document.querySelectorAll('.far412').length);check(all===0,'vue d’ensemble : rien de masqué',all);
  check(T.errors.length===0,'aucune erreur JavaScript',T.errors.join(' | '));await T.close();
  const P=await start({viewport:{width:1440,height:900}});await P.open(APP,500);await P.page.evaluate(async()=>{const c=await newCase('Salon',3);const L=[];for(let i=0;i<60;i++)L.push(newBook({title:'L '+i,caseId:c.id,row:1+i%3,position:i}));await DB.putMany('books',L);localStorage.setItem('scanly_case',c.id);});
  await P.page.reload();await P.page.waitForFunction(()=>document.querySelectorAll('#unit .book').length>=60);await P.page.waitForTimeout(900);await P.page.evaluate(()=>{VIEW.z=2.5;applyView();});await P.page.waitForTimeout(300);

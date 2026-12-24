@@ -1371,7 +1371,7 @@ body.touch29 :is(input:not([type=range]):not([type=checkbox]):not([type=radio]):
 /* Contraste élevé */
 html.hc336 body,html.hc336 :is(main,.toolbar,.mbox,.drawer,#v-review,#v-wish,#v-reads,#v-series,#v-dash){--slate:#2f3a4c;--line:#8c836f;--gold2:#6e4c1a}
 html.hc336[data-mode29=dark] body,html.hc336[data-mode29=dark] :is(main,.toolbar,.mbox,.drawer,#v-review,#v-wish,#v-reads,#v-series,#v-dash){--slate:#e3e9f5;--line:#6c86bd;--gold2:#f3d9ae}
-/* V3.81 : --navy (texte) ne passe au blanc que dans les zones à fond sombre. Sur body, il blanchissait aussi l'en-tête et les messages, dont il est le FOND */
+/* V4.12 : --navy (texte) ne passe au blanc que dans les zones à fond sombre. Sur body, il blanchissait aussi l'en-tête et les messages, dont il est le FOND */
 html.hc336[data-mode29=dark] :is(main,.toolbar,.mbox,.drawer,#v-review,#v-wish,#v-reads,#v-series,#v-dash){--navy:#fff}
 html.hc336 .hint,html.hc336 .l{color:var(--slate)}
 html.hc336[data-mode29=dark] .hint,html.hc336[data-mode29=dark] .l{color:#e3e9f5}
@@ -1390,7 +1390,7 @@ html:is(.ts336-1,.ts336-2) #dFoot .btns{flex-wrap:wrap!important}
 html:is(.ts336-1,.ts336-2) #dFoot .btn{flex:1 1 auto}
 /* V3.47 : couverture d'une autre édition */
 .alt347{display:inline-block;margin:.4rem 0 0;padding:.15rem .55rem;border-radius:999px;font-size:.8rem;background:rgba(255,255,255,.14);color:inherit;opacity:.9}
-/* V3.81 : mode sombre, éléments dont le fond est --navy à l'intérieur d'une zone où --navy est le texte clair */
+/* V4.12 : mode sombre, éléments dont le fond est --navy à l'intérieur d'une zone où --navy est le texte clair */
 html[data-mode29=dark] :is(.fab .f1,#dup83,.st362 .on,.grab53){background:#0B1F44}
-/* V3.81 : livres loin de l'écran (js/127_v381.js) : ils gardent leur place mais ne coûtent plus rien au déplacement */
-#unit .book.far381,#unit .book.far381 *{visibility:hidden!important}
+/* V4.12 : livres loin de l'écran (js/127_v412.js) : ils gardent leur place mais ne coûtent plus rien au déplacement */
+#unit .book.far412,#unit .book.far412 *{visibility:hidden!important}

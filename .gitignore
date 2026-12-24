@@ -1,3 +1,7 @@
 # Photos réelles d’étagères (privées) : gardées hors du dépôt public, les tests qui en ont besoin sont ignorés sans elles
 SCANLY_TESTS/fixtures_*/etagere.*
 node_modules/
+# V4.0 : édition vendue fabriquée par outils/edition_vendue.js
+/dist/
+.wrangler/
+.dev.vars

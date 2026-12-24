@@ -1,0 +1,11 @@
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+/sw.js
+  Cache-Control: no-cache
+/vente/*
+  Cache-Control: no-cache
+/gestion/*
+  X-Robots-Tag: noindex
+  Cache-Control: no-store

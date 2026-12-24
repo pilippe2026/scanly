@@ -1,0 +1,27 @@
+<!--titre:SCANIBOOK – L’abonnement IA-->
+<h1>{{nom}}</h1>
+<p class="chapo">Photographiez une étagère : SCANIBOOK reconnaît les tranches et range vos livres.</p>
+<p class="prix">{{prix}} <small>TTC par mois</small></p>
+<p>Prélevé chaque mois, sans engagement. Vous résiliez en ligne quand vous voulez : l’accès continue jusqu’à la fin du mois payé.</p>
+<h2>Ce que l’abonnement ajoute</h2>
+<ul>
+<li>La reconnaissance d’une rangée de livres sur une photo.</li>
+<li>La traduction des résumés, les fiches complétées et l’assistant.</li>
+<li>Un seul code pour tous vos appareils.</li>
+</ul>
+<h2>À savoir avant d’acheter</h2>
+<ul>
+<li>L’application s’ouvre dans un navigateur récent, sur iPhone, iPad, Android, Mac et PC. Il faut une connexion internet pour l’IA. <a href="/" target="_blank" rel="noopener">Essayez-la d’abord</a> : le reste fonctionne sans abonnement.</li>
+<li>L’usage de l’IA est compris dans un forfait mensuel. L’application montre la part utilisée. Une fois épuisé, il revient le 1er du mois suivant.</li>
+<li>L’IA (Claude, d’Anthropic) peut se tromper : ses réponses sont à vérifier.</li>
+<li>Réservé aux 18 ans et plus.</li>
+<li>Vous avez 14 jours pour changer d’avis, même après avoir utilisé l’IA. Vous êtes alors remboursé en entier.</li>
+</ul>
+<form id="commande" class="carte" data-prix="{{centimes}}" data-cgv="{{conditions}}">
+<h2>Votre commande</h2>
+<p>{{nom}} : <b>{{prix}} TTC par mois</b>, prélevés aujourd’hui puis chaque mois jusqu’à la résiliation. Code livré juste après le paiement.</p>
+<label class="case"><input type="checkbox" id="accord" required> <span>J’ai 18 ans ou plus et j’accepte les <a href="/vente/conditions/" target="_blank" rel="noopener">conditions de vente</a> et le paiement mensuel.</span></label>
+<button>Commander avec obligation de paiement</button>
+<p class="petit">Le paiement se fait sur la page sécurisée de Stripe. Vous pourrez y vérifier votre commande ou revenir en arrière.</p>
+<p id="msg" role="status" aria-live="polite"></p>
+</form>

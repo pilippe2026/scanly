@@ -414,6 +414,7 @@ async function run84() {
           finish(b, r, L.length); }
         show(); refresh(); }
       catch (e) { const m = String(e.message || '');
+        if (VENTE379 && IA.stop()) { if (!stop) toast(m, 8000); localStorage.setItem(AUTO84.pauseKey, String(Date.now() + 36e5)); back(L); break; }   // V4.0 : forfait épuisé ou code refusé
         if (/journalier|per ?day|daily/i.test(m)) { if (!stop) toast(t84('Reconnaissance IA des tranches en pause : quota Gemini du jour atteint. Elle reprendra toute seule plus tard.'), 8000); localStorage.setItem(AUTO84.pauseKey, String(Date.now() + 6 * 3600000)); back(L); break; }
         if (/Plafond/i.test(m)) { const t = new Date(); t.setHours(24, 5, 0, 0); if (!stop) toast(t84('Reconnaissance IA des tranches en pause : plafond IA du jour atteint (Paramètres › Intelligence artificielle). Reprise demain.'), 8000); localStorage.setItem(AUTO84.pauseKey, String(t.getTime())); back(L); break; }
         if (/Clé API|API key/i.test(m)) { back(L); break; }
