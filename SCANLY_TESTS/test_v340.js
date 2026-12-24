@@ -44,7 +44,9 @@ const {start,check,failures}=require('./harness');const APP=process.argv[2],OUT=
   await page.check('#conOk340');await page.fill('#conA340','12');await page.fill('#conB340','12');await page.click('#age340 [data-con340=ok]');await w(150);
   check(/4 à 6 chiffres/.test(await page.textContent('#age340 .msg340')),'code trop court refusé');
   await page.fill('#conA340','2468');await page.fill('#conB340','2468');await page.click('#age340 [data-con340=ok]');await w(500);
-  check(await vis('#rec342 .rec342'),'nouveau code parent : code de secours affiché (V3.42)');await page.click('#rec342 [data-rec342]');await w(400);
+  check(await vis('#rec342 .rec342'),'nouveau code parent : code de secours affiché (V3.42)');await page.click('#rec342 [data-rec342]');
+  // V3.77 : l'accord donné, la page se recharge pour lever le blocage des recherches en ligne (une fois la fenêtre fermée)
+  await page.evaluate(()=>closeModal());await page.waitForFunction(()=>!document.querySelector('#verrou377')&&typeof AGE340==='object'&&!document.documentElement.classList.contains('noc340'),null,{timeout:15000});await w(1500);
   const cs=await page.evaluate(()=>({c:localStorage.getItem('scanly_consent340'),pin:(localStorage.getItem('scanly_pin337')||'').length,noc:document.documentElement.classList.contains('noc340'),min:document.documentElement.classList.contains('min340')}));
   check(/^\d{4}-\d\d-\d\d$/.test(cs.c||'')&&cs.pin>=8&&!cs.noc&&cs.min,'accord enregistré (date + code haché), IA toujours coupée',JSON.stringify(cs));
   // 6. Monter de tranche : code parent demandé

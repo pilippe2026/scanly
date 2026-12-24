@@ -63,8 +63,8 @@ const COV75 = {src: new Map(), busy: false, done: 0, fail: 0, timer: 0, lastInpu
     const validated = typeof fp52 === 'function' && validated360(b);
     b.coverUrl75 = url; b.cover = d; COV75.src.set(d, url);
     if (validated) { try { reviewCache18.delete(b.id); b.reviewValidated = fp52(b); } catch (e) {} }
-    const J = typeof J70 !== 'undefined' ? J70.J : null; if (J) J.suspend++; // pas une action de l'utilisateur : rien dans ↶
-    try { await DB.put('books', b); } finally { if (J) J.suspend--; }
+    const J = typeof J70 !== 'undefined' ? J70.J : null; if (J) J.tait(b.id); // pas une action de l'utilisateur : rien dans ↶
+    try { await DB.put('books', b); } finally { if (J) J.rend(b.id); }
     setFail(url, 0); COV75.done++; return true;
   }
   COV75.one = one;

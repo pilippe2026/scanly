@@ -35,6 +35,7 @@ const AGE340 = {
     const a = AGE340.get(), h = document.documentElement;
     h.classList.toggle('min340', a === 'teen' || a === 'child' || (typeof kidProf342 === 'function' && kidProf342()));
     h.classList.toggle('noc340', noc340());
+    if (typeof verrou377 === 'function') verrou377();   // V3.77 : sans accord, le navigateur bloque toute recherche en ligne
   }
 };
 const minor340 = () => { const a = AGE340.get(); return a === 'teen' || a === 'child'; };
@@ -101,8 +102,9 @@ function consent340(first) {
   const pin = hasPin340(), el = document.createElement('div'); el.id = 'age340'; el.className = 'a312';
   el.innerHTML = `<div class="a312-box age340" role="dialog" aria-modal="true" aria-labelledby="conT340">
     <p class="a312-t" id="conT340">👪 ${esc(t340('Un parent doit donner son accord'))}</p>
-    <p class="hint">${esc(t340('Avant 15 ans, un parent ou responsable légal accepte que SCANIBOOK garde la liste des livres de l’enfant.'))}</p>
+    <p class="hint">${esc(t340('Avant 15 ans, un parent ou responsable légal accepte que SCANIBOOK garde la liste des livres de l’enfant et cherche leurs fiches en ligne.'))}</p>
     <ul class="ul340"><li>${esc(t340('Les livres, lectures et photos restent sur cet appareil.'))}</li>
+      <li>${esc(t340('Pour remplir les fiches, l’ISBN, le titre ou l’auteur sont envoyés à des bases de livres (BnF, Google Books, Open Library…), jamais le prénom.'))}</li>
       <li>${esc(t340('Pas d’intelligence artificielle, pas de publicité, pas de compte à créer.'))}</li>
       <li>${esc(t340('Synchronisation et partage seulement si vous les activez.'))}</li></ul>
     <label class="chk340"><input type="checkbox" id="conOk340"> <span>${esc(t340('Je suis le parent ou le responsable légal et j’autorise mon enfant à utiliser SCANIBOOK.'))}</span></label>
@@ -111,7 +113,8 @@ function consent340(first) {
     ${pin ? '' : `<label for="conB340">${esc(t340('Confirmer le code'))}</label><input class="fld pin340" id="conB340" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password">`}
     <p class="msg340" role="alert"></p>
     <div class="a312-b"><button type="button" class="btn s" data-con340="later">${esc(t340('Plus tard'))}</button><button type="button" class="btn p" data-con340="ok">${esc(t340('Donner mon accord'))}</button></div>
-    <p class="hint">${esc(t340('Sans accord, l’application marche sur cet appareil seulement : ni synchronisation ni partage.'))}</p></div>`;
+    ${lien377()}
+    <p class="hint">${esc(t340('Sans accord, l’application marche sur cet appareil seulement : ni recherche en ligne, ni synchronisation, ni partage.'))}</p></div>`;
   const msg = el.querySelector('.msg340');
   el.addEventListener('click', async e => {
     const b = e.target.closest('[data-con340]'); if (!b) return;
@@ -147,7 +150,7 @@ function age340() {
     <p>${who}${esc(t340('Tranche d’âge'))} : <b>${esc(t340(lab))}</b></p>
     ${minor340() ? `<p class="hint">${esc(t340('L’intelligence artificielle est désactivée : elle est réservée aux 18 ans et plus.'))}</p>` : ''}
     ${a === 'child' ? `<p>${esc(t340('Accord parental'))} : <b>${c ? esc(t340('donné le')) + ' ' + esc(c) : esc(t340('en attente'))}</b></p>
-      ${c ? '' : `<p class="hint">${esc(t340('Sans accord, l’application marche sur cet appareil seulement : ni synchronisation ni partage.'))}</p>`}` : ''}
+      ${c ? '' : `<p class="hint">${esc(t340('Sans accord, l’application marche sur cet appareil seulement : ni recherche en ligne, ni synchronisation, ni partage.'))}</p>`}` : ''}
     <div class="btns"><button type="button" class="btn s" id="pAgeChg340">${esc(t340('Changer la tranche d’âge'))}</button>
     ${a === 'child' ? `<button type="button" class="btn ${c ? 's' : 'p'}" id="pAgeCon340">${esc(t340(c ? 'Retirer l’accord' : 'Donner l’accord'))}</button>` : ''}</div>`;
   return w;
@@ -157,7 +160,7 @@ document.addEventListener('click', async e => {
   if (t.closest('#pAgeChg340')) { closeModal(); ask340(true); return; }
   if (t.closest('#pAgeCon340')) {
     if (AGE340.consent()) { if (hasPin340() && !(await pinAsk340('Retirer l’accord parental'))) return;
-      try { localStorage.removeItem('scanly_consent340'); } catch (er) {} if (typeof sync342 === 'function') sync342(); AGE340.apply(); closeModal(); toast(t340('Accord parental retiré : synchronisation et partage coupés.'), 4000); return; }
+      try { localStorage.removeItem('scanly_consent340'); } catch (er) {} if (typeof sync342 === 'function') sync342(); AGE340.apply(); closeModal(); toast(t340('Accord parental retiré : recherches en ligne, synchronisation et partage coupés.'), 4000); return; }
     closeModal(); consent340(false);
   }
 });
@@ -291,7 +294,7 @@ document.addEventListener('click', e => { const b = e.target && e.target.closest
   st.textContent = `
 html.min340 #hAI,html.min340 #mo325AI,html.min340 #bAI,html.min340 #bIdent,html.min340 #wkey326,html.min340 #camBar [data-act=shot],
 html.min340 #ad29Cam,html.min340 #ad29Imp,html.min340 #ad34Upd,html.min340 #upd34Btn,html.min340 #welcome [data-act=cam],html.min340 #welcome [data-act=imp],
-html.noc340 #hSync,html.noc340 #mo325Sync,html.noc340 #reco85,html.noc340 #bReco85{display:none!important}
+html.noc340 #qMic,html.noc340 #hSync,html.noc340 #mo325Sync,html.noc340 #reco85,html.noc340 #bReco85{display:none!important}
 #age340,#pinAsk340{z-index:10050}
 .age340{max-width:460px;max-height:calc(100vh - 40px);overflow:auto}.age340 .hint{line-height:1.45}
 .ag340{display:grid;gap:10px;margin:14px 0 6px}.ag340 .btn{min-height:52px;font-size:1.0625rem;width:100%}
@@ -320,7 +323,7 @@ if (typeof sujet51 === 'function') {
     steps: [
       {x: 'À la première ouverture, l’assistant « Qui utilise cet appareil ? » demande l’âge de chaque personne : 18 ans ou plus, 15 à 17 ans, 11 à 14 ans ou moins de 11 ans. Seule la tranche est gardée, dans le profil.'},
       {x: 'Avant 18 ans, l’intelligence artificielle est désactivée (ses conditions la réservent aux adultes) : on ajoute ses livres par code-barres, par ISBN ou à la main.'},
-      {x: 'Avant 15 ans, un parent coche l’accord et saisit le code parent. Sans accord, tout marche sur l’appareil, mais ni synchronisation ni partage.'},
+      {x: 'Avant 15 ans, un parent coche l’accord et saisit le code parent. Sans accord, tout marche sur l’appareil, mais ni recherche en ligne, ni synchronisation, ni partage.'},
       {x: 'Paramètres › « Famille et âge » › « Âge et accord parental » : changer la tranche du lecteur actif (le code parent est demandé pour monter), donner ou retirer l’accord.',
         prep: async () => { if (typeof openSettings !== 'function' || (typeof kid337 === 'function' && kid337())) return; openSettings(); if (typeof H51 !== 'undefined') H51.modal = true; await new Promise(r => setTimeout(r, 400));
           const d = document.querySelector('#mbox details[data-k=v97mode]'); if (d) d.open = true; $('#pAge340')?.scrollIntoView({block: 'center'}); await new Promise(r => setTimeout(r, 200)); }, sel: ['#pAge340', '#mbox']}]});

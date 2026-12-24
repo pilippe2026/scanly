@@ -26,22 +26,29 @@ const J70 = (() => {
   const LSKEYS = ['scanly_theme', 'scanly_dusk', 'scanly_series', 'scanly_types', 'scanly_readers27', 'scanly_goal27', 'scanly_prof339'];
   const eco = () => document.documentElement.classList.contains('eco52');
   const MAXG = () => eco() ? 20 : 40, MAXB = () => eco() ? 2.5e6 : 6e6;
-  const J = {undo: [], redo: [], cur: null, gest: null, armed: false, suspend: 0, busy: false, seq: Date.now(), idb: null, dirty: new Set(), gone: new Set()};
+  const J = {undo: [], redo: [], cur: null, gest: null, armed: false, suspend: 0, busy: false, tus: new Map(), vol: 0, seq: Date.now(), idb: null, dirty: new Set(), gone: new Set()};
   const sizeOf = v => { if (v == null) return 4; try { return JSON.stringify(v).length; } catch (e) { return 1e5; } };
   const bytes = g => { let n = 200; g.ops.forEach(o => n += o.n || 0); return n; };
 
+  /* V3.77 : une écriture automatique (tranche, dos, couverture… complétés en fond) ne fait taire le journal que pour SES livres.
+     Avant, elle coupait tout le journal (J.suspend) : un geste fait au même moment ne pouvait plus être annulé. */
+  J.tait = ids => [].concat(ids).forEach(id => J.tus.set(id, (J.tus.get(id) || 0) + 1));
+  J.rend = ids => [].concat(ids).forEach(id => { const n = (J.tus.get(id) || 0) - 1; n > 0 ? J.tus.set(id, n) : J.tus.delete(id); });
+
   /* ---------- étapes ---------- */
-  function newGroup() {
-    const gs = J.gest || {at: Date.now(), label: '', lp: 0};
+  function newGroup(gs) {
+    const actuel = gs === J.gest;
     const late = Date.now() - gs.at > 5000 && gs.lp < 2;
-    J.cur = {id: 'g' + (++J.seq), seq: J.seq, at: Date.now(), label: late ? 'Mise à jour automatique' : (gs.label || 'Modification'), lp: late ? 0 : gs.lp, ops: new Map()};
+    const g = gs.g = {id: 'g' + (++J.seq), seq: J.seq, at: Date.now(), label: late ? 'Mise à jour automatique' : (gs.label || 'Modification'), lp: late ? 0 : gs.lp, ops: new Map()};
     if (J.redo.length) { J.redo.forEach(g => J.gone.add(g.id)); J.redo = []; }
-    J.undo.push(J.cur); trim(); return J.cur;
+    if (actuel) J.cur = g;
+    const k = actuel || !J.cur ? -1 : J.undo.indexOf(J.cur); k < 0 ? J.undo.push(g) : J.undo.splice(k, 0, g); // écriture arrivée après le geste suivant : l'étape garde sa place
+    trim(); return g;
   }
-  function record(st, id, before) {
-    if (!J.armed || J.suspend || J.busy) return;
-    if (typeof SAFETY18 !== 'undefined' && SAFETY18.restoring) return;
-    const g = J.cur || newGroup(), k = st + '\u0001' + id;
+  /* gs : le geste en cours au moment de l'écriture (la lecture de l'état d'avant finit un peu plus tard) */
+  function record(st, id, before, gs, cur) {
+    gs = gs || J.gest || (J.gest = {at: Date.now(), label: '', lp: 0});
+    const g = cur && J.undo.includes(cur) && cur || gs === J.gest && J.cur || gs.g && J.undo.includes(gs.g) && gs.g || newGroup(gs), k = st + '\u0001' + id;
     if (g.ops.has(k)) return;
     g.ops.set(k, {k, st, id, b: before === undefined ? null : before, n: sizeOf(before)});
     if (g.label !== 'Mise à jour automatique') flash(); // V3.33 : la flèche flottante ne se montre qu'après une vraie modification
@@ -80,7 +87,8 @@ const J70 = (() => {
   const P = IDBObjectStore.prototype, oPut = P.put, oAdd = P.add, oDel = P.delete, oClear = P.clear, oGet = P.get, oGetAll = P.getAll;
   const watched = s => { try { return !s.transaction._j70 && s.transaction.db.name === 'scanly' && STORES.includes(s.name); } catch (e) { return false; } };
   const live = () => J.armed && !J.suspend && !J.busy && !(typeof SAFETY18 !== 'undefined' && SAFETY18.restoring);
-  function before(store, key) { try { const st = store.name, r = oGet.call(store, key); r.onsuccess = () => record(st, key, r.result); } catch (e) {} }
+  function before(store, key) { if (J.tus.has(key)) return;
+    try { const st = store.name, gs = J.gest, cur = J.cur, r = oGet.call(store, key); J.vol++; r.onsuccess = () => { J.vol--; record(st, key, r.result, gs, cur); }; r.onerror = () => { J.vol--; }; } catch (e) {} }
   P.put = function (v, key) { if (live() && watched(this)) { const id = key !== undefined ? key : v && v[this.keyPath]; if (id != null) before(this, id); } return oPut.apply(this, arguments); };
   P.add = function (v, key) { if (live() && watched(this)) { const id = key !== undefined ? key : v && v[this.keyPath]; if (id != null) before(this, id); } return oAdd.apply(this, arguments); };
   P.delete = function (key) { if (live() && watched(this) && (typeof key === 'string' || typeof key === 'number')) before(this, key); return oDel.apply(this, arguments); };
@@ -136,17 +144,18 @@ const J70 = (() => {
     try { if (typeof loadTrash === 'function' && $('#modal').classList.contains('on') && $('#mbox [id^="tr"]')) loadTrash(); } catch (e) {}
   }
   let running = null;
-  async function step(from, to, done) {
+  async function step(de, vers, done) { // noms des deux piles : trim() remplace le tableau J.undo pendant l'attente
     await ready; if (running) await running.catch(() => {});
+    for (let i = 0; J.vol > 0 && i < 100; i++) await new Promise(r => setTimeout(r, 20)); // V3.77 : appareil lent, l'étape est encore en train de s'écrire
     gesture('', 0); J.cur = null;
-    const g = from.pop(); if (!g) { paint(); return null; }
-    let p; running = p = (async () => { const inv = await apply(g); J.gone.add(g.id); to.push(inv); J.dirty.add(inv.id); return inv; })();
-    try { const inv = await p; flash(0, from === J.undo ? 'r' : 'u'); save(); paint(); done(inv); return inv; }
-    catch (e) { console.warn('SCANIBOOK V2.70', e); from.push(g); paint(); toast('Annulation impossible : ' + (e && e.message || e)); return null; }
+    const g = J[de].pop(); if (!g) { paint(); return null; }
+    let p; running = p = (async () => { const inv = await apply(g); J.gone.add(g.id); J[vers].push(inv); J.dirty.add(inv.id); return inv; })();
+    try { const inv = await p; flash(0, de === 'undo' ? 'r' : 'u'); save(); paint(); done(inv); return inv; }
+    catch (e) { console.warn('SCANIBOOK V2.70', e); J[de].push(g); paint(); toast('Annulation impossible : ' + (e && e.message || e)); return null; }
     finally { running = null; }
   }
-  const undo70 = () => step(J.undo, J.redo, g => toastDone('↶ Annulé : ' + g.label, '↷ Rétablir', redo70));
-  const redo70 = () => step(J.redo, J.undo, g => toastDone('↷ Rétabli : ' + g.label, '↶ Annuler', undo70));
+  const undo70 = () => step('undo', 'redo', g => toastDone('↶ Annulé : ' + g.label, '↷ Rétablir', redo70));
+  const redo70 = () => step('redo', 'undo', g => toastDone('↷ Rétabli : ' + g.label, '↶ Annuler', undo70));
   function toastDone(txt, btn, fn) {
     const u = $('#undo'), b = $('#undoBtn'); if (!u || !b) return toast(txt);
     $('#undoTxt').textContent = txt; b.textContent = btn; u.classList.add('on');
@@ -160,7 +169,7 @@ const J70 = (() => {
     let r; try { r = indexedDB.open('SCANLY_Undo70', 1); } catch (e) { return res(); }
     r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains('g')) r.result.createObjectStore('g', {keyPath: 'id'}); };
     r.onerror = () => res();
-    r.onsuccess = () => { J.idb = r.result; try { const q = J.idb.transaction('g').objectStore('g').getAll();
+    r.onsuccess = () => { J.idb = r.result; r.result.onversionchange = () => r.result.close(); try { const q = J.idb.transaction('g').objectStore('g').getAll();
         q.onsuccess = () => { (q.result || []).sort((a, b) => a.seq - b.seq).forEach(x => { const g = {id: x.id, seq: x.seq, at: x.at, label: x.label, lp: x.lp || 0, ops: new Map((x.ops || []).map(o => [o.k, o]))};
             (x.kind === 'r' ? J.redo : J.undo).unshift(g); J.seq = Math.max(J.seq, x.seq); });
           J.undo.sort((a, b) => a.seq - b.seq); J.redo.sort((a, b) => a.seq - b.seq); trim(); paint(); res(); };

@@ -29,7 +29,7 @@ const tkey98 = b => { const s = String(imgKey360(b, 'spineImg')); return b.id + 
 function thumbDB98() {
   if (THUMB98.db) return Promise.resolve(THUMB98.db);
   return new Promise(res => { let r; try { r = indexedDB.open('SCANIBOOK_Thumbs98', 1); } catch (e) { return res(null); }
-    r.onupgradeneeded = () => r.result.createObjectStore('t'); r.onsuccess = () => { THUMB98.db = r.result; res(r.result); }; r.onerror = () => res(null); });
+    r.onupgradeneeded = () => r.result.createObjectStore('t'); r.onsuccess = () => { THUMB98.db = r.result; r.result.onversionchange = () => r.result.close(); res(r.result); }; r.onerror = () => res(null); });
 }
 function loadThumbs98() {
   if (THUMB98.loaded) return THUMB98.loaded;

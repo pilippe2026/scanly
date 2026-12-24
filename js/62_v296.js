@@ -74,8 +74,8 @@ async function act96(k) {
       try { await enrich(t); } catch (e) {}
       if (!books.includes(b) || b.title !== av.title || !(b.ai84 && b.ai84.applied)) return;
       const neuf = Object.keys(t).filter(k => S(t[k]) !== S(av[k]) && S(b[k]) === S(av[k])); if (!neuf.length) return;
-      const J = typeof J70 !== 'undefined' ? J70.J : null; if (J) J.suspend++; // automatique : pas une étape de ↶
-      try { neuf.forEach(k => { b[k] = t[k]; }); await saveBook(b); } catch (e) {} finally { if (J) J.suspend--; }
+      const J = typeof J70 !== 'undefined' ? J70.J : null; if (J) J.tait(b.id); // automatique : pas une étape de ↶
+      try { neuf.forEach(k => { b[k] = t[k]; }); await saveBook(b); } catch (e) {} finally { if (J) J.rend(b.id); }
       if (NAV.cur === id && !bookDirty && $('#drawer').classList.contains('on')) { renderAll(); openBook(id, false, true); } })();
     return toast(k === 'apply' ? t96('Proposition appliquée.') + ' ↶ ' + t96('pour annuler') : t96('Proposition ignorée.'), 2500);
   }

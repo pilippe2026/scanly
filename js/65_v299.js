@@ -55,9 +55,9 @@ function cachedDesc99(b, lang) {
 }
 
 async function store99(b) {
-  const J = typeof J70 !== 'undefined' ? J70.J : null; if (J) J.suspend++; // pas une action de l'utilisateur : rien dans ↶
+  const J = typeof J70 !== 'undefined' ? J70.J : null; if (J) J.tait(b.id); // pas une action de l'utilisateur : rien dans ↶
   try { const cur = books.find(x => x.id === b.id); if (cur && cur !== b) { cur.descTr99 = b.descTr99; cur.descLang99 = b.descLang99; } await DB.put('books', cur || b); }
-  catch (e) { console.warn('SCANIBOOK V2.99', e); } finally { if (J) J.suspend--; }
+  catch (e) { console.warn('SCANIBOOK V2.99', e); } finally { if (J) J.rend(b.id); }
 }
 
 /* Demande la traduction à Gemini (une seule à la fois par livre/langue). */
@@ -95,7 +95,7 @@ function renderDesc99() {
   const show = (text, translated) => {
     box.textContent = cut99(TR99.orig ? b.description : text); box.classList.remove('wait99');
     box.lang = TR99.orig ? (b.descLang99?.l || '') : lang;
-    bar.innerHTML = translated ? `<button type="button" class="linkbtn20" id="bTr99">${esc(t99(TR99.orig ? 'Voir la traduction' : 'Texte original'))}</button>` : '';
+    bar.innerHTML = translated ? `${TR99.orig ? '' : `<span class="hint">${esc(t99('Traduit par IA'))}</span> `}<button type="button" class="linkbtn20" id="bTr99">${esc(t99(TR99.orig ? 'Voir la traduction' : 'Texte original'))}</button>` : '';
   };
   const got = cachedDesc99(b, lang);
   if (got != null) { show(got, got !== b.description); return; }

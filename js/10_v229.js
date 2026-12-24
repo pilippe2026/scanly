@@ -117,7 +117,7 @@ function sections29() {
   const adv = document.createElement('div'); adv.className = 'step adv29'; adv.textContent = 'Avancé';
   const advBody = document.createElement('div'); advBody.innerHTML = '<p class="hint">Actions irréversibles. Enregistrez une sauvegarde avant de les utiliser.</p><div class="btns" id="adv29"></div>';
   body.append(adv, ...advBody.childNodes);
-  if (wipe) { const host = wipe.parentElement; $('#adv29').appendChild(wipe); if (host && !host.children.length) host.remove(); }
+  if (wipe) { const host = wipe.parentElement; $('#adv29').appendChild(wipe); if (typeof bouton377 === 'function') bouton377($('#adv29')); if (host && !host.children.length) host.remove(); }
   // Regroupement en <details> à partir de chaque titre .step
   const kids = [...body.children]; let cur = null, i = 0; const openKey = localStorage.getItem('scanly_setsec29');
   for (const el of kids) {
