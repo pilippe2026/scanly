@@ -130,7 +130,7 @@ function scan367() {
 function accueil367() {
   const p = $('#welcome p'), c = $('#welcome .bar344'), min = IA.kid(); if (!p || !c || (!min && !p.dataset.v367)) return;
   const s = c.querySelector('span'), b = c.querySelector('b');
-  if (min && !p.dataset.v367) { p.dataset.v367 = p.textContent; s.dataset.v367 = s.textContent; b.dataset.v367 = b.textContent;
+  if (min && !p.dataset.v367) { [p, s, b].forEach(x => { x.dataset.v367 = window.SCANLY_I18N ? SCANLY_I18N.source(x) : x.textContent; });   // V3.78 : le texte d'origine, pas sa version tutoyée
     p.textContent = t367('Prends une pile de livres et scanne les codes-barres au dos : un bip par livre, et ta bibliothèque se remplit toute seule.');
     b.textContent = t367('Scanne tes livres'); s.textContent = t367('Un ou toute une étagère, à la suite'); }
   else if (!min) [p, s, b].forEach(x => { x.textContent = x.dataset.v367; delete x.dataset.v367; });
