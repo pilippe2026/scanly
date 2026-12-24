@@ -74,7 +74,9 @@ function setLanguage(code){if(!langs[code])return;if(code!=='fr')loadExtra();lan
 /* appelée par age378 : ne fait rien si rien ne change */
 function tutoie(on){on=!!on;if(on===tu)return;tu=on;if(lang!=='fr'||!document.body)return;observer.disconnect();localise(document.body);if(tu)observer.observe(document.body,OBS);}
 /* t (T28) ne tutoie pas : c'est l'affichage qui convertit, sauf dans les écrans des parents */
-window.SCANLY_I18N={tutoie,set:setLanguage,get:()=>lang,t:s=>lang==='fr'?s:translate(s),languages:langs};
+/* texte d'origine (vouvoiement, français) d'un élément, pour le code qui le relit afin de le remettre plus tard */
+const source=el=>[...el.childNodes].map(n=>{const o=n.nodeType===3&&originals.get(n);return o&&o.last===n.data?o.src:n.textContent;}).join('');
+window.SCANLY_I18N={tutoie,source,set:setLanguage,get:()=>lang,t:s=>lang==='fr'?s:translate(s),languages:langs};
 document.addEventListener('change',e=>{if(e.target.id==='pLanguage')setLanguage(e.target.value);});
 // Native dialogs retain their original behaviour and decision semantics.
 const oldConfirm=window.confirm.bind(window),oldAlert=window.alert.bind(window),oldPrompt=window.prompt.bind(window);
