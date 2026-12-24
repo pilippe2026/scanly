@@ -13,6 +13,13 @@ const fs=require('fs'),path=require('path');const {start,check,failures}=require
   // alerte validée : l'enregistrement de la couverture sur l'appareil ne la fait pas revenir ; une couverture perdue, oui
   const v=await ev(()=>{const b=books.find(x=>x.title==='Livre 1'),R=()=>{reviewCache18.clear();return reviewReasons18(b).length;};const o=[R()];b.reviewValidated=reviewFingerprint18(b);o.push(R());const c=b.cover;b.cover='data:image/png;base64,'+'A'.repeat(200);o.push(R());b.cover=null;o.push(R());b.cover=c;b.title='Autre';o.push(R());b.title='Livre 1';b.reviewValidated=null;R();return o;});
   check(v[0]>0&&v[1]===0&&v[2]===0&&v[3]>0&&v[4]>0,'alerte validée : ne revient que si le livre change vraiment',v.join());
+  // proposition appliquée puis ↶ pendant la recherche en arrière-plan : elle ne remet pas le titre ; sans ↶, elle complète la fiche
+  const pr=await ev(async()=>{const at=ms=>new Promise(r=>setTimeout(r,ms)),e0=enrich,o=[];enrich=async b=>{await at(900);b.publisher='Éditeur trouvé';b.title=b.title+'';return b;};
+   const b=books.find(x=>x.title==='Livre 2');b.title='';b.unknown=true;b.ai84={at:1,conf:.5,trust:false,titre:'Le Horla',auteur:'Maupassant'};await DB.put('books',b);reviewCache18.clear();
+   for(const annule of [true,false]){reviewCache18.clear();setView('review');renderReviewQueue18();openReviewBook18(b.id);await at(500);document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));$('#rev96 [data-r96="apply"]').click();await at(400);o.push(b.title);
+    if(annule){await undo();await at(1100);const d=(await DB.all('books')).find(x=>x.id===b.id);o.push([b.title,b.unknown,b.publisher||'',d.title,d.publisher||'']);}else{await at(1100);o.push([b.title,b.publisher]);}}
+   enrich=e0;closeDrawer();await at(400);setView('lib');return o;});
+  check(pr[0]==='Le Horla'&&JSON.stringify(pr[1])==='["",true,"","",""]'&&JSON.stringify(pr[3])==='["Le Horla","Éditeur trouvé"]','↶ pendant la recherche automatique : la fiche reste annulée',JSON.stringify(pr));
   // aide : la bonne cible, puis retour à l'état de départ
   const sujet=async t=>{await ev(()=>{if(!$('#help51.on'))$('#hHelp41').click();});await ev(t=>{const T=themes51();for(const th of T){const i=th.topics.findIndex(p=>p.t===t);if(i>=0)return startTopic51(th.k+'.'+i);}throw Error('sujet absent : '+t);},t);await page.waitForFunction(()=>TUTO41.pret===TUTO41.tok,null,{timeout:8000});await w(450);
    return ev(()=>{const s=TUTO41.steps[TUTO41.i],e=vis41(s.sel),h=$('.t41-hole').getBoundingClientRect(),r=e&&e.getBoundingClientRect(),n=$('#t41B').getBoundingClientRect();return {id:e&&e.id,halo:!!r&&h.width>0&&h.left<r.right&&h.right>r.left&&h.top<r.bottom&&h.bottom>r.top,suiv:n.top>=0&&n.bottom<=innerHeight};});};
