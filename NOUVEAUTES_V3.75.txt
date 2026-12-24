@@ -1,0 +1,8 @@
+SCANIBOOK V3.75 – Ranger ma pile
+
+- « Mes lectures » : les flèches ↑ ↓ sont remplacées par « Ranger ma pile », un écran qui montre les couvertures de toute votre pile à lire.
+- Touchez les livres dans l'ordre où vous voulez les lire : 1, 2, 3… Ils se placent dans « À lire ensuite ». Le reste de la pile n'a pas besoin d'être rangé.
+- « ＋ Toute la série » ajoute tous les tomes d'un coup, dans l'ordre.
+- Le reste de la pile se classe par série, par auteur ou du plus ancien au plus récent. Au-delà de 24 livres, une recherche apparaît.
+- En haut, touchez un livre pour le retirer. Glissez-le pour le déplacer (sur iPhone et iPad, gardez d'abord le doigt appuyé).
+- Votre ordre actuel est conservé. Chaque lecteur de la famille garde le sien.
