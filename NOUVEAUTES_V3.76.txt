@@ -1,0 +1,9 @@
+SCANIBOOK V3.76 – Suggestions façon liseuse
+
+- « Suggestions » s'ouvre sur une idée de lecture : grande couverture, début du résumé, « Découvrir », « ♡ Souhait » et « Autre idée ».
+- Un genre à la fois : touchez un genre en haut, ou « Tout voir », pour l'afficher en grille.
+- ♡ sur une couverture : le livre rejoint vos souhaits sans ouvrir sa fiche.
+- Fiche repensée : résumé d'abord, avec pages, temps de lecture estimé, parution et tomes ; « Dans le même esprit » passe au livre suivant.
+- « Pas pour moi » peut être annulé pendant quelques secondes.
+- Résumés en français : l'application prend l'édition française et cherche un résumé français. S'il n'en existe pas, l'IA traduit celui du livre que vous ouvrez (clé IA nécessaire). Sans clé, le texte étranger n'apparaît que si vous le demandez.
+- « Renouveler » propose maintenant d'autres livres.
