@@ -194,7 +194,7 @@ function wDraw342() {
       <p class="hint">${esc(t342('Une seule question pour régler l’âge, le mode et les profils. Seule la tranche d’âge est gardée, jamais la date de naissance.'))}</p>
       <div class="kd342">${[['me', '👤', 'Moi seulement', 'Un adulte, un ado ou un senior seul sur cet appareil'], ['family', '👪', 'Plusieurs personnes', 'L’appareil est partagé : chacun aura son profil'], ['kid', '🧒', 'Un enfant', 'Je suis le parent et je règle l’appareil pour lui']].map(([k, ic, t, s]) =>
         `<button type="button" class="kb342" data-wk342="${k}"><span class="i342" aria-hidden="true">${ic}</span><span><b>${esc(t342(t))}</b><small>${esc(t342(s))}</small></span></button>`).join('')}</div>
-      ${back ? `<div class="a312-b">${back}</div>` : ''}`;
+      ${lien377()}${back ? `<div class="a312-b">${back}</div>` : ''}`;
   } else if (W.step === 'people') {
     const r0 = W.rows[0] || {};
     if (W.kind === 'me') h = `<p class="a312-t" id="wT342">${esc(t342('Quel âge avez-vous ?'))}</p>
@@ -211,12 +211,12 @@ function wDraw342() {
   } else if (W.step === 'code') {
     const pin = pin342(), kids = W.rows.filter(r => under15_342(r.age)).map(r => r.n).filter(Boolean);
     h = `<p class="a312-t" id="wT342">👪 ${esc(t342('Un parent donne son accord'))}</p>
-      <p class="hint">${esc(t342('Avant 15 ans, un parent ou responsable légal accepte que SCANIBOOK garde la liste des livres de l’enfant. Les livres restent sur l’appareil ; pas d’IA, pas de publicité, pas de compte.'))}</p>
+      <p class="hint">${esc(t342('Avant 15 ans, un parent ou responsable légal accepte que SCANIBOOK garde la liste des livres de l’enfant. Pour remplir les fiches, l’ISBN, le titre ou l’auteur sont envoyés à des bases de livres, jamais le prénom. Pas d’IA, pas de publicité, pas de compte.'))}</p>
       ${kids.length ? `<p class="kids342" data-no-i18n>${kids.map(n => esc(n)).join(' · ')}</p>` : ''}
       <label class="chk340"><input type="checkbox" id="wOk342" ${W.consent ? 'checked' : ''}> <span>${esc(t342('Je suis le parent ou le responsable légal et je donne mon accord.'))}</span></label>
       ${pin ? `<label for="wPin342">${esc(t342('Code parent'))}</label><input class="fld pin340" id="wPin342" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off"><p class="msg340" role="alert"></p>`
         : `<p class="hint">${esc(t342('Le code parent protège le mode enfant et les réglages. Vous recevrez aussi un code de secours.'))}</p>${pinFields342()}`}
-      <div class="a312-b">${back}<button type="button" class="btn p" data-wn342="1">${esc(t342('Continuer'))}</button></div>`;
+      ${lien377()}<div class="a312-b">${back}<button type="button" class="btn p" data-wn342="1">${esc(t342('Continuer'))}</button></div>`;
   } else if (W.step === 'rescue') {
     h = `<p class="a312-t" id="wT342">🔑 ${esc(t342('Code de secours'))}</p>${recHtml342(W.rec)}
       <div class="a312-b"><button type="button" class="btn p" data-wn342="1">${esc(t342('J’ai noté ce code'))}</button></div>`;

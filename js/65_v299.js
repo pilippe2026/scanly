@@ -95,7 +95,7 @@ function renderDesc99() {
   const show = (text, translated) => {
     box.textContent = cut99(TR99.orig ? b.description : text); box.classList.remove('wait99');
     box.lang = TR99.orig ? (b.descLang99?.l || '') : lang;
-    bar.innerHTML = translated ? `<button type="button" class="linkbtn20" id="bTr99">${esc(t99(TR99.orig ? 'Voir la traduction' : 'Texte original'))}</button>` : '';
+    bar.innerHTML = translated ? `${TR99.orig ? '' : `<span class="hint">${esc(t99('Traduit par IA'))}</span> `}<button type="button" class="linkbtn20" id="bTr99">${esc(t99(TR99.orig ? 'Voir la traduction' : 'Texte original'))}</button>` : '';
   };
   const got = cachedDesc99(b, lang);
   if (got != null) { show(got, got !== b.description); return; }

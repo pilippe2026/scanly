@@ -201,6 +201,8 @@ function renderSug341(force) {
   const v = document.getElementById('v-sug'); if (!v) return;
   if (force) { SUG341.mem = {}; try { localStorage.removeItem(SUGK341); } catch (e) {} SUG341.offline = false; try { localStorage.setItem('scanly_sug376_page', (page376() + 1) % 3); } catch (e) {} }
   SUG341.f = ''; SUG341.hero = 0; SUG341.gen++; SUG341.queue = []; SUG341.offline = false; if (SUG341.io) { SUG341.io.disconnect(); SUG341.io = null; }
+  if (typeof noc340 === 'function' && noc340()) {   // V3.77 : rien n'est cherché en ligne avant l'accord d'un parent
+    SUG341.rows = []; v.innerHTML = '<div class="sug341"><div class="hd341"><h2>Suggestions</h2></div><p class="hint emp341" id="noc377">Les suggestions se cherchent en ligne : il faut d’abord l’accord d’un parent (Paramètres › Famille et âge).</p></div>'; return; }
   const rows = SUG341.rows = plan341(), n = books.filter(b => !b.wish && !b.lib338).length;
   if (!rows.length) { v.innerHTML = `<div class="sug341"><div class="hd341"><h2>Suggestions</h2></div><p class="hint emp341">${n ? 'Indiquez le genre (ou le type) de quelques livres dans leur fiche : les suggestions se font par genre.' : 'Ajoutez quelques livres : SCANIBOOK vous proposera ensuite des lectures qui leur ressemblent.'}</p></div>`; return; }
   const aut = r => (r.au || []).map(o => o.a).join(', ');
@@ -344,7 +346,7 @@ function body348(it) {
   const st = [[it.n, 'pages'], [lu ? '≈ ' + lu + ' h' : '', 'de lecture'], [it.dt ? String(it.dt).slice(0, 4) : it.y, 'parution'], [it.se && it.tot > 1 ? (it.totSure ? '' : '≥ ') + it.tot : '', 'tomes']].filter(x => x[0]);
   const lge = L[it.lg] || '', od = !it.d && it.od, odl = od && lang341()[0] === 'fr' && typeof detectLang99 === 'function' ? L[detectLang99(it.od)] : '';
   return `${st.length ? `<ul class="st376">${st.map(([a, b]) => `<li><b data-no-i18n>${esc(a)}</b><span>${b}</span></li>`).join('')}</ul>` : ''}
-    <h4 class="rs348">Résumé</h4>${it.d ? `<p class="ds341${it.d.length > 420 ? ' court376' : ''}" data-no-i18n>${esc(it.d).replace(/\n+/g, '<br>')}</p>${it.d.length > 420 ? '<button type="button" class="ls376" data-ls376>Lire la suite</button>' : ''}${it.tr376 ? '<p class="hint tr376">Traduit automatiquement</p>' : ''}`
+    <h4 class="rs348">Résumé</h4>${it.d ? `<p class="ds341${it.d.length > 420 ? ' court376' : ''}" data-no-i18n>${esc(it.d).replace(/\n+/g, '<br>')}</p>${it.d.length > 420 ? '<button type="button" class="ls376" data-ls376>Lire la suite</button>' : ''}${it.tr376 ? '<p class="hint tr376">Traduit par IA</p>' : ''}`
       : od ? `<p class="hint">${esc(odl ? 'Résumé trouvé seulement en ' + odl + '.' : 'Résumé trouvé seulement dans une autre langue.')}</p><button type="button" class="ls376" data-od376>Voir le texte d’origine</button><p class="ds341" data-no-i18n hidden>${esc(it.od)}</p>`
       : '<p class="hint">Aucun résumé trouvé dans les bases de livres.</p>'}
     <h4 class="rs348">Détails</h4><dl class="dl348">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;

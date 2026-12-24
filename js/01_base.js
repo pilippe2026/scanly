@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '3.76';
+const VERSION = '3.77';
 /* V3.61 : journal des erreurs, gardé sur cet appareil seulement (jamais envoyé ni synchronisé), lu dans Paramètres › Aide et à propos
    (js/112_v361.js). Placé ici pour noter aussi les erreurs du démarrage. Les clés et jetons sont masqués avant d'être écrits. */
 const LOG361 = {KEY: 'scanly_journal361', MAX: 60, list: null, busy: false,
@@ -334,7 +334,7 @@ const DB = {
   open() { return new Promise((res, rej) => { const r = indexedDB.open('scanly', 4);
     r.onupgradeneeded = () => { const d = r.result; IMG_STORES.forEach(s => { if (!d.objectStoreNames.contains(s)) d.createObjectStore(s, {keyPath: 'id'}); });
       if (!d.objectStoreNames.contains('imgs')) d.createObjectStore('imgs', {keyPath: 'h'}); };
-    r.onsuccess = () => { this.db = r.result; res(); }; r.onerror = () => rej(r.error); }); },
+    r.onsuccess = () => { this.db = r.result; r.result.onversionchange = () => r.result.close();   /* V3.77 : « Tout effacer » lancé dans un autre onglet */ res(); }; r.onerror = () => rej(r.error); }); },
   tx(stores, mode, fn) { return new Promise((res, rej) => { const t = this.db.transaction(stores, mode); let out; try { out = fn(t); } catch (e) { try { t.abort(); } catch (x) {} return rej(e); }
     t.oncomplete = () => res(out && out.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('Enregistrement annulé')); }); },
   run(st, mode, fn) { return this.tx(st, mode, t => fn(t.objectStore(st))); },

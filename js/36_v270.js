@@ -160,7 +160,7 @@ const J70 = (() => {
     let r; try { r = indexedDB.open('SCANLY_Undo70', 1); } catch (e) { return res(); }
     r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains('g')) r.result.createObjectStore('g', {keyPath: 'id'}); };
     r.onerror = () => res();
-    r.onsuccess = () => { J.idb = r.result; try { const q = J.idb.transaction('g').objectStore('g').getAll();
+    r.onsuccess = () => { J.idb = r.result; r.result.onversionchange = () => r.result.close(); try { const q = J.idb.transaction('g').objectStore('g').getAll();
         q.onsuccess = () => { (q.result || []).sort((a, b) => a.seq - b.seq).forEach(x => { const g = {id: x.id, seq: x.seq, at: x.at, label: x.label, lp: x.lp || 0, ops: new Map((x.ops || []).map(o => [o.k, o]))};
             (x.kind === 'r' ? J.redo : J.undo).unshift(g); J.seq = Math.max(J.seq, x.seq); });
           J.undo.sort((a, b) => a.seq - b.seq); J.redo.sort((a, b) => a.seq - b.seq); trim(); paint(); res(); };

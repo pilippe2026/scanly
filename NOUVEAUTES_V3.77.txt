@@ -1,0 +1,11 @@
+SCANIBOOK V3.77 – Confidentialité exacte
+
+- « Tout effacer de cet appareil » (Paramètres › Confidentialité et sécurité, et › Avancé) efface vraiment tout : livres, photos, contacts, profils, clés, réglages, corbeille et points de sécurité. Un code parent est demandé s'il existe.
+- L'ancien bouton « Tout effacer » s'appelle maintenant « Vider la bibliothèque » : il ne retire que les livres et les meubles.
+- Page « Confidentialité » à jour et plus courte : cinq lignes à lire, le détail à déplier. Elle parle maintenant des contacts et des profils synchronisés, de la recherche vocale, de Claude, de l'hébergement et de la façon d'effacer la copie en ligne.
+- Un lien « Vos données » dès le premier écran.
+- Moins de 15 ans : tant qu'un parent n'a pas donné son accord, plus rien n'est cherché en ligne (fiches, couvertures, suggestions) et le micro est caché.
+- Un résumé traduit par l'IA porte la mention « Traduit par IA ».
+- Un contact pour les questions sur vos données ou le retrait d'une image.
+
+Aide « ? » mise à jour.
