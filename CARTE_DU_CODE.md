@@ -63,7 +63,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 24_v258.js | 3.5 Ko | OUTILS DE TRANCHE ET DE COUVERTURE DANS LA VUE 3D | openZoom55, room56 (remplace) |
 | 25_v259.js | 5.2 Ko | redressement livre par livre (« Redresser » de la fiche, | autoQuad |
 | 26_v260.js | 6.0 Ko | DEUX BOUTONS « TRANCHE » ET « COUVERTURE » SOUS LE LIVRE 3D | toolsHTML58 (remplace) |
-| 27_v261.js | 13.3 Ko | L'AIDE SUIT CHAQUE VERSION | – |
+| 27_v261.js | 13.4 Ko | L'AIDE SUIT CHAQUE VERSION | – |
 | 28_v262.js | 6.3 Ko | TOUS LES OUTILS DE TRANCHE ET DE COUVERTURE DANS LE LIVRE 3D | ids60 (remplace) |
 | 29_v263.js | 11.5 Ko | TOUT SE FAIT DANS LE LIVRE 3D, DE FAÇON UNIFORME | openZoom55, room56, closeZoom55, openModal |
 | 30_v264.js | 8.9 Ko | LE LIVRE 3D RESPECTE LES PROPORTIONS DES PHOTOS | viewer3D (remplace), initViewer |
@@ -120,7 +120,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 82_v322.js | 9.9 Ko | AJOUT PAR ISBN : TOUS LES CHAMPS REMPLIS | settingsHTML300 |
 | 83_v323.js | 12.1 Ko | ===================================================================== SCANIBOOK V3.23 1. Genre = liste de choi | – |
 | 84_v324.js | 22.5 Ko | ===================================================================== SCANIBOOK V3.24 1. Genre et séries : cho | bindFiche20, settingsHTML300 |
-| 85_v325.js | 23.7 Ko | Sécurité et conformité | – |
+| 85_v325.js | 23.6 Ko | Sécurité et conformité | – |
 | 86_v326.js | 3.0 Ko | Messages et accueil | – |
 | 87_v327.js | 22.7 Ko | FICHE LECTURE + « MES LECTURES » | setView, renderAll |
 | 88_v328.js | 12.6 Ko | IA ÉCONOME | – |

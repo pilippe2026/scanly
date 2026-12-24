@@ -28,6 +28,7 @@ const HELP_SKIP61 = {
   '3.30': 'Socle : aide, visite guidée et fiche rangées sans surcouches, tests lancés automatiquement sur GitHub (aucun changement visible)',
   '4.00': 'Préparation de l’édition vendue (serveur, codes d’accès) : rien de visible dans la bêta',
   '4.10': 'Pages de vente et paiement de l’édition vendue : rien de visible dans la bêta',
+  '4.11': 'Fiche plus simple : « Écouter le résumé » est retiré (rien de nouveau à expliquer)',
   '3.49': 'Allègement : le code est regroupé en un seul fichier (js/scanibook.js), l’application s’ouvre plus vite (aucun changement visible)'
 };
 const H61 = {zoom: false};
