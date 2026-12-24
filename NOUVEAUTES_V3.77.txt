@@ -9,3 +9,4 @@ SCANIBOOK V3.77 – Confidentialité exacte
 - Un contact pour les questions sur vos données ou le retrait d'une image.
 
 Aide « ? » mise à jour.
+- Aide : le cadre doré suit l'élément montré s'il apparaît ou bouge un peu tard (appareil lent).
