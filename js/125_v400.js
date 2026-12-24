@@ -12,7 +12,11 @@
 'use strict';
 const t400 = s => (typeof T28 === 'function' ? T28(s) : s);
 /* éditeur et contact remplis : l'édition peut être présentée à des clients */
-const pret400 = () => !!(EDITION400.editeur && EDITION400.contact);
+const pret400 = () => EDITION400.pret === true;
+/* V4.1 : liens vers les pages de vente du même site (outils/edition_vendue.js, vente/pages) */
+const lien410 = (p, t) => `<a href="/vente/${p}" target="_blank" rel="noopener">${esc(t400(t))}</a>`;
+const offre410 = () => pret400() ? `<p class="hint">${esc(t400('Pas encore de code ?'))} ${lien410('', 'Voir l’abonnement IA')}</p>` : '';
+const droits410 = () => `<div class="sub97">${esc(t400('Achat et droits du client'))}</div><p class="droits410">${lien410('resiliation/', 'Résilier votre contrat')} · ${lien410('retractation/', 'Renoncer au contrat ici')} · ${lien410('conditions/', 'Conditions de vente')} · ${lien410('mentions/', 'Mentions légales')}</p>`;
 
 /* ---------- 1. Le code d'accès ---------- */
 /* même règle que normaliser() dans vente/serveur.mjs : espaces et tirets libres, O = 0, I et L = 1 */
@@ -38,7 +42,7 @@ function forfait400(d) {
   const lang = (window.SCANLY_I18N && SCANLY_I18N.get && SCANLY_I18N.get()) || 'fr', [y, m] = d.mois.split('-').map(Number);
   const D = t => { try { return new Date(t).toLocaleDateString(lang, {day: 'numeric', month: 'long', timeZone: 'UTC'}); } catch (e) { return new Date(t).toLocaleDateString(); } };
   return `<div class="u328row"><b>${esc(t400('Forfait IA du mois'))}</b> : <span data-no-i18n>${d.utilise} %</span> ${esc(t400('utilisé'))}</div><div class="u328bar" aria-hidden="true"><i style="width:${d.utilise}%"></i></div>
-    <p class="hint">${esc(t400('Remis à zéro le'))} <span data-no-i18n>${esc(D(Date.UTC(y, m, 1)))}</span>.${d.fin ? ` ${esc(t400('Accès valable jusqu’au'))} <span data-no-i18n>${esc(D(d.fin + 'T00:00:00Z'))} ${esc(d.fin.slice(0, 4))}</span>.` : ''}</p>`;
+    <p class="hint">${esc(t400('Remis à zéro le'))} <span data-no-i18n>${esc(D(Date.UTC(y, m, 1)))}</span>.${d.fin ? ` ${esc(t400(d.abo === 'actif' ? 'Abonnement renouvelé le' : 'Accès valable jusqu’au'))} <span data-no-i18n>${esc(D(d.fin + 'T00:00:00Z'))} ${esc(d.fin.slice(0, 4))}</span>.` : ''}</p>`;
 }
 const CHAMP400 = id => `<label class="l" for="${id}">${esc(t400('Votre code d’accès'))}</label><input class="fld" id="${id}" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="SB-XXXX-XXXX-XXXX-XXXX" data-no-i18n>`;
 const VERIF400 = 'L’IA (Claude, d’Anthropic) peut se tromper : vérifiez ses réponses.';
@@ -48,7 +52,7 @@ function ia400() {
   const c = IA.code();
   return `<div id="ia400"><p class="hint">${esc(t400('L’IA reconnaît les tranches d’une étagère en photo, traduit les résumés et complète les fiches. Elle s’active avec le code reçu avec SCANIBOOK. Le même code sert sur tous vos appareils.'))} ${esc(t400(VERIF400))}</p>
     ${c ? `<p>${esc(t400('Code enregistré'))} : <b data-no-i18n>SB-…${esc(c.slice(-4))}</b></p><div id="f400" class="use328" aria-live="polite"></div><div class="btns"><button type="button" class="btn s" id="x400">${esc(t400('Retirer le code de cet appareil'))}</button></div>`
-      : `${CHAMP400('c400')}<div class="btns"><button type="button" class="btn p" id="ok400">${esc(t400('Activer l’IA'))}</button></div>`}
+      : `${CHAMP400('c400')}<div class="btns"><button type="button" class="btn p" id="ok400">${esc(t400('Activer l’IA'))}</button></div>${offre410()}`}
     <p class="hint" id="m400" role="status" aria-live="polite"></p></div>`;
 }
 function brancher400() {
@@ -67,6 +71,7 @@ function code400(next) {
   openModal(`<div class="dhead"><h3>${esc(t400('Photo d’étagère : activer l’IA'))}</h3><button class="x" data-close>×</button></div><div class="mbody k344">
     <p>${esc(t400('Pour reconnaître toute une rangée de tranches sur une photo, SCANIBOOK utilise une intelligence artificielle. Saisissez le code reçu avec SCANIBOOK. Tout le reste fonctionne sans code : codes-barres, ISBN, saisie, lectures, prêts.'))}</p>
     ${CHAMP400('k400')}<p class="hint">${esc(t400('La photo passe par le serveur de SCANIBOOK, qui l’envoie à Claude sans la garder.'))}</p><p class="hint">${esc(t400(VERIF400))}</p><p class="hint" id="k400m" role="status" aria-live="polite"></p>
+    ${offre410()}
     <div class="btns k344b"><button type="button" class="btn p" id="k400ok">${esc(t400('Activer et continuer'))}</button>
       <button type="button" class="btn s" id="k400bar">${esc(t400('Scanner des codes-barres à la place'))}</button></div></div>`, 'sm');
   const inp = $('#k400'), ok = $('#k400ok'), m = $('#k400m');
@@ -83,7 +88,8 @@ const iaPriv400 = (L, a) => `<li>${L('Intelligence artificielle : si vous saisis
   'Artificial intelligence: if you enter an access code, the photos (shelves, covers, barcodes) and texts it needs go through the SCANIBOOK server, which passes them to Claude (Anthropic, United States). The server keeps no photo and no text. For each code it keeps: the name or order number, the creation and end dates and, month by month (13 months at most), the number of requests and their cost. Do not photograph personal documents. AI can be wrong: check its answers. A summary it translated is marked “Translated by AI”.')} ${a('https://www.anthropic.com/legal/commercial-terms', L('Conditions d’Anthropic', 'Anthropic terms'))}</li>`;
 const heb400 = L => `<li>${L('Hébergement : ', 'Hosting: ')}${esc(EDITION400.hebergeur || L('à compléter', 'to be completed'))}. ${L('L’hébergeur voit l’adresse internet (IP) des appareils pour servir l’application et la protéger.', 'The host sees devices’ internet (IP) addresses to serve and protect the app.')}</li>`;
 const contact400 = L => { const c = String(EDITION400.contact || ''), mail = /^[^\s@]+@[^\s@]+$/.test(c);
-  return `<p>${L('Éditeur, responsable de vos données : ', 'Publisher, responsible for your data: ')}<b>${esc(EDITION400.editeur || L('à compléter avant la vente', 'to be completed before sale'))}</b>. ${L('Une question, une demande sur vos données, un retrait d’image : ', 'A question, a request about your data, an image removal: ')}${mail ? `<a href="mailto:${esc(c)}">${esc(c)}</a>` : esc(c || L('à compléter avant la vente', 'to be completed before sale'))}</p>`; };
+  return `<p>${L('Abonnement : le paiement est fait chez Stripe, qui reçoit votre nom, votre e-mail et vos données de paiement ; SCANIBOOK garde le numéro de commande, les dates, le montant et une empreinte de l’e-mail.', 'Subscription: payment takes place at Stripe, which receives your name, e-mail and payment details; SCANIBOOK keeps the order number, dates, amount and a fingerprint of the e-mail.')} ${lien410('conditions/', 'Conditions de vente')} · ${lien410('mentions/', 'Mentions légales')} · ${lien410('resiliation/', 'Résilier votre contrat')} · ${lien410('retractation/', 'Renoncer au contrat ici')}</p>
+  <p>${L('Éditeur, responsable de vos données : ', 'Publisher, responsible for your data: ')}<b>${esc(EDITION400.editeur || L('à compléter avant la vente', 'to be completed before sale'))}</b>. ${L('Une question, une demande sur vos données, un retrait d’image : ', 'A question, a request about your data, an image removal: ')}${mail ? `<a href="mailto:${esc(c)}">${esc(c)}</a>` : esc(c || L('à compléter avant la vente', 'to be completed before sale'))}</p>`; };
 
 /* ---------- 3. Aide de l'édition vendue ---------- */
 if (VENTE379 && typeof aide51 === 'function') aide51(function (T) {
@@ -91,7 +97,8 @@ if (VENTE379 && typeof aide51 === 'function') aide51(function (T) {
   for (const th of T) { th.topics = (th.topics || []).filter(p => !p.k379);
     for (const p of th.topics) if (p.k328) { p.t = 'Code d’accès à l’IA'; p.s = 'Activer la reconnaissance et l’assistant'; p.kw = 'code acces ia intelligence artificielle claude activer forfait';
         p.steps = [{x: 'Paramètres › Intelligence artificielle : saisissez le code reçu avec SCANIBOOK, puis « Activer l’IA ». Le même code sert sur tous vos appareils. Les 18 ans et plus seulement.', prep: ia, sel: ['#ia400', '#mbox']},
-          {x: 'Le forfait IA est mensuel : la barre montre la part déjà utilisée. Une fois épuisé, l’IA revient le mois suivant ; tout le reste de l’application continue de fonctionner.', prep: ia, sel: ['#ia400', '#mbox']}]; }
+          {x: 'Le forfait IA est mensuel : la barre montre la part déjà utilisée. Une fois épuisé, l’IA revient le mois suivant ; tout le reste de l’application continue de fonctionner.', prep: ia, sel: ['#ia400', '#mbox']},
+          {x: 'S’abonner, relire les conditions, résilier à tout moment ou se rétracter dans les 14 jours : Paramètres › Confidentialité et sécurité › « Achat et droits du client ». Gardez le numéro de commande, il est sur la facture.', prep: async () => { if (typeof settings51 === 'function') await settings51('.droits410'); }, sel: ['.droits410', '#mbox']}]; }
       else p.steps = (p.steps || []).filter(s => !non.test(s.x || ''));
     th.topics = th.topics.filter(p => p.steps.length && !p.k328c); }
   return T;

@@ -1,24 +1,9 @@
 // V4.0 : édition vendue — serveur (codes d'accès, plafonds, demandes filtrées, gestion), application fabriquée dans un dossier
 // temporaire (Claude par /ia seulement, ni Gemini ni Google Books à l'écran), bêta inchangée.
-const {start,check,failures}=require('./harness');const fs=require('fs'),os=require('os'),path=require('path'),{pathToFileURL}=require('url');
-const APP=path.resolve(process.argv[2]||'.'),OUT=process.argv[3]||'',GEST='gestion-de-test-0123456789';
+const {start,check,failures}=require('./harness');const fs=require('fs'),os=require('os'),path=require('path');
+const APP=path.resolve(process.argv[2]||'.'),OUT=process.argv[3]||'';
 
-/* serveur réel (vente/serveur.mjs), avec un rangement en mémoire et un faux Claude */
-let N=0;const VRAI=globalThis.fetch,FAUX=new Map();globalThis.fetch=(u,o)=>(FAUX.get(String(u))||VRAI)(u,o);
-async function serveur(vars={}){
-  const M=await import(pathToFileURL(path.join(APP,'vente','serveur.mjs')).href),D=new Map(),cl=o=>o==null?o:structuredClone(o);
-  const storage={get:async k=>cl(D.get(k)),put:async(k,v)=>{D.set(k,cl(v));},delete:async k=>D.delete(k),list:async({prefix})=>new Map([...D].filter(([k])=>k.startsWith(prefix)).map(([k,v])=>[k,cl(v)]))};
-  let file=Promise.resolve();const obj=new M.Comptes({storage}),env={ANTHROPIC_KEY:'cle-secrete-de-test',GESTION_CODE:GEST,ANTHROPIC_URL:`https://claude${++N}.test/v1/messages`,ASSETS:{fetch:async()=>new Response('app')},
-    COMPTES:{idFromName:()=>'x',get:()=>({fetch:(u,o)=>{const r=file.then(()=>obj.fetch(new Request(u,o)));file=r.catch(()=>{});return r;}})},...vars};   // une demande à la fois, comme l'objet durable
-  const S={M,D,env,recu:[],rep:()=>({status:200,body:{content:[{type:'text',text:'OK'}],stop_reason:'end_turn',usage:{input_tokens:1000,output_tokens:1000}}})};
-  FAUX.set(env.ANTHROPIC_URL,async(u,o)=>{S.recu.push({h:o.headers,b:JSON.parse(o.body)});const r=await S.rep();return new Response(JSON.stringify(r.body),{status:r.status});});
-  S.brut=(p,{method='POST',h={},b}={})=>M.default.fetch(new Request('https://vente.test'+p,{method,headers:h,...(method==='POST'?{body:b==null?'{}':typeof b==='string'?b:JSON.stringify(b)}:{})}),env,{waitUntil(){}});
-  const J=async r=>({s:r.status,d:await r.json().catch(()=>({}))});
-  S.ges=async(op,b,h)=>J(await S.brut('/ia/gestion/'+op,{h:{'x-scanibook-gestion':GEST,...h},b}));
-  S.ia=async(code,b,h)=>J(await S.brut('/ia/anthropic/v1/messages',{h:{'x-scanibook-relais':code,...h},b:b||{model:'claude-haiku-5-5',max_tokens:500,messages:[{role:'user',content:'Bonjour'}]}}));
-  S.compte=async code=>J(await S.brut('/ia/compte',{h:{'x-scanibook-relais':code}}));
-  return S;
-}
+const {serveur,GEST}=require('./serveur_vente');
 
 async function relais(){
   const ok=(c,l,x)=>check(c,'Serveur : '+l,x),S=await serveur({PLAFOND_CLIENT:'0,02'});
@@ -59,7 +44,7 @@ const MOTS=/Gemini|Google Books|AIza|console\.cloud|aistudio|Amazon|Leclerc/;
   const T0=fs.mkdtempSync(path.join(os.tmpdir(),'v400-')),DIST=path.join(T0,'dist'),{fabriquer}=require(path.join(APP,'outils','edition_vendue.js'));
   await fabriquer(DIST);
   check(fs.readFileSync(path.join(APP,'js','scanibook.js'),'utf8').includes('EDITION400={vente:false}'),'Fabrication : le code de la bêta reste celui de la bêta');
-  check(!fs.existsSync(path.join(DIST,'outils'))&&!fs.existsSync(path.join(DIST,'vente'))&&!fs.existsSync(path.join(DIST,'SCANLY_TESTS'))&&fs.existsSync(path.join(DIST,'gestion','index.html'))&&fs.existsSync(path.join(DIST,'_headers')),'Fabrication : seulement l’application et la page de gestion');
+  check(!fs.existsSync(path.join(DIST,'outils'))&&!fs.existsSync(path.join(DIST,'vente','serveur.mjs'))&&!fs.existsSync(path.join(DIST,'SCANLY_TESTS'))&&fs.existsSync(path.join(DIST,'gestion','index.html'))&&fs.existsSync(path.join(DIST,'_headers')),'Fabrication : seulement l’application et la page de gestion');
   {fs.mkdirSync(path.join(T0,'autre'));fs.writeFileSync(path.join(T0,'autre','x'),'1');let e='';await fabriquer(path.join(T0,'autre')).catch(x=>e=x.message);check(/autre chose/.test(e)&&fs.existsSync(path.join(T0,'autre','x')),'Fabrication : un dossier qui contient autre chose n’est pas effacé');}
   await Promise.all([['iPhone',{viewport:{width:390,height:844},ctxOpts:{isMobile:true,hasTouch:true}}],['PC',{viewport:{width:1440,height:900}}]].map(async([name,opt])=>{
     const S=await serveur(),ok=(c,l,x)=>check(c,name+' : '+l,x),code=(await S.ges('creer',{nom:name})).d.code,T=await start(opt),{page}=T,w=ms=>page.waitForTimeout(ms),R=[];

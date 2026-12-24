@@ -36,6 +36,45 @@ const TEXTES = [
 ];
 const retoucher = s => TEXTES.reduce((t, [a, b]) => t.replace(a, b), s);
 
+/* ---------- V4.1 : pages de vente (vente/pages/*.html), remplies avec vente/edition.json ---------- */
+const OBLIGATOIRES = {editeur: 'nom du vendeur (« Prénom Nom EI » pour une entreprise individuelle)', contact: 'e-mail des clients', telephone: 'téléphone', adresse: 'adresse', immatriculation: 'numéro RNE ou RCS',
+  mediateur: 'médiateur de la consommation', mediateur_site: 'site du médiateur', prix: 'prix TTC par mois, en euros'};
+const manques = E => Object.keys(OBLIGATOIRES).filter(k => k === 'prix' ? !(+E.prix > 0) : !String(E[k] || '').trim());
+function pagesVente(E, sortie) {
+  const h = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c])), pret = !manques(E).length, centimes = Math.round(+E.prix * 100) || 0;
+  const prix = centimes ? (centimes / 100).toFixed(2).replace('.', ',') + ' €' : '(prix à compléter)', nom = 'Abonnement IA SCANIBOOK';
+  const V = {...E, nom, prix, centimes, version: new Date(E.conditions).toLocaleDateString('fr-FR', {dateStyle: 'long', timeZone: 'UTC'})}, lien = (u, t) => `<a href="${h(u)}">${h(t)}</a>`;
+  const val = k => k === 'contact_lien' ? (E.contact ? lien('mailto:' + E.contact, E.contact) : h('(contact à compléter)')) : k === 'mediateur_lien' ? (/^https:\/\//.test(E.mediateur_site || '') ? lien(E.mediateur_site, E.mediateur_site) : h(E.mediateur_site || '(site du médiateur à compléter)'))
+    : k === 'mediateur_adresse' || String(V[k] || '').trim() ? h(V[k] || '') : h(`(${(OBLIGATOIRES[k] || k).replace(/ \(.*/, '')} à compléter)`);
+  const pages = {index: '', merci: 'merci/', conditions: 'conditions/', mentions: 'mentions/', retractation: 'retractation/', resiliation: 'resiliation/'}, src = path.join(ROOT, 'vente', 'pages'), dest = path.join(sortie, 'vente');
+  for (const [p, d] of Object.entries(pages)) {
+    let t = fs.readFileSync(path.join(src, p + '.html'), 'utf8'); const titre = /^<!--titre:(.*)-->\n/.exec(t)[1]; t = t.replace(/^<!--.*-->\n/, '').replace(/\{\{(\w+)\}\}/g, (_, k) => val(k));
+    if (!pret && p === 'index') t = t.replace('<form id="commande"', '<form id="commande" data-ferme="1"').replace('<button>Commander', '<button disabled>Commander');
+    fs.mkdirSync(path.join(dest, d), {recursive: true});
+    fs.writeFileSync(path.join(dest, d, 'index.html'), `<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${pret && p !== 'merci' ? '' : '<meta name="robots" content="noindex">'}
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'"><meta name="referrer" content="no-referrer">
+<title>${h(titre)}</title><link rel="icon" href="/assets/icon-64.png"><link rel="stylesheet" href="/vente/vente.css"></head>
+<body><header><a href="/vente/"><img src="/assets/symbole_inverse.png" alt="">SCANIBOOK</a></header>${pret ? '' : '<p class="avant">Page en préparation : la vente n’est pas ouverte.</p>'}
+<main>
+${t}</main>
+<footer><nav aria-label="Informations légales"><a href="/vente/resiliation/">Résilier votre contrat</a><a href="/vente/retractation/">Renoncer au contrat ici</a><a href="/vente/conditions/">Conditions de vente</a><a href="/vente/mentions/">Mentions légales</a><a href="/">Ouvrir l’application</a></nav></footer>
+<script src="/vente/vente.js"></script></body></html>
+`);
+  }
+  for (const f of ['vente.css', 'vente.js']) fs.copyFileSync(path.join(src, f), path.join(dest, f));
+  // lu par le serveur ; « facture » = l'essentiel du contrat, imprimé au bas de la facture envoyée par e-mail
+  const facture = `Abonnement mensuel payé d’avance, sans engagement, à durée indéterminée. Conditions de vente du ${E.conditions} : {site}/vente/conditions/
+Vendeur : ${E.editeur}, ${E.adresse}, ${E.contact}, ${E.telephone}, ${E.immatriculation}. ${E.tva}.
+Résiliation à tout moment, sans frais, à la fin du mois payé. Résilier votre contrat : {site}/vente/resiliation/
+Rétractation : 14 jours après la commande, remboursement total, même si l’IA a servi. Renoncer au contrat ici : {site}/vente/retractation/
+Garantie légale de conformité pendant toute la durée de l’abonnement (art. L. 224-25-1 et suivants du code de la consommation) et garantie des vices cachés (art. 1641 et suivants du code civil).
+Médiateur de la consommation : ${E.mediateur}${E.mediateur_adresse ? ', ' + E.mediateur_adresse : ''}, ${E.mediateur_site}.
+Activer : ouvrez {site}, puis Paramètres › Intelligence artificielle, et saisissez votre code d’accès.`;
+  fs.writeFileSync(path.join(dest, 'offre.json'), JSON.stringify({pret, nom, resume: 'Fonctions d’IA de SCANIBOOK, chaque mois, sans engagement', centimes, cgv: E.conditions, facture}));
+  return pret;
+}
+
 async function fabriquer(sortie = path.join(ROOT, 'dist'), reglages) {
   const E = reglages || JSON.parse(fs.readFileSync(path.join(ROOT, 'vente', 'edition.json'), 'utf8'));
   if (E.vente !== true || !/^\/[a-z]+$/.test(E.relais || '')) throw new Error('vente/edition.json : « vente » doit valoir true et « relais » ressembler à "/ia"');
@@ -47,6 +86,7 @@ async function fabriquer(sortie = path.join(ROOT, 'dist'), reglages) {
   const copier = (de, vers = de) => fs.cpSync(path.join(ROOT, de), path.join(sortie, vers), {recursive: true});
   ['index.html', 'scanly.css', 'manifest.webmanifest', 'sw.js', 'LICENSE', 'assets', 'js/vendor'].forEach(f => copier(f));
   fs.readdirSync(path.join(ROOT, 'js')).filter(f => /^00_.*\.js$/.test(f)).forEach(f => copier('js/' + f));
+  E.pret = pagesVente(E, sortie);
   copier('vente/gestion', 'gestion'); copier('vente/_headers', '_headers');
   fs.writeFileSync(path.join(sortie, '.assetsignore'), MARQUE + '\n.assetsignore\n');
   fs.writeFileSync(path.join(sortie, 'i18n_extra.js'), retoucher(fs.readFileSync(path.join(ROOT, 'i18n_extra.js'), 'utf8')));
@@ -59,8 +99,8 @@ async function fabriquer(sortie = path.join(ROOT, 'dist'), reglages) {
   fs.writeFileSync(sw, fs.readFileSync(sw, 'utf8').replace(/const CACHE='([^']+)'/, `const CACHE='$1-${id}'`));
   return {sortie, E};
 }
-module.exports = {fabriquer, retoucher};
+module.exports = {fabriquer, retoucher, manques};
 if (require.main === module) fabriquer(process.argv[2]).then(({sortie, E}) => {
   console.log('✔ édition vendue fabriquée : ' + sortie);
-  const m = ['editeur', 'contact'].filter(k => !E[k]); if (m.length) console.log('  → à compléter dans vente/edition.json avant la première vente : ' + m.join(', '));
+  const m = manques(E).map(k => `${k} (${OBLIGATOIRES[k]})`); if (m.length) console.log('  → à compléter dans vente/edition.json avant la première vente :\n    ' + m.join('\n    ') + '\n    Tant que c’est vide, la vente reste fermée.');
 }).catch(e => { console.error('✘ ' + e.message); process.exit(1); });

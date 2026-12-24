@@ -3,6 +3,7 @@
    Un seul serveur, sur votre nom de domaine :
      /            l'application (dossier dist/, fabriqué par « node outils/edition_vendue.js ») ;
      /ia/…        le relais vers Claude : la clé Anthropic reste ici, jamais dans l'application ;
+     /vente/      l'offre, le paiement et les pages légales (V4.1 : vente/commandes.mjs) ;
      /gestion/    votre page privée : créer, suspendre, renouveler les codes d'accès des clients.
    Secrets à saisir dans Cloudflare : ANTHROPIC_KEY (clé Claude) et GESTION_CODE (votre mot de passe, 20 caractères ou plus).
    Variables facultatives : PLAFOND_CLIENT (€ par client et par mois, 2 par défaut), PLAFOND_TOTAL (€ par mois pour
@@ -16,6 +17,8 @@
    - les photos et les textes ne sont ni enregistrés ni écrits dans un journal.
    Les comptes sont dans un seul objet durable (classe Comptes) : lecture puis écriture sans mélange entre deux demandes.
    ===================================================================== */
+
+import {vendre, OPS_VENTE} from './commandes.mjs';
 
 /* dollars par million de jetons : entrée, sortie, lecture du cache ; au-delà de « seuil » jetons d'entrée : tarif « long » */
 const TARIFS = {
@@ -73,7 +76,7 @@ export function construire(b) {
 }
 
 /* ---------- Les comptes (objet durable, un seul pour tout le service) ----------
-   h:<empreinte du code> → id ; c:<id> → client ; t:<mois> → total ; p:<n° de demande> → réservation */
+   v: et r: → ventes et rétractations (commandes.mjs) ; h:<empreinte du code> → id ; c:<id> → client ; t:<mois> → total ; p:<n° de demande> → réservation */
 export class Comptes {
   constructor(state) { this.s = state.storage; this.minute = new Map(); this.rates = new Map(); }
   async fetch(req) {
@@ -118,7 +121,7 @@ export class Comptes {
   async compte(a) {
     const c = await this.client(a.h), non = this.refus(c, a); if (non) return {refus: non};
     const m = mois(a.t), x = c.mois[m] || {n: 0, eur: 0};
-    return {utilise: c.plafond > 0 ? Math.min(100, Math.round(x.eur / c.plafond * 100)) : 100, demandes: x.n, fin: c.fin || '', mois: m};
+    return {utilise: c.plafond > 0 ? Math.min(100, Math.round(x.eur / c.plafond * 100)) : 100, demandes: x.n, fin: c.jusqu || c.fin || '', abo: c.abo || '', mois: m};
   }
   /* page de gestion */
   async essai(a) {   // 10 mots de passe faux par adresse et par quart d'heure
@@ -135,7 +138,7 @@ export class Comptes {
     return c;
   }
   async liste(a) { const L = [...(await this.s.list({prefix: 'c:'})).values()].sort((x, y) => y.cree - x.cree);
-    return {mois: mois(a.t), total: await this.s.get('t:' + mois(a.t)) || {n: 0, eur: 0}, clients: L.map(({h, ...c}) => c)}; }
+    return {mois: mois(a.t), total: await this.s.get('t:' + mois(a.t)) || {n: 0, eur: 0}, clients: L.map(({h, ...c}) => c), retractations: await this.retractations()}; }
   async creer(a) { const c = this.champs({id: crypto.randomUUID(), nom: '', plafond: a.defaut, fin: '', actif: true, cree: a.t, h: a.h, bout: a.bout, mois: {}}, a);
     if (!c.nom) return {refus: 'nom'}; await this.s.put('c:' + c.id, c); await this.s.put('h:' + a.h, c.id); return {id: c.id}; }
   async modifier(a) { const c = await this.s.get('c:' + a.id); if (!c) return {refus: 'introuvable'}; this.champs(c, a); await this.s.put('c:' + c.id, c); return {id: c.id}; }
@@ -143,7 +146,8 @@ export class Comptes {
     await this.s.delete('h:' + c.h); c.h = a.h; c.bout = a.bout; await this.s.put('c:' + c.id, c); await this.s.put('h:' + a.h, c.id); return {id: c.id}; }
   async supprimer(a) { const c = await this.s.get('c:' + a.id); if (!c) return {refus: 'introuvable'}; await this.s.delete('h:' + c.h); await this.s.delete('c:' + c.id); return {id: c.id}; }
 }
-Comptes.OPS = {reserver: 1, solder: 1, compte: 1, essai: 1, liste: 1, creer: 1, modifier: 1, renouveler: 1, supprimer: 1};
+Comptes.OPS = {reserver: 1, solder: 1, compte: 1, essai: 1, liste: 1, creer: 1, modifier: 1, renouveler: 1, supprimer: 1, frein: 1, vendue: 1, livrer: 1, suivre: 1, retracter: 1, rembourse: 1, resilier: 1, resilie: 1, classer: 1};
+Object.assign(Comptes.prototype, OPS_VENTE);
 const demander = async (env, op, a) => (await env.COMPTES.get(env.COMPTES.idFromName('comptes')).fetch('https://comptes/', {method: 'POST', body: JSON.stringify({op, t: Date.now(), ...a})})).json();
 
 const REFUS = {
@@ -190,12 +194,12 @@ async function gerer(req, env, op) {
   const bon = await empreinte(req.headers.get('x-scanibook-gestion') || '') === await empreinte(attendu);
   const E = await demander(env, 'essai', {ip: req.headers.get('cf-connecting-ip') || '', bon});
   if (E.refus) return refuser('trop_vite'); if (!bon) return erreur(401, 'gestion', 'Mot de passe de gestion refusé.');
-  if (!/^(liste|creer|modifier|renouveler|supprimer)$/.test(op)) return erreur(404, 'route', 'Route inconnue');
+  if (!/^(liste|creer|modifier|renouveler|supprimer|classer)$/.test(op)) return erreur(404, 'route', 'Route inconnue');
   const b = await req.json().catch(() => ({})), a = {id: String(b.id || ''), nom: b.nom, plafond: b.plafond, fin: b.fin, actif: b.actif, defaut: nombre(env.PLAFOND_CLIENT, 2)};
   let code = ''; if (op === 'creer' || op === 'renouveler') { code = nouveauCode(); a.h = await empreinte(normaliser(code)); a.bout = code.slice(-4); }
   const R = await demander(env, op, a);
   if (R.refus) return erreur(400, R.refus, R.refus === 'nom' ? 'Indiquez un nom ou un numéro de client.' : 'Client introuvable.');
-  return json({...R, ...(code ? {code} : {}), ...(op === 'liste' ? {defaut: a.defaut, plafondTotal: nombre(env.PLAFOND_TOTAL, 50), cle: !!env.ANTHROPIC_KEY} : {})});
+  return json({...R, ...(code ? {code} : {}), ...(op === 'liste' ? {defaut: a.defaut, plafondTotal: nombre(env.PLAFOND_TOTAL, 50), cle: !!env.ANTHROPIC_KEY, stripe: !!(env.STRIPE_KEY && env.STRIPE_WEBHOOK)} : {})});
 }
 
 export default {
@@ -208,7 +212,8 @@ export default {
       if (p === '/ia/anthropic/v1/messages') return await relayer(req, env, ctx);
       if (p === '/ia/compte') { const c = normaliser(req.headers.get('x-scanibook-relais')); if (!c) return refuser('code_inconnu'); const R = await demander(env, 'compte', {h: await empreinte(c)}); return R.refus ? refuser(R.refus) : json(R); }
       if (p.startsWith('/ia/gestion/')) return await gerer(req, env, p.slice(12));
-    } catch (e) { console.error('SCANIBOOK relais', e && e.name); return erreur(503, 'interne', INDISPO); }
+      if (p.startsWith('/ia/vente/')) return await vendre(req, env, p.slice(10), u, {demander, erreur, json, empreinte, normaliser, nombre});
+    } catch (e) { console.error('SCANIBOOK relais', e && e.name); return erreur(503, 'interne', p.startsWith('/ia/vente/') ? 'Service momentanément indisponible. Réessayez dans quelques minutes.' : INDISPO); }
     return erreur(404, 'route', 'Route inconnue');
   }
 };

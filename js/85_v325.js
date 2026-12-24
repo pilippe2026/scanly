@@ -31,7 +31,7 @@ function priv325() {
     </ul>
     <div class="btns"><button type="button" class="btn s" id="pForget325" ${k || g || cl || IA.code() ? '' : 'disabled'}>${t325('Oublier les clés sur cet appareil')}</button></div>
     ${reglages379()}
-    ${VENTE379 ? '' : `<div class="sub97">${t325('Sites marchands')}</div>
+    ${VENTE379 ? droits410() : `<div class="sub97">${t325('Sites marchands')}</div>
     <label class="chk"><input type="checkbox" id="pShop325" ${shopOn325() ? 'checked' : ''} ${src379() ? 'disabled' : ''}> ${t325('Utiliser les images d’Amazon et d’E.Leclerc (couvertures et dos des livres)')}</label>
     <p class="hint">${t325('Désactivé par défaut : ces sites n’autorisent pas la récupération automatique de leurs images. Si vous l’activez, c’est sous votre responsabilité et pour votre usage personnel.')}</p>`}
     <p class="hint" id="pPrivMsg325" aria-live="polite"></p>`;

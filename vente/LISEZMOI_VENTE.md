@@ -53,20 +53,64 @@ Réglages facultatifs, au même endroit, type **Text** :
 
 L'adresse étant différente, l'application s'ouvre vide. Pour y retrouver vos livres : sauvegarde dans la bêta, puis restauration ici.
 
-## 5. Indiquer l'éditeur
+## 5. Indiquer qui vend
 
-Complétez `vente/edition.json` : `editeur` (votre nom ou celui de l'entreprise) et `contact` (une adresse e-mail pour les clients). Le dépôt est public : utilisez une adresse professionnelle. Tant que ces champs sont vides, la page « Confidentialité » affiche « édition de préparation, pas encore en vente ».
+Complétez `vente/edition.json`. **Tant qu'un champ obligatoire est vide, la vente reste fermée** : la page d'offre l'indique et le bouton de commande est désactivé.
 
-## Ce qu'il reste à faire avant la première vente (V4.1)
+| Champ | Contenu |
+| --- | --- |
+| `editeur` | votre nom suivi de « EI », ou le nom de la société |
+| `contact`, `telephone`, `adresse` | coordonnées professionnelles des clients vers vous |
+| `immatriculation` | numéro RNE ou RCS |
+| `tva` | la mention fournie convient à la franchise de TVA ; sinon, votre numéro de TVA |
+| `mediateur`, `mediateur_adresse`, `mediateur_site` | le médiateur de la consommation auquel vous adhérez (obligatoire et payant) |
+| `prix` | prix TTC **par mois** en euros, par exemple `4.9` |
+| `conditions` | date de la version des conditions ; changez-la à chaque modification |
 
-- Choisir votre statut de vendeur, le mode de paiement (achat unique ou abonnement) et la vente ou non aux mineurs.
-- Mentions légales, conditions de vente, droit de rétractation, facture.
-- Lien entre le paiement et l'envoi du code. Aujourd'hui, vous créez chaque code à la main.
-- Droits sur les couvertures affichées, et conditions des bases de livres pour un usage commercial.
-- L'application elle-même s'ouvre sans code : le code protège l'IA, qui vous coûte de l'argent, pas l'accès à l'application.
+Le dépôt est public et ces informations sont affichées aux clients : évitez votre adresse personnelle si vous le pouvez (une domiciliation est possible).
+
+**Fixer le prix.** Un client qui utilise tout son forfait coûte jusqu'à 2 € d'IA par mois civil, donc jusqu'à 4 € pendant son premier mois d'abonnement s'il est à cheval sur deux mois. S'y ajoutent les frais de Stripe (la part fixe pèse lourd sur un petit prix), les cotisations et le médiateur. Changer `prix` ne concerne que les nouveaux abonnés.
+
+## 6. Brancher le paiement (Stripe)
+
+Commencez en **mode test** : aucun argent réel, et Stripe n'envoie pas d'e-mail aux clients.
+
+1. Créez un compte [Stripe](https://dashboard.stripe.com).
+2. **Developers › Webhooks** : ajoutez l'adresse `https://votre-adresse/ia/vente/stripe` avec ces cinq événements : `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `invoice.paid`, `customer.subscription.updated`, `customer.subscription.deleted`. Gardez la version d'API la plus récente. Sans `invoice.paid`, les clients perdraient l'accès au bout d'un mois.
+3. Dans Cloudflare, ajoutez deux secrets, comme à l'étape 2 :
+
+| Nom | Contenu |
+| --- | --- |
+| `STRIPE_KEY` | la clé secrète Stripe (`sk_test_…`, puis `sk_live_…`) |
+| `STRIPE_WEBHOOK` | le secret de signature du webhook (`whsec_…`) |
+
+4. **Settings › Customer emails** : activez les e-mails de paiement réussi **et** de remboursement, avec le français comme langue par défaut. La facture envoyée par e-mail remet au client son code et le résumé du contrat : sans elle, la vente n'est pas en règle.
+5. **Settings › Billing** : après plusieurs paiements refusés, choisissez d'**annuler l'abonnement**, et faites prévenir le client par e-mail. Pour un paiement contesté, choisissez l'annulation immédiate.
+6. Abonnez-vous avec la carte de test `4242 4242 4242 4242`, activez le code dans l'application, puis résiliez. Recommencez avec une autre commande et renoncez au contrat : le remboursement doit apparaître dans Stripe. Les « test clocks » de Stripe permettent d'avancer d'un mois pour vérifier le renouvellement.
+7. Passez en mode réel : recréez le webhook, puis remplacez les deux secrets. Ne changez plus `STRIPE_WEBHOOK` ensuite : les codes remontrés sur la page « Merci » en dépendent. Les codes déjà activés continuent de fonctionner.
+
+Stripe facture les abonnements en plus du paiement : vérifiez le [tarif](https://stripe.com/fr/pricing).
+
+## 7. Suivre les ventes
+
+- Chaque commande payée crée son code toute seule. Il apparaît dans la page de gestion sous le numéro de commande `CMD-…`.
+- Chaque mois payé prolonge l'accès. Sans paiement, l'IA s'arrête 2 jours après la fin du mois payé et revient dès que le paiement passe.
+- **Résiliation.** Si le numéro et l'e-mail correspondent, l'abonnement s'arrête à la fin du mois payé, sans action de votre part.
+- **Rétractation.** Dans les 14 jours, le client est remboursé en entier, l'abonnement est arrêté et le code est coupé.
+- **Confirmez chaque demande par e-mail.** Le client peut enregistrer sa confirmation à l'écran, mais la loi demande de la lui remettre sur un support durable : dans la page de gestion, « Répondre par e-mail » ouvre un message à compléter. Touchez ensuite « Traitée ».
+- **À traiter vous-même**, dans la même liste : e-mail différent, délai dépassé, ou demande refusée par Stripe. Regardez-la souvent : un remboursement est dû sous 14 jours.
+- Pour arrêter vous-même un abonnement, faites-le dans Stripe : « immédiatement » coupe le code, « à la fin de la période » le laisse jusque-là. Un remboursement seul ne coupe rien.
+
+## 8. Avant la première vente
+
+- Choisir votre statut et immatriculer l'activité.
+- **Faire relire les textes par un professionnel du droit.** Ils ont été rédigés à partir de fiches publiques, pas par un avocat. Comparez en particulier l'encadré sur la garantie de conformité, dans `vente/pages/conditions.html`, avec le modèle officiel (annexe de l'article D. 211-4 du code de la consommation) : ce modèle n'a pas pu être consulté pendant la rédaction. Faites aussi confirmer que le contrat, à durée indéterminée et résiliable à tout moment, n'a pas à suivre les règles d'information de la reconduction tacite (article L. 215-1).
+- Vérifier vos droits sur les couvertures affichées et les conditions des bases de livres pour un usage commercial.
+- Savoir que l'application s'ouvre sans code : l'abonnement vend les fonctions d'IA, pas l'accès à l'application.
 
 ## Pour les développeurs
 
 - `outils/edition_vendue.js` fabrique `dist/`. `vente/serveur.mjs` est le serveur.
 - Essai local : `node outils/edition_vendue.js && npx wrangler dev -c vente/wrangler.jsonc`, avec les deux secrets dans `vente/.dev.vars` (ignoré par git).
-- Test : `node SCANLY_TESTS/test_v400.js .`
+- `vente/commandes.mjs` gère les commandes, Stripe, les résiliations et les rétractations. Les pages sont dans `vente/pages/`.
+- Tests : `node SCANLY_TESTS/test_v400.js .` et `node SCANLY_TESTS/test_v410.js .`
