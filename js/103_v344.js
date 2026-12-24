@@ -43,6 +43,7 @@ const KEY344 = {
 function askKey344(next) {
   if (kid344()) { toast(t344('Ici, on scanne en série : un bip par livre, et toute l’étagère arrive dans l’appli !'), 5000);
     if (typeof openRafale27 === 'function') openRafale27(); return; }
+  if (VENTE379) return code400(next);   // V4.0 : édition vendue
   openModal(`<div class="dhead"><h3>${esc(t344('Photo d’étagère : une clé IA à ajouter'))}</h3><button class="x" data-close>×</button></div><div class="mbody k344">
     <p>${esc(t344('Pour reconnaître toute une rangée de tranches sur une photo, SCANIBOOK utilise une intelligence artificielle (Google Gemini ou Claude) avec votre propre clé. Tout le reste fonctionne sans clé : codes-barres, ISBN, saisie, lectures, prêts.'))}</p>
     <label class="l" for="k344">${esc(t344('Collez votre clé (Gemini ou Claude)'))}</label>

@@ -1,0 +1,11 @@
+SCANIBOOK V4.0 – Édition vendue
+
+Cette version prépare l'application à vendre. La bêta en ligne ne change pas.
+
+- « node outils/edition_vendue.js » fabrique l'édition vendue dans dist/, à partir du même code que la bêta.
+- L'IA de l'édition vendue est Claude, par votre serveur. Le client saisit un code d'accès ; la clé Claude reste sur le serveur.
+- Chaque code a un plafond par mois (2 € par défaut) et un plafond commun protège l'ensemble (50 € par défaut).
+- Page privée /gestion/ : créer, suspendre, renouveler ou supprimer un code, changer un plafond, suivre les coûts.
+- Gemini, Google Books et les sites marchands n'y sont plus utilisés. La page « Confidentialité » et l'aide « ? » y sont adaptées.
+
+Mise en ligne pas à pas : vente/LISEZMOI_VENTE.md.

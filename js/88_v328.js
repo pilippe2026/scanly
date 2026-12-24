@@ -107,7 +107,7 @@ function usageHTML328() {
     ${top.length ? `<table class="u328t"><tbody>${top.map(([k, v]) => `<tr><td>${esc(t328(IA.label(k)))}</td><td data-no-i18n>${v[0]}</td><td data-no-i18n>≈ ${eur328(v[1])}</td></tr>`).join('')}</tbody></table>` : `<p class="hint">${t328('Aucun appel à l’IA ce mois-ci.')}</p>`}
     <p class="hint">${t328('Coût estimé au tarif payant du fournisseur (l’offre gratuite de Gemini ne facture rien, mais elle limite le nombre d’appels par jour).')}${WEB328.hits ? ` ${t328('Recherches web évitées (fiche web réutilisée)')} : <span data-no-i18n>${WEB328.hits}</span>.` : ''}</p></div>`;
 }
-window.addEventListener('scanly-ia', () => { const u = document.getElementById('pUse328'); if (u) u.outerHTML = usageHTML328(); });
+window.addEventListener('scanly-ia', () => { if (VENTE379) return; const u = document.getElementById('pUse328'); if (u) u.outerHTML = usageHTML328(); });
 
 /* ---------- Styles ---------- */
 (function () { const s = document.createElement('style'); s.id = 'css328';

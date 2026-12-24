@@ -9,7 +9,7 @@
       à chaque version. Les fonds d'univers y entrent quand ils servent (un seul en général) ; le lecteur de
       codes-barres est copié une fois, en arrière-plan, pour marcher hors ligne.
    3. Les autres requêtes du site : réseau d'abord avec repli sur le cache (comme avant). */
-const CACHE='scanly-v3.79';
+const CACHE='scanly-v4.10';
 const ASSETS='scanibook-assets-5';
 const CODE=['./','./index.html','./scanly.css','./js/00_splash.js','./js/00_moderne.js','./js/00_ancien.js','./js/00_langue.js','./js/scanibook.js','./i18n_extra.js'];
 /* V3.49 : le code de l’application est regroupé dans js/scanibook.js (node outils/regrouper.js) : 9 fichiers mis en cache au lieu de 116. */
@@ -23,7 +23,7 @@ self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.a
  caches.open(ASSETS).then(c=>Promise.all(LATER.map(u=>c.match(u).then(m=>m||c.add(u).catch(()=>{}))))).catch(()=>{})));});
 const fromNet=(req,cache)=>fetch(req,{cache:'no-cache'}).then(r=>{if(r&&r.ok&&r.type==='basic'){const c=r.clone();caches.open(cache).then(x=>x.put(req,c));}return r;});
 self.addEventListener('fetch',e=>{const req=e.request,u=new URL(req.url);if(req.method!=='GET'||u.origin!==location.origin)return;
- if(u.pathname.endsWith('/sw.js'))return;
+ if(u.pathname.endsWith('/sw.js')||/^\/(ia|gestion|vente)\//.test(u.pathname))return; /* V4.0 : serveur et page de gestion de l’édition vendue, jamais en cache */
  if(isAsset(u)){e.respondWith(caches.open(ASSETS).then(c=>c.match(req,{ignoreSearch:true})).then(m=>m||fromNet(req,ASSETS)));return;}
  const nav=req.mode==='navigate';
  e.respondWith(caches.open(CACHE).then(c=>c.match(nav?'./index.html':req,{ignoreSearch:nav})).then(m=>m||fromNet(req,CACHE).catch(()=>caches.match(req).then(c=>c||Response.error()))));});

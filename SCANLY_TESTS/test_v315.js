@@ -3,7 +3,7 @@ const {start,check,failures}=require('./harness');const fs=require('fs'),path=re
 (async()=>{const app=process.argv[2];
  // fichiers
  const src=fs.readFileSync(path.join(app,'js/01_base.js'),'utf8');
- check(/VERSION = '3\.(1[5-9]|[2-9]\d)'/.test(src),'VERSION >= 3.15');
+ check(/VERSION = '(3\.(1[5-9]|[2-9]\d)|[4-9]\.\d+)'/.test(src),'VERSION >= 3.15');
  const sw=fs.readFileSync(path.join(app,'sw.js'),'utf8');check(sw.includes("'./js/79_v315.js'")||(sw.includes("'./js/scanibook.js'")&&fs.readFileSync(path.join(app,'outils/regroupement.json'),'utf8').includes('"js/79_v315.js"')),'sw.js : 79_v315.js dans CODE (V3.49 : dans js/scanibook.js)');
  const ex=fs.readFileSync(path.join(app,'i18n_extra.js'),'utf8');
  for(const n of ['Palais Émeraude','Observatoire Céleste','Bibliothèque de Noël','Univers saisonniers','Les univers de la pièce'])check(ex.includes(JSON.stringify(n)+':'),'traduction : '+n);

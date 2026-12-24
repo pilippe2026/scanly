@@ -99,7 +99,8 @@ function openSettings() {
     <div id="pTheme">${themeGroups().map(g => `<div class="thgrp315">${esc(g.name)}</div><div class="thcards">` + g.keys.map(k => { const t = THEMES[k]; return `<div class="thcard ${k === theme ? 'on' : ''}" data-th="${k}" title="${esc(t.tip || '')}"><img src="${t.thumb}" alt="" loading="lazy" decoding="async"><b>${I(k)}${t.name}</b></div>`; }).join('') + '</div>').join('')}</div>
     <p class="hint">Chaque meuble garde sa propre ambiance : choisissez-la en haut à droite de la pièce quand le meuble est affiché, elle est enregistrée aussitôt. Vous pouvez aussi la changer dans la liste ci-dessous. L'univers général s'applique aux meubles qui n'ont pas encore d'ambiance et à la vue « Tous les meubles ».</p>
     <div class="step" style="margin-top:22px">Intelligence artificielle – Google Gemini</div>
-    <div class="ia328" id="pIA328">
+    ${VENTE379 ? ia400() : ''}
+    <div class="ia328" id="pIA328" ${VENTE379 ? 'hidden' : ''}>
     <div class="g328"><div><label class="l">Fournisseur d’IA</label><select class="fld" id="pProv328"><option value="gemini" ${IA.provider() === 'gemini' ? 'selected' : ''}>Google Gemini (bêta)</option><option value="claude" ${IA.provider() === 'claude' ? 'selected' : ''}>Claude (Anthropic)</option></select></div>
       <div><label class="l">Connexion</label><select class="fld" id="pMode328"><option value="cle" ${IA.relay() ? '' : 'selected'}>Clé dans l’application</option><option value="relais" ${localStorage.getItem('scanly_ia_mode') === 'relais' ? 'selected' : ''}>Serveur relais (la clé reste sur le serveur)</option></select></div></div>
     <div data-p328="gemini cle"><p class="hint">Clé gratuite sur <b>aistudio.google.com</b> → « Get API key ». Elle est stockée uniquement sur cet appareil.</p>
@@ -156,6 +157,7 @@ function openSettings() {
   const vis = () => $$('#pIA328 [data-p328]').forEach(d => { const k = d.dataset.p328.split(' '); d.hidden = k.includes('relais') ? !rel() : (rel() || !k.includes(prov())); });
   $('#pProv328').onchange = () => { models(); vis(); }; $('#pMode328').onchange = vis; $('#pModel').onchange = eco; models(); vis();
   if (typeof models81 === 'function') models81(true).then(() => { if ($('#pModel') && prov() === 'gemini') models(); }).catch(() => {});
+  if (VENTE379) brancher400();   // V4.0 : édition vendue, un code d'accès à la place des clés (js/125_v400.js)
   const save = () => { const p = prov(), ls = localStorage;
     ls.setItem('scanly_ia_provider', p); ls.setItem('scanly_ia_mode', rel() ? 'relais' : 'cle');
     ls.setItem('scanly_key', $('#pKey').value.trim()); ls.setItem('scanly_claude_key', $('#pCKey328').value.trim());

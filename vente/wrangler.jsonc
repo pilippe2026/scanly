@@ -1,0 +1,17 @@
+{
+  // SCANIBOOK V4.0 – édition vendue : un seul serveur Cloudflare pour l'application, le relais IA et la page de gestion.
+  // Mode d'emploi : vente/LISEZMOI_VENTE.md. Aucun secret ici : les clés se saisissent dans Cloudflare (Settings › Variables and Secrets).
+  "name": "scanibook",
+  "main": "serveur.mjs",
+  "compatibility_date": "2026-12-01",
+  "keep_vars": true,
+  "assets": {
+    "directory": "../dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/ia/*"]
+  },
+  "durable_objects": {"bindings": [{"name": "COMPTES", "class_name": "Comptes"}]},
+  "migrations": [{"tag": "v1", "new_sqlite_classes": ["Comptes"]}],
+  // Contenu des demandes (photos, textes) : jamais écrit dans les journaux
+  "observability": {"enabled": false}
+}
