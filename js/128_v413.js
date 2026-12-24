@@ -48,7 +48,7 @@ document.addEventListener('click', async e => {
   st.textContent = `#loans413 h4{margin:0 0 4px;font-size:1rem}#loans413 section+section{margin-top:22px}#loans413 .loan29{gap:8px}
 #loans413 .lo413{flex:1;min-width:0;display:flex;gap:12px;align-items:center;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 #loans413 .lc,#loans413 .lt{display:block}#loans413 .lt b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}#loans413 .lt small{display:block;font-size:.8125rem}
-#libNew413{margin-top:12px}#tabs29 button span{white-space:nowrap}`;
+#libNew413{margin-top:12px}#tabs29 button span{white-space:nowrap;font-size:min(.6563rem,3.3vw)}`;
   document.head.appendChild(st); }
 
 /* ---------- Aide « ? » ---------- */

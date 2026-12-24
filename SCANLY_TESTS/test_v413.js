@@ -38,7 +38,7 @@ const M={isMobile:true,hasTouch:true,deviceScaleFactor:2};
   await page.evaluate(()=>{closeDrawer();openReads325();});await w(500);
   check(await page.evaluate(()=>!!$('#rvPal338')&&!/Emprunts en médiathèque/.test($('#v-reads').textContent)),'« Mes lectures » : pile à lire, plus d’emprunts en double');
   check(await page.evaluate(()=>themes51().flatMap(t=>t.topics||[]).some(p=>p.k413&&p.steps.length===2)),'aide à jour');
-  if(name==='iPhone')for(const [W,sz] of [[390,''],[375,''],[320,''],[390,'xl']]){await page.setViewportSize({width:W,height:700});await page.evaluate(z=>{document.documentElement.style.fontSize=z?'130%':'';},sz);await w(250);
+  if(name==='iPhone')for(const [W,sz] of [[390,''],[375,''],[320,''],[390,'xl'],[320,'xl']]){await page.setViewportSize({width:W,height:700});await page.evaluate(z=>{document.documentElement.style.fontSize=z?'130%':'';},sz);await w(250);
    const r=await page.evaluate(()=>{const n=$('#tabs29').getBoundingClientRect(),B=$$('#tabs29 button span').map(e=>e.getBoundingClientRect());return {d:Math.round(B.at(-1).right-n.right),g:Math.round(B[0].left),c:B.slice(1).map((b,i)=>Math.round(b.left-B[i].right)),h:Math.max(...B.map(b=>b.height))};});
    check(r.d<=0&&r.g>=0&&Math.min(...r.c)>=2,`onglets lisibles, ${W} px ${sz}`,JSON.stringify(r));if(OUT)await page.screenshot({path:`${OUT}_tabs_${W}${sz}.png`,clip:{x:0,y:620,width:W,height:80}});}
   check(T.errors.length===0,'aucune erreur JavaScript',T.errors.join(' | '));await T.close();
