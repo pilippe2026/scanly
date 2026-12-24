@@ -38,7 +38,7 @@ const waitEditor=async page=>{await page.waitForSelector('#qeOk',{timeout:8000})
  check(n1===2,'refus : aucun livre ajouté',String(n1));
  // confirmation : acceptée
  await page.evaluate(()=>{window.confirm=m=>true;});await tap('#rAdd');await page.waitForTimeout(1500);
- const b=await page.evaluate(()=>({n:books.length,pos:books.filter(x=>x.row===2).sort((p,q)=>p.position-q.position).map(x=>(x.title||'?')+'@'+x.position),u:UNDO.stack.length /* V2.70 : journal, un geste = une étape */,und:!!document.querySelector('#undo.on')}));
+ const b=await page.evaluate(()=>({n:books.length,pos:books.filter(x=>x.row===2).sort((p,q)=>p.position-q.position).map(x=>(x.title||'?')+'@'+x.position),u:J70.J.undo.length /* V2.70 : journal, un geste = une étape */,und:!!document.querySelector('#undo.on')}));
  check(b.n===6&&b.pos.join(',')==='Déjà 1@1,Déjà 2@2,Scan 1@3,Scan 2@4,?@5,Scan 3@6','acceptée : livres rangés à la suite, dans l\'ordre de la photo',JSON.stringify(b));
  check(b.u>=1&&b.und,'↶ prêt (bandeau « Annuler » affiché)',JSON.stringify(b));
  // ↶ : bouton du bandeau sur tactile, bouton ↶ de la barre (ou Cmd+Z) sur Mac/PC
