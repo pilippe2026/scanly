@@ -11,7 +11,7 @@
       (Rendu, +3 semaines, Nouvel emprunt) ; rappel au lancement 3 jours avant la date de retour et en retard.
    4. L'objet livre : section « Mon exemplaire » de la fiche (Modifier) : édition, traducteur, première édition,
       dédicace, état, provenance → b.ed338 = {ed, trd, first, ded, etat, prov} ; affichés en lecture seule.
-   5. Pile à lire ordonnée (« Mes lectures ») : ↑ ↓ pour choisir l'ordre (b.pal338 = rang), « attend depuis… »,
+   5. Pile à lire ordonnée (« Mes lectures », rangée depuis la V3.75 dans js/121_v375.js) : ordre (b.pal338 = rang), « attend depuis… »,
       « ▶ Je commence » ; dans la fiche d'un livre à lire : « ⇧ Lire ensuite » le met en tête.
    Tout est stocké dans le livre : synchronisation, sauvegardes et anciennes versions gardent ces champs.
    Perf : aucune couche 3D, rien de dessiné hors fiche / « Mes lectures ».
@@ -52,7 +52,7 @@ function card338(b) {
   if (!b.wish) {
     const s = st327(b), R = b.reads338 || [], n = timesRead338(b);
     if (s === 'À lire') { const P = pile338(), i = P.findIndex(x => x.id === b.id);
-      if (i >= 0) h += `<div class="c338 pal338"><span>${t338('Pile à lire')} : <b>n° ${i + 1}</b> / ${P.length}</span>${i > 0 ? `<button type="button" class="btn s sm" id="palTop338">⇧ ${t338('Lire ensuite')}</button>` : ''}</div>`; }
+      if (i >= 0) h += `<div class="c338 pal338"><span>${t338('Pile à lire')}${rang367(b) != null || !i ? ` : <b>n° ${i + 1}</b> / ${P.length}` : ` (${P.length})`}</span>${i > 0 ? `<button type="button" class="btn s sm" id="palTop338">⇧ ${t338('Lire ensuite')}</button>` : ''}</div>`; }
     if (R.length || s === 'Lu') {
       h += `<div class="c338" id="rr338"><h4>↺ ${n > 1 ? t338('Lu') + ' ' + n + ' ' + t338('fois') : t338('Mes lectures de ce livre')}</h4>
         ${R.length ? `<ul class="rr338">${R.map((r, i) => `<li><span>${r.s && r.e && r.s !== r.e ? esc(fmt327(r.s)) + ' → ' : ''}${r.e ? esc(fmt327(r.e)) : t338('date inconnue')}${r.r ? ' · ' + '★'.repeat(r.r) : ''}</span><button type="button" class="x338" data-rrdel338="${i}" aria-label="${t338('Retirer cette lecture')}">✕</button></li>`).join('')}</ul>` : ''}
@@ -144,19 +144,21 @@ function reads338(v) {
       <div class="rv327-b"><button type="button" class="btn p sm" data-libret338="${esc(b.id)}">✓ ${t338('Rendu')}</button><button type="button" class="btn s sm" data-libext338="${esc(b.id)}">＋3 ${t338('sem.')}</button></div></div>`).join('')
       || `<p class="hint">${t338('Notez ici les livres empruntés : ils entrent dans vos lectures sans être rangés dans vos meubles.')}</p>`}
     <button type="button" class="btn s sm" id="rvLibNew338">＋ ${t338('Nouvel emprunt')}</button></section>`;
-  const P = pile338(), shown = S338.allPile ? P.slice(0, 200) : P.slice(0, 10);
+  /* V3.75 : seules les lectures choisies (rang posé) sont numérotées ; le reste de la pile se range dans « Ranger ma pile » (js/121_v375.js) */
+  const P = pile338(), S = choisis375(P), top = S.length ? S : P.slice(0, 1), rest = P.slice(top.length), shown = S338.allPile ? top.slice(0, 200) : top.slice(0, 10);
   const pile = `<section class="rv327-card" id="rvPal338"><h3>📚 ${t338('Pile à lire')} (${P.length})</h3>
-    ${P.length ? `<p class="hint">${vt345('Glissez la poignée ⠿ pour changer l’ordre, ou touchez-la pour les autres gestes. Le livre du haut est votre prochaine lecture.', 'Glisse la poignée ⠿ pour changer l’ordre. Le livre du haut est ta prochaine lecture.')}</p>` : `<p class="hint">${t338('Aucun livre à lire.')}</p>`}
-    ${shown.map((b, i) => `${i ? '' : `<h4 class="next367h" id="next367">${vt345('Prochaine lecture', 'Ta prochaine lecture')}</h4>`}<div class="rv327-row pal338r${i ? '' : ' next367'}${S338.open === b.id ? ' open367' : ''}" data-id="${esc(b.id)}"><span class="n338">${i + 1}</span>${cov(b)}<div class="rv327-t" data-open327="${esc(b.id)}">${ttl(b)}<small>${b.addedAt ? t338('attend depuis') + ' ' + ago338(b.addedAt) : ''}${libOn338(b) ? ' · 🏛️' : ''}</small></div>${P.length > 1 ? `<button type="button" class="hd367" data-hd367="${esc(b.id)}" aria-label="${t338('Déplacer dans la pile')} : ${esc(dispTitle(b))}" aria-expanded="${S338.open === b.id}">⠿</button>` : ''}
-      <div class="rv327-b"><button type="button" class="btn s sm mv338" data-up338="${esc(b.id)}" ${i ? '' : 'disabled'} aria-label="${t338('Monter')}">↑</button><button type="button" class="btn s sm mv338" data-dn338="${esc(b.id)}" ${i < P.length - 1 ? '' : 'disabled'} aria-label="${t338('Descendre')}">↓</button><button type="button" class="btn p sm" data-go338="${esc(b.id)}">▶ ${t338('Je commence')}</button></div></div>`).join('')}
-    ${P.length > 10 ? `<button type="button" class="linkbtn20" id="rvPalAll338">${S338.allPile ? t338('Réduire') : t338('Tout afficher') + ' (' + P.length + ')'}</button>` : ''}</section>`;
+    ${P.length > 1 ? `<button type="button" class="btn p" id="rvRange375">☝️ ${vt345('Ranger ma pile', 'Ranger ma pile')}</button><p class="hint">${vt345('Touchez les couvertures dans l’ordre où vous voulez les lire.', 'Touche les couvertures dans l’ordre où tu veux les lire.')}</p>` : P.length ? '' : `<p class="hint">${t338('Aucun livre à lire.')}</p>`}
+    ${shown.map((b, i) => `${i ? '' : `<h4 class="next367h" id="next367">${vt345('Prochaine lecture', 'Ta prochaine lecture')}</h4>`}<div class="rv327-row pal338r${i ? '' : ' next367'}${S338.open === b.id ? ' open367' : ''}" data-id="${esc(b.id)}"><span class="n338">${i + 1}</span>${cov(b)}<div class="rv327-t" data-open327="${esc(b.id)}">${ttl(b)}<small>${b.volume ? `<span data-no-i18n>T${esc(b.volume)}</span>${b.addedAt ? ' · ' : ''}` : ''}${b.addedAt ? t338('attend depuis') + ' ' + ago338(b.addedAt) : ''}${libOn338(b) ? ' · 🏛️' : ''}</small></div>${S.length > 1 ? `<button type="button" class="hd367" data-hd367="${esc(b.id)}" aria-label="${t338('Déplacer dans la pile')} : ${esc(dispTitle(b))}" aria-expanded="${S338.open === b.id}">⠿</button>` : ''}
+      <div class="rv327-b"><button type="button" class="btn p sm" data-go338="${esc(b.id)}">▶ ${t338('Je commence')}</button></div></div>`).join('')}
+    ${top.length > 10 ? `<button type="button" class="linkbtn20" id="rvPalAll338">${S338.allPile ? t338('Réduire') : t338('Tout afficher') + ' (' + top.length + ')'}</button>` : ''}
+    ${rest.length ? `<h4 class="rest375h">${t338('Le reste de la pile')} (${rest.length})</h4><div class="rest375" data-range375 aria-hidden="true">${rest.slice(0, 12).map(b => coverHTML(b, 'cover')).join('')}${rest.length > 12 ? `<span>+${rest.length - 12}</span>` : ''}</div>` : ''}</section>`;
   const RR = books.filter(b => !b.wish && (b.reads338 || []).length).sort((a, b) => timesRead338(b) - timesRead338(a)).slice(0, 50);
   const rr = RR.length ? `<section class="rv327-card" id="rvRe338"><h3>↺ ${t338('Relectures')} (${RR.length})</h3>${RR.map(b => `<div class="rv327-row" data-id="${esc(b.id)}">${cov(b)}<div class="rv327-t" data-open327="${esc(b.id)}">${ttl(b)}<small>${t338('lu')} ${timesRead338(b)} ${t338('fois')} · ${[...b.reads338.map(r => r.e), st327(b) === 'Lu' ? b.readDate : null].filter(Boolean).map(d => esc(String(d).slice(0, 4))).join(', ')}</small></div></div>`).join('')}</section>` : '';
   const Q = books.flatMap(b => (b.quotes338 || []).map(q => ({b, q}))).sort((a, b) => String(b.q.d || '').localeCompare(String(a.q.d || '')));
   const qq = Q.length ? `<section class="rv327-card" id="rvQ338"><h3>❝ ${t338('Mes citations')} (${Q.length})</h3>${Q.slice(0, 12).map(({b, q}) => `<blockquote class="q338" data-open327="${esc(b.id)}"><p data-no-i18n>${esc(q.t).slice(0, 400).replace(/\n/g, '<br>')}</p><footer data-no-i18n>${esc(dispTitle(b))}${b.author ? ', ' + esc(b.author) : ''}${q.p ? ' · p. ' + esc(q.p) : ''}</footer></blockquote>`).join('')}</section>` : '';
   const first = root.querySelector('.rv327-card'); // après « En cours »
   if (first) first.insertAdjacentHTML('afterend', pile + lib); else root.insertAdjacentHTML('beforeend', pile + lib);
-  root.insertAdjacentHTML('beforeend', rr + qq);
+  root.insertAdjacentHTML('beforeend', rr + qq); suivre375();
 }
 document.addEventListener('click', async e => {
   const t = e.target && e.target.closest ? e.target : null; if (!t || !t.closest('#v-reads')) return;
@@ -166,8 +168,6 @@ document.addEventListener('click', async e => {
   if ((b = id('libret338'))) { b.lib338 = {...b.lib338, ret: today()}; return done(b, t338('Emprunt rendu') + ' : ' + dispTitle(b)); }
   if ((b = id('libext338'))) { b.lib338 = {...b.lib338, due: addDays(b.lib338.due && b.lib338.due > today() ? b.lib338.due : today(), 21)}; return done(b, t338('À rendre le') + ' ' + fmt327(b.lib338.due)); }
   if ((b = id('go338'))) { commence367(b); return done(b, t338('Bonne lecture !')); }
-  if ((b = id('up338') || id('dn338'))) { const P = pile338(), i = P.indexOf(b), j = i + (t.closest('[data-up338]') ? -1 : 1); if (i < 0 || j < 0 || j >= P.length) return;
-    return void await move367(b, j); }
   if (t.closest('#rvPalAll338')) { S338.allPile = !S338.allPile; return reads327(); }
   if (t.closest('#rvLibNew338')) { const nb = newBook({caseId: null, lib338: {n: lastLib338(), d: today(), due: addDays(today(), 21)}}); return openBook(nb, true); }
 }, true);
@@ -191,7 +191,7 @@ function boot338() {
 .q338 p{margin:0}.q338 footer{display:flex;align-items:center;justify-content:space-between;gap:8px;font-style:normal;font-size:.8125rem;opacity:.8;margin-top:4px}
 #rvQ338 .q338{cursor:pointer}.x338{background:none;border:0;color:inherit;opacity:.6;font-size:1rem;min-width:44px;min-height:44px;cursor:pointer}.x338:hover{opacity:1}
 .qf338 textarea{width:100%;min-height:4.5em;font-size:1rem}.chk338{display:flex;align-items:center;gap:8px;font-size:.875rem;min-height:44px;cursor:pointer}
-.pal338r .n338{min-width:1.6em;text-align:center;font-weight:700;opacity:.7;font-size:.9375rem}.mv338{min-width:44px}
+.pal338r .n338{min-width:1.6em;text-align:center;font-weight:700;opacity:.7;font-size:.9375rem}
 .lib338i{font-size:.875em}`;
   document.head.appendChild(st); }
 
@@ -204,7 +204,7 @@ if (typeof sujet51 === 'function') {
     steps: [
       {x: 'Dans la fiche d’un livre, « ❝ Citations » garde vos passages préférés avec leur page ; « ↺ Je le relis » conserve la lecture précédente : la fiche affiche « Lu 3 fois » et les dates. « ＋ Une lecture passée » ajoute une ancienne lecture.', prep: fiche, sel: ['#qq338', '#rd327', '#dBody']},
       {x: '« ✏️ Modifier la fiche » › « Mon exemplaire et médiathèque » : édition, traducteur, première édition, dédicace, état, provenance. Cochez « Emprunté à une médiathèque » pour un livre que vous ne possédez pas : il n’est rangé dans aucun meuble et porte l’icône 🏛️.', prep: fiche, sel: ['#bEdit327', '#rd327']},
-      {x: '« Mes lectures » : la pile à lire se range en glissant la poignée ⠿ (le premier est votre prochaine lecture, « attend depuis… » montre les oubliés), les emprunts en médiathèque avec leur date de retour (✓ Rendu, ＋3 semaines, rappel 3 jours avant), vos relectures et vos citations.', prep: lect, sel: ['#rvPal338', '#v-reads']}]});
+      {x: '« Mes lectures » : la pile à lire (« Ranger ma pile » pour choisir l’ordre, « attend depuis… » montre les oubliés), les emprunts en médiathèque avec leur date de retour (✓ Rendu, ＋3 semaines, rappel 3 jours avant), vos relectures et vos citations.', prep: lect, sel: ['#rvPal338', '#v-reads']}]});
 }
 if (typeof visite41 === 'function') {
   visite41(function (S41) {

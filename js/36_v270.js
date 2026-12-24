@@ -210,6 +210,8 @@ const J70 = (() => {
   }
   /* fiche ouverte : la flèche se range dans l'en-tête, à gauche des flèches ‹ › de navigation */
   function inHead(f) {
+    const fin = $('#modal.on #fin375'); // V3.75 : « Ranger ma pile », à gauche de « Terminé »
+    if (fin) { f.classList.add('head70'); const r = fin.getBoundingClientRect(), q = f.getBoundingClientRect(); Object.assign(f.style, {bottom: 'auto', right: 'auto', left: Math.round(r.left - q.width - 8) + 'px', top: Math.round(r.top + (r.height - q.height) / 2) + 'px'}); return true; }
     const d = $('#drawer'), nav = $('#dNav'), h = d && d.querySelector('.dhead'); if (!d || !d.classList.contains('on') || !h) return false;
     const hr = h.getBoundingClientRect(); if (hr.height < 30 || hr.top < 0 || hr.bottom > innerHeight) return false;
     const ref = nav && nav.getBoundingClientRect().width > 0 ? nav.getBoundingClientRect() : ($('#dClose') || h).getBoundingClientRect();
