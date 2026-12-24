@@ -153,8 +153,8 @@ async function run319() {
       let r = null; try { r = await isbn319(b); } catch (e) { r = null; }
       if (r && apply319(b, r).length) {
         if (!b.cover && !b.coverManual) { const u = await cover319(b, r); if (u) b.cover = u; }
-        const J = typeof J70 !== 'undefined' ? J70.J : null; if (J) J.suspend++;
-        try { b.updatedAt = Date.now(); await DB.put('books', b); } finally { if (J) J.suspend--; }
+        const J = typeof J70 !== 'undefined' ? J70.J : null; if (J) J.tait(b.id);
+        try { b.updatedAt = Date.now(); await DB.put('books', b); } finally { if (J) J.rend(b.id); }
         ISBN319.found++; setFail319(b.id, 0);
         try { if (NAV.cur === b.id && $('#drawer').classList.contains('on') && !bookDirty) openBook(b.id, false, true); } catch (e) {}
       } else if (navigator.onLine !== false && !(ISBN319.last && ISBN319.last.err)) setFail319(b.id, Date.now());

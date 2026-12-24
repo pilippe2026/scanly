@@ -46,6 +46,12 @@ const {start,check,failures}=require('./harness');const APP=process.argv[2],OUT=
   await page.waitForFunction(()=>!window.avant377&&typeof books!=='undefined'&&books.length===2&&!document.querySelector('#verrou377'),null,{timeout:15000});await w(800);
   DEHORS.length=0;await page.evaluate(()=>setView('sug'));await w(2500);
   check(DEHORS.length>0,'accord donné : les recherches fonctionnent',DEHORS.length+' requêtes');
+  // 3 bis. ↶ : un geste fait pendant une écriture automatique reste annulable ; annulation demandée avant la fin de l'écriture
+  const U=await page.evaluate(async()=>{const pd=()=>document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})),J=J70.J,[a,b]=books,ta=a.title,tb=b.title;
+    pd();J.tait(b.id);b.pages=111;const fond=DB.put('books',b);a.title='Changé';await saveBook(a);await fond;J.rend(b.id);pd();await undo();const r1=[books.find(x=>x.id===a.id).title===ta,books.find(x=>x.id===b.id).pages===111];
+    pd();const a2=books.find(x=>x.id===a.id);a2.title='Un';await saveBook(a2);pd();const t=DB.db.transaction('books','readwrite').objectStore('books'),v={...(await new Promise(r=>{const q=t.get(b.id);q.onsuccess=()=>r(q.result);})),title:'Deux'};t.put(v);
+    pd();await undo();const db=await DB.all('books'),r2=[db.find(x=>x.id===a.id).title==='Un',db.find(x=>x.id===b.id).title===tb];pd();await undo();return {r1,r2,r3:books.find(x=>x.id===a.id).title===ta};});
+  check(U.r1.every(Boolean)&&U.r2.every(Boolean)&&U.r3,'↶ annule le bon geste, même pendant une écriture en fond ou juste après',JSON.stringify(U));
   // 4. Tout effacer
   await page.evaluate(async()=>{localStorage.removeItem('scanly_consent340');localStorage.setItem('scanly_age340','adult');AGE340.apply();localStorage.setItem('scanly_contacts85','{"Marie":{"tel":"0600000000"}}');localStorage.setItem('scanly_prof339','{"Léo":{"age":"child"}}');localStorage.setItem('scanly_gkey_t','x');localStorage.setItem('autre_site','1');
     const db=await safetyDB18();window.pts377=db.objectStoreNames.length;});

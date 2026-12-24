@@ -10,3 +10,4 @@ SCANIBOOK V3.77 – Confidentialité exacte
 
 Aide « ? » mise à jour.
 - Aide : le cadre doré suit l'élément montré s'il apparaît ou bouge un peu tard (appareil lent).
+- ↶ : un geste fait pendant que l'application complète des fiches en fond peut toujours être annulé, et une annulation très rapide n'atteint plus l'étape d'avant.
