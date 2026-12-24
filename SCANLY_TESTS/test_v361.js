@@ -39,7 +39,7 @@ const STATE=()=>$$('#unit .book').map(e=>e.dataset.id+(e.classList.contains('dim
   await page.reload();await page.waitForFunction(()=>typeof books!=='undefined'&&books.length===520);await page.waitForTimeout(500);
   await page.evaluate(()=>{openSettings();});await page.waitForTimeout(500);await page.click('details[data-k=v97about]>summary');await page.waitForTimeout(400);await page.evaluate(()=>$('#jrn361').scrollIntoView());
   const u=await page.evaluate(()=>{const r=$('#jrn361'),b=r.getBoundingClientRect();return {k:r.closest('details').dataset.k,rows:r.querySelectorAll('.list361>div').length,fit:b.width>200&&b.right<=innerWidth,txt:text361()};});
-  ok(u.k==='v97about'&&u.rows===3&&u.fit&&/V3\.\d+/.test(u.txt)&&/Essai panne/.test(u.txt),'journal dans Paramètres › Aide et à propos',JSON.stringify({...u,txt:u.txt.slice(0,80)}));
+  ok(u.k==='v97about'&&u.rows===3&&u.fit&&/V\d+\.\d+/.test(u.txt)&&/Essai panne/.test(u.txt),'journal dans Paramètres › Aide et à propos',JSON.stringify({...u,txt:u.txt.slice(0,80)}));
   if(process.env.SHOT)await page.screenshot({path:`/tmp/b/j_${W}.png`});
   await page.click('[data-j361=clear]');ok(await page.evaluate(()=>/Aucune erreur/.test($('#jrn361').textContent)&&!localStorage.getItem('scanly_journal361')),'journal effacé');
   ok(await page.evaluate(()=>themes51().flatMap(t=>t.topics).filter(p=>(p.v||[]).includes('3.61')).length===2&&!helpCoverage61().some(x=>!x.ok)),'aide mise à jour (3.61)');

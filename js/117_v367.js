@@ -4,7 +4,7 @@
       le premier est présenté comme « Prochaine lecture », en plus grand. Toucher la poignée ouvre les autres gestes
       sur iPhone (Je commence) ; au clavier : flèches ↑ ↓ sur la poignée, Échap annule un glisser.
       Le rang est propre à chaque lecteur : b.pal338 (lecteur principal, inchangé) ou b.pal367 = {prénom: rang}.
-   2. (Résumé lu à voix haute : retiré à la V3.80, la voix de l'appareil était trop robotique.)
+   2. (Résumé lu à voix haute : retiré à la V4.11, la voix de l'appareil était trop robotique.)
    3. Mode enfant : grandes couvertures (fiche, Mes lectures, Catalogue), fiche sans les détails techniques.
    4. Moins de 18 ans : « Ajouter » et l'accueil mettent en avant le scan en série au lieu d'un vide à la place
       de la photo d'étagère (réservée aux adultes, IA). « Mettre à jour une étagère » (photo + IA) y est caché.

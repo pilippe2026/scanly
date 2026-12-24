@@ -14,13 +14,13 @@ const SEC97 = [
   {k: 'look', ic: '🎨', t: 'Apparence et langue', s: 'Clair / sombre, taille du texte, contraste, langue, univers'},
   {k: 'mode', ic: '👪', t: 'Famille et âge', s: 'Qui utilise l’appareil, profils, âge, mode, code parent'},   // V3.37 (js/96_v337.js) puis V3.42 (js/101_v342.js)
   {k: 'lib', ic: '📚', t: 'Bibliothèque', s: 'Meubles, rappels'},
-  {k: 'ai', ic: '✦', t: 'Intelligence artificielle et sources', s: 'Clé IA, consommation, Google Books, BnF'},
+  {k: 'ai', ic: '✦', t: 'Intelligence artificielle et sources', s: VENTE379 ? 'Code d’accès IA, forfait, BnF' : 'Clé IA, consommation, Google Books, BnF'},
   {k: 'tools', ic: '🖼', t: 'Couvertures et tranches', s: 'Chercher, corriger, compléter les fiches'},
   {k: 'save', ic: '☁', t: 'Sauvegarde et synchronisation', s: ''},
   {k: 'io', ic: '⇄', t: 'Importer et exporter', s: 'Goodreads, Babelio, Excel, PDF, image'},
   {k: 'trash', ic: '🗑', t: 'Corbeille', s: 'Livres supprimés depuis moins de 30 jours'},
   {k: 'comfort', ic: '⚡', t: 'Confort et performance', s: 'Appui long, affichage de la pièce 3D'},
-  {k: 'priv', ic: '🔒', t: 'Confidentialité et sécurité', s: 'Vos données, clés, sites marchands, sources'},   // V3.25 (js/85_v325.js)
+  {k: 'priv', ic: '🔒', t: 'Confidentialité et sécurité', s: VENTE379 ? 'Vos données, code d’accès, sources' : 'Vos données, clés, sites marchands, sources'},   // V3.25 (js/85_v325.js)
   {k: 'about', ic: '?', t: 'Aide et à propos', s: ''},
   {k: 'adv', ic: '⚠', t: 'Avancé', s: 'Actions irréversibles'}
 ];
@@ -65,7 +65,7 @@ function regroup97() {
     if (c.classList.contains('step')) { fam = /Lecteurs/.test(c.textContent); c.className = 'sub97'; } (fam ? S.mode : S.lib).appendChild(c); }); }
   // IA et sources
   const dAI = mark(secOf('#pKey')), dSrc = mark(secOf('#pBnfAuto'));
-  sub('ai', 'Fournisseur d’IA, clé et consommation'); put('ai', kids(dAI)); sub('ai', 'Sources bibliographiques'); put('ai', kids(dSrc));
+  sub('ai', VENTE379 ? 'Code d’accès IA' : 'Fournisseur d’IA, clé et consommation'); put('ai', kids(dAI)); sub('ai', 'Sources bibliographiques'); put('ai', kids(dSrc));
   // Confort / sécurité : on garde appui long + performance ; points de restauration → sauvegarde ; À vérifier / Souhaits retirés (déjà dans les vues)
   const dComf = mark(secOf('#pHoldDelay')), safeRow = body.querySelector('#pSafety')?.parentElement;
   ['#pReview', '#pWish'].forEach(s => body.querySelector(s)?.remove());

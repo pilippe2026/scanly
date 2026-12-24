@@ -1,0 +1,14 @@
+SCANIBOOK V4.10 – Vente en règle
+
+Cette version ajoute à l'édition vendue ce qu'il faut pour vendre. La bêta en ligne ne change pas.
+
+- Page d'offre : abonnement IA mensuel, sans engagement.
+- Paiement sur la page sécurisée de Stripe. Le code d'accès est livré juste après, et repris sur chaque facture. Chaque mois payé prolonge l'accès.
+- « Résilier votre contrat » : résiliation en ligne en deux étapes, à la fin du mois payé, avec confirmation à garder.
+- « Renoncer au contrat ici » : rétractation en deux étapes, accusé daté à garder, remboursement total et automatique dans les 14 jours.
+- Mentions légales et conditions de vente : garanties, médiateur, données.
+- Page de gestion : liste des résiliations et des rétractations, avec réponse par e-mail.
+- Dans l'application : liens vers l'offre et vers les droits du client (Paramètres › Confidentialité et sécurité), aide « ? » à jour.
+- La vente reste fermée tant que le vendeur, le médiateur et le prix ne sont pas renseignés.
+
+Mise en ligne pas à pas : vente/LISEZMOI_VENTE.md.

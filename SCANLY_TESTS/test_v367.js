@@ -41,7 +41,7 @@ const {start,check,failures}=require('./harness');const APP=process.argv[2];
   const R=await page.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));V27.readers=[V27.me,'Léa'];FAM339.who='Léa';reads327();const a=pile338().map(b=>b.id);await choisir375([books.find(b=>b.id==='b5')]);reads327();const lea=pile338()[0].id;
    document.querySelector('[data-go338="b5"]').click();await w(400);const b=books.find(b=>b.id==='b5'),o={lea,st:readOf27(b,'Léa').status,moi:readOf27(b,V27.me).status};FAM339.who=V27.me;reads327();o.me=pile338()[0].id;o.on=a.length;V27.readers=[V27.me];return o;});
   ok(R.lea==='b5'&&R.me==='b3','chaque lecteur a son ordre',JSON.stringify(R));ok(R.st==='En cours'&&R.moi==='À lire','« Je commence » : seulement pour le lecteur actif',JSON.stringify(R));
-  // 2. V3.80 : « Écouter le résumé » retiré, la fiche et le résumé restent
+  // 2. V4.11 : « Écouter le résumé » retiré, la fiche et le résumé restent
   await page.evaluate(()=>openBook('b0'));await w(900);
   ok(await page.evaluate(()=>!$('#lire367')&&!/Écouter le résumé/.test($('#drawer').textContent)&&$('#drawer .det-top .desc').getClientRects().length>0&&!themes51().some(t=>t.topics.some(p=>/Écouter le résumé|résumé à voix haute/.test(JSON.stringify([p.t,p.s,(p.steps||[]).map(x=>x.x)]))))&&!/Écouter le résumé/.test(privacyHTML325(false))),'plus de lecture vocale : ni bouton, ni aide');
   // 3. Mode enfant

@@ -1,4 +1,4 @@
-SCANIBOOK V3.80 – Fiche plus simple
+SCANIBOOK V4.11 – Fiche plus simple
 
 - « Écouter le résumé » est retiré de la fiche d'un livre, aussi en mode enfant : le bouton prenait trop de place et la voix était trop robotique. Le résumé reste affiché comme avant.
 

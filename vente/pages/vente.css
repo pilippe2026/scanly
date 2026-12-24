@@ -1,0 +1,18 @@
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#F8F6F0;color:#0B1F44;font:1.0625rem/1.6 system-ui,sans-serif}
+header{background:#0B1F44;padding:14px 16px}header a{display:flex;align-items:center;gap:10px;min-height:44px;max-width:720px;margin:auto;color:#F8F6F0;font-weight:700;text-decoration:none}header img{width:32px;height:32px}
+main{max-width:720px;margin:auto;padding:24px 16px 40px}
+h1{font-size:1.9rem;line-height:1.2;margin:0 0 12px}h2{font-size:1.25rem;margin:28px 0 8px}
+a{color:#1d4f9c}li{margin:6px 0}.chapo{font-size:1.2rem}.prix{font-size:2rem;font-weight:700;margin:16px 0 4px}.prix small{font-size:1rem;font-weight:400}.petit{font-size:.9rem;color:#46536e}
+.carte,.encadre{background:#fff;border:1px solid #cbbfa5;border-radius:12px;padding:16px 18px;margin:20px 0}.encadre{border:2px solid #0B1F44}.carte h2{margin-top:0}
+form{display:grid;gap:14px}form p,form h2{margin:0}label{display:grid;gap:4px}
+input{font:inherit;padding:10px;min-height:44px;border:1px solid #7f8db0;border-radius:8px;background:#fff;color:#0B1F44}
+.case{grid-template-columns:28px 1fr;align-items:start;padding:8px 0}.case input{width:24px;height:24px;min-height:0;margin:2px 0}
+button{font:inherit;font-weight:600;min-height:48px;padding:10px 18px;border:0;border-radius:10px;background:#0B1F44;color:#fff;cursor:pointer}button:disabled{opacity:.5;cursor:default}button.s{background:#fff;color:#0B1F44;border:1px solid #0B1F44}
+.b{display:flex;flex-wrap:wrap;gap:10px}#code{display:block;font:700 1.3rem ui-monospace,monospace;margin:6px 0 12px;user-select:all;-webkit-user-select:all;overflow-wrap:anywhere}
+blockquote{margin:12px 0;padding:12px 16px;border-left:3px solid #D4AF7C;background:#fff}#msg{min-height:1.6em;font-weight:600}
+.avant{background:#ffe9b8;padding:12px 16px;text-align:center}
+footer{border-top:1px solid #cbbfa5;padding:12px 16px 32px}footer nav{max-width:720px;margin:auto;display:flex;flex-wrap:wrap;gap:0 20px}footer a{display:inline-flex;align-items:center;min-height:44px}
+:focus-visible{outline:3px solid #D4AF7C;outline-offset:2px}[hidden]{display:none!important}
+@media print{header,footer,button{display:none}}

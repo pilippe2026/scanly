@@ -1,0 +1,17 @@
+<!--titre:Résilier votre contrat – SCANIBOOK-->
+<h1>Résilier votre contrat</h1>
+<p>Vous pouvez résilier à tout moment, sans frais ni préavis. Aucun autre mois n’est prélevé. L’IA reste ouverte jusqu’à la fin du mois déjà payé, et vos livres restent sur votre appareil.</p>
+<p>Abonné depuis moins de 14 jours ? <a href="/vente/retractation/">Renoncer au contrat</a> vous rembourse en entier.</p>
+<form id="declarer" data-op="resilier" class="carte">
+<label>Prénom et nom<input id="nom" autocomplete="name" maxlength="120" required></label>
+<label>Numéro de commande (sur la facture)<input id="commande" placeholder="CMD-XXXXX-XXXXX" autocapitalize="characters" autocomplete="off" maxlength="40" required></label>
+<label>E-mail utilisé pour l’achat<input id="mail" type="email" autocomplete="email" maxlength="200" required></label>
+<button>Continuer</button>
+</form>
+<section id="verifier" class="carte" hidden>
+<p id="declaration"></p>
+<div class="b"><button type="button" id="confirmer">Notifier la résiliation</button><button type="button" class="s" id="modifier">Modifier</button></div>
+</section>
+<p id="msg" role="status" aria-live="polite"></p>
+<section id="accuse" class="carte" hidden><h2>Résiliation enregistrée</h2><p id="texte"></p><button type="button" id="garder">Enregistrer la confirmation</button></section>
+<p>Vous pouvez aussi écrire à {{contact_lien}} ou à {{editeur}}, {{adresse}}.</p>

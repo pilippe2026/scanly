@@ -42,8 +42,10 @@ function terser() {
   throw new Error('terser manquant : lancez une fois « npm install --prefix outils » (dossier de l’application)');
 }
 
-async function construire() {
-  const src = sources(), id = empreinte(src), rel = f => path.relative(path.dirname(OUT), path.join(ROOT, f)).split(path.sep).join('/');
+/* V4.0 : outils/edition_vendue.js fabrique une autre édition du même code : opts.source(f, code) change une source,
+   opts.retouche(code) le résultat, opts.sortie = fichier écrit (sans carte). Sans opts : js/scanibook.js, comme toujours. */
+async function construire(opts = {}) {
+  const src = opts.source ? sources().map(([f, c]) => [f, opts.source(f, c)]) : sources(), id = empreinte(src), rel = f => path.relative(path.dirname(OUT), path.join(ROOT, f)).split(path.sep).join('/');
   // le premier morceau rend tout le fichier strict ; chaque source est lue à part (pas de collage de lignes hasardeux)
   const input = {'(strict)': "'use strict';"};
   for (const [f, c] of src) input[rel(f)] = c;
@@ -55,6 +57,7 @@ async function construire() {
   const tete = `/* SCANIBOOK – FICHIER FABRIQUÉ par « node outils/regrouper.js » : NE PAS MODIFIER À LA MAIN.\n` +
     `   Sources : ${src.length} fichiers (js/01_base.js … i18n.js), ordre dans outils/regroupement.json. empreinte ${id} */\n`;
   // la tête est un commentaire : 'use strict' reste la première instruction ; la carte (source map) est décalée de 2 lignes
+  if (opts.sortie) { fs.writeFileSync(opts.sortie, tete + (opts.retouche ? opts.retouche(r.code) : r.code).replace(/\n?\/\/# sourceMappingURL=.*$/, '') + '\n'); return id; }
   const map = JSON.parse(r.map); map.mappings = ';;' + map.mappings; delete map.sourcesContent;
   fs.writeFileSync(OUT, tete + r.code + '\n');
   fs.writeFileSync(MAP, JSON.stringify(map));

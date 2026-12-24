@@ -56,17 +56,19 @@ const IA = {
 IA.level = t => (IA.TASKS[t] || IA.TASKS.autre)[0];
 IA.isBg = t => !!(IA.TASKS[t] || IA.TASKS.autre)[1] || IA.bg > 0;
 IA.label = t => (IA.TASKS[t] || IA.TASKS.autre)[2];
-IA.provider = () => localStorage.getItem('scanly_ia_provider') === 'claude' ? 'claude' : 'gemini';
-IA.relay = () => localStorage.getItem('scanly_ia_mode') === 'relais' ? String(localStorage.getItem('scanly_ia_relay') || '').trim().replace(/\/+$/, '') : '';
-IA.ckey = () => (localStorage.getItem('scanly_claude_key') || '').trim();
+IA.provider = () => VENTE379 || localStorage.getItem('scanly_ia_provider') === 'claude' ? 'claude' : 'gemini';
+IA.relay = () => VENTE379 ? location.origin + EDITION400.relais : localStorage.getItem('scanly_ia_mode') === 'relais' ? String(localStorage.getItem('scanly_ia_relay') || '').trim().replace(/\/+$/, '') : '';
+/* V4.0 : édition vendue = code d'accès du client, jamais de clé */
+IA.code = () => (localStorage.getItem('scanly_ia_relay_token') || '').trim();
+IA.ckey = () => VENTE379 ? '' : (localStorage.getItem('scanly_claude_key') || '').trim();
 /* l'IA est-elle utilisable ? (clé du fournisseur choisi, ou relais) */
 /* V3.37 : jamais d'IA en mode enfant (js/96_v337.js) ; V3.40 : ni avant 18 ans (js/99_v340.js, IA réservée aux adultes) */
 IA.minor = () => { try { return /^(teen|child)$/.test(localStorage.getItem('scanly_age340') || ''); } catch (e) { return false; } };
 /* V3.42 : un profil enfant (js/101_v342.js) coupe toujours l'IA, même sans code parent */
 IA.kid = () => { try { return localStorage.getItem('scanly_mode337') === 'kid' || IA.minor() || (typeof kidProf342 === 'function' && kidProf342()); } catch (e) { return false; } };
-IA.ready = () => !IA.kid() && !!(IA.relay() || (IA.provider() === 'claude' ? IA.ckey() : (localStorage.getItem('scanly_key') || '').trim()));
+IA.ready = () => !IA.kid() && !!(VENTE379 ? IA.code() : IA.relay() || (IA.provider() === 'claude' ? IA.ckey() : (localStorage.getItem('scanly_key') || '').trim()));
 IA.name = () => IA.provider() === 'claude' ? 'Claude' : 'Gemini';
-IA.noKey = () => new Error(`Clé API ${IA.name()} manquante (⚙ Paramètres)`);
+IA.noKey = () => new Error(VENTE379 ? T28('Code d’accès à l’IA manquant (⚙ Paramètres)') : `Clé API ${IA.name()} manquante (⚙ Paramètres)`);
 
 /* ---------- Modèles : jamais de montée en silence ---------- */
 const fam328 = m => /claude-haiku|flash-lite/.test(m) ? 'eco' : /claude-opus|pro/.test(m) ? 'top' : 'main';
@@ -78,10 +80,12 @@ const dead328 = m => typeof M81 !== 'undefined' && M81.dead && M81.dead.has(m);
 IA.defMain = () => MODELS.find(m => fam328(m) === 'main' && stable328(m) && !dead328(m)) || MODELS[0];
 IA.defEco = () => MODELS.find(m => fam328(m) === 'eco' && stable328(m) && !dead328(m)) || '';
 IA.mainModel = () => {
+  if (VENTE379) return 'claude-sonnet-5-5';
   if (IA.provider() === 'claude') return localStorage.getItem('scanly_claude_model') || 'claude-sonnet-5-5';
   return localStorage.getItem('scanly_model') || IA.defMain();
 };
 IA.ecoModel = () => {
+  if (VENTE379) return 'claude-haiku-5-5';
   if (IA.provider() === 'claude') return localStorage.getItem('scanly_claude_eco') || 'claude-haiku-5-5';
   const s = localStorage.getItem('scanly_model_eco'); if (s === 'main') return IA.mainModel();
   const m = s && !dead328(s) ? s : IA.defEco(); return m && IA.cost(m) <= IA.cost(IA.mainModel()) ? m : IA.mainModel();
@@ -102,8 +106,8 @@ IA.pin = () => { if (IA.provider() === 'gemini' && !localStorage.getItem('scanly
 /* ---------- Consommation et plafonds ---------- */
 const day328 = () => typeof today === 'function' ? today() : new Date().toISOString().slice(0, 10);
 IA.usage = () => { try { return JSON.parse(localStorage.getItem('scanly_ia_usage') || '{}') || {}; } catch (e) { return {}; } };
-IA.capDay = () => { const v = localStorage.getItem('scanly_ia_cap_jour'); return v == null ? 300 : Math.max(0, parseInt(v) || 0); };
-IA.capMonth = () => { const v = localStorage.getItem('scanly_ia_cap_mois'); return v == null ? 5 : Math.max(0, parseFloat(String(v).replace(',', '.')) || 0); };
+IA.capDay = () => { const v = VENTE379 ? null : localStorage.getItem('scanly_ia_cap_jour'); return v == null ? 300 : Math.max(0, parseInt(v) || 0); };
+IA.capMonth = () => { if (VENTE379) return 0; const v = localStorage.getItem('scanly_ia_cap_mois'); return v == null ? 5 : Math.max(0, parseFloat(String(v).replace(',', '.')) || 0); };
 IA.sum = (from, to) => { const U = IA.usage(), s = {n: 0, bg: 0, i: 0, o: 0, w: 0, c: 0, t: {}};
   Object.keys(U).filter(d => d >= from && d <= to).forEach(d => { const x = U[d]; s.n += x.n || 0; s.bg += x.bg || 0; s.i += x.i || 0; s.o += x.o || 0; s.w += x.w || 0; s.c += x.c || 0;
     Object.entries(x.t || {}).forEach(([k, v]) => { const e = s.t[k] || (s.t[k] = [0, 0]); e[0] += v[0]; e[1] += v[1]; }); });
@@ -121,8 +125,11 @@ IA.record = (task, model, i, o, w) => {
   IA.last = {task, model, i, o, w, c};
   try { window.dispatchEvent(new CustomEvent('scanly-ia', {detail: IA.last})); } catch (er) {}
 };
+/* V4.0 : le serveur a répondu « forfait épuisé » (jusqu'à la fin du mois) ou « en pause » (une heure) */
+IA.stop = () => { const v = localStorage.getItem('scanly_ia_stop400') || ''; return v === new Date().toISOString().slice(0, 7) || +v > Date.now(); };
 /* plafond : null = OK, sinon le texte de la raison */
 IA.over = task => {
+  if (VENTE379 && IA.stop() && IA.isBg(task)) return T28(+localStorage.getItem('scanly_ia_stop400') ? 'L’IA est en pause' : 'Forfait IA du mois épuisé');   // le serveur l'a dit : le fond n'insiste pas
   const T = IA.today(), M = IA.month(), cd = IA.capDay(), cm = IA.capMonth();
   if (cm > 0 && M.c >= cm) return `Plafond IA du mois atteint (≈ ${M.c.toFixed(2)} € sur ${cm} €)`;
   if (cd > 0 && T.n >= cd) return `Plafond IA du jour atteint (${T.n} appels sur ${cd})`;
@@ -132,7 +139,7 @@ IA.over = task => {
 IA.gate = async task => {
   if (IA.kid()) throw new Error(T28(IA.minor() && localStorage.getItem('scanly_mode337') !== 'kid' ? 'L’intelligence artificielle est réservée aux 18 ans et plus.' : 'Le mode enfant n’utilise pas l’intelligence artificielle.'));
   const why = IA.over(task); if (!why) return;
-  if (IA.isBg(task)) throw new Error(why + ' : reprise demain (Paramètres › Intelligence artificielle).');
+  if (IA.isBg(task)) throw new Error(why + (VENTE379 && IA.stop() ? '.' : ' : reprise demain (Paramètres › Intelligence artificielle).'));
   if (localStorage.getItem('scanly_ia_capok') === day328()) return;
   const ok = typeof ask312 === 'function' ? await ask312(`${T28(why)}. ${T28('Continuer quand même aujourd’hui ?')}`, {ok: 'Continuer'}) : window.confirm(why);
   if (!ok) throw new Error(why + '.');
@@ -196,7 +203,12 @@ async function claudeCall328(model, req, task) {
     catch (e) { PERF.aiMs += performance.now() - t0; return {retry: true, err: e.name === 'AbortError' ? 'L\'IA met trop de temps à répondre' : 'Connexion à l\'IA impossible'}; }
     const d = await r.json().catch(() => ({})); PERF.aiCalls++; PERF.aiMs += performance.now() - t0;
     const msg = (d.error && d.error.message) || '';
-    if (r.status === 429 || r.status === 529 || r.status >= 500) return {wait: Math.min(60000, (parseFloat(r.headers.get('retry-after')) || 3) * 1000), err: r.status === 429 ? 'Limite de débit Claude atteinte, réessayez dans une minute.' : 'Service IA momentanément indisponible.'};
+    if (VENTE379 && !r.ok) {   // V4.0 : messages du serveur de SCANIBOOK (vente/serveur.mjs)
+      const ty = (d.error && d.error.type) || '';
+      if (r.status === 402) { localStorage.setItem('scanly_ia_stop400', ty === 'forfait_epuise' ? new Date().toISOString().slice(0, 7) : String(Date.now() + 36e5)); throw new Error(T28(msg)); }
+      if (r.status === 401 || r.status === 403) { localStorage.setItem('scanly_ia_stop400', String(Date.now() + 36e5)); throw new Error(T28(msg)); }
+    }
+    if (r.status === 429 || r.status === 529 || r.status >= 500) return {wait: Math.min(60000, (parseFloat(r.headers.get('retry-after')) || 3) * 1000), err: r.status === 429 && !VENTE379 ? 'Limite de débit Claude atteinte, réessayez dans une minute.' : 'Service IA momentanément indisponible.'};
     if (r.status === 401 || r.status === 403) throw new Error('Clé API Claude refusée (⚙ Paramètres) : ' + msg);
     if (r.status === 404) return {next: true, err: msg || model};
     if (!r.ok) throw new Error(msg || ('Erreur IA ' + r.status));
