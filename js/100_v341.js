@@ -481,6 +481,6 @@ if (typeof sujet51 === 'function') {
       {x: 'En dessous : la suite de vos séries, puis une ligne par genre, d’après vos auteurs. Touchez un genre en haut, ou « Tout voir », pour n’afficher que lui.', sel: ['#v-sug .fl376', '#v-sug']},
       {x: 'Le ♡ sur une couverture ajoute le livre à vos souhaits sans ouvrir sa fiche.', sel: ['#v-sug .cd341', '#v-sug']},
       {x: 'Touchez une couverture pour lire le résumé, le nombre de pages, le temps de lecture et les tomes. « Pas pour moi » ne propose plus ce livre.', sel: ['#v-sug .cd341', '#v-sug']},
-      {x: 'Les résumés sont dans la langue de l’application. S’il n’en existe pas, l’IA traduit celui du livre que vous ouvrez (il faut une clé IA) ; sinon, le texte d’origine reste disponible.', sel: ['#v-sug']},
+      {x: 'Les résumés s’affichent en français quand l’application est en français. S’il n’en existe pas, l’IA traduit celui du livre que vous ouvrez (il faut une clé IA) ; sinon, le texte d’origine reste disponible.', sel: ['#v-sug']},
       {x: 'Le choix des livres n’utilise pas l’IA : les idées viennent de Google Books et d’Open Library et sont gardées une semaine. Sur iPhone : onglet « Plus » › « Suggestions ».'}]});
 }
