@@ -33,7 +33,7 @@ async function run(name,opt,safe,touch){
  check(inc.modal&&inc.bad&&/incomplet/.test(inc.m),'ISBN incomplet : message, la fenêtre reste ouverte',JSON.stringify(inc));
  await page.$eval('#aIsbn',e=>{e.value='';});await typeIn('#aIsbn','9782070612759');
  check(/Clé de contrôle/.test(await page.$eval('#aMsg73',e=>e.textContent)),'clé de contrôle fausse signalée');
- // fenêtre code-barres : « Ou saisis l'ISBN »
+ // fenêtre code-barres : « Ou saisissez l'ISBN »
  await page.evaluate(()=>{closeModal();openBarcode(c=>{window._bc73=c;});});await page.waitForTimeout(300);
  check(await typeIn('#bcIn','9782070612758')==='9782070612758','fenêtre code-barres : saisie de l’ISBN au clavier');
  await page.keyboard.press('Enter');await page.waitForTimeout(200);

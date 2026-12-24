@@ -1,7 +1,7 @@
 /* =====================================================================
    SCANIBOOK V2.73 – Saisie manuelle de l'ISBN réparée.
    Le bug : dans « Ajouter un livre », les champs « code-barres / ISBN », « titre /
-   auteur » et « Ou saisis l'ISBN » (fenêtre code-barres) avaient
+   auteur » et « Ou saisissez l'ISBN » (fenêtre code-barres) avaient
      champ.onkeydown = e => e.key === 'Enter' && go();
    Pour toute touche autre qu'Entrée, la fonction renvoyait false, et un gestionnaire
    « onkeydown » qui renvoie false ANNULE la touche : rien ne s'écrivait (iPhone, iPad,

@@ -835,6 +835,8 @@ function seriesGroups() {
     return {...g, own, wish, max, miss, meta};
   }).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
 }
+/* V3.78 : une série n'est « complète » que si le nombre de tomes parus est connu (IA, ou saisi à la main : total378, js/123_v378.js) */
+const complete378 = s => !!s.meta.total && !s.miss.length;
 /* V3.33 : les filtres (recherche, type, statut, auteur, genre, format, sélection IA) s'appliquent aussi aux séries */
 function filterOn333() { return !!(aiHits || (F.q || '').trim() || ['type', 'status', 'author', 'genre', 'format'].some(k => F[k])); }
 function pass333(b) { return aiHits ? aiHits.has(b.id) : passF(b) && matchQ(b, F.q); }
@@ -845,17 +847,17 @@ function renderSeries() {
   if (!S0.length) { el.innerHTML = '<div class="empty">Aucune série détectée.<br>Renseignez « Série » et « Tome » dans les fiches (le scan le fait automatiquement pour les BD et mangas).</div>'; return; }
   if (!S.length) { el.innerHTML = bar333 + '<div class="empty">Aucune série ne correspond au filtre.</div>'; return; }
   const totalMiss = S.reduce((a, s) => a + s.miss.filter(v => !s.wish.has(v)).length, 0);
-  el.innerHTML = bar333 + `<div class="stats"><div class="stat"><b>${S.length}</b><span>séries</span></div><div class="stat"><b>${S.filter(s => !s.miss.length).length}</b><span>complètes${S.some(s => !s.meta.total) ? '*' : ''}</span></div><div class="stat g"><b>${S.reduce((a, s) => a + s.miss.length, 0)}</b><span>tomes manquants</span></div><div class="stat"><b>${books.filter(b => b.wish).length}</b><span>souhaits</span></div>
+  el.innerHTML = bar333 + `<div class="stats"><div class="stat"><b>${S.length}</b><span>séries</span></div><div class="stat"><b>${S.filter(complete378).length}</b><span>complètes</span></div><div class="stat g"><b>${S.reduce((a, s) => a + s.miss.length, 0)}</b><span>tomes manquants</span></div><div class="stat"><b>${books.filter(b => b.wish).length}</b><span>souhaits</span></div>
     <div style="display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap"><button class="btn s" id="srAI">Nombre de tomes parus (IA)</button><button class="btn s" type="button" data-shop366>En librairie</button><button class="btn g" id="srAllWish" ${totalMiss ? '' : 'disabled'}>Tous les manquants → souhaits (${totalMiss})</button></div></div>
-    <p class="hint" style="margin-top:-6px">Clic sur un tome manquant (gris) : ajout à la liste de souhaits. Il apparaît alors en « livre fantôme » à sa place sur l'étagère.</p>${S.some(s => !s.meta.total) ? '<p class="hint" style="margin-top:-6px">* Sans le nombre de tomes parus, une série est dite complète si aucun tome ne manque entre le 1 et votre dernier tome : touchez « Nombre de tomes parus (IA) ».</p>' : ''}
+    <p class="hint" style="margin-top:-6px">Clic sur un tome manquant (gris) : ajout à la liste de souhaits. Il apparaît alors en « livre fantôme » à sa place sur l'étagère.</p>${S.some(s => !s.meta.total) ? `<p class="hint" id="inc378" style="margin-top:-6px">${esc(T28('Une série est dite complète quand son nombre de tomes parus est connu : touchez « ✎ Indiquer » sous son nom.'))}</p>` : ''}
     <div class="sgrid">${S.map(s => { const pct = Math.round(s.own.size / s.max * 100);
-      return `<div class="scard"><div class="sh"><div><b>${esc(s.name)}</b><div class="hint">${esc(s.author)} · ${s.meta.total ? `${s.meta.total} tomes parus${s.meta.status ? ' · ' + esc(s.meta.status) : ''} <i>(IA)</i>` : 'nombre de tomes parus inconnu'}</div></div><span class="pc">${s.meta.total ? `${s.own.size}/${s.max}` : `${s.own.size} tome${s.own.size > 1 ? 's' : ''}`}</span></div>
-        <div class="pbar"><i style="width:${pct}%"></i></div>
+      return `<div class="scard"><div class="sh"><div><b>${esc(s.name)}</b><div class="hint">${esc(s.author)} · ${s.meta.total ? `${s.meta.total} tomes parus${s.meta.status ? ' · ' + esc(s.meta.status) : ''}${s.meta.m378 ? ` <button type="button" class="lnk tot378" data-tot378="${esc(s.key)}" aria-label="${esc(T28('Modifier le nombre de tomes parus'))}">✎</button>` : ' <i>(IA)</i>'}` : `<span>nombre de tomes parus inconnu</span> <button type="button" class="lnk tot378" data-tot378="${esc(s.key)}">${esc(T28('✎ Indiquer'))}</button>`}</div></div><span class="pc">${s.meta.total ? `${s.own.size}/${s.max}` : `${s.own.size} tome${s.own.size > 1 ? 's' : ''}`}</span></div>
+        ${s.meta.total ? `<div class="pbar"><i style="width:${pct}%"></i></div>` : ''}
         <div class="vols">${Array.from({length: s.max}, (_, k) => { const v = k + 1, ob = s.items.find(b => Number(b.volume) === v && !b.wish), wb = s.items.find(b => Number(b.volume) === v && b.wish);
           return ob ? `<span class="vol own${dim333(ob)}" data-open="${ob.id}" title="Tome ${v} – ${esc(ob.title)}" style="background:${colOf(ob)};color:${txtCol(colOf(ob))}">${v}</span>`
             : wb ? `<span class="vol wish${dim333(wb)}" data-open="${wb.id}" title="Tome ${v} – dans votre liste de souhaits">${v}</span>`
             : `<span class="vol miss" data-addwish="${esc(s.key)}|${v}" title="Tome ${v} manquant – clic : ajouter aux souhaits">${v}</span>`; }).join('')}</div>
-        ${s.miss.length ? `<div class="hint" style="margin-top:6px">Manquants : ${s.miss.slice(0, 25).join(', ')}${s.miss.length > 25 ? '…' : ''}</div>` : `<div class="hint" style="margin-top:6px;color:var(--ok)">Série complète${s.meta.total ? '' : ' (d\'après vos tomes)'}</div>`}</div>`; }).join('')}</div>`;
+        ${s.miss.length ? `<div class="hint" style="margin-top:6px">Manquants : ${s.miss.slice(0, 25).join(', ')}${s.miss.length > 25 ? '…' : ''}</div>` : complete378(s) ? '<div class="hint" style="margin-top:6px;color:var(--ok)">Série complète</div>' : `<div class="hint" style="margin-top:6px">${esc(T28('Aucun tome ne manque jusqu’au tome {0}').replace('{0}', s.max))}</div>`}</div>`; }).join('')}</div>`;
 }
 async function addWish(key, v, batch = false) {
   const s = seriesGroups().find(x => x.key === key); if (!s || s.own.has(v) || s.wish.has(v)) return;
@@ -871,7 +873,7 @@ async function seriesAI() {
   const S = seriesGroups(); if (!S.length) return; const btn = $('#srAI'); btn.innerHTML = '<span class="spin"></span> Interrogation de l\'IA…';
   try {
     const out = await seriesTotals328(S);   // V3.28 : une seule consigne pour les tomes parus (aussi alertes de parution)
-    let n = 0; (Array.isArray(out) ? out : out.series || []).forEach(o => { const s = S[o.i]; if (s && parseInt(o.total)) { SMETA[s.key] = {total: parseInt(o.total), status: o.statut || ''}; n++; } });
+    let n = 0; (Array.isArray(out) ? out : out.series || []).forEach(o => { const s = S[o.i]; if (s && parseInt(o.total) && !(s.meta.m378 && s.meta.total >= parseInt(o.total))) { SMETA[s.key] = {total: parseInt(o.total), status: o.statut || ''}; n++; } });
     localStorage.setItem('scanly_series', JSON.stringify(SMETA)); renderSeries(); toast(`${n} série(s) mise(s) à jour (estimation IA, à vérifier)`);
   } catch (e) { toast(e.message, 4000); btn.textContent = 'Nombre de tomes parus (IA)'; }
 }
@@ -880,6 +882,7 @@ $('#v-series').onclick = async e => {
   const w = e.target.closest('[data-addwish]'); if (w) { const i = w.dataset.addwish.lastIndexOf('|'); return addWish(w.dataset.addwish.slice(0, i), +w.dataset.addwish.slice(i + 1)); }
   if (e.target.closest('[data-freset333]')) return $('#fReset').click();
   if (e.target.closest('#srAI')) return seriesAI();
+  const nt = e.target.closest('[data-tot378]'); if (nt) return total378(nt);
   if (e.target.closest('#srAllWish')) {
     const todo = (filterOn333() ? seriesGroups().filter(s => s.items.some(pass333)) : seriesGroups()).flatMap(s => s.miss.filter(v => !s.wish.has(v)).map(v => [s.key, v])); if (!todo.length) return;
     if (todo.length > 20 && !await ask312(`Ajouter ${todo.length} tomes manquants à votre liste de souhaits ?`)) return;
@@ -933,7 +936,7 @@ function renderDash() {
       ${val ? `<div class="stat g"><b>${Math.round(val).toLocaleString('fr-FR')} €</b><span>valeur estimée</span></div>` : ''}
       <div class="stat"><b>${lus372().length}</b><span>lus au total${who372()}</span></div>
       <div class="stat"><b>${lus372(y).length}</b><span>lus en ${y}${who372()}</span></div>
-      <div class="stat"><b>${S.filter(s => !s.miss.length).length}/${S.length}</b><span>séries complètes</span></div>
+      <div class="stat"><b>${S.filter(complete378).length}/${S.length}</b><span>séries complètes</span></div>
       <div class="stat ${unk.length ? 'k' : ''}"><b>${unk.length}</b><span>à identifier</span></div>
       <div class="stat ${late.length ? 'k' : ''}"><b>${loans.length}</b><span>${late.length ? `prêts en cours (${late.length} en retard)` : 'prêts en cours'}</span></div>
       <div class="stat"><b>${last ? new Date(last).toLocaleDateString('fr-FR', {day: 'numeric', month: 'short'}) : 'jamais'}</b><span>dernière sauvegarde</span></div>

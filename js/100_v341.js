@@ -62,7 +62,7 @@ function gbItem341(it, max = 900) {
   return desc376({id: 'gb:' + it.id, t: v.title || '', st: v.subtitle || '', a: (v.authors || []).join(', '), y: v.publishedDate ? parseInt(v.publishedDate) || '' : '',
     p: v.publisher || '', n: v.pageCount || '', i: ((ids.find(x => x.type === 'ISBN_13') || ids[0]) || {}).identifier || '', c,
     d: '', lg: v.language || '', r: v.averageRating || 0, rn: v.ratingsCount || 0, u: /^https:\/\//.test(v.infoLink || '') ? v.infoLink : String(v.infoLink || '').replace(/^http:/, 'https:'),
-    m: v.maturityRating || '', cat: (v.categories || [])[0] || ''}, String(v.description || '').replace(/<[^>]+>/g, ' ').slice(0, max));
+    m: v.maturityRating || '', cat: (v.categories || []).join(' / ')}, String(v.description || '').replace(/<[^>]+>/g, ' ').slice(0, max));
 }
 /* « Renouveler » avance d'une page de résultats (3 pages, puis retour au début) : sans cela, la même recherche rendait les mêmes livres */
 const page376 = () => { try { return +localStorage.getItem('scanly_sug376_page') || 0; } catch (e) { return 0; } };
@@ -79,14 +79,14 @@ async function gb341(q, max = 20, len = 900, deb = 0) {
    de l'application et on prend SON titre, sa couverture et son ISBN ; sans édition dans cette langue, rien. */
 async function ol341(q, deb = 0) {
   const L = lang341(), m = /^(inauthor|subject|intitle):"?([^"]+)"?\s*(.*)$/.exec(q), g = x => '"' + String(x).replace(/["\\]/g, ' ').trim() + '"';
-  const p = (!m ? q : m[1] === 'inauthor' ? 'author:' + g(m[2]) : m[1] === 'subject' ? 'subject:' + g(m[2]) : 'title:' + g(m[2]) + (m[3] ? ' ' + m[3] : '')) + ' language:' + L[1];
+  const p = (!m ? q : m[1] === 'inauthor' ? 'author:' + g(m[2]) : m[1] === 'subject' ? (q.match(/subject:"[^"]+"/g) || ['subject:' + g(m[2])]).join(' ') : 'title:' + g(m[2]) + (m[3] ? ' ' + m[3] : '')) + ' language:' + L[1];
   try {
-    const d = await SCANLY_SOURCES.request(`https://openlibrary.org/search.json?q=${encodeURIComponent(p)}&lang=${L[0]}&limit=20${deb ? '&offset=' + deb : ''}&fields=key,title,author_name,first_publish_year,number_of_pages_median,ratings_average,ratings_count,editions,editions.key,editions.title,editions.subtitle,editions.language,editions.cover_i,editions.isbn,editions.publisher`, 'json');
+    const d = await SCANLY_SOURCES.request(`https://openlibrary.org/search.json?q=${encodeURIComponent(p)}&lang=${L[0]}&limit=20${deb ? '&offset=' + deb : ''}&fields=key,title,author_name,first_publish_year,number_of_pages_median,ratings_average,ratings_count,editions,editions.key,editions.title,editions.subtitle,editions.language,editions.cover_i,editions.isbn,editions.publisher${tr378() === 'adult' ? '' : ',subject'}`, 'json');
     return (d.docs || []).map(o => {
       const e = o.editions && o.editions.docs && o.editions.docs[0]; if (!e || !e.title || !(e.language || []).includes(L[1])) return null;
       return {id: 'ol:' + o.key, t: e.title, st: e.subtitle || '', a: (o.author_name || []).join(', '), y: o.first_publish_year || '', p: (e.publisher || [])[0] || '',
         n: o.number_of_pages_median || '', i: (e.isbn || []).find(x => x.length === 13) || '', c: e.cover_i ? `https://covers.openlibrary.org/b/id/${e.cover_i}-M.jpg` : '', d: '',
-        lg: L[0], r: o.ratings_average || 0, rn: o.ratings_count || 0, u: 'https://openlibrary.org' + (e.key || o.key), m: '', cat: ''}; }).filter(Boolean);
+        lg: L[0], r: o.ratings_average || 0, rn: o.ratings_count || 0, u: 'https://openlibrary.org' + (e.key || o.key), m: '', cat: rayonOL378(o.subject)}; }).filter(Boolean);
   } catch (e) { SUG341.offline = true; return []; }
 }
 
@@ -99,7 +99,7 @@ function owned341() {
   return {T, I, S};
 }
 function skip341(it, own, hid, inSeries) {
-  if (!it || !it.t || hid.has(it.id) || it.m === 'MATURE') return true;
+  if (!it || !it.t || hid.has(it.id) || it.m === 'MATURE' || !garde378(it, inSeries)) return true;
   const t = norm(it.t), ts = norm(it.t + ' ' + (it.st || ''));
   if (own.T.has(t) || own.T.has(ts) || (it.i && own.I.has(it.i))) return true;
   if (!inSeries && own.S.some(s => t.includes(s) || ts.includes(s))) return true;   // tomes de vos séries : seulement dans la ligne « Séries »
@@ -109,11 +109,11 @@ function skip341(it, own, hid, inSeries) {
 /* ---------- les lignes ---------- */
 const w341 = b => 1 + ((b.status === 'Lu' || b.readAt) ? 1 : 0) + ((+b.rating || 0) >= 4 ? 1 : 0);
 function plan341() {
-  const lib = books.filter(b => !b.wish && !b.lib338 && b.title), rows = [];
-  if (!lib.length) return rows;
+  const lib = sources378(books.filter(b => !b.wish && !b.lib338 && b.title)), rows = [];
+  if (!lib.length) return defaut378(rows);
   /* séries : tome manquant (trou) ou tome suivant */
   let S = []; try { S = seriesGroups(); } catch (e) {}
-  const ser = S.filter(s => s.own && s.own.size).map(s => {
+  const ser = S.filter(s => s.own && s.own.size && (tr378() === 'adult' || s.items.some(b => lib.includes(b)))).map(s => {
     const gap = s.miss.find(v => v < Math.max(...s.own)), total = s.meta && s.meta.total, top = Math.max(...s.own);
     const v = gap || (!total || top < total ? top + 1 : 0); if (!v) return null;
     const last = Math.max(...s.items.map(b => b.readAt || b.updatedAt || b.addedAt || 0));
@@ -122,23 +122,23 @@ function plan341() {
   if (ser.length) rows.push({k: 'ser', label: 'La suite de vos séries', sub: ser.length + ' série' + (ser.length > 1 ? 's' : ''), ser});
   /* genres (ou types) */
   const G = new Map();
-  for (const b of lib) { const g = (b.genre || '').trim() || (b.type && b.type !== 'Autre' ? b.type : ''); if (!g) continue;
+  for (const b of lib) { const g = (b.genre || '').trim() || (b.type && b.type !== 'Autre' ? b.type : ''); if (!g || !genre378(g)) continue;
     if (!G.has(g)) G.set(g, {g, w: 0, n: 0, au: new Map()}); const x = G.get(g); x.w += w341(b); x.n++;
     const a = String(b.author || '').split(',')[0].trim(); if (a && a.length > 2 && !/^(collectif|anonyme|inconnu)/i.test(a)) { const o = x.au.get(a) || {w: 0, b}; o.w += w341(b); if (w341(b) > w341(o.b)) o.b = b; x.au.set(a, o); } }
   const min = lib.length >= 15 ? 2 : 1;
   [...G.values()].filter(x => x.n >= min).sort((a, b) => b.w - a.w || a.g.localeCompare(b.g, 'fr')).slice(0, 8).forEach(x => {
     const au = [...x.au.entries()].sort((a, b) => b[1].w - a[1].w).slice(0, 3).map(([a, o]) => ({a, b: o.b}));
-    const qs = au.map(o => 'inauthor:"' + o.a + '"'); if (SUBJ341[x.g]) qs.push('subject:"' + SUBJ341[x.g] + '"');
+    const qs = au.map(o => 'inauthor:"' + o.a + '"'); if (SUBJ341[x.g]) qs.push(sujet378(SUBJ341[x.g]));
     if (qs.length) rows.push({k: 'g:' + x.g, label: x.g, sub: x.n + ' livre' + (x.n > 1 ? 's' : '') + ' chez vous', g: x.g, au, qs});
   });
-  return rows;
+  return defaut378(rows);
 }
 /* résumé dans la langue de l'application (ou pas encore de résumé) d'abord ; les livres au seul résumé étranger ne servent qu'à compléter une ligne trop courte */
 function tri376(L) { const ok = L.filter(it => it.d || !it.od); return ok.length >= 6 ? ok : [...ok, ...L.filter(it => !it.d && it.od)]; }
 async function fill341(row) {
   const m = mem341(), L = lang341()[0];
   if (row.k === 'ser') {
-    const key = 'v376|ser|' + L + '|' + hash69(row.ser.map(o => o.s.key + o.v).join(','));
+    const key = 'v376|' + cle378() + 'ser|' + L + '|' + hash69(row.ser.map(o => o.s.key + o.v).join(','));
     if (!m[key]) { const out = [];
       for (const o of row.ser) { const items = await gb341('intitle:"' + o.s.name + '" ' + o.v, 10);
         const it = items.find(x => norm(x.t + ' ' + x.st).includes(norm(o.s.name)) && volMatch(x.t + ' ' + x.st, o.v)) || items.find(x => norm(x.st).includes(norm(o.s.name)) && volMatch(x.t + ' ' + x.st, o.v));
@@ -147,10 +147,10 @@ async function fill341(row) {
       if (out.length || !SUG341.offline) { m[key] = {t: Date.now(), items: out}; memSave341(); } }
     return (m[key] && m[key].items) || [];
   }
-  const pg = page376(), key = 'v376|' + pg + '|' + row.k + '|' + L + '|' + hash69(row.qs.join('|'));
+  const pg = page376(), key = 'v376|' + cle378() + pg + '|' + row.k + '|' + L + '|' + hash69(row.qs.join('|'));
   if (!m[key]) { const per = [];
-    for (let j = 0; j < row.qs.length; j++) { let items = await gb341(row.qs[j], 20, 900, pg * 20); const o = row.au[j]; if (pg && !items.length) items = await gb341(row.qs[j], 20);
-      per.push(items.map(it => ({...it, why: o ? 'Vous avez « ' + o.b.title + ' » de ' + o.a : 'Apprécié en ' + row.label}))); }
+    for (let j = 0; j < row.qs.length; j++) { let items = await gb341(row.qs[j], tr378() === 'adult' ? 20 : 40, 900, pg * 20); const o = row.au[j]; if (pg && !items.length) items = await gb341(row.qs[j], tr378() === 'adult' ? 20 : 40);
+      per.push(items.filter(it => garde378(it)).map(it => ({...it, why: o ? 'Vous avez « ' + o.b.title + ' » de ' + o.a : row.def378 ? 'Choisi pour votre âge' : 'Apprécié en ' + row.label}))); }
     /* une ligne variée : auteurs à tour de rôle (4 max chacun), puis le genre */
     const out = [], auN = row.au.length;
     for (let r = 0; r < 4; r++) for (let j = 0; j < auN; j++) { const it = per[j] && per[j][r]; if (it) out.push(it); }
@@ -181,7 +181,7 @@ function view341(row) {
 function drawRow341(sec, row) {
   const trk = sec.querySelector('.trk341'); if (!trk) return;
   const list = view341(row);
-  if (!list.length) { trk.innerHTML = `<p class="hint emp341">${SUG341.offline ? 'Pas de connexion : réessayez plus tard.' : row.k === 'ser' ? 'Vos séries sont complètes, ou leurs tomes suivants ne sont pas encore parus.' : 'Rien de nouveau à proposer pour l’instant.'}</p>`; sec.classList.add('done341'); return; }
+  if (!list.length) { trk.innerHTML = `<p class="hint emp341">${SUG341.offline ? 'Pas de connexion : réessayez plus tard.' : row.k === 'ser' ? 'Vos séries sont complètes, ou leurs tomes suivants ne sont pas encore parus.' : 'Rien de nouveau à proposer pour l’instant.'}</p>`; sec.classList.add('done341'); arrows341(sec); return; }
   trk.innerHTML = list.map((it, i) => card341(it, row.k, i)).join(''); sec.classList.add('done341'); arrows341(sec); hero376();
 }
 function arrows341(sec) {
@@ -203,16 +203,16 @@ function renderSug341(force) {
   SUG341.f = ''; SUG341.hero = 0; SUG341.gen++; SUG341.queue = []; SUG341.offline = false; if (SUG341.io) { SUG341.io.disconnect(); SUG341.io = null; }
   if (typeof noc340 === 'function' && noc340()) {   // V3.77 : rien n'est cherché en ligne avant l'accord d'un parent
     SUG341.rows = []; v.innerHTML = '<div class="sug341"><div class="hd341"><h2>Suggestions</h2></div><p class="hint emp341" id="noc377">Les suggestions se cherchent en ligne : il faut d’abord l’accord d’un parent (Paramètres › Famille et âge).</p></div>'; return; }
-  const rows = SUG341.rows = plan341(), n = books.filter(b => !b.wish && !b.lib338).length;
+  const rows = SUG341.rows = plan341(), n = sources378(books.filter(b => !b.wish && !b.lib338)).length;
   if (!rows.length) { v.innerHTML = `<div class="sug341"><div class="hd341"><h2>Suggestions</h2></div><p class="hint emp341">${n ? 'Indiquez le genre (ou le type) de quelques livres dans leur fiche : les suggestions se font par genre.' : 'Ajoutez quelques livres : SCANIBOOK vous proposera ensuite des lectures qui leur ressemblent.'}</p></div>`; return; }
   const aut = r => (r.au || []).map(o => o.a).join(', ');
-  v.innerHTML = `<div class="sug341"><div class="hd341"><div><h2>Suggestions</h2><p class="hint">D’après vos ${n} livre${n > 1 ? 's' : ''}</p></div>
+  v.innerHTML = `<div class="sug341"><div class="hd341"><div><h2>Suggestions</h2><p class="hint">${n ? `D’après vos ${n} livre${n > 1 ? 's' : ''}` : 'Des idées pour votre âge'}</p></div>
     <button type="button" class="btn s" id="sugRe341" title="Chercher de nouvelles suggestions">↻ Renouveler</button></div>
     <div class="fl376" role="group" aria-label="Choisir un genre"><button type="button" data-f376="" aria-pressed="true">Pour vous</button>${rows.map(r => `<button type="button" data-f376="${esc(r.k)}" aria-pressed="false"${r.k === 'ser' ? '' : ' data-no-i18n'}>${r.k === 'ser' ? 'Vos séries' : esc(r.label)}</button>`).join('')}</div>
     <div id="hero376" class="attente376"></div>
     ${rows.map(r => `<section class="row341" data-row341="${esc(r.k)}"><div class="tt376"><div><h3>${r.k === 'ser' ? 'La suite de vos séries' : `<span data-no-i18n>${esc(r.label)}</span>`}</h3><p>${r.k === 'ser' ? esc(r.sub) : aut(r) ? `<span>Parce que vous lisez</span> <span data-no-i18n>${esc(aut(r))}</span>` : esc(r.sub)}</p></div>
       <button type="button" class="vt376" data-f376="${esc(r.k)}" aria-label="${esc('Tout voir : ' + r.label)}"><span>Tout voir</span> ›</button></div>
-      <div class="wrap341"><button type="button" class="ar341 l" aria-label="Défiler vers la gauche">‹</button><div class="trk341" role="list">${'<span class="cd341 sk341"><span class="cv341"></span><b></b><small></small></span>'.repeat(6)}</div><button type="button" class="ar341 r" aria-label="Défiler vers la droite">›</button></div></section>`).join('')}
+      <div class="wrap341"><button type="button" class="ar341 l" disabled aria-label="Défiler vers la gauche">‹</button><div class="trk341" role="list">${'<span class="cd341 sk341"><span class="cv341"></span><b></b><small></small></span>'.repeat(6)}</div><button type="button" class="ar341 r" disabled aria-label="Défiler vers la droite">›</button></div></section>`).join('')}
     <p class="hint src341">Suggestions sans IA, d’après Google Books et Open Library. « Pas pour moi » masque un livre pour toujours.</p></div>`;
   const secs = [...v.querySelectorAll('.row341')];
   if ('IntersectionObserver' in window) {
@@ -362,7 +362,8 @@ function open341(row, it) {
     ${autres.length ? `<h4 class="rs348">Dans le même esprit</h4><div class="mm376">${autres.map((x, i) => `<button type="button" data-mm376="${i}" aria-label="${esc(x.t + (x.a ? ', ' + x.a : ''))}"><span class="cv341">${cover341(x)}</span></button>`).join('')}</div>` : ''}
     ${it.u ? `<p class="no376"><a href="${esc(it.u)}" target="_blank" rel="noopener noreferrer">Voir la notice ↗</a></p>` : ''}</div>`, 'sug376');
   const box = $('#mbox .det341'); box.scrollTop = 0; SUG341.vue = it;
-  const fin = () => { const el = document.getElementById('sugBody348'); if (el && SUG341.vue === it) el.innerHTML = body348(it); };   // une autre suggestion a pu être ouverte entre-temps
+  const fin = () => { if (!garde378(it, row.k === 'ser')) { if (SUG341.vue === it && document.getElementById('sugBody348')) closeModal(); redraw341(); hero376(); return void toast('Ce livre ne convient pas à votre âge : il n’est plus proposé.'); }   // V3.78 : la notice complète précise parfois le rayon
+    const el = document.getElementById('sugBody348'); if (el && SUG341.vue === it) el.innerHTML = body348(it); };   // une autre suggestion a pu être ouverte entre-temps
   if (!pret) enrich348(row, it).then(fin).catch(e => { console.warn('SCANIBOOK suggestions', e); fin(); });
   box.addEventListener('click', e => { const t = e.target && e.target.closest ? e.target : null; if (!t) return;
     const m = t.closest('[data-mm376]'); if (m) return void open341(row, autres[+m.dataset.mm376]);
