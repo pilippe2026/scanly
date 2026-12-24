@@ -1,13 +1,10 @@
 // V3.67 « Lecture pour tous » : pile à lire réordonnée en glissant (Prochaine lecture en tête, rang par lecteur),
-// résumé lu à voix haute, grandes couvertures en mode enfant, scan en série mis en avant pour les moins de 18 ans.
+// grandes couvertures en mode enfant, scan en série mis en avant pour les moins de 18 ans.
 const {start,check,failures}=require('./harness');const APP=process.argv[2];
 (async()=>{
  await Promise.all([['PC',{viewport:{width:1440,height:900}}],['iPhone',{viewport:{width:390,height:844},ctxOpts:{hasTouch:true,isMobile:true,deviceScaleFactor:2}}]].map(async([W,o])=>{
   const T=await start(o),{page}=T,ok=(c,l,d)=>check(c,W+' : '+l,d),w=ms=>page.waitForTimeout(ms),tel=W==='iPhone';
-  await T.ctx.addInitScript(()=>{localStorage.setItem('scanly_zoomtip29','1');localStorage.setItem('scanly_cov69_offer','x');localStorage.setItem('scanly_read327','1');
-   // voix simulée : note les morceaux lus, sans son
-   window.SAID=[];const S={getVoices:()=>[{lang:'fr-FR',localService:true,default:true,name:'Test'},{lang:'en-GB',localService:true,name:'Test en'}],speak:u=>SAID.push(u),cancel:()=>{SAID.push('stop');}};
-   Object.defineProperty(window,'speechSynthesis',{value:S,configurable:true});window.SpeechSynthesisUtterance=function(t){this.text=t;};});
+  await T.ctx.addInitScript(()=>{localStorage.setItem('scanly_zoomtip29','1');localStorage.setItem('scanly_cov69_offer','x');localStorage.setItem('scanly_read327','1');});
   await T.open(APP,500);const cdp=await T.ctx.newCDPSession(page);
   await page.evaluate(async()=>{const c=await newCase('Salon',2);curCase=c.id;const long='Il était une fois un petit garçon qui vivait dans une grande maison avec sa sœur. '.repeat(14)+'Voici la toute dernière phrase.';
    await DB.putMany('books',[...Array(14)].map((_,i)=>newBook({id:'b'+i,title:'Livre '+i,author:'Auteur',caseId:c.id,row:1,position:i+1,isbn:'978000000000'+i,pages:100,description:i===1?'':long,addedAt:Date.now()-(20-i)*864e5})));await load();await rank338(pile338());renderAll();setView('reads');}); // V3.75 : la poignée range les lectures choisies
@@ -44,23 +41,16 @@ const {start,check,failures}=require('./harness');const APP=process.argv[2];
   const R=await page.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));V27.readers=[V27.me,'Léa'];FAM339.who='Léa';reads327();const a=pile338().map(b=>b.id);await choisir375([books.find(b=>b.id==='b5')]);reads327();const lea=pile338()[0].id;
    document.querySelector('[data-go338="b5"]').click();await w(400);const b=books.find(b=>b.id==='b5'),o={lea,st:readOf27(b,'Léa').status,moi:readOf27(b,V27.me).status};FAM339.who=V27.me;reads327();o.me=pile338()[0].id;o.on=a.length;V27.readers=[V27.me];return o;});
   ok(R.lea==='b5'&&R.me==='b3','chaque lecteur a son ordre',JSON.stringify(R));ok(R.st==='En cours'&&R.moi==='À lire','« Je commence » : seulement pour le lecteur actif',JSON.stringify(R));
-  // 2. Résumé à voix haute
-  await page.evaluate(()=>openBook('b0'));await w(900);await page.evaluate(()=>{SAID.length=0;$('#lire367').click();});
-  const V=await page.evaluate(()=>{const u=SAID.filter(x=>x.text);return {n:u.length,max:Math.max(...u.map(x=>x.text.length)),end:u[u.length-1].text,lang:u[0].lang,all:u.map(x=>x.text).join(' ')===books.find(b=>b.id==='b0').description.trim(),on:$('#lire367').textContent};});
-  ok(V.n>3&&V.max<=220&&V.all&&/dernière phrase/.test(V.end)&&V.lang==='fr-FR','résumé lu en entier, par morceaux, en français',JSON.stringify(V));ok(/Arrêter/.test(V.on),'le bouton devient « Arrêter »');
-  await page.evaluate(()=>{SAID.length=0;$('#lire367').click();});ok(await page.evaluate(()=>SAID[0]==='stop'&&/Écouter/.test($('#lire367').textContent)),'arrêt au toucher');
-  await page.evaluate(()=>{$('#lire367').click();SAID.length=0;closeDrawer();});await w(300);ok(await page.evaluate(()=>SAID.includes('stop')&&!VOIX367.id),'fiche fermée : la voix s’arrête');
-  await page.evaluate(()=>{openBook('b0');});await w(500);await page.evaluate(()=>{$('#lire367').click();const u=SAID.filter(x=>x.text);u[u.length-1].onend();});ok(await page.evaluate(()=>/Écouter/.test($('#lire367').textContent)),'fin du résumé : bouton remis');
-  await page.evaluate(()=>openBook('b1'));await w(500);ok(await page.evaluate(()=>!$('#lire367')),'livre sans résumé : pas de bouton');
-  ok(await page.evaluate(()=>{const b=newBook({description:'The boy went to the forest with his dog and he found the old house that was hidden by the trees.'});return texte367(b).lang==='en'&&voix367('en').lang==='en-GB';}),'résumé anglais : voix anglaise');
+  // 2. V3.80 : « Écouter le résumé » retiré, la fiche et le résumé restent
+  await page.evaluate(()=>openBook('b0'));await w(900);
+  ok(await page.evaluate(()=>!$('#lire367')&&!/Écouter le résumé/.test($('#drawer').textContent)&&$('#drawer .det-top .desc').getClientRects().length>0&&!themes51().some(t=>t.topics.some(p=>/Écouter le résumé|résumé à voix haute/.test(JSON.stringify([p.t,p.s,(p.steps||[]).map(x=>x.x)]))))&&!/Écouter le résumé/.test(privacyHTML325(false))),'plus de lecture vocale : ni bouton, ni aide');
   // 3. Mode enfant
   const size=()=>page.evaluate(()=>{const c=document.querySelector('#rvPal338 .pal338r:not(.next367) .rv327-cv').getBoundingClientRect().width;return c;});
   await page.evaluate(()=>{closeDrawer();setView('reads');});await w(300);const a=await size();await page.evaluate(()=>MODE337.set('kid'));await w(300);const k=await size();ok(k>=a*1.8,'enfant : couvertures deux fois plus grandes',a+' → '+k);
   await page.evaluate(()=>openBook('b0'));await w(900);
   const K=await page.evaluate(()=>{const v=s=>{const e=document.querySelector(s);return !!e&&e.getClientRects().length>0;},B=$('#drawer .b3v .bx').getBoundingClientRect(),h=$('#drawer .det-top h2').getBoundingClientRect(),d=$('#drawer').getBoundingClientRect();
-   return {info:v('#rd327 .rd327-info'),start:v('#rdStart327'),btn:$('#lire367').textContent,above:B.bottom<=h.top+20,w:Math.round(B.width),fit:h.left>=d.left&&h.right<=d.right+1};});
-  ok(!K.info&&K.start&&/Écoute le/.test(K.btn)&&K.above&&K.w>90&&K.fit,'enfant : grande couverture, fiche sans détails techniques',JSON.stringify(K));
-  await page.evaluate(()=>{SAID.length=0;$('#lire367').click();});ok(await page.evaluate(()=>{const u=SAID.filter(x=>x.text);return u[0].text.startsWith('Livre 0')&&u[0].rate===.9;}),'enfant : titre lu d’abord, plus lentement');
+   return {info:v('#rd327 .rd327-info'),start:v('#rdStart327'),above:B.bottom<=h.top+20,w:Math.round(B.width),fit:h.left>=d.left&&h.right<=d.right+1};});
+  ok(!K.info&&K.start&&!(await page.$('#lire367'))&&K.above&&K.w>90&&K.fit,'enfant : grande couverture, fiche sans détails techniques',JSON.stringify(K));
   await page.evaluate(()=>{closeDrawer();MODE337.set('full');});
   // 4. Moins de 18 ans
   const add=()=>page.evaluate(async()=>{openAdd29();await new Promise(r=>setTimeout(r,250));const o={ids:$$('#mbox .sheet29-b').filter(b=>b.getClientRects().length).map(b=>b.id),t:$('#ad29Rf').textContent,one:$$('#ad29Rf').length};return o;});
@@ -73,7 +63,7 @@ const {start,check,failures}=require('./harness');const APP=process.argv[2];
   const D=await add();ok(D.ids.includes('ad29Cam')&&!/Scanne toute/.test(D.t)&&D.one===1,'adulte : menu « Ajouter » inchangé',D.ids.join());await page.evaluate(()=>{closeModal();localStorage.removeItem('scanly_key');});
   // 5. Aide
   ok(await page.evaluate(()=>themes51().flatMap(t=>t.topics).filter(p=>(p.v||[]).includes('3.67')).length===2&&steps41().some(s=>s.s367)&&!helpCoverage61().some(x=>!x.ok)),'aide et visite mises à jour (3.67)');
-  ok((x=>['Prochaine lecture','Écouter le résumé','Scanne toute ton étagère'].every(k=>x.includes('"'+k+'":[')))(require('fs').readFileSync(require('path').join(APP,'i18n_extra.js'),'utf8')),'textes traduits');
+  ok((x=>['Prochaine lecture','Scanne toute ton étagère'].every(k=>x.includes('"'+k+'":[')))(require('fs').readFileSync(require('path').join(APP,'i18n_extra.js'),'utf8')),'textes traduits');
   ok(!T.errors.length,'aucune erreur JavaScript',T.errors.join(' | '));await T.close();
  }));
  console.log(failures()?`\n${failures()} échec(s)`:'\nTout est bon');process.exit(failures()?1:0);

@@ -44,12 +44,11 @@ const IA = {
     'web.isbn': ['web', 0, 'ISBN sur le web'],
     'web.pages': ['web', 0, 'Images relues sur les pages'],
     'web.auto': ['web', 1, 'Recherches web en fond'],
-    'voix': ['voix', 0, 'Résumés lus à voix haute'],
     'autre': ['std', 0, 'Autres']
   },
   CLAUDE: ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5'],
   /* prix publics, dollars par million de jetons (entrée, sortie) ; recherche web : $ par requête */
-  PRICE: [[/flash-lite-tts/, 1, 12], [/tts/, 1, 18], [/claude-haiku/, .10, .50], [/claude-sonnet/, 2, 10], [/claude-opus/, 4, 20], [/flash-lite/, .10, .40], [/flash/, .30, 2.50], [/pro/, 1.25, 10]],
+  PRICE: [[/claude-haiku/, .10, .50], [/claude-sonnet/, 2, 10], [/claude-opus/, 4, 20], [/flash-lite/, .10, .40], [/flash/, .30, 2.50], [/pro/, 1.25, 10]],
   WEBP: {claude: .01, gemini: .035},
   USD_EUR: .92,
   flight: new Map(), told: new Set(), bg: 0
@@ -171,46 +170,6 @@ async function gemCall328(model, req, task) {
   const gm = c.groundingMetadata || {}, src = (gm.groundingChunks || []).map(x => x.web && (x.web.title || x.web.uri)).filter(Boolean);
   return {txt, src};
 }
-
-/* ---------- Voix naturelle (Gemini, V3.80) ----------
-   Claude n'a pas de voix : la lecture passe par Gemini même si Claude est le fournisseur, tant qu'une clé Gemini est là.
-   Le son arrive en morceaux PCM 16 bits, 24 kHz, mono (SSE) ; par un relais, en un seul WAV. 25 jetons par seconde de son.
-   Tarifs du 1er janvier 2027 (moitié moins avant) : https://ai.google.dev/gemini-api/docs/pricing */
-IA.VOIX = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts'];
-IA.voixOK = () => !IA.kid() && !VENTE379 && !!(IA.relay() ? IA.provider() === 'gemini' : (localStorage.getItem('scanly_key') || '').trim());
-IA.voix = async function (texte, {voix, style, signal, morceau}) {
-  if (!IA.voixOK()) throw IA.noKey();
-  await IA.gate('voix'); if (signal.aborted) throw new Error('arrêt');
-  const relais = !!IA.relay(); let last = '';   // pas de bandeau act332 : le bouton montre l'attente, et la fiche ne bouge pas sous le doigt
-  for (const model of IA.VOIX) for (const avecStyle of [true, false]) {
-    const part = {text: texte}; if (avecStyle && style) part.speechMetadata = {style};
-    const body = {contents: [{role: 'user', parts: [part]}], generationConfig: {responseModalities: ['AUDIO'], speechConfig: {voiceConfig: {prebuiltVoiceConfig: {voiceName: voix}}}}};
-    const ac = new AbortController(), stop = () => ac.abort(); signal.addEventListener('abort', stop);
-    let garde = setTimeout(stop, 30000), octets = 0, um = null; const encore = () => { clearTimeout(garde); garde = setTimeout(stop, 30000); }; // 30 s sans rien recevoir : abandon
-    const lire = d => { um = d.usageMetadata || um;
-      ((((d.candidates || [])[0] || {}).content || {}).parts || []).forEach(p => { if (!p.inlineData || !p.inlineData.data) return;
-        let u = Uint8Array.from(atob(p.inlineData.data), c => c.charCodeAt(0)); if (u[0] === 82 && u[1] === 73 && u[2] === 70 && u[3] === 70) u = u.slice(44); // en-tête WAV « RIFF »
-        octets += u.length; morceau(u); }); };
-    try {
-      const r = await fetch(`${IA.gemBase()}/models/${model}:${relais ? 'generateContent' : 'streamGenerateContent?alt=sse'}`, {method: 'POST', signal: ac.signal, body: JSON.stringify(body),
-        headers: IA.headers(relais ? {} : {'x-goog-api-key': (localStorage.getItem('scanly_key') || '').trim()})});
-      PERF.aiCalls++;
-      if (!r.ok) { const d = await r.json().catch(() => ({})), e = Array.isArray(d) ? d[0] : d; last = (e && e.error && e.error.message) || 'Erreur IA ' + r.status;
-        if (r.status === 400 && avecStyle && !/API key/i.test(last)) continue;      // consigne de ton refusée : sans elle
-        if (r.status === 404 || r.status === 429 || r.status >= 500) break;         // l'autre modèle a son propre quota
-        throw new Error(last); }
-      if (/event-stream/.test(r.headers.get('content-type') || '') && r.body) {
-        const rd = r.body.getReader(), td = new TextDecoder(); let buf = '';
-        for (;;) { const {done, value} = await rd.read(); encore(); buf += done ? td.decode() + '\n' : td.decode(value, {stream: true});
-          let i; while ((i = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (/^data:/.test(l)) { let d = null; try { d = JSON.parse(l.slice(5)); } catch (e) {} if (d) lire(d); } }
-          if (done) break; }
-      } else { const d = await r.json(); (Array.isArray(d) ? d : [d]).forEach(lire); }
-      if (octets) return; last = 'Réponse IA vide'; break;
-    } finally { clearTimeout(garde); signal.removeEventListener('abort', stop);
-      if (octets) IA.record('voix', model, (um && um.promptTokenCount) || Math.ceil(texte.length / 4), Math.max((um && um.candidatesTokenCount) || 0, Math.ceil(octets / 48000 * 25)), 0); }
-  }
-  throw new Error(last || 'IA indisponible');
-};
 
 /* ---------- Claude (Anthropic) ---------- */
 function claudeContent328(parts) {

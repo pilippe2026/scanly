@@ -3,7 +3,7 @@
    (une base ouverte ensuite attend la fin de sa suppression). */
 try{if(localStorage.getItem('scanly_effacer377')){
 [localStorage,sessionStorage].forEach(function(s){Object.keys(s).forEach(function(k){if(/^scan(ly|ebook|ibook)/i.test(k))s.removeItem(k);});});
-['scanly','SCANLY_SafetyPoints','SCANLY_Undo70','SCANIBOOK_Thumbs98','SCANIBOOK_Voix380'].forEach(function(n){indexedDB.deleteDatabase(n);});
+['scanly','SCANLY_SafetyPoints','SCANLY_Undo70','SCANIBOOK_Thumbs98'].forEach(function(n){indexedDB.deleteDatabase(n);});
 }}catch(e){}
 /* V2.83 (fichier depuis la V3.25, politique de sécurité : plus de script écrit dans la page) :
    filet de sécurité (vieux iOS, erreur au démarrage) : l'écran d'ouverture ne reste jamais plus de 8 s */
