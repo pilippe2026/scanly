@@ -129,7 +129,7 @@ function openBarcode(onCode, title = 'Scanner le code-barres ISBN') {
     <div class="camwrap" style="aspect-ratio:16/9"><video id="bcVid" autoplay playsinline muted></video><div class="camframe" style="top:22%;right:14%;bottom:22%;left:14%;inset:22% 14%"><i></i><i></i><i></i><i></i></div>
       <div class="camoff" id="bcOff">${I('isbn')}<div>Activation de la caméra…</div></div></div>
     <div class="btns"><button class="btn p" id="bcRead">Lire le code (IA)</button><label class="btn s" style="cursor:pointer">${I('img')} Photo du code-barres<input type="file" id="bcFile" accept="image/*" hidden></label><span class="hint" id="bcMsg" style="align-self:center">Présentez le code-barres (au dos du livre) dans le cadre…</span></div>
-    <label class="l" style="margin-top:14px">Ou saisis l'ISBN</label>
+    <label class="l" style="margin-top:14px">Ou saisissez l'ISBN</label>
     <div style="display:flex;gap:8px"><input class="fld" id="bcIn" placeholder="978…"><button class="btn g" id="bcOk">Valider</button></div></div>`, 'sm');
   let done = false;
   const found = code => { const c = cleanIsbn(code); if (done) return; if (c.length !== 10 && c.length !== 13) { $('#bcMsg').textContent = 'Code incomplet : réessayez.'; return; }
@@ -140,7 +140,7 @@ function openBarcode(onCode, title = 'Scanner le code-barres ISBN') {
       const n = cleanIsbn(o.isbn); if (n.length >= 10) found(n); else $('#bcMsg').textContent = 'Code non lu : rapproche le livre, évite les reflets et réessayez.';
     } catch (e) { $('#bcMsg').textContent = e.message; } };
   $('#bcOk').onclick = () => found($('#bcIn').value); $('#bcIn').onkeydown = e => { if (e.key === 'Enter') found($('#bcIn').value); }; // V2.73
-  $('#bcRead').onclick = () => { const v = $('#bcVid'); if (!v || !v.videoWidth) return toast('Caméra non disponible : utilise une photo ou la saisie'); readImg(resize(v, 1280, .92)); };
+  $('#bcRead').onclick = () => { const v = $('#bcVid'); if (!v || !v.videoWidth) return toast('Caméra non disponible : utilisez une photo ou la saisie'); readImg(resize(v, 1280, .92)); };
   $('#bcFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; const u = URL.createObjectURL(f), img = await srcToImg(u); URL.revokeObjectURL(u);
     if ('BarcodeDetector' in window) { try { const r = await new window.BarcodeDetector({formats: ['ean_13', 'ean_8', 'upc_a']}).detect(img); if (r[0]) return found(r[0].rawValue); } catch (er) {} }
     readImg(resize(img, 1600, .92)); };
@@ -373,7 +373,7 @@ async function openQuadEditor({src, quad, title = 'Ajuster le détourage', onSav
   const bb = quadBox(Q), bw = bb.x1 - bb.x0, bh = bb.y1 - bb.y0;
   const R = {x0: clamp(bb.x0 - Math.max(.8 * bw, .12 * bh), 0, IW), y0: clamp(bb.y0 - .1 * bh, 0, IH), x1: clamp(bb.x1 + Math.max(.8 * bw, .12 * bh), 0, IW), y1: clamp(bb.y1 + .1 * bh, 0, IH)};
   openModal(`<div class="dhead"><h3>${esc(title)}</h3><button class="x" data-close>×</button></div><div class="mbody">
-    <p class="hint" style="margin-top:0">Faites glisser les 4 coins dorés sur les bords réels de la tranche (y compris si le livre penche). Les carrés au milieu des côtés déplacent un bord entier ; glisser à l'intérieur déplace tout le cadre. Pour un réglage fin : zoome (＋, pincer ou molette), une loupe apparaît pendant le déplacement ; touchez un coin puis utilisez les flèches pour l'ajuster au pixel près. L'aperçu montre la tranche redressée, telle qu'elle apparaîtra sur l'étagère.</p>
+    <p class="hint" style="margin-top:0">Faites glisser les 4 coins dorés sur les bords réels de la tranche (y compris si le livre penche). Les carrés au milieu des côtés déplacent un bord entier ; glisser à l'intérieur déplace tout le cadre. Pour un réglage fin : zoomez (＋, pincer ou molette), une loupe apparaît pendant le déplacement ; touchez un coin puis utilisez les flèches pour l'ajuster au pixel près. L'aperçu montre la tranche redressée, telle qu'elle apparaîtra sur l'étagère.</p>
     <div class="fe20-wrap"><div class="fe20-area" id="qeArea"></div><div class="fe20-side"><div class="hint">Aperçu redressé</div><img id="qePrev" alt=""></div></div>
     ${fineToolbar20()}
     <div class="btns"><button class="btn s" id="qeAuto">Détection automatique</button><button class="btn s" id="qeStraight">Rectangle droit</button><span class="tsp"></span><button class="btn s" data-close>Annuler</button><button class="btn g" id="qeOk">Appliquer</button></div></div>`);

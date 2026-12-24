@@ -1,0 +1,10 @@
+SCANIBOOK V3.78 – Finitions par âge
+
+- Moins de 18 ans : l'application tutoie partout (messages, fiches, aide, visite guidée). Les écrans destinés aux parents gardent le « vous ».
+- Adultes : le micro et quelques messages oubliés passent au « vous » (« Je vous écoute… »).
+- Suggestions selon l'âge du lecteur. Avant 15 ans : rayon jeunesse, auteurs et séries déjà lus par l'enfant. De 15 à 17 ans : rayon « jeunes adultes » d'abord. En famille, les idées partent des livres du lecteur, pas de ceux des autres.
+- Séries : « complète » seulement quand le nombre de tomes parus est connu. « ✎ Indiquer » permet de le saisir à la main, sans IA.
+- Suggestions sur PC : les flèches rondes ne s'affichent que s'il y a des livres à faire défiler ; elles ne couvrent plus les titres.
+- Avant 18 ans, les boutons IA de l'onglet Séries sont cachés.
+
+Aide « ? » mise à jour.

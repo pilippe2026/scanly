@@ -344,7 +344,7 @@ function openImports() {
   $('#mbox').onclick = async e => {
     const a = e.target.closest('[data-a]'); if (!a) return; const card = a.closest('[data-imp]'), imp = imports.find(x => x.id === card.dataset.imp), bs = books.filter(b => b.importId === imp.id);
     const act = a.dataset.a;
-    if (act === 'select') { SEL.clear(); bs.forEach(b => SEL.add(b.id)); closeModal(); setView('lib'); const cs = new Set(bs.map(caseOf)); curCase = cs.size === 1 ? [...cs][0] : ALL; renderRoom(true); return toast('Lot sélectionné : utilise la barre bleue pour le déplacer'); }
+    if (act === 'select') { SEL.clear(); bs.forEach(b => SEL.add(b.id)); closeModal(); setView('lib'); const cs = new Set(bs.map(caseOf)); curCase = cs.size === 1 ? [...cs][0] : ALL; renderRoom(true); return toast('Lot sélectionné : utilisez la barre bleue pour le déplacer'); }
     if (act === 'orig') { closeModal(); setView('lib'); curCase = bs[0]?.orig?.caseId || curCase; await reorderByOrig(bs, 'Lot remis dans l\'ordre de la photo'); return showUndo('Lot remis dans l\'ordre de la photo'); }
     if (act === 'straight') return restraightenMany(bs, a);
     if (act === 'fix') { bs.forEach(b => b.orig = {caseId: b.caseId || null, row: b.row || 1, position: b.position}); await DB.putMany('books', bs); toast('Ordre actuel enregistré comme ordre d\'origine'); return openImports(); }
@@ -372,9 +372,9 @@ function openImports() {
    ===================================================================== */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 function listen(btn, onText) {
-  if (!SR) return toast('Reconnaissance vocale indisponible dans ce navigateur (utilise Microsoft Edge ou Chrome)', 4500);
+  if (!SR) return toast('Reconnaissance vocale indisponible dans ce navigateur (utilisez Microsoft Edge ou Chrome)', 4500);
   const r = new SR(); r.lang = 'fr-FR'; r.interimResults = false; r.maxAlternatives = 1;
-  btn.classList.add('rec'); toast('Je t\'écoute…', 2000);
+  btn.classList.add('rec'); toast('Je vous écoute…', 2000);
   r.onresult = e => onText(e.results[0][0].transcript);
   r.onerror = e => toast('Micro : ' + (e.error === 'not-allowed' ? 'autorisation refusée' : e.error === 'no-speech' ? 'rien entendu' : e.error));
   r.onend = () => btn.classList.remove('rec');

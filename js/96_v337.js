@@ -29,7 +29,7 @@ const MODE337 = {
   },
   apply() {
     const m = MODE337.get(), h = document.documentElement;
-    h.classList.toggle('simple337', m !== 'full'); h.classList.toggle('kid337', m === 'kid');
+    h.classList.toggle('simple337', m !== 'full'); h.classList.toggle('kid337', m === 'kid'); if (typeof age378 === 'function') age378();
     head337();
   }
 };

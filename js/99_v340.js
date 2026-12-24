@@ -35,6 +35,7 @@ const AGE340 = {
     const a = AGE340.get(), h = document.documentElement;
     h.classList.toggle('min340', a === 'teen' || a === 'child' || (typeof kidProf342 === 'function' && kidProf342()));
     h.classList.toggle('noc340', noc340());
+    if (typeof age378 === 'function') age378();   // V3.78 : tutoiement avant 18 ans
     if (typeof verrou377 === 'function') verrou377();   // V3.77 : sans accord, le navigateur bloque toute recherche en ligne
   }
 };
