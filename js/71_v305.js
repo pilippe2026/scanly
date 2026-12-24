@@ -85,7 +85,7 @@ function apply305(b, r) {
     const hasIsbn = () => SCANLY_SOURCES.validISBN(String(b && b.isbn || '').replace(/[^0-9X]/gi, ''));
     // 1. la recherche V2.86 sans IA d'abord (bases, ISBN déjà connu, BnF)
     let r = null; try { r = await cw0.call(this, b, {...opt, web: false}); } catch (e) {}
-    if (r || opt.web === false || !b || !cfg.key || !navigator.onLine) return r;
+    if (r || opt.web === false || src379() || !b || !cfg.key || !navigator.onLine) return r;
     // 2. pas d'ISBN : le retrouver sur le web, puis la couverture par ISBN
     const manual = opt.deep !== false;
     if (!opt.quick && !hasIsbn() && (b.title || b.author) && (manual || !b.id305)) {   // V3.71 : quick = une seule recherche web, image et ISBN ensemble

@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '3.78';
+const VERSION = '3.79';
 /* V3.61 : journal des erreurs, gardé sur cet appareil seulement (jamais envoyé ni synchronisé), lu dans Paramètres › Aide et à propos
    (js/112_v361.js). Placé ici pour noter aussi les erreurs du démarrage. Les clés et jetons sont masqués avant d'être écrits. */
 const LOG361 = {KEY: 'scanly_journal361', MAX: 60, list: null, busy: false,
@@ -37,7 +37,17 @@ document.addEventListener('error', e => { const t = e.target; if (!t || t.tagNam
   if (t.dataset.oe === 'ph' && t.dataset.ph != null) t.outerHTML = t.dataset.ph; else t.remove(); }, true);
 /* V3.25 : images des sites marchands (Amazon, E.Leclerc) pour couvertures / dos : désactivées par défaut (conditions d'utilisation
    de ces sites). L'utilisateur peut les activer dans Paramètres › Confidentialité (localStorage scanly_shop325 = '1'). */
-const shopOn325 = () => { try { return localStorage.getItem('scanly_shop325') === '1'; } catch (e) { return false; } };
+const shopOn325 = () => { try { return !src379() && localStorage.getItem('scanly_shop325') === '1'; } catch (e) { return false; } };
+/* V3.79 : « Sources autorisées seulement » (Paramètres › Confidentialité et sécurité, js/124_v379.js) : ni Google Books ni sites
+   marchands. VENTE379 = true impose ce mode (édition vendue). Une image d'Internet n'est alors prise que sur les sites de HOTES379. */
+const VENTE379 = false;
+function src379() { try { return VENTE379 || localStorage.getItem('scanly_sources379') === '1'; } catch (e) { return VENTE379; } }
+const HOTES379 = ['covers.openlibrary.org', 'openlibrary.org', 'archive.org', 'bnf.fr', 'wikimedia.org', 'loc.gov', 'dnb.de', 'europeana.eu'];
+const srcOk379 = u => !src379() || libre379(u);
+function libre379(u) { if (!/^https?:/i.test(String(u || ''))) return true;
+  try { const h = new URL(u).hostname; return h === location.hostname || HOTES379.some(x => h === x || h.endsWith('.' + x)); } catch (e) { return false; } }
+/* V3.79 : couvertures dessinées dans tout ce qui est partagé, sauf si l'utilisateur demande les vraies */
+const partage379 = () => { try { return localStorage.getItem('scanly_partage379') === '1'; } catch (e) { return false; } };
 var ZMAX81 = 8;   /* V2.81 : zoom de la bibliothèque jusqu'à 800 % */
 const TYPES = ['Roman','BD','Manga','Comics','Essai','Jeunesse','Beau livre','Pratique','Revue','Autre'];
 function loadTypes20() { try { const saved = JSON.parse(localStorage.getItem('scanly_types') || 'null'); if (Array.isArray(saved) && saved.length) TYPES.splice(0, TYPES.length, ...[...new Set(saved.filter(s => typeof s === 'string' && s.trim()).map(s => s.trim()))]); } catch (e) {} if (!TYPES.includes('Autre')) TYPES.push('Autre'); }
@@ -516,12 +526,14 @@ async function recognize(urls) {
    la clé Google Books des Paramètres (scanly_gbkey), sinon la clé Gemini (même compte Google, si l'API Books y est
    autorisée ; refusée une fois => on ne la réessaie plus), sinon rien. Sans clé valable, Google Books est mis de côté
    pour la session (plus d'attente inutile) et les couvertures viennent d'Open Library (éditions) et de la BnF (ISBN). */
-const GB69 = {down: false, warned: false, why: ''};
+const GB69 = {coupe: false, warned: false, why: '', get down() { return this.coupe || src379(); }, set down(v) { this.coupe = !!v; }};   // V3.79 : « sources autorisées seulement » = Google Books mis de côté
+const gbAide379 = () => GB69.down && !src379() && !localStorage.getItem('scanly_gbkey');   // proposer d'ajouter une clé Google Books
 const hash69 = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) >>> 0; return h.toString(36); };
 function gbKey69() { const k = (localStorage.getItem('scanly_gbkey') || '').trim(); if (k) return {k, src: 'books'};
   const g = cfg.gkey; if (g && localStorage.getItem('scanly_gb69_gem') !== hash69(g)) return {k: g, src: 'gemini'}; return null; }
 function gbWarn69() { if (GB69.warned) return; GB69.warned = true; try { window.dispatchEvent(new CustomEvent('scanly-gb69', {detail: GB69.why})); } catch (e) {} }
 async function gBooks(q, max = 5, options = {}) { const C=window.CV21;if(C&&C.force)options={...options,force:true};
+  if (src379()) return [];
   if (GB69.down) { if (C) { C.err++; C.msgs.add('Google Books : ' + GB69.why); } options.onError?.('Google Books : ' + GB69.why); return []; }
   const url = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}&maxResults=${max}&printType=books`, key = gbKey69();
   try { const d=await SCANLY_SOURCES.request(url,'json',{...options,extra:key?'&key='+encodeURIComponent(key.k):''});if(C)C.ok++;GB69.ok=true;const items=d.items||[];if(/^isbn:/i.test(q)){const id=q.slice(5).replace(/[^0-9X]/gi,'');return items.filter(it=>(it.volumeInfo?.industryIdentifiers||[]).some(x=>SCANLY_SOURCES.validISBN(x.identifier)&&SCANLY_SOURCES.isbn13(x.identifier)===SCANLY_SOURCES.isbn13(id)));}return items;}
@@ -533,6 +545,7 @@ async function gBooks(q, max = 5, options = {}) { const C=window.CV21;if(C&&C.fo
 function applyGB(b, it, force) {
   const v = it.volumeInfo || {}, s = it.saleInfo || {};
   const set = (k, val) => { if (val != null && val !== '' && (force || b[k] == null || b[k] === '')) b[k] = val; };
+  if (it.id) b.gb379 = it.id;   // V3.79 : d'où vient la notice (lien « Voir sur Google Books »)
   set('author', (v.authors || []).join(', ')); set('publisher', v.publisher); set('year', v.publishedDate ? parseInt(v.publishedDate) : null);
   const ids = v.industryIdentifiers || []; set('isbn', (ids.find(x => x.type === 'ISBN_13') || ids[0])?.identifier);
   set('pages', v.pageCount); set('description', v.description); set('genre', (v.categories || [])[0]);

@@ -47,6 +47,7 @@ function short85(s, n) { s = String(s || '').replace(/\s+/g, ' ').trim(); if (s.
   const c = s.slice(0, n), p = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? '));
   return p > n * .5 ? c.slice(0, p + 1) : c.replace(/\s+\S*$/, '') + '…'; }
 function link85(b) { const i = String(b.isbn || '').replace(/[^\dX]/gi, '');
+  if (src379()) return i.length === 13 || i.length === 10 ? 'https://openlibrary.org/isbn/' + i : 'https://openlibrary.org/search?q=' + encodeURIComponent([dispTitle(b), b.author].filter(Boolean).join(' '));
   return i.length === 13 || i.length === 10 ? 'https://books.google.com/books?vid=ISBN' + i : 'https://www.google.com/search?tbm=bks&q=' + encodeURIComponent([dispTitle(b), b.author].filter(Boolean).join(' ')); }
 function coverUrl85(b) { const u = b.coverUrl75 || b.cover || ''; return /^https?:\/\//.test(u) ? u : ''; }
 /* le message, tutoiement ou vouvoiement */
@@ -64,6 +65,7 @@ function text85(b, o) {
   return L.join('\n');
 }
 async function coverFile85(b) {
+  if (!partage379()) { try { const c = fakeCover92(b, 480, 700), bl = await new Promise(r => c.toBlob(r, 'image/jpeg', .88)); return bl && new File([bl], 'couverture.jpg', {type: 'image/jpeg'}); } catch (e) { return null; } }   // V3.79 : couverture dessinée
   try { const u = b.cover || ''; if (!u) return null;
     if (/^§img:/.test(u)) return null; const bl = isBlobImg(u) ? IMG74.blob.get(HASHOF.get(u)) : await (await fetch(u)).blob(); if (!/^image\//.test(bl.type)) return null;
     return new File([bl], 'couverture.' + (bl.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg'), {type: bl.type}); } catch (e) { return null; }

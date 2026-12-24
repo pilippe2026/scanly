@@ -6,7 +6,7 @@ const UA={iphone:'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWe
  pc:'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36',
  mac:'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15'};
 async function run(name,opt,safe,dev){
- console.log('— '+name);const T=await start({...opt,safe});const {page}=T;await T.ctx.addInitScript(()=>{localStorage.setItem('scanly_reco92',JSON.stringify({direct:false}));}); // V2.92 : appui = envoi direct ; ce test vérifie la fenêtre
+ console.log('— '+name);const T=await start({...opt,safe});const {page}=T;await T.ctx.addInitScript(()=>{localStorage.setItem('scanly_partage379','1');localStorage.setItem('scanly_reco92',JSON.stringify({direct:false}));}); // V2.92 : appui = envoi direct ; ce test vérifie la fenêtre
  T.st.root=APP;await page.goto('https://scanly.test/');
  await page.waitForFunction(()=>typeof books!=='undefined'&&DB.db,null,{timeout:20000});
  await page.evaluate(async()=>{localStorage.setItem('scanly_zoomtip29','1');localStorage.setItem('scanly_readers27',JSON.stringify(['Moi','Léa']));

@@ -70,7 +70,7 @@ $('#dClose').onclick = () => closeFiche89(); $('#scrim').onclick = () => closeFi
 /* ---------- Dos du livre trouvé avec la couverture ---------- */
 const BACK89 = {want: null, last: null, calls: 0};
 async function backWeb89(b, opt = {}) {
-  if (!b || !cfg.key || !navigator.onLine || typeof geminiWeb80 !== 'function' || typeof pick86 !== 'function') return null;
+  if (!b || src379() || !cfg.key || !navigator.onLine || typeof geminiWeb80 !== 'function' || typeof pick86 !== 'function') return null;
   const step = opt.onStep || (() => {}), orig = u => (typeof COV75 !== 'undefined' && COV75.origOf ? COV75.origOf(u) : u);
   const tried = new Set([opt.cover, b.cover, b.coverUrl75, orig(b.cover)].filter(Boolean).map(cleanUrl86).filter(Boolean)); // jamais la couverture elle-même
   const front = new Set(tried);

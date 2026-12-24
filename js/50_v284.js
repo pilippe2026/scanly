@@ -190,7 +190,7 @@ function order84(b) {
   const z = zone84(b), nat = {fr: ['bnf', 'sudoc', 'databnf'], en: ['loc'], de: ['dnb']}[z] || [];
   return [...nat, ...DEF84.filter(x => !nat.includes(x))];
 }
-const srcs84 = b => { const off = off84(); return order84(b).map(id => SRC84.find(s => s.id === id)).filter(s => s && !off.has(s.id)); };
+const srcs84 = b => { const off = off84(); return order84(b).map(id => SRC84.find(s => s.id === id)).filter(s => s && !off.has(s.id) && !(s.id === 'gb' && src379())); };
 const name84 = id => (SRC84.find(s => s.id === id) || {}).name || id;
 
 /* sites web (recherche web IA, V2.80) : classés selon le pays de l'édition */
@@ -207,8 +207,8 @@ const SITES84 = {
 };
 function sites84(b) {
   const own = (localStorage.getItem('scanly_sites84') || '').split('\n').map(s => s.trim()).filter(Boolean);
-  if (own.length) return own;
-  const z = zone84(b); return [...new Set([...(SITES84[z] || SITES84['*']), ...SITES84['*']])];
+  if (own.length && !src379()) return own;
+  const z = zone84(b); const L = [...new Set([...(SITES84[z] || SITES84['*']), ...SITES84['*']])]; return src379() ? L.filter(s => LIBRES379.test(s)) : L;
 }
 
 /* ---------- 3. Fusion : doublons, vote par champ, provenance ---------- */
@@ -515,7 +515,7 @@ function openBibSettings84() {
    <label class="enhance-line"><input type="checkbox" id="ai84" ${localStorage.getItem('scanly_bib84_ai') !== '0' ? 'checked' : ''}> ${esc(t84('L’IA compare les notices en cas de désaccord'))}</label>
    <h4>${esc(t84('Sources, de la plus pertinente à la moins pertinente'))}</h4>
    <p class="hint">${esc(t84(u ? 'Ordre personnalisé.' : 'Ordre automatique : les bibliothèques nationales du pays de l’édition passent en tête.'))}</p>
-   <ol class="o84">${ord.map(id => `<li data-o84="${id}"><label><input type="checkbox" data-on84="${id}" ${off.has(id) ? '' : 'checked'}> ${esc(name84(id))}</label> <small class="hint" data-no-i18n>${esc(st(id))}</small><span class="mv84"><button type="button" class="btn s sm" data-up84="${id}" aria-label="↑">↑</button><button type="button" class="btn s sm" data-dn84="${id}" aria-label="↓">↓</button></span></li>`).join('')}</ol>
+   <ol class="o84">${ord.filter(id => id !== 'gb' || !src379()).map(id => `<li data-o84="${id}"><label><input type="checkbox" data-on84="${id}" ${off.has(id) ? '' : 'checked'}> ${esc(name84(id))}</label> <small class="hint" data-no-i18n>${esc(st(id))}</small><span class="mv84"><button type="button" class="btn s sm" data-up84="${id}" aria-label="↑">↑</button><button type="button" class="btn s sm" data-dn84="${id}" aria-label="↓">↓</button></span></li>`).join('')}</ol>
    <div class="btns"><button type="button" class="btn g sm" id="test84">${esc(t84('Tester les sources'))}</button><button type="button" class="btn s sm" id="reset84">${esc(t84('Ordre automatique'))}</button></div>
    <p class="hint" id="testMsg84" aria-live="polite"></p>
    <label class="l">${esc(t84('Clé Europeana (facultative)'))}</label><input class="fld" id="eu84" value="${esc(localStorage.getItem('scanly_europeana84') || '')}" placeholder="api2demo" autocomplete="off" autocapitalize="off" spellcheck="false">

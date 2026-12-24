@@ -105,7 +105,7 @@ function age378() {
 function tr378() {
   try { if (set345() === 'kid') return 'child'; const a = typeof age4342 === 'function' && age4342(); if (a === 'preteen') return 'preteen'; return age345(); } catch (e) { return 'adult'; }
 }
-const cle378 = () => { const a = tr378(); return a === 'adult' ? '' : a + '|'; };   // réponses gardées à part pour chaque âge
+const cle378 = () => { const a = tr378(); return (src379() ? 'libre|' : '') + (a === 'adult' ? '' : a + '|'); };   // réponses gardées à part pour chaque âge
 const HORS378 = {child: /^(policier|thriller|horreur|romance|roman historique|litterature|essai|philosophie|psychologie|religion|developpement personnel|beau livre|cuisine|revue|biographie|nouvelles|classique|theatre|pratique)$/,
   preteen: /^(thriller|horreur|romance|essai|philosophie|psychologie|religion|developpement personnel|beau livre|revue)$/, teen: /^(developpement personnel|revue)$/};
 const DEF378 = {child: ['Jeunesse', 'Conte', 'Aventure'], preteen: ['Jeunesse', 'Aventure', 'Fantasy'], teen: ['Fantasy', 'Science-fiction', 'Aventure']};

@@ -1,0 +1,9 @@
+SCANIBOOK V3.79 – Sources autorisées
+
+- Nouveau réglage « Sources autorisées seulement » (Paramètres › Confidentialité et sécurité). Ni Google Books, ni sites marchands : fiches, couvertures et suggestions viennent des bibliothèques (BnF, Sudoc…), d'Open Library et de vos photos. Désactivé par défaut pendant la bêta.
+- Dans ce mode, une couverture restée sur un autre site est remplacée par un dessin. Vos fiches ne sont pas modifiées : tout revient si vous décochez.
+- Images partagées (« Conseiller », listes, carte de lecture) : la couverture est dessinée par défaut. « Montrer les vraies couvertures » les remet pour un envoi privé. L'inventaire pour l'assurance garde les vraies.
+- Tant que Google Books est utilisé : logo « Powered by Google » à côté des résultats et lien « Voir sur Google Books » pour chaque livre.
+- « Ajouter un livre » par titre cherche aussi dans Open Library quand Google Books ne répond pas.
+
+Page « Confidentialité » et aide « ? » mises à jour.

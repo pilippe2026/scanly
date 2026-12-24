@@ -120,8 +120,8 @@ function paidOf366(v) { const s = String(v ?? '').trim().replace(',', '.'); retu
 /* ---------- 2. Dessin des pages (PDF et image) ---------- */
 const F366 = 'system-ui, -apple-system, "Segoe UI", sans-serif';
 /* couverture d'un livre ; dessinée si elle manque, n'arrive pas ou vient d'un site qui interdit la copie */
-async function pic366(b) {
-  const src = b.cover; if (!src) return fakeCover92(b, 160, 240);
+async function pic366(b, vrai) {
+  const src = b.cover; if (!src || !vrai) return fakeCover92(b, 160, 240);
   const get = /^https?:/.test(src) ? new Promise((r, j) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => r(i); i.onerror = j; i.src = src; }) : srcToImg(src);
   try { return await Promise.race([get, new Promise((_, j) => setTimeout(() => j(new Error('timeout')), 4000))]); } catch (e) { return fakeCover92(b, 160, 240); }
 }
@@ -133,7 +133,7 @@ function cut366(x, s, w) { s = String(s || ''); if (x.measureText(s).width <= w)
 function text366(x, s, X, Y, w, font, color = '#0B1F44', align = 'left') { x.font = font; x.fillStyle = color; x.textAlign = align; x.fillText(cut366(x, s, w), X, Y); x.textAlign = 'left'; }
 /* blocs = [{h: hauteur, b: livre (couverture), paint(x, X, Y, w, image)}]. fixed = pages A4 ; sinon une image à la hauteur du contenu.
    each(page) reçoit chaque page JPEG {blob, w, h}, l'une après l'autre. */
-async function pages366({title, sub = [], blocks, thead = null, fixed = true}) {
+async function pages366({title, sub = [], blocks, thead = null, fixed = true, vrai = partage379()}) {   // V3.79 : couvertures dessinées, sauf réglage contraire ou document personnel (inventaire)
   const W = fixed ? 1240 : 1080, M = fixed ? 80 : 56, HF = 1754, inW = W - 2 * M, top0 = 118 + sub.length * 34, top1 = 96, pages = [];
   let cur = {L: [], h: top0 + (thead ? thead.h : 0)}; pages.push(cur);
   for (const b of blocks) {
@@ -148,7 +148,7 @@ async function pages366({title, sub = [], blocks, thead = null, fixed = true}) {
     if (!i) { text366(x, title, M, y + 62, inW, `700 44px Georgia, serif`); sub.forEach((s, k) => text366(x, s, M, y + 104 + k * 34, inW, `400 24px ${F366}`, '#56637a')); y += top0; }
     else { text366(x, title, M, y + 48, inW, `700 28px Georgia, serif`); y += top1; }
     if (thead) { thead.paint(x, M, y, inW); y += thead.h; }
-    const imgs = await Promise.all(p.L.map(b => b.b ? pic366(b.b) : null));
+    const imgs = await Promise.all(p.L.map(b => b.b ? pic366(b.b, vrai) : null));
     p.L.forEach((b, k) => { b.paint(x, M, y, inW, imgs[k]); y += b.h; });
     text366(x, 'SCANIBOOK', M, cv.height - M + 24, 300, `700 20px Georgia, serif`, '#8a6a35');
     if (fixed) text366(x, `${i + 1} / ${pages.length}`, W - M, cv.height - M + 24, 200, `400 20px ${F366}`, '#56637a', 'right');
@@ -300,7 +300,7 @@ async function insurance366(owner) {
     text366(x, v ? eur(v) : '—', X + w - 8, Y + 32, 110, f(20, 700), '#0B1F44', 'right'); text366(x, src366(b) ? t366(src366(b)) : '', X + w - 8, Y + 58, 110, f(15), g, 'right');
     x.fillStyle = '#e4dfd3'; x.fillRect(X, Y + 77, w, 1); }}));
   const line = (s, n, v) => n ? `${t366(s)} : ${eur(v)} (${nb366(n)})` : '';
-  return pages366({title: t366('Inventaire de ma bibliothèque'), thead, blocks, sub: [owner, `${t366('Édité le {0}', new Date().toLocaleDateString('fr-FR'))} · ${nb366(L.length)} · ${t366('Valeur totale')} : ${eur(r.total)}`,
+  return pages366({vrai: true, title: t366('Inventaire de ma bibliothèque'), thead, blocks, sub: [owner, `${t366('Édité le {0}', new Date().toLocaleDateString('fr-FR'))} · ${nb366(L.length)} · ${t366('Valeur totale')} : ${eur(r.total)}`,
     [line('Prix payé', r.nPaid, r.paid), line('Prix public ou indiqué', r.nPub, r.pub), line('Estimation', r.nEst, r.est)].filter(Boolean).join(' · '), r.none ? t366('Sans prix, non comptés : {0}', r.none) : ''].filter(Boolean)});
 }
 async function insuranceCsv366() {

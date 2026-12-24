@@ -236,7 +236,7 @@ async function draw340(year) {
   const own = books.filter(b => !b.wish && !b.unknown), L = lus340(own, year).sort((a, b) => d340(b).localeCompare(d340(a)));
   const R = score340(year), ok = R.filter(r => r.ok), pages = L.reduce((s, b) => s + (Number(b.pages) || 0), 0);
   const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
-  const pick = L.slice(0, 12), imgs = await Promise.all(pick.map(b => b.cover ? img340(b.cover).catch(() => null) : Promise.resolve(null)));
+  const pick = L.slice(0, 12), imgs = await Promise.all(pick.map(b => b.cover && partage379() ? img340(b.cover).catch(() => null) : Promise.resolve(null)));
   const paint = safe => {
     const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#13213f'); g.addColorStop(1, '#2e4166'); x.fillStyle = g; x.fillRect(0, 0, W, H);
     x.fillStyle = '#d9b45a'; x.fillRect(80, 92, 90, 6);

@@ -35,7 +35,7 @@ async function coversMissing69(list, opts = {}) {
   try { renderAll(); } catch (e) {}
   pill(`${n} ${T28('couverture(s) trouvée(s) sur')} ${L.length}`); setTimeout(() => { if (!COV69.running && !BG.running) pill(''); }, 12000);
   const miss = L.length - n;
-  toast(`${n} ${T28('couverture(s) trouvée(s) sur')} ${L.length}.` + (miss ? ' ' + (GB69.down && !localStorage.getItem('scanly_gbkey') ? T28('Pour les autres, ajoutez une clé Google Books dans Paramètres, ou photographiez la couverture (menu Couverture du livre).') : T28('Pour les autres, photographiez la couverture (menu Couverture du livre).')) : ''), 10000);
+  toast(`${n} ${T28('couverture(s) trouvée(s) sur')} ${L.length}.` + (miss ? ' ' + (gbAide379() ? T28('Pour les autres, ajoutez une clé Google Books dans Paramètres, ou photographiez la couverture (menu Couverture du livre).') : T28('Pour les autres, photographiez la couverture (menu Couverture du livre).')) : ''), 10000);
   return n;
 }
 
@@ -54,7 +54,7 @@ window.addEventListener('scanly-gb69', () => {
 { const o = openSettings; openSettings = function () { const r = o.apply(this, arguments);
   try {
     const anchor = $('#pMsg') && $('#pMsg').closest('.btns');
-    if (anchor && !$('#pGbKey69')) {
+    if (anchor && !src379() && !$('#pGbKey69')) {
       const has = !!localStorage.getItem('scanly_gbkey');
       anchor.insertAdjacentHTML('afterend', `<div id="gb69" style="margin-top:14px">
         <label class="l" for="pGbKey69">${T28('Clé Google Books (facultative, pour les couvertures)')}</label>
@@ -91,14 +91,14 @@ document.addEventListener('click', async e => {
   const b = books.find(x => x.id === NAV.cur); if (!b) return;
   if (typeof prepareToolBook === 'function' && !await prepareToolBook()) return;
   btn.disabled = true; btn.innerHTML = '<span class="spin"></span> ' + T28('Recherche…');
-  toast(T28('Recherche de la couverture (Google Books, Open Library, BnF)…'), 6000);
+  toast(T28(src379() ? 'Recherche de la couverture (Open Library, BnF)…' : 'Recherche de la couverture (Google Books, Open Library, BnF)…'), 6000);
   const oldIsbn = b.isbn; let u = null;
   window.CV21 = {force: true, ok: 0, err: 0, msgs: new Set()};
   try { u = await coverFor(b, sharedCovers()); } catch (err) {} finally { window.CV21 = null; }
   if (u) { b.cover = u; await saveBook(b); try { renderAll(); } catch (er) {} openBook(b.id, false, true);
     showUndo(T28('Couverture trouvée') + (b.isbn && b.isbn !== oldIsbn ? ` (ISBN ${b.isbn})` : ''), async () => { b.cover = null; b.isbn = oldIsbn; await saveBook(b); renderAll(); openBook(b.id, false, true); });
   } else { if (b.isbn !== oldIsbn && !b.isbn305) b.isbn = oldIsbn; if (b.isbn305) { try { await saveBook(b); openBook(b.id, false, true); } catch (er) {} } btn.disabled = false; btn.textContent = T28('Chercher la couverture sur Internet');
-    toast(T28('Aucune couverture trouvée pour ce titre.') + ' ' + (b.why307 ? b.why307 : GB69.down && !localStorage.getItem('scanly_gbkey') ? T28('Ajoutez une clé Google Books dans Paramètres, ou photographiez la couverture (« Ajouter une couverture »).') : T28('Vérifiez le titre et l’auteur, ou photographiez la couverture (« Ajouter une couverture »).')), 10000); }
+    toast(T28('Aucune couverture trouvée pour ce titre.') + ' ' + (b.why307 ? b.why307 : gbAide379() ? T28('Ajoutez une clé Google Books dans Paramètres, ou photographiez la couverture (« Ajouter une couverture »).') : T28('Vérifiez le titre et l’auteur, ou photographiez la couverture (« Ajouter une couverture »).')), 10000); }
 }, true);
 
 /* ---------- Rattrapage proposé une fois après la mise à jour ----------

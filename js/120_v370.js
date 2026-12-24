@@ -73,7 +73,7 @@ async function better365(b, r, n) {
 }
 
 /* ---------- Résultat trouvé en avance → livre ---------- */
-const KEYS365 = ['isbn', 'subtitle', 'author', 'series', 'volume', 'publisher', 'year', 'pages', 'genre', 'description', 'edition79', 'age79', 'dl79', 'prov84', 'bib84', 'authority84', 'lang84', 'bnf319', 'bnfRef'];
+const KEYS365 = ['isbn', 'subtitle', 'author', 'series', 'volume', 'publisher', 'year', 'pages', 'genre', 'description', 'edition79', 'age79', 'dl79', 'prov84', 'bib84', 'authority84', 'lang84', 'gb379', 'bnf319', 'bnfRef'];
 const same365 = (b, t) => !!(b && t && b.title && (norm(b.title) === norm(t.title) || sim(b.title, t.title) >= .8) && !(b.volume && t.volume && +b.volume !== +t.volume)
   && !(b.isbn && t.isbn && !sameIsbn313(b.isbn, t.isbn)));
 const sibling365 = (b, u) => books.some(x => x !== b && x.id !== b.id && x.series && norm(x.series) === norm(b.series || '') && x.volume !== b.volume && hasImg360(x, 'cover') && ckey(imgKey360(x, 'cover')) === ckey(u));
