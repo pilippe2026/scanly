@@ -27,7 +27,7 @@ const fs=require('fs'),path=require('path');const {start,check,failures}=require
   const ok=r=>r.v==='v-lib'&&!r.m&&!r.d&&r.f==='simple';
   let s=await sujet('Importer des photos'),f=await fin();check(s.id==='ad29Imp'&&s.halo&&s.suiv&&ok(f),'aide « Importer des photos » : fenêtre Ajouter ouverte, puis refermée',JSON.stringify([s,f]));
   s=await sujet('Genres du livre');f=await fin();check(s.id==='eGenre'&&s.halo&&s.suiv&&ok(f),'aide « Genres du livre » : liste montrée, « fiche simple » conservée',JSON.stringify([s,f]));
-  s=await sujet('Prochaine lecture et résumé à voix haute');f=await fin();check(s.halo&&s.suiv&&ok(f),'aide des lectures : retour à la pièce 3D',JSON.stringify([s,f]));
+  s=await sujet('Prochaine lecture');f=await fin();check(s.halo&&s.suiv&&ok(f),'aide des lectures : retour à la pièce 3D',JSON.stringify([s,f]));
   s=await sujet('Barre du bas de la pièce');f=await fin();check(s.id==='camBar'&&s.halo&&ok(f)&&await ev(()=>themes51().flatMap(t=>t.topics).some(p=>(p.v||[]).includes('3.74'))),'aide à jour (barre du bas)',JSON.stringify([s,f]));
   check(T.errors.length===0,'aucune erreur JavaScript',T.errors.join(' | '));await T.close();}
  console.log(failures()?`✘ ${failures()} échec(s)`:'✔ tout est bon');process.exit(failures()?1:0);
