@@ -1,0 +1,7 @@
+SCANIBOOK V3.80 – Écouter le résumé, plus discret et plus naturel
+
+- Fiche d'un livre : le grand bouton « Écouter le résumé » devient un petit haut-parleur doré au trait, dans le coin du résumé. Il ne prend plus de ligne. En mode enfant, il garde son texte.
+- Voix naturelles de Google Gemini, au choix dans Paramètres › Intelligence artificielle › « Lecture des résumés » : deux voix féminines, deux masculines. Le résumé écouté est envoyé à Google avec votre clé (1 à 3 centimes par minute) ; réécouter est gratuit.
+- La voix de l'appareil reste utilisée sans clé, hors connexion et avant 18 ans. Les voix les plus robotiques d'Apple sont écartées quand il y en a une meilleure.
+
+Page « Confidentialité » et aide « ? » mises à jour.

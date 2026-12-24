@@ -4,7 +4,7 @@
       le premier est présenté comme « Prochaine lecture », en plus grand. Toucher la poignée ouvre les autres gestes
       sur iPhone (Je commence) ; au clavier : flèches ↑ ↓ sur la poignée, Échap annule un glisser.
       Le rang est propre à chaque lecteur : b.pal338 (lecteur principal, inchangé) ou b.pal367 = {prénom: rang}.
-   2. Résumé lu à voix haute dans la fiche, avec les voix de l'appareil (speechSynthesis) : ni IA ni clé.
+   2. Résumé lu à voix haute dans la fiche, avec les voix de l'appareil (speechSynthesis) ; V3.80 : voix naturelle d'abord (js/126_v380.js).
       Texte complet, dans la langue affichée, phrase par phrase (les longues lectures s'arrêtaient sinon).
    3. Mode enfant : grandes couvertures (fiche, Mes lectures, Catalogue), fiche sans les détails techniques.
    4. Moins de 18 ans : « Ajouter » et l'accueil mettent en avant le scan en série au lieu d'un vide à la place
@@ -74,7 +74,7 @@ document.addEventListener('keydown', async e => {
 }, true);
 
 /* ---------- 2. Résumé lu à voix haute ---------- */
-const VOIX367 = {id: null, run: 0, keep: []};
+const VOIX367 = {id: null, run: 0, keep: [], wait: false};
 const BCP367 = {fr: 'fr-FR', en: 'en-GB', es: 'es-ES', ko: 'ko-KR', de: 'de-DE'};
 function texte367(b) { // le texte affiché (traduction éventuelle), en entier
   const lg = typeof lang99 === 'function' ? lang99() : 'fr', tr = typeof cachedDesc99 === 'function' && !TR99.orig ? cachedDesc99(b, lg) : null;
@@ -90,13 +90,25 @@ function morceaux367(s, max = 220) {
 }
 function voix367(lang) { // voix de l'appareil d'abord : le texte n'est pas envoyé sur Internet
   const L = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().replace('_', '-').startsWith(lang));
-  return L.find(v => v.localService && v.default) || L.find(v => v.localService) || L[0] || null;
+  /* V3.80 : jamais les voix Eloquence (très robotiques, parfois en tête de liste sur iPhone et Mac) s'il y en a une autre ; les meilleures d'abord */
+  const vieille = v => /^(Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley)\b/i.test(v.name || '') || /eloquence/i.test(v.voiceURI || '');
+  const note = v => (vieille(v) ? -100 : 0) + (v.localService ? 20 : 0) + (/premium/i.test(v.name + v.voiceURI) ? 8 : /enhanced|natural|neural/i.test(v.name + v.voiceURI) ? 6 : 0)
+    + (v.lang.replace('_', '-') === BCP367[lang] ? 3 : 0) + (v.default ? 1 : 0);
+  return L.map((v, i) => [note(v), -i, v]).sort((a, b) => b[0] - a[0] || b[1] - a[1]).map(x => x[2])[0] || null;
 }
-function taire367() { if (!VOIX367.id) return; VOIX367.id = null; VOIX367.run++; VOIX367.keep = []; try { speechSynthesis.cancel(); } catch (e) {} bouton367(); }
+function taire367() { if (!VOIX367.id) return; VOIX367.id = null; VOIX367.run++; VOIX367.keep = []; VOIX367.wait = false; silence380(); try { speechSynthesis.cancel(); } catch (e) {} bouton367(); }
 function lire367(b) {
   const {txt, lang} = texte367(b); if (!txt) return; const enfant = kid337(), L = morceaux367(txt); if (enfant) L.unshift(dispTitle(b) + '.');
-  speechSynthesis.cancel(); const run = ++VOIX367.run, v = voix367(lang); VOIX367.id = b.id;
-  const fin = () => { if (run === VOIX367.run) { VOIX367.id = null; VOIX367.keep = []; bouton367(); } };
+  const run = ++VOIX367.run; VOIX367.id = b.id;
+  const fin = () => { if (run === VOIX367.run) { VOIX367.id = null; VOIX367.keep = []; VOIX367.wait = false; bouton367(); } };
+  if (naturelle380() && navigator.onLine !== false) { // V3.80 ; en cas d'échec, c'est le toucher suivant qui prend la voix de l'appareil (iPhone exige un toucher)
+    VOIX367.wait = true; bouton367();
+    dire380(L.join(' '), () => { if (run === VOIX367.run) { VOIX367.wait = false; bouton367(); } }, err => { if (run !== VOIX367.run) return; fin();
+      if (err) { NAT380.off = Date.now() + 6e5; toast(`${t380('La voix naturelle ne répond pas.')} ${'speechSynthesis' in window ? t380('Touchez encore pour écouter avec la voix de l’appareil.') : ''}`, 5000); console.warn('SCANIBOOK V3.80 voix', err); } });
+    return;
+  }
+  if (!('speechSynthesis' in window)) return fin();
+  speechSynthesis.cancel(); const v = voix367(lang);
   VOIX367.keep = L.map((s, i) => { const u = new SpeechSynthesisUtterance(s); u.lang = v ? v.lang : BCP367[lang] || lang; if (v) u.voice = v; u.rate = enfant ? .9 : 1;
     if (i === L.length - 1) u.onend = fin;
     u.onerror = e => { if (run !== VOIX367.run || /interrupted|canceled/.test(e.error || '')) return; speechSynthesis.cancel(); fin(); toast(t367('La lecture à voix haute n’a pas pu démarrer sur cet appareil.'), 3500); };
@@ -106,11 +118,13 @@ function lire367(b) {
 function bouton367() {
   const b = $('#lire367'); if (!b) return; const on = !!VOIX367.id && VOIX367.id === NAV.cur;
   b.setAttribute('aria-pressed', String(on)); b.classList.toggle('on', on);
-  b.textContent = on ? '⏹ ' + t367('Arrêter la lecture') : '🔊 ' + (kid337() ? t367('Écoute le résumé') : t367('Écouter le résumé'));
+  const txt = on ? t367('Arrêter la lecture') : kid337() ? t367('Écoute le résumé') : t367('Écouter le résumé');
+  b.setAttribute('aria-busy', String(on && !!VOIX367.wait)); b.title = txt;
+  b.innerHTML = `<i>${ICO380[on ? VOIX367.wait ? 'attend' : 'stop' : 'lire']}</i><span>${esc(txt)}</span>`;
 }
 ficheApres(function (idOrBook, isNew = false) {
   const b = isNew ? null : books.find(x => x.id === idOrBook); if (VOIX367.id && (!b || VOIX367.id !== b.id)) taire367();
-  const d = $('#drawer .det-top .desc'); if (!b || !d || !b.description || !('speechSynthesis' in window) || $('#lire367')) return;
+  const d = $('#drawer .det-top .desc'); if (!b || !d || !b.description || !lisible380() || $('#lire367')) return;
   d.insertAdjacentHTML('beforebegin', '<button type="button" class="lire367" id="lire367"></button>'); bouton367();
 });
 document.addEventListener('click', e => {
@@ -149,8 +163,6 @@ function accueil367() {
 @media(prefers-reduced-motion:reduce){.dnd367 .pal338r{transition:none}}
 @media(max-width:560px){.pal338r:not(.next367):not(.open367) .rv327-b{display:none}.pal338r.next367 .rv327-b{padding-left:0}}
 @media(min-width:561px){.pal338r .hd367{order:3}}
-.lire367{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:10px 0 0;padding:6px 14px;border:1px solid var(--gold);border-radius:999px;background:rgba(5,14,36,.5);color:#F8F6F0;font:600 .875rem var(--fB);cursor:pointer}
-.lire367.on{background:var(--gold);color:#0B1F44}.det-top:not(.hero29) .lire367:not(.on){background:none;color:inherit}
 .sheet29 .scan367{border:2px solid var(--gold);background:rgba(184,145,58,.1)}
 html.kid337 #stats{display:none}
 html.kid337 .rv327-cv,html.kid337 .rv327-cv .cover{width:88px}html.kid337 .rv327-cv .cover{height:132px}
@@ -161,8 +173,7 @@ html.kid337 #drawer.rd327 :is(.rd327-info,.det-top .price,.det-top .price+.hint,
 html.kid337 #drawer.rd327 .det-top.hero29{flex-direction:column;align-items:center;text-align:center;padding:14px 16px}
 html.kid337 #drawer.rd327 .det-top.hero29 .b3v{transform:scale(1.15);margin:16px 0 18px}
 html.kid337 #drawer.rd327 .det-top.hero29 h2{font-size:1.5rem}
-html.kid337 #drawer.rd327 .det-top .desc{font-size:1.0625rem;line-height:1.6}
-html.kid337 .lire367{min-height:52px;padding:8px 22px;font-size:1.0625rem;background:var(--gold);color:#0B1F44}`;
+html.kid337 #drawer.rd327 .det-top .desc{font-size:1.0625rem;line-height:1.6}`;
   document.head.appendChild(st); }
 
 /* ---------- Aide « ? » et visite guidée ---------- */
@@ -173,13 +184,13 @@ if (typeof sujet51 === 'function') {
     steps: [
       {x: '« Mes lectures » › « Pile à lire » : le livre du haut est votre « Prochaine lecture ». Glissez la poignée ⠿ pour changer l’ordre de vos lectures choisies. Chaque lecteur de la famille a son propre ordre.', prep: lect, sel: ['#rvPal338', '#v-reads']},
       {x: 'Sur iPhone, touchez la poignée ⠿ sans glisser pour afficher « Je commence ». Au clavier, les flèches ↑ ↓ déplacent le livre.', prep: lect, sel: ['#rvPal338 .hd367', '#rvPal338', '#v-reads']},
-      {x: 'Dans la fiche d’un livre, « 🔊 Écouter le résumé » le lit avec la voix de votre appareil, sans IA ni clé. En mode enfant, les couvertures sont plus grandes et la fiche va à l’essentiel.',
+      {x: 'Dans la fiche d’un livre, le petit haut-parleur du résumé le lit à voix haute. En mode enfant, les couvertures sont plus grandes et la fiche va à l’essentiel.',
         prep: async () => { RD327.edit = null; const b = books.find(x => !x.wish && !x.unknown && x.description) || books[0]; if (!b) return; openBook(b.id); await new Promise(r => setTimeout(r, 600)); }, sel: ['#lire367', '#rd327', '#dBody']}]});
   sujet51('add', {k367a: true, v: ['3.67'], t: 'Moins de 18 ans : scanner en série', s: 'Toute une étagère, un bip par livre',
     kw: 'enfant ado adolescent mineur moins de 18 ans scan serie code barre etagere photo ia',
     steps: [{x: 'Sur un profil de moins de 18 ans, « Ajouter » propose d’abord le scan en série : un bip par livre, puis « Terminer » les range tous. La photo d’étagère, qui utilise l’IA, est réservée aux adultes.', prep: () => addSheet51(), sel: ['#ad29Rf', '#tabs29 [data-tab="add"]', '#hScan']}]});
 }
 if (typeof visite41 === 'function') visite41(function (S) {
-  const a = S.find(x => x && x.s338); if (a && !a.s367) { a.s367 = true; a.x += ' ' + t367('« Ranger ma pile » : touchez les couvertures dans l’ordre voulu. « 🔊 Écouter le résumé » le lit à voix haute.'); }
+  const a = S.find(x => x && x.s338); if (a && !a.s367) { a.s367 = true; a.x += ' ' + t367('« Ranger ma pile » : touchez les couvertures dans l’ordre voulu. Le petit haut-parleur du résumé le lit à voix haute.'); }
   return S;
 });

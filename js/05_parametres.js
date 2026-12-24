@@ -114,6 +114,7 @@ function openSettings() {
     <div><label class="l">Modèle léger (tâches simples)</label><select class="fld" id="pEco328"></select></div></div>
     <p class="hint" id="pNew328"></p>
     <div class="btns"><button class="btn p" id="pSave">Enregistrer</button><button class="btn s" id="pTest">Tester la connexion</button><span class="hint" id="pMsg" style="align-self:center"></span></div>
+    ${reglage380()}
     <div class="sub97">Consommation</div>
     ${typeof usageHTML328 === 'function' ? usageHTML328() : ''}
     <div class="g328"><div><label class="l">Plafond : appels par jour (0 = aucun)</label><input class="fld" id="pCapD328" type="number" min="0" step="10" value="${IA.capDay()}"></div>
