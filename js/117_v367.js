@@ -2,7 +2,7 @@
    SCANIBOOK V3.67 – LECTURE POUR TOUS (dernière proposition de la critique de la V3.53)
    1. Pile à lire (« Mes lectures », js/97_v338.js) : chaque livre a une poignée ⠿ à glisser (doigt, souris, stylet) ;
       le premier est présenté comme « Prochaine lecture », en plus grand. Toucher la poignée ouvre les autres gestes
-      sur iPhone (↑ ↓, Je commence) ; au clavier : flèches ↑ ↓ sur la poignée, Échap annule un glisser.
+      sur iPhone (Je commence) ; au clavier : flèches ↑ ↓ sur la poignée, Échap annule un glisser.
       Le rang est propre à chaque lecteur : b.pal338 (lecteur principal, inchangé) ou b.pal367 = {prénom: rang}.
    2. Résumé lu à voix haute dans la fiche, avec les voix de l'appareil (speechSynthesis) : ni IA ni clé.
       Texte complet, dans la langue affichée, phrase par phrase (les longues lectures s'arrêtaient sinon).
@@ -21,7 +21,7 @@ function setRang367(b, n) { const P = autre367(); if (P) b.pal367 = {...(b.pal36
 /* « Je commence » depuis la pile : pour le lecteur actif (avant la V3.67, le statut du lecteur principal changeait) */
 function commence367(b) { const P = autre367(); if (!P) return start327(b); const v = view339(b, P); start327(v); back339(b, P, v); }
 async function move367(b, j) {
-  const P = pile338(), i = P.indexOf(b); if (i < 0 || j < 0 || j >= P.length || i === j) return false;
+  const P = pile338(), i = P.indexOf(b); if (i < 0 || j < 0 || j >= choisis375(P).length || i === j) return false; // V3.75 : seulement parmi les lectures choisies
   P.splice(j, 0, P.splice(i, 1)[0]); await rank338(P, j + 1); reads327(); return true;
 }
 const DRAG367 = {on: null, quiet: 0};
@@ -171,8 +171,8 @@ if (typeof sujet51 === 'function') {
   sujet51('read', {k367: true, v: ['3.67'], t: 'Prochaine lecture et résumé à voix haute', s: 'Glisser la pile à lire, écouter le résumé',
     kw: 'pile a lire glisser deplacer ordre prochaine lecture poignee ecouter voix haute audio resume enfant grande couverture malvoyant',
     steps: [
-      {x: '« Mes lectures » › « Pile à lire » : glissez la poignée ⠿ d’un livre vers le haut ou le bas. Celui du haut devient votre « Prochaine lecture ». Chaque lecteur de la famille a son propre ordre.', prep: lect, sel: ['#rvPal338', '#v-reads']},
-      {x: 'Sur iPhone, touchez la poignée ⠿ sans glisser pour afficher ↑ ↓ et « Je commence ». Au clavier, les flèches ↑ ↓ déplacent le livre.', prep: lect, sel: ['#rvPal338 .hd367', '#rvPal338', '#v-reads']},
+      {x: '« Mes lectures » › « Pile à lire » : le livre du haut est votre « Prochaine lecture ». Glissez la poignée ⠿ pour changer l’ordre de vos lectures choisies. Chaque lecteur de la famille a son propre ordre.', prep: lect, sel: ['#rvPal338', '#v-reads']},
+      {x: 'Sur iPhone, touchez la poignée ⠿ sans glisser pour afficher « Je commence ». Au clavier, les flèches ↑ ↓ déplacent le livre.', prep: lect, sel: ['#rvPal338 .hd367', '#rvPal338', '#v-reads']},
       {x: 'Dans la fiche d’un livre, « 🔊 Écouter le résumé » le lit avec la voix de votre appareil, sans IA ni clé. En mode enfant, les couvertures sont plus grandes et la fiche va à l’essentiel.',
         prep: async () => { RD327.edit = null; const b = books.find(x => !x.wish && !x.unknown && x.description) || books[0]; if (!b) return; openBook(b.id); await new Promise(r => setTimeout(r, 600)); }, sel: ['#lire367', '#rd327', '#dBody']}]});
   sujet51('add', {k367a: true, v: ['3.67'], t: 'Moins de 18 ans : scanner en série', s: 'Toute une étagère, un bip par livre',
@@ -180,6 +180,6 @@ if (typeof sujet51 === 'function') {
     steps: [{x: 'Sur un profil de moins de 18 ans, « Ajouter » propose d’abord le scan en série : un bip par livre, puis « Terminer » les range tous. La photo d’étagère, qui utilise l’IA, est réservée aux adultes.', prep: () => addSheet51(), sel: ['#ad29Rf', '#tabs29 [data-tab="add"]', '#hScan']}]});
 }
 if (typeof visite41 === 'function') visite41(function (S) {
-  const a = S.find(x => x && x.s338); if (a && !a.s367) { a.s367 = true; a.x += ' ' + t367('Glissez la poignée ⠿ pour choisir votre prochaine lecture ; « 🔊 Écouter le résumé » le lit à voix haute.'); }
+  const a = S.find(x => x && x.s338); if (a && !a.s367) { a.s367 = true; a.x += ' ' + t367('« Ranger ma pile » : touchez les couvertures dans l’ordre voulu. « 🔊 Écouter le résumé » le lit à voix haute.'); }
   return S;
 });

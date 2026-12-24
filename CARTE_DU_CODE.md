@@ -1,6 +1,6 @@
 # Carte du code SCANIBOOK
 
-Générée par `node outils/carte_du_code.js` (103 fichiers js/, 1771.1 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
+Générée par `node outils/carte_du_code.js` (103 fichiers js/, 1771.7 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
 
 ## Fonctions les plus modifiées
 
@@ -72,7 +72,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 33_v267.js | 4.7 Ko | « Ajuster le détourage » (et recadrage de couverture) tient dans l'écran. | openModal |
 | 34_v268.js | 4.0 Ko | Une ambiance par meuble, enregistrée automatiquement. | renderRoom |
 | 35_v269.js | 13.3 Ko | Les couvertures reviennent automatiquement. | – |
-| 36_v270.js | 27.4 Ko | La flèche ↶ annule TOUT, depuis n'importe quelle page. | undo (remplace), redo (remplace), pushUndo (remplace), updUndoBtns (remplace), persistUndo (remplace), showUndo |
+| 36_v270.js | 27.8 Ko | La flèche ↶ annule TOUT, depuis n'importe quelle page. | undo (remplace), redo (remplace), pushUndo (remplace), updUndoBtns (remplace), persistUndo (remplace), showUndo |
 | 37_v271.js | 14.7 Ko | Laisser un espace (serre-livre) entre des livres d'une étagère. | openShelfMenu20 |
 | 38_v272.js | 25.5 Ko | « À vérifier » simplifié et doublons côte à côte. | reviewReasons18, renderReviewQueue18 (remplace) |
 | 39_v273.js | 6.3 Ko | Saisie manuelle de l'ISBN réparée. | addManual, openBarcode |
@@ -132,7 +132,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 94_v335.js | 2.0 Ko | Suite de la critique de la V3.33 (démarrage et clé Gemini inchangés, choix de l'utilisateur) | – |
 | 95_v336.js | 7.8 Ko | « Lisible par tous » (critique par âges de la V3.35, version 1) | – |
 | 96_v337.js | 19.2 Ko | MODE SIMPLE ET MODE ENFANT (code parent) | – |
-| 97_v338.js | 25.0 Ko | CARNET DU LECTEUR | – |
+| 97_v338.js | 25.2 Ko | CARNET DU LECTEUR | – |
 | 98_v339.js | 27.2 Ko | FAMILLE (profils lecteurs) | – |
 | 99_v340.js | 30.3 Ko | ADOS ET PARTAGE | – |
 

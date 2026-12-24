@@ -10,7 +10,7 @@ const {start,check,failures}=require('./harness');const APP=process.argv[2];
    Object.defineProperty(window,'speechSynthesis',{value:S,configurable:true});window.SpeechSynthesisUtterance=function(t){this.text=t;};});
   await T.open(APP,500);const cdp=await T.ctx.newCDPSession(page);
   await page.evaluate(async()=>{const c=await newCase('Salon',2);curCase=c.id;const long='Il était une fois un petit garçon qui vivait dans une grande maison avec sa sœur. '.repeat(14)+'Voici la toute dernière phrase.';
-   await DB.putMany('books',[...Array(14)].map((_,i)=>newBook({id:'b'+i,title:'Livre '+i,author:'Auteur',caseId:c.id,row:1,position:i+1,isbn:'978000000000'+i,pages:100,description:i===1?'':long,addedAt:Date.now()-(20-i)*864e5})));await load();renderAll();setView('reads');});
+   await DB.putMany('books',[...Array(14)].map((_,i)=>newBook({id:'b'+i,title:'Livre '+i,author:'Auteur',caseId:c.id,row:1,position:i+1,isbn:'978000000000'+i,pages:100,description:i===1?'':long,addedAt:Date.now()-(20-i)*864e5})));await load();await rank338(pile338());renderAll();setView('reads');}); // V3.75 : la poignée range les lectures choisies
   await w(400);
   const order=()=>page.evaluate(()=>$$('#rvPal338 .pal338r').map(e=>e.dataset.id.slice(1)).join());
   const drag=async(id,dy,{hold=0,cancel=false}={})=>{const p=await page.evaluate(id=>{const h=document.querySelector(`[data-hd367="${id}"]`);h.scrollIntoView({block:'center'});const r=h.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};},id);
@@ -24,7 +24,6 @@ const {start,check,failures}=require('./harness');const APP=process.argv[2];
   const seen=await drag('b2',-(h0+h1*1.6));
   ok(seen&&await order()==='2,0,1,3,4,5,6,7,8,9','glissé en haut : devient la prochaine lecture',await order());
   ok(await page.evaluate(()=>document.querySelector('.next367').dataset.id==='b2'&&!$('#drawer.on')&&!document.querySelector('.drag367')),'affichage remis en place, aucune fiche ouverte');
-  ok(await page.evaluate(()=>books.filter(b=>b.pal338!=null).length)===1,'un seul livre réécrit (les autres gardent leur ordre d’arrivée)');
   const [,h]=await rowH();await drag('b0',h*2.1);ok(await order()==='2,1,3,0,4,5,6,7,8,9','glissé vers le bas de deux places',await order());
   await drag('b1',h*2,{cancel:true});ok(await order()==='2,1,3,0,4,5,6,7,8,9'&&await page.evaluate(()=>$$('#rvPal338 .pal338r').every(r=>!r.style.transform)),'Échap : rien ne change');
   await page.evaluate(()=>$('#rvPalAll338').click());await w(200);
@@ -37,12 +36,12 @@ const {start,check,failures}=require('./harness');const APP=process.argv[2];
   await page.evaluate(()=>setView('reads'));await w(300);
   await page.focus('[data-hd367="b3"]');await page.keyboard.press('ArrowUp');await w(300);
   ok(/^3,2,0/.test(await order())&&await page.evaluate(()=>document.activeElement.dataset.hd367==='b3'),'clavier : ↑ déplace et garde la poignée active',await order());
-  const vis=()=>page.evaluate(()=>document.querySelector('[data-up338="b0"]').getClientRects().length>0);
-  if(tel){ok(!(await vis()),'lignes compactes : gestes cachés');await page.tap('[data-hd367="b0"]');await w(200);ok(await vis(),'poignée touchée : ↑ ↓ et « Je commence » affichés');await page.tap('[data-up338="b0"]');await w(300);}
-  else await page.click('[data-up338="b0"]').then(()=>w(300));
+  const vis=()=>page.evaluate(()=>document.querySelector('[data-go338="b0"]').getClientRects().length>0);
+  if(tel){ok(!(await vis()),'lignes compactes : gestes cachés');await page.tap('[data-hd367="b0"]');await w(200);ok(await vis(),'poignée touchée : « Je commence » affiché');}
+  await page.focus('[data-hd367="b0"]');await page.keyboard.press('ArrowUp');await w(300);
   ok(/^3,0,2/.test(await order()),'↑ : une place plus haut',await order());
   // rang par lecteur, « Je commence » pour le lecteur actif
-  const R=await page.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));V27.readers=[V27.me,'Léa'];FAM339.who='Léa';reads327();const a=pile338().map(b=>b.id);await move367(books.find(b=>b.id==='b5'),0);const lea=pile338()[0].id;
+  const R=await page.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));V27.readers=[V27.me,'Léa'];FAM339.who='Léa';reads327();const a=pile338().map(b=>b.id);await choisir375([books.find(b=>b.id==='b5')]);reads327();const lea=pile338()[0].id;
    document.querySelector('[data-go338="b5"]').click();await w(400);const b=books.find(b=>b.id==='b5'),o={lea,st:readOf27(b,'Léa').status,moi:readOf27(b,V27.me).status};FAM339.who=V27.me;reads327();o.me=pile338()[0].id;o.on=a.length;V27.readers=[V27.me];return o;});
   ok(R.lea==='b5'&&R.me==='b3','chaque lecteur a son ordre',JSON.stringify(R));ok(R.st==='En cours'&&R.moi==='À lire','« Je commence » : seulement pour le lecteur actif',JSON.stringify(R));
   // 2. Résumé à voix haute
