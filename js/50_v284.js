@@ -371,8 +371,8 @@ function queue84(ids, delay = 2500) {
   clearTimeout(AUTO84.timer); AUTO84.timer = setTimeout(run84, delay);
 }
 async function save84(b) {
-  const J = typeof J70 !== 'undefined' ? J70.J : null; if (J) J.suspend++;   // action automatique : pas dans ↶
-  try { b.updatedAt = Date.now(); await DB.put('books', b); } finally { if (J) J.suspend--; }
+  const J = typeof J70 !== 'undefined' ? J70.J : null; if (J) J.tait(b.id);   // action automatique : pas dans ↶
+  try { b.updatedAt = Date.now(); await DB.put('books', b); } finally { if (J) J.rend(b.id); }
 }
 /* V3.70 : travail à la chaîne. Avant : lire 4 tranches, compléter les 4 fiches une par une, attendre, puis lire les 4 suivantes.
    Maintenant les lectures s'enchaînent (2 files, une seule dès que l'IA demande de ralentir) pendant que les fiches des livres

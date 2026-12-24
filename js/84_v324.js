@@ -20,7 +20,7 @@
 'use strict';
 const t324 = s => (typeof T28 === 'function' ? T28(s) : s);
 const WD324 = () => navigator.webdriver && !window.V324_FORCE;
-const J324 = async fn => { const J = typeof J70 !== 'undefined' ? J70.J : null; if (J) J.suspend++; try { return await fn(); } finally { if (J) J.suspend--; } };
+const J324 = async (ids, fn) => { const J = typeof J70 !== 'undefined' ? J70.J : null; if (J) J.tait(ids); try { return await fn(); } finally { if (J) J.rend(ids); } };
 
 /* ---------- 1. Genre ---------- */
 const serNorm324 = b => (b && b.series ? norm(b.series) : '');
@@ -85,7 +85,7 @@ async function backfill324() {
   const seen = new Set(L.map(b => b.id));
   for (const b of books) if (!b.genre && b.series && !seen.has(b.id)) { const g = serGenre324(b); if (g) { b.genre = g; L.push(b); seen.add(b.id); } }
   L.forEach(b => b.updatedAt = Date.now());
-  if (L.length) await J324(() => DB.putMany('books', L));
+  if (L.length) await J324(L.map(b => b.id), () => DB.putMany('books', L));
   localStorage.setItem('scanly_genre324', '1'); return L.length;
 }
 
@@ -121,7 +121,7 @@ async function desc324(b, {ai = false} = {}) {
   if (r && !b.description) { b.description = r.text; b.descSrc324 = r.src; got = true; }
   else if (ai && cfg.key && typeof webFill80 === 'function') { try { const d = await webFill80(b); got = Array.isArray(d) && d.includes('résumé'); } catch (e) { if (/quota|429/i.test(e.message || '')) DESC324.quota = Date.now(); } }
   b.desc324 = Date.now(); b.updatedAt = Date.now();
-  if (books.some(x => x.id === b.id)) await J324(() => DB.put('books', b));
+  if (books.some(x => x.id === b.id)) await J324(b.id, () => DB.put('books', b));
   return got;
 }
 DESC324.run = async function () {
@@ -156,7 +156,7 @@ DOS324.recheck = async function () {
       let v = null; try { v = await verify300(b, F, await coverHash300(b), {ai: !!cfg.key}); if (v.state === 'ok') { b.backCover = jpeg300(F.img); b.backSrc89 = c.src; b.backUrl300 = c.url; delete b.backCand300; n++; } }
       finally { URL.revokeObjectURL(F.ou); }
       if (v && v.state === 'no') { b.backNo300 = [...new Set([...(b.backNo300 || []), c.url])].slice(-8); delete b.backCand300; }
-      b.cand324 = Date.now(); b.updatedAt = Date.now(); await J324(() => DB.put('books', b));
+      b.cand324 = Date.now(); b.updatedAt = Date.now(); await J324(b.id, () => DB.put('books', b));
       await new Promise(r => setTimeout(r, 800)); }
   } catch (e) { console.warn('SCANIBOOK V3.24 dos', e); } finally { this.busy = false; }
   if (n) { toast(`${n} ${t324('dos de livre confirmé(s)')}`); try { renderAll(); } catch (e) {} }
@@ -218,7 +218,7 @@ async function migrateTags324() {
   for (const b of books) { const long = tagsOf27(b).filter(t => t.length >= 30 && cnt.get(t) === 1); if (!long.length) continue;
     b.label324 = [b.label324, ...long].filter(Boolean).join(' · ').slice(0, LAB324); b.tags = tagsOf27(b).filter(t => !long.includes(t)); if (!b.tags.length) delete b.tags;
     b.updatedAt = Date.now(); L.push(b); }
-  if (L.length) await J324(() => DB.putMany('books', L));
+  if (L.length) await J324(L.map(b => b.id), () => DB.putMany('books', L));
   localStorage.setItem('scanly_lab324', '1'); return L.length;
 }
 /* ---------- Démarrage ---------- */
