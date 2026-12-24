@@ -1,0 +1,8 @@
+SCANIBOOK V4.12 – En-tête lisible et déplacement fluide
+
+- Bandeau du haut blanc sur iPhone : corrigé. Il apparaissait en mode sombre avec le contraste élevé (réglage iPhone « Augmenter le contraste ») : le nom de l'application et la loupe devenaient invisibles. L'en-tête reste maintenant bleu nuit.
+- Même défaut corrigé sur les messages en bas de l'écran, qui s'affichaient en crème sur blanc.
+- Déplacement au doigt dans la pièce 3D : l'application ne reprend plus tous les livres du meuble à chaque image, seulement ceux proches de l'écran. Mesuré en laboratoire sur un meuble de 506 livres zoomé à 338 % : environ 3 à 4 fois moins de calcul par mouvement.
+- Pincement à deux doigts : un seul dessin par image au lieu de deux ou trois.
+
+Aide « ? » mise à jour (« Contraste élevé et déplacement fluide »).
