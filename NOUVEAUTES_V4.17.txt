@@ -1,0 +1,8 @@
+SCANIBOOK V4.17 – Rien ne se perd
+
+- Si l'appareil n'a plus de place (ou refuse d'enregistrer), un message rouge le dit et reste affiché. La modification est gardée tant que l'application est ouverte : « Réessayer » l'enregistre, « Sauvegarder dans un fichier » met vos livres à l'abri. Avant, rien ne s'affichait et la modification disparaissait à la fermeture.
+- Deux appareils modifiés chacun de leur côté : les étiquettes, citations, relectures, contacts, lecteurs, objectifs, types et genres ajoutés des deux côtés sont réunis. Avant, la liste d'un appareil remplaçait celle de l'autre.
+- Quand vous revenez dans l'application, les changements faits sur un autre appareil arrivent tout seuls (au plus une vérification toutes les 30 secondes, jamais pendant que vous avez une fiche ou une fenêtre ouverte).
+- Le rappel de sauvegarde s'affiche même si un prêt est en retard.
+
+Aide « ? » : « Modification non enregistrée » et « Synchroniser vos appareils ».
