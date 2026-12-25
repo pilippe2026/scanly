@@ -113,6 +113,9 @@ async function setWho339(n, quiet) {
   try { reads327(); } catch (e) {}
   if ($('#drawer') && $('#drawer').classList.contains('on') && NAV.cur) { const d = $('#dBody'), sc = d ? d.scrollTop : 0; openBook(NAV.cur, false, true); const d2 = $('#dBody'); if (d2) d2.scrollTop = sc; }
   if (!quiet) toast(`${FAM339.av(n)} ${t339('Lecteur actif')} : ${n}`, 2200);
+  /* V4.14 : profil sans âge après un profil mineur : l'appareil garderait l'âge du mineur (IA coupée) sans le dire → on demande l'âge.
+     Monter de tranche passe par le code parent ou une confirmation (up340) ; sans réponse, rien n'est débloqué. */
+  if (!FAM339.prof[n]?.age && !FAM339.kid(n) && typeof minor340 === 'function' && minor340()) setTimeout(() => ask340(true), 60);
   return true;
 }
 function head339() {

@@ -348,7 +348,7 @@ async function checkReleases27(force = false) {
 const renderSeries27 = renderSeries;
 renderSeries = function () { renderSeries27.apply(this, arguments); const ai = $('#srAI'); if (!ai || $('#srRel27')) return;
   const b = document.createElement('button'); b.className = 'btn s'; b.id = 'srRel27'; b.textContent = 'Vérifier les nouvelles parutions';
-  b.onclick = async () => { if (!cfg.key) return toast('Clé API Gemini manquante (⚙ Paramètres)'); b.innerHTML = '<span class="spin"></span> Vérification…'; try { const n = await checkReleases27(true); toast(n ? `${n} série(s) avec un nouveau tome` : 'Aucun nouveau tome détecté', 5000); } catch (e) { toast(e.message, 5000); } renderAll(); };
+  b.onclick = async () => { if (!cfg.key) return toast(IA.noKey().message); b.innerHTML = '<span class="spin"></span> Vérification…'; try { const n = await checkReleases27(true); toast(n ? `${n} série(s) avec un nouveau tome` : 'Aucun nouveau tome détecté', 5000); } catch (e) { toast(e.message, 5000); } renderAll(); };
   ai.after(b); };
 
 /* =====================================================================

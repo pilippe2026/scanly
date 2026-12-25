@@ -1,0 +1,9 @@
+SCANIBOOK V4.14 – L'IA coupée dit pourquoi
+
+- Quand l'IA est coupée parce que le lecteur actif a moins de 18 ans, l'application le dit et indique où régler l'âge. Avant, elle affichait « Clé API Gemini manquante », même avec une clé enregistrée.
+- Paramètres › Famille et âge › « 18 ans ou plus » : la demande de confirmation s'ouvrait cachée derrière la fenêtre, et l'âge ne changeait pas. Elle passe maintenant devant.
+- Passer d'un profil jeune à un profil sans âge renseigné : l'application demande l'âge, au lieu de garder celui du jeune sans le dire. Le code parent reste demandé s'il existe.
+- La fenêtre qui demande la clé avant une photo d'étagère accepte les nouvelles clés Google, qui commencent par « AQ. ».
+- L'IA reste coupée pour les lecteurs de moins de 18 ans et en mode enfant.
+
+Aucune donnée modifiée. Nouveau sujet dans l'aide « ? » : « L'IA ne répond pas ? ».

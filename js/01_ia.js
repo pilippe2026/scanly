@@ -68,7 +68,10 @@ IA.minor = () => { try { return /^(teen|child)$/.test(localStorage.getItem('scan
 IA.kid = () => { try { return localStorage.getItem('scanly_mode337') === 'kid' || IA.minor() || (typeof kidProf342 === 'function' && kidProf342()); } catch (e) { return false; } };
 IA.ready = () => !IA.kid() && !!(VENTE379 ? IA.code() : IA.relay() || (IA.provider() === 'claude' ? IA.ckey() : (localStorage.getItem('scanly_key') || '').trim()));
 IA.name = () => IA.provider() === 'claude' ? 'Claude' : 'Gemini';
-IA.noKey = () => new Error(VENTE379 ? T28('Code d’accès à l’IA manquant (⚙ Paramètres)') : `Clé API ${IA.name()} manquante (⚙ Paramètres)`);
+/* V4.14 : l'IA coupée par l'âge ou le mode enfant le dit (avant : « Clé API manquante », même avec une clé enregistrée) */
+IA.kidWhy = () => T28(IA.minor() && localStorage.getItem('scanly_mode337') !== 'kid' ? 'L’intelligence artificielle est réservée aux 18 ans et plus. L’âge du lecteur se règle dans Paramètres › Famille et âge.' : 'Le mode enfant n’utilise pas l’intelligence artificielle.');
+IA.why = s => IA.kid() ? IA.kidWhy() : T28(s);
+IA.noKey = () => new Error(IA.kid() ? IA.kidWhy() : VENTE379 ? T28('Code d’accès à l’IA manquant (⚙ Paramètres)') : `Clé API ${IA.name()} manquante (⚙ Paramètres)`);
 
 /* ---------- Modèles : jamais de montée en silence ---------- */
 const fam328 = m => /claude-haiku|flash-lite/.test(m) ? 'eco' : /claude-opus|pro/.test(m) ? 'top' : 'main';
@@ -137,7 +140,7 @@ IA.over = task => {
   return null;
 };
 IA.gate = async task => {
-  if (IA.kid()) throw new Error(T28(IA.minor() && localStorage.getItem('scanly_mode337') !== 'kid' ? 'L’intelligence artificielle est réservée aux 18 ans et plus.' : 'Le mode enfant n’utilise pas l’intelligence artificielle.'));
+  if (IA.kid()) throw new Error(IA.kidWhy());
   const why = IA.over(task); if (!why) return;
   if (IA.isBg(task)) throw new Error(why + (VENTE379 && IA.stop() ? '.' : ' : reprise demain (Paramètres › Intelligence artificielle).'));
   if (localStorage.getItem('scanly_ia_capok') === day328()) return;

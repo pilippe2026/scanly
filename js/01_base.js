@@ -7,12 +7,12 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '4.13';
+const VERSION = '4.14';
 /* V3.61 : journal des erreurs, gardé sur cet appareil seulement (jamais envoyé ni synchronisé), lu dans Paramètres › Aide et à propos
    (js/112_v361.js). Placé ici pour noter aussi les erreurs du démarrage. Les clés et jetons sont masqués avant d'être écrits. */
 const LOG361 = {KEY: 'scanly_journal361', MAX: 60, list: null, busy: false,
   load() { if (!this.list) { try { this.list = JSON.parse(localStorage.getItem(this.KEY) || '[]'); } catch (e) {} if (!Array.isArray(this.list)) this.list = []; } return this.list; },
-  clean: s => String(s == null ? '' : s).replace(/data:[a-z]+\/[^\s"')]{40,}/gi, 'data:…').replace(/(github_pat_|gh[a-z]_|sk-ant-|AIza)[\w-]+/g, '$1…').replace(/([?&](?:key|token|access_token|code)=)[^&\s"')]+/gi, '$1…').replace(/(Bearer|token)\s+[\w.-]{12,}/gi, '$1 …').replace(/#[^\s"')]{40,}/g, '#…'),
+  clean: s => String(s == null ? '' : s).replace(/data:[a-z]+\/[^\s"')]{40,}/gi, 'data:…').replace(/(github_pat_|gh[a-z]_|sk-ant-|AIza)[\w-]+/g, '$1…').replace(/\bAQ\.[\w.-]{15,}/g, 'AQ.…').replace(/([?&](?:key|token|access_token|code)=)[^&\s"')]+/gi, '$1…').replace(/(Bearer|token)\s+[\w.-]{12,}/gi, '$1 …').replace(/#[^\s"')]{40,}/g, '#…'),
   add(kind, err, where) {
     if (this.busy) return; this.busy = true;
     try { const msg = this.clean(err && err.message ? (err.name && err.name !== 'Error' ? err.name + ' : ' : '') + err.message : err).slice(0, 300); if (!msg.trim() || /ResizeObserver loop/.test(msg)) return;

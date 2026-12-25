@@ -66,7 +66,7 @@ const WEB80 = {calls: 0, off: false, why: ''};
 /* V3.28 : la recherche web passe par le point d'entrée unique de l'IA (js/01_ia.js) ; les recherches sur un même
    livre sont regroupées en une seule fiche web (webAsk328, js/88_v328.js). */
 async function geminiWeb80(prompt, task) {
-  if (!cfg.key) throw new Error(t80('Clé API Gemini manquante (⚙ Paramètres)').replace('Gemini', IA.name()));
+  if (!cfg.key) throw IA.noKey();
   WEB80.calls++; if (src379()) prompt += SANS379;
   return typeof webAsk328 === 'function' ? webAsk328(prompt, task) : IA.web(task || 'web', prompt);
 }
@@ -151,7 +151,7 @@ function fiche80(b) {
   try { const b = isNew ? idOrBook : books.find(x => x.id === idOrBook); if (b) fiche80(b); } catch (e) { console.warn('SCANIBOOK V2.80 fiche', e); }
 }); }
 async function webOne80(b, quiet) {
-  if (!cfg.key) { if (!quiet) toast(t80('Ajoutez votre clé Gemini (Paramètres) pour chercher sur le web.'), 5000); return; }
+  if (!cfg.key) { if (!quiet) toast(IA.why('Ajoutez votre clé Gemini (Paramètres) pour chercher sur le web.'), 5000); return; }
   const isNew = !books.some(x => x.id === b.id);
   if (!quiet) toast(t80('Recherche sur le web (éditeur, libraires)…'), 5000);
   try {
@@ -211,7 +211,7 @@ async function queue80(L, quiet) {
     try { const anchor = $('#pCovMiss69') || $('#pCov'); if (anchor && !$('#pWeb80')) {
         const n = webTodo80().length;
         anchor.insertAdjacentHTML('afterend', `<button class="btn g" id="pWeb80" title="${esc(t80('Cherche sur le web (clé Gemini) le prix éditeur, la couverture et le sous-titre des livres au prix estimé ou sans couverture'))}">${esc(t80('Prix réels et couvertures (web)'))} (${n})</button>`);
-        $('#pWeb80').onclick = () => { if (!cfg.key) { toast(t80('Ajoutez votre clé Gemini (Paramètres) pour chercher sur le web.'), 5000); return; } const L = webTodo80(); if (!L.length) { toast(t80('Rien à compléter : prix et couvertures déjà trouvés.')); return; } try { closeModal(); } catch (e) {} queue80(L); };
+        $('#pWeb80').onclick = () => { if (!cfg.key) { toast(IA.why('Ajoutez votre clé Gemini (Paramètres) pour chercher sur le web.'), 5000); return; } const L = webTodo80(); if (!L.length) { toast(t80('Rien à compléter : prix et couvertures déjà trouvés.')); return; } try { closeModal(); } catch (e) {} queue80(L); };
       } } catch (e) { console.warn('SCANIBOOK V2.80 paramètres', e); }
     return r;
   }; }

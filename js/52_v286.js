@@ -101,7 +101,7 @@ window.addEventListener('click', e => { const btn = e.target.closest && e.target
     let u = null; try { u = await cf0.apply(this, arguments); } catch (e) {}
     if (u || !b || b.id !== COV86.manual) return u;
     COV86.manual = null;
-    try { const r = await coverWeb86(b, {avoid, onStep: m => toast(m, 7000)}); if (r) { b.coverSrc86 = r.src; u = r.url; } else if (!cfg.key && !src379()) toast(t86('Ajoutez votre clé Gemini (Paramètres) pour chercher la couverture sur les sites des éditeurs et des libraires.'), 6000); } catch (e) {}
+    try { const r = await coverWeb86(b, {avoid, onStep: m => toast(m, 7000)}); if (r) { b.coverSrc86 = r.src; u = r.url; } else if (!cfg.key && !src379()) toast(IA.why('Ajoutez votre clé Gemini (Paramètres) pour chercher la couverture sur les sites des éditeurs et des libraires.'), 6000); } catch (e) {}
     return u;
   }; }
 /* recherche web (V2.80) : un livre resté sans couverture a droit à la recherche dédiée */

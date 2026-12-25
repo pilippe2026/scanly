@@ -296,6 +296,7 @@ document.addEventListener('click', e => { const b = e.target && e.target.closest
 html.min340 #hAI,html.min340 #mo325AI,html.min340 #bAI,html.min340 #bIdent,html.min340 #wkey326,html.min340 #camBar [data-act=shot],
 html.min340 #ad29Cam,html.min340 #ad29Imp,html.min340 #ad34Upd,html.min340 #upd34Btn,html.min340 #welcome [data-act=cam],html.min340 #welcome [data-act=imp],
 html.noc340 #qMic,html.noc340 #hSync,html.noc340 #mo325Sync,html.noc340 #reco85,html.noc340 #bReco85{display:none!important}
+#ask312{z-index:10070}
 #age340,#pinAsk340{z-index:10050}
 .age340{max-width:460px;max-height:calc(100vh - 40px);overflow:auto}.age340 .hint{line-height:1.45}
 .ag340{display:grid;gap:10px;margin:14px 0 6px}.ag340 .btn{min-height:52px;font-size:1.0625rem;width:100%}

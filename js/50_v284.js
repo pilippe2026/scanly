@@ -530,7 +530,7 @@ function openBibSettings84() {
     if (up || dn) { const li = (up || dn).closest('li'), sib = up ? li.previousElementSibling : li.nextElementSibling; if (sib) { if (up) sib.before(li); else sib.after(li); } localStorage.setItem('scanly_bib84_order', JSON.stringify(cur())); return; }
   });
   $('#reset84').addEventListener('click', () => { localStorage.removeItem('scanly_bib84_order'); openBibSettings84(); });
-  $('#run84').addEventListener('click', () => { localStorage.removeItem(AUTO84.pauseKey); if (!cfg.key) { toast(t84('Ajoutez votre clé Gemini (Paramètres) pour la reconnaissance IA.'), 5000); return; } const L = todo84(); if (!L.length) { toast(t84('Aucune tranche en attente.')); return; } queue84(L.map(b => b.id), 50); toast(`${L.length} ${t84('tranche(s) en cours de reconnaissance en arrière-plan')}`, 4000); });
+  $('#run84').addEventListener('click', () => { localStorage.removeItem(AUTO84.pauseKey); if (!cfg.key) { toast(IA.why('Ajoutez votre clé Gemini (Paramètres) pour la reconnaissance IA.'), 5000); return; } const L = todo84(); if (!L.length) { toast(t84('Aucune tranche en attente.')); return; } queue84(L.map(b => b.id), 50); toast(`${L.length} ${t84('tranche(s) en cours de reconnaissance en arrière-plan')}`, 4000); });
   $('#test84').addEventListener('click', async () => {
     const msg = $('#testMsg84'), probe = {isbn: '9782070612758', title: 'Le Petit Prince', author: 'Antoine de Saint-Exupéry'}; msg.innerHTML = '<span class="spin"></span> ' + esc(t84('Test en cours…'));
     const off = off84(); let ok = 0, n = 0;
