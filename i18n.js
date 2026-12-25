@@ -19,7 +19,11 @@ mergeExtra();
 for(const [k,v] of Object.entries(D)){const n=k.replace(/’/g,"'");if(!D[n])D[n]=v;}
 /* V2.28: patterns with placeholders, e.g. "{0} livre(s) déplacé(s) vers {1}". */
 const reEsc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-let P;const buildP=()=>{P=Object.keys(D).filter(k=>/\{\d+\}/.test(k)).map(k=>{const parts=k.split(/(\{\d+\})/),order=[];let re='';for(const x of parts){const m=x.match(/^\{(\d+)\}$/);if(m){order.push(+m[1]);re+='([\\s\\S]*?)';}else re+=reEsc(x).replace(/ /g,'\\s+');}const lit=parts.filter(x=>!/^\{\d+\}$/.test(x)).join('');return {k,re:new RegExp('^'+re+'$'),order,lit:lit.length,probe:parts.filter(x=>!/^\{\d+\}$/.test(x)).sort((a,b)=>b.length-a.length)[0].trim().split(/\s+/)[0]};}).sort((a,b)=>b.lit-a.lit);};buildP();
+/* V4.18 : « {0} livre(s) », « {0} étagère{1} »… ne valent que pour un NOMBRE (« 3 livres »). Avant, toute phrase contenant « livre » était
+   traduite sur ce seul mot : « Ouvrir la fiche d'un book ». nb = le nom compté, NB418 = ce qui a le droit de le précéder. */
+const NB418=/^[^\p{L}\d]*(?:\p{L}{1,12}\s)?[\d\s.,/+–-]*\d[\d\s.,/]*$/u;
+const nb418=k=>{const m=k.match(/^(?:\{\d\})+ (livre|étagère|ouvrage|série|souhait|tome|coché|absent|cadre|photo)(?=[s({ ]|$)/);return m&&!/tome/.test(m[1])?new RegExp('\\s'+m[1]):null;};
+let P;const buildP=()=>{P=Object.keys(D).filter(k=>/\{\d+\}/.test(k)).map(k=>{const parts=k.split(/(\{\d+\})/),order=[];let re='';for(const x of parts){const m=x.match(/^\{(\d+)\}$/);if(m){order.push(+m[1]);re+='([\\s\\S]*?)';}else re+=reEsc(x).replace(/ /g,'\\s+');}const lit=parts.filter(x=>!/^\{\d+\}$/.test(x)).join('');return {k,re:new RegExp('^'+re+'$'),order,lit:lit.length,nb:nb418(k),probe:parts.filter(x=>!/^\{\d+\}$/.test(x)).sort((a,b)=>b.length-a.length)[0].trim().split(/\s+/)[0]};}).sort((a,b)=>b.lit-a.lit);};buildP();
 const memo=new Map();
 const langs={fr:'Français',en:'English',es:'Español',ko:'한국어',de:'Deutsch'};
 let lang=localStorage.getItem('scanly_language')||'fr';if(!langs[lang])lang='fr';
@@ -36,13 +40,13 @@ function translate(s){
 }
 function patternT(core,depth){
  if(depth>2)return null;
- for(const p of P){if(p.probe&&!core.includes(p.probe))continue;const m=core.match(p.re);if(!m)continue;const tpl=D[p.k][idx[lang]];if(!tpl)continue;return tpl.replace(/\{(\d+)\}/g,(a,n)=>{const v=m[p.order.indexOf(+n)+1];return v==null?'':translate0(v,depth+1);});}
+ for(const p of P){if(p.probe&&!core.includes(p.probe))continue;const m=core.match(p.re);if(!m||(p.nb&&!NB418.test(m[0].slice(0,m[0].search(p.nb)))))continue;const tpl=D[p.k][idx[lang]];if(!tpl)continue;return tpl.replace(/\{(\d+)\}/g,(a,n)=>{const v=m[p.order.indexOf(+n)+1];return v==null?'':translate0(v,depth+1);});}
  return null;
 }
 function translate0(s,depth){
  if(lang==='fr'||!s)return s;
  const a=s.match(/^(\s*)(.*?)(\s*)$/s), core=a[2].replace(/’/g,"'");
- let out=D[core]?.[idx[lang]];
+ let out=D[core]?.[idx[lang]]||D[core]?.[0];
  if(!out){const m=core.match(/^([^\p{L}\p{N}]*)(.+?)([▾▴]*)$/u);if(m&&D[m[2].trim()])out=m[1]+D[m[2].trim()][idx[lang]]+m[3];}
  if(!out){const m=core.match(/^(.+?) \((\d+)\)$/);if(m&&D[m[1]])out=D[m[1]][idx[lang]]+' ('+m[2]+')';}
    if(!out){const m=core.match(/^(\d+)\s+(cadres?|livres?|étagères?|ouvrages|auteurs|séries|lus|résultats|souhaits)$/i);if(m){const words={en:{cadre:'frame',livre:'book','étagère':'shelf',ouvrages:'books',auteurs:'authors','séries':'series',lus:'read','résultats':'results',souhaits:'wishlist'},es:{cadre:'marco',livre:'libro','étagère':'estante',ouvrages:'libros',auteurs:'autores','séries':'series',lus:'leídos','résultats':'resultados',souhaits:'deseos'},ko:{cadre:'영역',livre:'도서','étagère':'선반',ouvrages:'도서',auteurs:'저자','séries':'시리즈',lus:'읽음','résultats':'결과',souhaits:'희망 도서'},de:{cadre:'Rahmen',livre:'Buch','étagère':'Regalbrett',ouvrages:'Bücher',auteurs:'Autoren','séries':'Reihen',lus:'gelesen','résultats':'Ergebnisse',souhaits:'Wünsche'}};let key=m[2].toLowerCase();if(/^(cadres|livres|étagères)$/.test(key))key=key.slice(0,-1);let word=words[lang][key];if(m[1]!=='1'&&['cadre','livre','étagère'].includes(key)){word=({en:{cadre:'frames',livre:'books','étagère':'shelves'},es:{cadre:'marcos',livre:'libros','étagère':'estantes'},ko:{cadre:'영역',livre:'도서','étagère':'선반'},de:{cadre:'Rahmen',livre:'Bücher','étagère':'Regalbretter'}})[lang][key];}out=m[1]+' '+word;}}

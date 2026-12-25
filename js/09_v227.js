@@ -282,7 +282,7 @@ renderDash = function () {
   const html = `
     <div class="dcard wide"><h3>Lecture</h3><div class="read27">
       <div><h4>En cours (${cur.length})</h4>${cur.length ? cur.slice(0, 8).map(b => { const q = pct27(b, b.page); return `<div class="cur27" data-open27="${b.id}"><b data-no-i18n>${esc(dispTitle(b))}</b><div class="pbar"><i style="width:${q || 0}%"></i></div><span class="hint">${b.page ? 'page ' + b.page + (b.pages ? ' / ' + b.pages : '') : 'page non renseignée'}${q != null ? ' · ' + q + ' %' : ''}</span></div>`; }).join('') : '<p class="hint">Aucun livre en cours. Indiquez « En cours » ou une page dans la fiche.</p>'}</div>
-      <div><h4>Objectif de lecture <select class="tsel" id="dashYear27">${years.map(v => `<option ${v === y ? 'selected' : ''}>${v}</option>`).join('')}</select></h4>${goalCards}</div>
+      <div><h4>Objectif de lecture <select class="tsel" id="dashYear27" aria-label="Année">${years.map(v => `<option ${v === y ? 'selected' : ''}>${v}</option>`).join('')}</select></h4>${goalCards}</div>
       <div><h4>Bilan ${y}${readers.length > 1 ? ' – ' + esc(me) : ''}</h4><div class="bilan27"><div><b>${readY.length}</b><span>livres lus</span></div><div><b>${pagesY.toLocaleString('fr-FR')}</b><span>pages</span></div></div>
         <p class="hint" style="margin:6px 0 0">Auteur le plus lu : <b data-no-i18n>${top(b => (b.author || '').split(',')[0].trim() || null)}</b><br>Genre favori : <b data-no-i18n>${top(b => b.genre || b.type)}</b><br>Coup de cœur : <b data-no-i18n>${best ? esc(dispTitle(best)) + ' ' + '★'.repeat(best.rating) : '—'}</b></p></div>
     </div></div>

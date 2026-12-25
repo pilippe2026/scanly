@@ -1,0 +1,11 @@
+SCANIBOOK V4.18 – Retouches d'écran
+
+- Tableau de bord sur iPhone : la carte « Prêts en cours » ne déborde plus de l'écran. Chaque prêt est un petit bloc lisible (titre, à qui, dates, boutons).
+- Astuce « prêts en retard » : une fois par jour au plus, ou quand un nouveau prêt passe en retard. Elle s'affiche au-dessus de la barre du bas de la pièce, sans la couvrir. La pastille rouge de l'onglet reste.
+- Catalogue sur iPhone : tous les chiffres tiennent sur une seule ligne, à faire glisser s'il y en a beaucoup.
+- Recherche tolérante : « hary potter » et « rowlling » trouvent les bons livres, seulement quand rien ne correspond exactement. « JK Rowling » trouve « J. K. Rowling ».
+- Aide en anglais : plus de phrases moitié française, moitié anglaise ; toute l'aide est traduite. En espagnol, coréen et allemand, les titres sont traduits et les textes qui manquaient s'affichent en anglais.
+- Lecteurs d'écran : les cases de la liste et les menus du tableau de bord et des souhaits ont un nom.
+- Contraste : les textes gris (onglets inactifs, légendes) sont un peu plus foncés.
+
+Aucune donnée modifiée.
