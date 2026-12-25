@@ -1,0 +1,6 @@
+SCANIBOOK V4.16 – Paramètres : toutes les icônes en doré
+
+- Dans la liste des Paramètres, les douze thèmes ont une icône dorée au trait, dans le même style que les onglets et le menu « Plus ». Les emojis en couleurs (palette, famille, livres, éclair, cadenas…) ont disparu.
+- Même dessin sur iPhone, iPad, Mac et PC, en clair comme en sombre.
+
+Aucune donnée ni aucun réglage modifié. Sujet « Les Paramètres » de l'aide « ? » mis à jour.
