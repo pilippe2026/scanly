@@ -42,7 +42,8 @@ function pile338() {
 async function rank338(list, n = list.length) { const ch = []; list.forEach((b, i) => { const r = rang367(b); if (r !== i + 1 && (i < n || r != null)) { setRang367(b, i + 1); b.updatedAt = Date.now(); ch.push(b); } }); if (ch.length) await DB.putMany('books', ch); }
 
 /* ---------- 1. Fiche en mode lecture : relectures, citations, exemplaire, médiathèque ---------- */
-function card338(b) {
+function card338(livre) {
+  const b = vue419(livre); // V4.19 : note, citations et relectures du lecteur actif
   const row = (k, v) => v ? `<div><dt>${t338(k)}</dt><dd data-no-i18n>${v}</dd></div>` : '';
   let h = '';
   if (libOn338(b) || (b.lib338 && b.lib338.ret)) { const L = b.lib338, late = libLate338(b);
@@ -65,6 +66,7 @@ function card338(b) {
     ${S338.quote ? `<div class="qf338"><textarea class="fld" id="qT338" rows="3" aria-label="${t338('Citation')}" placeholder="${t338('Recopiez le passage…')}"></textarea>
       <div class="rd327-page"><label for="qP338">${t338('Page')}</label><input class="fld" id="qP338" type="number" inputmode="numeric" min="0" value="${esc(b.page ?? '')}"><button type="button" class="btn p sm" id="qOk338">${t338('Ajouter')}</button><button type="button" class="btn s sm" id="qNo338">${t338('Annuler')}</button></div></div>`
       : `<button type="button" class="linkbtn20" id="qAdd338">＋ ${t338('Ajouter une citation')}</button>`}</div>`;
+  if (typeof famille419 === 'function') h += famille419(livre);
   const E = b.ed338 || {};
   const ex = [row('Édition', esc(E.ed || '')), row('Traduction', E.trd ? esc(E.trd) : ''), row('Première édition', E.first ? '✓' : ''),
     row('Dédicace', esc(E.ded || '')), row('État', E.etat ? esc(t338(E.etat)) : ''), row('Provenance', esc(E.prov || '')), row('Prix payé', b.paid366 != null ? eur(b.paid366) : ''), row('Acheté le', b.bought366 ? esc(fmt327(b.bought366)) : '')].join('');
