@@ -10,19 +10,34 @@
    - « Dernière sauvegarde : Invalid Date » corrigé (date ISO lue comme nombre).
    ===================================================================== */
 'use strict';
+/* V4.16 : une icône dorée au trait par thème, comme les onglets et le menu « Plus » (avant : emojis, en couleurs sur iPhone) */
+const ICO97 = {
+  look: '<path d="M12 3a9 9 0 0 0 0 18c1.3 0 2-.8 2-1.8 0-1.2-1-1.5-1-2.7 0-1 .8-1.7 1.9-1.7H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3z"/><path d="M7.5 11.5h.01M10 7.5h.01M14.5 7.5h.01M17 11h.01" stroke-width="2.6"/>',
+  mode: '<circle cx="8" cy="8" r="3"/><circle cx="17" cy="10.5" r="2.3"/><path d="M2.5 20c.4-4 2.5-6 5.5-6s5.1 2 5.5 6"/><path d="M15.5 15.7c3-.8 5.5.8 6 4.3"/>',
+  lib: '<path d="M4 19V5M9 19V5M14 19l3-14 4 1-3 14z"/><path d="M3 19h18"/>',
+  ai: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
+  tools: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 4"/>',
+  save: '<path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 9.3 4.4 4.4 0 0 0 7 18z"/><path d="M9.5 13.5l2 2 3.5-4"/>',
+  io: '<path d="M4 8.5h15l-3.5-3.5M20 15.5H5L8.5 19"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  comfort: '<path d="M13 3L5 13.5h6L10 21l8.5-11h-6z"/>',
+  priv: '<rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2"/>',
+  about: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7"/><path d="M12 17h.01"/>',
+  adv: '<path d="M12 4L2.8 20h18.4z"/><path d="M12 10v4.5M12 17.3h.01"/>'
+};
 const SEC97 = [
-  {k: 'look', ic: '🎨', t: 'Apparence et langue', s: 'Clair / sombre, taille du texte, contraste, langue, univers'},
-  {k: 'mode', ic: '👪', t: 'Famille et âge', s: 'Qui utilise l’appareil, profils, âge, mode, code parent'},   // V3.37 (js/96_v337.js) puis V3.42 (js/101_v342.js)
-  {k: 'lib', ic: '📚', t: 'Bibliothèque', s: 'Meubles, rappels'},
-  {k: 'ai', ic: '✦', t: 'Intelligence artificielle et sources', s: VENTE379 ? 'Code d’accès IA, forfait, BnF' : 'Clé IA, consommation, Google Books, BnF'},
-  {k: 'tools', ic: '🖼', t: 'Couvertures et tranches', s: 'Chercher, corriger, compléter les fiches'},
-  {k: 'save', ic: '☁', t: 'Sauvegarde et synchronisation', s: ''},
-  {k: 'io', ic: '⇄', t: 'Importer et exporter', s: 'Goodreads, Babelio, Excel, PDF, image'},
-  {k: 'trash', ic: '🗑', t: 'Corbeille', s: 'Livres supprimés depuis moins de 30 jours'},
-  {k: 'comfort', ic: '⚡', t: 'Confort et performance', s: 'Appui long, affichage de la pièce 3D'},
-  {k: 'priv', ic: '🔒', t: 'Confidentialité et sécurité', s: VENTE379 ? 'Vos données, code d’accès, sources' : 'Vos données, clés, sites marchands, sources'},   // V3.25 (js/85_v325.js)
-  {k: 'about', ic: '?', t: 'Aide et à propos', s: ''},
-  {k: 'adv', ic: '⚠', t: 'Avancé', s: 'Actions irréversibles'}
+  {k: 'look', t: 'Apparence et langue', s: 'Clair / sombre, taille du texte, contraste, langue, univers'},
+  {k: 'mode', t: 'Famille et âge', s: 'Qui utilise l’appareil, profils, âge, mode, code parent'},   // V3.37 (js/96_v337.js) puis V3.42 (js/101_v342.js)
+  {k: 'lib', t: 'Bibliothèque', s: 'Meubles, rappels'},
+  {k: 'ai', t: 'Intelligence artificielle et sources', s: VENTE379 ? 'Code d’accès IA, forfait, BnF' : 'Clé IA, consommation, Google Books, BnF'},
+  {k: 'tools', t: 'Couvertures et tranches', s: 'Chercher, corriger, compléter les fiches'},
+  {k: 'save', t: 'Sauvegarde et synchronisation', s: ''},
+  {k: 'io', t: 'Importer et exporter', s: 'Goodreads, Babelio, Excel, PDF, image'},
+  {k: 'trash', t: 'Corbeille', s: 'Livres supprimés depuis moins de 30 jours'},
+  {k: 'comfort', t: 'Confort et performance', s: 'Appui long, affichage de la pièce 3D'},
+  {k: 'priv', t: 'Confidentialité et sécurité', s: VENTE379 ? 'Vos données, code d’accès, sources' : 'Vos données, clés, sites marchands, sources'},   // V3.25 (js/85_v325.js)
+  {k: 'about', t: 'Aide et à propos', s: ''},
+  {k: 'adv', t: 'Avancé', s: 'Actions irréversibles'}
 ];
 /* Date de dernière sauvegarde : ISO (backupNow) ou nombre (anciennes versions) */
 function lastSave97() {
@@ -45,7 +60,7 @@ function regroup97() {
   const S = {};
   for (const d of SEC97) {
     const x = document.createElement('details'); x.className = 'sec29 sec97' + (d.k === 'adv' ? ' adv29' : ''); x.dataset.k = 'v97' + d.k;
-    x.innerHTML = `<summary><span class="i97" aria-hidden="true">${d.ic}</span><span class="t97"><span class="step">${d.t}</span><small class="s97" id="s97${d.k}">${d.s}</small></span></summary>`;
+    x.innerHTML = `<summary><span class="i97" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24">${ICO97[d.k]}</svg></span><span class="t97"><span class="step">${d.t}</span><small class="s97" id="s97${d.k}">${d.s}</small></span></summary>`;
     S[d.k] = x;
   }
   const kids = d => d ? [...d.children].filter(c => c.tagName !== 'SUMMARY') : [];
@@ -125,7 +140,8 @@ function regroup97() {
 
 { const st = document.createElement('style'); st.textContent =
     'details.sec97>summary{display:flex;align-items:center;gap:12px}'
-  + 'details.sec97 .i97{width:34px;height:34px;flex:none;border-radius:10px;background:rgba(212,175,124,.18);color:var(--gold2);display:flex;align-items:center;justify-content:center;font-size:1.0625rem}'
+  + 'details.sec97 .i97{width:34px;height:34px;flex:none;border-radius:10px;background:rgba(212,175,124,.18);color:var(--gold2);display:flex;align-items:center;justify-content:center}'
+  + 'details.sec97 .i97 .ico{width:21px;height:21px}'
   + 'details.sec97 .t97{display:block;min-width:0}details.sec97 .t97 .step{display:block;font-size:.9375rem}'
   + 'details.sec97 .s97{display:block;color:var(--slate);font-size:.7813rem;margin-top:1px;overflow-wrap:anywhere}'
   + '.sub97{font:700 .8125rem var(--fT);color:var(--gold2);margin:14px 0 6px;letter-spacing:.02em}details.sec97>.sub97:first-of-type{margin-top:6px}'
@@ -137,10 +153,11 @@ if (typeof themes51 === 'function') {
   aide51(function (T51) {
     const T = T51, save = T.find(t => t.k === 'save') || T[T.length - 1];
     if (save && save.topics && !T.some(t => (t.topics || []).some(p => p.k97))) {
-      save.topics.unshift({k97: true, v: ['2.97'], t: 'Les Paramètres', s: 'Réglages rangés par thèmes', kw: 'parametres reglages profil options configuration themes cle sauvegarde synchronisation langue',
+      save.topics.unshift({k97: true, v: ['2.97', '4.16'], t: 'Les Paramètres', s: 'Réglages rangés par thèmes', kw: 'parametres reglages profil options configuration themes cle sauvegarde synchronisation langue',
         steps: [
           {x: 'Tous les réglages sont rangés en thèmes : Apparence et langue, Bibliothèque, Intelligence artificielle et sources, Couvertures et tranches, Sauvegarde et synchronisation, Importer et exporter, Corbeille, Confort et performance, Aide et à propos, Avancé. Touchez un thème pour l’ouvrir.', prep: () => settings51('#mbox details.sec97'), sel: ['#mbox details.sec97']},
-          {x: 'Sur iPhone, l’onglet « Plus » (en bas à droite) › Paramètres les ouvre ; sur iPad, Mac et PC, c’est le bouton ⚙ en haut. Le Tableau de bord et « À vérifier » sont aussi dans « Plus » sur iPhone, l’Assistant IA sous ✦ en haut.', sel: ['#tabs29 [data-tab="more"]', '#hSet']}
+          {x: 'Sur iPhone, l’onglet « Plus » (en bas à droite) › Paramètres les ouvre ; sur iPad, Mac et PC, c’est le bouton ⚙ en haut. Le Tableau de bord et « À vérifier » sont aussi dans « Plus » sur iPhone, l’Assistant IA sous ✦ en haut.', sel: ['#tabs29 [data-tab="more"]', '#hSet']},
+          {x: 'Chaque thème a son icône dorée, dessinée comme celles des onglets et du menu « Plus ».', prep: () => settings51('#mbox details.sec97'), sel: ['#mbox details.sec97 .i97']}
         ]});
     }
     return T;
