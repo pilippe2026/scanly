@@ -42,12 +42,13 @@ const like415 = (V, j, c, tl = G415.tl) => Math.abs(V.l[j] - c.l) < tl && Math.h
 /* Un côté (dir = 1 : droite, −1 : gauche). Rend la nouvelle abscisse, ou null si le bord actuel est bon ou si rien de sûr n'est vu */
 function side415(V, Z, dir) {
   const e0 = dir > 0 ? V.x1 : V.x0, W = V.x1 - V.x0, lim = dir > 0 ? V.w - 3 : 2, gap = Math.max(2, Math.round(W * .05)), rows = V.y1 - V.y0;
+  // (médiane : quelques lettres posées sur le bord ne comptent pas comme une ligne)
   // part des lignes où la couleur passe à travers x sans rupture / où x porte une ligne ou un sillon / où x est de la couleur du fond
-  const at = x => { let both = 0, flat = 0, out = 0, n = 0, sum = 0, ds = 0;
+  const at = x => { let both = 0, flat = 0, out = 0, n = 0, ds = 0; const D = [];
     for (let y = V.y0 + 2; y < V.y1 - 2; y++) { const c = Z.at(y); if (!c) continue; const o = y * V.w, i = o + x - dir * gap, q = o + x + dir * gap; if (q < o || q >= o + V.w || !V.ok[q]) continue; n++;
       const A = like415(V, i, c), B = like415(V, q, c); if (B) out++; if (!A || !B) continue; both++;
-      const m = (V.l[i] + V.l[q]) / 2; let dv = 0; for (let t = -gap + 1; t < gap; t++) { const g = V.l[o + x + t] - m; if (Math.abs(g) > Math.abs(dv)) dv = g; } sum += dv; ds += V.l[q] - V.l[i]; if (Math.abs(dv) < .13) flat++; }
-    return {both: both / Math.max(1, n), flat: both ? flat / both : 0, out: out / Math.max(1, n), line: both ? Math.abs(sum / both) : 0, step: both ? Math.abs(ds / both) : 0, n}; };
+      const m = (V.l[i] + V.l[q]) / 2; let dv = 0; for (let t = -gap + 1; t < gap; t++) { const g = V.l[o + x + t] - m; if (Math.abs(g) > Math.abs(dv)) dv = g; } D.push(dv); ds += V.l[q] - V.l[i]; if (Math.abs(dv) < .13) flat++; }
+    return {both: both / Math.max(1, n), flat: both ? flat / both : 0, out: out / Math.max(1, n), line: both ? Math.abs(median24(D)) : 0, step: both ? Math.abs(ds / both) : 0, n}; };
   const s0 = at(e0); if (s0.n < rows * .3) return null;
   if (G415.log) G415.log.push([dir, 'bord', s0]);
   if (s0.out < .4 || s0.both < .22 || s0.flat < .62 || s0.line > .1 || s0.step > .13) return null;
