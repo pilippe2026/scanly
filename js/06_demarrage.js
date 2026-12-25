@@ -334,10 +334,10 @@ function spineFromDetection(img, box, coins) {
 async function restraighten(b) {
   if (!b.spineImg) return false;
   const imp = b.srcRef?.imp ? imports.find(i => i.id === b.srcRef.imp) : null, hd = imp?.hd?.[b.srcRef.pi];
-  let img, B;
-  if (hd && b.quad) { img = await srcToImg(hd); B = quadBox(quadPx(b.quad, img)); }
+  let img, B, Q0 = null;
+  if (hd && b.quad) { img = await srcToImg(hd); Q0 = quadPx(b.quad, img); B = quadBox(Q0); }
   else { if (!b.spineOrig) b.spineOrig = b.spineImg; img = await srcToImg(b.spineOrig); B = {x0: 0, y0: 0, x1: imgW(img), y1: imgH(img)}; b.srcRef = {orig: true}; }
-  const q = autoQuad(img, B), sp = extractQuad(img, q.quad);
+  const q = Q0 ? auto415(img, Q0) : autoQuad(img, B), sp = extractQuad(img, q.quad);
   applySpine(b, sp, quadNorm(q.quad, img)); return true;
 }
 /* V2.24 : taille après un recadrage.
@@ -383,7 +383,7 @@ async function openQuadEditor({src, quad, title = 'Ajuster le détourage', onSav
   const ed = fineEditor20({area: $('#qeArea'), source: img, Q, onChange: q => { Q = q; preview(); }});
   bindFineToolbar20($('#mbox'), ed, () => R);
   ed.fit(R); preview();
-  $('#qeAuto').onclick = () => { const b = quadBox(Q), dy = ((Q[3][1] - Q[0][1]) + (Q[2][1] - Q[1][1])) / 2, dx = ((Q[3][0] - Q[0][0]) + (Q[2][0] - Q[1][0])) / 2; Q = autoQuad(img, b, dy > 0 ? clamp(Math.atan(dx / dy) / DEG, -25, 25) : null).quad; ed.setQ(Q); preview(); };
+  $('#qeAuto').onclick = () => { const b = quadBox(Q), dy = ((Q[3][1] - Q[0][1]) + (Q[2][1] - Q[1][1])) / 2, dx = ((Q[3][0] - Q[0][0]) + (Q[2][0] - Q[1][0])) / 2; Q = auto415(img, Q, dy > 0 ? clamp(Math.atan(dx / dy) / DEG, -25, 25) : null).quad; ed.setQ(Q); preview(); };
   $('#qeStraight').onclick = () => { const b = quadBox(Q); Q = [[b.x0, b.y0], [b.x1, b.y0], [b.x1, b.y1], [b.x0, b.y1]]; ed.setQ(Q); preview(); };
   const guard = () => JSON.stringify(Q) === originalQ || confirm('Le détourage non enregistré sera abandonné. Continuer ?'); modalLeaveGuard = guard;
   const prevCleanup = modalExtraCleanup; modalExtraCleanup = () => { prevCleanup?.(); ed.destroy(); clearTimeout(pt); };
@@ -1056,6 +1056,7 @@ JSON : {"regroupements":[{"bandes":[8,9,10],"tranche":10}],"vides":[]}  (listes 
         if ([0, 1, 2, 3].every(i => Math.abs(q[i][0] - s.Q[i][0]) <= lim)) s.Q = q;
         else s.Q = s.Q.map((p, i) => [p[0], Math.abs(q[i][1] - p[1]) < w * 3 ? q[i][1] : p[1]]);
         if (SEG44) { const h = Math.abs(s.Q0[3][1] - s.Q0[0][1]) || 1; s.Q = s.Q.map((p, i) => Math.abs(p[1] - s.Q0[i][1]) > h * .025 ? [p[0], s.Q0[i][1]] : p); } });   // V2.47 : le haut et le bas viennent du découpage
+      if (typeof edges415 === 'function') edges415(img, M);   // V4.15 : bords contrôlés d'après la couleur et les écritures
       if (typeof level363 === 'function') level363(M, G, W, H);   // V3.63 : hauts et bas remis d'accord avec les voisins
       dedupe33(M);
       M.forEach(s => { const Qf = s.Q, refined = s.Q0 !== s.Q; const Qo = R63 ? s.Q.map(p => { const q = ap363(R63.Hi, p); return [CL(q[0], 0, W0), CL(q[1], 0, H0)]; }) : s.Q;   // V3.63 : cadre sur la photo d'origine
