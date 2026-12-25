@@ -104,7 +104,7 @@ function openSettings() {
     <div class="g328"><div><label class="l">Fournisseur d’IA</label><select class="fld" id="pProv328"><option value="gemini" ${IA.provider() === 'gemini' ? 'selected' : ''}>Google Gemini (bêta)</option><option value="claude" ${IA.provider() === 'claude' ? 'selected' : ''}>Claude (Anthropic)</option></select></div>
       <div><label class="l">Connexion</label><select class="fld" id="pMode328"><option value="cle" ${IA.relay() ? '' : 'selected'}>Clé dans l’application</option><option value="relais" ${localStorage.getItem('scanly_ia_mode') === 'relais' ? 'selected' : ''}>Serveur relais (la clé reste sur le serveur)</option></select></div></div>
     <div data-p328="gemini cle"><p class="hint">Clé gratuite sur <b>aistudio.google.com</b> → « Get API key ». Elle est stockée uniquement sur cet appareil.</p>
-    <label class="l">Clé API</label><input class="fld" id="pKey" type="password" value="${esc(cfg.gkey)}" placeholder="AIza…" autocomplete="off"></div>
+    <label class="l">Clé API</label><input class="fld" id="pKey" type="password" value="${esc(cfg.gkey)}" placeholder="AQ.… / AIza…" autocomplete="off"></div>
     <div data-p328="claude cle"><p class="hint">Clé sur <b>platform.claude.com</b> → « API keys » (service payant, facturé à l’usage). Elle est stockée uniquement sur cet appareil.</p>
     <label class="l">Clé API Claude</label><input class="fld" id="pCKey328" type="password" value="${esc(IA.ckey())}" placeholder="sk-ant-…" autocomplete="off"></div>
     <div data-p328="relais"><label class="l">Adresse du serveur relais</label><input class="fld" id="pRelay328" value="${esc(localStorage.getItem('scanly_ia_relay') || '')}" placeholder="https://…" autocapitalize="off" autocorrect="off">

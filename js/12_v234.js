@@ -77,7 +77,7 @@ function shots34() {
   $('#u34Go').disabled = !UPD34.shots.length;
 }
 async function analyse34() {
-  if (!UPD34.shots.length) return; if (!cfg.key) return toast('Clé API Gemini manquante (⚙ Paramètres)', 5000);
+  if (!UPD34.shots.length) return; if (!cfg.key) return toast(IA.noKey().message, 5000);
   if (!await checkPhotos18(UPD34.shots)) return;
   const caseId = $('#u34Case').value, base = clamp(parseInt($('#u34Row').value) || 1, 1, 15), mode = $('#u34Mode').value, prev = localStorage.getItem('scanly_mode');
   localStorage.setItem('scanly_mode', mode); $('#u34Go').disabled = true; $('#u34Res').innerHTML = ''; modalLeaveGuard = () => false;

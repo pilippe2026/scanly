@@ -5,7 +5,7 @@
       (openBarcode) : la fiche du livre s'ouvre remplie par les bases (Google Books, BnF, Open Library…), sans IA.
    2. La clé IA n'est demandée qu'au premier usage de la photo d'étagère : openScan (js/04_scan.js) appelle
       askKey344(suite) au lieu d'ouvrir les Paramètres. Fenêtre courte : à quoi sert la clé, un champ pour la
-      coller (Gemini « AIza… » ou Claude « sk-ant-… », reconnue toute seule), puis la photo reprend.
+      coller (Gemini « AQ.… » ou « AIza… », ou Claude « sk-ant-… », reconnue toute seule), puis la photo reprend.
       « Scanner des codes-barres » reste proposé à la place. Plus de rappel de clé dans l'accueil ni au démarrage.
       Mineurs et mode enfant (IA.kid) : pas de clé proposée, direction les codes-barres.
    3. Visite guidée découpée par profil : à la première ouverture et par « Visite courte », visiteCourte344(S)
@@ -33,7 +33,7 @@ async function firstBar344() {
 
 /* ---------- 2. La clé IA, seulement pour la photo d'étagère ---------- */
 const KEY344 = {
-  kind(v) { v = String(v || '').trim(); return /^sk-ant-/i.test(v) ? 'claude' : /^AIza[0-9A-Za-z_-]{20,}$/.test(v) ? 'gemini' : ''; },
+  kind(v) { v = String(v || '').trim(); return /^sk-ant-/i.test(v) ? 'claude' : /^(AIza[\w-]{20,}|AQ\.[\w.-]{20,})$/.test(v) ? 'gemini' : ''; },
   save(v) { v = String(v || '').trim(); const k = KEY344.kind(v); if (!k) return false;
     try { if (k === 'claude') { localStorage.setItem('scanly_claude_key', v); localStorage.setItem('scanly_ia_provider', 'claude'); }
       else { localStorage.setItem('scanly_key', v); localStorage.setItem('scanly_ia_provider', 'gemini'); }
@@ -47,14 +47,14 @@ function askKey344(next) {
   openModal(`<div class="dhead"><h3>${esc(t344('Photo d’étagère : une clé IA à ajouter'))}</h3><button class="x" data-close>×</button></div><div class="mbody k344">
     <p>${esc(t344('Pour reconnaître toute une rangée de tranches sur une photo, SCANIBOOK utilise une intelligence artificielle (Google Gemini ou Claude) avec votre propre clé. Tout le reste fonctionne sans clé : codes-barres, ISBN, saisie, lectures, prêts.'))}</p>
     <label class="l" for="k344">${esc(t344('Collez votre clé (Gemini ou Claude)'))}</label>
-    <input class="fld" id="k344" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza…  /  sk-ant-…">
+    <input class="fld" id="k344" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AQ.…  /  AIza…  /  sk-ant-…">
     <p class="hint" id="k344m" aria-live="polite">${esc(t344('Clé Gemini : aistudio.google.com › « Get API key ». En Europe, Google demande d’activer la facturation. La clé reste sur cet appareil.'))}</p>
     <div class="btns k344b"><button type="button" class="btn p" id="k344ok" disabled>${esc(t344('Enregistrer et continuer'))}</button>
       <button type="button" class="btn s" id="k344bar">${esc(t344('Scanner des codes-barres à la place'))}</button>
       <button type="button" class="btn s" id="k344set">${esc(t344('Autres choix (relais, modèle)…'))}</button></div></div>`, 'sm');
   const inp = $('#k344'), ok = $('#k344ok'), msg = $('#k344m');
   inp.addEventListener('input', () => { const k = KEY344.kind(inp.value); ok.disabled = !k;
-    if (inp.value.trim() && !k) msg.textContent = t344('Ce n’est pas une clé reconnue : une clé Gemini commence par « AIza », une clé Claude par « sk-ant- ».');
+    if (inp.value.trim() && !k) msg.textContent = t344('Ce n’est pas une clé reconnue : une clé Gemini commence par « AQ. » ou « AIza », une clé Claude par « sk-ant- ».');
     else if (k) msg.textContent = k === 'claude' ? t344('Clé Claude reconnue.') : t344('Clé Gemini reconnue.'); });
   inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !ok.disabled) { e.preventDefault(); ok.click(); } });
   ok.addEventListener('click', () => { if (!KEY344.save(inp.value)) { msg.textContent = t344('Enregistrement impossible sur cet appareil.'); return; }
