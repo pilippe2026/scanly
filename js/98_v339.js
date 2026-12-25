@@ -38,10 +38,28 @@ const avH339 = n => `<span class="av339" aria-hidden="true">${esc(FAM339.av(n))}
 
 /* ---------- Lectures par personne ---------- */
 { const g27 = V27.goal; V27.goal = function (year, reader) { return g27.call(V27, year, reader || who339()); }; }
+/* V4.19 : note, citations et relectures propres à chaque lecteur. Lecteur principal = champs habituels du livre (rating,
+   quotes338, reads338) ; les autres = b.perso419 = {nom: {rating, quotes338, reads338}} (mêmes formes). Champ à part, et non dans
+   readers27 : un appareil resté sur une ancienne version recopie perso419 sans y toucher, alors qu'il réécrit readers27. */
+const PK419 = ['rating', 'quotes338', 'reads338'];
+const plein419 = v => Array.isArray(v) ? v.length > 0 : !!v;
+const perso419 = (b, P) => (b.__v339 || !P || P === V27.me ? b : (b.perso419 || {})[P] || {});
+const note419 = (b, P) => +perso419(b, P || (b.__v339 ? '' : who339())).rating || 0;
+/* écrit {rating, quotes338, reads338} (ceux présents dans « o ») pour P ; une valeur vide est retirée */
+function setPerso419(b, P, o) {
+  const main = !P || P === V27.me, x = main ? b : Object.assign({}, (b.perso419 || {})[P]);
+  PK419.forEach(k => { if (!(k in o)) return; if (plein419(o[k]) || (main && k === 'rating')) x[k] = o[k]; else delete x[k]; });
+  if (main) return;
+  const A = Object.assign({}, b.perso419); if (Object.keys(x).length) A[P] = x; else delete A[P];
+  if (Object.keys(A).length) b.perso419 = A; else delete b.perso419;
+}
+/* vue du livre pour le lecteur actif (le livre lui-même pour le lecteur principal) */
+const vue419 = b => (!b || b.__v339 || !FAM339.on || FAM339.main() ? b : view339(b, who339()));
 /* vue d'un livre pour le lecteur P : les champs de lecture habituels portent ceux de P */
 function view339(b, P) {
   const r = (b.readers27 || {})[P] || {}, v = Object.assign({}, b, {__v339: P, readDate: r.date || '', page: r.page ?? null, readStart: r.start || null});
   if (b.status === 'Prêté') v.prevStatus = r.status || 'À lire'; else v.status = r.status || 'À lire';
+  const p = perso419(b, P); PK419.forEach(k => { if (Array.isArray(p[k])) v[k] = p[k].map(x => Object.assign({}, x)); else if (p[k]) v[k] = p[k]; else delete v[k]; });
   return v;
 }
 function back339(b, P, v) {
@@ -49,8 +67,9 @@ function back339(b, P, v) {
   const R = Object.assign({}, b.readers27 || {}), e = {status: st, date: v.readDate || '', page: v.page ?? null};
   if (v.readStart) e.start = v.readStart;
   if (st === 'À lire' && !e.date && !e.page && !e.start) delete R[P]; else R[P] = e;
-  /* les autres champs (citations, relectures, médiathèque V3.38…) restent ceux du livre */
-  const own = new Set(['__v339', 'status', 'prevStatus', 'readDate', 'page', 'readStart', 'readers27']);
+  setPerso419(b, P, Object.fromEntries(PK419.map(k => [k, v[k]])));
+  /* les autres champs (médiathèque, exemplaire V3.38…) restent ceux du livre */
+  const own = new Set(['__v339', 'status', 'prevStatus', 'readDate', 'page', 'readStart', 'readers27', 'perso419', ...PK419]);
   Object.keys(v).forEach(k => { if (!own.has(k)) b[k] = v[k]; }); Object.keys(b).forEach(k => { if (!own.has(k) && !(k in v)) delete b[k]; });
   if (Object.keys(R).length) b.readers27 = R; else delete b.readers27;
 }
@@ -65,7 +84,7 @@ function card339(b) {
     const head = html.replace(/<b>[^<]*<\/b>/, `<b class="rd339">${avH339(P)}<span data-no-i18n>${esc(P)}</span></b>`);
     const own = b.own339 && V27.readers.includes(b.own339) ? `<p class="hint own339">${esc(t339('Appartient à'))} ${avH339(b.own339)}<span data-no-i18n>${esc(b.own339)}</span></p>` : '';
     const row = `<div class="fam339" role="group" aria-label="${esc(t339('Lectures de la famille'))}">${V27.readers.filter(n => n !== P).map(n => { const s = stOf339(b, n);
-      return `<button type="button" class="famb339 s-${s === 'Lu' ? 'lu' : s === 'En cours' ? 'cours' : 'alire'}" data-who339="${esc(n)}" title="${esc(t339('Lire pour'))} ${esc(n)}">${avH339(n)}<span class="n339" data-no-i18n>${esc(n)}</span><small>${s === 'Lu' ? '✓ ' + esc(t339('Lu')) : s === 'En cours' ? '📖 ' + esc(t339('En cours')) : '—'}</small></button>`; }).join('')}</div>${own}`;
+      return `<button type="button" class="famb339 s-${s === 'Lu' ? 'lu' : s === 'En cours' ? 'cours' : 'alire'}" data-who339="${esc(n)}" title="${esc(t339('Lire pour'))} ${esc(n)}">${avH339(n)}<span class="n339" data-no-i18n>${esc(n)}</span><small>${s === 'Lu' ? '✓ ' + esc(t339('Lu')) : s === 'En cours' ? '📖 ' + esc(t339('En cours')) : '—'}${note419(b, n) ? ` <span class="nt419" role="img" aria-label="${note419(b, n)}/5">${'★'.repeat(note419(b, n))}</span>` : ''}</small></button>`; }).join('')}</div>${own}`;
     const i = head.indexOf('<dl class="rd327-info">'), j = i >= 0 ? i : head.lastIndexOf('</section>');
     return head.slice(0, j) + row + head.slice(j);
 }
@@ -180,7 +199,7 @@ function fam339() {
       ${i === 0 ? `<span class="hint main339">${esc(t339('principal'))}</span>` : `<label class="kid339"><input type="checkbox" data-kid339="${i}" ${FAM339.kid(n) ? 'checked' : ''}> ${esc(t339('enfant'))}</label><button type="button" class="btn s sm" data-rm339="${i}" aria-label="${esc(t339('Retirer'))} ${esc(n)}">✕</button>`}
       <div class="avg339" hidden>${AV339.map(a => `<button type="button" data-av339="${a}" aria-label="${a}">${a}</button>`).join('')}</div></div>`).join('')}</div>
     <div class="add339"><input class="fld" id="famNew339" maxlength="40" placeholder="${esc(t339('Prénom du nouveau lecteur'))}" aria-label="${esc(t339('Prénom du nouveau lecteur'))}" data-no-i18n><button type="button" class="btn p" id="famAdd339">＋ ${esc(t339('Ajouter'))}</button></div>
-    <p class="hint" id="famMsg339" role="status"></p>`;
+    <p class="hint" id="famMsg339" role="status"></p>${typeof reprise419 === 'function' ? reprise419() : ''}`;
   return w;
 }
 function refam339() { const o = $('#pFam339'); if (!o) return; const n = fam339(); o.replaceWith(n); const i = $('#pReaders27'); if (i) i.value = V27.readers.join(', '); head339(); }
@@ -194,6 +213,7 @@ async function rename339(oldN, newN) {
   const L = [];
   books.forEach(b => { let ch = false;
     if (b.readers27 && b.readers27[oldN]) { const r = Object.assign({}, b.readers27); r[newN] = r[oldN]; delete r[oldN]; b.readers27 = r; ch = true; }
+    if (b.perso419 && b.perso419[oldN]) { const r = Object.assign({}, b.perso419); r[newN] = r[oldN]; delete r[oldN]; b.perso419 = r; ch = true; }
     if (b.own339 === oldN) { b.own339 = newN; ch = true; }
     if (ch) { b.updatedAt = Date.now(); L.push(b); } });
   if (L.length) await DB.putMany('books', L);

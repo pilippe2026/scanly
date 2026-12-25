@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '4.18';
+const VERSION = '4.20';
 /* V3.61 : journal des erreurs, gardé sur cet appareil seulement (jamais envoyé ni synchronisé), lu dans Paramètres › Aide et à propos
    (js/112_v361.js). Placé ici pour noter aussi les erreurs du démarrage. Les clés et jetons sont masqués avant d'être écrits. */
 const LOG361 = {KEY: 'scanly_journal361', MAX: 60, list: null, busy: false,
@@ -228,12 +228,12 @@ function tip326(m, ms = 6000, key = '') {
   if (key) { try { if (localStorage.getItem(key)) return; } catch (e) {} }
   if (!MSG326.tips.some(x => x.m === m)) MSG326.tips.push({m, ms, key}); pump326();
 }
-/* V4.18 : une astuce ne couvre plus la barre du bas de la pièce 3D (#camBar) : elle s'affiche juste au-dessus */
+/* V4.20 : une astuce ne couvre plus la barre du bas de la pièce 3D (#camBar) : elle s'affiche juste au-dessus */
 function above418() {
   const t = $('#toast'), c = $('#camBar'); if (!t || !c || !$('#v-lib')?.classList.contains('on')) return;
   const r = c.getBoundingClientRect(); if (r.height && r.top > innerHeight / 2) t.style.bottom = Math.round(innerHeight - r.top + 10) + 'px';
 }
-/* V4.18 : prêts en retard : une fois par jour, ou dès qu'un nouveau prêt passe en retard (avant : à chaque ouverture). La pastille rouge de l'onglet reste. */
+/* V4.20 : prêts en retard : une fois par jour, ou dès qu'un nouveau prêt passe en retard (avant : à chaque ouverture). La pastille rouge de l'onglet reste. */
 function lateTip418(late) {
   const ids = late.map(b => b.id), old = lsGet418('scanly_late418', {}); if (old.d === today() && ids.every(id => (old.ids || []).includes(id))) return;
   try { localStorage.setItem('scanly_late418', JSON.stringify({d: today(), ids})); } catch (e) {}
@@ -795,16 +795,18 @@ Ouvrages : ${JSON.stringify(input)}`;
 /* V3.61 : le texte simplifié de chaque livre est gardé tant que sa fiche ne change pas (avant : refait à chaque lettre, plusieurs fois) */
 /* V3.72 : chaque mot est cherché séparément, dans n'importe quel ordre (« camus etranger »), avec le tome (« asterix 3 », « tome 3 », « t3 »),
    les étiquettes et les citations. Un nombre court doit être un mot entier : « 3 » ne doit pas trouver tous les ISBN qui contiennent un 3. */
+/* V4.19 : citations de toute la famille (recherche) */
+const quotes419 = b => b.perso419 ? [b, ...Object.values(b.perso419)].flatMap(p => (p && p.quotes338) || []) : b.quotes338 || [];
 const HAY361 = new WeakMap(), QN361 = {q: null, n: '', w: [], isbn: '', near: null, nb: -1, fz: new Map()};
 function matchQ(b, q) { if (!q) return true;
   if (QN361.q !== q) { const n = norm(q); Object.assign(QN361, {q, n, w: n.split(' ').filter(Boolean), near: null, fz: new Map(), isbn: /^[\d\s.–-]{8,}x?$/i.test(q.trim()) ? q.replace(/[^\dx]/gi, '').toLowerCase() : ''}); }
-  const raw = [b.title, b.author, b.series, b.volume ? 'tome ' + b.volume + ' t' + b.volume : '', b.publisher, b.genre, b.isbn, b.notes, b.loanTo, Array.isArray(b.tags) ? b.tags.join(' ') : '', (b.quotes338 || []).map(x => x.t).join(' ')].join(' '); let h = HAY361.get(b);
+  const raw = [b.title, b.author, b.series, b.volume ? 'tome ' + b.volume + ' t' + b.volume : '', b.publisher, b.genre, b.isbn, b.notes, b.loanTo, Array.isArray(b.tags) ? b.tags.join(' ') : '', quotes419(b).map(x => x.t).join(' ')].join(' '); let h = HAY361.get(b);
   if (!h || h.raw !== raw) HAY361.set(b, h = {raw, n: ' ' + norm(raw) + ini418(raw) + ' ', f: null, isbn: String(b.isbn || '').replace(/[^\dx]/gi, '').toLowerCase()});
   if (!QN361.n) return raw.toLowerCase().includes(q.trim().toLowerCase()); // coréen, etc. : pas de lettre latine à simplifier
   if (exact418(h)) return true;
   return near418() && fuzzy418(b, h); }
 function exact418(h) { return h.n.includes(QN361.n) || !!(QN361.isbn && h.isbn.includes(QN361.isbn)) || (QN361.w.length > 1 && QN361.w.every(w => h.n.includes(/^\d{1,4}$/.test(w) ? ' ' + w + ' ' : w))); }
-/* V4.18 : recherche tolérante.
+/* V4.20 : recherche tolérante.
    - initiales : « JK Rowling » trouve « J. K. Rowling » (les lettres seules qui se suivent sont aussi rangées collées) ;
    - faute de frappe : SEULEMENT si aucun livre ne correspond exactement, un mot de 4 lettres ou plus peut avoir 1 lettre fausse, en trop, oubliée
      ou inversée (2 à partir de 8 lettres), dans le titre, l'auteur, la série ou l'éditeur. Les nombres restent exacts. */

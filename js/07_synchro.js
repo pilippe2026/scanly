@@ -118,9 +118,11 @@ async function syncPush(force = false) {
     await pool(todo, 4, async k => { const data = imgs.get(k) || await imgData360(TAG + k); if (!data) throw new Error('image illisible sur cet appareil'); const bl = await gh('/git/blobs', 'POST', {content: data, encoding: 'utf-8'}); entries.push({path: IMGP + k + '.txt', mode: '100644', type: 'blob', sha: bl.sha}); n++; syncMsg(`<span class="spin"></span> Envoi des images ${n}/${todo.length}…`); });
     if (entries.length < todo.length) throw new Error('certaines images n\'ont pas pu être envoyées, réessaie');
     const cb = await gh('/git/blobs', 'POST', {content: JSON.stringify(core), encoding: 'utf-8'}); entries.push({path: DIR + '/core.json', mode: '100644', type: 'blob', sha: cb.sha});
+    if (typeof menage419 === 'function') entries.push(...menage419(tree, core, force)); // V4.19 : photos inutiles depuis 30 jours (js/133_v419.js)
     const nt = await gh('/git/trees', 'POST', {base_tree: h.tree, tree: entries});
     const date = new Date().toISOString(), cm = await gh('/git/commits', 'POST', {message: `SCANLY · ${SY.device} · ${date} · ${books.filter(b => !b.wish).length} livres`, tree: nt.sha, parents: [h.sha]});
     await gh('/git/refs/heads/' + SY.branch, 'PATCH', {sha: cm.sha, force: false});
+    if (typeof menageFait419 === 'function') menageFait419();
     SY.last = {sha: cm.sha, date, device: SY.device}; done359(rev); // V3.59 : une modification faite après l'instantané reste à envoyer
     syncMsg(`Envoyé : ${books.filter(b => !b.wish).length} livres, ${todo.length} nouvelle(s) image(s)`); toast('☁ Bibliothèque envoyée', 2500);
   } catch (e) { fail417(e); }
@@ -180,6 +182,7 @@ function merge3v311(b, l, r, st, key) { // key : nom du champ (V4.17 : listes fu
   const kb = K(b); if (kl === kb) return r; if (kr === kb) return l;
   if (key === 'readers27' && Array.isArray(l) && Array.isArray(r)) return readers417(b, l, r, st);
   if (LISTES417.has(key) && [l, r].every(a => a == null || Array.isArray(a))) return list417(b, l, r, key);
+  if (key === 'perso419') return perso3v419(b, l, r, st); // V4.19
   if (MG311.isObj(l) && MG311.isObj(r)) { const o = {}, bb = MG311.isObj(b) ? b : {};
     for (const k of new Set([...Object.keys(l), ...Object.keys(r)])) { const v = k === 'updatedAt' ? Math.max(+l[k] || 0, +r[k] || 0) || undefined : merge3v311(bb[k], l[k], r[k], st, k); if (v !== undefined) o[k] = v; } // date de modification : la plus récente, jamais un conflit
     return o; }
@@ -215,6 +218,14 @@ function readers417(B, L, R, st) {
   if (ren) st.conflicts++; // principal renommé des deux côtés : nom de cet appareil gardé
   L.forEach(x => { if (R.includes(x) || !had.includes(x)) add(x); }); R.forEach((x, i) => { if (!L.includes(x) && !had.includes(x) && !(ren && !i)) add(x); });
   return out;
+}
+/* V4.19 : note, citations et relectures des autres lecteurs (js/98_v339.js), champ par champ, même si un côté a tout retiré */
+function perso3v419(B, L, R, st) {
+  const o = {}, at = (a, P) => (a || {})[P] || {};
+  for (const P of new Set([...Object.keys(L || {}), ...Object.keys(R || {})])) { const x = {};
+    for (const k of new Set([...Object.keys(at(L, P)), ...Object.keys(at(R, P))])) { const v = merge3v311(at(B, P)[k], at(L, P)[k], at(R, P)[k], st, k); if (v !== undefined) x[k] = v; }
+    if (Object.keys(x).length) o[P] = x; }
+  return Object.keys(o).length ? o : undefined;
 }
 const JSON417 = ['readers27', 'goal27', 'contacts85', 'prof339']; // réglages rangés en texte JSON
 function settings417(B, L, R, st) {
@@ -300,7 +311,7 @@ function merge311Info() { let m = SY.merge311; if (!m) try { m = JSON.parse(loca
 /* V2.26 : un jeton « classique » (ghp_…) donne accès à TOUS les dépôts du compte : on le signale */
 const tokenWarn26 = () => /^gh[ops]_/.test(SY.token) ? '<br><b style="color:var(--ko)">⚠ Jeton « classique » : il donne accès à tous vos dépôts. Remplacez-le par un jeton « Fine-grained » limité au dépôt de données.</b>' : '';
 function bindSyncSettings() {
-  if (!$('#syOwner')) return; renderSyncInfo(); const pane = () => { if (typeof pane346 === 'function') pane346(); }; pane(); // V3.46 : QR code
+  if (!$('#syOwner')) return; renderSyncInfo(); const pane = () => { if (typeof pane346 === 'function') pane346(); if (typeof pane419 === 'function') pane419(); }; pane(); // V3.46 : QR code
   const save = () => { localStorage.setItem('scanly_gh_owner', $('#syOwner').value.trim()); localStorage.setItem('scanly_gh_repo', $('#syRepo').value.trim() || 'scanly-data');
     if ($('#syToken').value.trim()) localStorage.setItem('scanly_gh_token', $('#syToken').value.trim()); localStorage.setItem('scanly_device', $('#syDev').value.trim() || SY.device);
     localStorage.setItem('scanly_sync_auto', $('#syAuto').checked ? '1' : '0'); SY.branch = null; syncPill(); renderSyncInfo(); pane(); };

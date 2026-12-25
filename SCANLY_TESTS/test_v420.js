@@ -1,4 +1,4 @@
-// V4.18 : retouches d'écran – tableau de bord, astuce des prêts en retard, chiffres du catalogue, recherche tolérante, aide traduite, accessibilité, contraste.
+// V4.20 : retouches d'écran – tableau de bord, astuce des prêts en retard, chiffres du catalogue, recherche tolérante, aide traduite, accessibilité, contraste.
 const {start,check,failures}=require('./harness');const APP=process.argv[2],OUT=process.argv[3]||'';
 const seed=async page=>page.evaluate(async()=>{const c=await newCase('Test');
   const L=[['Harry Potter à l’école des sorciers','J. K. Rowling','Harry Potter',1],['Harry Potter et la chambre des secrets','J. K. Rowling','Harry Potter',2],['L’Étranger','Albert Camus','',''],['Le Seigneur des anneaux','J. R. R. Tolkien','',''],['Astérix le Gaulois','René Goscinny','Astérix',1],['Mary Poppins','P. L. Travers','',''],['Titre inconnu','','','']]
@@ -10,7 +10,7 @@ const seed=async page=>page.evaluate(async()=>{const c=await newCase('Test');
  for(const [name,opt] of [['iPhone',{viewport:{width:390,height:844},ctxOpts:{isMobile:true,hasTouch:true,deviceScaleFactor:2}}],['petit iPhone',{viewport:{width:320,height:568},ctxOpts:{isMobile:true,hasTouch:true,deviceScaleFactor:2}}],['PC',{viewport:{width:1440,height:900}}]]){
   console.log('— '+name);const tel=name!=='PC',T=await start(opt);const {page}=T;await T.open(APP,800);await seed(page);
   const shot=async k=>{if(OUT)await page.screenshot({path:`${OUT}_${name.replace(' ','')}_${k}.png`});};
-  check(await page.evaluate(()=>+VERSION>=4.18),'version ≥ 4.18');
+  check(await page.evaluate(()=>+VERSION>=4.20),'version ≥ 4.20');
   // tableau de bord
   const d=await page.evaluate(async()=>{setView('dash');await new Promise(r=>setTimeout(r,500));const v=$('#v-dash');$('.loans418').scrollIntoView({block:'center'});
     return {out:[...v.querySelectorAll('.dcard,.stat,.loans418 *')].filter(e=>e.getBoundingClientRect().right>innerWidth+.5).length,sw:v.scrollWidth-v.clientWidth,lab:$('#dashYear27').getAttribute('aria-label'),btn:!!$('.loans418 [data-ret]').offsetParent};});

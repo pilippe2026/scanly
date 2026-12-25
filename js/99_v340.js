@@ -192,7 +192,7 @@ const DEFIS340 = [
     const yrs = new Set(L.map(b => b.id));
     return Object.values(S).filter(g => g.length >= 3 && g.every(b => (typeof st327 === 'function' ? st327(b) : b.status) === 'Lu') && g.some(b => yrs.has(b.id))).length; }},
   {k: 'bulles', ic: '💬', t: 'Bulles', s: 'Lire 10 BD, mangas ou comics', n: 10, v: L => L.filter(bd340).length},
-  {k: 'critic', ic: '✍', t: 'Critique', s: 'Noter 5 livres lus dans l’année', n: 5, v: L => L.filter(b => b.rating).length}];
+  {k: 'critic', ic: '✍', t: 'Critique', s: 'Noter 5 livres lus dans l’année', n: 5, v: L => L.filter(b => note419(b)).length}];
 function score340(year) {
   const own = books.filter(b => !b.wish && !b.unknown), L = lus340(own, year);
   const D = typeof defisFor345 === 'function' ? defisFor345() : DEFIS340;   // V3.45 : défis selon l'âge du lecteur

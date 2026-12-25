@@ -122,7 +122,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target &&
 document.addEventListener('click', e => {
   const s = e.target && e.target.closest && e.target.closest('#bStars b'); if (!s || !$('#drawer.rd327')) return;
   const b = NAV.cur && books.find(x => x.id === NAV.cur); if (!b) return;
-  setTimeout(async () => { b.rating = $$('#bStars b.on').length; await saveBook(b); bookDirty = false; }, 0);
+  setTimeout(async () => { setPerso419(b, who339(), {rating: $$('#bStars b.on').length}); await saveBook(b); bookDirty = false; }, 0);
 });
 {
   ficheApres(function (idOrBook, isNew = false) {

@@ -424,7 +424,7 @@ function openAI() {
 }
 function catalog() {
   return books.filter(b => b.title).map(b => `[${b.id}] ` + [b.title, b.author, b.type, b.genre, b.series ? b.series + (b.volume ? ' T' + b.volume : '') : '', b.year, b.publisher,
-    b.wish ? 'SOUHAIT (non possédé)' : isLoaned(b) ? `prêté à ${b.loanTo || '?'}` : (b.status || 'À lire'), b.rating ? b.rating + '/5' : '', b.price ? b.price + '€' : '', b.caseId ? locOf(b) : 'non rangé'].map(x => x ?? '').join(' | ')).join('\n');
+    b.wish ? 'SOUHAIT (non possédé)' : isLoaned(b) ? `prêté à ${b.loanTo || '?'}` : (b.status || 'À lire'), note419(b) ? note419(b) + '/5' : '', b.price ? b.price + '€' : '', b.caseId ? locOf(b) : 'non rangé'].map(x => x ?? '').join(' | ')).join('\n');
 }
 async function ask(voice = false) {
   const q = $('#aiQ').value.trim(); if (!q) return; $('#aiQ').value = '';

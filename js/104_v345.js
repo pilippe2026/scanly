@@ -55,7 +55,7 @@ const DEFIS345 = {
     {k: 'kbd', ic: '💬', t: 'Bulles', s: 'Lis une BD ou un manga', n: 1, v: L => L.filter(bd340).length},
     {k: 'kser', ic: '🐉', t: 'La suite !', s: 'Lis 2 tomes de la même série', n: 2, v: L => ser345(L)},
     {k: 'kgen', ic: '🧭', t: 'Curieux', s: 'Lis 3 sortes d’histoires différentes', n: 3, v: L => gen345(L)},
-    {k: 'knote', ic: '😊', t: 'Mon avis', s: 'Donne une note à 3 livres', n: 3, v: L => L.filter(b => b.rating).length}],
+    {k: 'knote', ic: '😊', t: 'Mon avis', s: 'Donne une note à 3 livres', n: 3, v: L => L.filter(b => note419(b)).length}],
   teen: [
     {k: 'first', ic: '📖', t: 'Premier livre', s: 'Finis un livre cette année', n: 1, v: L => L.length},
     {k: 'month', ic: '🗓', t: 'Trois dans le mois', s: 'Finis 3 livres le même mois', n: 3, v: (L, o) => d340f('month')(L, o)},
@@ -64,7 +64,7 @@ const DEFIS345 = {
     {k: 'genres', ic: '🧭', t: 'Explorateur', s: 'Lis 4 genres différents', n: 4, v: L => gen345(L)},
     {k: 'bulles', ic: '💬', t: 'Bulles', s: 'Lis 10 BD, mangas ou comics', n: 10, v: L => L.filter(bd340).length},
     {k: 'pages', ic: '📄', t: 'Mille pages', s: 'Lis 1 000 pages dans l’année', n: 1000, v: L => L.reduce((s, b) => s + (Number(b.pages) || 0), 0)},
-    {k: 'critic', ic: '✍', t: 'Critique', s: 'Note 5 livres lus dans l’année', n: 5, v: L => L.filter(b => b.rating).length}]
+    {k: 'critic', ic: '✍', t: 'Critique', s: 'Note 5 livres lus dans l’année', n: 5, v: L => L.filter(b => note419(b)).length}]
 };
 function defisFor345(P) { const s = set345(P); return s === 'adult' ? DEFIS340 : DEFIS345[s]; }
 /* clé de mémoire des défis fêtés (le premier lecteur adulte garde la clé de la V3.40) */

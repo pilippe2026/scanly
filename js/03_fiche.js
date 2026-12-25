@@ -82,7 +82,7 @@ function openBookBase(idOrBook, isNew = false, nav = false) {
       ${loc ? `<div class="hint" style="margin-top:6px">${esc(loc.name)} · étagère ${b.row || 1}${b.position ? ' · position ' + b.position : ''}</div>` : ''}
       ${origDiff(b) ? `<div class="hint">Origine (photo) : ${esc(oc ? oc.name : 'non rangé')} · étagère ${b.orig.row} · position ${b.orig.position}</div>` : ''}
       ${b.description ? `<div class="desc" data-no-i18n>${esc(b.description).slice(0, 900)}${b.description.length > 900 ? '…' : ''}</div>` : ''}
-      <div class="stars" id="bStars" role="radiogroup" aria-label="Note">${[1, 2, 3, 4, 5].map(i => `<b data-r="${i}" role="radio" aria-checked="${(b.rating || 0) >= i}" class="${(b.rating || 0) >= i ? 'on' : ''}">${(b.rating || 0) >= i ? '★' : '☆'}</b>`).join('')}<span class="nr326"${b.rating ? ' hidden' : ''}>Pas encore noté</span></div>
+      <div class="stars" id="bStars" role="radiogroup" aria-label="Note">${[1, 2, 3, 4, 5].map(i => `<b data-r="${i}" role="radio" aria-checked="${note419(b) >= i}" class="${note419(b) >= i ? 'on' : ''}">${note419(b) >= i ? '★' : '☆'}</b>`).join('')}<span class="nr326"${note419(b) ? ' hidden' : ''}>Pas encore noté</span></div>
     </div></div>
     <div class="btns fiche-quick20">${b.wish && !isNew ? `<button class="btn g" id="bGot">Je l'ai acheté</button>` : ''}${!isNew ? `<button class="btn s" id="bLoc" title="Ouvre la pièce, zoome et met le livre en évidence">◎ Voir dans la pièce</button>` : ''}${!isNew && origDiff(b) ? `<button class="btn g" id="bOrig">↩ Remettre à sa place d'origine</button>` : ''}<button class="btn s" id="bFace">${b.faceOut ? 'Remettre sur la tranche' : 'Mettre en vitrine'}</button></div>
     ${sec20('info', 'Informations', `<label class="l">Titre</label><input class="fld" id="eTitle" value="${esc(b.title)}" placeholder="${b.unknown ? 'Titre à compléter' : ''}">
@@ -109,7 +109,7 @@ function openBookBase(idOrBook, isNew = false, nav = false) {
     `<div class="btns" style="padding:12px 18px;border-top:1px solid var(--line);margin:0"><button class="btn p" id="bSave">${isNew ? 'Ajouter à ma bibliothèque' : 'Enregistrer'}</button>${isNew ? '' : '<button class="btn del312" id="bDel">Supprimer</button>'}</div>`);
   initViewer(); renderNav(isNew ? null : b.id);
   $('#dBody').addEventListener('input', () => { bookDirty = true; }); $('#dBody').addEventListener('change', e => { if (e.target.closest('.fld')) bookDirty = true; });
-  let rating = b.rating || 0;
+  let rating = note419(b); // V4.19 : la note du lecteur actif
   $('#bStars').onclick = e => { const s = e.target.closest('b'); if (!s) return; rating = +s.dataset.r === rating ? 0 : +s.dataset.r; paintStars326(rating); };
   const read = async () => {
     if(b.wish)readWishFields18(b);
@@ -121,7 +121,7 @@ function openBookBase(idOrBook, isNew = false, nav = false) {
     Object.assign(b, {title: $('#eTitle').value.trim(), author: $('#eAuthor').value.trim(), series: $('#eSeries').value.trim(), volume: n($('#eVol').value), type: $('#eType').value,
       genre: (v => v === '__newGenre' ? '' : v)($('#eGenre').value.trim()), format323: $('#eFormat323') ? $('#eFormat323').value : (b.format323 || ''), publisher: $('#ePub').value.trim(), year: n($('#eYear').value), pages: n($('#ePages').value), dimH: dimOf313($('#eDimH')?.value), dimL: dimOf313($('#eDimL')?.value), dimE: dimOf313($('#eDimE')?.value), isbn: $('#eIsbn').value.trim(), price,
       status: $('#eStatus').value, caseId: cid, row: clamp(n($('#eRow').value) || 1, 1, 15), position: n($('#ePos').value), color: $('#eColor').value,
-      readDate: $('#eRead').value, loanTo: $('#eLoan').value.trim(), loanDate: $('#eLoanD').value, loanDue: $('#eLoanR').value, notes: $('#eNotes').value, rating});
+      readDate: $('#eRead').value, loanTo: $('#eLoan').value.trim(), loanDate: $('#eLoanD').value, loanDue: $('#eLoanR').value, notes: $('#eNotes').value}); setPerso419(b, who339(), {rating});
     const fmt = $('#eFmt').value; if (fmt !== 'photo') { const oldW = b.hU ? bookDims(b).w : null; if (b.hU && fmt) { delete b.hU; delete b.wU; } b.height = fmt || null;
       /* V2.24 : changer de format garde une épaisseur cohérente (série, sinon l'ancienne épaisseur limitée) */
       if (fmt) { const h = bookDims(b).h, ser = seriesSize24(b), w = ser ? ser.w : oldW; if (w) b.wU = Math.round(clamp(w, 6, Math.max(8, maxThick24(h, b)))); } }

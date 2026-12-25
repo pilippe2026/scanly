@@ -86,7 +86,7 @@ function sien378(s) {
   if (typeof books === 'undefined') return false;
   if (SIEN378.n !== books.length || Date.now() - SIEN378.t > 5000) { const re = /(?<!\p{L})(vous|votre|vos|\p{L}+ez|êtes)(?!\p{L})/iu, S = new Set();
     const add = x => { x = typeof x === 'string' ? x.trim() : ''; if (x && re.test(x)) S.add(x.slice(0, 40)); };
-    for (const b of books) { add(b.title); add(b.subtitle); add(b.series); add(b.author); add(b.publisher); add(b.notes); (b.quotes338 || []).forEach(q => add(q && (q.t || q.text))); }
+    for (const b of books) { add(b.title); add(b.subtitle); add(b.series); add(b.author); add(b.publisher); add(b.notes); quotes419(b).forEach(q => add(q && (q.t || q.text))); }
     cases.forEach(c => add(c.name)); SIEN378.L = [...S]; SIEN378.n = books.length; SIEN378.t = Date.now(); }
   return SIEN378.L.some(x => s.includes(x));
 }

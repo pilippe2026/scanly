@@ -1395,7 +1395,7 @@ html[data-mode29=dark] :is(.fab .f1,#dup83,.st362 .on,.grab53){background:#0B1F4
 /* V4.12 : livres loin de l'écran (js/127_v412.js) : ils gardent leur place mais ne coûtent plus rien au déplacement */
 #unit .book.far412,#unit .book.far412 *{visibility:hidden!important}
 
-/* V4.18 : tableau de bord jamais plus large que l'écran ; sur téléphone, chaque prêt est un petit bloc au lieu d'une ligne de 5 colonnes */
+/* V4.20 : tableau de bord jamais plus large que l'écran ; sur téléphone, chaque prêt est un petit bloc au lieu d'une ligne de 5 colonnes */
 .dgrid>*{min-width:0;overflow-wrap:anywhere}
 @media (max-width:600px){
   table.loans418,table.loans418 tbody{display:block}table.loans418 tr{display:flex;flex-wrap:wrap;gap:2px 14px;padding:10px 0;border-bottom:1px solid var(--line)}table.loans418 tr:first-child{display:none}table.loans418 tr:last-child{border-bottom:0}

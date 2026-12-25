@@ -19,7 +19,7 @@ mergeExtra();
 for(const [k,v] of Object.entries(D)){const n=k.replace(/’/g,"'");if(!D[n])D[n]=v;}
 /* V2.28: patterns with placeholders, e.g. "{0} livre(s) déplacé(s) vers {1}". */
 const reEsc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-/* V4.18 : « {0} livre(s) », « {0} étagère{1} »… ne valent que pour un NOMBRE (« 3 livres »). Avant, toute phrase contenant « livre » était
+/* V4.20 : « {0} livre(s) », « {0} étagère{1} »… ne valent que pour un NOMBRE (« 3 livres »). Avant, toute phrase contenant « livre » était
    traduite sur ce seul mot : « Ouvrir la fiche d'un book ». nb = le nom compté, NB418 = ce qui a le droit de le précéder. */
 const NB418=/^[^\p{L}\d]*(?:\p{L}{1,12}\s)?[\d\s.,/+–-]*\d[\d\s.,/]*$/u;
 const nb418=k=>{const m=k.match(/^(?:\{\d\})+ (livre|étagère|ouvrage|série|souhait|tome|coché|absent|cadre|photo)(?=[s({ ]|$)/);return m&&!/tome/.test(m[1])?new RegExp('\\s'+m[1]):null;};

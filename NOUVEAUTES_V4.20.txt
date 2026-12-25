@@ -1,4 +1,4 @@
-SCANIBOOK V4.18 – Retouches d'écran
+SCANIBOOK V4.20 – Retouches d'écran
 
 - Tableau de bord sur iPhone : la carte « Prêts en cours » ne déborde plus de l'écran. Chaque prêt est un petit bloc lisible (titre, à qui, dates, boutons).
 - Astuce « prêts en retard » : une fois par jour au plus, ou quand un nouveau prêt passe en retard. Elle s'affiche au-dessus de la barre du bas de la pièce, sans la couvrir. La pastille rouge de l'onglet reste.
