@@ -1,0 +1,10 @@
+SCANIBOOK V4.15 – Bords des livres d'après la couleur et les écritures
+
+- Le bord d'une tranche est cherché là où sa couleur s'arrête vraiment. Une ombre assombrit la couleur sans changer la teinte : elle ne trompe plus le détourage.
+- L'alignement des lettres d'un titre ou le côté d'une étiquette n'est plus pris pour le bord du livre : le titre n'est plus coupé.
+- Le bas et le haut sont suivis tant que la couleur et les deux côtés du livre continuent, y compris sous une étiquette.
+- La couverture du livre voisin ou un sillon noir pris dans le cadre est retiré.
+- « Détection automatique » part du cadre affiché : un cadre déjà bon n'est plus abîmé.
+- Pour les livres déjà enregistrés : Paramètres › Couvertures et tranches › « Redresser toutes les tranches photo » (point de restauration créé avant).
+
+Nouveau sujet dans l'aide « ? » : « Cadre qui coupe le titre ou l'étiquette ».
