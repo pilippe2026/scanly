@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '4.16';
+const VERSION = '4.17';
 /* V3.61 : journal des erreurs, gardé sur cet appareil seulement (jamais envoyé ni synchronisé), lu dans Paramètres › Aide et à propos
    (js/112_v361.js). Placé ici pour noter aussi les erreurs du démarrage. Les clés et jetons sont masqués avant d'être écrits. */
 const LOG361 = {KEY: 'scanly_journal361', MAX: 60, list: null, busy: false,
@@ -368,11 +368,13 @@ const DB = {
       s.count(r.h).onsuccess = e => { if (e.target.result) { IMG74.skipped++; return; } // même transaction : rien ne peut l'effacer entre-temps
         const bl = IMG74.blob.get(r.h), b = !bl && r.lazy74 ? dataURLToBlob(r.lazy74) : null; // effacée par le ménage mais encore en mémoire : réécrite
         if (bl) add({h: r.h, head: IMG74.head.get(r.h), blob: bl}); else if (b) add({h: r.h, head: b.head, blob: b.blob}); else if (r.lazy74 || IMGCACHE.has(r.h)) add({h: r.h, data: r.lazy74 || IMGCACHE.get(r.h)}); }; }); },
-  async putMany(st, a) { if (!a.length) return; const {rows, imgs} = await this.prep(st, a);
-    return this.tx(imgs.size ? [st, 'imgs'] : st, 'readwrite', t => { this.writeImgs(t, imgs); const s = t.objectStore(st); rows.forEach(o => s.put(o)); }); },
+  /* V4.17 : une écriture refusée (plus de place…) n'est plus muette : lost417 prévient et garde de quoi réessayer (js/131_v417.js) */
+  async putMany(st, a) { if (!a.length) return;
+    try { const {rows, imgs} = await this.prep(st, a), r = await this.tx(imgs.size ? [st, 'imgs'] : st, 'readwrite', t => { this.writeImgs(t, imgs); const s = t.objectStore(st); rows.forEach(o => s.put(o)); }); kept417(st, a.map(o => o.id)); return r; }
+    catch (e) { lost417(e, st, a); throw e; } },
   put(st, o) { return this.putMany(st, [o]); },
-  del(st, id) { return this.run(st, 'readwrite', s => s.delete(id)); },
-  delMany(st, ids) { return this.run(st, 'readwrite', s => { ids.forEach(id => s.delete(id)); }); },
+  del(st, id) { return this.delMany(st, [id]); },
+  async delMany(st, ids) { try { await this.run(st, 'readwrite', s => { ids.forEach(id => s.delete(id)); }); kept417(st, ids); } catch (e) { lost417(e, st, null, ids); throw e; } },
   clear(st) { return this.run(st, 'readwrite', s => s.clear()); },
   /* remplace TOUTE la bibliothèque en une seule transaction : en cas de coupure, rien n'est à moitié écrit */
   /* V3.59 : guard() est appelé juste avant d'écrire, sans aucune attente entre les deux ; false = on n'écrit rien et on renvoie false */
