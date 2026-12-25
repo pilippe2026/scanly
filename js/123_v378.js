@@ -31,7 +31,7 @@ const ER378 = new Set(('touchez vérifiez glissez ajoutez photographiez cliquez 
   'jouez gagnez donnez terminez quittez rechargez téléchargez désactivez vérifiez sauvegardez restaurez signalez masquez réglez abandonnez coupez élevez éloignez conservez regardez patientez marquez').split(' '));
 /* noms féminins après « votre » ; devant une voyelle « ton » de toute façon. Nom inconnu : la phrase n'est pas convertie. */
 const F378 = new Set(('bibliothèque clé liste note messagerie photo collection couverture question réponse pile confirmation version responsabilité carte famille série tranche tablette voix prochaine première dernière lecture ' +
-  'langue région page main caméra position sauvegarde clef recherche sélection').split(' '));
+  'langue région page main caméra position sauvegarde clef recherche sélection modification').split(' '));
 const M378 = new Set(('dépôt objectif appareil nom dernier prénom premier petit choix usage pc catalogue profil livre prix navigateur serveur mac téléphone iphone ipad ordinateur code parent compte jeton meuble ' +
   'âge classement mot pays écran avis goût rang attention accord étagère image adresse autre envie histoire étoile enfant bibliothécaire').split(' '));
 const VOY378 = /^[aeiouyhâàéèêîïôûœ]/i, L378 = "[\\p{L}]", maj378 = (m, r) => (m[0] !== m[0].toLowerCase() ? r[0].toUpperCase() + r.slice(1) : r);

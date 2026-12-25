@@ -84,6 +84,10 @@ const {start,check,failures}=require('./harness');const fakeGH=require('./fakegi
  // l'autre appareil récupère sans perdre d'image
  let e=await run(B,'syncPull');const nb=()=>B.page.evaluate(async()=>{const n=[];for(const b of books){const d=b.cover&&await imgData360(b.cover);n.push(!!(d&&d.length>600));}return n.filter(Boolean).length+'/'+n.length;});
  check(!e&&await nb()==='4/4','l’autre appareil récupère : toutes les couvertures sont là',e||await nb());
+ // deux appareils modifiés en même temps : citations et notes de chacun réunies
+ const mg=await A.page.evaluate(()=>{const c=p=>({books:[{id:'z',title:'Z',...(p?{perso419:p}:{})}],cases:[],imports:[],trash:[],settings:{}}),q=t=>({t}),m=(b,l,r)=>JSON.stringify(mergeCore311(c(b),c(l),c(r)).core.books[0].perso419);
+  return [m({L:{quotes338:[q('a')]}},{L:{rating:3,quotes338:[q('a'),q('b')]}},{L:{quotes338:[q('a'),q('c')]},T:{rating:5}}),m({L:{quotes338:[q('a')]}},null,{L:{quotes338:[q('a'),q('c')]}}),m(null,{L:{rating:1}},{T:{rating:2}})];});
+ check(mg[0]==='{"L":{"rating":3,"quotes338":[{"t":"a"},{"t":"b"},{"t":"c"}]},"T":{"rating":5}}'&&mg[1]==='{"L":{"quotes338":[{"t":"c"}]}}'&&mg[2]==='{"L":{"rating":1},"T":{"rating":2}}','fusion entre appareils : rien de perdu pour aucun lecteur',mg.join(' '));
  // livre dans la corbeille : sa photo sert encore
  await A.page.evaluate(()=>deleteBooks(['l3'],'test',false));await run(A,'syncPush');
  check(await A.page.evaluate(async()=>{const h=await headInfo(),{core}=await snapshot();return inutiles419(await gh(`/git/trees/${h.tree}?recursive=1`),core).length;})===0,'livre dans la corbeille : photo gardée');

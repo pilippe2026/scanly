@@ -61,6 +61,7 @@ function done359(rev) { SY.dirty = SY.rev !== rev; if (SY.dirty) pushLater359();
 /* Remplace la bibliothèque par « target » en gardant ce qui a été modifié depuis « base » (instantané de cet appareil
    au début de la récupération, quand SY.rev valait « rev »). Renvoie {ok, edited, rev}. */
 async function applyKeep359(target, imgs, base, rev, why) {
+  await free417(); // V4.17 : synchronisation au retour dans l'application : jamais sous les doigts (fiche ou fenêtre ouverte, saisie…)
   let edited = false;
   for (let i = 0; i < 10; i++) {
     const r = await applyCore311(intern(target, imgs), i ? '' : why, () => SY.rev === rev);
@@ -94,6 +95,7 @@ async function snapshot() {
 async function headInfo() { // dernier envoi présent sur GitHub
   if (!SY.branch) { const rp = await gh(''); SY.branch = rp.default_branch || 'main'; SY.private = rp.private; }
   let ref; try { ref = await gh('/git/ref/heads/' + SY.branch); } catch (e) { if (e.status === 409 || e.status === 404) return {empty: true}; throw e; }
+  SY.seen = Date.now(); // V4.17 : dernière vérification (retour dans l'application)
   const c = await gh('/git/commits/' + ref.object.sha), m = /SCANLY · (.+?) · (\S+)/.exec(c.message || '');
   return {sha: ref.object.sha, tree: c.tree.sha, device: m ? m[1] : '?', date: m ? m[2] : c.committer?.date, hasData: !!m};
 }
@@ -123,11 +125,11 @@ async function syncPush(force = false) {
     if (typeof menageFait419 === 'function') menageFait419();
     SY.last = {sha: cm.sha, date, device: SY.device}; done359(rev); // V3.59 : une modification faite après l'instantané reste à envoyer
     syncMsg(`Envoyé : ${books.filter(b => !b.wish).length} livres, ${todo.length} nouvelle(s) image(s)`); toast('☁ Bibliothèque envoyée', 2500);
-  } catch (e) { SY.err = e.message; syncMsg('⚠ ' + esc(e.message)); toast('Synchronisation : ' + e.message, 6000); }
+  } catch (e) { fail417(e); }
   SHA359.clear(); SY.busy = false; syncPill(); renderSyncInfo();
 }
 async function syncPull(h) {
-  if (!syncOn() || SY.busy) return; SY.busy = true; SY.err = ''; syncPill(); syncMsg('<span class="spin"></span> Récupération…');
+  if (!syncOn() || SY.busy || (LOST417.q.size && !await ready417()) || SY.busy) return; SY.busy = true; SY.err = ''; syncPill(); syncMsg('<span class="spin"></span> Récupération…');
   try {
     const {core: before, imgs: local, rev} = await snapshot(); // V3.59 : état de départ ; toutes ses images (couvertures comprises) sont réutilisées
     h = h || await headInfo(); if (!h.hasData) throw new Error('aucune bibliothèque sur GitHub pour l\'instant : fais d\'abord « Envoyer » depuis l\'appareil principal');
@@ -141,7 +143,7 @@ async function syncPull(h) {
     SY.last = {sha: h.sha, date: h.date, device: h.device};
     if (res.edited) { SY.dirty = true; pushLater359(); } else done359(res.rev);
     syncMsg(`Récupéré : ${books.filter(b => !b.wish).length} livres (envoyés depuis ${esc(h.device)})`); toast(`☁ Bibliothèque récupérée depuis ${h.device}`, 3500);
-  } catch (e) { SY.err = e.message; syncMsg('⚠ ' + esc(e.message)); toast('Synchronisation : ' + e.message, 6000); }
+  } catch (e) { fail417(e); }
   SHA359.clear(); SY.busy = false; syncPill(); renderSyncInfo();
 }
 /* V3.11 : écrit une bibliothèque complète (déjà « internée ») sur cet appareil, après un point de restauration */
@@ -175,11 +177,14 @@ const MG311 = {
   key: v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, kk) => (o[kk] = x[kk], o), {}) : x),
   isObj: v => v && typeof v === 'object' && !Array.isArray(v)
 };
-function merge3v311(b, l, r, st) {
+function merge3v311(b, l, r, st, key) { // key : nom du champ (V4.17 : listes fusionnées élément par élément)
   const K = MG311.key, kl = K(l), kr = K(r); if (kl === kr) return l;
   const kb = K(b); if (kl === kb) return r; if (kr === kb) return l;
+  if (key === 'readers27' && Array.isArray(l) && Array.isArray(r)) return readers417(b, l, r, st);
+  if (LISTES417.has(key) && [l, r].every(a => a == null || Array.isArray(a))) return list417(b, l, r, key);
+  if (key === 'perso419') return perso3v419(b, l, r, st); // V4.19
   if (MG311.isObj(l) && MG311.isObj(r)) { const o = {}, bb = MG311.isObj(b) ? b : {};
-    for (const k of new Set([...Object.keys(l), ...Object.keys(r)])) { const v = k === 'updatedAt' ? Math.max(+l[k] || 0, +r[k] || 0) || undefined : merge3v311(bb[k], l[k], r[k], st); if (v !== undefined) o[k] = v; } // date de modification : la plus récente, jamais un conflit
+    for (const k of new Set([...Object.keys(l), ...Object.keys(r)])) { const v = k === 'updatedAt' ? Math.max(+l[k] || 0, +r[k] || 0) || undefined : merge3v311(bb[k], l[k], r[k], st, k); if (v !== undefined) o[k] = v; } // date de modification : la plus récente, jamais un conflit
     return o; }
   st.conflicts++; return l;
 }
@@ -194,12 +199,46 @@ function mergeList311(B, L, R, st, name) {
   }
   return out;
 }
+/* V4.17 : listes et réglages fusionnés élément par élément. Avant, une étiquette, une citation, une relecture, un contact ou un
+   lecteur ajouté sur chacun des deux appareils : la liste ENTIÈRE de l'un remplaçait celle de l'autre, sans message.
+   LISTES417 : champs-listes reconnus par leur nom, à n'importe quelle profondeur d'une fiche. Ne pas y mettre une liste dont
+   l'ordre ou la longueur compte (coordonnées d'un cadre…). Un élément ajouté d'un côté est gardé ; retiré d'un côté, il est retiré. */
+const LISTES417 = new Set(['tags', 'quotes338', 'reads338', 'dupOK72', 'reco85', 'types', 'genres323']);
+function list417(B, L, R, key) {
+  const by = a => { const n = {}, m = new Map(); (a || []).forEach(x => { const k = MG311.key(x); n[k] = (n[k] || 0) + 1; m.set(k + '#' + n[k], x); }); return m; }; // deux éléments identiques restent deux
+  const b = by(Array.isArray(B) ? B : []), l = by(L), r = by(R), out = [];
+  l.forEach((x, k) => { if (r.has(k) || !b.has(k)) out.push(x); }); r.forEach((x, k) => { if (!l.has(k) && !b.has(k)) out.push(x); });
+  if (key === 'reads338') out.sort((x, y) => String(x.e || '').localeCompare(String(y.e || '')));
+  return out.length ? out : undefined;
+}
+/* lecteurs : le premier est le principal (ses lectures sont les champs du livre), il ne doit jamais changer par accident */
+function readers417(B, L, R, st) {
+  const b = Array.isArray(B) ? B : null, def = a => a.length === 1 && a[0] === 'Moi'; if (!b && def(L)) return R; if (!b && def(R)) return L;
+  const ren = b && L[0] !== b[0] && R[0] !== b[0] && L[0] !== R[0], had = b || [], out = [b && L[0] === b[0] ? R[0] : L[0]], add = x => { if (!out.includes(x)) out.push(x); };
+  if (ren) st.conflicts++; // principal renommé des deux côtés : nom de cet appareil gardé
+  L.forEach(x => { if (R.includes(x) || !had.includes(x)) add(x); }); R.forEach((x, i) => { if (!L.includes(x) && !had.includes(x) && !(ren && !i)) add(x); });
+  return out;
+}
+/* V4.19 : note, citations et relectures des autres lecteurs (js/98_v339.js), champ par champ, même si un côté a tout retiré */
+function perso3v419(B, L, R, st) {
+  const o = {}, at = (a, P) => (a || {})[P] || {};
+  for (const P of new Set([...Object.keys(L || {}), ...Object.keys(R || {})])) { const x = {};
+    for (const k of new Set([...Object.keys(at(L, P)), ...Object.keys(at(R, P))])) { const v = merge3v311(at(B, P)[k], at(L, P)[k], at(R, P)[k], st, k); if (v !== undefined) x[k] = v; }
+    if (Object.keys(x).length) o[P] = x; }
+  return Object.keys(o).length ? o : undefined;
+}
+const JSON417 = ['readers27', 'goal27', 'contacts85', 'prof339']; // réglages rangés en texte JSON
+function settings417(B, L, R, st) {
+  const open = s => { const o = {...(s || {})}; for (const k of Object.keys(o)) if (o[k] == null) delete o[k]; // jamais réglé ici : ne doit pas effacer l'autre
+    JSON417.forEach(k => { if (typeof o[k] === 'string') try { o[k] = JSON.parse(o[k]); } catch (e) { delete o[k]; } }); return o; };
+  const m = merge3v311(open(B), open(L), open(R), st) || {}; JSON417.forEach(k => { if (m[k] != null) m[k] = JSON.stringify(m[k]); }); return m;
+}
 function mergeCore311(B, L, R) {
   const st = {conflicts: 0, fromRemote: 0, both: 0, addLocal: 0, addRemote: 0, delLocal: 0, delRemote: 0, newBooks: 0}; B = B || {};
   const M = {...L};
   for (const k of ['books', 'cases', 'imports', 'trash']) M[k] = mergeList311(B[k], L[k], R[k], st, k);
   M.seriesMeta = merge3v311(B.seriesMeta, L.seriesMeta, R.seriesMeta, st);
-  M.settings = merge3v311(B.settings, L.settings, R.settings, st);
+  M.settings = settings417(B.settings, L.settings, R.settings, st);
   return {core: M, st};
 }
 async function readCore311(sha) { // core.json d'un envoi (commit) donné
@@ -208,7 +247,7 @@ async function readCore311(sha) { // core.json d'un envoi (commit) donné
   return {core: JSON.parse(utf8b64((await gh('/git/blobs/' + map.get(DIR + '/core.json'))).content)), map};
 }
 async function syncMerge(h) {
-  if (!syncOn() || SY.busy) return; SY.busy = true; SY.err = ''; syncPill(); syncMsg('<span class="spin"></span> Fusion des deux versions…');
+  if (!syncOn() || SY.busy || (LOST417.q.size && !await ready417()) || SY.busy) return; SY.busy = true; SY.err = ''; syncPill(); syncMsg('<span class="spin"></span> Fusion des deux versions…');
   let ok = false;
   try {
     h = h || await headInfo();
@@ -229,10 +268,10 @@ async function syncMerge(h) {
     if (st.delLocal + st.delRemote) parts.push(T28(`${st.delLocal + st.delRemote} suppression(s)`));
     if (st.conflicts) parts.push(T28(`${st.conflicts} champ(s) changé(s) des deux côtés : valeur de cet appareil gardée`));
     toast('☁ ' + T28('Versions fusionnées') + (parts.length ? ' : ' + parts.join(' · ') : ''), 6000);
-  } catch (e) { SY.err = e.message; syncMsg('⚠ ' + esc(e.message)); toast('Synchronisation : ' + e.message, 6000); }
+  } catch (e) { fail417(e); }
   SHA359.clear(); SY.busy = false; syncPill(); renderSyncInfo();
   if (ok) { SY.dirty = true; await syncPush(); } // la fusion part tout de suite ; si un autre appareil a encore envoyé entre-temps, on fusionne de nouveau (V3.59)
-  else if (h && h.sha) syncConflictChoice(h); // en cas d'échec, l'ancien choix manuel reste possible
+  else if (h && h.sha && !RS417.auto) syncConflictChoice(h); // en cas d'échec, l'ancien choix manuel reste possible
 }
 function syncConflict(h) { return syncMerge(h); }
 function syncConflictChoice(h) {
