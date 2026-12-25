@@ -168,10 +168,14 @@ async function keep72(id, el) {
 }
 const SKIP72 = new Set(['id', 'caseId', 'row', 'position', 'orig', 'gapAfter', 'reviewValidated', 'dupOK72', 'updatedAt', 'faceOut', 'trashBatch', 'deletedAt', 'trashLabel', 'previousSpine18']);
 const empty72 = v => v == null || v === '' || (Array.isArray(v) && !v.length);
+const union419 = (a, b) => { const k = new Set(), out = []; for (const x of [...(a || []), ...(b || [])]) { const j = JSON.stringify(x); if (!k.has(j)) { k.add(j); out.push({...x}); } } return out; };
 function mergeInto72(base, others) { // complète la fiche gardée sans rien écraser
   for (const o of others) for (const k of Object.keys(o)) {
     if (SKIP72.has(k)) continue;
     if (k === 'rating') { base.rating = Math.max(+base.rating || 0, +o.rating || 0) || base.rating; continue; }
+    if (k === 'quotes338' || k === 'reads338') { base[k] = union419(base[k], o[k]); continue; } // V4.19 : citations et relectures des deux fiches
+    if (k === 'perso419') { for (const P of Object.keys(o[k] || {})) { const x = (base[k] || {})[P] || {}, y = o[k][P] || {};
+      base[k] = {...base[k], [P]: Object.fromEntries(Object.entries({rating: Math.max(+x.rating || 0, +y.rating || 0), quotes338: union419(x.quotes338, y.quotes338), reads338: union419(x.reads338, y.reads338)}).filter(e => plein419(e[1])))}; } continue; }
     if (k === 'notes' && o.notes && base.notes && textNorm18(o.notes) !== textNorm18(base.notes) && !String(base.notes).includes(o.notes)) { base.notes = base.notes + '\n' + o.notes; continue; }
     if (k === 'spineImg' && !base.spineImg && o.spineImg) { for (const s of spineFields18) if (o[s] != null) base[s] = JSON.parse(JSON.stringify(o[s])); continue; }
     if (empty72(base[k]) && !empty72(o[k])) base[k] = JSON.parse(JSON.stringify(o[k]));

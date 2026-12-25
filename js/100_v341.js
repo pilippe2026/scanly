@@ -107,7 +107,7 @@ function skip341(it, own, hid, inSeries) {
 }
 
 /* ---------- les lignes ---------- */
-const w341 = b => 1 + ((b.status === 'Lu' || b.readAt) ? 1 : 0) + ((+b.rating || 0) >= 4 ? 1 : 0);
+const w341 = b => 1 + ((b.status === 'Lu' || b.readAt) ? 1 : 0) + (note419(b) >= 4 ? 1 : 0);
 function plan341() {
   const lib = sources378(books.filter(b => !b.wish && !b.lib338 && b.title)), rows = [];
   if (!lib.length) return defaut378(rows);

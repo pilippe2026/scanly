@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '4.17';
+const VERSION = '4.19';
 /* V3.61 : journal des erreurs, gardé sur cet appareil seulement (jamais envoyé ni synchronisé), lu dans Paramètres › Aide et à propos
    (js/112_v361.js). Placé ici pour noter aussi les erreurs du démarrage. Les clés et jetons sont masqués avant d'être écrits. */
 const LOG361 = {KEY: 'scanly_journal361', MAX: 60, list: null, busy: false,
@@ -783,10 +783,12 @@ Ouvrages : ${JSON.stringify(input)}`;
 /* V3.61 : le texte simplifié de chaque livre est gardé tant que sa fiche ne change pas (avant : refait à chaque lettre, plusieurs fois) */
 /* V3.72 : chaque mot est cherché séparément, dans n'importe quel ordre (« camus etranger »), avec le tome (« asterix 3 », « tome 3 », « t3 »),
    les étiquettes et les citations. Un nombre court doit être un mot entier : « 3 » ne doit pas trouver tous les ISBN qui contiennent un 3. */
+/* V4.19 : citations de toute la famille (recherche) */
+const quotes419 = b => b.perso419 ? [b, ...Object.values(b.perso419)].flatMap(p => (p && p.quotes338) || []) : b.quotes338 || [];
 const HAY361 = new WeakMap(), QN361 = {q: null, n: '', w: [], isbn: ''};
 function matchQ(b, q) { if (!q) return true;
   if (QN361.q !== q) { const n = norm(q); Object.assign(QN361, {q, n, w: n.split(' ').filter(Boolean), isbn: /^[\d\s.–-]{8,}x?$/i.test(q.trim()) ? q.replace(/[^\dx]/gi, '').toLowerCase() : ''}); }
-  const raw = [b.title, b.author, b.series, b.volume ? 'tome ' + b.volume + ' t' + b.volume : '', b.publisher, b.genre, b.isbn, b.notes, b.loanTo, Array.isArray(b.tags) ? b.tags.join(' ') : '', (b.quotes338 || []).map(x => x.t).join(' ')].join(' '); let h = HAY361.get(b);
+  const raw = [b.title, b.author, b.series, b.volume ? 'tome ' + b.volume + ' t' + b.volume : '', b.publisher, b.genre, b.isbn, b.notes, b.loanTo, Array.isArray(b.tags) ? b.tags.join(' ') : '', quotes419(b).map(x => x.t).join(' ')].join(' '); let h = HAY361.get(b);
   if (!h || h.raw !== raw) HAY361.set(b, h = {raw, n: ' ' + norm(raw) + ' ', isbn: String(b.isbn || '').replace(/[^\dx]/gi, '').toLowerCase()});
   if (!QN361.n) return raw.toLowerCase().includes(q.trim().toLowerCase()); // coréen, etc. : pas de lettre latine à simplifier
   if (h.n.includes(QN361.n) || (QN361.isbn && h.isbn.includes(QN361.isbn))) return true;

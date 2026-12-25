@@ -1,0 +1,9 @@
+SCANIBOOK V4.19 – À chacun sa lecture
+
+- Note, citations et relectures : chaque lecteur de la famille a les siennes. La fiche, « Mes lectures », le catalogue, le tri par note et les défis montrent celles du lecteur choisi en haut de l'écran.
+- Dans la fiche, « Notes et citations de la famille » montre celles des autres. « C'est à moi » reprend une note, une relecture ou une citation enregistrée au nom de quelqu'un d'autre.
+- Rien de ce qui a été saisi avant n'est effacé : tout est gardé au nom du lecteur principal. Paramètres > Famille et âge propose de rendre d'un coup à une personne les livres qu'elle est seule à avoir lus.
+- Doublons fusionnés : les citations et les relectures des deux fiches sont réunies.
+- Synchronisation : les photos dont plus aucun livre ne se sert quittent le rangement en ligne après 30 jours, ou tout de suite avec « Effacer les photos inutiles en ligne » (Paramètres > Sauvegarde et synchronisation). L'historique GitHub en garde une copie.
+
+Avec un seul lecteur, rien ne change dans les fiches.
