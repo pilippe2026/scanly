@@ -70,8 +70,9 @@ const {start,check,failures}=require('./harness');const fakeGH=require('./fakegi
  const menage=async()=>{
  console.log('— Ménage des photos en ligne (dépôt simulé)');
  const gh=fakeGH(),A=await start(),B=await start({viewport:{width:390,height:844}});for(const T of [A,B]){T.st.github=gh;await T.open(APP,300);}
- for(const [T,d] of [[A,'PC'],[B,'iPhone']])await T.page.evaluate(d=>{localStorage.setItem('scanly_gh_owner','moi');localStorage.setItem('scanly_gh_token','t');localStorage.setItem('scanly_sync_auto','0');localStorage.setItem('scanly_device',d);SY.branch=null;},d);
- const run=(T,f)=>T.page.evaluate(async f=>{await window[f]();for(let i=0;i<200&&SY.busy;i++)await new Promise(r=>setTimeout(r,50));return SY.err;},f);
+ for(const [T,d] of [[A,'PC'],[B,'iPhone']])await T.page.evaluate(d=>{localStorage.setItem('scanly_gh_owner','moi');localStorage.setItem('scanly_gh_token','t');localStorage.setItem('scanly_sync_auto','0');localStorage.setItem('scanly_device',d);SY.branch=null;
+  gen321=async()=>{throw new Error('test : pas de tranche dessinée');};},d); // les tranches dessinées en arrière-plan sont aussi des photos : elles fausseraient les comptes
+ const run=(T,f)=>T.page.evaluate(async f=>{for(let i=0;i<200&&SY.busy;i++)await new Promise(r=>setTimeout(r,50));await window[f]();for(let i=0;i<200&&SY.busy;i++)await new Promise(r=>setTimeout(r,50));return SY.err;},f);
  const online=()=>A.page.evaluate(async()=>{const h=await headInfo(),t=await gh(`/git/trees/${h.tree}?recursive=1`);return t.tree.filter(x=>x.path.startsWith(IMGP)).length;});
  const mk=(T,id,k)=>T.page.evaluate(async([id,k])=>{const cv=document.createElement('canvas');cv.width=200;cv.height=300;const x=cv.getContext('2d');for(let i=0;i<30;i++){x.fillStyle=`hsl(${k*37+i*40},60%,50%)`;x.fillRect(i*7,i*9+k,60,40);}
    const o=books.find(b=>b.id===id),b=o||newBook({id,title:id,author:'A'});b.cover=cv.toDataURL('image/jpeg',.8);if(!o)books.push(b);await saveBook(b);},[id,k]);
@@ -98,9 +99,9 @@ const {start,check,failures}=require('./harness');const fakeGH=require('./fakegi
   if(OUT&&ok)await A.page.screenshot({path:`${OUT}_menage.png`});
   await A.page.evaluate(ok=>{document.querySelector(`#ask312 [data-a="${ok?1:0}"]`).click();},ok);
   await A.page.waitForFunction(()=>!SY.busy);return t;};
- let t=await ask(false);check(/: 2 \(/.test(t)&&await online()===n0,'2 photos annoncées ; réponse « non » : rien n’est effacé',t.slice(0,90));
+ let t=await ask(false);check(/: 2 \(/.test(t)&&await online()===n0,'2 photos annoncées ; réponse « non » : rien n’est effacé',t.slice(0,90)+' '+n0+' → '+await online());
  await ask(true);check(await online()===n0-2,'réponse « oui » : les 2 photos sont retirées, les autres restent',`${n0} → ${await online()}`);
- e=await run(B,'syncPull');check(!e&&await nb()==='3/3','l’autre appareil suit sans erreur',e||await nb());
+ e=await run(B,'syncPull');{const v=await nb();check(!e&&v==='3/3','l’autre appareil suit sans erreur'+(e?' ('+e+')':''),v);}
  // un appareil qui se sert encore d'une photo effacée en ligne la renvoie
  await B.page.evaluate(async()=>{const s=await snapshot();window.vieux=[...collectRefs(s.core.books,new Set())];});
  const parti=await A.page.evaluate(async()=>{const r=await gh('/git/ref/heads/main'),c=await gh('/git/commits/'+r.object.sha),t=await gh('/git/trees/'+c.tree.sha),x=t.tree.find(x=>x.path.startsWith(IMGP));
