@@ -73,12 +73,13 @@ if (typeof themes51 === 'function') {
     if (all.some(p => p.knav329)) return T;
     const th = T.find(t => t.k === 'start') || T[0];
     const more = async () => { if (typeof tabs51 === 'function' && tabs51()) { openMore325(); await new Promise(r => setTimeout(r, 300)); } };
-    th.topics.unshift({knav329: true, v: ['3.29', '3.53'], t: 'Se repérer : une seule navigation', s: 'Onglets du bas, vues en haut, bouton Ajouter',
+    th.topics.unshift({knav329: true, v: ['3.29', '3.53', '4.31'], t: 'Se repérer : une seule navigation', s: 'Onglets du bas, vues en haut, bouton Ajouter',
       kw: 'navigation onglets menu vues liste catalogue series plus ajouter lectures prets souhaits tableau bord verifier cadrage',
       steps: [
         {x: 'Sur iPhone, cinq onglets en bas : Bibliothèque, Lectures, Ajouter, Prêts et emprunts, et « Plus ».', sel: ['#tabs29', '#viewSeg']},
+        {x: 'iPhone couché : « Ajouter » (doré) et « Plus » sont en haut à droite. La petite flèche ▾, en haut au milieu, ouvre les vues.', sel: ['#hMenu', '#tabs29 [data-tab="more"]', '#viewSeg .b355[data-n355="more"]']},
         {x: 'Dans Bibliothèque, choisissez la vue en haut : Pièce 3D, Catalogue, Liste ou Séries. Sur iPhone, la Liste s’affiche en cartes (couverture, titre, auteur, statut).', sel: '#viewSeg'},
-        {x: '« Plus » regroupe Suggestions, Souhaits, Tableau de bord, À vérifier, Sauvegarder et Paramètres.', prep: more, sel: ['#mbox .more325', '#tabs29 [data-tab="more"]', '#viewSeg']},
+        {x: '« Plus » regroupe Suggestions, Souhaits, Tableau de bord, À vérifier, Sauvegarder et Paramètres.', prep: more, sel: ['#mbox .more325', '#tabs29 [data-tab="more"]', '#hMenu', '#viewSeg']},
         {x: 'L’Assistant IA (✦), la synchronisation (☁︎) et l’aide (?) restent en haut de l’écran : ils ne sont plus répétés dans « Plus ».', prep: () => { try { closeModal(); } catch (e) {} }, sel: ['#hAI', '#hHelp41', '#hSync']},
         {x: 'Pour ajouter des livres, une seule porte : l’onglet « Ajouter » sur iPhone, le bouton doré « Ajouter » en haut sur iPad, Mac et PC. Le même menu partout : photo d’étagère, photos, codes-barres, saisie, liste.', prep: () => { try { closeModal(); } catch (e) {} }, sel: ['#tabs29 [data-tab="add"]', '#hScan', '#hMenu']},
         {x: 'Sur téléphone, la pièce 3D se cadre toute seule sur le meuble : les tranches sont lisibles sans zoomer. Pincez pour zoomer davantage ; « Tout voir » (menu Vue) montre la pièce entière.', prep: async () => { try { setView('lib'); } catch (e) {} }, sel: ['#unit', '#viewport']}

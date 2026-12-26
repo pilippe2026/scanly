@@ -125,7 +125,7 @@ function reward337() {
 }
 
 /* ---------- Garde : en mode enfant, ces boutons (masqués) demandent le code s'ils sont atteints ---------- */
-const GUARD337 = '#hSet,#mo325Set,#hSave,#mo325Save,#hSync,#mo325Sync,#hAI,#mo325AI,#reco85,#bReco85,#shDel20,#hMenu,#bEdit327,#tabs29 [data-tab=loan],[data-n355=loan]';
+const GUARD337 = '#hSet,#mo325Set,#hSave,#mo325Save,#hSync,#mo325Sync,#hAI,#mo325AI,#reco85,#bReco85,#shDel20,#bEdit327,#tabs29 [data-tab=loan],[data-n355=loan]';
 let pass337 = false;
 document.addEventListener('click', e => {
   const t = e.target && e.target.closest ? e.target : null; if (!t) return;
@@ -184,7 +184,7 @@ html.simple337 #camBar [data-cam=move],html.simple337 #camBar [data-cam=photo],h
 html.simple337 #upd34Btn,html.simple337 #camBar [data-act=sort],html.simple337 #zoom55 .z60-tab[data-grp60=spine],html.simple337 #bFace{display:none!important}
 html.kid337 #hAI,html.kid337 #mo325AI,html.kid337 #hSave,html.kid337 #mo325Save,html.kid337 #hSync,html.kid337 #mo325Sync,html.kid337 #hSet,html.kid337 #mo325Set,
 html.kid337 #mo325Rev,html.kid337 #viewSeg [data-v=review],html.kid337 #reco85,html.kid337 #bReco85,html.kid337 #camBar [data-act=shot],html.kid337 #ad29Cam,
-html.kid337 #ad29Imp,html.kid337 #ad29Csv,html.kid337 #ad34Upd,html.kid337 #wkey326,html.kid337 #bAI,html.kid337 #bIdent,html.kid337 header .hmenu{display:none!important}
+html.kid337 #ad29Imp,html.kid337 #ad29Csv,html.kid337 #ad34Upd,html.kid337 #wkey326,html.kid337 #bAI,html.kid337 #bIdent{display:none!important}
 html.kid337 .grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
 @media (max-width:600px){html.kid337 .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
 .star337{display:inline-flex;align-items:center;min-height:36px;padding:0 10px;border-radius:999px;background:rgba(255,215,90,.18);color:#ffd75a;font-weight:700;font-size:.9375rem;white-space:nowrap}
