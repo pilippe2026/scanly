@@ -274,7 +274,7 @@ IA.run = async function (task, req) {
 IA.switched = (from, to, why) => {
   const k = from + '>' + to; if (IA.told.has(k)) return; IA.told.add(k);
   if (from === localStorage.getItem('scanly_model') && dead328(from)) localStorage.setItem('scanly_model', to);   // modèle retiré : remplacé par un équivalent
-  toast(`${T28('Modèle IA')} « ${from} » ${T28('indisponible')}${why && /quota|journalier/i.test(why) ? ' (' + T28('quota du jour') + ')' : ''} : ${T28('ScaniBook utilise')} « ${to} » (${T28('même famille ou moins cher')}).`, 7000);
+  toast(`${T28('Modèle IA')} « ${from} » ${T28('indisponible')}${why && /quota|journalier/i.test(why) ? ' (' + T28('quota du jour') + ')' : ''} : ${T28('LibraID utilise')} « ${to} » (${T28('même famille ou moins cher')}).`, 7000);
 };
 /* V3.71 : durée totale limitée (avant : 4 essais de 90 s par modèle, plusieurs minutes sans réponse) */
 IA.web = async (task, prompt) => gemini([{text: prompt}], {task: task || 'web', web: true, json: true, timeout: task === 'web.auto' ? 60000 : 90000, limit: task === 'web.auto' ? 60000 : 120000});   // via gemini() : un remplacement de gemini() (tests, extensions) vaut pour tous les appels

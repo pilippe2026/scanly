@@ -324,7 +324,7 @@ function fiche79(b) {
 }
 {
   ficheApres(function (idOrBook, isNew) {
-  try { const b = isNew ? idOrBook : books.find(x => x.id === idOrBook); if (b) fiche79(b); } catch (e) { console.warn('ScaniBook V2.79 fiche', e); }
+  try { const b = isNew ? idOrBook : books.find(x => x.id === idOrBook); if (b) fiche79(b); } catch (e) { console.warn('LibraID V2.79 fiche', e); }
 }); }
 if (!TOOLS58.notice.includes('#bCodes79')) TOOLS58.notice.splice(1, 0, '#bCodes79');
 if (!NOTICE78.includes('#bCodes79')) NOTICE78.splice(1, 0, '#bCodes79');

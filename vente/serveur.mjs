@@ -155,7 +155,7 @@ const REFUS = {
   code_suspendu: [403, 'Ce code d’accès IA est suspendu.'],
   code_expire: [403, 'Ce code d’accès IA est arrivé à sa fin.'],
   forfait_epuise: [402, 'Forfait IA du mois épuisé : l’IA reviendra le 1er du mois prochain.'],
-  service_en_pause: [402, 'L’IA de ScaniBook est en pause pour le moment. Tout le reste fonctionne.'],
+  service_en_pause: [402, 'L’IA de LibraID est en pause pour le moment. Tout le reste fonctionne.'],
   trop_vite: [429, 'Trop de demandes à la fois, réessayez dans une minute.']
 };
 const refuser = r => { const [s, m] = REFUS[r] || [400, 'Demande refusée.']; return erreur(s, r, m, s === 429 ? {'retry-after': '15'} : null); };
@@ -182,7 +182,7 @@ async function relayer(req, env, ctx) {
     await demander(env, 'solder', {r: R.r, eur: null});
     const msg = (o && o.error && o.error.message) || '';
     if (r.status === 429 || r.status === 529) return erreur(429, 'debit', INDISPO, {'retry-after': r.headers.get('retry-after') || '10'});
-    if (r.status === 401 || r.status === 403 || r.status === 404 || r.status >= 500 || /credit balance|billing|usage limit/i.test(msg)) { console.error('ScaniBook relais : Anthropic a répondu', r.status, (o && o.error && o.error.type) || ''); return erreur(503, 'fournisseur', INDISPO); }   // clé, crédit ou modèle : jamais la faute du client
+    if (r.status === 401 || r.status === 403 || r.status === 404 || r.status >= 500 || /credit balance|billing|usage limit/i.test(msg)) { console.error('LibraID relais : Anthropic a répondu', r.status, (o && o.error && o.error.type) || ''); return erreur(503, 'fournisseur', INDISPO); }   // clé, crédit ou modèle : jamais la faute du client
     return erreur(r.status, 'demande', msg.slice(0, 300) || 'Demande IA refusée.');
   })();
   if (ctx && ctx.waitUntil) ctx.waitUntil(travail.catch(() => {}));
@@ -213,7 +213,7 @@ export default {
       if (p === '/ia/compte') { const c = normaliser(req.headers.get('x-scanibook-relais')); if (!c) return refuser('code_inconnu'); const R = await demander(env, 'compte', {h: await empreinte(c)}); return R.refus ? refuser(R.refus) : json(R); }
       if (p.startsWith('/ia/gestion/')) return await gerer(req, env, p.slice(12));
       if (p.startsWith('/ia/vente/')) return await vendre(req, env, p.slice(10), u, {demander, erreur, json, empreinte, normaliser, nombre});
-    } catch (e) { console.error('ScaniBook relais', e && e.name); return erreur(503, 'interne', p.startsWith('/ia/vente/') ? 'Service momentanément indisponible. Réessayez dans quelques minutes.' : INDISPO); }
+    } catch (e) { console.error('LibraID relais', e && e.name); return erreur(503, 'interne', p.startsWith('/ia/vente/') ? 'Service momentanément indisponible. Réessayez dans quelques minutes.' : INDISPO); }
     return erreur(404, 'route', 'Route inconnue');
   }
 };

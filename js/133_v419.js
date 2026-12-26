@@ -87,7 +87,7 @@ function menage419(tree, core, force) {
       if (!force && !vide && d <= lim && out.length < MEN419.LOT) out.push(retrait419(x)); else now[k] = d; });
     MEN419.next = {vus: now, n: out.length};
     return out;
-  } catch (e) { console.warn('ScaniBook V4.19 ménage', e); MEN419.next = null; return []; }
+  } catch (e) { console.warn('LibraID V4.19 ménage', e); MEN419.next = null; return []; }
 }
 /* l'envoi a réussi : les dates sont retenues */
 function menageFait419() {

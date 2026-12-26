@@ -40,7 +40,7 @@ async function run301() {
       await sleep(200);
     } };
   try { await Promise.all([lane(), lane(), lane()]);
-  } catch (e) { console.warn('ScaniBook V3.01', e); }
+  } catch (e) { console.warn('LibraID V3.01', e); }
   finally { FOL301.busy = false; }
 }
 FOL301.run = run301;

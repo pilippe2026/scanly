@@ -114,7 +114,7 @@ if (typeof themes51 === 'function') {
       p86.k305 = true; p86.v = [...new Set([...(p86.v || []), '3.05'])];
       p86.s = 'Petits éditeurs, autoédition : ISBN puis couverture retrouvés sur le web';
       p86.kw += ' isbn babelio booknode fnac amazon editeur faux tranche';
-      p86.steps.splice(1, 0, {x: 'Sans ISBN, ScaniBook le retrouve d’abord sur le web (Babelio, Booknode, Fnac, Amazon…) en vérifiant l’auteur, le titre et le tome. L’ISBN, le sous-titre et le vrai éditeur sont ajoutés à la fiche (un éditeur deviné sur la tranche est corrigé ; ↶ annule), puis la couverture est demandée par ISBN.'});
+      p86.steps.splice(1, 0, {x: 'Sans ISBN, LibraID le retrouve d’abord sur le web (Babelio, Booknode, Fnac, Amazon…) en vérifiant l’auteur, le titre et le tome. L’ISBN, le sous-titre et le vrai éditeur sont ajoutés à la fiche (un éditeur deviné sur la tranche est corrigé ; ↶ annule), puis la couverture est demandée par ISBN.'});
     }
     return T;
   });

@@ -27,7 +27,7 @@ function lire400(v) {
 async function compte400(code) {
   let r, d = {};
   try { r = await fetchT(IA.relay() + '/compte', {method: 'POST', cache: 'no-store', headers: {'x-scanibook-relais': code}}, 15000); d = await r.json(); }
-  catch (e) { throw new Error(t400('Le serveur de ScaniBook ne répond pas : vérifiez la connexion internet, puis réessayez.')); }
+  catch (e) { throw new Error(t400('Le serveur de LibraID ne répond pas : vérifiez la connexion internet, puis réessayez.')); }
   if (!r.ok) throw new Error(t400((d.error && d.error.message) || 'Service IA momentanément indisponible.'));
   return d;
 }
@@ -50,7 +50,7 @@ const VERIF400 = 'L’IA (Claude, d’Anthropic) peut se tromper : vérifiez ses
 function ia400() {
   if (IA.kid()) return `<div id="ia400"><p class="hint">${esc(t400('L’intelligence artificielle est réservée aux 18 ans et plus.'))}</p></div>`;
   const c = IA.code();
-  return `<div id="ia400"><p class="hint">${esc(t400('L’IA reconnaît les tranches d’une étagère en photo, traduit les résumés et complète les fiches. Elle s’active avec le code reçu avec ScaniBook. Le même code sert sur tous vos appareils.'))} ${esc(t400(VERIF400))}</p>
+  return `<div id="ia400"><p class="hint">${esc(t400('L’IA reconnaît les tranches d’une étagère en photo, traduit les résumés et complète les fiches. Elle s’active avec le code reçu avec LibraID. Le même code sert sur tous vos appareils.'))} ${esc(t400(VERIF400))}</p>
     ${c ? `<p>${esc(t400('Code enregistré'))} : <b data-no-i18n>SB-…${esc(c.slice(-4))}</b></p><div id="f400" class="use328" aria-live="polite"></div><div class="btns"><button type="button" class="btn s" id="x400">${esc(t400('Retirer le code de cet appareil'))}</button></div>`
       : `${CHAMP400('c400')}<div class="btns"><button type="button" class="btn p" id="ok400">${esc(t400('Activer l’IA'))}</button></div>${offre410()}`}
     <p class="hint" id="m400" role="status" aria-live="polite"></p></div>`;
@@ -69,8 +69,8 @@ function brancher400() {
 /* première photo d'étagère sans code (appelée par askKey344, js/103_v344.js) : la photo reprend après l'activation */
 function code400(next) {
   openModal(`<div class="dhead"><h3>${esc(t400('Photo d’étagère : activer l’IA'))}</h3><button class="x" data-close>×</button></div><div class="mbody k344">
-    <p>${esc(t400('Pour reconnaître toute une rangée de tranches sur une photo, ScaniBook utilise une intelligence artificielle. Saisissez le code reçu avec ScaniBook. Tout le reste fonctionne sans code : codes-barres, ISBN, saisie, lectures, prêts.'))}</p>
-    ${CHAMP400('k400')}<p class="hint">${esc(t400('La photo passe par le serveur de ScaniBook, qui l’envoie à Claude sans la garder.'))}</p><p class="hint">${esc(t400(VERIF400))}</p><p class="hint" id="k400m" role="status" aria-live="polite"></p>
+    <p>${esc(t400('Pour reconnaître toute une rangée de tranches sur une photo, LibraID utilise une intelligence artificielle. Saisissez le code reçu avec LibraID. Tout le reste fonctionne sans code : codes-barres, ISBN, saisie, lectures, prêts.'))}</p>
+    ${CHAMP400('k400')}<p class="hint">${esc(t400('La photo passe par le serveur de LibraID, qui l’envoie à Claude sans la garder.'))}</p><p class="hint">${esc(t400(VERIF400))}</p><p class="hint" id="k400m" role="status" aria-live="polite"></p>
     ${offre410()}
     <div class="btns k344b"><button type="button" class="btn p" id="k400ok">${esc(t400('Activer et continuer'))}</button>
       <button type="button" class="btn s" id="k400bar">${esc(t400('Scanner des codes-barres à la place'))}</button></div></div>`, 'sm');
@@ -84,11 +84,11 @@ function code400(next) {
 }
 
 /* ---------- 2. Page « Confidentialité » (js/85_v325.js) ---------- */
-const iaPriv400 = (L, a) => `<li>${L('Intelligence artificielle : si vous saisissez un code d’accès, les photos (étagères, couvertures, codes-barres) et les textes nécessaires passent par le serveur de ScaniBook, qui les transmet à Claude (Anthropic, États-Unis). Le serveur ne garde ni photo ni texte. Il garde, pour chaque code : le nom ou le numéro de commande, la date de création et de fin, et, mois par mois (13 mois au plus), le nombre de demandes et leur coût. Ne photographiez pas de documents personnels. L’IA peut se tromper : vérifiez ses réponses. Un résumé traduit par elle porte la mention « Traduit par IA ».',
-  'Artificial intelligence: if you enter an access code, the photos (shelves, covers, barcodes) and texts it needs go through the ScaniBook server, which passes them to Claude (Anthropic, United States). The server keeps no photo and no text. For each code it keeps: the name or order number, the creation and end dates and, month by month (13 months at most), the number of requests and their cost. Do not photograph personal documents. AI can be wrong: check its answers. A summary it translated is marked “Translated by AI”.')} ${a('https://www.anthropic.com/legal/commercial-terms', L('Conditions d’Anthropic', 'Anthropic terms'))}</li>`;
+const iaPriv400 = (L, a) => `<li>${L('Intelligence artificielle : si vous saisissez un code d’accès, les photos (étagères, couvertures, codes-barres) et les textes nécessaires passent par le serveur de LibraID, qui les transmet à Claude (Anthropic, États-Unis). Le serveur ne garde ni photo ni texte. Il garde, pour chaque code : le nom ou le numéro de commande, la date de création et de fin, et, mois par mois (13 mois au plus), le nombre de demandes et leur coût. Ne photographiez pas de documents personnels. L’IA peut se tromper : vérifiez ses réponses. Un résumé traduit par elle porte la mention « Traduit par IA ».',
+  'Artificial intelligence: if you enter an access code, the photos (shelves, covers, barcodes) and texts it needs go through the LibraID server, which passes them to Claude (Anthropic, United States). The server keeps no photo and no text. For each code it keeps: the name or order number, the creation and end dates and, month by month (13 months at most), the number of requests and their cost. Do not photograph personal documents. AI can be wrong: check its answers. A summary it translated is marked “Translated by AI”.')} ${a('https://www.anthropic.com/legal/commercial-terms', L('Conditions d’Anthropic', 'Anthropic terms'))}</li>`;
 const heb400 = L => `<li>${L('Hébergement : ', 'Hosting: ')}${esc(EDITION400.hebergeur || L('à compléter', 'to be completed'))}. ${L('L’hébergeur voit l’adresse internet (IP) des appareils pour servir l’application et la protéger.', 'The host sees devices’ internet (IP) addresses to serve and protect the app.')}</li>`;
 const contact400 = L => { const c = String(EDITION400.contact || ''), mail = /^[^\s@]+@[^\s@]+$/.test(c);
-  return `<p>${L('Abonnement : le paiement est fait chez Stripe, qui reçoit votre nom, votre e-mail et vos données de paiement ; ScaniBook garde le numéro de commande, les dates, le montant et une empreinte de l’e-mail.', 'Subscription: payment takes place at Stripe, which receives your name, e-mail and payment details; ScaniBook keeps the order number, dates, amount and a fingerprint of the e-mail.')} ${lien410('conditions/', 'Conditions de vente')} · ${lien410('mentions/', 'Mentions légales')} · ${lien410('resiliation/', 'Résilier votre contrat')} · ${lien410('retractation/', 'Renoncer au contrat ici')}</p>
+  return `<p>${L('Abonnement : le paiement est fait chez Stripe, qui reçoit votre nom, votre e-mail et vos données de paiement ; LibraID garde le numéro de commande, les dates, le montant et une empreinte de l’e-mail.', 'Subscription: payment takes place at Stripe, which receives your name, e-mail and payment details; LibraID keeps the order number, dates, amount and a fingerprint of the e-mail.')} ${lien410('conditions/', 'Conditions de vente')} · ${lien410('mentions/', 'Mentions légales')} · ${lien410('resiliation/', 'Résilier votre contrat')} · ${lien410('retractation/', 'Renoncer au contrat ici')}</p>
   <p>${L('Éditeur, responsable de vos données : ', 'Publisher, responsible for your data: ')}<b>${esc(EDITION400.editeur || L('à compléter avant la vente', 'to be completed before sale'))}</b>. ${L('Une question, une demande sur vos données, un retrait d’image : ', 'A question, a request about your data, an image removal: ')}${mail ? `<a href="mailto:${esc(c)}">${esc(c)}</a>` : esc(c || L('à compléter avant la vente', 'to be completed before sale'))}</p>`; };
 
 /* ---------- 3. Aide de l'édition vendue ---------- */
@@ -96,7 +96,7 @@ if (VENTE379 && typeof aide51 === 'function') aide51(function (T) {
   const non = /Gemini|Google Books|console\.cloud|Amazon|Leclerc|Fournisseur d’IA|serveur relais|Plafonds? :/i, ia = async () => { if (typeof settings51 === 'function') await settings51('#ia400'); };
   for (const th of T) { th.topics = (th.topics || []).filter(p => !p.k379);
     for (const p of th.topics) if (p.k328) { p.t = 'Code d’accès à l’IA'; p.s = 'Activer la reconnaissance et l’assistant'; p.kw = 'code acces ia intelligence artificielle claude activer forfait';
-        p.steps = [{x: 'Paramètres › Intelligence artificielle : saisissez le code reçu avec ScaniBook, puis « Activer l’IA ». Le même code sert sur tous vos appareils. Les 18 ans et plus seulement.', prep: ia, sel: ['#ia400', '#mbox']},
+        p.steps = [{x: 'Paramètres › Intelligence artificielle : saisissez le code reçu avec LibraID, puis « Activer l’IA ». Le même code sert sur tous vos appareils. Les 18 ans et plus seulement.', prep: ia, sel: ['#ia400', '#mbox']},
           {x: 'Le forfait IA est mensuel : la barre montre la part déjà utilisée. Une fois épuisé, l’IA revient le mois suivant ; tout le reste de l’application continue de fonctionner.', prep: ia, sel: ['#ia400', '#mbox']},
           {x: 'S’abonner, relire les conditions, résilier à tout moment ou se rétracter dans les 14 jours : Paramètres › Confidentialité et sécurité › « Achat et droits du client ». Gardez le numéro de commande, il est sur la facture.', prep: async () => { if (typeof settings51 === 'function') await settings51('.droits410'); }, sel: ['.droits410', '#mbox']}]; }
       else p.steps = (p.steps || []).filter(s => !non.test(s.x || ''));

@@ -3,9 +3,9 @@ const {start,check,failures}=require('./harness');const fs=require('fs'),path=re
 (async()=>{
  // fichiers : nom, slogan, aperçu du lien
  const html=fs.readFileSync(path.join(APP,'index.html'),'utf8'),man=JSON.parse(fs.readFileSync(path.join(APP,'manifest.webmanifest'),'utf8')),meta=p=>(html.match(new RegExp(`<meta (?:property|name)="${p}" content="([^"]*)"`))||[])[1]||'';
- check(!/SCANIBOOK|SCAN\. SAVE/.test(html)&&man.short_name==='ScaniBook'&&man.name==='ScaniBook – Votre bibliothèque, en un scan.','un seul nom, un seul slogan (page et manifeste)');
+ check(!/ScaniBook|SCANIBOOK|SCAN\. SAVE/.test(html)&&man.short_name==='LibraID'&&man.name==='LibraID – Chaque livre a une identité.','un seul nom, un seul slogan (page et manifeste)');
  const im=meta('og:image');check(/^https:\/\/.+\/assets\/apercu\.jpg$/.test(im)&&fs.existsSync(path.join(APP,'assets/apercu.jpg'))&&fs.statSync(path.join(APP,'assets/apercu.jpg')).size<300000,'image d’aperçu du lien (adresse complète, < 300 Ko)',im);
- check(/ScaniBook/.test(meta('og:title'))&&meta('og:description').length>50&&meta('description').length>50&&meta('twitter:card')==='summary_large_image','titre et phrase de l’aperçu');
+ check(/LibraID/.test(meta('og:title'))&&meta('og:description').length>50&&meta('description').length>50&&meta('twitter:card')==='summary_large_image','titre et phrase de l’aperçu');
  const TR=fs.readFileSync(path.join(APP,'i18n_extra.js'),'utf8')+fs.readFileSync(path.join(APP,'i18n.js'),'utf8');check(!/SCANIBOOK/.test(TR),'même nom dans les cinq langues');
  for(const [name,opt] of [['iPhone',{viewport:{width:390,height:844},ctxOpts:{isMobile:true,hasTouch:true,deviceScaleFactor:2}}],['petit',{viewport:{width:320,height:568},ctxOpts:{isMobile:true,hasTouch:true,deviceScaleFactor:2}}],['PC',{viewport:{width:1500,height:900}}]]){
   const tel=name!=='PC',ok=(c,l,x)=>check(c,name+' · '+l,x);console.log('— '+name);const T=await start(opt);const {page}=T;const w=ms=>page.waitForTimeout(ms);const shot=async n=>{if(OUT)await page.screenshot({path:`${OUT}_${name}_${n}.png`});};
@@ -18,7 +18,7 @@ const {start,check,failures}=require('./harness');const fs=require('fs'),path=re
   await page.evaluate(async()=>{const C=await newCase('Salon');if(!cases.includes(C))cases.push(C);const L=[['L’Étranger','Albert Camus','Roman','Roman'],['Fondation','Isaac Asimov','Roman','Science-fiction'],['Les Misérables','Victor Hugo','Roman','Romans'],['Anticonstitutionnellement','Auteur Test','Essai','Essais'],['Astérix','Goscinny','BD','Humour','Astérix',3],['1984','George Orwell','Roman','Dystopie'],['Madame Bovary','Flaubert','Roman','Roman'],['Dune','Frank Herbert','Roman','Science-fiction']];
    const id=(C&&C.id)||cases[0].id;let i=0;for(const [title,author,type,genre,series,volume] of L){const b=newBook({title,author,type,genre,series:series||'',volume:volume||null,caseId:id,row:1,position:++i,rating:i%5+1,status:i<3?'En cours':i<6?'À lire':'Lu',pages:300,format323:i===2?'numerique':''});books.push(b);await DB.put('books',b);}renderAll();});
   await w(700);await shot('piece');
-  if(!tel){const t=await page.evaluate(()=>{const e=$('header .tag');return {t:e.textContent,v:!!e.offsetParent,w:$('header .word').textContent};});ok(/^Votre bibliothèque, en un scan\./.test(t.t)&&t.v&&t.w==='ScaniBook','en-tête : ScaniBook et le slogan français',JSON.stringify(t));}
+  if(!tel){const t=await page.evaluate(()=>{const e=$('header .tag');return {t:e.textContent,v:!!e.offsetParent,w:$('header .word').textContent};});ok(/^Chaque livre a une identité\./.test(t.t)&&t.v&&t.w==='LibraID','en-tête : LibraID et le slogan français',JSON.stringify(t));}
   // liste
   await page.evaluate(()=>setView('list'));await w(500);await shot('liste');E.liste=await emo();
   if(tel){const c=await page.evaluate(()=>$$('#tlist .cv325 .phc').map(p=>{const t=p.querySelector('.pht'),R=document.createRange();R.selectNodeContents(t);const r=R.getBoundingClientRect(),q=p.getBoundingClientRect();return {t:t.textContent,ok:r.left>=q.left&&r.right<=q.right&&r.top>=q.top&&r.bottom<=q.bottom,l:R.getClientRects().length};}));
@@ -47,7 +47,7 @@ const {start,check,failures}=require('./harness');const fs=require('fs'),path=re
   ok(!v.vides.length&&!v.D.length&&!v.H.length,'chaque dessin existe',JSON.stringify(v));
   // carte de lecture : dessins sur l'image
   ok(await page.evaluate(()=>{const c=document.createElement('canvas');c.width=c.height=60;const x=c.getContext('2d');let n=0;for(const d of DEFIS340){x.clearRect(0,0,60,60);dessin424(x,d.ic,2,2,56,'#d9b45a');if(x.getImageData(0,0,60,60).data.some(v=>v))n++;}return n===DEFIS340.length;}),'icônes des défis dessinées sur la carte à partager');
-  if(!tel){const L=await page.evaluate(async()=>{const o={};for(const l of ['en','es','ko','de']){SCANLY_I18N.set(l);await new Promise(r=>setTimeout(r,900));o[l]=['Prêts','Votre bibliothèque, en un scan.','Papier','Déjà ScaniBook sur un autre appareil ? Rejoindre sa bibliothèque','Icônes, onglets et partage du lien'].filter(s=>l==='de'&&s==='Papier'?false:SCANLY_I18N.t(s)===s);}SCANLY_I18N.set('fr');return o;});ok(Object.values(L).every(x=>!x.length),'textes traduits',JSON.stringify(L));}
+  if(!tel){const L=await page.evaluate(async()=>{const o={};for(const l of ['en','es','ko','de']){SCANLY_I18N.set(l);await new Promise(r=>setTimeout(r,900));o[l]=['Prêts','Chaque livre a une identité.','Papier','Déjà LibraID sur un autre appareil ? Rejoindre sa bibliothèque','Icônes, onglets et partage du lien'].filter(s=>l==='de'&&s==='Papier'?false:SCANLY_I18N.t(s)===s);}SCANLY_I18N.set('fr');return o;});ok(Object.values(L).every(x=>!x.length),'textes traduits',JSON.stringify(L));}
   ok(!T.errors.length,'aucune erreur JavaScript',T.errors.join(' | '));await T.close();
  }
  console.log(failures()?`\n${failures()} échec(s)`:'\nTout est vert');process.exit(failures()?1:0);

@@ -47,7 +47,7 @@ async function retry417(quiet) {
     ok = !L.q.size;
   } catch (e) { L.full = full417(e); }
   L.busy = false; if (ok) L.soft = false; paint417();
-  if (ok) { try { renderAll(); } catch (e) { console.warn('ScaniBook V4.17', e); } toast('✔ ' + T28('Modification enregistrée'), 3000); }
+  if (ok) { try { renderAll(); } catch (e) { console.warn('LibraID V4.17', e); } toast('✔ ' + T28('Modification enregistrée'), 3000); }
   return ok;
 }
 function paint417() {

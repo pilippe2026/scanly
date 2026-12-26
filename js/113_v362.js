@@ -18,8 +18,8 @@ const S362 = {REPO: 'scanly-data', DAYS: 366, WARN: 21, KEY: 'scanly_setup362', 
 const repo362 = () => SY.repo || S362.REPO;
 const url362 = {
   signup: () => 'https://github.com/signup',
-  repo: () => 'https://github.com/new?' + new URLSearchParams({name: repo362(), owner: '@me', visibility: 'private', description: 'Données ScaniBook (privé)'}),
-  token: () => 'https://github.com/settings/personal-access-tokens/new?' + new URLSearchParams({name: 'ScaniBook', description: 'Synchronisation ScaniBook', contents: 'write', expires_in: String(S362.DAYS), ...(SY.owner ? {target_name: SY.owner} : {})})
+  repo: () => 'https://github.com/new?' + new URLSearchParams({name: repo362(), owner: '@me', visibility: 'private', description: 'Données LibraID (privé)'}),
+  token: () => 'https://github.com/settings/personal-access-tokens/new?' + new URLSearchParams({name: 'LibraID', description: 'Synchronisation LibraID', contents: 'write', expires_in: String(S362.DAYS), ...(SY.owner ? {target_name: SY.owner} : {})})
 };
 
 /* ---------- vérification de la clé ---------- */
@@ -42,7 +42,7 @@ async function check362(token, owner) {
   if (r.d.private !== true) fail362('public', 'Ce rangement est PUBLIC : tout le monde pourrait voir vos livres. Rendez-le privé sur GitHub (Settings › General › Change visibility), puis réessayez.');
   // droit d'écriture : petit fichier d'accueil si le dépôt est vide (le même que syncPush), sinon un objet isolé sans effet
   const base = `/repos/${encodeURIComponent(r.d.owner?.login || me)}/${encodeURIComponent(r.d.name || name)}`, h = await api362(`${base}/git/ref/heads/${r.d.default_branch || 'main'}`, token);
-  const w = h.ok ? await api362(base + '/git/blobs', token, 'POST', {content: 'ScaniBook', encoding: 'utf-8'})
+  const w = h.ok ? await api362(base + '/git/blobs', token, 'POST', {content: 'LibraID', encoding: 'utf-8'})
     : await api362(`${base}/contents/${DIR}/LISEZMOI.md`, token, 'PUT', {message: 'SCANLY : création du stockage', content: b64utf8('Stockage des données SCANLY (ne pas modifier à la main).\n')});
   if (w.s === 403 || w.s === 404) fail362('write', 'La clé peut lire mais pas écrire. Recréez-la en gardant « Contents : Read and write ».');
   if (!w.ok) fail362('other', 'GitHub a refusé la demande. Réessayez dans quelques minutes.');
@@ -126,7 +126,7 @@ function remind362() {
   el.addEventListener('click', e => { const b = e.target.closest('[data-x362]'); if (!b) return; localStorage.setItem('scanly_expsnooze362', String(Date.now() + 7 * 864e5)); el.remove(); if (b.dataset.x362 === 'renew') setup362('renew'); });
   nudge326(el); return true;
 }
-setTimeout(function w362() { if (typeof books === 'undefined' || !DB.db) return setTimeout(w362, 3000); try { remind362(); } catch (e) { console.warn('ScaniBook 3.62', e); } }, 12000);
+setTimeout(function w362() { if (typeof books === 'undefined' || !DB.db) return setTimeout(w362, 3000); try { remind362(); } catch (e) { console.warn('LibraID 3.62', e); } }, 12000);
 
 { const st = document.createElement('style'); st.id = 'css362';
   st.textContent = `.set362 h4{margin:4px 0 8px;font-size:1.0625rem}.set362 .btn{min-height:44px}.set362 a.btn{display:inline-flex;align-items:center;text-decoration:none}
@@ -142,4 +142,4 @@ if (typeof sujet51 === 'function') sujet51('save', {k362: true, v: ['3.62'], t: 
   kw: 'github relier premier appareil assistant depot prive jeton cle acces compte famille synchronisation expiration renouveler',
   steps: [{x: 'Paramètres › Sauvegarde et synchronisation › « Relier cet appareil (pas à pas) ». L’assistant ouvre les pages GitHub déjà remplies : compte, rangement privé, clé d’accès. Vous collez la clé, il vérifie tout.', prep: () => settings51('#pJoin346'), sel: ['#pJoin346', '#mbox']},
     {x: 'À faire une seule fois pour la famille : les autres appareils lisent ensuite un QR code, sans compte ni clé à saisir.'},
-    {x: 'La clé dure un an. ScaniBook vous prévient trois semaines avant la fin : « Renouveler » refait seulement la dernière étape.', prep: () => settings51('#syInfo'), sel: '#syInfo'}]});
+    {x: 'La clé dure un an. LibraID vous prévient trois semaines avant la fin : « Renouveler » refait seulement la dernière étape.', prep: () => settings51('#syInfo'), sel: '#syInfo'}]});

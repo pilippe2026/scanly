@@ -211,7 +211,7 @@ function wDraw342() {
   } else if (W.step === 'code') {
     const pin = pin342(), kids = W.rows.filter(r => under15_342(r.age)).map(r => r.n).filter(Boolean);
     h = `<p class="a312-t" id="wT342">${I424('family')} ${esc(t342('Un parent donne son accord'))}</p>
-      <p class="hint">${esc(t342('Avant 15 ans, un parent ou responsable légal accepte que ScaniBook garde la liste des livres de l’enfant. Pour remplir les fiches, l’ISBN, le titre ou l’auteur sont envoyés à des bases de livres, jamais le prénom. Pas d’IA, pas de publicité, pas de compte.'))}</p>
+      <p class="hint">${esc(t342('Avant 15 ans, un parent ou responsable légal accepte que LibraID garde la liste des livres de l’enfant. Pour remplir les fiches, l’ISBN, le titre ou l’auteur sont envoyés à des bases de livres, jamais le prénom. Pas d’IA, pas de publicité, pas de compte.'))}</p>
       ${kids.length ? `<p class="kids342" data-no-i18n>${kids.map(n => esc(n)).join(' · ')}</p>` : ''}
       <label class="chk340"><input type="checkbox" id="wOk342" ${W.consent ? 'checked' : ''}> <span>${esc(t342('Je suis le parent ou le responsable légal et je donne mon accord.'))}</span></label>
       ${pin ? `<label for="wPin342">${esc(t342('Code parent'))}</label><input class="fld pin340" id="wPin342" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off"><p class="msg340" role="alert"></p>`
@@ -300,7 +300,7 @@ async function finish342b() {
   const W = W342, rows = W.rows.filter(r => r.n); if (!rows.length) return;
   const today = new Date().toISOString().slice(0, 10);
   // le premier profil remplace « Moi » (nom par défaut) : ses lectures suivent
-  if (V27.me === 'Moi' && rows[0].n !== 'Moi' && !V27.readers.includes(rows[0].n)) { try { await rename339('Moi', rows[0].n); } catch (e) { console.warn('ScaniBook 3.42', e); } }
+  if (V27.me === 'Moi' && rows[0].n !== 'Moi' && !V27.readers.includes(rows[0].n)) { try { await rename339('Moi', rows[0].n); } catch (e) { console.warn('LibraID 3.42', e); } }
   const R = V27.readers; rows.forEach(r => { if (!R.includes(r.n)) R.push(r.n); }); V27.readers = R;
   const P = FAM339.prof, used = new Set(R.map(n => P[n] && P[n].av).filter(Boolean));
   rows.forEach(r => {

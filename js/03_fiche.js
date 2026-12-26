@@ -62,9 +62,9 @@ const FICHE_CROCHETS = {avant: [], apres: []};
 function ficheAvant(fn) { FICHE_CROCHETS.avant.unshift(fn); }
 function ficheApres(fn) { FICHE_CROCHETS.apres.push(fn); }
 function openBook(idOrBook, isNew = false, nav = false) {
-  for (const f of FICHE_CROCHETS.avant) try { f.apply(this, arguments); } catch (e) { console.warn('ScaniBook fiche (avant)', e); }
+  for (const f of FICHE_CROCHETS.avant) try { f.apply(this, arguments); } catch (e) { console.warn('LibraID fiche (avant)', e); }
   try { openBookBase.apply(this, arguments); }
-  finally { for (const f of FICHE_CROCHETS.apres) try { f.apply(this, arguments); } catch (e) { console.warn('ScaniBook fiche (après)', e); } }
+  finally { for (const f of FICHE_CROCHETS.apres) try { f.apply(this, arguments); } catch (e) { console.warn('LibraID fiche (après)', e); } }
 }
 function openBookBase(idOrBook, isNew = false, nav = false) {
   if(drawerCleanup19){drawerCleanup19();drawerCleanup19=null;}

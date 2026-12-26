@@ -32,7 +32,7 @@ const STATE=()=>$$('#unit .book').map(e=>e.dataset.id+(e.classList.contains('dim
   // journal
   const seen=T.errors.length,boom=()=>page.evaluate(()=>{setTimeout(()=>{throw new Error('Essai panne ?key=AIzaSecret123456');},0);});
   await page.evaluate(()=>LOG361.clear());await boom();await page.waitForTimeout(100);
-  await page.evaluate(()=>{Promise.reject(new Error('Promesse ghp_abcdefghij1234567890'));console.warn('ScaniBook essai',new Error('rattrapée'));console.warn('autre chose');});
+  await page.evaluate(()=>{Promise.reject(new Error('Promesse ghp_abcdefghij1234567890'));console.warn('LibraID essai',new Error('rattrapée'));console.warn('autre chose');});
   await boom();await page.waitForTimeout(200);T.errors.length=seen;
   const j=await page.evaluate(()=>({n:LOG361.load().length,raw:localStorage.getItem('scanly_journal361')||''}));
   ok(j.n===3&&/"n":2/.test(j.raw)&&!/Secret123|abcdefghij/.test(j.raw)&&/rattrapée/.test(j.raw),'journal : erreurs notées une fois, clés masquées',j.raw.slice(0,200));

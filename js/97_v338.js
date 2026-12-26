@@ -113,7 +113,7 @@ function form338(b, isNew) {
 }
 const lastLib338 = () => localStorage.getItem('scanly_lib338') || '';
 ficheApres(function (idOrBook, isNew = false) {
-  try { fiche338(isNew ? idOrBook : books.find(x => x.id === idOrBook), isNew); } catch (e) { console.warn('ScaniBook V3.38 fiche', e); }
+  try { fiche338(isNew ? idOrBook : books.find(x => x.id === idOrBook), isNew); } catch (e) { console.warn('LibraID V3.38 fiche', e); }
 });
 document.addEventListener('click', async e => {
   const t = e.target && e.target.closest ? e.target : null; if (!t || !t.closest('#rd327 .c338')) return;
