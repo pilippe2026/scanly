@@ -1,0 +1,7 @@
+LibraID V4.29 – Les icônes de l'en-tête bien placées
+
+- iPhone couché : le bouton menu (les 3 traits, en haut à droite) est doré, comme les autres, et centré.
+- Le nuage de synchronisation est centré dans son bouton. Sa couleur indique toujours l'état (vert = à jour).
+- Même correction pour les autres icônes de l'en-tête (IA, Ajouter, Sauvegarder, Paramètres) et pour l'œil et la clé
+  de la barre du bas, sur iPhone, iPad, Mac et PC.
+- Sur les étagères, le logo du petit cadre photo est de nouveau au milieu du cadre.
