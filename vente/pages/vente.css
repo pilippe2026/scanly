@@ -16,7 +16,7 @@ blockquote{margin:12px 0;padding:12px 16px;border-left:3px solid #D4AF7C;backgro
 footer{border-top:1px solid #cbbfa5;padding:12px 16px 32px}footer nav{max-width:720px;margin:auto;display:flex;flex-wrap:wrap;gap:0 20px}footer a{display:inline-flex;align-items:center;min-height:44px}
 :focus-visible{outline:3px solid #D4AF7C;outline-offset:2px}[hidden]{display:none!important}
 @media print{header,footer,button{display:none}}
-/* V4.30 : page d'offre illustrée */
+/* V4.32 : page d'offre illustrée */
 @font-face{font-family:Outfit;src:url(/assets/fonts/outfit-600.woff2) format("woff2");font-weight:600;font-display:swap}
 main:has(.hero),body:has(.hero)>header a,body:has(.hero)>footer nav{max-width:1040px}h1,.devise,.hero~h2,.film h2{font-family:Outfit,system-ui,sans-serif;font-weight:600}
 img,video{max-width:100%;height:auto;display:block}

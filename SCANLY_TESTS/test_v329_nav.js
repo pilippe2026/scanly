@@ -44,7 +44,7 @@ const seed=async page=>page.evaluate(async()=>{const c=await newCase('Salon',3);
   check(await page.evaluate(()=>!!document.querySelector('#mbox #ad29Cam')),'onglet Ajouter : menu d’ajout');
   await page.evaluate(()=>closeModal());
   const H=await page.evaluate(()=>{const all=themes51().flatMap(t=>t.topics||[]);const p=all.find(x=>x.knav329);return p?p.v.join()+'|'+p.steps.length:'';});
-  check(/3\.29.*\|6/.test(H),'aide : sujet « Se repérer : une seule navigation »',H);
+  check(/3\.29.*\|7/.test(H),'aide : sujet « Se repérer : une seule navigation »',H);
   check(!T.errors.length,'aucune erreur JavaScript',T.errors.join(' | '));
   await T.close();}
  {console.log('— iPhone SE');const T=await start({viewport:{width:320,height:568},ctxOpts:{hasTouch:true,isMobile:true}});const {page}=T;await T.open(APP,600);await seed(page);await page.waitForTimeout(700);
@@ -52,8 +52,8 @@ const seed=async page=>page.evaluate(async()=>{const c=await newCase('Salon',3);
   check(S.over<=2&&S.fr,'les 4 vues et « Filtres » tiennent sur un petit écran',JSON.stringify(S));
   if(OUT)await page.screenshot({path:OUT+'_se.png'});await T.close();}
  {console.log('— iPhone couché');const T=await start({viewport:{width:844,height:390},ctxOpts:{hasTouch:true,isMobile:true}});const {page}=T;await T.open(APP,600);await seed(page);await page.waitForTimeout(700);
-  await page.click('#hMenu');await page.waitForTimeout(300);await page.click('[data-hm=scan]');await page.waitForTimeout(400);
-  check(await page.evaluate(()=>!!document.querySelector('#mbox #ad29Cam')),'menu ☰ › Ajouter : même menu');
+  await page.click('#hScan');await page.waitForTimeout(400); // V4.31 : bouton direct (avant : menu ☰)
+  check(await page.evaluate(()=>!!document.querySelector('#mbox #ad29Cam')),'bouton Ajouter : même menu');
   check(await page.evaluate(()=>VIEW.z<1.05),'pas de cadrage serré à l’horizontale');await T.close();}
  {console.log('— PC');const T=await start({viewport:{width:1440,height:900}});const {page}=T;await T.open(APP,600);await seed(page);await page.waitForTimeout(700);
   const P=await page.evaluate(()=>({fab:getComputedStyle(document.querySelector('#fab')).display,lb:document.querySelector('#hScan').textContent.trim(),z:VIEW.z,seg:[...document.querySelectorAll('#viewSeg button')].filter(b=>b.offsetParent).length,title:!!document.querySelector('#vtitle325')?.offsetParent}));

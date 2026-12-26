@@ -1,0 +1,7 @@
+LibraID V4.31 – Un seul menu « Plus » quand l'iPhone est couché
+
+- Le bouton aux 3 traits, en haut à droite, devient « Plus » : il ouvre la même fenêtre que l'onglet « Plus » de
+  l'iPhone tenu debout (Suggestions, Souhaits, Tableau de bord, À vérifier, Sauvegarder, Paramètres).
+- « Plus » n'est plus répété en haut au milieu, dans la barre des vues.
+- « Ajouter » a son propre bouton doré en haut : un seul geste au lieu de deux.
+- Mêmes boutons sur les grands iPhone (Plus, Pro Max). iPhone debout, iPad, Mac et PC ne changent pas.

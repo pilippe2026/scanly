@@ -1,11 +1,11 @@
-// V4.30 : page de vente illustrée – images, vidéo à la demande, tableau des offres, questions, aperçu du lien, aucune promesse sans réserve, bêta inchangée.
+// V4.32 : page de vente illustrée – images, vidéo à la demande, tableau des offres, questions, aperçu du lien, aucune promesse sans réserve, bêta inchangée.
 const {start,check,failures}=require('./harness');const fs=require('fs'),os=require('os'),path=require('path');
 const APP=path.resolve(process.argv[2]||'.'),OUT=process.argv[3]||'',SITE='https://scanly.test';
 const {fabriquer}=require(path.join(APP,'outils','edition_vendue.js')),REEL=JSON.parse(fs.readFileSync(path.join(APP,'vente','edition.json'),'utf8'));
 const PLEINE={...REEL,site:'https://libraid.test',editeur:'Camille Test EI',contact:'a@exemple.test',telephone:'01',adresse:'Paris',immatriculation:'RNE 0',mediateur:'M',mediateur_site:'https://m.test/',prix:4.9};
 const MIME={'.css':'text/css','.js':'application/javascript','.html':'text/html; charset=utf-8','.webp':'image/webp','.mp4':'video/mp4','.png':'image/png','.woff2':'font/woff2'};
 (async()=>{
-  const T0=fs.mkdtempSync(path.join(os.tmpdir(),'v430-')),DIST=path.join(T0,'dist'),NU=path.join(T0,'nu');await fabriquer(DIST,{...PLEINE});await fabriquer(NU,{...REEL});
+  const T0=fs.mkdtempSync(path.join(os.tmpdir(),'v432-')),DIST=path.join(T0,'dist'),NU=path.join(T0,'nu');await fabriquer(DIST,{...PLEINE});await fabriquer(NU,{...REEL});
   const h=fs.readFileSync(path.join(DIST,'vente','index.html'),'utf8'),v=fs.readFileSync(path.join(NU,'vente','index.html'),'utf8');
   check(/og:image" content="https:\/\/libraid\.test\/assets\/apercu\.jpg"/.test(h)&&/name="description"/.test(h)&&!/<!--/.test(h),'aperçu du lien et description');
   check(!/og:image/.test(v)&&/<button disabled>Commander/.test(v)&&/prix à compléter/.test(v),'sans adresse ni prix : pas d’aperçu, vente fermée');

@@ -1,4 +1,4 @@
-LibraID V4.30 – Page de vente qui montre
+LibraID V4.32 – Page de vente qui montre
 
 Rien ne change dans l'application. La page de vente de l'édition vendue est refaite :
 

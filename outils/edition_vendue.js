@@ -64,7 +64,7 @@ ${t}</main>
 `);
   }
   for (const f of ['vente.css', 'vente.js']) fs.copyFileSync(path.join(src, f), path.join(dest, f));
-  fs.cpSync(path.join(src, 'img'), path.join(dest, 'img'), {recursive: true});   // V4.30 : images et vidéo de l'offre
+  fs.cpSync(path.join(src, 'img'), path.join(dest, 'img'), {recursive: true});   // V4.32 : images et vidéo de l'offre
   // lu par le serveur ; « facture » = l'essentiel du contrat, imprimé au bas de la facture envoyée par e-mail
   const facture = `Abonnement mensuel payé d’avance, sans engagement, à durée indéterminée. Conditions de vente du ${E.conditions} : {site}/vente/conditions/
 Vendeur : ${E.editeur}, ${E.adresse}, ${E.contact}, ${E.telephone}, ${E.immatriculation}. ${E.tva}.

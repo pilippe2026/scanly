@@ -178,7 +178,7 @@ table.list input[type=checkbox],.lbar input[type=checkbox]{width:17px;height:17p
 #dragGhost{position:fixed;z-index:120;pointer-events:none;width:30px;height:150px;border-radius:3px;box-shadow:0 14px 28px rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font:600 .6875rem var(--fT);overflow:hidden;white-space:nowrap;background-size:100% 100%}
 #dropMark{position:fixed;z-index:119;width:4px;border-radius:2px;background:var(--gold);box-shadow:0 0 12px var(--gold);pointer-events:none;display:none}
 .bookend,.decor{position:absolute;transform-style:preserve-3d;pointer-events:none}
-.bookend i,.decor i{position:absolute;display:block}
+.bookend i,.decor i{position:absolute;display:block}.decor i.frame{display:flex}
 
 /* décors */
 .frame{background:#F8F6F0;border:7px solid #0B1F44;box-shadow:inset 0 0 0 3px #D4AF7C,0 8px 14px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}
@@ -501,8 +501,6 @@ input,select,textarea{font-size:1rem}  /* évite le zoom automatique d'iOS sur l
 #toast{bottom:calc(26px + env(safe-area-inset-bottom))}
 @media (max-width:900px){
   #hScan,#hAI,#hSave,#hSet{display:none}
-  .hmenu{display:flex}
-  .hmenu .dd{min-width:210px}.hmenu .dd button{padding:12px 14px;font:600 .9375rem var(--fB);background:none;border:0;border-radius:10px;color:var(--cream);text-align:left;cursor:pointer}.hmenu .dd button:active,.hmenu .dd button:hover{background:rgba(212,175,124,.2);color:var(--gold)}
   .hsearch{flex:1;min-width:0}
   .dback{display:inline-flex;align-items:center;background:none;border:0;color:var(--gold);font:600 .9375rem var(--fB);padding:6px 4px;cursor:pointer;white-space:nowrap}
   .dhead h3{font-size:.875rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1439,3 +1437,17 @@ html[data-mode29=dark]{--gold2:#e0c08f}
 #wjoin346 .ico{vertical-align:-.24em}#welcome h2{text-wrap:balance}
 /* Tranches dessinées : l'apostrophe courbe (« L’Étranger ») se couche avec le reste du titre */
 .book .fr span,.stx{-webkit-text-orientation:sideways;text-orientation:sideways}
+/* V4.29 : icônes centrées dans leur bouton (l’enveloppe [data-i] était posée sur la ligne de texte, donc trop haut), en-tête doré (nuage : couleur = état) */
+.hbtn{justify-content:center}
+:is(.hbtn,.glass button)>span[data-i]{display:flex;flex:none}
+:is(#hMenu,#hSave,#hSet)>span[data-i]{color:var(--gold)}
+#hMenu .ico{width:20px;height:20px}
+/* V4.31 : téléphone couché (tous les iPhone, même plus larges que 900 px) : un seul menu, « Plus », en haut à droite ; « Ajouter » à côté ; plus de « Plus » en double dans la barre dépliée */
+@media (max-height:500px) and (orientation:landscape){
+  header .hmenu,header #hScan{display:flex}
+  header :is(#hSave,#hSet,.hcount){display:none}
+  #hScan .lb{display:none}
+  #hMenu .lb31{font-weight:600;color:var(--gold)}#hMenu.on{border-color:var(--gold);background:rgba(212,175,124,.16)}
+  #viewSeg .b355[data-n355=more]{display:none!important}
+}
+@media (max-height:500px) and (max-width:700px){#hMenu .lb31{display:none}}
