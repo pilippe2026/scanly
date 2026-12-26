@@ -60,7 +60,7 @@ function bar325(v) {
   const lib = LIBV325.includes(v); document.body.classList.toggle('navu325', !lib);
   t.querySelector('h2').textContent = lib ? '' : v === 'dash' && NAV325.from === 'reads' ? 'Lectures' : (VTITLE325[v] || ($(`#viewSeg [data-v="${v}"]`)?.textContent || ''));
 }
-{ const o = setView; setView = function (v) { const r = o.apply(this, arguments); try { bar325(v); } catch (e) { console.warn('SCANIBOOK nav', e); } return r; }; }
+{ const o = setView; setView = function (v) { const r = o.apply(this, arguments); try { bar325(v); if (typeof BARS425 !== 'undefined') BARS425.show(); } catch (e) { console.warn('SCANIBOOK nav', e); } return r; }; }
 /* Liste : cartes sous 600 px ; on redessine quand on passe d'un format à l'autre (rotation, fenêtre redimensionnée) */
 const CARDS325 = matchMedia('(max-width:599px)');
 CARDS325.addEventListener?.('change', () => { if ($('#v-list')?.classList.contains('on')) renderList(); });

@@ -204,6 +204,7 @@ function renderSug341(force) {
   if (typeof noc340 === 'function' && noc340()) {   // V3.77 : rien n'est cherché en ligne avant l'accord d'un parent
     SUG341.rows = []; v.innerHTML = '<div class="sug341"><div class="hd341"><h2>Suggestions</h2></div><p class="hint emp341" id="noc377">Les suggestions se cherchent en ligne : il faut d’abord l’accord d’un parent (Paramètres › Famille et âge).</p></div>'; return; }
   const rows = SUG341.rows = plan341(), n = sources378(books.filter(b => !b.wish && !b.lib338)).length;
+  if (!rows.length && !books.length) { v.innerHTML = debut425('sug'); return; }
   if (!rows.length) { v.innerHTML = `<div class="sug341"><div class="hd341"><h2>Suggestions</h2></div><p class="hint emp341">${n ? 'Indiquez le genre (ou le type) de quelques livres dans leur fiche : les suggestions se font par genre.' : 'Ajoutez quelques livres : SCANIBOOK vous proposera ensuite des lectures qui leur ressemblent.'}</p></div>`; return; }
   const aut = r => (r.au || []).map(o => o.a).join(', ');
   v.innerHTML = `<div class="sug341"><div class="hd341"><div><h2>Suggestions</h2><p class="hint">${n ? `D’après vos ${n} livre${n > 1 ? 's' : ''}` : 'Des idées pour votre âge'}</p></div>

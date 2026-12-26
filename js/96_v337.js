@@ -125,7 +125,7 @@ function reward337() {
 }
 
 /* ---------- Garde : en mode enfant, ces boutons (masqués) demandent le code s'ils sont atteints ---------- */
-const GUARD337 = '#hSet,#mo325Set,#hSave,#mo325Save,#hSync,#mo325Sync,#hAI,#mo325AI,#reco85,#bReco85,#shDel20,#hMenu';
+const GUARD337 = '#hSet,#mo325Set,#hSave,#mo325Save,#hSync,#mo325Sync,#hAI,#mo325AI,#reco85,#bReco85,#shDel20,#hMenu,#bEdit327,#tabs29 [data-tab=loan],[data-n355=loan]';
 let pass337 = false;
 document.addEventListener('click', e => {
   const t = e.target && e.target.closest ? e.target : null; if (!t) return;

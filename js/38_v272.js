@@ -128,6 +128,7 @@ renderReviewQueue18 = function () {
   const list = f === 'duplicate' ? [] : sorted(all.filter(b => hit(b) && reviewReasons18(b).some(k => k !== 'duplicate' && (f === 'all' ? k !== 'cover' : k === f))));
   const chip = (k, l) => `<button type="button" class="rv72-chip${f === k ? ' on' : ''}" data-f72="${k}" aria-pressed="${f === k}">${tr72(l)} <b>${cnt[k]}</b></button>`;
   const lim = REVIEW18.limit, gShow = groups72.slice(0, lim), lShow = list.slice(0, lim);
+  const nul425 = !REVIEW18.q && !Object.values(cnt).some(Boolean); root.classList.toggle('nul425', nul425); // V4.25 : rien à vérifier = pas de puces à zéro
   root.innerHTML = `<div class="rv72">
     <div class="enhance-head"><h2>${tr72('À vérifier')} <span class="badge">${urg.length}</span></h2><button type="button" class="btn s sm" id="reviewReread">${tr72('Relire les éléments incertains')}</button></div>
     <div class="rv72-chips" role="toolbar">${chip('all', 'À traiter')}${chip('duplicate', 'Doublons')}${chip('unknown', 'Non reconnus')}${chip('uncertain', 'Incertains')}${chip('cover', 'Sans couverture')}</div>
@@ -139,7 +140,7 @@ renderReviewQueue18 = function () {
     ${lShow.length ? `<h3 class="rv72-sec">✎ ${tr72('Livres à compléter')} <span class="badge">${list.length}</span></h3>
       <p class="hint">${tr72('Touchez un livre pour ouvrir sa fiche.')}</p>
       <div class="rv72-grid">${lShow.map(cardHTML72).join('')}</div>` : ''}
-    ${!gShow.length && !lShow.length ? `<p class="rv72-empty">${tr72(f === 'all' && cnt.cover ? 'Rien d’urgent à vérifier.' : 'Aucun élément à vérifier.')}</p>` : ''}
+    ${!gShow.length && !lShow.length ? nul425 ? vide425('Rien à vérifier', 'Toutes vos fiches sont en ordre.') : `<p class="rv72-empty">${tr72(f === 'all' && cnt.cover ? 'Rien d’urgent à vérifier.' : 'Aucun élément à vérifier.')}</p>` : ''}
     ${groups72.length > lim || list.length > lim ? `<button type="button" class="btn s" id="reviewMore">${tr72('Afficher davantage')}</button>` : ''}
   </div>`;
   fillImgs360(root);

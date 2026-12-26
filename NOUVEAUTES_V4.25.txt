@@ -1,0 +1,11 @@
+SCANIBOOK V4.25 – Moins de boutons
+
+- Pièce 3D sur iPhone : « Meuble », « Ambiance » et la barre du bas s'effacent après 5 secondes pour laisser voir le meuble.
+  Touchez la pièce ou l'onglet « Bibliothèque » : ils reviennent. Ils restent en place pendant une sélection, un menu ou l'aide.
+  Pour les garder : Paramètres › Apparence et langue › « Boutons de la pièce 3D » › « Toujours visibles ».
+- Mode enfant : plus de prêts, filtres, outils, zoom, cases à cocher ni « Modifier la fiche ». Il reste les livres,
+  les lectures, les étoiles et l'ajout. Un livre à identifier s'ouvre lui aussi en lecture seule.
+- Écrans vides (Catalogue, Liste, Séries, Lectures, Tableau de bord, Suggestions, Souhaits, À vérifier, Prêts et emprunts) :
+  une étagère dessinée, une phrase et au plus un bouton, au lieu de cases à zéro.
+- Recherche ou filtre sans résultat : un bouton « Tout afficher ».
+- Tableau de bord : les cases « 0/0 séries complètes », « 0 à identifier » et « 0 prêts » n'apparaissent plus.
