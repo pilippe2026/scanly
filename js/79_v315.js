@@ -22,7 +22,7 @@ if (typeof themes51 === 'function') {
     const T = T51;
     if (!T.flatMap(t => t.topics || []).some(p => p.k315)) {
       const th = T.find(t => t.k === 'look') || T[0];
-      th.topics.unshift({k315: true, v: ['3.15', '3.16', '4.27'], t: 'Les univers de la pièce', s: 'Élégants, naturels, imaginaires, saisonniers',
+      th.topics.unshift({k315: true, v: ['3.15', '3.16', '4.27', '4.28'], t: 'Les univers de la pièce', s: 'Élégants, naturels, imaginaires, saisonniers',
         kw: 'univers decor ambiance theme piece fond categorie emeraude haussmann club zen serre chalet mediterranee nordique elfes steampunk observatoire automne noel printemps ete enchantee magique mysteres',
         steps: [
           {x: 'Le bouton en haut à droite de la pièce ouvre les univers, rangés par catégorie avec une vignette : élégants et raffinés (Palais Émeraude, Élégance Haussmannienne, Club Anglais, Zen Japonais), naturels et chaleureux (Serre Botanique, Chalet Alpin, Maison Méditerranéenne, Nordique Cocooning), imaginaires et immersifs, saisonniers (automne, Noël, printemps, été) et les univers d’origine.',
