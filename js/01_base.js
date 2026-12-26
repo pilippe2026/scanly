@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '4.19';
+const VERSION = '4.20';
 /* V3.61 : journal des erreurs, gardé sur cet appareil seulement (jamais envoyé ni synchronisé), lu dans Paramètres › Aide et à propos
    (js/112_v361.js). Placé ici pour noter aussi les erreurs du démarrage. Les clés et jetons sont masqués avant d'être écrits. */
 const LOG361 = {KEY: 'scanly_journal361', MAX: 60, list: null, busy: false,
@@ -168,7 +168,7 @@ function ask312(msg, o = {}) {
     document.addEventListener('keydown', key, true); document.body.appendChild(el); setTimeout(() => yes.focus(), 30);
   });
 }
-function toast(m, ms = 2800) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), ms); }
+function toast(m, ms = 2800) { const t = $('#toast'); t.style.bottom = ''; t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), ms); }
 /* V3.32 : ce qui se passe se voit. Chaque recherche (bases de livres, BnF, couvertures, IA) s'inscrit ici le temps
    qu'elle dure : act332(libellé, {job, bg}) → {step(texte), end()}. Au-delà de 0,7 s, une pastille « ⟳ Recherche… »
    apparaît : dans la fiche ouverte, dans la fenêtre ouverte, sinon en bas de l'écran. Le bouton qui a lancé la
@@ -228,6 +228,18 @@ function tip326(m, ms = 6000, key = '') {
   if (key) { try { if (localStorage.getItem(key)) return; } catch (e) {} }
   if (!MSG326.tips.some(x => x.m === m)) MSG326.tips.push({m, ms, key}); pump326();
 }
+/* V4.20 : une astuce ne couvre plus la barre du bas de la pièce 3D (#camBar) : elle s'affiche juste au-dessus */
+function above418() {
+  const t = $('#toast'), c = $('#camBar'); if (!t || !c || !$('#v-lib')?.classList.contains('on')) return;
+  const r = c.getBoundingClientRect(); if (r.height && r.top > innerHeight / 2) t.style.bottom = Math.round(innerHeight - r.top + 10) + 'px';
+}
+/* V4.20 : prêts en retard : une fois par jour, ou dès qu'un nouveau prêt passe en retard (avant : à chaque ouverture). La pastille rouge de l'onglet reste. */
+function lateTip418(late) {
+  const ids = late.map(b => b.id), old = lsGet418('scanly_late418', {}); if (old.d === today() && ids.every(id => (old.ids || []).includes(id))) return;
+  try { localStorage.setItem('scanly_late418', JSON.stringify({d: today(), ids})); } catch (e) {}
+  tip326(`${late.length} prêt(s) en retard : ${late.slice(0, 2).map(b => `« ${b.title} » (${b.loanTo || '?'})`).join(', ')}${late.length > 2 ? '…' : ''} – voir l’onglet « Prêts et emprunts »`, 5000);
+}
+function lsGet418(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
 function nudge326(el) { el.classList.add('nudge326'); el.hidden = true; document.body.appendChild(el); MSG326.nudges.push(el); pump326(); return el; }
 function pump326() {
   const Q = MSG326; Q.nudges = Q.nudges.filter(n => n.isConnected);
@@ -235,7 +247,7 @@ function pump326() {
   if (shown) { if (busy || msgOn326()) shown.hidden = true; }
   else if (!busy && !msgOn326() && Date.now() > Q.gap) {
     const t = Q.tips.shift();
-    if (t) { if (t.key) { try { localStorage.setItem(t.key, '1'); } catch (e) {} } toast(T28(t.m), t.ms); Q.gap = Date.now() + t.ms + 1500; }
+    if (t) { if (t.key) { try { localStorage.setItem(t.key, '1'); } catch (e) {} } toast(T28(t.m), t.ms); above418(); Q.gap = Date.now() + t.ms + 1500; }
     else if (Q.nudges[0]) Q.nudges[0].hidden = false;
   }
   const need = Q.tips.length || Q.nudges.length;
@@ -785,14 +797,35 @@ Ouvrages : ${JSON.stringify(input)}`;
    les étiquettes et les citations. Un nombre court doit être un mot entier : « 3 » ne doit pas trouver tous les ISBN qui contiennent un 3. */
 /* V4.19 : citations de toute la famille (recherche) */
 const quotes419 = b => b.perso419 ? [b, ...Object.values(b.perso419)].flatMap(p => (p && p.quotes338) || []) : b.quotes338 || [];
-const HAY361 = new WeakMap(), QN361 = {q: null, n: '', w: [], isbn: ''};
+const HAY361 = new WeakMap(), QN361 = {q: null, n: '', w: [], isbn: '', near: null, nb: -1, fz: new Map()};
 function matchQ(b, q) { if (!q) return true;
-  if (QN361.q !== q) { const n = norm(q); Object.assign(QN361, {q, n, w: n.split(' ').filter(Boolean), isbn: /^[\d\s.–-]{8,}x?$/i.test(q.trim()) ? q.replace(/[^\dx]/gi, '').toLowerCase() : ''}); }
+  if (QN361.q !== q) { const n = norm(q); Object.assign(QN361, {q, n, w: n.split(' ').filter(Boolean), near: null, fz: new Map(), isbn: /^[\d\s.–-]{8,}x?$/i.test(q.trim()) ? q.replace(/[^\dx]/gi, '').toLowerCase() : ''}); }
   const raw = [b.title, b.author, b.series, b.volume ? 'tome ' + b.volume + ' t' + b.volume : '', b.publisher, b.genre, b.isbn, b.notes, b.loanTo, Array.isArray(b.tags) ? b.tags.join(' ') : '', quotes419(b).map(x => x.t).join(' ')].join(' '); let h = HAY361.get(b);
-  if (!h || h.raw !== raw) HAY361.set(b, h = {raw, n: ' ' + norm(raw) + ' ', isbn: String(b.isbn || '').replace(/[^\dx]/gi, '').toLowerCase()});
+  if (!h || h.raw !== raw) HAY361.set(b, h = {raw, n: ' ' + norm(raw) + ini418(raw) + ' ', f: null, isbn: String(b.isbn || '').replace(/[^\dx]/gi, '').toLowerCase()});
   if (!QN361.n) return raw.toLowerCase().includes(q.trim().toLowerCase()); // coréen, etc. : pas de lettre latine à simplifier
-  if (h.n.includes(QN361.n) || (QN361.isbn && h.isbn.includes(QN361.isbn))) return true;
-  return QN361.w.length > 1 && QN361.w.every(w => h.n.includes(/^\d{1,4}$/.test(w) ? ' ' + w + ' ' : w)); }
+  if (exact418(h)) return true;
+  return near418() && fuzzy418(b, h); }
+function exact418(h) { return h.n.includes(QN361.n) || !!(QN361.isbn && h.isbn.includes(QN361.isbn)) || (QN361.w.length > 1 && QN361.w.every(w => h.n.includes(/^\d{1,4}$/.test(w) ? ' ' + w + ' ' : w))); }
+/* V4.20 : recherche tolérante.
+   - initiales : « JK Rowling » trouve « J. K. Rowling » (les lettres seules qui se suivent sont aussi rangées collées) ;
+   - faute de frappe : SEULEMENT si aucun livre ne correspond exactement, un mot de 4 lettres ou plus peut avoir 1 lettre fausse, en trop, oubliée
+     ou inversée (2 à partir de 8 lettres), dans le titre, l'auteur, la série ou l'éditeur. Les nombres restent exacts. */
+const ini418 = raw => { let out = '', run = ''; for (const w of (norm(raw) + ' -').split(' ')) { if (/^[a-z]$/.test(w)) run += w; else { if (run.length > 1) out += ' ' + run; run = ''; } } return out; };
+function near418() { const Q = QN361;
+  if (Q.near === null || Q.nb !== books.length) { Q.nb = books.length; Q.near = false; // (matchQ d'un livre exact ne revient jamais ici : pas de boucle)
+    Q.near = !Q.isbn && Q.w.some(w => w.length > 3 && !/^\d+$/.test(w)) && !books.some(b => { matchQ(b, Q.q); return exact418(HAY361.get(b)); }); }
+  return Q.near; }
+function fuzzy418(b, h) {
+  const F = h.f || (h.f = [...new Set(norm([b.title, b.author, b.series, b.publisher].join(' ')).split(' '))]);
+  return QN361.w.every(w => w.length < 4 || /^\d+$/.test(w) ? h.n.includes(/^\d{1,4}$/.test(w) ? ' ' + w + ' ' : w) : h.n.includes(w) || F.some(x => { if (x.length < 3) return false; const k = w + ' ' + x; let v = QN361.fz.get(k); if (v === undefined) QN361.fz.set(k, v = close418(w, x)); return v; })); }
+/* w (mot tapé) ressemble-t-il à x, ou au début de x (mot en cours de frappe) ? Distance de Damerau-Levenshtein, bornée */
+function close418(w, x) {
+  const max = w.length > 7 ? 2 : 1; if (w.length - x.length > max) return false; if (max === 1 && w[0] !== x[0] && w[1] !== x[1] && w[0] !== x[1]) return false;
+  let p2 = null, p = Array.from({length: x.length + 1}, (_, j) => j);
+  for (let i = 1; i <= w.length; i++) { const c = [i]; let lo = i;
+    for (let j = 1; j <= x.length; j++) { let v = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (w[i - 1] === x[j - 1] ? 0 : 1)); if (p2 && j > 1 && w[i - 1] === x[j - 2] && w[i - 2] === x[j - 1]) v = Math.min(v, p2[j - 2] + 1); c[j] = v; if (v < lo) lo = v; }
+    if (lo > max) return false; p2 = p; p = c; }
+  return w.length < 5 ? p[x.length] <= max : Math.min(...p) <= max; }
 /* V3.72 : statut de lecture pour les filtres, la liste et les compteurs. Un livre prêté garde son statut de lecture (« Lu » reste « Lu ») ;
    avec plusieurs lecteurs, c'est celui du lecteur choisi dans le filtre, sinon du lecteur actif. */
 const readSt372 = b => readOf27(b, F.who339 || undefined).status;

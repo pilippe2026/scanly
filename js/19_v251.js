@@ -126,8 +126,9 @@ function themesBase51() {
         steps: [{x: 'Retrouvez chaque import : déplacez-le en entier vers un autre meuble ou remettez-le comme sur la photo.', prep: () => dd51(DD51.tools), sel: '#camBar [data-act="imports"]'}]}
     ]},
     {k: 'find', ic: '🔍', t: 'Rechercher', topics: [
-      {t: 'Rechercher un livre', s: 'Titre, auteur, tome, étiquette', v: ['3.72'], kw: 'chercher trouver ou est recherche loupe mots ordre tome etiquette citation isbn',
-        steps: [{x: 'Tapez un ou plusieurs mots, dans n’importe quel ordre : « camus etranger », « asterix 3 »… Titre, auteur, série, tome, éditeur, ISBN, étiquettes et citations sont cherchés. La pièce montre aussitôt où se trouve le livre.', sel: '.hsearch'}]},
+      {t: 'Rechercher un livre', s: 'Titre, auteur, tome, étiquette', v: ['3.72', '4.20'], kw: 'faute frappe approchant initiales orthographe chercher trouver ou est recherche loupe mots ordre tome etiquette citation isbn',
+        steps: [{x: 'Tapez un ou plusieurs mots, dans n’importe quel ordre : « camus etranger », « asterix 3 »… Titre, auteur, série, tome, éditeur, ISBN, étiquettes et citations sont cherchés. La pièce montre aussitôt où se trouve le livre.', sel: '.hsearch'},
+          {x: 'Une faute de frappe ne bloque plus : si aucun livre ne correspond exactement, les titres et auteurs les plus proches s’affichent (« hary potter », « rowlling »). Les initiales s’écrivent avec ou sans points : « JK Rowling » trouve « J. K. Rowling ».', sel: '.hsearch'}]},
       {t: 'Recherche vocale', s: '« Où est Le Petit Prince ? »', kw: 'voix vocale micro parler dicter',
         steps: [{x: 'Touchez le micro et dites par exemple « Où est Le Petit Prince ? ».', sel: ['#qMic', '.hsearch']}]},
       {t: 'Filtrer et trier', s: 'Statut, auteur, genre, ordre', kw: 'filtre filtrer trier tri statut auteur genre',

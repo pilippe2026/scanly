@@ -1,6 +1,6 @@
 :root{
   --navy:#0B1F44; --navy2:#13295a; --navy3:#1c3670; --gold:#D4AF7C; --gold2:#b8915b;
-  --cream:#F8F6F0; --slate:#64748B; --line:#e4dfd3; --white:#fff; --ko:#c0503f; --ok:#3f8f5f;
+  --cream:#F8F6F0; --slate:#58677D; --line:#e4dfd3; --white:#fff; --ko:#c0503f; --ok:#3f8f5f;
   --fT:"Montserrat","Segoe UI Semibold","Segoe UI",Arial,sans-serif;
   --fB:"Inter","Segoe UI",Arial,sans-serif;
 }
@@ -288,7 +288,7 @@ table.list tr.wish td{opacity:.6;font-style:italic}
 .vol.wish{border:2px dashed var(--gold);color:var(--gold2);background:#fffaf0}
 .vol.miss{background:var(--cream);color:#b9b2a3}
 .vol.miss:hover{border-color:var(--gold);color:var(--gold2)}
-.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:16px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(380px,100%),1fr));gap:16px}
 .dcard h3{margin:0 0 10px;font:700 .875rem var(--fT)}
 .dcard.wide{grid-column:1/-1}
 .dupg{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:8px}
@@ -486,7 +486,7 @@ input,select,textarea{font-size:1rem}  /* évite le zoom automatique d'iOS sur l
   .g3{grid-template-columns:1fr 1fr}
   #v-cat,#v-list,#v-series,#v-dash{padding:12px 10px 120px}
   .grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px}
-  .dgrid,.sgrid{grid-template-columns:1fr}
+  .dgrid,.sgrid{grid-template-columns:minmax(0,1fr)}
   .thcards{grid-template-columns:1fr 1fr}
   .dnav span{display:none}
   table.list{font-size:.75rem}
@@ -1394,3 +1394,16 @@ html:is(.ts336-1,.ts336-2) #dFoot .btn{flex:1 1 auto}
 html[data-mode29=dark] :is(.fab .f1,#dup83,.st362 .on,.grab53){background:#0B1F44}
 /* V4.12 : livres loin de l'écran (js/127_v412.js) : ils gardent leur place mais ne coûtent plus rien au déplacement */
 #unit .book.far412,#unit .book.far412 *{visibility:hidden!important}
+
+/* V4.20 : tableau de bord jamais plus large que l'écran ; sur téléphone, chaque prêt est un petit bloc au lieu d'une ligne de 5 colonnes */
+.dgrid>*{min-width:0;overflow-wrap:anywhere}
+@media (max-width:600px){
+  table.loans418,table.loans418 tbody{display:block}table.loans418 tr{display:flex;flex-wrap:wrap;gap:2px 14px;padding:10px 0;border-bottom:1px solid var(--line)}table.loans418 tr:first-child{display:none}table.loans418 tr:last-child{border-bottom:0}
+  table.loans418 td{display:block;border:0;padding:0;min-width:0}table.loans418 td:first-child,table.loans418 td:last-child{flex:0 0 100%;text-align:left!important}table.loans418 td:last-child{margin-top:8px}
+  table.loans418 td[data-l]::before{content:attr(data-l) " : ";color:var(--slate);font-weight:400}
+  /* Catalogue : tous les chiffres sur une seule ligne, qui se fait glisser s'il y en a beaucoup */
+  #stats{flex-wrap:nowrap;overflow-x:auto;gap:0;margin:0 -10px 10px;padding:0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}#stats::-webkit-scrollbar{display:none}
+  #stats .stat{flex:none;min-width:0;padding:4px 11px;border:0;border-left:1px solid var(--line);border-radius:0;background:none;white-space:nowrap}
+  #stats .stat b{display:inline;font-size:.9375rem}#stats .stat span{margin-left:4px;font-size:.8125rem}
+  #stats .stat span span{margin-left:0}#stats .stat:first-child{border-left:0;padding-left:0}#stats .res418{order:-1;border-left:0;border-right:1px solid var(--line);padding-left:0;margin-right:11px}
+}
