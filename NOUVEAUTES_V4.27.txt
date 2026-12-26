@@ -1,0 +1,9 @@
+LibraID V4.27 – Huit nouveaux fonds d'univers
+
+- Nouvelles images de fond : Automne, Chalet, Été, Méditerranée, Noël, Nordique, Printemps et Steampunk.
+- Les huit vignettes du menu des univers sont refaites à partir de ces images.
+- Fichiers allégés (WebP, 113 à 360 Ko chacun au lieu de 2,7 Mo au plus), sans perte visible. Un fond n'est toujours
+  téléchargé que lorsqu'il s'affiche.
+- Été, Noël et Printemps : images moins larges que la pièce. Elles ne sont ni étirées ni coupées ; leurs bords
+  gauche et droit sont prolongés en fondu.
+- Les autres univers ne changent pas.
