@@ -96,7 +96,7 @@ if (typeof sujet51 === 'function') {
     kw: 'boutons effacer disparaitre cacher barre meuble ambiance vue outils toujours visibles enfant simple vide',
     steps: [
       {x: 'Sur téléphone, les boutons de la pièce 3D s’effacent après quelques secondes pour laisser voir le meuble. Touchez la pièce ou l’onglet « Bibliothèque » : ils reviennent.', prep: lib, room: true, sel: ['#viewport']},
-      {x: 'Vous préférez les garder ? Paramètres › « Apparence et langue » › « Boutons de la pièce 3D » : « Toujours visibles ».', prep: async () => { if (kid337()) return; openSettings(); if (typeof H51 !== 'undefined') H51.modal = true; await new Promise(r => setTimeout(r, 400));
+      {x: 'Vous préférez les garder ? Paramètres › « Lisibilité » › « Boutons de la pièce 3D » : « Toujours visibles ».', prep: async () => { if (kid337()) return; openSettings(); if (typeof H51 !== 'undefined') H51.modal = true; await new Promise(r => setTimeout(r, 400));
         const el = document.querySelector('#pBars425') || document.querySelector('#pTxt336'), d = el && el.closest('details'); if (d) d.open = true; el?.scrollIntoView({block: 'center'}); await new Promise(r => setTimeout(r, 200)); }, sel: ['#pBars425', '#mbox']},
       {x: 'En mode enfant, les prêts, les filtres, les outils et la modification des fiches ont disparu : il reste les livres, les lectures, les étoiles et l’ajout.', sel: ['#viewport', '#viewSeg']},
       {x: 'Un écran encore vide montre une étagère dessinée et un seul bouton : la chose à faire pour le remplir.', sel: ['.vide425', '#viewSeg']}]});
