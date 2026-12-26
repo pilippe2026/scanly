@@ -16,3 +16,22 @@ blockquote{margin:12px 0;padding:12px 16px;border-left:3px solid #D4AF7C;backgro
 footer{border-top:1px solid #cbbfa5;padding:12px 16px 32px}footer nav{max-width:720px;margin:auto;display:flex;flex-wrap:wrap;gap:0 20px}footer a{display:inline-flex;align-items:center;min-height:44px}
 :focus-visible{outline:3px solid #D4AF7C;outline-offset:2px}[hidden]{display:none!important}
 @media print{header,footer,button{display:none}}
+/* V4.32 : page d'offre illustrée */
+@font-face{font-family:Outfit;src:url(/assets/fonts/outfit-600.woff2) format("woff2");font-weight:600;font-display:swap}
+main:has(.hero),body:has(.hero)>header a,body:has(.hero)>footer nav{max-width:1040px}h1,.devise,.hero~h2,.film h2{font-family:Outfit,system-ui,sans-serif;font-weight:600}
+img,video{max-width:100%;height:auto;display:block}
+.hero{display:grid;gap:28px;align-items:center}.hero h1{font-size:clamp(2rem,6vw,3rem);line-height:1.1}.devise{margin:0 0 8px;color:#80591f}
+.bouton{display:inline-flex;align-items:center;min-height:48px;padding:10px 18px;border-radius:10px;background:#0B1F44;color:#fff;font-weight:600;text-decoration:none}.bouton.s{background:#fff;color:#0B1F44;border:1px solid #0B1F44}
+.duo{position:relative;padding:0 24% 32px 0}.duo img{border-radius:12px}.duo .tel{position:absolute;right:0;bottom:0;width:43%}
+.tel,.petite img{border:5px solid #0B1F44;border-radius:22px!important}
+.hero~h2{font-size:1.6rem;margin-top:48px;scroll-margin-top:12px}
+.etapes{display:grid;gap:12px;padding-left:1.3em}.etapes li::marker{color:#80591f;font-weight:700}
+.film{display:grid;gap:20px;align-items:center;margin-top:48px;padding:24px 20px;border-radius:16px;background:#0B1F44;color:#F8F6F0}.film h2{font-size:1.6rem;margin:0 0 8px}.film .petit{color:#cfd6e6}.film button{background:#D4AF7C;color:#0B1F44}.film video{width:min(100%,270px);margin:auto;border-radius:16px}
+.vues{display:grid;grid-template-columns:1fr 1fr;gap:20px}.vues figure{margin:0}.vues figure:first-child{grid-column:1/-1}.vues figure:first-child img{border-radius:12px}figcaption{margin-top:8px;font-size:.95rem}
+.defile{overflow-x:auto}table{width:100%;border-collapse:collapse;background:#fff}th,td{padding:10px 12px;border-bottom:1px solid #cbbfa5;text-align:center;vertical-align:top}th:first-child{text-align:left}tbody th{font-weight:400}thead th{font-weight:400}thead b{font-size:1.25rem}thead th:last-child,td:last-child{background:#fbf3e2}
+#commande.carte{max-width:720px}
+details{border-bottom:1px solid #cbbfa5}summary{min-height:48px;padding:11px 0;font-weight:600;cursor:pointer}details p{margin:0 0 16px;max-width:65ch}
+@media(max-width:480px){th,td{padding:9px 7px;font-size:.95rem}.b .bouton{flex:1 1 auto;justify-content:center}}
+@media(min-width:800px){.hero{grid-template-columns:1fr 1fr;gap:44px}.etapes{grid-template-columns:repeat(3,1fr);gap:40px}.film{grid-template-columns:1fr 300px;padding:36px 44px}.vues{grid-template-columns:1fr 190px 190px;align-items:start}.vues figure:first-child{grid-column:auto}}
+@media(max-width:480px){table{table-layout:fixed}thead th:first-child{width:40%}th{overflow-wrap:anywhere;hyphens:auto}}
+@media(max-width:360px){th,td{padding:8px 4px;font-size:.8rem}thead b{font-size:1.1rem}}

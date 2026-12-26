@@ -1,27 +1,75 @@
-<!--titre:LibraID – L’abonnement IA-->
-<h1>{{nom}}</h1>
-<p class="chapo">Photographiez une étagère : LibraID reconnaît les tranches et range vos livres.</p>
-<p class="prix">{{prix}} <small>TTC par mois</small></p>
-<p>Prélevé chaque mois, sans engagement. Vous résiliez en ligne quand vous voulez : l’accès continue jusqu’à la fin du mois payé.</p>
-<h2>Ce que l’abonnement ajoute</h2>
-<ul>
-<li>La reconnaissance d’une rangée de livres sur une photo.</li>
-<li>La traduction des résumés, les fiches complétées et l’assistant.</li>
-<li>Un seul code pour tous vos appareils.</li>
-</ul>
+<!--titre:LibraID – Votre bibliothèque en photo et en 3D-->
+<!--description:Photographiez une étagère : LibraID reconnaît vos livres et les range dans une pièce en 3D. Essai sans abonnement, IA en option, résiliable en ligne.-->
+<div class="hero">
+<div>
+<p class="devise">Chaque livre a une identité.</p>
+<h1>Photographiez une étagère, retrouvez vos livres en 3D</h1>
+<p class="chapo">LibraID lit les tranches, crée la fiche de chaque livre et le range à sa place dans votre bibliothèque.</p>
+<p class="b"><a class="bouton" href="/" target="_blank" rel="noopener">Essayer sans abonnement</a><a class="bouton s" href="#offres">Voir les offres</a></p>
+<p class="petit">L’essai comprend toute l’application, sauf les fonctions d’IA comme la photo d’étagère. {{nom}} : {{prix}} TTC par mois, sans engagement.</p>
+</div>
+<div class="duo"><img src="/vente/img/photo.webp" width="600" height="714" alt="Photo d’une étagère remplie de livres"><img class="tel" src="/vente/img/piece.webp" width="520" height="1125" alt="Les livres rangés dans la pièce en 3D de LibraID, sur un téléphone"></div>
+</div>
+<h2>Comment ça marche</h2>
+<ol class="etapes">
+<li><b>Photographiez</b> une étagère, ou scannez un code-barres.</li>
+<li><b>Vérifiez</b> les livres proposés. L’IA peut se tromper : vous corrigez avant de garder.</li>
+<li><b>Retrouvez</b> chaque livre, son étagère, votre note et vos citations.</li>
+</ol>
+<section class="film" aria-labelledby="tfilm">
+<div>
+<h2 id="tfilm">LibraID en 13 secondes</h2>
+<p>De la photo à la fiche du livre, sans le son.</p>
+<p><button type="button" id="voir">Voir la vidéo</button></p>
+<p class="petit">La pièce 3D et la fiche sont filmées dans l’application. La prise de photo et le compteur sont une mise en scène, avec des livres inventés. En vrai, un livre peut être mal lu ou manquer.</p>
+<p id="mfilm" class="petit" role="status" aria-live="polite"></p>
+</div>
+<video id="film" poster="/vente/img/film.webp" width="540" height="960" muted playsinline preload="none" aria-label="Vidéo sans son : une étagère photographiée devient une bibliothèque en 3D, puis la fiche d’un livre s’ouvre"></video>
+</section>
+<h2>Tout tient dans une seule application</h2>
+<div class="vues">
+<figure><img src="/vente/img/pc.webp" width="1280" height="800" loading="lazy" alt="La pièce en 3D sur un ordinateur : un meuble de trois étagères dans un salon"><figcaption>La pièce en 3D, sur ordinateur.</figcaption></figure>
+<figure class="petite"><img src="/vente/img/catalogue.webp" width="520" height="1125" loading="lazy" alt="Le catalogue : les couvertures des livres"><figcaption>Le catalogue, pour chercher.</figcaption></figure>
+<figure class="petite"><img src="/vente/img/fiche.webp" width="520" height="1125" loading="lazy" alt="La fiche d’un livre : note, date de lecture et citation"><figcaption>La fiche, pour se souvenir.</figcaption></figure>
+</div>
+<p class="petit">Écrans de l’application avec des livres inventés.</p>
+<h2 id="offres">Les offres</h2>
+<div class="defile" role="region" aria-labelledby="offres" tabindex="0">
+<table>
+<thead><tr><th scope="col">Fonction</th><th scope="col">Sans abonnement<br><b>0 €</b></th><th scope="col">Abonnement IA<br><b>{{prix}}</b> TTC par mois</th></tr></thead>
+<tbody>
+<tr><th scope="row">Ajout par code-barres, titre ou ISBN</th><td>Oui</td><td>Oui</td></tr>
+<tr><th scope="row">Pièce en 3D et ambiances</th><td>Oui</td><td>Oui</td></tr>
+<tr><th scope="row">Séries, prêts et souhaits</th><td>Oui</td><td>Oui</td></tr>
+<tr><th scope="row">Lectures, notes et citations</th><td>Oui</td><td>Oui</td></tr>
+<tr><th scope="row">Sauvegarde et export pour Excel</th><td>Oui</td><td>Oui</td></tr>
+<tr><th scope="row">Reconnaissance d’une étagère en photo</th><td>Non</td><td>Oui</td></tr>
+<tr><th scope="row">Fiches complétées par l’IA</th><td>Non</td><td>Oui</td></tr>
+<tr><th scope="row">Traduction des résumés</th><td>Non</td><td>Oui</td></tr>
+<tr><th scope="row">Assistant</th><td>Non</td><td>Oui</td></tr>
+</tbody>
+</table>
+</div>
 <h2>À savoir avant d’acheter</h2>
 <ul>
-<li>L’application s’ouvre dans un navigateur récent, sur iPhone, iPad, Android, Mac et PC. Il faut une connexion internet pour l’IA. <a href="/" target="_blank" rel="noopener">Essayez-la d’abord</a> : le reste fonctionne sans abonnement.</li>
+<li>L’abonnement est prélevé chaque mois, sans engagement. Vous résiliez en ligne quand vous voulez : l’accès continue jusqu’à la fin du mois payé.</li>
+<li>L’application s’ouvre dans un navigateur récent, sur iPhone, iPad, Android, Mac et PC. Il faut une connexion internet pour l’IA.</li>
 <li>L’usage de l’IA est compris dans un forfait mensuel. L’application montre la part utilisée. Une fois épuisé, il revient le 1er du mois suivant.</li>
 <li>L’IA (Claude, d’Anthropic) peut se tromper : ses réponses sont à vérifier.</li>
-<li>Réservé aux 18 ans et plus.</li>
+<li>L’abonnement est réservé aux 18 ans et plus.</li>
 <li>Vous avez 14 jours pour changer d’avis, même après avoir utilisé l’IA. Vous êtes alors remboursé en entier.</li>
 </ul>
 <form id="commande" class="carte" data-prix="{{centimes}}" data-cgv="{{conditions}}">
 <h2>Votre commande</h2>
-<p>{{nom}} : <b>{{prix}} TTC par mois</b>, prélevés aujourd’hui puis chaque mois jusqu’à la résiliation. Code livré juste après le paiement.</p>
+<p>{{nom}} : <b>{{prix}} TTC par mois</b>, prélevés aujourd’hui puis chaque mois jusqu’à la résiliation. Code livré juste après le paiement, pour tous vos appareils.</p>
 <label class="case"><input type="checkbox" id="accord" required> <span>J’ai 18 ans ou plus et j’accepte les <a href="/vente/conditions/" target="_blank" rel="noopener">conditions de vente</a> et le paiement mensuel.</span></label>
 <button>Commander avec obligation de paiement</button>
 <p class="petit">Le paiement se fait sur la page sécurisée de Stripe. Vous pourrez y vérifier votre commande ou revenir en arrière.</p>
 <p id="msg" role="status" aria-live="polite"></p>
 </form>
+<h2>Questions fréquentes</h2>
+<details><summary>Que deviennent mes livres si je résilie&nbsp;?</summary><p>Ils restent dans l’application, avec leurs fiches, vos notes et vos étagères. Seules les fonctions d’IA s’arrêtent.</p></details>
+<details><summary>Dois-je tout photographier en une fois&nbsp;?</summary><p>Non. Avancez étagère par étagère, à votre rythme. Une longue étagère peut se prendre en plusieurs photos.</p></details>
+<details><summary>Où sont gardés mes livres et mes photos&nbsp;?</summary><p>Vos livres sont gardés sur votre appareil : pensez à la sauvegarde, dans les Paramètres. Quand vous demandez une reconnaissance, la photo est envoyée à Claude, l’IA d’Anthropic, pour être lue. Le détail est dans l’application : Paramètres › Confidentialité et sécurité.</p></details>
+<details><summary>Faut-il passer par l’App Store ou Google Play&nbsp;?</summary><p>Non. LibraID s’ouvre dans le navigateur. Sur iPhone et iPad, touchez Partager, puis « Sur l’écran d’accueil » pour l’ouvrir comme une application.</p></details>
+<details><summary>Et pour les enfants&nbsp;?</summary><p>L’application a un mode enfant, protégé par un code parent, où l’IA est coupée. L’abonnement est réservé aux adultes.</p></details>

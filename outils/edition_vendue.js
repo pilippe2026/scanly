@@ -42,19 +42,20 @@ const OBLIGATOIRES = {editeur: 'nom du vendeur (« Prénom Nom EI » pour une en
 const manques = E => Object.keys(OBLIGATOIRES).filter(k => k === 'prix' ? !(+E.prix > 0) : !String(E[k] || '').trim());
 function pagesVente(E, sortie) {
   const h = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c])), pret = !manques(E).length, centimes = Math.round(+E.prix * 100) || 0;
-  const prix = centimes ? (centimes / 100).toFixed(2).replace('.', ',') + ' €' : '(prix à compléter)', nom = 'Abonnement IA LibraID';
+  const prix = centimes ? (centimes / 100).toFixed(2).replace('.', ',') + ' €' : '(prix à compléter)', nom = 'Abonnement IA LibraID', site = /^https:\/\//.test(E.site || '') ? E.site.replace(/\/*$/, '/') : '';
   const V = {...E, nom, prix, centimes, version: new Date(E.conditions).toLocaleDateString('fr-FR', {dateStyle: 'long', timeZone: 'UTC'})}, lien = (u, t) => `<a href="${h(u)}">${h(t)}</a>`;
   const val = k => k === 'contact_lien' ? (E.contact ? lien('mailto:' + E.contact, E.contact) : h('(contact à compléter)')) : k === 'mediateur_lien' ? (/^https:\/\//.test(E.mediateur_site || '') ? lien(E.mediateur_site, E.mediateur_site) : h(E.mediateur_site || '(site du médiateur à compléter)'))
     : k === 'mediateur_adresse' || String(V[k] || '').trim() ? h(V[k] || '') : h(`(${(OBLIGATOIRES[k] || k).replace(/ \(.*/, '')} à compléter)`);
   const pages = {index: '', merci: 'merci/', conditions: 'conditions/', mentions: 'mentions/', retractation: 'retractation/', resiliation: 'resiliation/'}, src = path.join(ROOT, 'vente', 'pages'), dest = path.join(sortie, 'vente');
   for (const [p, d] of Object.entries(pages)) {
-    let t = fs.readFileSync(path.join(src, p + '.html'), 'utf8'); const titre = /^<!--titre:(.*)-->\n/.exec(t)[1]; t = t.replace(/^<!--.*-->\n/, '').replace(/\{\{(\w+)\}\}/g, (_, k) => val(k));
+    let t = fs.readFileSync(path.join(src, p + '.html'), 'utf8'); const titre = /^<!--titre:(.*)-->\n/.exec(t)[1], desc = (/^<!--description:(.*)-->$/m.exec(t) || [])[1] || ''; t = t.replace(/^(?:<!--.*-->\n)+/, '').replace(/\{\{(\w+)\}\}/g, (_, k) => val(k));
     if (!pret && p === 'index') t = t.replace('<form id="commande"', '<form id="commande" data-ferme="1"').replace('<button>Commander', '<button disabled>Commander');
     fs.mkdirSync(path.join(dest, d), {recursive: true});
     fs.writeFileSync(path.join(dest, d, 'index.html'), `<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${pret && p !== 'merci' ? '' : '<meta name="robots" content="noindex">'}
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'"><meta name="referrer" content="no-referrer">
-<title>${h(titre)}</title><link rel="icon" href="/assets/icon-64.png"><link rel="stylesheet" href="/vente/vente.css"></head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self' blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'"><meta name="referrer" content="no-referrer">
+<title>${h(titre)}</title>${desc ? `<meta name="description" content="${h(desc)}">` : ''}${desc && site ? `
+<meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="LibraID"><meta property="og:url" content="${h(site)}vente/"><meta property="og:title" content="${h(titre)}"><meta property="og:description" content="${h(desc)}"><meta property="og:image" content="${h(site)}assets/apercu.jpg"><meta name="twitter:card" content="summary_large_image">` : ''}<link rel="icon" href="/assets/icon-64.png"><link rel="stylesheet" href="/vente/vente.css"></head>
 <body><header><a href="/vente/"><img src="/assets/symbole_inverse.png" alt="">LibraID</a></header>${pret ? '' : '<p class="avant">Page en préparation : la vente n’est pas ouverte.</p>'}
 <main>
 ${t}</main>
@@ -63,6 +64,7 @@ ${t}</main>
 `);
   }
   for (const f of ['vente.css', 'vente.js']) fs.copyFileSync(path.join(src, f), path.join(dest, f));
+  fs.cpSync(path.join(src, 'img'), path.join(dest, 'img'), {recursive: true});   // V4.32 : images et vidéo de l'offre
   // lu par le serveur ; « facture » = l'essentiel du contrat, imprimé au bas de la facture envoyée par e-mail
   const facture = `Abonnement mensuel payé d’avance, sans engagement, à durée indéterminée. Conditions de vente du ${E.conditions} : {site}/vente/conditions/
 Vendeur : ${E.editeur}, ${E.adresse}, ${E.contact}, ${E.telephone}, ${E.immatriculation}. ${E.tva}.
