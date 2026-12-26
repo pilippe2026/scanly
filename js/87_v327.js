@@ -104,7 +104,7 @@ document.addEventListener('click', async e => {
   /* outils qui remplissent le formulaire : on passe en modification pour voir et enregistrer */
   if (dr.classList.contains('rd327') && t.closest('#bScanIsbn,#bIsbnUpd,#bGB,#bEdition,#bBnf,#bAI,#bIdent')) return edit327(false);
   /* Enregistrer (livre existant) : retour au mode lecture */
-  if (t.closest('#bSave,#bookSaveNext') && NAV.cur && !dr.classList.contains('rd327')) { RD327.edit = null; if (dr.classList.contains('ed327')) setTimeout(() => { if ($('#drawer.rd327')) toast(t327('Enregistré'), 1800); }, 500); return; }
+  if (t.closest('#bSave,#bookSaveNext') && NAV.cur && !dr.classList.contains('rd327')) { RD327.edit = null; if (dr.classList.contains('ed327')) setTimeout(() => { if ($('#drawer.rd327') && Date.now() - DIT433.t > 3000) toast(t327('Enregistré'), 1800); }, 500); return; }
   const b = NAV.cur && books.find(x => x.id === NAV.cur); if (!b || !dr.classList.contains('rd327')) return;
   if (t.closest('#rdStart327')) return act327(b, start327);
   if (t.closest('#rdDone327')) return act327(b, done327);
@@ -149,7 +149,7 @@ function readsBase327() {
   const ttl = b => `<b data-no-i18n>${esc(typeof dispTitle === 'function' ? dispTitle(b) : b.title)}</b><small data-no-i18n>${esc(b.author || '')}</small>`;
   const goal = all ? '' : `<section class="rv327-card rv327-goal"><h3>${t327('Objectif')} ${esc(y)}</h3>
       <div class="rv327-big"><b>${yr.length}</b>${g ? ` / ${g}` : ''} <span>${t327(yr.length > 1 ? 'livres lus' : 'livre lu')}</span></div>
-      ${g ? `<div class="pbar"><i style="width:${gq}%"></i></div><p class="hint">${yr.length >= g ? t327('Objectif atteint !') : t327('Encore') + ' ' + (g - yr.length) + ' ' + t327('pour atteindre l’objectif')}</p>` : `<p class="hint">${t327('Pas d’objectif fixé')}</p>`}
+      ${g ? `<div class="pbar"><i style="width:${gq}%"></i></div><p class="hint">${yr.length >= g ? but433(yr.length) : t327('Encore') + ' ' + (g - yr.length) + ' ' + t327('pour atteindre l’objectif')}</p>` : `<p class="hint">${t327('Pas d’objectif fixé')}</p>`}
       ${RD327.goalEdit ? `<div class="rd327-page"><input class="fld" id="rvGoalIn327" type="number" inputmode="numeric" min="0" value="${g || 12}"><button type="button" class="btn p sm" id="rvGoalOk327">OK</button></div>` : `<button type="button" class="linkbtn20" id="rvGoal327">${g ? t327('Modifier l’objectif') : t327('Fixer un objectif')}</button>`}</section>`;
   v.innerHTML = `<div class="rv327">
     <div class="rv327-head"><h2>${t327('Mes lectures')}</h2><select class="tsel" id="rvYear327" aria-label="${t327('Année')}">${years.map(x => `<option value="${x}" ${x === y ? 'selected' : ''}>${x}</option>`).join('')}<option value="all" ${all ? 'selected' : ''}>${t327('Toutes les années')}</option></select></div>

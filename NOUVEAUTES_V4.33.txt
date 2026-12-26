@@ -1,0 +1,9 @@
+LibraID V4.33 – La carte d'identité du livre
+
+- Nouveau bouton « Carte d'identité » dans la fiche. Recto : « Né en 1997 chez Gallimard » et ses signes particuliers.
+  Verso : votre note, votre humeur en un mot, vos trois citations préférées, les dates, la provenance et le prêt.
+- « Partager la carte » : une image carrée ou une story. Ni prêt, ni provenance, ni nom de personne n'y figurent, et votre
+  avis se retire d'une case.
+- Cinq étoiles : le livre devient « Adoré » sur sa carte.
+- En famille, l'humeur et les citations choisies sont propres à chaque lecteur.
+- Nouveaux messages : premier livre, livre déjà présent (avec sa date et sa place), fiche complète, prêt, objectif atteint.

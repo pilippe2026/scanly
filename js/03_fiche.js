@@ -144,7 +144,7 @@ function openBookBase(idOrBook, isNew = false, nav = false) {
       row.splice(p ? clamp(p - 1, 0, row.length) : row.length, 0, b); row.forEach((x, i) => x.position = i + 1); await DB.putMany('books', row.filter(x => x !== b)); }
     if (isNew) b.addedAt = Date.now();
     await saveBook(b); bookDirty = false; if (NAV.after) { const nx = NAV.after; NAV.after = null; renderAll(); toast('Enregistré'); return openBook(nx, false, true); } closeDrawer(); if (b.caseId && isNew) { curCase = b.caseId; localStorage.setItem('scanly_case', curCase); }
-    renderAll(); toast(isNew ? `« ${dispTitle(b)} » ajouté à votre bibliothèque` : 'Enregistré');
+    renderAll(); toast(dit433(b, isNew) || (isNew ? `« ${dispTitle(b)} » ajouté à votre bibliothèque` : 'Enregistré'), DIT433.t > Date.now() - 500 ? 4000 : undefined);
     if (isNew) setTimeout(() => { const el = $(`#unit .book[data-id="${b.id}"]`); if (el) { el.classList.add('new'); focusBook(b.id); } }, 50);
   };
   if(!isNew){const list=NAV.list||navList(),next=list[list.indexOf(b.id)+1],btn=document.createElement('button');btn.type='button';btn.className='btn p';btn.id='bookSaveNext';btn.textContent='Enregistrer et suivant';btn.disabled=!next;$('#bSave').after(btn);btn.onclick=async()=>{NAV.after=next;await $('#bSave').onclick();};}
@@ -754,7 +754,7 @@ function addManual() {
   $('#aQ').focus();
   const go = async () => { const isbn = $('#aIsbn').value.replace(/[^0-9X]/gi, ''); if (isbn.length < 10) return toast('ISBN invalide');
     $('#aGo').innerHTML = '<span class="spin"></span>'; const items = await gBooks('isbn:' + isbn);
-    const dup = books.find(x => x.isbn && x.isbn.replace(/\D/g, '') === isbn.replace(/\D/g, '') && !x.wish); if (dup) toast(`Vous possédez déjà ce livre (${locOf(dup)})`, 5000);
+    const dup = books.find(x => x.isbn && x.isbn.replace(/\D/g, '') === isbn.replace(/\D/g, '') && !x.wish); if (dup) toast(deja433(dup), 6000);
     if (items[0]) return fromItem(items[0]);
     const b = newBook({isbn, caseId: defaultCase()}); toast('ISBN introuvable dans les bases de livres : complétez la fiche'); closeModal(); openBook(b, true); };
   const found = code => { stopCam(); $('#aIsbn').value = code; toast('Code lu : ' + code); go(); };
