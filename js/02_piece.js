@@ -456,6 +456,7 @@ function renderRoom(resetView) {
   const key = curCase + '|' + rt; const reset = resetView || VIEW.key !== key || Math.abs(VIEW.R - R) > .01; VIEW.R = R; VIEW.key = key;
   applyView(reset ? 'reset' : null); applyCam();
   if (q || aiHits) $$('#unit .book:not(.dim)').forEach(el => el.classList.add('hit'));
+  if (typeof bar421 === 'function') bar421(); // V4.23 : outils du meuble « Non rangés » (js/136_v423.js)
   if (typeof w314Sync === 'function') w314Sync(); // V3.14 : panneau de largeur du meuble
 }
 function focusBook(id) { // centre la vue sur un livre
@@ -495,7 +496,7 @@ function renderSelBar() {
   if (!SEL.size) { bar.innerHTML = `<b>Mode sélection</b><span class="hint" style="color:#c9d3e6">Touchez des livres, ou « ☐ Étagère n » pour toute une étagère.</span><button class="btn s sm" id="selCase2" title="Sélectionner tous les livres du meuble affiché">Tout le meuble</button>${done}`; }
   else bar.innerHTML = `<b>${SEL.size} livre${SEL.size > 1 ? 's' : ''} sélectionné${SEL.size > 1 ? 's' : ''}</b><span class="hint" style="color:#c9d3e6">Déplacer vers</span>
     <select id="selCase">${caseOptions(cases.some(c => c.id === curCase) ? curCase : '')}</select><span class="hint" style="color:#c9d3e6">étagère</span><input id="selRow" type="number" min="1" max="15" value="1" style="width:56px">
-    <button class="btn g sm" id="selGo">Déplacer</button><select id="selFmt323" title="Format des livres sélectionnés"><option value="">Format…</option>${FORMATS323.map(([v, t, i]) => `<option value="${v || 'papier'}">${i} ${t}</option>`).join('')}</select><button class="btn k sm" id="selDel">Supprimer (${SEL.size})</button><button class="btn s sm" id="selCase2" title="Sélectionner tous les livres du meuble affiché">Tout le meuble</button><button class="btn s sm" id="selClear">Tout désélectionner</button>${done}`;
+    <button class="btn g sm" id="selGo">Déplacer</button>${curCase === NONE ? `<button class="btn s sm" data-a421="sel" title="Ranger ces livres sur plusieurs étagères, chaque tome à côté de sa série">Répartir…</button>` : ''}<select id="selFmt323" title="Format des livres sélectionnés"><option value="">Format…</option>${FORMATS323.map(([v, t, i]) => `<option value="${v || 'papier'}">${i} ${t}</option>`).join('')}</select><button class="btn k sm" id="selDel">Supprimer (${SEL.size})</button><button class="btn s sm" id="selCase2" title="Sélectionner tous les livres du meuble affiché">Tout le meuble</button><button class="btn s sm" id="selClear">Tout désélectionner</button>${done}`;
   if ($('#selDel')) $('#selDel').onclick = () => deleteBooks([...SEL], 'Suppression de la sélection');
   $('#selCase2').onclick = () => { books.filter(b => !b.wish && (curCase === ALL || caseOf(b) === curCase)).forEach(b => SEL.add(b.id)); renderRoom(); };
   if ($('#selGo')) $('#selGo').onclick = async () => { const ok = await moveBooks([...SEL], $('#selCase').value, Math.max(1, parseInt($('#selRow').value) || 1), `Déplacement de ${SEL.size} livre(s)`); if (ok) { SEL.clear(); renderAll(); } };

@@ -1,0 +1,11 @@
+SCANIBOOK V4.23 – Ranger et vérifier les « Non rangés »
+
+Dans le meuble « Non rangés », deux boutons apparaissent au-dessus de la barre du bas.
+
+- « Déjà présents ailleurs ? » : la liste des livres non rangés que vous avez déjà dans un meuble, avec leur emplacement.
+  « Fusionner » garde la fiche rangée, à sa place, et la complète ; « Garder les 2 » si vous avez deux exemplaires ; « Voir » montre le livre dans son meuble.
+  Un par un, ou tous ensemble. Papier et numérique ne sont jamais fusionnés d'office.
+- « Ranger ces livres » : chaque tome va à côté de sa série, puis les autres livres sont répartis de façon équilibrée sur les étagères du meuble choisi (ou d'un nouveau).
+  Vous choisissez les étagères et l'ordre, voyez la destination de chaque livre et pouvez en retirer. ↶ annule tout d'un coup.
+- Sélection dans « Non rangés » : bouton « Répartir… » dans la barre bleue pour ne ranger que les livres choisis.
+- Fusion de deux fiches (aussi dans « À vérifier ») : le statut « Lu » n'est plus perdu quand la fiche gardée était restée « À lire ».
