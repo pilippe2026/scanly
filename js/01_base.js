@@ -26,7 +26,7 @@ const LOG361 = {KEY: 'scanly_journal361', MAX: 60, list: null, busy: false,
 addEventListener('error', e => { if (e.message) LOG361.add('erreur', e.error || e.message, e.error ? '' : String(e.filename || '').split('/').pop() + ':' + e.lineno); });
 addEventListener('unhandledrejection', e => { const r = e.reason; if (r && r.name === 'AbortError') return; LOG361.add('erreur', r || 'Promesse refusée'); });
 // erreurs déjà rattrapées par l'application (« SCANIBOOK … » dans la console) : notées comme avertissements
-{ const w = console.warn; console.warn = function (...a) { try { if (/^SCANIBOOK/.test(String(a[0]))) { const er = a.find(x => x instanceof Error); LOG361.add('avertissement', a.map(x => x instanceof Error ? x.message : typeof x === 'object' ? '' : String(x)).filter(Boolean).join(' '), er && er.stack ? String(er.stack).split('\n').filter(l => /:\d+:\d+/.test(l)).slice(0, 3).map(l => l.trim().replace(/https?:\/\/[^\s()]*\//g, '')).join(' < ') : ''); } } catch (e) {} return w.apply(console, a); }; }
+{ const w = console.warn; console.warn = function (...a) { try { if (/^ScaniBook/.test(String(a[0]))) { const er = a.find(x => x instanceof Error); LOG361.add('avertissement', a.map(x => x instanceof Error ? x.message : typeof x === 'object' ? '' : String(x)).filter(Boolean).join(' '), er && er.stack ? String(er.stack).split('\n').filter(l => /:\d+:\d+/.test(l)).slice(0, 3).map(l => l.trim().replace(/https?:\/\/[^\s()]*\//g, '')).join(' < ') : ''); } } catch (e) {} return w.apply(console, a); }; }
 /* V3.25 : politique de sécurité (CSP, index.html) : plus d'attribut onerror="…" dans le HTML produit.
    <img data-oe="rm"> disparaît si l'image ne charge pas ; <img data-oe="ph" data-ph="…"> est remplacée par son HTML de secours. */
 document.addEventListener('error', e => { const t = e.target; if (!t || t.tagName !== 'IMG' || !t.dataset) return;
@@ -61,12 +61,14 @@ const GENRES = ['Roman','Policier','Thriller','Science-fiction','Fantasy','Fanta
 function loadGenres323() { try { const saved = JSON.parse(localStorage.getItem('scanly_genres323') || 'null'); if (Array.isArray(saved) && saved.length) GENRES.splice(0, GENRES.length, ...[...new Set(saved.filter(s => typeof s === 'string' && s.trim()).map(s => s.trim()))]); } catch (e) {} }
 loadGenres323();
 /* V3.23 : format du livre (b.format323) : '' = papier (par défaut), 'numerique', 'audio' */
-const FORMATS323 = [['', 'Papier', '📖'], ['numerique', 'Numérique', '📱'], ['audio', 'Livre audio', '🎧']];
-const fmtIcon323 = b => { const f = b && FORMATS323.find(x => x[0] && x[0] === b.format323); return (b && b.lib338 ? `<span class="lib338i" title="${b.lib338.ret ? 'Emprunté (rendu)' : 'Emprunté à la médiathèque'}">🏛️</span> ` : '') + (f ? `<span class="fmt323i" title="${f[1]}">${f[2]}</span> ` : ''); }; // V3.38 : 🏛️ = emprunt en médiathèque
+const FORMATS323 = [['', 'Papier', 'book'], ['numerique', 'Numérique', 'phone'], ['audio', 'Livre audio', 'audio']];
+const fmtIcon323 = b => { const f = b && FORMATS323.find(x => x[0] && x[0] === b.format323); return (b && b.lib338 ? `<span class="lib338i" title="${b.lib338.ret ? 'Emprunté (rendu)' : 'Emprunté à la médiathèque'}">${I424('library')}</span> ` : '') + (f ? `<span class="fmt323i" title="${f[1]}">${I424(f[2])}</span> ` : ''); }; // V3.38 : 🏛️ = emprunt en médiathèque
 const fmtOf323 = b => (b && (b.format323 === 'numerique' || b.format323 === 'audio')) ? b.format323 : 'papier';
 const STATUS = ['À lire','En cours','Lu','Prêté'];
 const NONE = '__none__', ALL = '__all__';
 /* V2.28: translate a label at render time where the page translator cannot reach (3D spines). */
+/* V4.24 : genre à afficher à côté du type : rien s'il répète le type (« Roman · Roman », « Roman · Romans ») */
+const genre424 = b => { const k = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/s$/, ''); return b.type && k(b.genre) === k(b.type) ? '' : b.genre || ''; };
 const T28 = s => (window.SCANLY_I18N ? SCANLY_I18N.t(s) : s);
 const MODELS = ['gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite','gemini-2.5-flash','gemini-2.5-flash-lite'];
 
@@ -104,9 +106,46 @@ const PATHS = {
   eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   tools: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
   cloud: '<path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 9.3 4.4 4.4 0 0 0 7 18z"/><path d="M9.5 13.5l2 2 3.5-4"/>',
-  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  /* V4.24 : dessins qui remplacent les emojis */
+  book: '<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>',
+  books: '<path d="M4 20V5h4v15M8 20V8h4v12M13.3 6.3l3.6-1 3.6 13.6-3.6 1z"/><path d="M3 20h10"/>',
+  tome: '<path d="M6 19.5V4.5A1.5 1.5 0 0 1 7.5 3H18v15H7.5A1.5 1.5 0 0 0 6 19.5 1.5 1.5 0 0 0 7.5 21H18v-3"/><path d="M10 7.5h4.5"/>',
+  phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+  audio: '<path d="M4.5 14.5V13a7.5 7.5 0 0 1 15 0v1.5"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
+  pen: '<path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.8z"/><path d="M14.5 6l3.1 3.1"/>',
+  hand: '<path d="M9 13.5V5a1.8 1.8 0 0 1 3.6 0v6M12.6 11V9.8a1.7 1.7 0 0 1 3.4 0v1.7M16 11.3a1.6 1.6 0 0 1 3.2.2V15c0 3.6-2.4 6-5.8 6-2.6 0-4-1-5.4-3.2L5 13.6a1.7 1.7 0 0 1 2.8-1.9L9 13.5"/>',
+  lock: '<rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2"/>',
+  unlock: '<rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.7-1.5M12 15v2"/>',
+  key: '<circle cx="8" cy="15.5" r="4.5"/><path d="M11.2 12.3L20 3.5M16 7.5l3 3M13.5 10l2 2"/>',
+  family: '<circle cx="8" cy="7.5" r="3"/><circle cx="16.8" cy="9" r="2.4"/><path d="M2.5 20c.4-4.5 2.5-7 5.5-7s5.1 2.5 5.5 7M14.6 14.2c.7-.5 1.4-.7 2.2-.7 2.6 0 4.2 2.4 4.7 6.5"/>',
+  copy: '<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2"/>',
+  library: '<path d="M3 9l9-5.5L21 9zM3.5 21h17M5 18h14M6.5 9.5V18M10.2 9.5V18M13.8 9.5V18M17.5 9.5V18"/>',
+  compass: '<circle cx="12" cy="12" r="9"/><path d="M15.8 8.2l-2.2 5.4-5.4 2.2 2.2-5.4z"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M20.5 20.5l-4.8-4.8"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/>',
+  place: '<path d="M12 21.5c4.5-5 6.8-8.7 6.8-12a6.8 6.8 0 0 0-13.6 0c0 3.3 2.3 7 6.8 12z"/><circle cx="12" cy="9.5" r="2.4"/>',
+  film: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.5 5v14M16.5 5v14M3 9.7h4.5M3 14.3h4.5M16.5 9.7H21M16.5 14.3H21"/>',
+  join: '<rect x="3" y="7" width="11" height="13" rx="1.5"/><path d="M10 7V5.5A1.5 1.5 0 0 1 11.5 4h8A1.5 1.5 0 0 1 21 5.5v9a1.5 1.5 0 0 1-1.5 1.5H14"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  folder: '<path d="M3 19V6a1 1 0 0 1 1-1h5l2 2.5h9a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>',
+  palette: '<path d="M12 3a9 9 0 1 0 0 18c1.6 0 2-1 1.7-2.2-.4-1.5.5-2.8 2-2.8h2a3.3 3.3 0 0 0 3.3-3.3C21 7.3 17 3 12 3z"/><circle cx="7.8" cy="11" r="1"/><circle cx="11" cy="7.2" r="1"/><circle cx="15.7" cy="8" r="1"/>',
+  stars: '<path d="M9.5 8l1.8 3.8 4.2.6-3 2.9.7 4.2-3.7-2-3.7 2 .7-4.2-3-2.9 4.2-.6zM18 3v5M15.5 5.5h5M20 10.5v3M18.5 12h3"/>',
+  trophy: '<path d="M7.5 4h9v5a4.5 4.5 0 0 1-9 0zM7.5 5.5H4c0 3 1.3 4.8 3.8 5M16.5 5.5H20c0 3-1.3 4.8-3.8 5M12 13.5V17M8.5 20.5h7M9.5 20.5c0-2 1-3.5 2.5-3.5s2.5 1.5 2.5 3.5"/>',
+  bubble: '<path d="M4 5h16v11h-9l-4.5 4V16H4z"/><path d="M8 9h8M8 12.3h5"/>',
+  next: '<rect x="3" y="5" width="6.5" height="14" rx="1"/><path d="M13 12h8M17.5 8.5L21 12l-3.5 3.5"/>',
+  smile: '<circle cx="12" cy="12" r="9"/><path d="M8.2 14c1.9 2.7 5.7 2.7 7.6 0M9 9.3v.6M15 9.3v.6"/>',
+  calendar: '<rect x="4" y="5" width="16" height="15.5" rx="2"/><path d="M4 10h16M8.5 3v4M15.5 3v4M8 14h2M14 14h2M8 17h2"/>',
+  flag: '<path d="M6 21V4M6 5c4-2.5 7 2.2 12 0v9c-5 2.2-8-2.5-12 0"/>',
+  page: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 15.5h6"/>',
+  thick: '<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9.5 3v18M12.5 8h3.5"/>',
+  shared: '<circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/>',
+  medal: '<circle cx="12" cy="15" r="5.5"/><path d="M9 10.3L6.5 3h4L12 7l1.5-4h4L15 10.3"/>',
+  warn: '<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.2v.3"/>'
 };
 const I = (n, cls = 'ico') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${PATHS[n] || ''}</svg>`;
+/* V4.24 : dessin au trait à la place d'un emoji, à la taille du texte voisin. Nouvelle icône = une ligne dans PATHS. Jamais d'emoji en couleurs dans l'interface */
+const I424 = n => I(n, 'ico i424');
 $$('[data-i]').forEach(e => e.innerHTML = I(e.dataset.i));
 const THEMES = {
   salon: {name: 'Salon contemporain', short: 'Salon', img: 'assets/piece_salon.webp', unit: {x: 355, y: 70, w: 830, h: 690}},
@@ -368,7 +407,7 @@ const DB = {
   async loadImgs(hs) { const need = [...hs].filter(h => !IMG74.blob.has(h) && !IMGCACHE.has(h)); if (!need.length) return;
     const recs = []; await this.tx('imgs', 'readonly', t => { const s = t.objectStore('imgs'); need.forEach(h => { const q = s.get(h); q.onsuccess = () => q.result && recs.push(q.result); }); });
     recs.forEach(r => { if (r.blob instanceof Blob) { IMG74.blob.set(r.h, r.blob); IMG74.head.set(r.h, r.head); } else if (typeof r.data === 'string') { IMGCACHE.set(r.h, r.data); HASHOF.set(r.data, r.h); } else return; IMG74.stored.add(r.h); });
-    need.filter(h => !IMG74.stored.has(h)).forEach(h => console.warn('SCANIBOOK : image introuvable', h)); },
+    need.filter(h => !IMG74.stored.has(h)).forEach(h => console.warn('ScaniBook : image introuvable', h)); },
   async resolve(list) { const hs = collectRefs(list, new Set()); if (!hs.size) return list; await this.loadImgs(hs); return internImgs(list); },
   allRaw(st) { return this.run(st, 'readonly', s => s.getAll()); },
   async all(st) { const L = await this.allRaw(st); return IMG_STORES.includes(st) ? this.resolve(L) : L; },
@@ -844,6 +883,6 @@ function registerSW30() {
   }).catch(() => {});
   sw.addEventListener('controllerchange', () => { if (!hadCtrl || reloaded) return; reloaded = true;
     const busy = document.querySelector('#modal.on, #drawer.on') || document.activeElement?.matches?.('input,textarea,select');
-    if (busy) { toast('Nouvelle version de SCANIBOOK prête : fermez et rouvrez l\'app pour l\'utiliser', 8000); return; }
+    if (busy) { toast('Nouvelle version de ScaniBook prête : fermez et rouvrez l\'app pour l\'utiliser', 8000); return; }
     location.reload(); });
 }

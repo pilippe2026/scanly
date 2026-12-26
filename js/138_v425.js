@@ -1,5 +1,5 @@
 /* =====================================================================
-   SCANIBOOK V4.25 – MOINS DE BOUTONS
+   ScaniBook V4.25 – MOINS DE BOUTONS
    1. Pièce 3D sur téléphone et petite tablette tactile : « Meuble », « Ambiance », la barre du bas et le bandeau « Non rangés »
       s'effacent (html.fade425) après 5 s sans toucher, pour laisser voir le meuble. Toucher la pièce, l'onglet « Bibliothèque »,
       ou changer de meuble les ramène. Ils ne s'effacent pas pendant une sélection, un menu, une fenêtre, l'aide, un

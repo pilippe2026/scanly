@@ -1,4 +1,4 @@
-SCANIBOOK V4.25 – Moins de boutons
+ScaniBook V4.25 – Moins de boutons
 
 - Pièce 3D sur iPhone : « Meuble », « Ambiance » et la barre du bas s'effacent après 5 secondes pour laisser voir le meuble.
   Touchez la pièce ou l'onglet « Bibliothèque » : ils reviennent. Ils restent en place pendant une sélection, un menu ou l'aide.

@@ -52,7 +52,7 @@ const {start,check,failures}=require('./harness');const APP=process.argv[2],OUT=
   await page.evaluate(()=>closeDrawer());await w(300);
   const room=await page.evaluate(()=>{curCase=ALL;renderRoom();const ids=$$('#unit .book').map(e=>e.dataset.id);return {inRoom:ids.includes(books.find(b=>b.title==='Livre 1').id),none:/Non rangés/.test($('#unit').textContent)};});
   check(!room.inRoom&&!room.none,'emprunt absent de la pièce 3D et de « Non rangés »',JSON.stringify(room));
-  check(await page.evaluate(()=>/🏛️/.test(fmtIcon323(books.find(b=>b.title==='Livre 1')))),'icône 🏛️ dans les listes');
+  check(await page.evaluate(()=>/lib338i.*<svg/.test(fmtIcon323(books.find(b=>b.title==='Livre 1')))),'icône médiathèque dans les listes');
   // 4. Mes lectures : pile ordonnée + emprunts + rappel
   await page.evaluate(async()=>{const b=books.find(b=>b.title==='Livre 1');b.lib338.due=addDays(today(),-2);await saveBook(b);});
   await page.evaluate(()=>openReads325());await w(600);

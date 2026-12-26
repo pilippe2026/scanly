@@ -192,7 +192,7 @@ async function pump341() {
   if (SUG341.running) return; SUG341.running = true; const gen = SUG341.gen;
   try { while (SUG341.queue.length && gen === SUG341.gen) { const row = SUG341.queue.shift(); if (row.items) continue;
       const sec = document.querySelector(`#v-sug .row341[data-row341="${CSS.escape(row.k)}"]`);
-      try { row.items = await fill341(row); } catch (e) { console.warn('SCANIBOOK suggestions', e); row.items = []; }
+      try { row.items = await fill341(row); } catch (e) { console.warn('ScaniBook suggestions', e); row.items = []; }
       if (gen === SUG341.gen && sec && sec.isConnected) drawRow341(sec, row); } }
   finally { SUG341.running = false; if (SUG341.queue.length && gen !== SUG341.gen) pump341(); }
 }
@@ -205,7 +205,7 @@ function renderSug341(force) {
     SUG341.rows = []; v.innerHTML = '<div class="sug341"><div class="hd341"><h2>Suggestions</h2></div><p class="hint emp341" id="noc377">Les suggestions se cherchent en ligne : il faut d’abord l’accord d’un parent (Paramètres › Famille et âge).</p></div>'; return; }
   const rows = SUG341.rows = plan341(), n = sources378(books.filter(b => !b.wish && !b.lib338)).length;
   if (!rows.length && !books.length) { v.innerHTML = debut425('sug'); return; }
-  if (!rows.length) { v.innerHTML = `<div class="sug341"><div class="hd341"><h2>Suggestions</h2></div><p class="hint emp341">${n ? 'Indiquez le genre (ou le type) de quelques livres dans leur fiche : les suggestions se font par genre.' : 'Ajoutez quelques livres : SCANIBOOK vous proposera ensuite des lectures qui leur ressemblent.'}</p></div>`; return; }
+  if (!rows.length) { v.innerHTML = `<div class="sug341"><div class="hd341"><h2>Suggestions</h2></div><p class="hint emp341">${n ? 'Indiquez le genre (ou le type) de quelques livres dans leur fiche : les suggestions se font par genre.' : 'Ajoutez quelques livres : ScaniBook vous proposera ensuite des lectures qui leur ressemblent.'}</p></div>`; return; }
   const aut = r => (r.au || []).map(o => o.a).join(', ');
   v.innerHTML = `<div class="sug341"><div class="hd341"><div><h2>Suggestions</h2><p class="hint">${n ? `D’après vos ${n} livre${n > 1 ? 's' : ''}` : 'Des idées pour votre âge'}</p></div>
     <button type="button" class="btn s" id="sugRe341" title="Chercher de nouvelles suggestions">↻ Renouveler</button></div>
@@ -288,7 +288,7 @@ async function enrich348(row, it) {
   if (aTraduire376(it)) { const L = lang341()[0];
     try { const r = await gemini([{text: `Translate the book summary below into ${LANGN99[L]}. Keep it faithful and complete: same meaning, same length, no additions, no comments. Keep book titles, character names, place names and author names as they are. JSON {"text":"..."}.\n\nSummary:\n${it.od}`}], {task: 'traduction', json: true, think: 'off', timeout: 45000});
       const t = String(r && r.text || '').trim(); if (!t) throw new Error('vide'); it.d = t; it.tr376 = true; }
-    catch (e) { console.warn('SCANIBOOK suggestions, traduction', e); it.trF376 = Date.now(); } }
+    catch (e) { console.warn('ScaniBook suggestions, traduction', e); it.trF376 = Date.now(); } }
   try { memSave341(); } catch (e) {}
   return it;
 }
@@ -365,7 +365,7 @@ function open341(row, it) {
   const box = $('#mbox .det341'); box.scrollTop = 0; SUG341.vue = it;
   const fin = () => { if (!garde378(it, row.k === 'ser')) { if (SUG341.vue === it && document.getElementById('sugBody348')) closeModal(); redraw341(); hero376(); return void toast('Ce livre ne convient pas à votre âge : il n’est plus proposé.'); }   // V3.78 : la notice complète précise parfois le rayon
     const el = document.getElementById('sugBody348'); if (el && SUG341.vue === it) el.innerHTML = body348(it); };   // une autre suggestion a pu être ouverte entre-temps
-  if (!pret) enrich348(row, it).then(fin).catch(e => { console.warn('SCANIBOOK suggestions', e); fin(); });
+  if (!pret) enrich348(row, it).then(fin).catch(e => { console.warn('ScaniBook suggestions', e); fin(); });
   box.addEventListener('click', e => { const t = e.target && e.target.closest ? e.target : null; if (!t) return;
     const m = t.closest('[data-mm376]'); if (m) return void open341(row, autres[+m.dataset.mm376]);
     const l = t.closest('[data-ls376]'); if (l) { const o = l.previousElementSibling.classList.toggle('court376'); l.textContent = o ? 'Lire la suite' : 'Réduire'; return; }

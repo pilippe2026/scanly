@@ -42,9 +42,9 @@ function openMore325() {
     ${sheetBtn29('mo325Wish', '♡', 'Souhaits', wish ? `${wish} livre${wish > 1 ? 's' : ''} à acquérir` : 'Les livres que vous voulez')}
     ${sheetBtn29('mo325Dash', '▤', 'Tableau de bord', 'Statistiques, valeur, séries, prêts')}
     ${sheetBtn29('mo325Rev', '⚑', 'À vérifier', rv ? `${rv} livre${rv > 1 ? 's' : ''} : doublons, non reconnus, incertains${cv ? ` · ${cv} sans couverture` : ''}` : cv ? `${cv} livre${cv > 1 ? 's' : ''} sans couverture` : 'Rien à vérifier pour l’instant')}
-    ${sheetBtn29('mo325Save', '⬇', 'Sauvegarder', typeof saveSub97 === 'function' ? saveSub97() : 'Enregistrer une copie de la bibliothèque')}
-    ${sheetBtn29('mo325Set', '⚙', 'Paramètres', 'Apparence, langue, clé IA, sauvegardes…')}
-    <p class="hint v325">SCANIBOOK V${esc(String(VERSION))}</p>
+    ${sheetBtn29('mo325Save', '⬇︎', 'Sauvegarder', typeof saveSub97 === 'function' ? saveSub97() : 'Enregistrer une copie de la bibliothèque')}
+    ${sheetBtn29('mo325Set', '⚙︎', 'Paramètres', 'Apparence, langue, clé IA, sauvegardes…')}
+    <p class="hint v325">ScaniBook V${esc(String(VERSION))}</p>
   </div>`, 'sm');
   const go = f => () => { closeModal(); f(); };
   $('#mo341Sug').onclick = go(() => setView('sug')); $('#mo325Wish').onclick = go(() => setView('wish')); $('#mo325Dash').onclick = go(() => setView('dash')); $('#mo325Rev').onclick = go(() => setView('review'));
@@ -60,7 +60,7 @@ function bar325(v) {
   const lib = LIBV325.includes(v); document.body.classList.toggle('navu325', !lib);
   t.querySelector('h2').textContent = lib ? '' : v === 'dash' && NAV325.from === 'reads' ? 'Lectures' : (VTITLE325[v] || ($(`#viewSeg [data-v="${v}"]`)?.textContent || ''));
 }
-{ const o = setView; setView = function (v) { const r = o.apply(this, arguments); try { bar325(v); if (typeof BARS425 !== 'undefined') BARS425.show(); } catch (e) { console.warn('SCANIBOOK nav', e); } return r; }; }
+{ const o = setView; setView = function (v) { const r = o.apply(this, arguments); try { bar325(v); if (typeof BARS425 !== 'undefined') BARS425.show(); } catch (e) { console.warn('ScaniBook nav', e); } return r; }; }
 /* Liste : cartes sous 600 px ; on redessine quand on passe d'un format à l'autre (rotation, fenêtre redimensionnée) */
 const CARDS325 = matchMedia('(max-width:599px)');
 CARDS325.addEventListener?.('change', () => { if ($('#v-list')?.classList.contains('on')) renderList(); });
@@ -79,7 +79,7 @@ if (typeof themes51 === 'function') {
         {x: 'Sur iPhone, cinq onglets en bas : Bibliothèque, Lectures, Ajouter, Prêts et emprunts, et « Plus ».', sel: ['#tabs29', '#viewSeg']},
         {x: 'Dans Bibliothèque, choisissez la vue en haut : Pièce 3D, Catalogue, Liste ou Séries. Sur iPhone, la Liste s’affiche en cartes (couverture, titre, auteur, statut).', sel: '#viewSeg'},
         {x: '« Plus » regroupe Suggestions, Souhaits, Tableau de bord, À vérifier, Sauvegarder et Paramètres.', prep: more, sel: ['#mbox .more325', '#tabs29 [data-tab="more"]', '#viewSeg']},
-        {x: 'L’Assistant IA (✦), la synchronisation (☁) et l’aide (?) restent en haut de l’écran : ils ne sont plus répétés dans « Plus ».', prep: () => { try { closeModal(); } catch (e) {} }, sel: ['#hAI', '#hHelp41', '#hSync']},
+        {x: 'L’Assistant IA (✦), la synchronisation (☁︎) et l’aide (?) restent en haut de l’écran : ils ne sont plus répétés dans « Plus ».', prep: () => { try { closeModal(); } catch (e) {} }, sel: ['#hAI', '#hHelp41', '#hSync']},
         {x: 'Pour ajouter des livres, une seule porte : l’onglet « Ajouter » sur iPhone, le bouton doré « Ajouter » en haut sur iPad, Mac et PC. Le même menu partout : photo d’étagère, photos, codes-barres, saisie, liste.', prep: () => { try { closeModal(); } catch (e) {} }, sel: ['#tabs29 [data-tab="add"]', '#hScan', '#hMenu']},
         {x: 'Sur téléphone, la pièce 3D se cadre toute seule sur le meuble : les tranches sont lisibles sans zoomer. Pincez pour zoomer davantage ; « Tout voir » (menu Vue) montre la pièce entière.', prep: async () => { try { setView('lib'); } catch (e) {} }, sel: ['#unit', '#viewport']}
       ]});

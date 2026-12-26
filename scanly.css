@@ -1,5 +1,5 @@
 :root{
-  --navy:#0B1F44; --navy2:#13295a; --navy3:#1c3670; --gold:#D4AF7C; --gold2:#b8915b;
+  --navy:#0B1F44; --navy2:#13295a; --navy3:#1c3670; --gold:#D4AF7C; --gold2:#8f6829;
   --cream:#F8F6F0; --slate:#58677D; --line:#e4dfd3; --white:#fff; --ko:#c0503f; --ok:#3f8f5f;
   --fT:"Montserrat","Segoe UI Semibold","Segoe UI",Arial,sans-serif;
   --fB:"Inter","Segoe UI",Arial,sans-serif;
@@ -21,7 +21,7 @@ header{height:66px;background:var(--navy);display:flex;align-items:center;gap:18
 .word{font:600 29px/1 "Outfit",var(--fT);letter-spacing:.2px;white-space:nowrap}
 .word .b40{color:var(--gold)}
 .word .a{position:relative}.word .a::before{content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:var(--gold);left:50%;top:-7px;transform:translateX(-50%)}
-.tag{font:500 10px var(--fB);letter-spacing:3px;color:var(--gold);margin-top:5px}
+.tag{font:500 11px var(--fB);letter-spacing:.2px;white-space:nowrap;color:var(--gold);margin-top:5px}
 .hsearch{flex:1;max-width:520px;margin-left:16px;position:relative}
 .hsearch input{width:100%;background:var(--navy2);border:1px solid var(--navy3);border-radius:22px;padding:9px 44px 9px 38px;color:var(--cream);outline:none}
 .hsearch input::placeholder{color:#9fb0cc}.hsearch input:focus{border-color:var(--gold)}
@@ -1407,3 +1407,35 @@ html[data-mode29=dark] :is(.fab .f1,#dup83,.st362 .on,.grab53){background:#0B1F4
   #stats .stat b{display:inline;font-size:.9375rem}#stats .stat span{margin-left:4px;font-size:.8125rem}
   #stats .stat span span{margin-left:0}#stats .stat:first-child{border-left:0;padding-left:0}#stats .res418{order:-1;border-left:0;border-right:1px solid var(--line);padding-left:0;margin-right:11px}
 }
+
+/* ===================== V4.24 : première impression ===================== */
+/* Or foncé des textes, étoiles et flèches : 4,5 pour 1 sur fond clair (--gold2 en tête de fichier) ; or clair en mode sombre, partout */
+html[data-mode29=dark]{--gold2:#e0c08f}
+/* Dessins au trait à la place des emojis */
+.i424{width:1.2em;height:1.2em;vertical-align:-.24em;display:inline-block}
+:is(h3,h4,summary,.a312-t,.chk338,.fmt323i,.lib338i,.rd327-pill,.btn.s) .i424{color:var(--gold2)}
+.btn.p .i424{color:var(--gold)}
+.dfi340 .i424,.sheet29-b .si .i424{width:1.35em;height:1.35em}.dfi340 .i424{width:1.1em;height:1.1em;color:var(--gold2)}
+.h51-chips button.on .i424{color:inherit}.q424{color:var(--ko)}
+.pop337 .i424{color:#ffd75a;stroke-width:1.5}
+/* Barre d'onglets : 12 px, chaque onglet prend la place de son nom */
+@media (max-width:900px) and (min-height:501px){
+  #tabs29 button{flex:1 1 auto;min-width:44px;font-size:min(.75rem,4.1vw);padding-left:1px;padding-right:1px}
+  #tabs29 button span{white-space:nowrap}
+}
+/* Vues : en « Grand » et « Très grand », les quatre noms restent entiers */
+@media (max-width:900px) and (min-height:501px){
+  html:is(.ts336-1,.ts336-2) body.tabs29 .toolbar #viewSeg button{padding-left:3px;padding-right:3px;font-size:min(.8125rem,3.75vw)}
+  html:is(.ts336-1,.ts336-2) .filter-actions19 button{font-size:min(.8125rem,3.75vw)!important;padding-left:5px!important;padding-right:5px!important}
+}
+/* Couvertures dessinées en vignette : taille du titre réglée sur son mot le plus long (--m424, coverHTML), jamais coupé */
+:is(.cv325,.rv327-cv,.loan29 .lc,.row421 .lc,.rest375) .cover.phc{padding:4px 3px!important;justify-content:center!important;gap:3px;text-align:center;box-sizing:border-box}
+:is(.cv325,.rv327-cv,.loan29 .lc,.row421 .lc,.rest375) .cover.phc .pht{font-size:clamp(4.5px,calc(54px / var(--m424,8)),9px)!important;line-height:1.12;letter-spacing:0;overflow-wrap:anywhere;max-width:100%}
+:is(.cv325,.rv327-cv,.loan29 .lc,.row421 .lc,.rest375) .cover.phc :is(.phs,.pha){display:none}
+:is(.cv325,.rv327-cv,.loan29 .lc,.row421 .lc,.rest375) .cover.phc .phv{font-size:16px!important;padding:1px 5px;margin:0 auto}
+.phc .pht{overflow-wrap:anywhere}
+.next367 .rv327-cv .cover.phc .pht{font-size:clamp(7px,calc(100px / var(--m424,8)),13px)!important}
+@media (max-width:599px){#grid .phc .pht{font-size:clamp(7px,calc(112px / var(--m424,8)),14px)}}
+#wjoin346 .ico{vertical-align:-.24em}#welcome h2{text-wrap:balance}
+/* Tranches dessinées : l'apostrophe courbe (« L’Étranger ») se couche avec le reste du titre */
+.book .fr span,.stx{-webkit-text-orientation:sideways;text-orientation:sideways}

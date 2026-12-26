@@ -57,7 +57,7 @@ function cachedDesc99(b, lang) {
 async function store99(b) {
   const J = typeof J70 !== 'undefined' ? J70.J : null; if (J) J.tait(b.id); // pas une action de l'utilisateur : rien dans ↶
   try { const cur = books.find(x => x.id === b.id); if (cur && cur !== b) { cur.descTr99 = b.descTr99; cur.descLang99 = b.descLang99; } await DB.put('books', cur || b); }
-  catch (e) { console.warn('SCANIBOOK V2.99', e); } finally { if (J) J.rend(b.id); }
+  catch (e) { console.warn('ScaniBook V2.99', e); } finally { if (J) J.rend(b.id); }
 }
 
 /* Demande la traduction à Gemini (une seule à la fois par livre/langue). */
@@ -77,7 +77,7 @@ function translateDesc99(b, lang) {
     if (from === lang) { await store99(cur); return cur.description; }
     cur.descTr99 = cur.descTr99 && cur.descTr99.h === h ? cur.descTr99 : {h};
     cur.descTr99[lang] = text; await store99(cur); return text;
-  })().catch(e => { console.warn('SCANIBOOK V2.99 traduction', e); TR99.fail.set(k, Date.now() + 600000); return null; })
+  })().catch(e => { console.warn('ScaniBook V2.99 traduction', e); TR99.fail.set(k, Date.now() + 600000); return null; })
     .finally(() => TR99.busy.delete(k));
   TR99.busy.set(k, p); return p;
 }
@@ -138,7 +138,7 @@ function genreBadge99() {
   badge.textContent = i >= 0 && row ? row[i] : b.genre;
 }
 
-function refresh99() { try { renderDesc99(); genreBadge99(); } catch (e) { console.warn('SCANIBOOK V2.99', e); } }
+function refresh99() { try { renderDesc99(); genreBadge99(); } catch (e) { console.warn('ScaniBook V2.99', e); } }
 
 {
   ficheAvant(function () {

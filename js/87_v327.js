@@ -39,7 +39,7 @@ function cardBase327(b) {
   const s = st327(b), p = pct327(b), loan = typeof isLoaned === 'function' && isLoaned(b);
   let read = '';
   if (!b.wish) {
-    const pill = s === 'Lu' ? `✓ ${t327('Lu')}${b.readDate ? ' · ' + esc(fmt327(b.readDate)) : ''}` : s === 'En cours' ? `📖 ${t327('En cours')}${b.readStart ? ' · ' + t327('depuis le') + ' ' + esc(fmt327(b.readStart)) : ''}` : `○ ${t327('À lire')}`;
+    const pill = s === 'Lu' ? `✓ ${t327('Lu')}${b.readDate ? ' · ' + esc(fmt327(b.readDate)) : ''}` : s === 'En cours' ? `${I424('book')} ${t327('En cours')}${b.readStart ? ' · ' + t327('depuis le') + ' ' + esc(fmt327(b.readStart)) : ''}` : `○ ${t327('À lire')}`;
     read = `<div class="rd327-h"><b>${t327('Ma lecture')}</b><span class="rd327-pill s-${s === 'Lu' ? 'lu' : s === 'En cours' ? 'cours' : 'alire'}">${pill}</span></div>`;
     if (s === 'En cours') read += `<div class="rd327-prog"><div class="pbar"><i style="width:${p || 0}%"></i></div>
       <div class="rd327-page"><label for="rdPage327">${t327('Page')}</label><input class="fld" id="rdPage327" type="number" inputmode="numeric" min="0" value="${esc(b.page ?? '')}" placeholder="0"><span>${b.pages ? '/ ' + b.pages : ''}${p != null ? ' · ' + p + ' %' : ''}</span><button type="button" class="btn s sm" id="rdPageOk327">OK</button></div></div>`;
@@ -68,7 +68,7 @@ function fiche327(b, isNew) {
   const q = body.querySelector('.det-top') || body.querySelector('.fiche-quick20');
   if (q) q.insertAdjacentHTML('afterend', card327(b));
   const foot = $('#dFoot .btns') || ($('#bSave') && $('#bSave').parentElement);
-  if (foot && !$('#bEdit327')) { foot.insertAdjacentHTML('afterbegin', `<button type="button" class="btn p" id="bEdit327">✏️ ${t327('Modifier la fiche')}</button>`);
+  if (foot && !$('#bEdit327')) { foot.insertAdjacentHTML('afterbegin', `<button type="button" class="btn p" id="bEdit327">${I424('pen')} ${t327('Modifier la fiche')}</button>`);
     const sv = $('#bSave'); if (sv) sv.insertAdjacentHTML('beforebegin', `<button type="button" class="btn s" id="bCancel327">${t327('Annuler')}</button>`); }
   const reading = kid337() || !b.unknown && RD327.edit !== b.id && !$('#dup83');
   dr.classList.toggle('rd327', reading); dr.classList.add('ed327');
@@ -127,7 +127,7 @@ document.addEventListener('click', e => {
 });
 {
   ficheApres(function (idOrBook, isNew = false) {
-  try { fiche327(isNew ? idOrBook : books.find(x => x.id === idOrBook), isNew); } catch (e) { console.warn('SCANIBOOK V3.27 fiche', e); }
+  try { fiche327(isNew ? idOrBook : books.find(x => x.id === idOrBook), isNew); } catch (e) { console.warn('ScaniBook V3.27 fiche', e); }
 }); }
 
 /* ---------- 2. Vue « Mes lectures » ---------- */
@@ -149,7 +149,7 @@ function readsBase327() {
   const ttl = b => `<b data-no-i18n>${esc(typeof dispTitle === 'function' ? dispTitle(b) : b.title)}</b><small data-no-i18n>${esc(b.author || '')}</small>`;
   const goal = all ? '' : `<section class="rv327-card rv327-goal"><h3>${t327('Objectif')} ${esc(y)}</h3>
       <div class="rv327-big"><b>${yr.length}</b>${g ? ` / ${g}` : ''} <span>${t327(yr.length > 1 ? 'livres lus' : 'livre lu')}</span></div>
-      ${g ? `<div class="pbar"><i style="width:${gq}%"></i></div><p class="hint">${yr.length >= g ? t327('Objectif atteint !') + ' 🎉' : t327('Encore') + ' ' + (g - yr.length) + ' ' + t327('pour atteindre l’objectif')}</p>` : `<p class="hint">${t327('Pas d’objectif fixé')}</p>`}
+      ${g ? `<div class="pbar"><i style="width:${gq}%"></i></div><p class="hint">${yr.length >= g ? t327('Objectif atteint !') : t327('Encore') + ' ' + (g - yr.length) + ' ' + t327('pour atteindre l’objectif')}</p>` : `<p class="hint">${t327('Pas d’objectif fixé')}</p>`}
       ${RD327.goalEdit ? `<div class="rd327-page"><input class="fld" id="rvGoalIn327" type="number" inputmode="numeric" min="0" value="${g || 12}"><button type="button" class="btn p sm" id="rvGoalOk327">OK</button></div>` : `<button type="button" class="linkbtn20" id="rvGoal327">${g ? t327('Modifier l’objectif') : t327('Fixer un objectif')}</button>`}</section>`;
   v.innerHTML = `<div class="rv327">
     <div class="rv327-head"><h2>${t327('Mes lectures')}</h2><select class="tsel" id="rvYear327" aria-label="${t327('Année')}">${years.map(x => `<option value="${x}" ${x === y ? 'selected' : ''}>${x}</option>`).join('')}<option value="all" ${all ? 'selected' : ''}>${t327('Toutes les années')}</option></select></div>
@@ -163,8 +163,8 @@ function readsBase327() {
     <section class="rv327-card"><h3>${all ? t327('Livres lus') : t327('Lus en') + ' ' + esc(y)} (${yr.length})</h3>${yr.length ? yr.slice(0, 200).map(b =>
       `<div class="rv327-row" data-open327="${esc(b.id)}">${cov(b)}<div class="rv327-t">${ttl(b)}<small>${b.readDate ? t327('fini le') + ' ' + esc(fmt327(b.readDate)) : t327('date de fin inconnue')}</small></div><div class="rv327-st">${b.rating ? '★'.repeat(b.rating) : ''}</div></div>`).join('')
       : `<p class="hint">${t327('Aucun livre terminé pour cette période.')}</p>`}</section></div>`;
-  if (typeof reads338 === 'function') try { reads338(v); } catch (e) { console.warn('SCANIBOOK V3.38', e); } // pile à lire, médiathèque, relectures, citations
-  if (typeof defis340 === 'function') { try { defis340(v, {y, all}); } catch (e) { console.warn('SCANIBOOK 3.40 défis', e); } }   // V3.40 : défis de lecture
+  if (typeof reads338 === 'function') try { reads338(v); } catch (e) { console.warn('ScaniBook V3.38', e); } // pile à lire, médiathèque, relectures, citations
+  if (typeof defis340 === 'function') { try { defis340(v, {y, all}); } catch (e) { console.warn('ScaniBook 3.40 défis', e); } }   // V3.40 : défis de lecture
 }
 document.addEventListener('click', async e => {
   const t = e.target && e.target.closest ? e.target : null; if (!t || !t.closest('#v-reads')) return;
@@ -208,7 +208,7 @@ if (typeof themes51 === 'function') {
       steps: [
         {x: 'La fiche s’ouvre en mode lecture : couverture, résumé et votre carte « Ma lecture ». « ▶ Je commence » passe le livre en cours ; « ✓ J’ai fini » le marque lu avec la date du jour. Tout est enregistré aussitôt (↶ annule).', prep: fiche, sel: ['#rd327', '#dBody']},
         {x: 'Livre en cours : indiquez la page atteinte, la barre de progression suit. Les étoiles en haut donnent votre note, enregistrée d’un geste.', sel: ['#rd327', '#bStars']},
-        {x: '« ✏️ Modifier la fiche » affiche tous les champs (titre, série, rangement, prêt, notes…). « Enregistrer » ou « Annuler » reviennent au mode lecture.', sel: ['#bEdit327', '#dFoot']}]});
+        {x: '« Modifier la fiche » affiche tous les champs (titre, série, rangement, prêt, notes…). « Enregistrer » ou « Annuler » reviennent au mode lecture.', sel: ['#bEdit327', '#dFoot']}]});
     if (!all.some(p => p.k327v)) th.topics.unshift({k327v: true, v: ['3.27'], t: 'Mes lectures', s: 'En cours, objectif de l’année, historique',
       kw: 'mes lectures objectif annee historique lus en cours pile a lire bilan statistiques',
       steps: [{x: '« Mes lectures » réunit vos livres en cours (page et « J’ai fini » sans ouvrir la fiche), votre objectif de l’année, le bilan et l’historique des livres lus, année par année.',

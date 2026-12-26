@@ -51,7 +51,7 @@ async function complete322(r, isbn, onStep, options = {}) {
   const step = s => { try { onStep && onStep(t322(s)); } catch (e) {} };
   const t0 = Date.now(), left = () => ISBN322.BUDGET - (Date.now() - t0);
   const x = r.x322 = r.x322 || {};
-  if (!cfg.key) { if (!r.title) r.why322 = t322('aucune notice dans les bases ; ajoutez une clé Gemini (⚙ Paramètres) pour lire la couverture et chercher sur le web'); return fin322(r); }
+  if (!cfg.key) { if (!r.title) r.why322 = t322('aucune notice dans les bases ; ajoutez une clé Gemini (Paramètres) pour lire la couverture et chercher sur le web'); return fin322(r); }
   isbn = cleanIsbn(r.isbn || isbn);
   try {
     /* 1. couverture → texte */
@@ -72,7 +72,7 @@ async function complete322(r, isbn, onStep, options = {}) {
       try { const tmp = {isbn, title: r.title, author: r.author || '', series: r.series || '', volume: r.volume || null}, before = {...tmp}, R = await bib84(tmp, {});
         if (R.pool.length) { apply84(tmp, R);
           ['subtitle', 'author', 'publisher', 'year', 'pages', 'series', 'volume', 'description'].forEach(k => { if (tmp[k] !== before[k]) put322(r, k, tmp[k]); });
-          r.sources = [...new Set([...(r.sources || []), ...R.pool.map(z => name84(z.src))])]; } } catch (e) { console.warn('SCANIBOOK V3.22 bases', e); }
+          r.sources = [...new Set([...(r.sources || []), ...R.pool.map(z => name84(z.src))])]; } } catch (e) { console.warn('ScaniBook V3.22 bases', e); }
     }
     /* 3. recherche web par ISBN pour ce qui manque */
     if (typeof webFill80 === 'function' && (miss322(r).length || !r.description || (x.lu322 && miss322(r, true).length)) && left() > 10000 && !/quota/i.test(r.why322 || '')) {
@@ -92,7 +92,7 @@ async function complete322(r, isbn, onStep, options = {}) {
       } catch (e) { if (!r.title) r.why322 = e.message; }
       finally { clearTimeout(to); }
     }
-  } catch (e) { console.warn('SCANIBOOK V3.22', e); }
+  } catch (e) { console.warn('ScaniBook V3.22', e); }
   return fin322(r);
 }
 function fin322(r) { r.found = !!r.title; if (r.found && r.why322 && !/quota/i.test(r.why322)) delete r.why322; return r; }
@@ -117,7 +117,7 @@ if (typeof themes51 === 'function') {
     const tp = add && add.topics.find(p => /^manuel saisie/.test(p.kw || ''));
     if (tp && !tp.k322) { tp.k322 = true; tp.v = [...new Set([...(tp.v || []), '3.22'])]; tp.kw += ' isbn champs vides titre auteur autoedition couverture lue';
       const st = tp.steps[tp.steps.length - 1];   // l'étape « tapez l'ISBN » (V2.73) : complétée, même nombre d'étapes
-      st.x += ' Livre absent des bases (autoédition, petit éditeur) : SCANIBOOK lit le titre, l’auteur, la série et le tome sur la couverture trouvée par l’ISBN, comme pour une tranche, puis cherche l’éditeur, l’année, les pages, le prix et le résumé dans les bases et sur le web. Il faut une clé Gemini ; sans elle, ou si le quota du jour est atteint, la raison s’affiche.'; }
+      st.x += ' Livre absent des bases (autoédition, petit éditeur) : ScaniBook lit le titre, l’auteur, la série et le tome sur la couverture trouvée par l’ISBN, comme pour une tranche, puis cherche l’éditeur, l’année, les pages, le prix et le résumé dans les bases et sur le web. Il faut une clé Gemini ; sans elle, ou si le quota du jour est atteint, la raison s’affiche.'; }
     return T;
   });
 }

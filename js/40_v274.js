@@ -36,7 +36,7 @@ const LAZY74 = {views: {cat: 'renderCat', list: 'renderList', series: 'renderSer
   });
   /* dessine une vue en retard, tout de suite (appelée dès qu'elle s'affiche) */
   LAZY74.flush = v => { if (!LAZY74.dirty.has(v) || !isOn(v)) return false; LAZY74.dirty.delete(v); LAZY74.drawn++;
-    try { ORIG74[v](); } catch (e) { console.warn('SCANIBOOK V2.74', v, e); } return true; };
+    try { ORIG74[v](); } catch (e) { console.warn('ScaniBook V2.74', v, e); } return true; };
   LAZY74.flushAll = () => { [...LAZY74.dirty].forEach(v => { const was = LAZY74.off; LAZY74.off = true; try { LAZY74.dirty.delete(v); ORIG74[v](); } catch (e) {} finally { LAZY74.off = was; } }); };
   const sv = setView; setView = function (v) { const r = sv.apply(this, arguments); LAZY74.flush(v); return r; };
   // filet de sécurité : une vue affichée par un autre chemin (visite guidée, aide…) est dessinée aussitôt

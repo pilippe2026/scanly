@@ -43,7 +43,7 @@ function toggle94(card) {
 }
 
 const renderSeriesBefore94 = renderSeries;
-renderSeries = function () { const r = renderSeriesBefore94.apply(this, arguments); try { fold94(); } catch (e) { console.warn('SCANIBOOK V2.94', e); } return r; };
+renderSeries = function () { const r = renderSeriesBefore94.apply(this, arguments); try { fold94(); } catch (e) { console.warn('ScaniBook V2.94', e); } return r; };
 
 { const root = document.getElementById('v-series');
   if (root) {

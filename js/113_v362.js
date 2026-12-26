@@ -18,8 +18,8 @@ const S362 = {REPO: 'scanly-data', DAYS: 366, WARN: 21, KEY: 'scanly_setup362', 
 const repo362 = () => SY.repo || S362.REPO;
 const url362 = {
   signup: () => 'https://github.com/signup',
-  repo: () => 'https://github.com/new?' + new URLSearchParams({name: repo362(), owner: '@me', visibility: 'private', description: 'Données SCANIBOOK (privé)'}),
-  token: () => 'https://github.com/settings/personal-access-tokens/new?' + new URLSearchParams({name: 'SCANIBOOK', description: 'Synchronisation SCANIBOOK', contents: 'write', expires_in: String(S362.DAYS), ...(SY.owner ? {target_name: SY.owner} : {})})
+  repo: () => 'https://github.com/new?' + new URLSearchParams({name: repo362(), owner: '@me', visibility: 'private', description: 'Données ScaniBook (privé)'}),
+  token: () => 'https://github.com/settings/personal-access-tokens/new?' + new URLSearchParams({name: 'ScaniBook', description: 'Synchronisation ScaniBook', contents: 'write', expires_in: String(S362.DAYS), ...(SY.owner ? {target_name: SY.owner} : {})})
 };
 
 /* ---------- vérification de la clé ---------- */
@@ -42,7 +42,7 @@ async function check362(token, owner) {
   if (r.d.private !== true) fail362('public', 'Ce rangement est PUBLIC : tout le monde pourrait voir vos livres. Rendez-le privé sur GitHub (Settings › General › Change visibility), puis réessayez.');
   // droit d'écriture : petit fichier d'accueil si le dépôt est vide (le même que syncPush), sinon un objet isolé sans effet
   const base = `/repos/${encodeURIComponent(r.d.owner?.login || me)}/${encodeURIComponent(r.d.name || name)}`, h = await api362(`${base}/git/ref/heads/${r.d.default_branch || 'main'}`, token);
-  const w = h.ok ? await api362(base + '/git/blobs', token, 'POST', {content: 'SCANIBOOK', encoding: 'utf-8'})
+  const w = h.ok ? await api362(base + '/git/blobs', token, 'POST', {content: 'ScaniBook', encoding: 'utf-8'})
     : await api362(`${base}/contents/${DIR}/LISEZMOI.md`, token, 'PUT', {message: 'SCANLY : création du stockage', content: b64utf8('Stockage des données SCANLY (ne pas modifier à la main).\n')});
   if (w.s === 403 || w.s === 404) fail362('write', 'La clé peut lire mais pas écrire. Recréez-la en gardant « Contents : Read and write ».');
   if (!w.ok) fail362('other', 'GitHub a refusé la demande. Réessayez dans quelques minutes.');
@@ -75,7 +75,7 @@ function setup362(step) {
   const go = async () => { if (S362.busy) return; const tok = ($('#k362').value || '').replace(/\s/g, ''); if (!tok) return msg(esc(t362('Collez d’abord la clé.')));
     S362.busy = true; $('#ok362').disabled = true; msg('<span class="spin"></span> ' + esc(t362('Vérification…')));
     try { const c = await check362(tok, renew ? SY.owner : ''); save362(tok, c); if (box.isConnected) done362(renew); if (!renew || SY.err || SY.dirty) await syncNow(); }
-    catch (e) { msg('⚠ ' + esc(e.message)); const b = $('#ok362'); if (b) b.disabled = false; }
+    catch (e) { msg('⚠︎ ' + esc(e.message)); const b = $('#ok362'); if (b) b.disabled = false; }
     finally { S362.busy = false; } };
   box.addEventListener('click', async e => {
     if (e.target.closest('#ok362')) return go();
@@ -94,7 +94,7 @@ function done362(renew) {
   openModal(`<div class="dhead"><h3>${esc(t362(renew ? 'Clé renouvelée' : 'Appareil relié'))}</h3><button class="x" data-close aria-label="${esc(t362('Fermer'))}">×</button></div><div class="mbody set362" data-step="done">
     <p class="ok346">✔ ${esc(t362(renew ? 'La nouvelle clé fonctionne.' : 'C’est fait. Votre bibliothèque se synchronise toute seule à partir de maintenant.'))}</p>
     <p class="hint">${esc(t362(renew ? 'Vos autres appareils utilisent encore l’ancienne clé : montrez-leur ce QR code pour la remplacer.' : 'Pour les autres appareils de la famille, rien à refaire sur GitHub : ils lisent un QR code.'))}</p>
-    <div class="btns"><button type="button" class="btn p" id="qr346">📱 ${esc(t362('Ajouter un appareil (QR code)'))}</button><button type="button" class="btn s" data-close>${esc(t362('Terminé'))}</button></div>
+    <div class="btns"><button type="button" class="btn p" id="qr346">${I424('phone')} ${esc(t362('Ajouter un appareil (QR code)'))}</button><button type="button" class="btn s" data-close>${esc(t362('Terminé'))}</button></div>
     <p class="hint" id="syMsg"></p></div>`, 'sm');
 }
 
@@ -109,7 +109,7 @@ const expDays362 = () => { const t = +localStorage.getItem(S362.EXP); return t ?
 const refused362 = () => /Jeton GitHub refusé/.test(SY.err || '');
 function info362() { // ajouté à renderSyncInfo
   if (!syncOn()) return ''; const n = expDays362(), late = refused362() || (n !== null && n <= S362.WARN); if (n === null && !late) return '';
-  return `<br>${late ? '<b style="color:var(--ko)">⚠ ' : ''}${refused362() || n <= 0 ? esc(t362('La clé d’accès GitHub a expiré.')) : `${esc(t362('Clé d’accès GitHub valable jusqu’au'))} ${new Date(+localStorage.getItem(S362.EXP)).toLocaleDateString((window.SCANLY_I18N?.get && window.SCANLY_I18N.get()) || 'fr')}`}${late ? '</b>' : ''} <button type="button" class="lnk" data-renew362>${esc(t362('Renouveler la clé d’accès'))}</button>`;
+  return `<br>${late ? '<b style="color:var(--ko)">⚠︎ ' : ''}${refused362() || n <= 0 ? esc(t362('La clé d’accès GitHub a expiré.')) : `${esc(t362('Clé d’accès GitHub valable jusqu’au'))} ${new Date(+localStorage.getItem(S362.EXP)).toLocaleDateString((window.SCANLY_I18N?.get && window.SCANLY_I18N.get()) || 'fr')}`}${late ? '</b>' : ''} <button type="button" class="lnk" data-renew362>${esc(t362('Renouveler la clé d’accès'))}</button>`;
 }
 document.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('#su362,[data-renew362]'); if (!t) return; e.preventDefault(); setup362(t.id === 'su362' ? undefined : 'renew'); });
 
@@ -126,7 +126,7 @@ function remind362() {
   el.addEventListener('click', e => { const b = e.target.closest('[data-x362]'); if (!b) return; localStorage.setItem('scanly_expsnooze362', String(Date.now() + 7 * 864e5)); el.remove(); if (b.dataset.x362 === 'renew') setup362('renew'); });
   nudge326(el); return true;
 }
-setTimeout(function w362() { if (typeof books === 'undefined' || !DB.db) return setTimeout(w362, 3000); try { remind362(); } catch (e) { console.warn('SCANIBOOK 3.62', e); } }, 12000);
+setTimeout(function w362() { if (typeof books === 'undefined' || !DB.db) return setTimeout(w362, 3000); try { remind362(); } catch (e) { console.warn('ScaniBook 3.62', e); } }, 12000);
 
 { const st = document.createElement('style'); st.id = 'css362';
   st.textContent = `.set362 h4{margin:4px 0 8px;font-size:1.0625rem}.set362 .btn{min-height:44px}.set362 a.btn{display:inline-flex;align-items:center;text-decoration:none}
@@ -142,4 +142,4 @@ if (typeof sujet51 === 'function') sujet51('save', {k362: true, v: ['3.62'], t: 
   kw: 'github relier premier appareil assistant depot prive jeton cle acces compte famille synchronisation expiration renouveler',
   steps: [{x: 'Paramètres › Sauvegarde et synchronisation › « Relier cet appareil (pas à pas) ». L’assistant ouvre les pages GitHub déjà remplies : compte, rangement privé, clé d’accès. Vous collez la clé, il vérifie tout.', prep: () => settings51('#pJoin346'), sel: ['#pJoin346', '#mbox']},
     {x: 'À faire une seule fois pour la famille : les autres appareils lisent ensuite un QR code, sans compte ni clé à saisir.'},
-    {x: 'La clé dure un an. SCANIBOOK vous prévient trois semaines avant la fin : « Renouveler » refait seulement la dernière étape.', prep: () => settings51('#syInfo'), sel: '#syInfo'}]});
+    {x: 'La clé dure un an. ScaniBook vous prévient trois semaines avant la fin : « Renouveler » refait seulement la dernière étape.', prep: () => settings51('#syInfo'), sel: '#syInfo'}]});

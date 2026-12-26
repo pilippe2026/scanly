@@ -71,7 +71,7 @@ IA.name = () => IA.provider() === 'claude' ? 'Claude' : 'Gemini';
 /* V4.14 : l'IA coupée par l'âge ou le mode enfant le dit (avant : « Clé API manquante », même avec une clé enregistrée) */
 IA.kidWhy = () => T28(IA.minor() && localStorage.getItem('scanly_mode337') !== 'kid' ? 'L’intelligence artificielle est réservée aux 18 ans et plus. L’âge du lecteur se règle dans Paramètres › Famille et âge.' : 'Le mode enfant n’utilise pas l’intelligence artificielle.');
 IA.why = s => IA.kid() ? IA.kidWhy() : T28(s);
-IA.noKey = () => new Error(IA.kid() ? IA.kidWhy() : VENTE379 ? T28('Code d’accès à l’IA manquant (⚙ Paramètres)') : `Clé API ${IA.name()} manquante (⚙ Paramètres)`);
+IA.noKey = () => new Error(IA.kid() ? IA.kidWhy() : VENTE379 ? T28('Code d’accès à l’IA manquant (Paramètres)') : `Clé API ${IA.name()} manquante (Paramètres)`);
 
 /* ---------- Modèles : jamais de montée en silence ---------- */
 const fam328 = m => /claude-haiku|flash-lite/.test(m) ? 'eco' : /claude-opus|pro/.test(m) ? 'top' : 'main';
@@ -212,7 +212,7 @@ async function claudeCall328(model, req, task) {
       if (r.status === 401 || r.status === 403) { localStorage.setItem('scanly_ia_stop400', String(Date.now() + 36e5)); throw new Error(T28(msg)); }
     }
     if (r.status === 429 || r.status === 529 || r.status >= 500) return {wait: Math.min(60000, (parseFloat(r.headers.get('retry-after')) || 3) * 1000), err: r.status === 429 && !VENTE379 ? 'Limite de débit Claude atteinte, réessayez dans une minute.' : 'Service IA momentanément indisponible.'};
-    if (r.status === 401 || r.status === 403) throw new Error('Clé API Claude refusée (⚙ Paramètres) : ' + msg);
+    if (r.status === 401 || r.status === 403) throw new Error('Clé API Claude refusée (Paramètres) : ' + msg);
     if (r.status === 404) return {next: true, err: msg || model};
     if (!r.ok) throw new Error(msg || ('Erreur IA ' + r.status));
     const u = d.usage || {}; i += (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0); o += u.output_tokens || 0;
@@ -274,7 +274,7 @@ IA.run = async function (task, req) {
 IA.switched = (from, to, why) => {
   const k = from + '>' + to; if (IA.told.has(k)) return; IA.told.add(k);
   if (from === localStorage.getItem('scanly_model') && dead328(from)) localStorage.setItem('scanly_model', to);   // modèle retiré : remplacé par un équivalent
-  toast(`${T28('Modèle IA')} « ${from} » ${T28('indisponible')}${why && /quota|journalier/i.test(why) ? ' (' + T28('quota du jour') + ')' : ''} : ${T28('SCANIBOOK utilise')} « ${to} » (${T28('même famille ou moins cher')}).`, 7000);
+  toast(`${T28('Modèle IA')} « ${from} » ${T28('indisponible')}${why && /quota|journalier/i.test(why) ? ' (' + T28('quota du jour') + ')' : ''} : ${T28('ScaniBook utilise')} « ${to} » (${T28('même famille ou moins cher')}).`, 7000);
 };
 /* V3.71 : durée totale limitée (avant : 4 essais de 90 s par modèle, plusieurs minutes sans réponse) */
 IA.web = async (task, prompt) => gemini([{text: prompt}], {task: task || 'web', web: true, json: true, timeout: task === 'web.auto' ? 60000 : 90000, limit: task === 'web.auto' ? 60000 : 120000});   // via gemini() : un remplacement de gemini() (tests, extensions) vaut pour tous les appels

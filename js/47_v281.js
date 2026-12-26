@@ -20,7 +20,7 @@ function markDead81(model, msg) {
   try { localStorage.setItem('scanly_dead81', JSON.stringify([...M81.dead].slice(-30))); } catch (e) {}
   const i = MODELS.indexOf(model); if (i >= 0 && MODELS.length > 1) MODELS.splice(i, 1);
   if (localStorage.getItem('scanly_model') === model) { const alt = IA.fallbacks(model)[0]; if (alt) localStorage.setItem('scanly_model', alt); }   // V3.28 : même famille ou moins cher, jamais le plus récent d'office
-  console.warn('SCANIBOOK V2.81 modèle retiré', model, msg);
+  console.warn('ScaniBook V2.81 modèle retiré', model, msg);
 }
 /* toutes les requêtes Gemini passent par fetchT : un modèle refusé est retiré tout seul */
 { const ft0 = fetchT;
@@ -63,7 +63,7 @@ function apply81(list) {
   MODELS.splice(0, MODELS.length, ...ok.slice(0, 8));
   const cur = localStorage.getItem('scanly_model');
   if (cur && !MODELS.includes(cur)) { const alt = MODELS.find(m => fam328(m) === fam328(cur) && !M81.dead.has(m)) || IA.fallbacks(cur)[0] || IA.defMain();   // V3.28 : même famille
-    localStorage.setItem('scanly_model', alt); if (!M81.told) { M81.told = true; setTimeout(() => toast(`${t81('Modèle IA')} « ${cur} » ${t81('indisponible : SCANIBOOK utilise')} « ${alt} ».`, 6000), 400); } }
+    localStorage.setItem('scanly_model', alt); if (!M81.told) { M81.told = true; setTimeout(() => toast(`${t81('Modèle IA')} « ${cur} » ${t81('indisponible : ScaniBook utilise')} « ${alt} ».`, 6000), 400); } }
 }
 setTimeout(() => { models81().catch(() => {}); }, 2500);
 
@@ -95,7 +95,7 @@ if (typeof themes51 === 'function') {
     const T = T51, all = T.flatMap(t => t.topics || []);
     for (const p of all) {
       if (p.k79 && p.steps && p.steps[1] && !/détouré/.test(p.steps[1].x)) { p.steps[1].x = p.steps[1].x.replace('« Appliquer à la fiche »', 'La photo du dos n’est proposée comme 4e de couverture qu’une fois le livre détouré (sans le fond). « Appliquer à la fiche »'); p.v = [...new Set([...(p.v || []), '2.81'])]; }
-      if (p.k80 && p.steps && p.steps[0] && !/modèle/.test(p.steps[0].x)) { p.steps[0].x += ' SCANIBOOK utilise les modèles Gemini réellement ouverts à votre clé (liste lue chez Google, mise à jour chaque jour) et passe au suivant si l’un est refusé.'; p.v = [...new Set([...(p.v || []), '2.81'])]; }
+      if (p.k80 && p.steps && p.steps[0] && !/modèle/.test(p.steps[0].x)) { p.steps[0].x += ' ScaniBook utilise les modèles Gemini réellement ouverts à votre clé (liste lue chez Google, mise à jour chaque jour) et passe au suivant si l’un est refusé.'; p.v = [...new Set([...(p.v || []), '2.81'])]; }
     }
     if (!all.some(p => p.k81)) {
       const room = T.find(t => (t.topics || []).some(p => /zoom/.test(p.kw || '') && !/zoom3d/.test(p.kw || ''))) || T[0];

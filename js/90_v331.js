@@ -81,7 +81,7 @@ function trierTout331(root) { for (const s of (root || document).querySelectorAl
     }
     if (!todo.size) return;
     const L = [...todo]; todo.clear();
-    for (const s of L) try { trier331(s); } catch (e) { console.warn('SCANIBOOK tri', e); }
+    for (const s of L) try { trier331(s); } catch (e) { console.warn('ScaniBook tri', e); }
   });
   const go = () => { trierTout331(document); mo.observe(document.documentElement, {childList: true, subtree: true, characterData: true}); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();

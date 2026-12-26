@@ -59,7 +59,7 @@ window.addEventListener('scanly-gb69', () => {
       anchor.insertAdjacentHTML('afterend', `<div id="gb69" style="margin-top:14px">
         <label class="l" for="pGbKey69">${T28('Clé Google Books (facultative, pour les couvertures)')}</label>
         <input class="fld" id="pGbKey69" type="password" value="${esc(localStorage.getItem('scanly_gbkey') || '')}" placeholder="AIza…" autocomplete="off" autocapitalize="off" autocorrect="off">
-        <p class="hint">${T28('Google Books n’accepte plus les recherches sans clé. Sans clé, SCANIBOOK cherche les couvertures sur Open Library et à la BnF. Avec une clé (gratuite : console.cloud.google.com › Bibliothèque › « Books API » › Activer, puis Identifiants › Créer une clé API), les couvertures sont bien plus souvent trouvées. Votre clé Gemini est essayée automatiquement si Google l’accepte.')}</p>
+        <p class="hint">${T28('Google Books n’accepte plus les recherches sans clé. Sans clé, ScaniBook cherche les couvertures sur Open Library et à la BnF. Avec une clé (gratuite : console.cloud.google.com › Bibliothèque › « Books API » › Activer, puis Identifiants › Créer une clé API), les couvertures sont bien plus souvent trouvées. Votre clé Gemini est essayée automatiquement si Google l’accepte.')}</p>
         <div class="btns"><button type="button" class="btn s" id="pGbTest69">${T28('Enregistrer et tester')}</button><span class="hint" id="pGbMsg69" style="align-self:center">${has ? T28('Clé enregistrée') : ''}</span></div></div>`);
       $('#pGbTest69').onclick = async () => {
         const v = $('#pGbKey69').value.trim(); if (v) localStorage.setItem('scanly_gbkey', v); else localStorage.removeItem('scanly_gbkey');
@@ -78,7 +78,7 @@ window.addEventListener('scanly-gb69', () => {
       cov.insertAdjacentHTML('beforebegin', `<button class="btn g" id="pCovMiss69" title="${esc(T28('Cherche en arrière-plan la couverture des livres qui n’en ont pas'))}">${T28('Chercher les couvertures manquantes')} (${n})</button>`);
       $('#pCovMiss69').onclick = () => { if (!missing69().length) return toast(T28('Tous les livres ont déjà une couverture')); try { closeModal(); } catch (e) {} coversMissing69(); };
     }
-  } catch (e) { console.warn('SCANIBOOK V2.69 paramètres', e); }
+  } catch (e) { console.warn('ScaniBook V2.69 paramètres', e); }
   return r; }; }
 
 /* ---------- Fiche / livre 3D : chercher la couverture de CE livre ---------- */
@@ -110,7 +110,7 @@ function offerHTML69() {
     if (localStorage.getItem(COV69.offerKey)) return '';
     const n = missing69().length; if (!n) return '';
     return `<div id="offer69" class="offer334" role="group"><b>${n} ${T28(n > 1 ? 'livres n’ont pas de couverture' : 'livre n’a pas de couverture')}</b><span>${T28('Voulez-vous les chercher maintenant ? La recherche se fait en arrière-plan.')}</span><div class="btns"><button type="button" class="btn p sm" data-o69="go">${T28('Chercher')}</button><button type="button" class="btn s sm" data-o69="no">${T28('Plus tard')}</button></div></div>`;
-  } catch (e) { console.warn('SCANIBOOK V2.69 offre', e); return ''; }
+  } catch (e) { console.warn('ScaniBook V2.69 offre', e); return ''; }
 }
 function offer69() {} // V3.34 : gardé pour compatibilité, n'affiche plus rien par-dessus l'écran
 document.addEventListener('click', ev => {
@@ -132,7 +132,7 @@ if (typeof themes51 === 'function') {
       t: 'Couvertures automatiques', s: 'Pourquoi une couverture manque, comment la retrouver',
       kw: 'couverture couvertures automatique manquante absente google books cle open library bnf image',
       steps: [
-        {x: 'Après un scan, SCANIBOOK cherche seul la couverture de chaque livre (Google Books, Open Library, BnF). Google Books n’accepte plus les recherches sans clé : sans clé, les couvertures viennent d’Open Library et de la BnF, et certaines peuvent manquer.'},
+        {x: 'Après un scan, ScaniBook cherche seul la couverture de chaque livre (Google Books, Open Library, BnF). Google Books n’accepte plus les recherches sans clé : sans clé, les couvertures viennent d’Open Library et de la BnF, et certaines peuvent manquer.'},
         {x: 'Votre clé Gemini peut aussi servir aux couvertures : sur console.cloud.google.com, choisissez le projet de cette clé, Bibliothèque › « Books API » › Activer ; dans Identifiants, la clé ne doit pas être limitée à la seule « Generative Language API ». Puis touchez ici « Enregistrer et tester » (champ vide = test de la clé Gemini). Vous pouvez aussi coller une clé Google Books à part.', prep: () => settings51('#pGbKey69'), sel: '#pGbKey69'},
         {x: 'Ce bouton cherche en arrière-plan la couverture de tous les livres qui n’en ont pas encore (par exemple ceux scannés récemment).', prep: () => settings51('#pCovMiss69'), sel: '#pCovMiss69'},
         {x: 'Pour un seul livre : touchez le livre en haut de la fiche, puis « Couverture » › « Chercher la couverture sur Internet ». Si rien n’est trouvé, « Ajouter une couverture » permet de la photographier.'}

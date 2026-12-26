@@ -98,7 +98,7 @@ async function run321() {
     while (SP321.q.size) {
       const id = SP321.q.values().next().value; SP321.q.delete(id);
       const b = books.find(o => o.id === id); if (!need321(b)) continue;
-      try { if (await apply321(b)) { if (typeof renderAll === 'function') renderAll(); if (typeof NAV !== 'undefined' && NAV.cur === b.id && $('#dBody')) mark321(b); } } catch (e) { console.warn('SCANIBOOK V3.21 tranche', e); }
+      try { if (await apply321(b)) { if (typeof renderAll === 'function') renderAll(); if (typeof NAV !== 'undefined' && NAV.cur === b.id && $('#dBody')) mark321(b); } } catch (e) { console.warn('ScaniBook V3.21 tranche', e); }
       await new Promise(r => setTimeout(r, 250));
     }
   } finally { SP321.busy = false; }
@@ -149,7 +149,7 @@ function mark321(b) {
 }
 {
   ficheApres(function (idOrBook, isNew) {
-  try { if (!isNew) { const b = books.find(x => x.id === (idOrBook && idOrBook.id || idOrBook)); if (b) mark321(b); } } catch (e) { console.warn('SCANIBOOK V3.21 fiche', e); }
+  try { if (!isNew) { const b = books.find(x => x.id === (idOrBook && idOrBook.id || idOrBook)); if (b) mark321(b); } } catch (e) { console.warn('ScaniBook V3.21 fiche', e); }
 }); }
 
 /* ---------- Paramètres › dos ---------- */
@@ -170,7 +170,7 @@ if (typeof themes51 === 'function') {
     const T = T51, all = T.flatMap(t => t.topics || []);
     const p300 = all.find(p => p.k300);
     if (p300 && !p300.k321) { p300.k321 = true; p300.v = [...new Set([...(p300.v || []), '3.21'])]; p300.kw += ' tranche dessinee generee isbn photographier la tranche';
-      p300.steps.push({x: 'Livre ajouté par son ISBN : le dos est cherché tout de suite, mais aucun site ne publie de tranches. SCANIBOOK dessine donc une tranche d’après la couverture (couleurs, titre, auteur, tome). Touchez le livre › Tranche › « Photographier la tranche » (ou Couverture pour le dos) : vos photos remplacent le dessin (4 coins, image redressée). Réglage dans Paramètres.', sel: ['#b3v']}); }
+      p300.steps.push({x: 'Livre ajouté par son ISBN : le dos est cherché tout de suite, mais aucun site ne publie de tranches. ScaniBook dessine donc une tranche d’après la couverture (couleurs, titre, auteur, tome). Touchez le livre › Tranche › « Photographier la tranche » (ou Couverture pour le dos) : vos photos remplacent le dessin (4 coins, image redressée). Réglage dans Paramètres.', sel: ['#b3v']}); }
     return T;
   });
 }

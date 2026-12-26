@@ -48,23 +48,23 @@ const gen345 = L => new Set(L.map(b => norm(b.genre || '')).filter(Boolean)).siz
 const d340f = k => (DEFIS340.find(d => d.k === k) || {}).v;
 const DEFIS345 = {
   kid: [
-    {k: 'k1', ic: '⭐', t: 'Une étoile', s: 'Finis ton premier livre de l’année', n: 1, v: L => L.length},
-    {k: 'k3', ic: '🌟', t: 'Trois étoiles', s: 'Finis 3 livres', n: 3, v: L => L.length},
-    {k: 'k10', ic: '✨', t: 'Dix étoiles', s: 'Finis 10 livres', n: 10, v: L => L.length},
-    {k: 'k20', ic: '🏆', t: 'Vingt étoiles', s: 'Finis 20 livres', n: 20, v: L => L.length},
-    {k: 'kbd', ic: '💬', t: 'Bulles', s: 'Lis une BD ou un manga', n: 1, v: L => L.filter(bd340).length},
-    {k: 'kser', ic: '🐉', t: 'La suite !', s: 'Lis 2 tomes de la même série', n: 2, v: L => ser345(L)},
-    {k: 'kgen', ic: '🧭', t: 'Curieux', s: 'Lis 3 sortes d’histoires différentes', n: 3, v: L => gen345(L)},
-    {k: 'knote', ic: '😊', t: 'Mon avis', s: 'Donne une note à 3 livres', n: 3, v: L => L.filter(b => note419(b)).length}],
+    {k: 'k1', ic: 'obs', t: 'Une étoile', s: 'Finis ton premier livre de l’année', n: 1, v: L => L.length},
+    {k: 'k3', ic: 'stars', t: 'Trois étoiles', s: 'Finis 3 livres', n: 3, v: L => L.length},
+    {k: 'k10', ic: 'spark', t: 'Dix étoiles', s: 'Finis 10 livres', n: 10, v: L => L.length},
+    {k: 'k20', ic: 'trophy', t: 'Vingt étoiles', s: 'Finis 20 livres', n: 20, v: L => L.length},
+    {k: 'kbd', ic: 'bubble', t: 'Bulles', s: 'Lis une BD ou un manga', n: 1, v: L => L.filter(bd340).length},
+    {k: 'kser', ic: 'next', t: 'La suite !', s: 'Lis 2 tomes de la même série', n: 2, v: L => ser345(L)},
+    {k: 'kgen', ic: 'compass', t: 'Curieux', s: 'Lis 3 sortes d’histoires différentes', n: 3, v: L => gen345(L)},
+    {k: 'knote', ic: 'smile', t: 'Mon avis', s: 'Donne une note à 3 livres', n: 3, v: L => L.filter(b => note419(b)).length}],
   teen: [
-    {k: 'first', ic: '📖', t: 'Premier livre', s: 'Finis un livre cette année', n: 1, v: L => L.length},
-    {k: 'month', ic: '🗓', t: 'Trois dans le mois', s: 'Finis 3 livres le même mois', n: 3, v: (L, o) => d340f('month')(L, o)},
-    {k: 'serie5', ic: '📚', t: 'Accro à une série', s: 'Lis 5 tomes d’une même série', n: 5, v: L => ser345(L)},
-    {k: 'series', ic: '🏁', t: 'Série terminée', s: 'Lis tous tes tomes d’une série (3 tomes ou plus)', n: 1, v: (L, o) => d340f('series')(L, o)},
-    {k: 'genres', ic: '🧭', t: 'Explorateur', s: 'Lis 4 genres différents', n: 4, v: L => gen345(L)},
-    {k: 'bulles', ic: '💬', t: 'Bulles', s: 'Lis 10 BD, mangas ou comics', n: 10, v: L => L.filter(bd340).length},
-    {k: 'pages', ic: '📄', t: 'Mille pages', s: 'Lis 1 000 pages dans l’année', n: 1000, v: L => L.reduce((s, b) => s + (Number(b.pages) || 0), 0)},
-    {k: 'critic', ic: '✍', t: 'Critique', s: 'Note 5 livres lus dans l’année', n: 5, v: L => L.filter(b => note419(b)).length}]
+    {k: 'first', ic: 'book', t: 'Premier livre', s: 'Finis un livre cette année', n: 1, v: L => L.length},
+    {k: 'month', ic: 'calendar', t: 'Trois dans le mois', s: 'Finis 3 livres le même mois', n: 3, v: (L, o) => d340f('month')(L, o)},
+    {k: 'serie5', ic: 'books', t: 'Accro à une série', s: 'Lis 5 tomes d’une même série', n: 5, v: L => ser345(L)},
+    {k: 'series', ic: 'flag', t: 'Série terminée', s: 'Lis tous tes tomes d’une série (3 tomes ou plus)', n: 1, v: (L, o) => d340f('series')(L, o)},
+    {k: 'genres', ic: 'compass', t: 'Explorateur', s: 'Lis 4 genres différents', n: 4, v: L => gen345(L)},
+    {k: 'bulles', ic: 'bubble', t: 'Bulles', s: 'Lis 10 BD, mangas ou comics', n: 10, v: L => L.filter(bd340).length},
+    {k: 'pages', ic: 'page', t: 'Mille pages', s: 'Lis 1 000 pages dans l’année', n: 1000, v: L => L.reduce((s, b) => s + (Number(b.pages) || 0), 0)},
+    {k: 'critic', ic: 'pen', t: 'Critique', s: 'Note 5 livres lus dans l’année', n: 5, v: L => L.filter(b => note419(b)).length}]
 };
 function defisFor345(P) { const s = set345(P); return s === 'adult' ? DEFIS340 : DEFIS345[s]; }
 /* clé de mémoire des défis fêtés (le premier lecteur adulte garde la clé de la V3.40) */
@@ -73,9 +73,9 @@ function seenKey345(year, P) { P = P || who345(); const s = set345(P); return s 
 /* enfant : un défi réussi = une étoile qui s'envole (animation du mode enfant) */
 function cele345(r) {
   if (set345() !== 'kid') return false;
-  const p = document.createElement('div'); p.className = 'pop337'; p.setAttribute('aria-hidden', 'true'); p.textContent = r.d.ic || '⭐';
+  const p = document.createElement('div'); p.className = 'pop337'; p.setAttribute('aria-hidden', 'true'); p.innerHTML = I424(r.d.ic || 'obs');
   document.body.appendChild(p); setTimeout(() => p.remove(), 1600);
-  const m = `⭐ ${t345('Nouvelle étoile !')} ${t345(r.d.t)}`; if (typeof tip326 === 'function') tip326(m, 5000); else toast(m, 5000);
+  const m = `${t345('Nouvelle étoile !')} ${t345(r.d.t)}`; if (typeof tip326 === 'function') tip326(m, 5000); else toast(m, 5000);
   return true;
 }
 
@@ -93,12 +93,12 @@ function famHTML345(y) {
   const F = fam345(y); if (!F) return '';
   const q = Math.min(100, Math.round(F.total / F.target * 100)), av = r => (typeof FAM339 !== 'undefined' ? avH339(r) : '');
   return `<div class="fam345" id="fam345">
-    <div class="dfc340${F.ok ? ' ok' : ''}" data-df340="fam"><span class="dfi340" aria-hidden="true">👨‍👩‍👧</span>
+    <div class="dfc340${F.ok ? ' ok' : ''}" data-df340="fam"><span class="dfi340" aria-hidden="true">${I424('family')}</span>
       <span class="dft340"><b>${esc(t345('Défi familial'))}</b><small>${esc(t345('Lire'))} ${F.target} ${esc(t345('livres ensemble cette année'))}</small>
       <span class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="${F.target}" aria-valuenow="${Math.min(F.total, F.target)}" aria-label="${esc(t345('Défi familial'))}"><i style="width:${q}%"></i></span>
       <small class="dfn340">${F.ok ? '✓ ' + esc(t345('Réussi')) : `${F.total} / ${F.target}`}</small>
       <span class="famr345">${F.rows.map(x => `<span class="fr345" title="${esc(x.r)}">${av(x.r)} <span data-no-i18n>${esc(x.r)}</span> <b>${x.n}</b></span>`).join('')}</span></span></div>
-    <div class="dfc340${F.okS ? ' ok' : ''}" data-df340="famS"><span class="dfi340" aria-hidden="true">🤝</span>
+    <div class="dfc340${F.okS ? ' ok' : ''}" data-df340="famS"><span class="dfi340" aria-hidden="true">${I424('shared')}</span>
       <span class="dft340"><b>${esc(t345('Lecture partagée'))}</b><small>${esc(t345('Un même livre lu par au moins deux lecteurs'))}</small>
       <small class="dfn340">${F.okS ? '✓ ' + esc(t345('Réussi')) + ` (${F.shared})` : '0 / 1'}</small></span></div></div>`;
 }
@@ -111,7 +111,7 @@ function famCheck345(y) {
   const nw = ok.filter(k => !had.has(k)); S[K] = [...new Set([...had, ...ok])];
   try { localStorage.setItem('scanly_defis340', JSON.stringify(S)); } catch (e) {}
   if (first) return;
-  nw.forEach(k => { const m = `👨‍👩‍👧 ${t345('Défi familial réussi')} : ${t345(k === 'fam' ? 'Lire ensemble' : 'Lecture partagée')}`; if (typeof tip326 === 'function') tip326(m, 5000); else toast(m, 5000); });
+  nw.forEach(k => { const m = `${t345('Défi familial réussi')} : ${t345(k === 'fam' ? 'Lire ensemble' : 'Lecture partagée')}`; if (typeof tip326 === 'function') tip326(m, 5000); else toast(m, 5000); });
 }
 
 /* ---------- Styles ---------- */
@@ -128,7 +128,7 @@ if (typeof sujet51 === 'function') {
   sujet51('read', {k345: true, v: ['3.45'], t: 'Défis pour chaque âge et défi familial', s: 'Étoiles pour les enfants, séries pour les ados, un défi pour toute la famille',
     kw: 'defi defis etoile etoiles enfant ado adolescent famille familial ensemble partage lecture partagee tutoiement age',
     steps: [
-      {x: 'Les défis de « Mes lectures » suivent l’âge de la personne qui lit : les enfants gagnent des étoiles ⭐ (une étoile, trois, dix, une BD, deux tomes d’une série…), les 11–17 ans ont des défis de séries, de genres et de mangas, les adultes gardent les 8 défis habituels.',
+      {x: 'Les défis de « Mes lectures » suivent l’âge de la personne qui lit : les enfants gagnent des étoiles (une étoile, trois, dix, une BD, deux tomes d’une série…), les 11–17 ans ont des défis de séries, de genres et de mangas, les adultes gardent les 8 défis habituels.',
         prep: async () => { if (typeof setView === 'function') setView('reads'); await new Promise(r => setTimeout(r, 300)); }, sel: ['#df340', '#v-reads']},
       {x: 'Dès deux lecteurs dans la famille, le « Défi familial » additionne les livres lus par chacun dans l’année (objectif : la somme des objectifs, 10 par personne sinon). « Lecture partagée » est réussie quand deux lecteurs ont lu le même livre.', sel: ['#fam345', '#df340']},
       {x: 'Pour les moins de 18 ans, les défis et la carte de lecture tutoient. L’âge vient du profil (case « enfant ») ou de la tranche d’âge choisie dans Paramètres › Confidentialité et sécurité.', sel: ['#df340', '#v-reads']}]});

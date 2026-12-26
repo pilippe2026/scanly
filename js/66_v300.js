@@ -168,7 +168,7 @@ async function run300({bulk = false, ai = false, onStep = null, all = false} = {
       else if (navigator.onLine !== false) { setFail300(b.id, Date.now()); DOS300.fail++; }
       await sleep(bulk ? 200 : 1200);
     }
-  } catch (e) { console.warn('SCANIBOOK V3.00 dos', e); }
+  } catch (e) { console.warn('ScaniBook V3.00 dos', e); }
   finally { DOS300.busy = false; }
   return true;
 }
@@ -281,7 +281,7 @@ function wire300() {
   });
 }
 { const o = openSettings; openSettings = function () { const r = o.apply(this, arguments);
-    try { const after = $('#pCov75') || $('#pCovMiss69'); if (after && !$('#pBack300')) { after.insertAdjacentHTML('afterend', settingsHTML300()); wire300(); } } catch (e) { console.warn('SCANIBOOK V3.00 paramètres', e); }
+    try { const after = $('#pCov75') || $('#pCovMiss69'); if (after && !$('#pBack300')) { after.insertAdjacentHTML('afterend', settingsHTML300()); wire300(); } } catch (e) { console.warn('ScaniBook V3.00 paramètres', e); }
     return r; }; }
 
 { const st = document.createElement('style'); st.id = 'st300';
@@ -305,7 +305,7 @@ if (typeof themes51 === 'function') {
       th.topics.splice(k >= 0 ? k + 1 : th.topics.length, 0, {k300: true, v: ['3.00'], t: 'Le dos des livres (4e de couverture)', s: 'Trouvé tout seul grâce à l’ISBN, vérifié par le code-barres',
         kw: 'dos verso quatrieme 4e de couverture arriere resume code barres confirmer automatique isbn',
         steps: [
-          {x: 'Pour chaque livre qui a un ISBN, SCANIBOOK cherche son dos (4e de couverture) en arrière-plan, quand vous ne touchez pas l’écran, sur les photos des fiches produit (Amazon, E.Leclerc). Le code-barres imprimé au dos est lu sur l’appareil : s’il correspond à l’ISBN du livre, le dos est ajouté. Il est enregistré sur l’appareil et s’affiche au verso du livre 3D.'},
+          {x: 'Pour chaque livre qui a un ISBN, ScaniBook cherche son dos (4e de couverture) en arrière-plan, quand vous ne touchez pas l’écran, sur les photos des fiches produit (Amazon, E.Leclerc). Le code-barres imprimé au dos est lu sur l’appareil : s’il correspond à l’ISBN du livre, le dos est ajouté. Il est enregistré sur l’appareil et s’affiche au verso du livre 3D.'},
           {x: 'Pour un seul livre : livre 3D › Couverture › « Chercher le dos sur Internet ». Avec une clé Gemini, l’IA confirme les images sans code-barres lisible, puis cherche sur les sites des éditeurs et libraires si besoin.', prep: () => (typeof zoomMenu62 === 'function' ? zoomMenu62('cover') : null), sel: ['#zoom55 .z60-menu', '#zoom55 .z58-tools']},
           {x: 'Dans les Paramètres : le nombre de dos, la case « Chercher automatiquement », « Chercher les dos manquants » pour tous les livres d’un coup, et « Dos à confirmer » : une grille où vous répondez « C’est le dos » ou « Non » pour les images sans code-barres lisible. Un dos photographié par vous n’est jamais remplacé.', prep: () => (typeof settings51 === 'function' ? settings51('#pBack300') : null), sel: '#pBack300'}
         ]});

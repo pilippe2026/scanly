@@ -84,7 +84,7 @@ function tip340(s) { const m = t340(s); if (typeof tip326 === 'function') tip326
 function pinAsk340(why) {
   return new Promise(res => {
     const el = document.createElement('div'); el.id = 'pinAsk340'; el.className = 'a312';
-    el.innerHTML = `<div class="a312-box" role="dialog" aria-modal="true" aria-labelledby="pinAT340"><p class="a312-t" id="pinAT340">🔒 ${esc(t340('Code parent'))}</p>
+    el.innerHTML = `<div class="a312-box" role="dialog" aria-modal="true" aria-labelledby="pinAT340"><p class="a312-t" id="pinAT340">${I424('lock')} ${esc(t340('Code parent'))}</p>
       <p class="hint">${esc(t340(why))}</p><input class="fld pin340" id="pinAIn340" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" aria-label="${esc(t340('Code parent'))}">
       <p class="msg340" role="alert"></p><div class="a312-b"><button type="button" class="btn s" data-pa340="0">${esc(t340('Annuler'))}</button><button type="button" class="btn p" data-pa340="1">${esc(t340('Valider'))}</button></div></div>`;
     const inp = el.querySelector('input'), msg = el.querySelector('.msg340'); let fails = 0;
@@ -102,13 +102,13 @@ function consent340(first) {
   const old = document.getElementById('age340'); if (old) old.remove();
   const pin = hasPin340(), el = document.createElement('div'); el.id = 'age340'; el.className = 'a312';
   el.innerHTML = `<div class="a312-box age340" role="dialog" aria-modal="true" aria-labelledby="conT340">
-    <p class="a312-t" id="conT340">👪 ${esc(t340('Un parent doit donner son accord'))}</p>
-    <p class="hint">${esc(t340('Avant 15 ans, un parent ou responsable légal accepte que SCANIBOOK garde la liste des livres de l’enfant et cherche leurs fiches en ligne.'))}</p>
+    <p class="a312-t" id="conT340">${I424('family')} ${esc(t340('Un parent doit donner son accord'))}</p>
+    <p class="hint">${esc(t340('Avant 15 ans, un parent ou responsable légal accepte que ScaniBook garde la liste des livres de l’enfant et cherche leurs fiches en ligne.'))}</p>
     <ul class="ul340"><li>${esc(t340('Les livres, lectures et photos restent sur cet appareil.'))}</li>
       <li>${esc(t340('Pour remplir les fiches, l’ISBN, le titre ou l’auteur sont envoyés à des bases de livres (BnF, Google Books, Open Library…), jamais le prénom.'))}</li>
       <li>${esc(t340('Pas d’intelligence artificielle, pas de publicité, pas de compte à créer.'))}</li>
       <li>${esc(t340('Synchronisation et partage seulement si vous les activez.'))}</li></ul>
-    <label class="chk340"><input type="checkbox" id="conOk340"> <span>${esc(t340('Je suis le parent ou le responsable légal et j’autorise mon enfant à utiliser SCANIBOOK.'))}</span></label>
+    <label class="chk340"><input type="checkbox" id="conOk340"> <span>${esc(t340('Je suis le parent ou le responsable légal et j’autorise mon enfant à utiliser ScaniBook.'))}</span></label>
     <label for="conA340">${esc(t340(pin ? 'Code parent' : 'Choisissez un code parent (4 à 6 chiffres)'))}</label>
     <input class="fld pin340" id="conA340" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="${pin ? 'off' : 'new-password'}">
     ${pin ? '' : `<label for="conB340">${esc(t340('Confirmer le code'))}</label><input class="fld pin340" id="conB340" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password">`}
@@ -181,18 +181,27 @@ document.addEventListener('click', e => {
 const d340 = b => String((typeof readOf27 === 'function' ? readOf27(b).date : b.readDate) || '');
 const lus340 = (own, y) => own.filter(b => (typeof st327 === 'function' ? st327(b) : b.status) === 'Lu' && d340(b).startsWith(y));
 const bd340 = b => b.type === 'BD' || b.type === 'Manga' || b.type === 'Comics' || /bande dessin|manga|comics/i.test(b.genre || '');
+/* V4.24 : une icône de PATHS (dessin au trait) sur une image canvas */
+function dessin424(x, n, X, Y, t, col) {
+  const p = new Path2D(), a = (s, k) => +(new RegExp(`\\b${k}="([\\d.]+)"`).exec(s) || [])[1] || 0;
+  for (const s of (PATHS[n] || '').match(/<\w[^>]*>/g) || []) {
+    if (/^<path/.test(s)) p.addPath(new Path2D(/ d="([^"]+)"/.exec(s)[1]));
+    else if (/^<circle/.test(s)) { const c = new Path2D(); c.arc(a(s, 'cx'), a(s, 'cy'), a(s, 'r'), 0, 7); p.addPath(c); }
+    else if (/^<rect/.test(s)) { const c = new Path2D(); c.rect(a(s, 'x'), a(s, 'y'), a(s, 'width'), a(s, 'height')); p.addPath(c); } }
+  x.save(); x.translate(X, Y); x.scale(t / 24, t / 24); x.strokeStyle = col; x.lineWidth = 1.7; x.lineCap = x.lineJoin = 'round'; x.stroke(p); x.restore();
+}
 const DEFIS340 = [
-  {k: 'first', ic: '📖', t: 'Premier livre', s: 'Finir un livre cette année', n: 1, v: L => L.length},
-  {k: 'month', ic: '🗓', t: 'Trois dans le mois', s: 'Finir 3 livres le même mois', n: 3, v: L => { const m = {}; L.forEach(b => { const k = d340(b).slice(0, 7); m[k] = (m[k] || 0) + 1; }); return Math.max(0, ...Object.values(m)); }},
-  {k: 'pages', ic: '📚', t: 'Mille pages', s: 'Lire 1 000 pages dans l’année', n: 1000, v: L => L.reduce((s, b) => s + (Number(b.pages) || 0), 0)},
-  {k: 'genres', ic: '🧭', t: 'Explorateur', s: 'Lire 4 genres différents', n: 4, v: L => new Set(L.map(b => norm(b.genre || '')).filter(Boolean)).size},
-  {k: 'big', ic: '🧱', t: 'Gros pavé', s: 'Finir un livre de 400 pages ou plus', n: 1, v: L => L.filter(b => Number(b.pages) >= 400).length},
-  {k: 'series', ic: '🏁', t: 'Série terminée', s: 'Lire tous vos tomes d’une série (3 tomes ou plus)', n: 1, v: (L, own) => {
+  {k: 'first', ic: 'book', t: 'Premier livre', s: 'Finir un livre cette année', n: 1, v: L => L.length},
+  {k: 'month', ic: 'calendar', t: 'Trois dans le mois', s: 'Finir 3 livres le même mois', n: 3, v: L => { const m = {}; L.forEach(b => { const k = d340(b).slice(0, 7); m[k] = (m[k] || 0) + 1; }); return Math.max(0, ...Object.values(m)); }},
+  {k: 'pages', ic: 'books', t: 'Mille pages', s: 'Lire 1 000 pages dans l’année', n: 1000, v: L => L.reduce((s, b) => s + (Number(b.pages) || 0), 0)},
+  {k: 'genres', ic: 'compass', t: 'Explorateur', s: 'Lire 4 genres différents', n: 4, v: L => new Set(L.map(b => norm(b.genre || '')).filter(Boolean)).size},
+  {k: 'big', ic: 'thick', t: 'Gros pavé', s: 'Finir un livre de 400 pages ou plus', n: 1, v: L => L.filter(b => Number(b.pages) >= 400).length},
+  {k: 'series', ic: 'flag', t: 'Série terminée', s: 'Lire tous vos tomes d’une série (3 tomes ou plus)', n: 1, v: (L, own) => {
     const S = {}; own.forEach(b => { if (b.series) (S[norm(b.series)] = S[norm(b.series)] || []).push(b); });
     const yrs = new Set(L.map(b => b.id));
     return Object.values(S).filter(g => g.length >= 3 && g.every(b => (typeof st327 === 'function' ? st327(b) : b.status) === 'Lu') && g.some(b => yrs.has(b.id))).length; }},
-  {k: 'bulles', ic: '💬', t: 'Bulles', s: 'Lire 10 BD, mangas ou comics', n: 10, v: L => L.filter(bd340).length},
-  {k: 'critic', ic: '✍', t: 'Critique', s: 'Noter 5 livres lus dans l’année', n: 5, v: L => L.filter(b => note419(b)).length}];
+  {k: 'bulles', ic: 'bubble', t: 'Bulles', s: 'Lire 10 BD, mangas ou comics', n: 10, v: L => L.filter(bd340).length},
+  {k: 'critic', ic: 'pen', t: 'Critique', s: 'Noter 5 livres lus dans l’année', n: 5, v: L => L.filter(b => note419(b)).length}];
 function score340(year) {
   const own = books.filter(b => !b.wish && !b.unknown), L = lus340(own, year);
   const D = typeof defisFor345 === 'function' ? defisFor345() : DEFIS340;   // V3.45 : défis selon l'âge du lecteur
@@ -208,7 +217,7 @@ function check340(year) {
   S[K] = [...new Set([...had, ...ok])]; try { localStorage.setItem('scanly_defis340', JSON.stringify(S)); } catch (e) {}
   if (typeof famCheck345 === 'function') { try { famCheck345(year); } catch (e) {} }
   if (!first && nw.length && year === String(new Date().getFullYear()))
-    nw.forEach(r => { if (typeof cele345 === 'function' && cele345(r)) return; const m = `🏅 ${t340('Défi réussi')} : ${r.d.ic} ${t340(r.d.t)}`; if (typeof tip326 === 'function') tip326(m, 5000); else toast(m, 5000); });
+    nw.forEach(r => { if (typeof cele345 === 'function' && cele345(r)) return; const m = `${t340('Défi réussi')} : ${t340(r.d.t)}`; if (typeof tip326 === 'function') tip326(m, 5000); else toast(m, 5000); });
   return R;
 }
 /* section « Défis » de « Mes lectures » : appelée à la fin de reads327 (js/87_v327.js) */
@@ -217,13 +226,13 @@ function defis340(v, o) {
   const y = o && !o.all ? o.y : String(new Date().getFullYear()), R = check340(y), n = R.filter(r => r.ok).length;
   const kid = typeof set345 === 'function' && set345() === 'kid', vt = (a, b) => (typeof vt345 === 'function' ? vt345(a, b) : t340(a));
   const sec = document.createElement('section'); sec.className = 'rv327-card df340' + (kid ? ' kid345' : ''); sec.id = 'df340';
-  sec.innerHTML = `<h3>${kid ? '⭐ ' + esc(t340('Mes étoiles')) : esc(t340('Défis'))} ${esc(y)} <small>${n} / ${R.length}</small></h3>
+  sec.innerHTML = `<h3>${kid ? I424('obs') + ' ' + esc(t340('Mes étoiles')) : esc(t340('Défis'))} ${esc(y)} <small>${n} / ${R.length}</small></h3>
     ${typeof famHTML345 === 'function' ? famHTML345(y) : ''}
-    <div class="dfg340">${R.map(r => `<div class="dfc340${r.ok ? ' ok' : ''}" data-df340="${r.d.k}"><span class="dfi340" aria-hidden="true">${r.d.ic}</span>
+    <div class="dfg340">${R.map(r => `<div class="dfc340${r.ok ? ' ok' : ''}" data-df340="${r.d.k}"><span class="dfi340" aria-hidden="true">${I424(r.d.ic)}</span>
       <span class="dft340"><b>${esc(t340(r.d.t))}</b><small>${esc(t340(r.d.s))}</small>
       <span class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="${r.d.n}" aria-valuenow="${Math.min(r.v, r.d.n)}" aria-label="${esc(t340(r.d.t))}"><i style="width:${r.q}%"></i></span>
       <small class="dfn340">${r.ok ? '✓ ' + esc(t340('Réussi')) : `${Math.min(r.v, r.d.n).toLocaleString('fr-FR')} / ${r.d.n.toLocaleString('fr-FR')}`}</small></span></div>`).join('')}</div>
-    <div class="btns"><button type="button" class="btn g" id="card340" data-y340="${esc(y)}">📸 ${esc(t340('Ma carte de lecture'))}</button></div>
+    <div class="btns"><button type="button" class="btn g" id="card340" data-y340="${esc(y)}">${I424('cam')} ${esc(t340('Ma carte de lecture'))}</button></div>
     <p class="hint">${esc(noc340() ? t340('Le partage sera possible après l’accord d’un parent.') : vt('Une image à partager avec vos amis : vos livres lus et vos défis, sans votre nom.', 'Une image à partager avec tes amis : tes livres lus et tes défis, sans ton nom.'))}</p>`;
   const top = v.querySelector('.rv327-top'); if (top) top.after(sec); else (v.querySelector('.rv327') || v).appendChild(sec);
 }
@@ -259,9 +268,9 @@ async function draw340(year) {
     if (!pick.length) { x.textAlign = 'center'; x.fillStyle = '#b8c4da'; x.font = 'italic 500 44px Georgia, serif'; x.fillText(t340('Ma pile à lire m’attend !'), W / 2, 700); }
     // défis réussis
     const yb = 1385 - 230; x.textAlign = 'left'; x.fillStyle = '#eef2f8'; x.font = '700 38px system-ui, sans-serif';
-    x.fillText(`${typeof set345 === 'function' && set345() === 'kid' ? '⭐' : '🏅'} ${ok.length} / ${R.length} ${t340(ok.length > 1 ? 'défis réussis' : 'défi réussi')}`, 80, yb);
-    x.font = '56px system-ui, sans-serif'; ok.slice(0, 8).forEach((r, i) => x.fillText(r.d.ic, 80 + i * 78, yb + 80));
-    x.textAlign = 'right'; x.globalAlpha = .7; x.font = '700 34px Georgia, serif'; x.fillStyle = '#d9b45a'; x.fillText('SCANIBOOK', W - 80, H - 60); x.globalAlpha = 1;
+    x.fillText(`${ok.length} / ${R.length} ${t340(ok.length > 1 ? 'défis réussis' : 'défi réussi')}`, 80, yb);
+    ok.slice(0, 8).forEach((r, i) => dessin424(x, r.d.ic, 80 + i * 78, yb + 32, 56, '#d9b45a'));
+    x.textAlign = 'right'; x.globalAlpha = .7; x.font = '700 34px Georgia, serif'; x.fillStyle = '#d9b45a'; x.fillText('ScaniBook', W - 80, H - 60); x.globalAlpha = 1;
   };
   const out = () => new Promise(res => { try { cv.toBlob(bl => res(bl), 'image/jpeg', .88); } catch (e) { res(null); } });
   paint(false); let bl = await out();
@@ -271,7 +280,7 @@ async function draw340(year) {
 async function card340(year) {
   if (noc340() || CARD340.busy) return; CARD340.busy = true;
   year = year || String(new Date().getFullYear());
-  openModal(`<div class="dhead"><h3>📸 ${esc(t340('Ma carte de lecture'))}</h3><button class="x" data-close aria-label="${esc(t340('Fermer'))}">×</button></div><div class="mbody img304 card340"><p class="hint" id="cardMsg340">${esc(t340('Préparation de l’image…'))}</p><div class="img304w"><span class="spin304"></span></div></div>`, 'sm');
+  openModal(`<div class="dhead"><h3>${I424('cam')} ${esc(t340('Ma carte de lecture'))}</h3><button class="x" data-close aria-label="${esc(t340('Fermer'))}">×</button></div><div class="mbody img304 card340"><p class="hint" id="cardMsg340">${esc(t340('Préparation de l’image…'))}</p><div class="img304w"><span class="spin304"></span></div></div>`, 'sm');
   try {
     const blob = await draw340(year); if (!blob) throw new Error('canvas');
     const name = `scanibook_lectures_${year}.jpg`, file = new File([blob], name, {type: 'image/jpeg'});
@@ -334,6 +343,6 @@ if (typeof sujet51 === 'function') {
     steps: [
       {x: '« Mes lectures » montre 8 défis pour l’année : premier livre, trois dans le mois, mille pages, quatre genres, un gros pavé, une série terminée, dix BD ou mangas, cinq livres notés. Ils se remplissent tout seuls avec les livres marqués « Lu ».',
         prep: async () => { if (typeof setView === 'function') setView('reads'); await new Promise(r => setTimeout(r, 300)); }, sel: ['#df340', '#v-reads']},
-      {x: 'Un défi réussi est fêté une fois par un petit message 🏅.', sel: ['#df340 .dfc340', '#df340']},
-      {x: '« 📸 Ma carte de lecture » crée une image : nombre de livres lus, pages, couvertures et défis réussis, sans votre nom. Partagez-la ou enregistrez-la dans Photos.', sel: ['#card340', '#df340']}]});
+      {x: 'Un défi réussi est fêté une fois par un petit message.', sel: ['#df340 .dfc340', '#df340']},
+      {x: '« Ma carte de lecture » crée une image : nombre de livres lus, pages, couvertures et défis réussis, sans votre nom. Partagez-la ou enregistrez-la dans Photos.', sel: ['#card340', '#df340']}]});
 }

@@ -83,7 +83,7 @@ if (typeof themes51 === 'function') {
       const th = T.find(t => t.k === 'read') || T[0];
       th.topics.unshift({k312l: true, v: ['3.12'], t: 'Rappel des prêts à l’ouverture', s: 'Même sans notifications',
         kw: 'pret rappel retour echeance retard relancer rendu notification ouverture',
-        steps: [{x: 'Quand un prêt est à rendre sous 2 jours ou en retard, SCANIBOOK l’affiche à l’ouverture, une fois par jour, même si les notifications sont refusées : « Relancer » prépare le message (SMS, e-mail), « Rendu » termine le prêt.',
+        steps: [{x: 'Quand un prêt est à rendre sous 2 jours ou en retard, ScaniBook l’affiche à l’ouverture, une fois par jour, même si les notifications sont refusées : « Relancer » prépare le message (SMS, e-mail), « Rendu » termine le prêt.',
           prep: async () => { if (typeof view51 === 'function') await view51('dash'); }, sel: ['#tabs29 [data-tab="loan"]', '#v-dash']}]});
     }
     return T;

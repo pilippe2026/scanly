@@ -206,7 +206,7 @@ function openCodes79(b, isNew) {
     <p class="hint" style="margin-top:0">${esc(t79('Photographiez le dos du livre (code-barres, prix, âge), puis si besoin la page des mentions (ISBN, dépôt légal). Plusieurs photos à la suite : tout est réuni pour ce livre.'))}</p>
     <div class="camwrap" style="aspect-ratio:16/9"><video id="c79Vid" autoplay playsinline muted></video><div class="camframe" style="top:18%;right:10%;bottom:18%;left:10%;inset:18% 10%"><i></i><i></i><i></i><i></i></div>
       <div class="camoff" id="c79Off">${I('isbn')}<div>${esc(t79('Activation de la caméra…'))}</div></div></div>
-    <div class="btns"><button class="btn p" id="c79Shot">📸 ${esc(t79('Prendre la photo'))}</button><label class="btn s" style="cursor:pointer">${I('img')} ${esc(t79('Photos…'))}<input type="file" id="c79File" accept="image/*" multiple hidden></label></div>
+    <div class="btns"><button class="btn p" id="c79Shot">${I424('cam')} ${esc(t79('Prendre la photo'))}</button><label class="btn s" style="cursor:pointer">${I('img')} ${esc(t79('Photos…'))}<input type="file" id="c79File" accept="image/*" multiple hidden></label></div>
     <p class="hint" id="c79Msg" aria-live="polite">${esc(t79('Les codes-barres sont lus tout seuls dans le cadre.'))}</p>
     <div id="c79Sum" class="sum79"></div>
     <label class="hint ck79" id="c79BackL" hidden><input type="checkbox" id="c79Back"><img alt="" class="bk81"> ${esc(t79('Garder le dos détouré comme 4e de couverture'))}</label>
@@ -324,7 +324,7 @@ function fiche79(b) {
 }
 {
   ficheApres(function (idOrBook, isNew) {
-  try { const b = isNew ? idOrBook : books.find(x => x.id === idOrBook); if (b) fiche79(b); } catch (e) { console.warn('SCANIBOOK V2.79 fiche', e); }
+  try { const b = isNew ? idOrBook : books.find(x => x.id === idOrBook); if (b) fiche79(b); } catch (e) { console.warn('ScaniBook V2.79 fiche', e); }
 }); }
 if (!TOOLS58.notice.includes('#bCodes79')) TOOLS58.notice.splice(1, 0, '#bCodes79');
 if (!NOTICE78.includes('#bCodes79')) NOTICE78.splice(1, 0, '#bCodes79');
@@ -370,7 +370,7 @@ if (typeof openRafale27 === 'function') {
     const r = rf0.apply(this, arguments);
     RF79.extra = new Map(); RF79.t0 = Date.now(); RF79.saved = false; RF79.pend = 0;
     const read = $('#rfRead'); if (read && !$('#rf79Shot')) {
-      read.insertAdjacentHTML('beforebegin', `<button class="btn p" id="rf79Shot" type="button">📸 ${esc(t79('Photographier'))}</button><label class="btn s" style="cursor:pointer" id="rf79Lab">${I('img')} ${esc(t79('Photos…'))}<input type="file" id="rf79File" accept="image/*" multiple hidden></label>`);
+      read.insertAdjacentHTML('beforebegin', `<button class="btn p" id="rf79Shot" type="button">${I424('cam')} ${esc(t79('Photographier'))}</button><label class="btn s" style="cursor:pointer" id="rf79Lab">${I('img')} ${esc(t79('Photos…'))}<input type="file" id="rf79File" accept="image/*" multiple hidden></label>`);
       read.classList.remove('p'); read.classList.add('s');
       const st = document.createElement('p'); st.id = 'rf79St'; st.className = 'hint'; st.setAttribute('aria-live', 'polite'); read.parentElement.after(st);
       const h = $('#mbox .mbody > p.hint'); if (h) h.textContent = t79('Présentez les codes-barres l’un après l’autre (lecture automatique, bip à chaque livre), ou photographiez-en un ou plusieurs d’un coup : une photo du dos permet aussi de lire le prix, l’âge conseillé et le dépôt légal. Touchez « Terminer » à la fin.');
@@ -420,11 +420,11 @@ if (typeof themes51 === 'function') {
         steps: [
           {x: 'Dans la fiche d’un livre : touchez le livre, puis « Notice » › « Photographier les codes-barres ». Prenez une ou plusieurs photos à la suite (le dos, puis la page des mentions) : les codes (EAN-13, EAN-8, UPC, QR Code, Code 128…) sont lus sur l’appareil, et avec la clé Gemini l’IA lit aussi le prix imprimé, l’âge conseillé, le dépôt légal et l’édition. L’EAN et l’ISBN sont couplés sur une seule photo.', prep: () => zoomMenu62('notice'), sel: ['#zoom55 .z60-item[data-t58="bCodes79"]', '#zoom55 .z60-menu', '#zoom55 .z58-tools']},
           {x: '« Appliquer à la fiche » remplit seulement les cases vides (le prix imprimé remplace un prix estimé). La recherche dans les bases de livres continue en fond : vous pouvez fermer, la suite arrive toute seule. Les nouvelles cases Âge conseillé, Dépôt légal, Édition / collection et Autre code sont dans « Édition et classement ».', prep: async () => { if (typeof Z55 !== 'undefined' && Z55.open) closeZoom55(); await fiche51('#eAge79'); }, sel: ['#dBody #eAge79', '#dBody details[data-sec="edit78"]', '#drawer']},
-          {x: 'Dans « Scanner plusieurs livres », « 📸 Photographier » ou « Photos… » : une seule photo peut contenir plusieurs codes (une pile de livres). Chaque ISBN s’ajoute à la liste, et ce qui est lu sur la photo complète les livres rangés, même après « Ranger ».', prep: async () => { if (typeof Z55 !== 'undefined' && Z55.open) closeZoom55(); if (typeof closeDrawer === 'function') closeDrawer(); openRafale27(); H51.modal = true; await wait51(300); }, sel: ['#rf79Shot', '#mbox']}]});
+          {x: 'Dans « Scanner plusieurs livres », « Photographier » ou « Photos… » : une seule photo peut contenir plusieurs codes (une pile de livres). Chaque ISBN s’ajoute à la liste, et ce qui est lu sur la photo complète les livres rangés, même après « Ranger ».', prep: async () => { if (typeof Z55 !== 'undefined' && Z55.open) closeZoom55(); if (typeof closeDrawer === 'function') closeDrawer(); openRafale27(); H51.modal = true; await wait51(300); }, sel: ['#rf79Shot', '#mbox']}]});
     }
     /* l'ancien sujet « Scanner des codes-barres » le signale */
     const old = all.find(p => /rafale/.test(p.kw || '') && !p.k79);
-    if (old && old.steps && old.steps[0] && !/V2\.79|Photographier/.test(old.steps[0].x)) { old.steps[0].x += ' Sur iPhone et iPad aussi, la lecture est maintenant automatique ; « 📸 Photographier » lit plusieurs codes d’un coup.'; old.v = [...new Set([...(old.v || []), '2.79'])]; }
+    if (old && old.steps && old.steps[0] && !/V2\.79|Photographier/.test(old.steps[0].x)) { old.steps[0].x += ' Sur iPhone et iPad aussi, la lecture est maintenant automatique ; « Photographier » lit plusieurs codes d’un coup.'; old.v = [...new Set([...(old.v || []), '2.79'])]; }
     return T;
   });
 }

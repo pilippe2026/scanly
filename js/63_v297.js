@@ -51,7 +51,7 @@ function saveSub97() { const l = lastSave97(); return l ? 'Dernière sauvegarde 
 /* ---------- 1. Onglet du bas : depuis la V3.25, « Paramètres » est dans l'onglet « Plus » (js/89_v329.js) ---------- */
 
 /* ---------- 2. Paramètres par thèmes ---------- */
-{ const o = openSettings; openSettings = function () { const r = o.apply(this, arguments); try { regroup97(); } catch (e) { console.warn('SCANIBOOK 2.97 paramètres', e); } return r; }; }
+{ const o = openSettings; openSettings = function () { const r = o.apply(this, arguments); try { regroup97(); } catch (e) { console.warn('ScaniBook 2.97 paramètres', e); } return r; }; }
 function regroup97() {
   const body = $('#mbox .mbody'); if (!body || body.dataset.s97 || !body.querySelector('#pKey')) return; body.dataset.s97 = '1';
   body.classList.add('set97');
@@ -91,10 +91,10 @@ function regroup97() {
   if (host27) host27.remove();
   sub('save', 'Sauvegarde sur cet appareil'); put('save', kids(dSave).filter(c => !ioRows.includes(c)));
   if (safeRow) put('save', [safeRow]);
-  if (typeof fold362 === 'function') { try { fold362(dSync || body); } catch (e) { console.warn('SCANIBOOK 3.62', e); } }   // V3.62 : champs GitHub repliés
+  if (typeof fold362 === 'function') { try { fold362(dSync || body); } catch (e) { console.warn('ScaniBook 3.62', e); } }   // V3.62 : champs GitHub repliés
   sub('save', 'Synchronisation entre appareils (iPhone, iPad, Mac, PC)'); put('save', kids(dSync));
   if (typeof syncOn === 'function' && syncOn() && body.querySelector('#syPush') && !body.querySelector('#sy97Now')) {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn g'; b.id = 'sy97Now'; b.textContent = '☁ Synchroniser maintenant';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn g'; b.id = 'sy97Now'; b.textContent = '☁︎ Synchroniser maintenant';
     b.addEventListener('click', () => { closeModal(); syncNow(); }); body.querySelector('#syPush').parentElement.prepend(b);
   }
   put('io', ioRows);
@@ -111,12 +111,12 @@ function regroup97() {
   hb.querySelector('#pHelp97').addEventListener('click', () => { closeModal(); if (typeof openHelp51 === 'function') openHelp51(); });
   hb.querySelector('#pTour97').addEventListener('click', () => { closeModal(); if (typeof startTuto41 === 'function') startTuto41('court'); }); // V3.44 : visite courte (complète dans l'aide)
   // V3.42 : « Famille et âge » = assistant, profils (déjà là), âge, mode, code parent
-  if (typeof wiz342 === 'function') { try { S.mode.insertBefore(wiz342(), S.mode.children[1] || null); } catch (e) { console.warn('SCANIBOOK 3.42', e); } }
-  if (typeof age340 === 'function') { try { put('mode', [age340()]); } catch (e) { console.warn('SCANIBOOK 3.40', e); } }   // V3.40
-  if (typeof mode337 === 'function') { try { sub('mode', 'Mode d’utilisation'); put('mode', [mode337()]); } catch (e) { console.warn('SCANIBOOK 3.37', e); } }   // V3.37
-  if (typeof code342 === 'function') { try { sub('mode', 'Code parent'); put('mode', [code342()]); } catch (e) { console.warn('SCANIBOOK 3.42', e); } }
-  if (typeof priv325 === 'function') { try { put('priv', priv325()); } catch (e) { console.warn('SCANIBOOK 3.25', e); } }   // V3.25
-  if (typeof journal361 === 'function') { try { sub('about', 'Journal des erreurs'); put('about', [journal361()]); } catch (e) { console.warn('SCANIBOOK 3.61', e); } }   // V3.61
+  if (typeof wiz342 === 'function') { try { S.mode.insertBefore(wiz342(), S.mode.children[1] || null); } catch (e) { console.warn('ScaniBook 3.42', e); } }
+  if (typeof age340 === 'function') { try { put('mode', [age340()]); } catch (e) { console.warn('ScaniBook 3.40', e); } }   // V3.40
+  if (typeof mode337 === 'function') { try { sub('mode', 'Mode d’utilisation'); put('mode', [mode337()]); } catch (e) { console.warn('ScaniBook 3.37', e); } }   // V3.37
+  if (typeof code342 === 'function') { try { sub('mode', 'Code parent'); put('mode', [code342()]); } catch (e) { console.warn('ScaniBook 3.42', e); } }
+  if (typeof priv325 === 'function') { try { put('priv', priv325()); } catch (e) { console.warn('ScaniBook 3.25', e); } }   // V3.25
+  if (typeof journal361 === 'function') { try { sub('about', 'Journal des erreurs'); put('about', [journal361()]); } catch (e) { console.warn('ScaniBook 3.61', e); } }   // V3.61
   const dAdv = mark(secOf('#pWipe')); put('adv', kids(dAdv));
   // Sections ajoutées par d'autres versions et non classées : gardées telles quelles, avant « Avancé »
   const rest = [...body.children].filter(c => c.tagName === 'DETAILS' && !used.has(c) && !c.classList.contains('sec97'));
@@ -124,7 +124,7 @@ function regroup97() {
   // Restes hors sections (ex. version) : vont dans À propos
   [...body.children].filter(c => c.tagName !== 'DETAILS').forEach(c => S.about.appendChild(c));
   S.save.querySelector('.s97').textContent = saveSub97();
-  S.about.querySelector('.s97').textContent = 'SCANIBOOK V' + VERSION + ' · aide, visite guidée, espace utilisé';
+  S.about.querySelector('.s97').textContent = 'ScaniBook V' + VERSION + ' · aide, visite guidée, espace utilisé';
   SEC97.forEach(d => { if (d.k === 'adv') rest.forEach(x => body.appendChild(x)); if (S[d.k].children.length > 1) body.appendChild(S[d.k]); });
   const h = $('#mbox .dhead h3'); if (h && /Profil/.test(h.textContent)) h.textContent = 'Paramètres';
   // Un seul thème ouvert ; au départ tout est replié pour voir la liste des thèmes
@@ -156,7 +156,7 @@ if (typeof themes51 === 'function') {
       save.topics.unshift({k97: true, v: ['2.97', '4.16'], t: 'Les Paramètres', s: 'Réglages rangés par thèmes', kw: 'parametres reglages profil options configuration themes cle sauvegarde synchronisation langue',
         steps: [
           {x: 'Tous les réglages sont rangés en thèmes : Apparence et langue, Bibliothèque, Intelligence artificielle et sources, Couvertures et tranches, Sauvegarde et synchronisation, Importer et exporter, Corbeille, Confort et performance, Aide et à propos, Avancé. Touchez un thème pour l’ouvrir.', prep: () => settings51('#mbox details.sec97'), sel: ['#mbox details.sec97']},
-          {x: 'Sur iPhone, l’onglet « Plus » (en bas à droite) › Paramètres les ouvre ; sur iPad, Mac et PC, c’est le bouton ⚙ en haut. Le Tableau de bord et « À vérifier » sont aussi dans « Plus » sur iPhone, l’Assistant IA sous ✦ en haut.', sel: ['#tabs29 [data-tab="more"]', '#hSet']},
+          {x: 'Sur iPhone, l’onglet « Plus » (en bas à droite) › Paramètres les ouvre ; sur iPad, Mac et PC, c’est le bouton en haut. Le Tableau de bord et « À vérifier » sont aussi dans « Plus » sur iPhone, l’Assistant IA sous ✦ en haut.', sel: ['#tabs29 [data-tab="more"]', '#hSet']},
           {x: 'Chaque thème a son icône dorée, dessinée comme celles des onglets et du menu « Plus ».', prep: () => settings51('#mbox details.sec97'), sel: ['#mbox details.sec97 .i97']}
         ]});
     }

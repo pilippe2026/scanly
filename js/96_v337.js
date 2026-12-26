@@ -53,7 +53,7 @@ function parent337(why) {
     const old = document.getElementById('pin337'); if (old) old.remove();
     const el = document.createElement('div'); el.id = 'pin337'; el.className = 'a312';
     el.innerHTML = `<div class="a312-box" role="dialog" aria-modal="true" aria-labelledby="pinT337">
-      <p class="a312-t" id="pinT337">🔒 ${esc(t337('Code parent'))}</p><p class="pinW337"></p>
+      <p class="a312-t" id="pinT337">${I424('lock')} ${esc(t337('Code parent'))}</p><p class="pinW337"></p>
       <input id="pinIn337" class="fld" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="6" aria-label="${esc(t337('Code parent'))}">
       <p class="pinM337" role="alert"></p>
       <div class="a312-b"><button type="button" class="btn s" data-p337="0">${esc(t337('Annuler'))}</button><button type="button" class="btn p" data-p337="1">${esc(t337('Valider'))}</button></div>
@@ -98,15 +98,15 @@ function head337() {
   if (!kid337()) { if (k) k.remove(); if (s) s.remove(); return; }
   if (!s) { s = document.createElement('span'); s.id = 'star337'; s.className = 'star337'; s.setAttribute('role', 'status'); help.parentElement.insertBefore(s, help); }
   if (!k) { k = document.createElement('button'); k.type = 'button'; k.id = 'kid337'; k.className = 'hbtn kid337b';
-    k.innerHTML = `<span aria-hidden="true">🔒</span><span class="lb">${esc(t337('Parents'))}</span>`; k.title = t337('Espace parents (code)'); k.setAttribute('aria-label', t337('Espace parents (code)'));
+    k.innerHTML = `<span aria-hidden="true">${I424('lock')}</span><span class="lb">${esc(t337('Parents'))}</span>`; k.title = t337('Espace parents (code)'); k.setAttribute('aria-label', t337('Espace parents (code)'));
     help.parentElement.insertBefore(k, help); }
-  const n = stars337(); s.textContent = `⭐ ${n}`; s.title = t337('Mes étoiles : un livre lu = une étoile'); s.setAttribute('aria-label', `${n} ⭐`);
+  const n = stars337(); s.innerHTML = `${I424('obs')} ${n}`; s.title = t337('Mes étoiles : un livre lu = une étoile'); s.setAttribute('aria-label', `${n} ${t337(n > 1 ? 'livres lus' : 'livre lu')}`);
 }
 async function parents337() {
   if (!(await parent337('Espace parents'))) return;
-  openModal(`<div class="dhead"><h3>🔒 ${esc(t337('Espace parents'))}</h3><button class="x" data-close>×</button></div><div class="mbody sheet29">
-    ${sheetBtn29('pa337Quit', '🔓', esc(t337('Quitter le mode enfant')), esc(t337('Revenir au mode complet ou simple')))}
-    ${sheetBtn29('pa337Set', '⚙', esc(t337('Ouvrir les paramètres')), esc(t337('Le mode enfant reste actif')))}
+  openModal(`<div class="dhead"><h3>${I424('lock')} ${esc(t337('Espace parents'))}</h3><button class="x" data-close>×</button></div><div class="mbody sheet29">
+    ${sheetBtn29('pa337Quit', I424('unlock'), esc(t337('Quitter le mode enfant')), esc(t337('Revenir au mode complet ou simple')))}
+    ${sheetBtn29('pa337Set', I424('gear'), esc(t337('Ouvrir les paramètres')), esc(t337('Le mode enfant reste actif')))}
   </div>`, 'sm');
   $('#pa337Quit').onclick = () => { let prev = 'full'; try { prev = localStorage.getItem('scanly_mode337prev') || 'full'; } catch (e) {}
     closeModal(); MODE337.set(prev === 'simple' ? 'simple' : 'full'); toast(t337('Mode enfant désactivé'), 3000); };
@@ -118,9 +118,9 @@ function reward337() {
   if (!kid337()) return;
   setTimeout(() => {
     head337(); const n = stars337();
-    const p = document.createElement('div'); p.className = 'pop337'; p.setAttribute('aria-hidden', 'true'); p.textContent = '⭐';
+    const p = document.createElement('div'); p.className = 'pop337'; p.setAttribute('aria-hidden', 'true'); p.innerHTML = I424('obs');
     document.body.appendChild(p); setTimeout(() => p.remove(), 1600);
-    toast(`${t337('Bravo !')} ⭐ ${n} ${t337(n > 1 ? 'livres lus' : 'livre lu')}`, 3500);
+    toast(`${t337('Bravo !')} ${n} ${t337(n > 1 ? 'livres lus' : 'livre lu')}`, 3500);
   }, 350);
 }
 
@@ -172,7 +172,7 @@ document.addEventListener('click', async e => {
     await setPin337(a, true);
     if (kid337()) { f.hidden = true; $('#pinA337').value = $('#pinB337').value = ''; toast(t337('Code parent enregistré'), 2500); return; }
     MODE337.set('kid'); MODE337.until = 0; closeModal();
-    toast(t337('Mode enfant activé. Pour en sortir : bouton 🔒 Parents en haut.'), 6000);
+    toast(t337('Mode enfant activé. Pour en sortir : bouton Parents en haut.'), 6000);
   }
 });
 
@@ -217,8 +217,8 @@ if (typeof sujet51 === 'function') sujet51('set', {k337: true, v: ['3.37'], t: '
       prep: async () => { if (typeof openSettings !== 'function') return; if (kid337()) return; openSettings(); if (typeof H51 !== 'undefined') H51.modal = true; await new Promise(r => setTimeout(r, 400));
         const d = document.querySelector('#mbox details[data-k=v97mode]'); if (d) d.open = true; $('#pMode337')?.scrollIntoView({block: 'center'}); await new Promise(r => setTimeout(r, 200)); }, sel: ['#pMode337', '#mbox']},
     {x: 'Mode enfant : choisissez un code parent de 4 à 6 chiffres. L’enfant garde sa bibliothèque, ses lectures et l’ajout par code-barres. L’IA, le partage, la sauvegarde et les paramètres disparaissent, et supprimer un livre demande le code.', sel: ['#pMode337 [data-m337="kid"]', '#pMode337']},
-    {x: 'Chaque livre fini (« J’ai fini ») rapporte une étoile ⭐ ; le compteur s’affiche en haut de l’écran.', sel: ['#star337', '#hHelp41']},
-    {x: 'Pour sortir du mode enfant : bouton « 🔒 Parents » en haut, puis le code. Code oublié : « Code oublié ? » demande le code de secours de 8 caractères remis à la création du code, puis choisissez un nouveau code.', sel: ['#kid337', '#hHelp41']}]});
+    {x: 'Chaque livre fini (« J’ai fini ») rapporte une étoile ; le compteur s’affiche en haut de l’écran.', sel: ['#star337', '#hHelp41']},
+    {x: 'Pour sortir du mode enfant : bouton « Parents » en haut, puis le code. Code oublié : « Code oublié ? » demande le code de secours de 8 caractères remis à la création du code, puis choisissez un nouveau code.', sel: ['#kid337', '#hHelp41']}]});
 if (typeof visite41 === 'function') visite41(function (S) {
   if (S.some(x => x && x.s337)) return S;
   S.splice(Math.max(0, S.length - 1), 0, {s337: true, t: 'Mode simple ou enfant', sel: ['#hSet', '#tabs29 [data-tab="more"]'],
