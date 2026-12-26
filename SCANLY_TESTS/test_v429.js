@@ -25,7 +25,7 @@ const M={isMobile:true,hasTouch:true,deviceScaleFactor:3};
   ok(r.cam.length>=4&&(name==='iPhone debout'||r.cam.every(c=>Math.abs(c[1])<=.75)),'barre du bas : icônes centrées',JSON.stringify(r.cam));
   ok(r.fr&&Math.abs(r.fr[0])<=1.5&&Math.abs(r.fr[1])<=1.5,'cadre photo de l’étagère : logo centré',JSON.stringify(r.fr));
   if(name==='iPhone couché'){ok(r.b.some(b=>b.id==='hMenu'&&b.c==='rgb(212, 175, 124)'),'menu ☰ : icône dorée',r.menu);
-   await page.tap('#hMenu');await page.waitForTimeout(200);ok(await page.evaluate(()=>!!document.querySelector('.hmenu .dd button')?.offsetWidth),'le menu s’ouvre');await page.keyboard.press('Escape');}
+   await page.tap('#hMenu');await page.waitForTimeout(200);ok(await page.evaluate(()=>!!document.querySelector('#mbox .more325')),'« Plus » s’ouvre');await page.evaluate(()=>closeModal());}
   if(OUT)await page.screenshot({path:`${OUT}_${name.replace(/ /g,'_')}.png`});
   ok(!T.errors.length,'aucune erreur JavaScript',T.errors.join(' | '));await T.close();
  }

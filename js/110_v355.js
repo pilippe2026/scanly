@@ -33,6 +33,7 @@ function initNav355() {
 }
 function nav355(v) {
   const m = document.querySelector('#viewSeg .b355[data-n355="more"]'); if (m) m.classList.toggle('on', MORE355.includes(v));
+  const h = document.getElementById('hMenu'); if (h) h.classList.toggle('on', MORE355.includes(v)); // V4.31
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initNav355); else initNav355();
 
@@ -88,7 +89,7 @@ if (typeof sujet51 === 'function') {
   /* les sujets qui montraient un bouton passé dans « Plus » montrent maintenant « Plus » */
   aide51(T => { T.flatMap(t => t.topics || []).forEach(p => (p.steps || []).forEach(s => {
     const L = Array.isArray(s.sel) ? s.sel : s.sel ? [s.sel] : [];
-    if (L.some(x => /#viewSeg \[data-v="?(dash|review|wish|sug)/.test(x)) && !L.includes('#viewSeg .b355[data-n355="more"]')) s.sel = [...L, '#viewSeg .b355[data-n355="more"]']; })); return T; });
+    if (L.some(x => /#viewSeg \[data-v="?(dash|review|wish|sug)/.test(x)) && !L.includes('#viewSeg .b355[data-n355="more"]')) s.sel = [...L, '#viewSeg .b355[data-n355="more"]', '#hMenu']; })); return T; });
 }
 if (typeof visite41 === 'function') visite41(function (S) {
   const v = S.find(s => s && s.t === 'Les vues'), wide = innerWidth > 900 && !(typeof IS_TOUCH !== 'undefined' && IS_TOUCH);

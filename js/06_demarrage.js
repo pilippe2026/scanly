@@ -20,8 +20,7 @@ document.addEventListener('click', e => { if (document.body.classList.contains('
 $('#viewSeg').addEventListener('click', () => setTimeout(() => { document.body.classList.remove('tbopen'); $('#tbToggle').textContent = '▾'; }, 50));
 matchMedia('(orientation:landscape)').addEventListener('change', () => setTimeout(() => applyView(), 300));
 $('#dBack').onclick = () => closeDrawer();
-document.addEventListener('click', e => { const b = e.target.closest('[data-hm]'); if (!b) return; $$('.ddw.open').forEach(w => w.classList.remove('open'));
-  ({scan: () => $('#hScan').click(), ai: () => $('#hAI').click(), save: () => $('#hSave').click(), set: () => openSettings(),review:()=>setView('review'),wish:()=>setView('wish'),dash:()=>setView('dash')})[b.dataset.hm](); });
+$('#hMenu').onclick = () => openMore325(); // V4.31 : téléphone couché, « Plus » en haut à droite (avant : un menu ☰ en double)
 $('#undo').onclick = e => { if (e.target.id !== 'undoBtn') $('#undo').classList.remove('on'); };
 document.addEventListener('keydown', e => {
   const k = e.key.toLowerCase(), typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName), libOn = $('#v-lib').classList.contains('on') && !$('#modal').classList.contains('on') && !$('#drawer').classList.contains('on');

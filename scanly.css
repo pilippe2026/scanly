@@ -501,8 +501,6 @@ input,select,textarea{font-size:1rem}  /* évite le zoom automatique d'iOS sur l
 #toast{bottom:calc(26px + env(safe-area-inset-bottom))}
 @media (max-width:900px){
   #hScan,#hAI,#hSave,#hSet{display:none}
-  .hmenu{display:flex}
-  .hmenu .dd{min-width:210px}.hmenu .dd button{padding:12px 14px;font:600 .9375rem var(--fB);background:none;border:0;border-radius:10px;color:var(--cream);text-align:left;cursor:pointer}.hmenu .dd button:active,.hmenu .dd button:hover{background:rgba(212,175,124,.2);color:var(--gold)}
   .hsearch{flex:1;min-width:0}
   .dback{display:inline-flex;align-items:center;background:none;border:0;color:var(--gold);font:600 .9375rem var(--fB);padding:6px 4px;cursor:pointer;white-space:nowrap}
   .dhead h3{font-size:.875rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1444,3 +1442,12 @@ html[data-mode29=dark]{--gold2:#e0c08f}
 :is(.hbtn,.glass button)>span[data-i]{display:flex;flex:none}
 :is(#hMenu,#hSave,#hSet)>span[data-i]{color:var(--gold)}
 #hMenu .ico{width:20px;height:20px}
+/* V4.31 : téléphone couché (tous les iPhone, même plus larges que 900 px) : un seul menu, « Plus », en haut à droite ; « Ajouter » à côté ; plus de « Plus » en double dans la barre dépliée */
+@media (max-height:500px) and (orientation:landscape){
+  header .hmenu,header #hScan{display:flex}
+  header :is(#hSave,#hSet,.hcount){display:none}
+  #hScan .lb{display:none}
+  #hMenu .lb31{font-weight:600;color:var(--gold)}#hMenu.on{border-color:var(--gold);background:rgba(212,175,124,.16)}
+  #viewSeg .b355[data-n355=more]{display:none!important}
+}
+@media (max-height:500px) and (max-width:700px){#hMenu .lb31{display:none}}
