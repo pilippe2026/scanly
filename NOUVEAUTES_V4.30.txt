@@ -1,0 +1,11 @@
+LibraID V4.30 – Page de vente qui montre
+
+Rien ne change dans l'application. La page de vente de l'édition vendue est refaite :
+
+- Images de l'application (pièce 3D, catalogue, fiche, écran d'ordinateur), avec des livres inventés.
+- Vidéo de 13 secondes, sans son, chargée seulement si on la demande.
+- Tableau : ce que fait l'application sans abonnement, et ce que l'abonnement IA ajoute.
+- Questions fréquentes : résiliation, photos, données, installation, enfants.
+- Aperçu du lien partagé, quand l'adresse du site est remplie dans vente/edition.json (« site »).
+
+La vente reste fermée tant que le vendeur, le médiateur et le prix ne sont pas remplis.

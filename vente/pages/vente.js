@@ -24,6 +24,12 @@ if ($('#recu')) { const s = new URLSearchParams(location.search).get('s') || '';
   } catch (x) { dire(x.message); } };
   voir();
 }
+/* V4.30 : vidéo de l'offre, chargée au premier appui et lue depuis la mémoire (iPhone refuse une vidéo si l'hébergeur ne sait pas l'envoyer par morceaux) */
+if ($('#voir')) { const b = $('#voir'), v = $('#film'), m = t => { $('#mfilm').textContent = t; };
+  b.addEventListener('click', async () => { b.disabled = true;
+    try { if (!v.src) { m('Chargement…'); const r = await fetch('/vente/img/film.mp4'); if (!r.ok) throw new Error(); v.src = URL.createObjectURL(await r.blob()); v.controls = true; } m(''); v.currentTime = 0; await v.play(); b.textContent = 'Revoir la vidéo'; } catch (e) { m('La vidéo ne s’ouvre pas. Réessayez plus tard.'); }
+    b.disabled = false; });
+}
 /* résiliation et rétractation : saisir, relire, confirmer, garder l'accusé */
 if ($('#declarer')) { const f = $('#declarer'), v = $('#verifier'), c = $('#confirmer'), fin = f.dataset.op === 'resilier', quoi = fin ? 'résiliation' : 'rétractation';
   f.addEventListener('submit', e => { e.preventDefault(); const mail = $('#mail').value.trim(); $('#declaration').textContent = `Je soussigné(e) ${$('#nom').value.trim()} ${fin ? 'résilie le' : 'renonce au'} contrat de la commande ${$('#commande').value.trim().toUpperCase()}. ` + (fin ? `Fin de l’abonnement au terme du mois déjà payé. E-mail : ${mail}.` : `Accusé de réception et remboursement : ${mail}.`); f.hidden = true; v.hidden = false; dire(''); c.focus(); });
