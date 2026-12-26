@@ -1,4 +1,4 @@
-// V4.21 : meuble « Non rangés » : « Déjà présents ailleurs ? » (fusionner, garder les 2) et « Ranger ces livres » (séries, répartition, ↶).
+// V4.23 : meuble « Non rangés » : « Déjà présents ailleurs ? » (fusionner, garder les 2) et « Ranger ces livres » (séries, répartition, ↶).
 const {start,check,failures}=require('./harness');const APP=process.argv[2],OUT=process.argv[3]||'',SEUL=process.argv[4]||''; // SEUL : un seul appareil (pour les lancer en parallèle)
 const M={isMobile:true,hasTouch:true,deviceScaleFactor:2};
 const seed=()=>{const a=[];return (async()=>{closeModal();const s=await newCase('Salon',3),c=await newCase('Chambre',3),B=o=>{const b=newBook({unknown:false,...o});a.push(b);return b;};
@@ -17,7 +17,7 @@ const seed=()=>{const a=[];return (async()=>{closeModal();const s=await newCase(
   if(SEUL&&SEUL!==name)continue;console.log('— '+name);const T=await start(opt);const {page}=T;const w=ms=>page.waitForTimeout(ms),ev=(f,a)=>page.evaluate(f,a);
   await T.ctx.addInitScript(()=>{localStorage.setItem('scanly_zoomtip29','1');localStorage.setItem('scanly_cov69_offer','x');});
   await T.open(APP,800);const shot=async k=>{if(OUT)await page.screenshot({path:`${OUT}_${name.replace(' ','')}_${k}.png`});};
-  check(await ev(()=>+VERSION>=4.21),'version ≥ 4.21');await ev(seed);await w(700);
+  check(await ev(()=>+VERSION>=4.23),'version ≥ 4.23');await ev(seed);await w(700);
   const find=t=>ev(t=>books.filter(b=>b.title===t).map(b=>({c:cases.find(c=>c.id===b.caseId)?.name||'',r:b.row,p:b.position,e:b.publisher||'',s:b.status,n:b.rating,ok:(b.dupOK72||[]).length})),t);
   // bandeau
   const b=await ev(()=>{const r=$('#loose421').getBoundingClientRect(),c=$('#camBar').getBoundingClientRect();return {n:$('#loose421 .n421')?.textContent,in:r.left>=0&&r.right<=innerWidth,libre:r.bottom<=c.top,h:Math.round(r.height)};});

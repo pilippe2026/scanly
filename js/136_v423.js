@@ -1,5 +1,5 @@
 /* =====================================================================
-   SCANIBOOK V4.21 – RANGER ET VÉRIFIER LES LIVRES « NON RANGÉS »
+   SCANIBOOK V4.23 – RANGER ET VÉRIFIER LES LIVRES « NON RANGÉS »
    Quand le meuble affiché est « Non rangés », un bandeau (#loose421, au-dessus de la barre du bas) propose :
    1. « Déjà présents ailleurs ? » : les livres non rangés dont la même édition est déjà dans un meuble (mêmes règles que
       les doublons de « À vérifier » : sameEdition18, « Garder les 2 » = dupOK72). Un par un ou tous ensemble :
@@ -200,7 +200,7 @@ document.addEventListener('change', e => {
 /* ---------- Aide « ? » ---------- */
 if (typeof sujet51 === 'function') {
   const show = async () => { if (typeof setView === 'function') setView('lib'); if (loose421().length) { curCase = NONE; CAM.sel = false; renderRoom(true); } await new Promise(r => setTimeout(r, 300)); };
-  sujet51('order', {k421: true, v: ['4.21'], t: 'Ranger les livres « Non rangés »', s: 'Vérifier s’ils sont déjà ailleurs, puis les répartir',
+  sujet51('order', {k421: true, v: ['4.23'], t: 'Ranger les livres « Non rangés »', s: 'Vérifier s’ils sont déjà ailleurs, puis les répartir',
     kw: 'non ranges ranger deplacer masse plusieurs etageres repartir meuble doublon ailleurs present fusionner exemplaire serie tome',
     steps: [
       {x: 'Affichez le meuble « Non rangés » : deux boutons apparaissent au-dessus de la barre du bas.', prep: show, sel: ['#loose421', '#caseBar']},

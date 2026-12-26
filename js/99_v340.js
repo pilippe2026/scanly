@@ -146,7 +146,7 @@ function boot340() {
 function age340() {
   const a = AGE340.get(), w = document.createElement('div'); w.id = 'pAge340'; w.className = 'p340';
   const lab = (AGES340.find(x => x[0] === age4of340()) || [0, 'Non renseigné'])[1], c = AGE340.consent();
-  const who = typeof FAM339 !== 'undefined' && FAM339.on ? `${FAM339.av(who339())} <span data-no-i18n>${esc(who339())}</span> · ` : '';
+  const who = typeof FAM339 !== 'undefined' && FAM339.on ? `${avH339(who339())} <span data-no-i18n>${esc(who339())}</span> · ` : '';
   w.innerHTML = `<h4>${esc(t340('Âge et accord parental'))}</h4>
     <p>${who}${esc(t340('Tranche d’âge'))} : <b>${esc(t340(lab))}</b></p>
     ${minor340() ? `<p class="hint">${esc(t340('L’intelligence artificielle est désactivée : elle est réservée aux 18 ans et plus.'))}</p>` : ''}

@@ -1,0 +1,8 @@
+SCANIBOOK V4.22 – Figurines des lecteurs
+
+- Les figurines des profils ne sont plus des emojis en couleurs : elles sont dessinées au trait doré dans un médaillon marine, comme les icônes des onglets et des Paramètres. Elles sont identiques sur iPhone, iPad, Mac et PC.
+- 24 figurines au choix au lieu de 16. Les 16 animaux sont redessinés ; 8 personnages d'histoires s'ajoutent : magicien, reine, chevalier, pirate, détective, astronaute, robot et fantôme.
+- Dans Paramètres › « Famille et âge », la figurine choisie est entourée d'or. Les lecteurs d'écran annoncent le nom de chaque figurine.
+- Même style pour les choix « Moi seulement / Plusieurs personnes / Un enfant » du premier lancement et pour les modes Complet, Simple et Enfant.
+
+Chaque lecteur garde l'animal qu'il avait choisi. Aucune donnée modifiée.

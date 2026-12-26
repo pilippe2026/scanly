@@ -138,13 +138,13 @@ document.addEventListener('click', e => {
 
 /* ---------- Paramètres › Mode d'utilisation ---------- */
 const MODES337 = [
-  ['full', '★', 'Complet', 'Toutes les fonctions.'],
-  ['simple', '◐', 'Simple', 'Cache les outils experts : détourage, tranches, rangement automatique, vues 3D avancées.'],
-  ['kid', '🧒', 'Enfant', 'Mode simple sans IA, sans partage ni sauvegarde. Supprimer et les paramètres demandent le code parent.']];
+  ['full', 'Complet', 'Toutes les fonctions.'],
+  ['simple', 'Simple', 'Cache les outils experts : détourage, tranches, rangement automatique, vues 3D avancées.'],
+  ['kid', 'Enfant', 'Mode simple sans IA, sans partage ni sauvegarde. Supprimer et les paramètres demandent le code parent.']];
 function mode337() {
   const m = MODE337.get(), w = document.createElement('div'); w.id = 'pMode337'; w.className = 'p337';
-  w.innerHTML = `<div class="m337" role="radiogroup" aria-label="${esc(t337('Mode d’utilisation'))}">${MODES337.map(([k, ic, t, s]) =>
-      `<button type="button" class="m337b${k === m ? ' on' : ''}" role="radio" aria-checked="${k === m}" data-m337="${k}"><span class="i337" aria-hidden="true">${ic}</span><span><b>${esc(t337(t))}</b><small>${esc(t337(s))}</small></span></button>`).join('')}</div>
+  w.innerHTML = `<div class="m337" role="radiogroup" aria-label="${esc(t337('Mode d’utilisation'))}">${MODES337.map(([k, t, s]) =>
+      `<button type="button" class="m337b${k === m ? ' on' : ''}" role="radio" aria-checked="${k === m}" data-m337="${k}"><span class="i337" aria-hidden="true">${picto422(k)}</span><span><b>${esc(t337(t))}</b><small>${esc(t337(s))}</small></span></button>`).join('')}</div>
     <div class="pin337f" id="pinF337" hidden>
       <label for="pinA337">${esc(t337('Code parent (4 à 6 chiffres)'))}</label><input class="fld" id="pinA337" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password">
       <label for="pinB337">${esc(t337('Confirmer le code'))}</label><input class="fld" id="pinB337" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password">
@@ -192,7 +192,7 @@ html.kid337 .grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
 @media (max-width:420px){.kid337b .lb{display:none}}
 .p337 .m337{display:grid;gap:8px}
 .m337b{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;min-height:56px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:transparent;color:inherit;cursor:pointer;font:inherit}
-.m337b .i337{font-size:1.375rem;line-height:1.2;min-width:26px;text-align:center}
+.m337b .i337{flex:none;font-size:1.375rem;line-height:1.2;min-width:26px;text-align:center}
 .m337b b{display:block;font-size:.9375rem}.m337b small{display:block;opacity:.8;font-size:.8125rem;line-height:1.35;margin-top:2px}
 .m337b.on{border-color:var(--gold,#c9a24a);box-shadow:inset 0 0 0 1px var(--gold,#c9a24a)}
 .pin337f{display:grid;gap:6px;margin:10px 0;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}

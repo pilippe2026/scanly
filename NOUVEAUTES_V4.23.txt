@@ -1,4 +1,4 @@
-SCANIBOOK V4.21 – Ranger et vérifier les « Non rangés »
+SCANIBOOK V4.23 – Ranger et vérifier les « Non rangés »
 
 Dans le meuble « Non rangés », deux boutons apparaissent au-dessus de la barre du bas.
 

@@ -456,7 +456,7 @@ function renderRoom(resetView) {
   const key = curCase + '|' + rt; const reset = resetView || VIEW.key !== key || Math.abs(VIEW.R - R) > .01; VIEW.R = R; VIEW.key = key;
   applyView(reset ? 'reset' : null); applyCam();
   if (q || aiHits) $$('#unit .book:not(.dim)').forEach(el => el.classList.add('hit'));
-  if (typeof bar421 === 'function') bar421(); // V4.21 : outils du meuble « Non rangés » (js/134_v421.js)
+  if (typeof bar421 === 'function') bar421(); // V4.23 : outils du meuble « Non rangés » (js/136_v423.js)
   if (typeof w314Sync === 'function') w314Sync(); // V3.14 : panneau de largeur du meuble
 }
 function focusBook(id) { // centre la vue sur un livre

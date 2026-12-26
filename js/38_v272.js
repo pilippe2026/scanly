@@ -173,7 +173,7 @@ function mergeInto72(base, others) { // complète la fiche gardée sans rien éc
   for (const o of others) for (const k of Object.keys(o)) {
     if (SKIP72.has(k)) continue;
     if (k === 'rating') { base.rating = Math.max(+base.rating || 0, +o.rating || 0) || base.rating; continue; }
-    if (k === 'status' && base.status === 'À lire' && !empty72(o.status)) { base.status = o.status; continue; } // V4.21 : « Lu » n'est pas perdu quand l'autre fiche est restée « À lire »
+    if (k === 'status' && base.status === 'À lire' && !empty72(o.status)) { base.status = o.status; continue; } // V4.23 : « Lu » n'est pas perdu quand l'autre fiche est restée « À lire »
     if (k === 'quotes338' || k === 'reads338') { base[k] = union419(base[k], o[k]); continue; } // V4.19 : citations et relectures des deux fiches
     if (k === 'perso419') { for (const P of Object.keys(o[k] || {})) { const x = (base[k] || {})[P] || {}, y = o[k][P] || {};
       base[k] = {...base[k], [P]: Object.fromEntries(Object.entries({rating: Math.max(+x.rating || 0, +y.rating || 0), quotes338: union419(x.quotes338, y.quotes338), reads338: union419(x.reads338, y.reads338)}).filter(e => plein419(e[1])))}; } continue; }
@@ -221,7 +221,7 @@ function locateMany72(ids) {
     clearTimeout(window._loc20); window._loc20 = setTimeout(() => { $$('#unit .locate20').forEach(x => x.classList.remove('locate20', 'hit')); $$('#unit .locpin72').forEach(x => x.remove()); }, 9000);
   }, 80));
 }
-function back72(on, to) { // V4.21 : to = {t, go} pour revenir ailleurs qu'à « À vérifier »
+function back72(on, to) { // V4.23 : to = {t, go} pour revenir ailleurs qu'à « À vérifier »
   let b = $('#back72');
   if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'back72'; b.className = 'btn p sm'; b.textContent = '↩ ' + tr72('À vérifier'); document.body.appendChild(b); }
   if (on) { b.textContent = '↩ ' + tr72(to ? to.t : 'À vérifier'); b.onclick = () => { back72(false); to ? to.go() : setView('review'); }; }

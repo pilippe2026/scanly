@@ -192,8 +192,8 @@ function wDraw342() {
   if (W.step === 'kind') {
     h = `<p class="a312-t" id="wT342">${esc(t342(W.first ? 'Bienvenue ! Qui utilise cet appareil ?' : 'Qui utilise cet appareil ?'))}</p>
       <p class="hint">${esc(t342('Une seule question pour régler l’âge, le mode et les profils. Seule la tranche d’âge est gardée, jamais la date de naissance.'))}</p>
-      <div class="kd342">${[['me', '👤', 'Moi seulement', 'Un adulte, un ado ou un senior seul sur cet appareil'], ['family', '👪', 'Plusieurs personnes', 'L’appareil est partagé : chacun aura son profil'], ['kid', '🧒', 'Un enfant', 'Je suis le parent et je règle l’appareil pour lui']].map(([k, ic, t, s]) =>
-        `<button type="button" class="kb342" data-wk342="${k}"><span class="i342" aria-hidden="true">${ic}</span><span><b>${esc(t342(t))}</b><small>${esc(t342(s))}</small></span></button>`).join('')}</div>
+      <div class="kd342">${[['me', 'Moi seulement', 'Un adulte, un ado ou un senior seul sur cet appareil'], ['family', 'Plusieurs personnes', 'L’appareil est partagé : chacun aura son profil'], ['kid', 'Un enfant', 'Je suis le parent et je règle l’appareil pour lui']].map(([k, t, s]) =>
+        `<button type="button" class="kb342" data-wk342="${k}"><span class="i342" aria-hidden="true">${picto422(k)}</span><span><b>${esc(t342(t))}</b><small>${esc(t342(s))}</small></span></button>`).join('')}</div>
       ${lien377()}${back ? `<div class="a312-b">${back}</div>` : ''}`;
   } else if (W.step === 'people') {
     const r0 = W.rows[0] || {};
@@ -225,10 +225,10 @@ function wDraw342() {
     h = `<p class="a312-t" id="wT342">${esc(t342('Dernière étape'))}</p>
       ${M.length ? `<div class="md342">${M.map(r => { const i = W.rows.indexOf(r);
         return `<div class="mr342"><b data-no-i18n>${esc(r.n)}</b> <small>${esc(t342(ageLab342(r.age)))}</small>
-          ${r.age === 'child' ? `<p class="hint">🧒 ${esc(t342('Mode enfant : grandes vignettes, étoiles, sans IA ni partage. Sortie avec le code parent.'))}</p>`
+          ${r.age === 'child' ? `<p class="hint">${esc(t342('Mode enfant : grandes vignettes, étoiles, sans IA ni partage. Sortie avec le code parent.'))}</p>`
           : `<label class="chk340"><input type="checkbox" data-wsimple342="${i}" ${r.mode === 'simple' ? 'checked' : ''}> <span>${esc(t342('Mode simple : les outils experts sont cachés'))}${r.age === 'preteen' ? ' (' + esc(t342('conseillé')) + ')' : ''}</span></label>`}</div>`; }).join('')}</div>` : ''}
       ${W.rows.length > 1 ? `<p class="l342">${esc(t342('Qui utilise l’appareil maintenant ?'))}</p><div class="who339g" role="radiogroup" aria-label="${esc(t342('Qui utilise l’appareil maintenant ?'))}">${W.rows.map(r =>
-        `<button type="button" class="whob339${r.n === W.who ? ' on' : ''}" role="radio" aria-checked="${r.n === W.who}" data-wwho342="${esc(r.n)}"><span class="av339 big" aria-hidden="true">${esc(r.av || '🙂')}</span><b data-no-i18n>${esc(r.n)}</b></button>`).join('')}</div>` : ''}
+        `<button type="button" class="whob339${r.n === W.who ? ' on' : ''}" role="radio" aria-checked="${r.n === W.who}" data-wwho342="${esc(r.n)}"><span class="av339 big" aria-hidden="true">${r.av ? fig422(r.av) : picto422('me')}</span><b data-no-i18n>${esc(r.n)}</b></button>`).join('')}</div>` : ''}
       <div class="a312-b">${back}<button type="button" class="btn p" data-wn342="1">${esc(t342('Terminer'))}</button></div>`;
   }
   box.innerHTML = dots + h;
@@ -322,7 +322,7 @@ async function finish342b() {
   try { if (typeof refresh340 === 'function') refresh340(); } catch (e) {}
   const a = prof342(who).age;
   if (a === 'teen' || a === 'preteen') tip342('L’intelligence artificielle est réservée aux 18 ans et plus : ajoutez vos livres par code-barres, par ISBN ou à la main.');
-  else if (rows.length > 1) toast(`${FAM339.av(who)} ${t342('Lecteur actif')} : ${who}`, 2500);
+  else if (rows.length > 1) toast(`${t342('Lecteur actif')} : ${who}`, 2500);
   if (W.first && typeof close340 === 'function') close340(null);
 }
 
