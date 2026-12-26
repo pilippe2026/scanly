@@ -46,7 +46,7 @@ async function fiche61(id, spine) {
 async function zoom61() {
   await fiche61(null);
   if (!$('#drawer #b3v') || typeof openZoom55 !== 'function') return;
-  try { openZoom55(); } catch (e) { console.warn('ScaniBook aide', e); }
+  try { openZoom55(); } catch (e) { console.warn('LibraID aide', e); }
   if (typeof Z55 !== 'undefined' && Z55.open) { H61.zoom = true; document.documentElement.classList.add('h61z'); }
   await wait51(200);
 }
@@ -88,7 +88,7 @@ function topics61() {
     ]},
     add: [
       {t: 'Confirmer le meuble et l’étagère', s: 'Avant d’ajouter les livres scannés', v: ['2.48'], kw: 'confirmer meuble etagere destination ajouter scan ou ranger',
-        steps: [{x: 'Avant d’ajouter les livres reconnus, ScaniBook demande de confirmer le meuble et les étagères. Ils se placent à la suite des livres déjà présents ; ↶ annule l’ajout.', prep: addSheet51, sel: ['#ad29Cam', '#fabCam', '#hScan']}]}
+        steps: [{x: 'Avant d’ajouter les livres reconnus, LibraID demande de confirmer le meuble et les étagères. Ils se placent à la suite des livres déjà présents ; ↶ annule l’ajout.', prep: addSheet51, sel: ['#ad29Cam', '#fabCam', '#hScan']}]}
     ],
     set: [
       {t: 'Affichage de la pièce 3D', s: 'Mode économie, fluide sur iPhone', v: ['2.52', '3.18'], kw: 'economie lent chauffe fluide performance batterie qualite volume 3d lenteur mac pc ordinateur opera chrome safari',
@@ -96,7 +96,7 @@ function topics61() {
           {x: 'Depuis la version 3.18, sur ordinateur aussi (Mac, PC, Chrome, Opera, Safari…), « Automatique » dessine à plat un meuble qui montre plus de 250 livres, et la vue d’ensemble : en volume, chaque livre coûte 6 calques graphiques et chaque clic devenait lent. Les meubles plus petits restent en volume.', prep: () => settings51('#pPerf52'), sel: '#pPerf52'},
           {x: 'Si les clics restent lents (plus d’un quart de seconde, plusieurs fois de suite), l’affichage allégé s’active de lui-même sur cet appareil. Choisissez « Qualité maximale » ici pour garder les livres en volume partout.', prep: () => settings51('#pPerf52'), sel: '#pPerf52'}]},
       {t: 'Appareil ancien', s: 'iOS 14.5 au minimum', v: ['2.52'], kw: 'ancien vieux ios mise a jour version iphone android compatible',
-        steps: [{x: 'ScaniBook fonctionne à partir d’iOS 14.5 (iPhone 6s et plus récents). Sur un appareil trop ancien, un message explique comment mettre à jour : Réglages › Général › Mise à jour logicielle.'}]}
+        steps: [{x: 'LibraID fonctionne à partir d’iOS 14.5 (iPhone 6s et plus récents). Sur un appareil trop ancien, un message explique comment mettre à jour : Réglages › Général › Mise à jour logicielle.'}]}
     ]
   };
 }

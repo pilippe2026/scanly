@@ -76,7 +76,7 @@ function sujet51(theme, tp, fin) {
 }
 function themes51() {
   let T = themesBase51.apply(this, arguments);
-  for (const f of AIDE51) try { const r = f.call(this, T); if (Array.isArray(r)) T = r; } catch (e) { console.warn('ScaniBook aide', e); }
+  for (const f of AIDE51) try { const r = f.call(this, T); if (Array.isArray(r)) T = r; } catch (e) { console.warn('LibraID aide', e); }
   return T;
 }
 function themesBase51() {
@@ -93,7 +93,7 @@ function themesBase51() {
     ]},
     {k: 'add', ic: 'cam', t: 'Ajouter des livres', topics: [
       {t: 'Photographier une étagère', s: 'Reconnaissance automatique des tranches', kw: 'photo scanner scan camera appareil tranche reconnaissance ia',
-        steps: [{x: 'Prenez l’étagère de face, bien éclairée : ScaniBook reconnaît chaque tranche et range les livres dans l’ordre. Vous vérifiez le résultat avant de l’ajouter.', prep: addSheet51, sel: ['#ad29Cam', '#fabCam', '#hScan']}]},
+        steps: [{x: 'Prenez l’étagère de face, bien éclairée : LibraID reconnaît chaque tranche et range les livres dans l’ordre. Vous vérifiez le résultat avant de l’ajouter.', prep: addSheet51, sel: ['#ad29Cam', '#fabCam', '#hScan']}]},
       {t: 'Importer des photos', s: 'Depuis la photothèque ou l’ordinateur', kw: 'photo image galerie phototheque fichier glisser deposer',
         steps: [{x: 'Choisissez une ou plusieurs photos d’étagères déjà prises. Sur ordinateur, vous pouvez aussi les glisser-déposer dans la fenêtre.', prep: addSheet51, sel: ['#ad29Imp', '#fabImp']}]},
       {t: 'Scanner des codes-barres', s: 'En série : bip, pile, Terminer', v: ['3.43'], kw: 'isbn code barre rafale pile ean serie suite enchainer terminer webcam compteur',
@@ -101,7 +101,7 @@ function themesBase51() {
           {x: '« Terminer » reste en bas de la fenêtre : choisissez le meuble, l’étagère et le statut, puis touchez-le. Les fiches encore en recherche se complètent toutes seules ensuite.', prep: async () => { if (typeof closeDrawer === 'function') closeDrawer(); openRafale27(); H51.modal = true; await wait51(300); }, sel: ['#rfSave', '#mbox']},
           {x: 'Depuis « Ajouter un livre › Webcam », c’est le même scanner : avec un seul livre, « Terminer » ouvre directement sa fiche ; avec plusieurs, vous les rangez ensemble.', prep: async () => { addManual(); H51.modal = true; await wait51(200); $('#aCam')?.scrollIntoView({block: 'center'}); await wait51(250); }, sel: ['#aCam', '#mbox']}]},
       {t: 'Ajouter un livre à la main', s: 'Par titre, auteur ou ISBN', kw: 'manuel saisie ajouter nouveau livre titre isbn',
-        steps: [{x: 'Tapez un titre ou un ISBN : ScaniBook cherche la fiche (couverture, éditeur, année), il ne reste qu’à choisir où ranger le livre.', prep: addSheet51, sel: ['#ad29Man', '#fabAdd']}]},
+        steps: [{x: 'Tapez un titre ou un ISBN : LibraID cherche la fiche (couverture, éditeur, année), il ne reste qu’à choisir où ranger le livre.', prep: addSheet51, sel: ['#ad29Man', '#fabAdd']}]},
       {t: 'Importer une liste', s: 'Excel, Word, PDF, CSV, Goodreads…', kw: 'import liste excel csv word pdf pages goodreads babelio tableur fichier',
         steps: [{x: 'Importez une liste existante : tableur, document, PDF, export Goodreads / Babelio, ou même la photo d’une liste.', prep: () => tabs51() ? addSheet51() : settings51('#pImport27'), sel: ['#ad29Csv', '#pImport27']}]},
       {t: 'Vérifier une reconnaissance', s: 'Livres à identifier, recadrer, livre oublié', kw: 'verifier identifier erreur corriger recadrer oublie annuler import',
@@ -141,7 +141,7 @@ function themesBase51() {
       {t: 'Statut de lecture et note', s: 'À lire, en cours, lu, étoiles', kw: 'statut lu lire en cours note etoile lecture',
         steps: [{x: 'Dans la fiche d’un livre : À lire, En cours, Lu… Les étoiles en haut de la fiche donnent votre note.', prep: () => fiche51('#eStatus'), sel: '#eStatus'}]},
       {t: 'Prêter un livre', s: 'À qui, jusqu’à quand, rappels', kw: 'pret preter emprunt rendre retard rappel ami',
-        steps: [{x: 'Indiquez à qui vous prêtez le livre et la date de retour : ScaniBook vous rappelle les prêts en retard.', prep: () => fiche51('#eLoan'), sel: '#eLoan'},
+        steps: [{x: 'Indiquez à qui vous prêtez le livre et la date de retour : LibraID vous rappelle les prêts en retard.', prep: () => fiche51('#eLoan'), sel: '#eLoan'},
           {x: 'L’onglet « Prêts et emprunts » liste les livres que vous avez prêtés et ceux que vous avez empruntés ; un point rouge signale un retard.', sel: ['#tabs29 [data-tab="loan"]', '[data-n355="loan"]'], need: true},
           {x: 'Au démarrage, un message signale les prêts en retard : ouvrez l’onglet « Prêts et emprunts » pour les relancer.', sel: ['#tabs29 [data-tab="loan"]', '[data-n355="loan"]']}]},
       {t: 'Liste de souhaits', s: 'Les livres que vous voulez', kw: 'souhait envie acheter cadeau wishlist fantome',
@@ -173,7 +173,7 @@ function themesBase51() {
           {x: 'Vous pouvez continuer à modifier vos livres pendant une synchronisation : ce que vous changez est gardé, puis envoyé ensuite. Seules les images nouvelles sont téléchargées.', prep: () => settings51('#syInfo'), sel: '#syInfo'},
           {x: 'Quand vous revenez dans l’application, les changements faits sur un autre appareil arrivent tout seuls. Étiquettes, citations, relectures, contacts et lecteurs ajoutés des deux côtés sont réunis.', prep: () => settings51('#syInfo'), sel: '#syInfo'}]},
       {t: 'Points de restauration', s: 'Revenir à un état antérieur', kw: 'restauration retour arriere securite erreur perdu',
-        steps: [{x: 'ScaniBook garde des points de restauration automatiques : revenez à un état antérieur en cas d’erreur.', prep: () => settings51('#pSafety'), sel: '#pSafety'}]},
+        steps: [{x: 'LibraID garde des points de restauration automatiques : revenez à un état antérieur en cas d’erreur.', prep: () => settings51('#pSafety'), sel: '#pSafety'}]},
       {t: 'Corbeille', s: 'Récupérer un livre supprimé', kw: 'corbeille supprime efface recuperer restaurer',
         steps: [{x: 'Les livres supprimés restent dans la corbeille : vous pouvez les restaurer.', prep: () => settings51('#pTrash'), sel: '#pTrash'}]},
       {t: 'Exporter', s: 'Excel, image, inventaire PDF', v: ['3.73'], kw: 'etiquettes citations mediatheque export exporter excel csv pdf inventaire assurance image imprimer',
@@ -212,8 +212,8 @@ function ui51() {
 }
 function render51() {
   const o = ui51(), TH = themes51(); H51.data = TH;
-  o.setAttribute('aria-label', T28('Aide de ScaniBook'));
-  o.querySelector('.h51-head h3').textContent = T28('Aide de ScaniBook');
+  o.setAttribute('aria-label', T28('Aide de LibraID'));
+  o.querySelector('.h51-head h3').textContent = T28('Aide de LibraID');
   o.querySelector('.h51-x').setAttribute('aria-label', T28('Fermer l’aide'));
   const q = o.querySelector('#h51Q'); q.placeholder = T28('Rechercher dans l’aide…'); q.setAttribute('aria-label', T28('Rechercher dans l’aide…')); q.value = H51.q;
   o.querySelector('#h51Clr').setAttribute('aria-label', T28('Effacer'));

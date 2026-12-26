@@ -153,7 +153,7 @@ function fiche85(b, isNew) {
 }
 {
   ficheApres(function (idOrBook, isNew) {
-  try { const b = isNew ? idOrBook : books.find(x => x.id === (idOrBook && idOrBook.id || idOrBook)); if (b) fiche85(b, isNew); } catch (e) { console.warn('ScaniBook V2.85 fiche', e); }
+  try { const b = isNew ? idOrBook : books.find(x => x.id === (idOrBook && idOrBook.id || idOrBook)); if (b) fiche85(b, isNew); } catch (e) { console.warn('LibraID V2.85 fiche', e); }
 }); }
 if (typeof TOOLS58 !== 'undefined' && !TOOLS58.notice.includes('#bReco85')) TOOLS58.notice.push('#bReco85');
 if (typeof NOTICE78 !== 'undefined' && !NOTICE78.includes('#bReco85')) NOTICE78.push('#bReco85');

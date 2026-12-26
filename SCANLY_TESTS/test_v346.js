@@ -27,15 +27,15 @@ const {start,check,failures}=require('./harness');const fakeGH=require('./fakegi
  await A.page.evaluate(()=>{const n=Date.now;window.__now346=n;Date.now=()=>n()+11*60*1000;});await w(A,1300);
  check(await A.page.evaluate(()=>!document.querySelector('#qrImg346')&&!!document.querySelector('#qrNew346')&&/—/.test(document.querySelector('#qrCode346').textContent)),'après 10 min : QR et code effacés, « Nouveau QR code »');
  await A.page.evaluate(()=>{closeModal();});
- // 2. B : nouvel appareil vide → accueil « Déjà ScaniBook sur un autre appareil ? »
- check(await vis(B,'#wjoin346'),'accueil (bibliothèque vide) : « Déjà ScaniBook sur un autre appareil ? »');
+ // 2. B : nouvel appareil vide → accueil « Déjà LibraID sur un autre appareil ? »
+ check(await vis(B,'#wjoin346'),'accueil (bibliothèque vide) : « Déjà LibraID sur un autre appareil ? »');
  await B.page.click('#wjoin346');await w(B,500);
  check(await vis(B,'#jnScan346 .cam346')&&await vis(B,'#jnLink346'),'fenêtre « Rejoindre » : caméra dans l’application, photo ou lien collé');
  if(OUT)await B.page.screenshot({path:OUT+'_iPhone_scan.png'});
  await B.page.fill('#jnLink346','https://exemple.fr/pas-un-qr');await w(B,200);
  check(await B.page.evaluate(()=>!document.querySelector('#jnCode346').hidden?false:true),'un autre lien est refusé');
  await B.page.fill('#jnLink346',q.raw);await w(B,300);
- check(await vis(B,'#jnPin346'),'lien ScaniBook lu → code à 6 chiffres demandé');
+ check(await vis(B,'#jnPin346'),'lien LibraID lu → code à 6 chiffres demandé');
  const bad=String((+q.code+1)%1000000).padStart(6,'0');
  await B.page.fill('#jnPin346',bad);await B.page.click('#jnGo346');await B.page.waitForFunction(()=>/incorrect/.test(document.querySelector('#jnMsg346').textContent),null,{timeout:8000}).catch(()=>{});
  check(await B.page.evaluate(()=>/incorrect/.test(document.querySelector('#jnMsg346').textContent)&&!localStorage.getItem('scanly_gh_token')),'mauvais code : refusé, rien enregistré');

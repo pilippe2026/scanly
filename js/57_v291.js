@@ -65,7 +65,7 @@ async function saveAI91() {
   const f = AI91.id === id ? AI91.f : null; AI91.busy = true;
   try {
     const s = $('#drawer #bSave');
-    if (s && typeof s.onclick === 'function') { K89.keep = true; K89.skipped = false; try { await s.onclick.call(s); } catch (e) { console.warn('ScaniBook V2.91 enregistrement', e); } finally { K89.keep = false; } }
+    if (s && typeof s.onclick === 'function') { K89.keep = true; K89.skipped = false; try { await s.onclick.call(s); } catch (e) { console.warn('LibraID V2.91 enregistrement', e); } finally { K89.keep = false; } }
     const bk = books.find(x => x.id === id) || b; let fix = false;
     if (f) for (const [k, field] of Object.entries(MAP91)) { let v = f[k]; if (v == null || v === '') continue; if (k === 'type' && !TYPES.includes(v)) continue;
       if (k === 'tome') v = parseInt(v) || v; if (String(bk[field] ?? '') !== String(v)) { bk[field] = v; fix = true; } }
@@ -120,7 +120,7 @@ const zbHTML91 = () => `<div class="z91-zb" data-no-i18n><button type="button" d
     try { const o = $('#zoom55'); if (o && Z55.open && o.querySelector('.z56-stage')) {
         if (!IS_TOUCH && !o.querySelector('.z91-zb')) o.insertAdjacentHTML('beforeend', zbHTML91());
         const h = o.querySelector('.z55-hint'); if (h && !h.dataset.z91) { h.dataset.z91 = '1'; h.textContent += ' · ' + T28(IS_TOUCH ? 'pincez pour zoomer' : 'molette ou + / − : zoom'); }
-        apply91(); } } catch (e) { console.warn('ScaniBook V2.91 zoom', e); }
+        apply91(); } } catch (e) { console.warn('LibraID V2.91 zoom', e); }
     return r; }; }
 { const fz91 = fitZoom55; fitZoom55 = function () { const r = fz91.apply(this, arguments); try { apply91(); } catch (e) {} return r; }; }
 /* boutons + / − / 1:1 : ne ferment pas le livre 3D */

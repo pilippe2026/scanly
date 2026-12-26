@@ -52,7 +52,7 @@ async function range351(b, opt = {}) {
 /* Plusieurs livres ajoutés d'un coup : du plus petit tome au plus grand, chacun à côté de sa série. */
 async function rangeMany351(list) {
   const L = (list || []).filter(b => b && b.series && vol351(b) && !b.lib338).sort((a, c) => vol351(a) - vol351(c));
-  let n = 0; for (const b of L) { try { if (await range351(b, b.wish || !b.caseId ? {} : {caseId: b.caseId})) n++; } catch (e) { console.warn('ScaniBook 3.51 rangement', e); } }
+  let n = 0; for (const b of L) { try { if (await range351(b, b.wish || !b.caseId ? {} : {caseId: b.caseId})) n++; } catch (e) { console.warn('LibraID 3.51 rangement', e); } }
   return n;
 }
 
@@ -62,7 +62,7 @@ function purchasePlace351(b) {
   try {
     const p = place351(b, {owned: true}); if (p) return {caseId: p.caseId, row: p.row, pos: p.index + 1};
     if (b && b.caseId) { const L = books.filter(x => x.caseId === b.caseId && (x.row || 1) === (b.row || 1) && (!x.wish || x === b)).sort(byPos351); return {caseId: b.caseId, row: b.row || 1, pos: L.indexOf(b) + 1 || ''}; }
-  } catch (e) { console.warn('ScaniBook 3.51 achat', e); }
+  } catch (e) { console.warn('LibraID 3.51 achat', e); }
   return {};
 }
 
@@ -70,7 +70,7 @@ function purchasePlace351(b) {
 if (typeof sujet51 === 'function') sujet51('add', {k351: true, v: ['3.51'], t: 'Les tomes se rangent dans l’ordre de la série', s: 'Un nouveau tome va à côté des autres',
   kw: 'serie tome ordre rangement place position etagere nouveau livre souhait fantome suite',
   steps: [
-    {x: 'Quand vous ajoutez un livre ou un souhait qui a une « Série » et un « Tome », ScaniBook le range tout seul à côté des autres tomes de cette série : juste après le tome précédent (ou juste avant le tome suivant), sur le même meuble et la même étagère.'},
+    {x: 'Quand vous ajoutez un livre ou un souhait qui a une « Série » et un « Tome », LibraID le range tout seul à côté des autres tomes de cette série : juste après le tome précédent (ou juste avant le tome suivant), sur le même meuble et la même étagère.'},
     {x: 'Dans la fiche d’un nouveau livre, laissez « Position » vide pour ce rangement automatique. Si vous tapez une position, elle est respectée. Si vous choisissez un autre meuble, le livre se range parmi les tomes de ce meuble.'},
     {x: 'Un souhait apparaît en livre fantôme à sa place dans la série. Quand vous touchez « Je l’ai acheté », sa place est déjà proposée.'},
     {x: 'Les livres ajoutés par une photo d’étagère gardent l’ordre de la photo.'}]});

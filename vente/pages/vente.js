@@ -1,4 +1,4 @@
-/* ScaniBook V4.1 – pages de vente : commande, code après paiement, résiliation, rétractation (serveur : vente/commandes.mjs) */
+/* LibraID V4.1 – pages de vente : commande, code après paiement, résiliation, rétractation (serveur : vente/commandes.mjs) */
 'use strict';
 const $ = s => document.querySelector(s), dire = t => { const m = $('#msg'); if (m) m.textContent = t; };
 async function appel(op, corps) {
@@ -20,7 +20,7 @@ if ($('#recu')) { const s = new URLSearchParams(location.search).get('s') || '';
     dire('Paiement reçu.'); $('#recu').hidden = false; $('#code').textContent = d.code; $('#ref').textContent = d.commande; $('#fin').textContent = jour(d.fin); const suite = d.resilie ? 'Abonnement résilié : accès jusqu’au' : 'Prochain paiement le'; $('#suite').textContent = suite;
     $('#copier').onclick = () => { navigator.clipboard.writeText(d.code).then(() => dire('Code copié.'), () => dire('Copie impossible : sélectionnez le code.')); };
     $('#garder').onclick = async () => { let c = ''; try { const h = new DOMParser().parseFromString(await (await fetch('/vente/conditions/')).text(), 'text/html'); c = [...h.querySelectorAll('main h1,main h2,main p,main li')].map(x => x.textContent.trim()).join('\n\n'); } catch (e) {}
-      fichier(d.commande + '.txt', `ScaniBook\n\nCommande : ${d.commande}\nCode d’accès : ${d.code}\n${suite} : ${jour(d.fin)}\nRésilier à tout moment : ${location.origin}/vente/resiliation/\nPour changer d’avis (14 jours) : ${location.origin}/vente/retractation/\n\n${c}`); };
+      fichier(d.commande + '.txt', `LibraID\n\nCommande : ${d.commande}\nCode d’accès : ${d.code}\n${suite} : ${jour(d.fin)}\nRésilier à tout moment : ${location.origin}/vente/resiliation/\nPour changer d’avis (14 jours) : ${location.origin}/vente/retractation/\n\n${c}`); };
   } catch (x) { dire(x.message); } };
   voir();
 }
@@ -32,6 +32,6 @@ if ($('#declarer')) { const f = $('#declarer'), v = $('#verifier'), c = $('#conf
     try { const d = await appel(f.dataset.op, {nom: $('#nom').value, commande: $('#commande').value, mail: $('#mail').value}); dire(''); v.hidden = true; $('#accuse').hidden = false;
       const suite = 'Votre déclaration est enregistrée. Le vendeur la vérifie et vous répond par e-mail', t = `Le ${jour(d.date, true)}, ${d.nom} a ${fin ? 'résilié le' : 'renoncé au'} contrat de la commande ${d.commande}. ` + (fin ? (d.fin ? `La résiliation prend effet le ${jour(d.fin)}. L’accès reste ouvert jusque-là et plus rien n’est prélevé.` : suite + '.')
         : d.rembourse ? 'Le remboursement total est lancé ; il arrive en général en 5 à 10 jours sur le moyen de paiement utilisé. L’abonnement est arrêté et le code est coupé.' : suite + ' ; tout remboursement dû est fait sous 14 jours.');
-      $('#texte').textContent = t; $('#garder').onclick = () => fichier((fin ? 'resiliation-' : 'retractation-') + d.commande.replace(/[^\w-]/g, '') + '.txt', `ScaniBook – Accusé de réception d’une ${quoi}\n\n${t}\n\nDéclaration : ${$('#declaration').textContent}`); $('#garder').focus();
+      $('#texte').textContent = t; $('#garder').onclick = () => fichier((fin ? 'resiliation-' : 'retractation-') + d.commande.replace(/[^\w-]/g, '') + '.txt', `LibraID – Accusé de réception d’une ${quoi}\n\n${t}\n\nDéclaration : ${$('#declaration').textContent}`); $('#garder').focus();
     } catch (x) { dire(x.message); } c.disabled = false; });
 }

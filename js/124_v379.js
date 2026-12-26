@@ -103,7 +103,7 @@ if (typeof sujet51 === 'function') {
   sujet51('set', {k379: true, v: ['3.79'], t: 'Sources autorisées et images partagées', s: 'Sans Google Books ni sites marchands, couvertures dessinées',
     kw: 'source sources autorisees google books logo marchand amazon droit auteur couverture dessinee partage partager image vraie bnf open library',
     steps: [
-      {x: 'Paramètres › Confidentialité et sécurité › « Sources autorisées seulement » : ScaniBook n’utilise plus ni Google Books ni site marchand. Les bibliothèques, Open Library et vos photos prennent le relais. Vos fiches ne sont pas modifiées.', prep, sel: ['#pSrc379', '#mbox']},
+      {x: 'Paramètres › Confidentialité et sécurité › « Sources autorisées seulement » : LibraID n’utilise plus ni Google Books ni site marchand. Les bibliothèques, Open Library et vos photos prennent le relais. Vos fiches ne sont pas modifiées.', prep, sel: ['#pSrc379', '#mbox']},
       {x: 'Dans les images que vous partagez (« Conseiller », listes, carte de lecture), la couverture est dessinée. Pour un envoi privé, « Montrer les vraies couvertures » les remet.', prep, sel: ['#pPart379', '#mbox']},
       {x: 'Quand un résultat vient de Google Books, son logo et un lien « Voir sur Google Books » l’indiquent.', sel: ['#mbox']}]});
 }

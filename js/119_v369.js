@@ -150,7 +150,7 @@ async function pages366({title, sub = [], blocks, thead = null, fixed = true, vr
     if (thead) { thead.paint(x, M, y, inW); y += thead.h; }
     const imgs = await Promise.all(p.L.map(b => b.b ? pic366(b.b, vrai) : null));
     p.L.forEach((b, k) => { b.paint(x, M, y, inW, imgs[k]); y += b.h; });
-    text366(x, 'ScaniBook', M, cv.height - M + 24, 300, `700 20px Georgia, serif`, '#8a6a35');
+    text366(x, 'LibraID', M, cv.height - M + 24, 300, `700 20px Georgia, serif`, '#8a6a35');
     if (fixed) text366(x, `${i + 1} / ${pages.length}`, W - M, cv.height - M + 24, 200, `400 20px ${F366}`, '#56637a', 'right');
     const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .86)); if (!blob) throw new Error(t366('Le document n’a pas pu être créé.'));
     out.push({blob, w: W, h: cv.height});
@@ -164,7 +164,7 @@ async function pdf366(pages, title) {
   const obj = (id, ...body) => { off[id] = n; add(id + ' 0 obj\n'); body.forEach(add); add('\nendobj\n'); };
   const hex = '<FEFF' + [...Array(title.length)].map((_, i) => title.charCodeAt(i).toString(16).padStart(4, '0')).join('') + '>';
   add('%PDF-1.4\n'); obj(1, '<</Type/Catalog/Pages 2 0 R>>');
-  obj(2, `<</Type/Pages/Count ${pages.length}/Kids[${pages.map((_, i) => 4 + i * 3 + ' 0 R').join(' ')}]>>`); obj(3, `<</Title ${hex}/Producer(ScaniBook)>>`);
+  obj(2, `<</Type/Pages/Count ${pages.length}/Kids[${pages.map((_, i) => 4 + i * 3 + ' 0 R').join(' ')}]>>`); obj(3, `<</Title ${hex}/Producer(LibraID)>>`);
   for (const [i, p] of pages.entries()) {
     const id = 4 + i * 3, jpg = new Uint8Array(await p.blob.arrayBuffer()), c = 'q 595 0 0 842 0 0 cm /I Do Q';
     obj(id, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I ${id + 1} 0 R>>>>/Contents ${id + 2} 0 R>>`);
@@ -192,7 +192,7 @@ async function deliver366(title, name, make, back) {
     if (can) $('#outShare366').addEventListener('click', async () => { try { await navigator.share({files: [file], title}); } catch (e) { if (!e || e.name !== 'AbortError') toast(t366('Partage impossible : utilisez « Enregistrer ».')); } });
     $('#outSave366').addEventListener('click', async () => { const n = await saveFile(name, blob, mime, pdf ? '.pdf' : '.jpg', pdf ? 'PDF' : 'JPEG'); if (n) toast(t366('Fichier enregistré') + ' : ' + n); });
     $('#outBack366').addEventListener('click', () => back());
-  } catch (e) { console.warn('ScaniBook 3.69', e); const m = $('#outMsg366'); if (m && box.isConnected) m.textContent = t366('Le document n’a pas pu être créé.'); }
+  } catch (e) { console.warn('LibraID 3.69', e); const m = $('#outMsg366'); if (m && box.isConnected) m.textContent = t366('Le document n’a pas pu être créé.'); }
   finally { S366.busy = false; }
 }
 
@@ -238,8 +238,8 @@ function openWishShare27(kind) {
   $('#mbox .share366').addEventListener('click', async e => {
     const s = e.target.closest('[data-kind366]'); if (s) { k = s.dataset.kind366; $$('#mbox [data-kind366]').forEach(b => b.setAttribute('aria-pressed', String(b === s))); $('#wsTxt').value = listText366(k); $('#wsPage').hidden = k !== 'wish'; return; }
     const sub = [t366('Mise à jour le {0}', new Date().toLocaleDateString('fr-FR'))], title = listTitle366(k), nm = {wish: 'souhaits', miss: 'tomes_manquants', both: 'souhaits_et_manquants'}[k], back = () => openWishShare27(k);
-    if (e.target.closest('#wsImg366')) return deliver366(title, `scanibook_${nm}_${today()}.jpg`, () => pages366({title, sub, blocks: listBlocks366(k, 25), fixed: false}), back);
-    if (e.target.closest('#wsPdf366')) return deliver366(title, `scanibook_${nm}_${today()}.pdf`, () => pages366({title, sub, blocks: listBlocks366(k)}), back);
+    if (e.target.closest('#wsImg366')) return deliver366(title, `libraid_${nm}_${today()}.jpg`, () => pages366({title, sub, blocks: listBlocks366(k, 25), fixed: false}), back);
+    if (e.target.closest('#wsPdf366')) return deliver366(title, `libraid_${nm}_${today()}.pdf`, () => pages366({title, sub, blocks: listBlocks366(k)}), back);
     if (e.target.closest('#wsShare')) { try { await navigator.share({title, text: $('#wsTxt').value}); } catch (er) {} return; }
     if (e.target.closest('#wsCopy')) { try { await navigator.clipboard.writeText($('#wsTxt').value); toast(t366('Liste copiée')); } catch (er) { $('#wsTxt').select(); } return; }
     if (e.target.closest('#wsPage')) { const n = await saveFile(`liste_de_souhaits_${today()}.html`, wishPage27(), 'text/html', '.html', 'Page web'); if (n) toast(t366('Fichier enregistré') + ' : ' + n); }
@@ -285,7 +285,7 @@ function openValue366() {
   $('#vList366').addEventListener('change', async e => { const i = e.target.closest('[data-paid366]'), b = i && books.find(x => x.id === i.dataset.paid366); if (!b) return;
     const p = paidOf366(i.value); if (p == null) delete b.paid366; else b.paid366 = p; await saveBook(b);
     const s = $('#vSum366'); if (s) s.innerHTML = summary366(); renderCat(); renderDash(); });
-  $('#vPdf366').addEventListener('click', () => { const o = $('#vOwn366').value.trim(); deliver366(t366('Inventaire de ma bibliothèque'), `scanibook_inventaire_${today()}.pdf`, () => insurance366(o), openValue366); });
+  $('#vPdf366').addEventListener('click', () => { const o = $('#vOwn366').value.trim(); deliver366(t366('Inventaire de ma bibliothèque'), `libraid_inventaire_${today()}.pdf`, () => insurance366(o), openValue366); });
   $('#vCsv366').addEventListener('click', insuranceCsv366);
 }
 const insBooks366 = () => value366().L.sort((a, b) => byName366(a, b));
@@ -307,7 +307,7 @@ async function insuranceCsv366() {
   const q = v => { const s = String(v ?? ''); return '"' + (/^[=+@-]/.test(s) ? "'" + s : s).replace(/"/g, '""') + '"'; }, cn = Object.fromEntries(cases.map(c => [c.id, c.name])), num = v => v ? v.toFixed(2).replace('.', ',') : '';
   const H = ['Titre', 'Auteur', 'Série', 'Tome', 'Éditeur', 'Année', 'ISBN', 'État', 'Meuble', 'Étagère', 'Acheté le', 'Valeur (€)', 'Origine du prix'].map(s => t366(s));
   const rows = insBooks366().map(b => [dispTitle(b), b.author, b.series, b.volume, b.publisher, b.year, b.isbn, b.ed338 && b.ed338.etat, cn[b.caseId], b.caseId ? b.row || 1 : '', b.bought366 ? fmtD(b.bought366) : '', num(valOf366(b)), src366(b) && t366(src366(b))]);
-  const n = await saveFile(`scanibook_assurance_${today()}.csv`, '\ufeff' + [H, ...rows].map(r => r.map(q).join(';')).join('\n'), 'text/csv', '.csv', 'CSV (Excel)'); if (n) toast(t366('Fichier enregistré') + ' : ' + n);
+  const n = await saveFile(`libraid_assurance_${today()}.csv`, '\ufeff' + [H, ...rows].map(r => r.map(q).join(';')).join('\n'), 'text/csv', '.csv', 'CSV (Excel)'); if (n) toast(t366('Fichier enregistré') + ' : ' + n);
 }
 document.addEventListener('click', e => { const t = e.target && e.target.closest ? e.target : null; if (!t) return; if (t.closest('[data-value366]')) openValue366(); else if (t.closest('[data-shop366]')) openShop366(); });
 

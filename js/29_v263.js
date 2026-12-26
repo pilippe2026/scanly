@@ -102,7 +102,7 @@ function nav63(d) {
       Z63.html = ''; const m = o.querySelector('.z63-msg'); if (m) { Z63.html = msgHTML63(); m.innerHTML = Z63.html; }
       if (hint) hint.textContent = T28(IS_TOUCH ? 'Glissez pour tourner le livre · ‹ › livre précédent / suivant · touchez ailleurs pour revenir à la fiche' : 'Glissez pour tourner le livre · ‹ › ou PagePréc / PageSuiv : livre précédent / suivant · clic ailleurs ou Échap : retour à la fiche');
       fitZoom55();
-    } catch (e) { console.warn('ScaniBook V2.63', e); }
+    } catch (e) { console.warn('LibraID V2.63', e); }
     return r;
   }; }
 const stop63 = e => { e.preventDefault(); e.stopPropagation(); if (typeof Z56 !== 'undefined') Z56.moved = false; };

@@ -328,7 +328,7 @@ function apply84(b, R, over = []) {
 const on84 = () => localStorage.getItem('scanly_bib84') !== '0';
 { const en0 = enrich;
   enrich = async function (b) {
-    if (b && on84() && (I84.ok(b.isbn) || b.title)) { try { const R = await bib84(b, {onIsbn: i => ahead365(b, i)}); apply84(b, R); } catch (e) { console.warn('ScaniBook V2.84 moteur', e); } }
+    if (b && on84() && (I84.ok(b.isbn) || b.title)) { try { const R = await bib84(b, {onIsbn: i => ahead365(b, i)}); apply84(b, R); } catch (e) { console.warn('LibraID V2.84 moteur', e); } }
     return b && b.title ? en0.apply(this, arguments) : b;
   }; }
 { const lk0 = isbnLookup;
@@ -340,7 +340,7 @@ const on84 = () => localStorage.getItem('scanly_bib84') !== '0';
       if (R.pool.length) { const before = {...tmp}; apply84(tmp, R);
         ['title', 'subtitle', 'author', 'publisher', 'year', 'pages', 'series', 'volume', 'description'].forEach(k => { if ((r[k] == null || r[k] === '') && tmp[k] != null && tmp[k] !== '' && tmp[k] !== before[k]) r[k] = tmp[k]; });
         if (!r.cover && tmp.cover) r.cover = tmp.cover;
-        r.sources = [...new Set([...(r.sources || []), ...R.pool.map(x => name84(x.src))])]; r.prov84 = tmp.prov84; r.bib84 = tmp.bib84; } } catch (e) { console.warn('ScaniBook V2.84 ISBN', e); }
+        r.sources = [...new Set([...(r.sources || []), ...R.pool.map(x => name84(x.src))])]; r.prov84 = tmp.prov84; r.bib84 = tmp.bib84; } } catch (e) { console.warn('LibraID V2.84 ISBN', e); }
     return typeof complete322 === 'function' ? complete322(r, isbn, arguments[1], arguments[2] || {}) : r;   // V3.22 : couverture lue + web si les bases n'ont rien
   }; }
 /* recherche web IA : sites classés selon le pays de l'édition (et WorldCat) */
@@ -397,7 +397,7 @@ async function run84() {
   const finish = (b, r, n) => comp.push(sem(async () => {
     if (weak365(r)) { r = await better365(b, r, n); if (!books.includes(b)) return; if (read84(b, r)) AUTO84.ok++; await save84(b); }
     if (b.ai84 && b.ai84.applied && books.includes(b)) { await fill84(b, r); if (books.includes(b)) await save84(b); }
-    if (AUTO84.running) show(); refresh(); }).catch(e => console.warn('ScaniBook V3.70 fiche', e)));
+    if (AUTO84.running) show(); refresh(); }).catch(e => console.warn('LibraID V3.70 fiche', e)));
   const lane = async w => {
     while (AUTO84.q.length && !stop) {
       if (!cfg.key || !autoOn84()) break;
@@ -497,7 +497,7 @@ function fiche84(b) {
 }
 {
   ficheApres(function (idOrBook, isNew) {
-  try { const b = isNew ? idOrBook : books.find(x => x.id === (idOrBook && idOrBook.id || idOrBook)); if (b) fiche84(b); } catch (e) { console.warn('ScaniBook V2.84 fiche', e); }
+  try { const b = isNew ? idOrBook : books.find(x => x.id === (idOrBook && idOrBook.id || idOrBook)); if (b) fiche84(b); } catch (e) { console.warn('LibraID V2.84 fiche', e); }
 }); }
 if (typeof TOOLS58 !== 'undefined' && !TOOLS58.notice.includes('#bBib84')) { const i = TOOLS58.notice.indexOf('#bWeb80'); TOOLS58.notice.splice(i >= 0 ? i + 1 : TOOLS58.notice.length, 0, '#bBib84'); }
 if (typeof NOTICE78 !== 'undefined' && !NOTICE78.includes('#bBib84')) NOTICE78.push('#bBib84');
@@ -553,7 +553,7 @@ function openBibSettings84() {
     try { const anchor = $('#pWeb80') || $('#pCovMiss69') || $('#pCov'); if (anchor && !$('#pBib84')) {
         anchor.insertAdjacentHTML('afterend', `<button class="btn g" id="pBib84" title="${esc(t84('Bases interrogées, ordre de pertinence, reconnaissance IA automatique des tranches'))}">${esc(t84('Moteur bibliographique'))}</button>`);
         $('#pBib84').addEventListener('click', () => { try { closeModal(); } catch (e) {} openBibSettings84(); });
-      } } catch (e) { console.warn('ScaniBook V2.84 paramètres', e); }
+      } } catch (e) { console.warn('LibraID V2.84 paramètres', e); }
     return r;
   }; }
 

@@ -129,7 +129,7 @@ if (typeof themes51 === 'function') {
       add.topics.splice(i < 0 ? add.topics.length : i + 1, 0, {k86: true, t: 'Couverture introuvable', s: 'Petits éditeurs, autoédition : recherche sur tout le web', v: ['2.86'],
         kw: 'couverture introuvable aucune couverture trouvee chercher internet web editeur auteur autoedition abebooks occasion image',
         steps: [
-          {x: 'Livre 3D › Couverture › « Chercher la couverture sur Internet » : après Google Books, Open Library et la BnF, ScaniBook retrouve l’ISBN avec le moteur bibliographique, essaie les couvertures par ISBN, puis cherche sur le web avec votre clé Gemini : site de l’éditeur ou de l’auteur, libraires et sites d’occasion (AbeBooks, La Bourse aux livres…).', prep: () => zoomMenu62('cover'), sel: ['#zoom55 .z60-item[data-t58="bCoverFind69"]', '#zoom55 .z60-menu']},
+          {x: 'Livre 3D › Couverture › « Chercher la couverture sur Internet » : après Google Books, Open Library et la BnF, LibraID retrouve l’ISBN avec le moteur bibliographique, essaie les couvertures par ISBN, puis cherche sur le web avec votre clé Gemini : site de l’éditeur ou de l’auteur, libraires et sites d’occasion (AbeBooks, La Bourse aux livres…).', prep: () => zoomMenu62('cover'), sel: ['#zoom55 .z60-item[data-t58="bCoverFind69"]', '#zoom55 .z60-menu']},
           {x: 'L’IA ouvre les pages trouvées et recopie l’adresse exacte de l’image ; chaque image est vérifiée (elle s’affiche, format de couverture) avant d’être gardée. Sans résultat, photographiez la couverture (« Ajouter une couverture »).'}]});
     }
     return T;

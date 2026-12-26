@@ -1,6 +1,6 @@
-# Carte du code SCANIBOOK
+# Carte du code LibraID
 
-Générée par `node outils/carte_du_code.js` (103 fichiers js/, 1822.7 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
+Générée par `node outils/carte_du_code.js` (103 fichiers js/, 1822.3 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
 
 ## Fonctions les plus modifiées
 
@@ -45,7 +45,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 06_demarrage.js | 109.5 Ko | SCANIBOOK – 06_demarrage.js : Boutons, raccourcis, démarrage, code-barres, corbeille, détourage, étagères, rec | parseJSON, recognize (remplace) |
 | 07_synchro.js | 30.9 Ko | SCANLY – 07_synchro.js : Synchronisation GitHub entre appareils. Les fichiers js/ sont chargés dans l'ordre pa | – |
 | 08_tactile_et_v2.js | 50.2 Ko | SCANIBOOK – 08_tactile_et_v2.js : Tactile iPhone/iPad, ajouts V2.20 et suivants (types, réglage fin, étagères) | – |
-| 09_v227.js | 47.5 Ko | SCANIBOOK – 09_v227.js : nouveautés V2.27. 1. Scan d'ISBN en rafale 5. Étiquettes libres et listes personnel | addManual, bindFiche20, passF, filterCount19, openFilters19, renderDash, renderWishlist18, renderSeries, openSettings |
+| 09_v227.js | 47.4 Ko | SCANIBOOK – 09_v227.js : nouveautés V2.27. 1. Scan d'ISBN en rafale 5. Étiquettes libres et listes personnel | addManual, bindFiche20, passF, filterCount19, openFilters19, renderDash, renderWishlist18, renderSeries, openSettings |
 | 10_v229.js | 12.3 Ko | design | – |
 | 11_v233.js | 20.5 Ko | IMPORT D'UNE LISTE DE LIVRES | – |
 | 12_v234.js | 22.0 Ko | METTRE À JOUR UNE ÉTAGÈRE PAR PHOTO | – |
@@ -82,7 +82,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 43_v277.js | 31.1 Ko | Rafale guidée + fusion des chevauchements. | burst (remplace) |
 | 44_v278.js | 13.7 Ko | TOUS LES OUTILS DANS LE LIVRE 3D, FICHE PLUS CLAIRE | toolsHTML58 (remplace), openMenu60 |
 | 45_v279.js | 36.3 Ko | CODES-BARRES EN PHOTO (1 OU PLUSIEURS) + RECHERCHE EN FOND | openRafale27 |
-| 46_v280.js | 19.2 Ko | PRIX RÉEL, COUVERTURE ET TITRE COMPLET MIEUX TROUVÉS | coverFor, isbnLookup, finish79, applyTo79 |
+| 46_v280.js | 19.1 Ko | PRIX RÉEL, COUVERTURE ET TITRE COMPLET MIEUX TROUVÉS | coverFor, isbnLookup, finish79, applyTo79 |
 | 47_v281.js | 7.5 Ko | MODÈLES GEMINI À JOUR, DOS DÉTOURÉ, ZOOM 800 % | fetchT |
 | 48_v282.js | 7.5 Ko | ===================================================================== SCANIBOOK V2.82 1. Déplacer un livre : l | renderRoom, activeTheme, applyCam, renderThemeBar |
 | 49_v283.js | 9.1 Ko | ===================================================================== SCANIBOOK V2.83 1. Écran d'ouverture ani | reviewReasons18, renderRoom, sameEdition18 (remplace), dupWhy72 (remplace) |
@@ -98,10 +98,10 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 60_v294.js | 5.6 Ko | ===================================================================== SCANIBOOK V2.94 — Onglet Séries : les lo | renderSeries |
 | 61_v295.js | 10.5 Ko | « À vérifier » › « Sans couverture » : relancer la recherche en masse. | renderReviewQueue18 |
 | 62_v296.js | 14.3 Ko | ===================================================================== SCANIBOOK V2.96 1. « À vérifier » › fich | openReviewBook18, locateBook20, locateMany72 |
-| 63_v297.js | 14.8 Ko | PROFIL → PARAMÈTRES, RANGÉS PAR THÈMES | – |
+| 63_v297.js | 14.7 Ko | PROFIL → PARAMÈTRES, RANGÉS PAR THÈMES | – |
 | 64_v298.js | 11.7 Ko | Vue d'ensemble sur iPhone : plus d'écran blanc ni de redémarrage (avec ou sans filtre). | renderRoom, spineURL, book3D |
 | 65_v299.js | 12.3 Ko | LE RÉSUMÉ SUIT LA LANGUE DE L'APPLICATION | – |
-| 66_v300.js | 24.7 Ko | LE DOS DES LIVRES (4e DE COUVERTURE) ENFIN AJOUTÉ | – |
+| 66_v300.js | 24.6 Ko | LE DOS DES LIVRES (4e DE COUVERTURE) ENFIN AJOUTÉ | – |
 | 67_v301.js | 5.0 Ko | LE DOS SUIT LA COUVERTURE | – |
 | 68_v302.js | 5.1 Ko | ONGLET SÉRIES NETTOYÉ | seriesGroups |
 | 69_v303.js | 1.5 Ko | TABLEAU DE BORD LISIBLE | – |
@@ -125,7 +125,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 87_v327.js | 22.9 Ko | FICHE LECTURE + « MES LECTURES » | setView, renderAll |
 | 88_v328.js | 12.6 Ko | IA ÉCONOME | – |
 | 89_v329.js | 7.5 Ko | ===================================================================== SCANIBOOK V3.29 — NAVIGATION UNIFIÉE 1.  | – |
-| 90_v331.js | 6.3 Ko | ===================================================================== SCANIBOOK V3.31 — LISTES DE CHOIX PAR OR | – |
+| 90_v331.js | 6.2 Ko | ===================================================================== SCANIBOOK V3.31 — LISTES DE CHOIX PAR OR | – |
 | 91_v332.js | 9.6 Ko | ===================================================================== SCANIBOOK V3.32 — RECHERCHES VISIBLES, E | – |
 | 92_v333.js | 4.8 Ko | Nom du meuble, flèche ↶ et filtres | – |
 | 93_v334.js | 2.8 Ko | Corrections issues de la critique de la V3.33 | – |
@@ -134,6 +134,6 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 96_v337.js | 19.4 Ko | MODE SIMPLE ET MODE ENFANT (code parent) | – |
 | 97_v338.js | 23.8 Ko | CARNET DU LECTEUR | – |
 | 98_v339.js | 41.6 Ko | FAMILLE (profils lecteurs) | – |
-| 99_v340.js | 31.7 Ko | ADOS ET PARTAGE | – |
+| 99_v340.js | 31.6 Ko | ADOS ET PARTAGE | – |
 
 Total : 108 surcouches sur 80 fonctions, dont 25 remplacements complets.

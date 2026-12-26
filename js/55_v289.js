@@ -124,7 +124,7 @@ window.addEventListener('click', e => { const btn = e.target.closest && e.target
 }); }
 
 /* ---------- Aide intégrée + visite guidée ---------- */
-const HELP89 = 'Dans la fiche, « Enregistrer » enregistre vos modifications et vous laisse sur la fiche : le bouton affiche « ✓ Enregistré ». Pour sortir, touchez la croix ✕ en haut, « ‹ Retour », ou touchez à côté de la fiche. S’il reste des modifications non enregistrées, ScaniBook propose de les enregistrer avant de fermer.';
+const HELP89 = 'Dans la fiche, « Enregistrer » enregistre vos modifications et vous laisse sur la fiche : le bouton affiche « ✓ Enregistré ». Pour sortir, touchez la croix ✕ en haut, « ‹ Retour », ou touchez à côté de la fiche. S’il reste des modifications non enregistrées, LibraID propose de les enregistrer avant de fermer.';
 if (typeof themes51 === 'function') {
   aide51(function (T51) {
     const T = T51, all = T.flatMap(t => t.topics || []);

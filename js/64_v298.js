@@ -135,7 +135,7 @@ if (typeof themes51 === 'function') {
     }
     if (dec && dec.steps && !dec.steps.some(s => s.s317)) {
       dec.steps.push({s317: true, x: 'Depuis la version 3.17, la vue d’ensemble sur iPhone et iPad est encore plus légère (environ deux fois moins de mémoire graphique) : touchez une plaque de meuble ou zoomez pour lire les tranches.', prep: async () => { if (typeof view51 === 'function') await view51('lib'); }, sel: ['#caseBar', '#viewport']});
-      dec.steps.push({s317: true, x: 'Si la vue d’ensemble fait malgré tout redémarrer l’application, ScaniBook se rouvre sur un meuble (plus de redémarrages en boucle ni de message « Un problème récurrent est survenu »), et la vue d’ensemble est ensuite dessinée en version la plus légère sur cet appareil.'});
+      dec.steps.push({s317: true, x: 'Si la vue d’ensemble fait malgré tout redémarrer l’application, LibraID se rouvre sur un meuble (plus de redémarrages en boucle ni de message « Un problème récurrent est survenu »), et la vue d’ensemble est ensuite dessinée en version la plus légère sur cet appareil.'});
       dec.v = [...new Set([...(dec.v || []), '3.17'])];
     }
     if (dec && dec.steps && !dec.steps.some(s => s.s364)) {

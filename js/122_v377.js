@@ -56,7 +56,7 @@ document.addEventListener('securitypolicyviolation', () => {
 });
 
 /* ---------- 3. La page Confidentialité dès le premier écran ---------- */
-const lien377 = () => `<p class="lien377"><button type="button" class="linkbtn20" data-priv377>${esc(t377('Vos données : ce que fait ScaniBook'))}</button></p>`;
+const lien377 = () => `<p class="lien377"><button type="button" class="linkbtn20" data-priv377>${esc(t377('Vos données : ce que fait LibraID'))}</button></p>`;
 function ouvrir377() {
   const old = document.getElementById('priv377'); if (old) old.remove();
   const en = !/^fr/i.test(lang325()), el = document.createElement('div'), avant = document.activeElement; el.id = 'priv377'; el.className = 'a312';

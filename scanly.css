@@ -17,7 +17,7 @@ header{height:66px;background:var(--navy);display:flex;align-items:center;gap:18
 .brand{display:flex;align-items:center;gap:12px;flex:none}
 .brand img{height:40px}
 @font-face{font-family:"Outfit";font-weight:600;font-style:normal;font-display:swap;src:url("assets/fonts/outfit-600.woff2") format("woff2")}
-/* V2.40 : logo ScaniBook en Outfit (police embarquée, fonctionne hors ligne) */
+/* V2.40 : logo LibraID en Outfit (police embarquée, fonctionne hors ligne) */
 .word{font:600 29px/1 "Outfit",var(--fT);letter-spacing:.2px;white-space:nowrap}
 .word .b40{color:var(--gold)}
 .word .a{position:relative}.word .a::before{content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:var(--gold);left:50%;top:-7px;transform:translateX(-50%)}

@@ -6,7 +6,7 @@ async function run(name,opt,safe){
  // écran d'ouverture : visible au tout début, retiré une fois la pièce prête
  T.st.root=APP;await page.goto('https://scanly.test/');
  const early=await page.evaluate(()=>{const s=document.getElementById('splash83');if(!s)return null;const r=s.getBoundingClientRect();return {w:r.width,h:r.height,bg:getComputedStyle(s).backgroundColor,pe:getComputedStyle(s).pointerEvents};});
- check(early&&early.w>=innerWidthOf(opt)-1&&early.h>100,'écran d’ouverture ScaniBook affiché dès le chargement',JSON.stringify(early));
+ check(early&&early.w>=innerWidthOf(opt)-1&&early.h>100,'écran d’ouverture LibraID affiché dès le chargement',JSON.stringify(early));
  await page.waitForFunction(()=>typeof books!=='undefined'&&DB.db,null,{timeout:20000});
  await page.waitForFunction(()=>!document.getElementById('splash83'),null,{timeout:9000}).catch(()=>{});
  const gone=await page.evaluate(()=>({gone:!document.getElementById('splash83'),unit:!!document.querySelector('#unit'),lib:$('#v-lib').classList.contains('th-'+rt)}));

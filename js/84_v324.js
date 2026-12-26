@@ -72,7 +72,7 @@ addEventListener('click', e => {
         if (user && extra.length) G324.last = {genre: b.genre, series: b.series, n: extra.length};
       }
       if (extra.length) a = a.concat(extra);
-    } catch (e) { console.warn('ScaniBook V3.24 genre', e); }
+    } catch (e) { console.warn('LibraID V3.24 genre', e); }
     const r = await o(st, a);
     if (G324.last) { const L = G324.last; G324.last = null; setTimeout(() => { try { toast(`${t324('Genre')} « ${L.genre} » ${t324('appliqué à toute la série')} « ${L.series} » (+${L.n})`, 4500); renderAll(); } catch (e) {} }, 50); }
     return r;
@@ -158,7 +158,7 @@ DOS324.recheck = async function () {
       if (v && v.state === 'no') { b.backNo300 = [...new Set([...(b.backNo300 || []), c.url])].slice(-8); delete b.backCand300; }
       b.cand324 = Date.now(); b.updatedAt = Date.now(); await J324(b.id, () => DB.put('books', b));
       await new Promise(r => setTimeout(r, 800)); }
-  } catch (e) { console.warn('ScaniBook V3.24 dos', e); } finally { this.busy = false; }
+  } catch (e) { console.warn('LibraID V3.24 dos', e); } finally { this.busy = false; }
   if (n) { toast(`${n} ${t324('dos de livre confirmé(s)')}`); try { renderAll(); } catch (e) {} }
   return n;
 };
@@ -209,7 +209,7 @@ function labelHero324(b) {
   const d = document.createElement('div'); d.className = 'lab324'; d.dataset.noI18n = ''; d.textContent = '★ ' + b.label324; box.append(d);
 }
 { const bf = bindFiche20;
-  bindFiche20 = function (b) { const r = bf.apply(this, arguments); try { tagsUI324(b); labelHero324(b); } catch (e) { console.warn('ScaniBook V3.24 étiquettes', e); } return r; }; }
+  bindFiche20 = function (b) { const r = bf.apply(this, arguments); try { tagsUI324(b); labelHero324(b); } catch (e) { console.warn('LibraID V3.24 étiquettes', e); } return r; }; }
 /* une fois : longue étiquette d'un seul livre (texte coupé à 40 caractères) → mention propre à ce livre */
 async function migrateTags324() {
   if (localStorage.getItem('scanly_lab324') === '1') return 0;
@@ -223,8 +223,8 @@ async function migrateTags324() {
 }
 /* ---------- Démarrage ---------- */
 { const go = () => { if (typeof books !== 'undefined' && books.length && DB.db) {
-      setTimeout(async () => { try { const a = await migrateTags324(), g = await backfill324(); if (a || g) renderAll(); } catch (e) { console.warn('ScaniBook V3.24', e); } }, WD324() ? 600000 : 8000);
-      if (!WD324()) { setTimeout(() => IA.inBg(() => DESC324.run()).catch(e => console.warn('ScaniBook V3.24 résumé', e)), 30000); setTimeout(() => IA.inBg(() => DOS324.recheck()), 45000); /* V3.28 : part « fond » du plafond IA */ }
+      setTimeout(async () => { try { const a = await migrateTags324(), g = await backfill324(); if (a || g) renderAll(); } catch (e) { console.warn('LibraID V3.24', e); } }, WD324() ? 600000 : 8000);
+      if (!WD324()) { setTimeout(() => IA.inBg(() => DESC324.run()).catch(e => console.warn('LibraID V3.24 résumé', e)), 30000); setTimeout(() => IA.inBg(() => DOS324.recheck()), 45000); /* V3.28 : part « fond » du plafond IA */ }
     } else setTimeout(go, 3000); };
   setTimeout(go, 3000); }
 
@@ -246,7 +246,7 @@ if (typeof themes51 === 'function') {
       g.steps.push({x: 'Livre d’une série : le genre choisi est appliqué à tous les tomes de la série (↶ annule). Le genre est aussi rempli automatiquement par les recherches (Google Books, IA, web) ; les catégories anglaises sont rangées dans la liste (« Fiction » → Roman) et un tome sans genre prend celui de sa série.', sel: ['#dBody #eGenre', '#dBody']}); }
     const ad = T.find(t => t.k === 'add'), rs = all.find(p => p.k323r);
     if (rs && !rs.k324) { rs.k324 = true; rs.v = [...new Set([...(rs.v || []), '3.24'])];
-      rs.steps = [{x: 'Un livre sans résumé (papier ou numérique) : ScaniBook cherche d’abord sans IA, par ISBN puis par titre et auteur (Google Books, Open Library), puis sur le web avec l’IA (clé Gemini). Ouvrir la fiche d’un livre sans résumé lance la recherche ; les autres sont complétés en arrière-plan, numériques d’abord.', sel: '#hAI'}]; }
+      rs.steps = [{x: 'Un livre sans résumé (papier ou numérique) : LibraID cherche d’abord sans IA, par ISBN puis par titre et auteur (Google Books, Open Library), puis sur le web avec l’IA (clé Gemini). Ouvrir la fiche d’un livre sans résumé lance la recherche ; les autres sont complétés en arrière-plan, numériques d’abord.', sel: '#hAI'}]; }
     else if (ad && !all.some(p => p.k324r)) ad.topics.push({k324r: true, v: ['3.24'], t: 'Résumé du livre', s: 'Cherché par ISBN, titre et auteur', kw: 'resume synopsis description kindle numerique', steps: [{x: 'Ouvrir la fiche d’un livre sans résumé lance la recherche (Google Books, Open Library, puis web avec l’IA).', sel: '#hAI'}]});
     const d = all.find(p => (p.steps || []).some(s => /4e de couverture|dos du livre/i.test(s.x || '')));
     if (d && !d.k324) { d.k324 = true; d.v = [...new Set([...(d.v || []), '3.24'])];

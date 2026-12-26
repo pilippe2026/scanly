@@ -717,8 +717,8 @@ async function renderImage() {
     x.fillStyle = rt === 'futur' ? 'rgba(8,18,30,.9)' : rt === 'bnf' ? '#e9ebee' : '#D4AF7C'; x.fillRect(ox + l - tw / 2, oy + t, tw, 26);
     x.fillStyle = rt === 'futur' ? '#7fe3ff' : rt === 'magie' ? '#5e1a1a' : '#0B1F44'; x.textAlign = 'center'; x.fillText(txt, ox + l, oy + t + 17); x.textAlign = 'left'; });
   x.setTransform(1, 0, 0, 1, 0, 0);
-  x.fillStyle = 'rgba(11,31,68,.78)'; x.fillRect(0, cv.height - 40, cv.width, 40); x.fillStyle = '#F8F6F0'; x.font = '800 20px Segoe UI, Arial'; x.fillText('ScaniBook', 20, cv.height - 13);
-  const lw = x.measureText('ScaniBook').width; x.font = '500 13px Segoe UI, Arial'; x.fillStyle = '#D4AF7C';
+  x.fillStyle = 'rgba(11,31,68,.78)'; x.fillRect(0, cv.height - 40, cv.width, 40); x.fillStyle = '#F8F6F0'; x.font = '800 20px Segoe UI, Arial'; x.fillText('LibraID', 20, cv.height - 13);
+  const lw = x.measureText('LibraID').width; x.font = '500 13px Segoe UI, Arial'; x.fillStyle = '#D4AF7C';
   x.fillText(`${new Date().toLocaleDateString('fr-FR')} · ${books.filter(b => !b.wish).length} ouvrages · ${curCase === ALL ? 'Vue d\'ensemble' : (cases.find(c => c.id === curCase)?.name || '')}`, Math.max(120, 20 + lw + 16), cv.height - 14);
   return cv;
 }

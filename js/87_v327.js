@@ -127,7 +127,7 @@ document.addEventListener('click', e => {
 });
 {
   ficheApres(function (idOrBook, isNew = false) {
-  try { fiche327(isNew ? idOrBook : books.find(x => x.id === idOrBook), isNew); } catch (e) { console.warn('ScaniBook V3.27 fiche', e); }
+  try { fiche327(isNew ? idOrBook : books.find(x => x.id === idOrBook), isNew); } catch (e) { console.warn('LibraID V3.27 fiche', e); }
 }); }
 
 /* ---------- 2. Vue « Mes lectures » ---------- */
@@ -163,8 +163,8 @@ function readsBase327() {
     <section class="rv327-card"><h3>${all ? t327('Livres lus') : t327('Lus en') + ' ' + esc(y)} (${yr.length})</h3>${yr.length ? yr.slice(0, 200).map(b =>
       `<div class="rv327-row" data-open327="${esc(b.id)}">${cov(b)}<div class="rv327-t">${ttl(b)}<small>${b.readDate ? t327('fini le') + ' ' + esc(fmt327(b.readDate)) : t327('date de fin inconnue')}</small></div><div class="rv327-st">${b.rating ? '★'.repeat(b.rating) : ''}</div></div>`).join('')
       : `<p class="hint">${t327('Aucun livre terminé pour cette période.')}</p>`}</section></div>`;
-  if (typeof reads338 === 'function') try { reads338(v); } catch (e) { console.warn('ScaniBook V3.38', e); } // pile à lire, médiathèque, relectures, citations
-  if (typeof defis340 === 'function') { try { defis340(v, {y, all}); } catch (e) { console.warn('ScaniBook 3.40 défis', e); } }   // V3.40 : défis de lecture
+  if (typeof reads338 === 'function') try { reads338(v); } catch (e) { console.warn('LibraID V3.38', e); } // pile à lire, médiathèque, relectures, citations
+  if (typeof defis340 === 'function') { try { defis340(v, {y, all}); } catch (e) { console.warn('LibraID 3.40 défis', e); } }   // V3.40 : défis de lecture
 }
 document.addEventListener('click', async e => {
   const t = e.target && e.target.closest ? e.target : null; if (!t || !t.closest('#v-reads')) return;

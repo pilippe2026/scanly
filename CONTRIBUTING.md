@@ -1,4 +1,4 @@
-# SCANIBOOK – règles pour chaque nouvelle version
+# LibraID – règles pour chaque nouvelle version
 
 ## 0. Un seul fichier de code chargé : js/scanibook.js (depuis la V3.49)
 

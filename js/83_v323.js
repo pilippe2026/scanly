@@ -45,7 +45,7 @@ async function proposeDigital323(force) {
     if (ok) { const a = FMT323.get(FMT323.AUTO); a[c.id] = kind; FMT323.set(FMT323.AUTO, a); await setFormat323(L.map(b => b.id), kind); }
   }
 }
-{ const boot = () => { if (typeof books !== 'undefined' && books.length && typeof cases !== 'undefined' && DB.db) setTimeout(() => proposeDigital323().catch(e => console.warn('ScaniBook V3.23', e)), navigator.webdriver && !window.FMT323_FORCE ? 3600000 : 4000); else setTimeout(boot, 2500); };
+{ const boot = () => { if (typeof books !== 'undefined' && books.length && typeof cases !== 'undefined' && DB.db) setTimeout(() => proposeDigital323().catch(e => console.warn('LibraID V3.23', e)), navigator.webdriver && !window.FMT323_FORCE ? 3600000 : 4000); else setTimeout(boot, 2500); };
   setTimeout(boot, 2500); }
 
 /* Livre ajouté (ou déplacé) dans un meuble marqué numérique / audio : il prend ce format s'il n'en a jamais eu */
@@ -70,7 +70,7 @@ const RG323 = {busy: false, timer: 0,
           b.spineImg = r.data; b.spineGen321 = fp321(r.data); b.dim323 = dimKey323(b);
           const J = typeof J70 !== 'undefined' ? J70.J : null; if (J) J.tait(b.id);
           try { b.updatedAt = Date.now(); await DB.put('books', b); } finally { if (J) J.rend(b.id); } n++;
-        } catch (e) { console.warn('ScaniBook V3.23 tranche', e); }
+        } catch (e) { console.warn('LibraID V3.23 tranche', e); }
         await new Promise(r => setTimeout(r, 120)); }
     } finally { this.busy = false; }
     if (n) try { renderRoom(); } catch (e) {}
@@ -100,7 +100,7 @@ const DESC323 = {MAX: 12, DAY: 86400000, running: false,
     if (n) { toast(`${n} ${T28('résumé(s) ajouté(s)')}`); try { renderAll(); } catch (e) {} }
     return n;
   }};
-{ const go = () => { if (typeof books !== 'undefined' && books.length && DB.db) setTimeout(() => IA.inBg(() => DESC323.run()).catch(e => console.warn('ScaniBook V3.23 résumé', e)), navigator.webdriver && !window.DESC323_FORCE ? 3600000 : 25000); else setTimeout(go, 3000); };
+{ const go = () => { if (typeof books !== 'undefined' && books.length && DB.db) setTimeout(() => IA.inBg(() => DESC323.run()).catch(e => console.warn('LibraID V3.23 résumé', e)), navigator.webdriver && !window.DESC323_FORCE ? 3600000 : 25000); else setTimeout(go, 3000); };
   setTimeout(go, 3000); }
 
 /* ---------- Aide intégrée ---------- */
@@ -130,7 +130,7 @@ if (typeof themes51 === 'function') {
     const ad = T.find(t => t.k === 'add');
     if (ad && !all.some(p => p.k323r)) ad.topics.push({k323r: true, v: ['3.23'], t: 'Résumé du livre', s: 'Cherché aussi quand seul le résumé manque',
       kw: 'resume synopsis description isbn kindle vide manque web',
-      steps: [{x: 'Livre ajouté par son ISBN sans résumé dans les bases : ScaniBook le cherche sur le web (IA, clé Gemini). Les livres ajoutés ces 30 derniers jours sans résumé sont complétés en arrière-plan, quelques-uns à chaque ouverture. Pour un livre précis : touchez le livre › Notice › « Compléter avec l’IA ».', sel: '#hAI'}]});
+      steps: [{x: 'Livre ajouté par son ISBN sans résumé dans les bases : LibraID le cherche sur le web (IA, clé Gemini). Les livres ajoutés ces 30 derniers jours sans résumé sont complétés en arrière-plan, quelques-uns à chaque ouverture. Pour un livre précis : touchez le livre › Notice › « Compléter avec l’IA ».', sel: '#hAI'}]});
     const ph = all.find(p => p.k321 || (p.steps || []).some(s => /Photographier : le dos/.test(s.x || '')));
     if (ph) ph.v = [...new Set([...(ph.v || []), '3.23'])];
     return T;

@@ -1,13 +1,13 @@
-ScaniBook V2.73 – INSTALLATION SUR iPHONE, iPAD ET MAC
+LibraID V2.73 – INSTALLATION SUR iPHONE, iPAD ET MAC
 ==================================================
 Gratuit, sans App Store, sans validation Apple. 10 minutes, une seule fois.
 
 PRINCIPE
-ScaniBook est une application web : on la depose une fois sur un hebergement gratuit
+LibraID est une application web : on la depose une fois sur un hebergement gratuit
 (GitHub Pages), puis on l'ajoute a l'ecran d'accueil. Tes livres et ta cle Gemini restent
 stockes uniquement sur chaque appareil (rien n'est envoye sur GitHub).
 
-ETAPE 1 – METTRE ScaniBook EN LIGNE (depuis le PC, une seule fois)
+ETAPE 1 – METTRE LibraID EN LIGNE (depuis le PC, une seule fois)
 1. Va sur https://github.com et cree un compte gratuit (e-mail + mot de passe).
 2. En haut a droite : "+" > "New repository".
    - Repository name : scanly
@@ -26,7 +26,7 @@ ETAPE 1 – METTRE ScaniBook EN LIGNE (depuis le PC, une seule fois)
 ETAPE 2 – INSTALLER SUR iPHONE / iPAD
 1. Ouvre l'adresse dans SAFARI (obligatoire sur iOS).
 2. Bouton Partager (carre avec fleche vers le haut) > "Sur l'ecran d'accueil" > "Ajouter".
-3. Lance ScaniBook depuis son icone : il s'ouvre en plein ecran, comme une app.
+3. Lance LibraID depuis son icone : il s'ouvre en plein ecran, comme une app.
 4. Parametres (roue) : colle ta cle Gemini.
 
 ETAPE 3 – INSTALLER SUR MAC
@@ -55,7 +55,7 @@ A. Creer le stockage (une seule fois, depuis le PC)
    - Coche "Add a README file" puis "Create repository".
 2. Creer le jeton d'acces : photo de profil > Settings > Developer settings (tout en bas)
    > Personal access tokens > Fine-grained tokens > "Generate new token".
-   - Token name : ScaniBook
+   - Token name : LibraID
    - Expiration : la duree la plus longue proposee (note la date pour le renouveler)
    - Repository access : "Only select repositories" > scanly-data
    - Permissions > Repository permissions > Contents : "Read and write"
@@ -72,10 +72,10 @@ C. Sur chaque autre appareil (iPhone, iPad, Mac)
 
 ENSUITE, C'EST AUTOMATIQUE
 - Chaque modification est envoyee ~20 secondes apres (ou quand tu quittes l'app).
-- A l'ouverture, ScaniBook recupere la version la plus recente si un autre appareil a modifie.
+- A l'ouverture, LibraID recupere la version la plus recente si un autre appareil a modifie.
 - Icone nuage en haut : verte = a jour ; doree = modifications a envoyer ; rouge = erreur
   (clic pour reessayer). Un clic sur le nuage synchronise tout de suite.
-- Si deux appareils ont modifie en meme temps, ScaniBook demande quelle version garder.
+- Si deux appareils ont modifie en meme temps, LibraID demande quelle version garder.
   Toutes les versions restent dans l'historique du depot (onglet "Commits" sur GitHub).
 - Seules les nouvelles images sont envoyees : les synchronisations suivantes sont rapides.
 - La cle Gemini et le jeton ne sont jamais envoyes : a saisir sur chaque appareil.
@@ -94,7 +94,7 @@ UTILISATION AU DOIGT (iPhone / iPad)
 
 METTRE A JOUR PLUS TARD
 Sur GitHub, dans le depot "scanly" : "Add file" > "Upload files" > glisse les nouveaux
-fichiers > "Commit changes". Sur l'iPhone, ferme puis rouvre ScaniBook (2 fois si besoin).
+fichiers > "Commit changes". Sur l'iPhone, ferme puis rouvre LibraID (2 fois si besoin).
 Tes donnees sont conservees.
 
 SUR PC WINDOWS

@@ -22,19 +22,19 @@ const VISITE41 = [];
 function visite41(fn) { VISITE41.push(fn); }
 function steps41() {
   let S = stepsBase41.apply(this, arguments);
-  for (const f of VISITE41) try { const r = f.call(this, S); if (Array.isArray(r)) S = r; } catch (e) { console.warn('ScaniBook visite guidée', e); }
+  for (const f of VISITE41) try { const r = f.call(this, S); if (Array.isArray(r)) S = r; } catch (e) { console.warn('LibraID visite guidée', e); }
   return S;
 }
 function stepsBase41() {
   const touch = typeof IS_TOUCH !== 'undefined' && IS_TOUCH, hasBooks = typeof books !== 'undefined' && books.some(b => !b.wish);
   return [
-    {t: 'Bienvenue dans ScaniBook', x: 'Votre bibliothèque en 3D, rangée comme chez vous. Ce guide vous montre l’essentiel en une minute.'},
+    {t: 'Bienvenue dans LibraID', x: 'Votre bibliothèque en 3D, rangée comme chez vous. Ce guide vous montre l’essentiel en une minute.'},
     {t: 'La pièce 3D', x: touch ? 'Pincez avec deux doigts pour zoomer, glissez pour vous déplacer, touchez un livre pour ouvrir sa fiche.' : 'Molette pour zoomer, cliquer-glisser pour vous déplacer, clic sur un livre pour ouvrir sa fiche.',
       room: hasBooks, sel: hasBooks ? () => $('#unit .book') : '#viewport'},
     {t: 'Les numéros d’étagère', x: 'Chaque étagère porte son numéro, 1 = en haut. Touchez le rond pour son menu ; maintenez-le pour déplacer toute l’étagère.', grip: true, sel: '#unit .shgrip', need: true},
     {t: 'Vos meubles', x: 'Choisissez le meuble affiché, ou la vue d’ensemble de toute la bibliothèque.', sel: '#caseBar'},
     {t: 'Le décor', x: 'Changez l’ambiance de la pièce : une vingtaine d’univers rangés par catégorie (élégants, naturels, imaginaires, saisonniers).', sel: '#themeBar'},
-    {t: 'Ajouter des livres', x: 'Photographiez une étagère : ScaniBook reconnaît les tranches. Vous pouvez aussi importer des photos, scanner des codes-barres, saisir un livre ou importer une liste.', sel: ['#tabs29 [data-tab="add"]', '#hScan', '#hMenu']},
+    {t: 'Ajouter des livres', x: 'Photographiez une étagère : LibraID reconnaît les tranches. Vous pouvez aussi importer des photos, scanner des codes-barres, saisir un livre ou importer une liste.', sel: ['#tabs29 [data-tab="add"]', '#hScan', '#hMenu']},
     {t: 'Rechercher', x: 'Tapez des mots dans n’importe quel ordre : « camus etranger », « asterix 3 ». La pièce montre où est le livre.', sel: '.hsearch'},
     {t: 'Assistant IA', x: 'Posez une question sur votre bibliothèque : recommandations, tomes manquants, où se trouve un livre… L’assistant peut ensuite montrer les livres dans la pièce.', sel: '#hAI'},
     {t: 'Les vues', x: touch ? 'En haut : Pièce 3D, Catalogue, Liste ou Séries. En bas : Lectures, Ajouter, Prêts et emprunts, et « Plus » pour les souhaits, le tableau de bord, « À vérifier » et les paramètres.' : 'Passez de la pièce 3D au catalogue, à la liste, aux séries, au tableau de bord, à « À vérifier » ou aux souhaits.', sel: ['#viewSeg']},
@@ -105,7 +105,7 @@ async function go41(i) {
   if (i === 0) prev.disabled = false;
   { const f = o.querySelector('#t41F'), more = !tp && i > 0 && !!s.last && TUTO41.court > 0; f.hidden = !more; // V3.44 : visite courte → « Visite complète »
     if (more) f.textContent = T28('Visite complète') + ` (+${TUTO41.court})`; }
-  if (tp && typeof prep51 === 'function') { o.classList.add('on'); try { await prep51(s); } catch (e) { console.warn('ScaniBook aide', e); } if (tok !== TUTO41.tok) return; }
+  if (tp && typeof prep51 === 'function') { o.classList.add('on'); try { await prep51(s); } catch (e) { console.warn('LibraID aide', e); } if (tok !== TUTO41.tok) return; }
   o.querySelector('#t41Off').checked = tutoPref41() === 'off'; o.classList.add('on'); // visible avant la mesure de la fiche
   let el = s.sel ? vis41(s.sel) : null;
   const surBarre = s.room && el && !el.closest('#unit') && !el.contains($('#unit')); // V3.74 : l'étape montre une barre ou un bouton : le halo va sur lui, pas sur les livres
@@ -113,7 +113,7 @@ async function go41(i) {
     // zoom réel de la pièce sur le détail (premiers livres de l'étagère 1, ou le rond et sa plaquette)
     if (!TUTO41.view) TUTO41.view = {...VIEW, cam: CAM.view, camLS: localStorage.getItem('scanly_cam')};
     try { const g = $('#unit .rowgrp'), els = s.grip ? [...(g ? g.querySelectorAll('.book') : [])].slice(0, 3) : [...$$('#unit .book')].slice(0, 6);
-      const box = stageBox(els); if (s.grip) { box.x0 -= 90; box.y1 += 40; } zoomToBox(box, .8, s.grip ? .45 : .5); if (VIEW.z > 3) { VIEW.z = 3; const sc = VIEW.k * 3; VIEW.px = -((box.x0 + box.x1) / 2 - 768 * VIEW.R) * sc; VIEW.py = -((box.y0 + box.y1) / 2 - 512 * VIEW.R) * sc; applyView(); } applyCam(); } catch (e) { console.warn('ScaniBook guide', e); }
+      const box = stageBox(els); if (s.grip) { box.x0 -= 90; box.y1 += 40; } zoomToBox(box, .8, s.grip ? .45 : .5); if (VIEW.z > 3) { VIEW.z = 3; const sc = VIEW.k * 3; VIEW.px = -((box.x0 + box.x1) / 2 - 768 * VIEW.R) * sc; VIEW.py = -((box.y0 + box.y1) / 2 - 512 * VIEW.R) * sc; applyView(); } applyCam(); } catch (e) { console.warn('LibraID guide', e); }
     await new Promise(r => setTimeout(r, 420)); if (tok !== TUTO41.tok) return; el = vis41(s.sel);
     // petit écran : on dézoome par paliers jusqu'à voir le rond en entier
     for (let k = 0; s.grip && k < 6; k++) { const gr = el && el.getBoundingClientRect(); if (gr && gr.left >= 4 && gr.right <= innerWidth - 4) break;
@@ -141,7 +141,7 @@ function running41(on) { try { if (on) sessionStorage.setItem('scanly_tuto41_run
    « Visite courte » ; la visite complète reste dans l'aide. steps41() renvoie toujours TOUTES les étapes. */
 function tourSteps41(court) { const S = steps41(); TUTO41.court = 0;
   if (!court || typeof visiteCourte344 !== 'function') return S;
-  try { const C = visiteCourte344(S); if (Array.isArray(C) && C.length > 1) { TUTO41.court = Math.max(0, S.length - C.length); return C; } } catch (e) { console.warn('ScaniBook visite courte', e); }
+  try { const C = visiteCourte344(S); if (Array.isArray(C) && C.length > 1) { TUTO41.court = Math.max(0, S.length - C.length); return C; } } catch (e) { console.warn('LibraID visite courte', e); }
   return S; }
 function fullTuto41() { const seen = new Set(TUTO41.steps.map(x => x.t)); TUTO41.steps = tourSteps41(false);
   const j = TUTO41.steps.findIndex((x, k) => k > 0 && !seen.has(x.t)); go41(j > 0 ? j : 1); }
@@ -155,7 +155,7 @@ function proposeTuto41() { if (typeof attente354 === 'function' && attente354())
   TUTO41.topic = null; running41(true); TUTO41.steps = tourSteps41(true); TUTO41.done = false; go41(0); }
 function endTuto41(finished) { TUTO41.tok = (TUTO41.tok || 0) + 1;
   unscale41(); restoreView41(); const o = $('#tuto41'); if (o) o.classList.remove('on', 't41-topic'); document.documentElement.classList.remove('t354');
-  const tp = TUTO41.topic; if (tp) { TUTO41.topic = null; try { endTopic51(finished); } catch (e) { console.warn('ScaniBook aide', e); } return; } // V2.51 : sujet de l'aide
+  const tp = TUTO41.topic; if (tp) { TUTO41.topic = null; try { endTopic51(finished); } catch (e) { console.warn('LibraID aide', e); } return; } // V2.51 : sujet de l'aide
   running41(false);
   if (finished && tutoPref41() !== 'off') { tutoSet41('done'); TUTO41.done = true; }
 }
@@ -164,8 +164,8 @@ function initAI42() {
   if (hs.nextElementSibling !== ai) hs.after(ai); // juste à droite de la loupe / de la barre de recherche
   ai.classList.add('ai42'); ai.title = 'Assistant IA'; ai.setAttribute('aria-label', 'Assistant IA');
 }
-function initTuto41() { try { initAI42(); } catch (e) { console.warn('ScaniBook assistant', e); }
-  if (!$('#hHelp41')) { const b = document.createElement('button'); b.type = 'button'; b.id = 'hHelp41'; b.className = 'hbtn help41'; b.title = 'Aide de ScaniBook'; b.setAttribute('aria-label', 'Aide de ScaniBook'); b.textContent = '?';
+function initTuto41() { try { initAI42(); } catch (e) { console.warn('LibraID assistant', e); }
+  if (!$('#hHelp41')) { const b = document.createElement('button'); b.type = 'button'; b.id = 'hHelp41'; b.className = 'hbtn help41'; b.title = 'Aide de LibraID'; b.setAttribute('aria-label', 'Aide de LibraID'); b.textContent = '?';
     const r = $('header .hright'); if (r) r.insertBefore(b, $('#hSync') || r.firstChild); b.onclick = e => { e.stopPropagation(); if (typeof openHelp51 === 'function') openHelp51(); else startTuto41(); }; }
   document.addEventListener('keydown', e => { const o = $('#tuto41'); if (!o || !o.classList.contains('on')) return;
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); endTuto41(false); }

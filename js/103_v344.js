@@ -23,10 +23,10 @@ const profil344 = () => { const m = typeof MODE337 !== 'undefined' ? MODE337.get
 async function firstBar344() {
   if (typeof openBarcode !== 'function') return addManual();
   if (kid344() && typeof openRafale27 === 'function') { // V3.67 : moins de 18 ans, directement le scan en série (un seul livre = sa fiche)
-    try { if (!cases.length) { const c = await newCase(t344('Ma bibliothèque'), 4); curCase = c.id; } } catch (e) { console.warn('ScaniBook premier meuble', e); }
+    try { if (!cases.length) { const c = await newCase(t344('Ma bibliothèque'), 4); curCase = c.id; } } catch (e) { console.warn('LibraID premier meuble', e); }
     return openRafale27({solo: true}); }
   openBarcode(async code => {
-    try { if (!cases.length && typeof newCase === 'function') { const c = await newCase(t344('Ma bibliothèque'), 4); curCase = c.id; } } catch (e) { console.warn('ScaniBook premier meuble', e); }
+    try { if (!cases.length && typeof newCase === 'function') { const c = await newCase(t344('Ma bibliothèque'), 4); curCase = c.id; } } catch (e) { console.warn('LibraID premier meuble', e); }
     return typeof newFromIsbn73 === 'function' ? newFromIsbn73(code) : newFromIsbn(code);
   });
 }
@@ -45,7 +45,7 @@ function askKey344(next) {
     if (typeof openRafale27 === 'function') openRafale27(); return; }
   if (VENTE379) return code400(next);   // V4.0 : édition vendue
   openModal(`<div class="dhead"><h3>${esc(t344('Photo d’étagère : une clé IA à ajouter'))}</h3><button class="x" data-close>×</button></div><div class="mbody k344">
-    <p>${esc(t344('Pour reconnaître toute une rangée de tranches sur une photo, ScaniBook utilise une intelligence artificielle (Google Gemini ou Claude) avec votre propre clé. Tout le reste fonctionne sans clé : codes-barres, ISBN, saisie, lectures, prêts.'))}</p>
+    <p>${esc(t344('Pour reconnaître toute une rangée de tranches sur une photo, LibraID utilise une intelligence artificielle (Google Gemini ou Claude) avec votre propre clé. Tout le reste fonctionne sans clé : codes-barres, ISBN, saisie, lectures, prêts.'))}</p>
     <label class="l" for="k344">${esc(t344('Collez votre clé (Gemini ou Claude)'))}</label>
     <input class="fld" id="k344" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AQ.…  /  AIza…  /  sk-ant-…">
     <p class="hint" id="k344m" aria-live="polite">${esc(t344('Clé Gemini : aistudio.google.com › « Get API key ». En Europe, Google demande d’activer la facturation. La clé reste sur cet appareil.'))}</p>

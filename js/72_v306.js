@@ -8,7 +8,7 @@
      0 : texte complet  « Couvertures 9/120 · 3 trouvée(s) »
      1 : sans le détail « Couvertures 9/120 »
      2 : compacte       « ◌ 9/120 » (ou « ✓ 3 » quand c'est fini)
-     Si même la forme compacte ne tient pas, le nom ScaniBook se cache (le
+     Si même la forme compacte ne tient pas, le nom LibraID se cache (le
      logo reste) le temps du travail, et la pastille reprend le texte le plus
      long qui tient ; en dernier recours, espaces resserrés et « … ».
    Toucher la pastille raccourcie affiche le texte complet.
@@ -97,7 +97,7 @@ if (typeof themes51 === 'function') {
     if (th && !th.topics.some(p => p.k306)) th.topics.push({k306: true, v: ['3.06'], t: 'La pastille d’avancement (en haut)', s: 'Recherche de couvertures, fiches, IA en cours',
       kw: 'pastille avancement en cours haut entete couvertures fiches web ia tranches compteur tronque coupe iphone',
       steps: [
-        {x: 'Quand ScaniBook travaille en arrière-plan (couvertures, fiches, recherche web, lecture des tranches par l’IA), une pastille dorée en haut indique l’avancement, par exemple « Couvertures 9/120 · 3 trouvée(s) ».',
+        {x: 'Quand LibraID travaille en arrière-plan (couvertures, fiches, recherche web, lecture des tranches par l’IA), une pastille dorée en haut indique l’avancement, par exemple « Couvertures 9/120 · 3 trouvée(s) ».',
           prep: () => { if (!BGJ306.full) { bgPill(`<span class="spin"></span> ${T28('Couvertures')} 9/120 · 3 ${T28('trouvée(s)')}`); BGJ306.demo = true; setTimeout(() => { if (BGJ306.demo) { BGJ306.demo = false; bgPill(''); } }, 9000); } }, sel: '#bgJob'},
         {x: 'Sur un petit écran, elle se raccourcit pour que l’en-tête tienne toujours (« Couvertures 9/120 », puis seulement « 9/120 »). Touchez-la pour lire le message complet.', sel: '#bgJob'}]});
     return T;

@@ -46,5 +46,5 @@ function ownTilt59(img, Q) {
 }
 (() => {
   const prev = autoQuad;
-  autoQuad = function (img, B, tHint = null) { const r = prev(img, B, tHint); try { const o = ownTilt59(img, r.quad); if (o) return o; } catch (e) { console.warn('ScaniBook V2.59 redressement', e); } return r; };
+  autoQuad = function (img, B, tHint = null) { const r = prev(img, B, tHint); try { const o = ownTilt59(img, r.quad); if (o) return o; } catch (e) { console.warn('LibraID V2.59 redressement', e); } return r; };
 })();

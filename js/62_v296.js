@@ -46,7 +46,7 @@ function banner96() {
 async function saveFirst96() { // enregistre les modifications en cours sans fermer la fiche (V2.89)
   if (!bookDirty) return true;
   const s = $('#drawer #bSave'); if (!s || typeof s.onclick !== 'function') return false;
-  K89.keep = true; K89.skipped = false; try { await s.onclick.call(s); } catch (e) { console.warn('ScaniBook V2.96', e); } finally { K89.keep = false; }
+  K89.keep = true; K89.skipped = false; try { await s.onclick.call(s); } catch (e) { console.warn('LibraID V2.96', e); } finally { K89.keep = false; }
   return !bookDirty;
 }
 async function act96(k) {

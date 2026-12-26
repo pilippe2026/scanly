@@ -137,7 +137,7 @@ const key92 = b => [partage379(), b.id, b.updatedAt || '', imgKey360(b, 'cover')
 function image92(b) {
   if (!b) return Promise.resolve(null);
   const k = key92(b), c = R92.cache.get(b.id); if (c && c.key === k) return c.p;
-  const p = render92(b).catch(e => { console.warn('ScaniBook V2.92 image 3D', e); return null; });
+  const p = render92(b).catch(e => { console.warn('LibraID V2.92 image 3D', e); return null; });
   R92.cache.set(b.id, {key: k, p}); if (R92.cache.size > 12) R92.cache.delete(R92.cache.keys().next().value);
   return p;
 }
@@ -187,7 +187,7 @@ const win92 = openReco85;
 openReco85 = function (b, force) {
   if (!force && R92.direct) return quick92(b);
   const r = win92.apply(this, arguments);
-  try { extendWin92(b); } catch (e) { console.warn('ScaniBook V2.92 fenêtre', e); }
+  try { extendWin92(b); } catch (e) { console.warn('LibraID V2.92 fenêtre', e); }
   return r;
 };
 /* la fenêtre V2.85 reçoit : aperçu 3D, image jointe au partage, envoi direct, petit mot retenu */
@@ -239,7 +239,7 @@ function fiche92(b) {
 }
 {
   ficheApres(function (idOrBook, isNew) {
-  try { const b = isNew ? null : books.find(x => x.id === (idOrBook && idOrBook.id || idOrBook)); if (b) fiche92(b); } catch (e) { console.warn('ScaniBook V2.92 fiche', e); }
+  try { const b = isNew ? null : books.find(x => x.id === (idOrBook && idOrBook.id || idOrBook)); if (b) fiche92(b); } catch (e) { console.warn('LibraID V2.92 fiche', e); }
 }); }
 if (typeof TOOLS58 !== 'undefined' && !TOOLS58.notice.includes('#bReco92')) TOOLS58.notice.push('#bReco92');
 if (typeof NOTICE78 !== 'undefined' && !NOTICE78.includes('#bReco92')) NOTICE78.push('#bReco92');

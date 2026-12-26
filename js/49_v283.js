@@ -116,7 +116,7 @@ if (typeof themes51 === 'function') {
         steps: [{x: 'Dans « À vérifier », deux fiches sont des doublons quand la tranche lue dit la même chose : même titre (ou même série et même tome) et même auteur. Un ISBN identique ne suffit plus : deux tomes différents au même ISBN reçoivent l’alerte « ISBN partagé à vérifier ».'},
           {x: 'Touchez la couverture d’un doublon : sa fiche s’ouvre avec un bandeau « Doublon 1 / 2 ». « Suivant › » et « ‹ Précédent » passent aux autres fiches du même groupe pour comparer ; « ✓ Garder celle-ci » met les autres à la corbeille (↶ annule).'}]});
       T[0].topics.push({k83: true, t: 'Écran d’ouverture', s: 'Le temps de préparer la bibliothèque', v: ['2.83'], kw: 'ouverture lancement demarrage ecran vide animation chargement',
-        steps: [{x: 'À l’ouverture, un écran ScaniBook animé s’affiche le temps de préparer votre bibliothèque et son décor, puis s’efface : la pièce apparaît déjà prête, sans écran vide.'}]});
+        steps: [{x: 'À l’ouverture, un écran LibraID animé s’affiche le temps de préparer votre bibliothèque et son décor, puis s’efface : la pièce apparaît déjà prête, sans écran vide.'}]});
     }
     return T;
   });

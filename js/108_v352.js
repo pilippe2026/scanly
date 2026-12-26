@@ -69,12 +69,12 @@ function origin352(body) {
   });
 }
 { const o = openSettings; openSettings = function () { const r = o.apply(this, arguments);
-  try { const body = document.querySelector('#mbox .mbody'); if (body) origin352(body); } catch (e) { console.warn('ScaniBook 3.52 paramètres', e); } return r; }; }
+  try { const body = document.querySelector('#mbox .mbody'); if (body) origin352(body); } catch (e) { console.warn('LibraID 3.52 paramètres', e); } return r; }; }
 
 /* ---------- 4. Menu « Plus » : icônes dorées au trait ---------- */
 const MORE352 = {mo341Sug: 'sug', mo325Wish: 'wish', mo325Dash: 'dash', mo325Rev: 'rev', mo325AI: 'ai', mo325Save: 'save', mo325Sync: 'sync', mo325Set: 'set', mo325Help: 'help'};
 function more352() { for (const [id, k] of Object.entries(MORE352)) { const si = document.querySelector(`#${id} .si`); if (si && !si.querySelector('.i352')) si.innerHTML = svg352(k); } }
-{ const o = openMore325; openMore325 = function () { const r = o.apply(this, arguments); try { more352(); } catch (e) { console.warn('ScaniBook 3.52 Plus', e); } return r; }; }
+{ const o = openMore325; openMore325 = function () { const r = o.apply(this, arguments); try { more352(); } catch (e) { console.warn('LibraID 3.52 Plus', e); } return r; }; }
 
 /* ---------- Styles ---------- */
 (function () {

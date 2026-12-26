@@ -103,12 +103,12 @@ function consent340(first) {
   const pin = hasPin340(), el = document.createElement('div'); el.id = 'age340'; el.className = 'a312';
   el.innerHTML = `<div class="a312-box age340" role="dialog" aria-modal="true" aria-labelledby="conT340">
     <p class="a312-t" id="conT340">${I424('family')} ${esc(t340('Un parent doit donner son accord'))}</p>
-    <p class="hint">${esc(t340('Avant 15 ans, un parent ou responsable légal accepte que ScaniBook garde la liste des livres de l’enfant et cherche leurs fiches en ligne.'))}</p>
+    <p class="hint">${esc(t340('Avant 15 ans, un parent ou responsable légal accepte que LibraID garde la liste des livres de l’enfant et cherche leurs fiches en ligne.'))}</p>
     <ul class="ul340"><li>${esc(t340('Les livres, lectures et photos restent sur cet appareil.'))}</li>
       <li>${esc(t340('Pour remplir les fiches, l’ISBN, le titre ou l’auteur sont envoyés à des bases de livres (BnF, Google Books, Open Library…), jamais le prénom.'))}</li>
       <li>${esc(t340('Pas d’intelligence artificielle, pas de publicité, pas de compte à créer.'))}</li>
       <li>${esc(t340('Synchronisation et partage seulement si vous les activez.'))}</li></ul>
-    <label class="chk340"><input type="checkbox" id="conOk340"> <span>${esc(t340('Je suis le parent ou le responsable légal et j’autorise mon enfant à utiliser ScaniBook.'))}</span></label>
+    <label class="chk340"><input type="checkbox" id="conOk340"> <span>${esc(t340('Je suis le parent ou le responsable légal et j’autorise mon enfant à utiliser LibraID.'))}</span></label>
     <label for="conA340">${esc(t340(pin ? 'Code parent' : 'Choisissez un code parent (4 à 6 chiffres)'))}</label>
     <input class="fld pin340" id="conA340" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="${pin ? 'off' : 'new-password'}">
     ${pin ? '' : `<label for="conB340">${esc(t340('Confirmer le code'))}</label><input class="fld pin340" id="conB340" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password">`}
@@ -270,7 +270,7 @@ async function draw340(year) {
     const yb = 1385 - 230; x.textAlign = 'left'; x.fillStyle = '#eef2f8'; x.font = '700 38px system-ui, sans-serif';
     x.fillText(`${ok.length} / ${R.length} ${t340(ok.length > 1 ? 'défis réussis' : 'défi réussi')}`, 80, yb);
     ok.slice(0, 8).forEach((r, i) => dessin424(x, r.d.ic, 80 + i * 78, yb + 32, 56, '#d9b45a'));
-    x.textAlign = 'right'; x.globalAlpha = .7; x.font = '700 34px Georgia, serif'; x.fillStyle = '#d9b45a'; x.fillText('ScaniBook', W - 80, H - 60); x.globalAlpha = 1;
+    x.textAlign = 'right'; x.globalAlpha = .7; x.font = '700 34px Georgia, serif'; x.fillStyle = '#d9b45a'; x.fillText('LibraID', W - 80, H - 60); x.globalAlpha = 1;
   };
   const out = () => new Promise(res => { try { cv.toBlob(bl => res(bl), 'image/jpeg', .88); } catch (e) { res(null); } });
   paint(false); let bl = await out();
@@ -283,7 +283,7 @@ async function card340(year) {
   openModal(`<div class="dhead"><h3>${I424('cam')} ${esc(t340('Ma carte de lecture'))}</h3><button class="x" data-close aria-label="${esc(t340('Fermer'))}">×</button></div><div class="mbody img304 card340"><p class="hint" id="cardMsg340">${esc(t340('Préparation de l’image…'))}</p><div class="img304w"><span class="spin304"></span></div></div>`, 'sm');
   try {
     const blob = await draw340(year); if (!blob) throw new Error('canvas');
-    const name = `scanibook_lectures_${year}.jpg`, file = new File([blob], name, {type: 'image/jpeg'});
+    const name = `libraid_lectures_${year}.jpg`, file = new File([blob], name, {type: 'image/jpeg'});
     if (CARD340.url) URL.revokeObjectURL(CARD340.url); CARD340.url = URL.createObjectURL(blob);
     const body = $('#mbox .card340'); if (!body || !$('#modal').classList.contains('on')) return;
     const canShare = !!(navigator.share && navigator.canShare && navigator.canShare({files: [file]}));

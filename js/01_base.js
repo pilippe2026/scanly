@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '4.25';
+const VERSION = '4.26';
 /* V3.61 : journal des erreurs, gardé sur cet appareil seulement (jamais envoyé ni synchronisé), lu dans Paramètres › Aide et à propos
    (js/112_v361.js). Placé ici pour noter aussi les erreurs du démarrage. Les clés et jetons sont masqués avant d'être écrits. */
 const LOG361 = {KEY: 'scanly_journal361', MAX: 60, list: null, busy: false,
@@ -26,7 +26,7 @@ const LOG361 = {KEY: 'scanly_journal361', MAX: 60, list: null, busy: false,
 addEventListener('error', e => { if (e.message) LOG361.add('erreur', e.error || e.message, e.error ? '' : String(e.filename || '').split('/').pop() + ':' + e.lineno); });
 addEventListener('unhandledrejection', e => { const r = e.reason; if (r && r.name === 'AbortError') return; LOG361.add('erreur', r || 'Promesse refusée'); });
 // erreurs déjà rattrapées par l'application (« SCANIBOOK … » dans la console) : notées comme avertissements
-{ const w = console.warn; console.warn = function (...a) { try { if (/^ScaniBook/.test(String(a[0]))) { const er = a.find(x => x instanceof Error); LOG361.add('avertissement', a.map(x => x instanceof Error ? x.message : typeof x === 'object' ? '' : String(x)).filter(Boolean).join(' '), er && er.stack ? String(er.stack).split('\n').filter(l => /:\d+:\d+/.test(l)).slice(0, 3).map(l => l.trim().replace(/https?:\/\/[^\s()]*\//g, '')).join(' < ') : ''); } } catch (e) {} return w.apply(console, a); }; }
+{ const w = console.warn; console.warn = function (...a) { try { if (/^LibraID/.test(String(a[0]))) { const er = a.find(x => x instanceof Error); LOG361.add('avertissement', a.map(x => x instanceof Error ? x.message : typeof x === 'object' ? '' : String(x)).filter(Boolean).join(' '), er && er.stack ? String(er.stack).split('\n').filter(l => /:\d+:\d+/.test(l)).slice(0, 3).map(l => l.trim().replace(/https?:\/\/[^\s()]*\//g, '')).join(' < ') : ''); } } catch (e) {} return w.apply(console, a); }; }
 /* V3.25 : politique de sécurité (CSP, index.html) : plus d'attribut onerror="…" dans le HTML produit.
    <img data-oe="rm"> disparaît si l'image ne charge pas ; <img data-oe="ph" data-ph="…"> est remplacée par son HTML de secours. */
 document.addEventListener('error', e => { const t = e.target; if (!t || t.tagName !== 'IMG' || !t.dataset) return;
@@ -407,7 +407,7 @@ const DB = {
   async loadImgs(hs) { const need = [...hs].filter(h => !IMG74.blob.has(h) && !IMGCACHE.has(h)); if (!need.length) return;
     const recs = []; await this.tx('imgs', 'readonly', t => { const s = t.objectStore('imgs'); need.forEach(h => { const q = s.get(h); q.onsuccess = () => q.result && recs.push(q.result); }); });
     recs.forEach(r => { if (r.blob instanceof Blob) { IMG74.blob.set(r.h, r.blob); IMG74.head.set(r.h, r.head); } else if (typeof r.data === 'string') { IMGCACHE.set(r.h, r.data); HASHOF.set(r.data, r.h); } else return; IMG74.stored.add(r.h); });
-    need.filter(h => !IMG74.stored.has(h)).forEach(h => console.warn('ScaniBook : image introuvable', h)); },
+    need.filter(h => !IMG74.stored.has(h)).forEach(h => console.warn('LibraID : image introuvable', h)); },
   async resolve(list) { const hs = collectRefs(list, new Set()); if (!hs.size) return list; await this.loadImgs(hs); return internImgs(list); },
   allRaw(st) { return this.run(st, 'readonly', s => s.getAll()); },
   async all(st) { const L = await this.allRaw(st); return IMG_STORES.includes(st) ? this.resolve(L) : L; },
@@ -883,6 +883,6 @@ function registerSW30() {
   }).catch(() => {});
   sw.addEventListener('controllerchange', () => { if (!hadCtrl || reloaded) return; reloaded = true;
     const busy = document.querySelector('#modal.on, #drawer.on') || document.activeElement?.matches?.('input,textarea,select');
-    if (busy) { toast('Nouvelle version de ScaniBook prête : fermez et rouvrez l\'app pour l\'utiliser', 8000); return; }
+    if (busy) { toast('Nouvelle version de LibraID prête : fermez et rouvrez l\'app pour l\'utiliser', 8000); return; }
     location.reload(); });
 }

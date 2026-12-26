@@ -140,8 +140,8 @@ function reorg78() {
 
 {
   ficheApres(function () {
-  try { reorg78(); } catch (e) { console.warn('ScaniBook V2.78 fiche', e); }
-    try { hint78(); } catch (e) { console.warn('ScaniBook V2.78 aide livre', e); }
+  try { reorg78(); } catch (e) { console.warn('LibraID V2.78 fiche', e); }
+    try { hint78(); } catch (e) { console.warn('LibraID V2.78 aide livre', e); }
 }); }
 
 /* ---------- Styles ---------- */
