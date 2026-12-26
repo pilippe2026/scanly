@@ -204,4 +204,4 @@ if (typeof sujet51 === 'function') sujet51('read', {k433: true, v: ['4.33'], t: 
     {x: '« Voir le verso » : votre humeur en un mot et vos trois citations préférées. Cinq étoiles, et le livre devient « Adoré ».'},
     {x: '« Partager la carte » prépare une image carrée ou une story. Ni prêt, ni provenance, ni nom de personne n’y figurent, et vous pouvez retirer votre avis.'}]});
 if (typeof visite41 === 'function') visite41(function (S) {
-  const s = S.find(x => x && x.s327); if (s && !s.s433) { s.s433 = true; s.x = (s.x || '') + ' ' + t433('Chaque livre a aussi sa carte d’identité, à ouvrir depuis sa fiche.'); } return S; });
+  const s = S.find(x => x && x.s327); if (s && !s.s433) { s.s433 = true; s.x = (s.x || '') + ' Chaque livre a aussi sa carte d’identité, à ouvrir depuis sa fiche.';   /* texte français entier : c’est la clé de traduction */ } return S; });
