@@ -91,13 +91,13 @@ function fam345(y) {
 }
 function famHTML345(y) {
   const F = fam345(y); if (!F) return '';
-  const q = Math.min(100, Math.round(F.total / F.target * 100)), av = r => (typeof FAM339 !== 'undefined' ? FAM339.av(r) : '👤');
+  const q = Math.min(100, Math.round(F.total / F.target * 100)), av = r => (typeof FAM339 !== 'undefined' ? avH339(r) : '');
   return `<div class="fam345" id="fam345">
     <div class="dfc340${F.ok ? ' ok' : ''}" data-df340="fam"><span class="dfi340" aria-hidden="true">👨‍👩‍👧</span>
       <span class="dft340"><b>${esc(t345('Défi familial'))}</b><small>${esc(t345('Lire'))} ${F.target} ${esc(t345('livres ensemble cette année'))}</small>
       <span class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="${F.target}" aria-valuenow="${Math.min(F.total, F.target)}" aria-label="${esc(t345('Défi familial'))}"><i style="width:${q}%"></i></span>
       <small class="dfn340">${F.ok ? '✓ ' + esc(t345('Réussi')) : `${F.total} / ${F.target}`}</small>
-      <span class="famr345">${F.rows.map(x => `<span class="fr345" title="${esc(x.r)}"><span aria-hidden="true">${esc(av(x.r))}</span> <span data-no-i18n>${esc(x.r)}</span> <b>${x.n}</b></span>`).join('')}</span></span></div>
+      <span class="famr345">${F.rows.map(x => `<span class="fr345" title="${esc(x.r)}">${av(x.r)} <span data-no-i18n>${esc(x.r)}</span> <b>${x.n}</b></span>`).join('')}</span></span></div>
     <div class="dfc340${F.okS ? ' ok' : ''}" data-df340="famS"><span class="dfi340" aria-hidden="true">🤝</span>
       <span class="dft340"><b>${esc(t345('Lecture partagée'))}</b><small>${esc(t345('Un même livre lu par au moins deux lecteurs'))}</small>
       <small class="dfn340">${F.okS ? '✓ ' + esc(t345('Réussi')) + ` (${F.shared})` : '0 / 1'}</small></span></div></div>`;
