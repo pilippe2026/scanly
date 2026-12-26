@@ -102,7 +102,7 @@ if (typeof sujet51 === 'function') {
       {x: 'Un écran encore vide montre une étagère dessinée et un seul bouton : la chose à faire pour le remplir.', sel: ['.vide425', '#viewSeg']}]});
 }
 if (typeof visite41 === 'function') visite41(function (S) {
-  const s = IS_TOUCH && BARS425.mq.matches && S.find(x => x && x.sel === '#caseBar');
+  const s = IS_TOUCH && BARS425.mq.matches && S.find(x => x && x.sel === '#themeBar');
   if (s && !s.s425) { s.s425 = true; s.x = T28(s.x) + ' ' + t425('Ces boutons s’effacent au bout de quelques secondes : touchez la pièce pour les revoir.'); }
   return S;
 });
