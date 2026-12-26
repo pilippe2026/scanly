@@ -63,7 +63,7 @@ document.addEventListener('click', async e => {
     setPerso419(b, P, {rating: +a.rating || +b.rating || 0, quotes338: [...(a.quotes338 || []), ...(b.quotes338 || [])], reads338: [...(a.reads338 || []), ...(b.reads338 || [])].sort(triLu419)});
     b.rating = 0; delete b.quotes338; delete b.reads338; b.updatedAt = Date.now(); });
   await DB.putMany('books', L); refam339(); try { renderAll(); } catch (er) {}
-  toast(`${FAM339.av(P)} ${L.length} ${t419(L.length > 1 ? 'livres' : 'livre')} : ${t419('notes et citations rendues à')} ${P}`, 3500);
+  toast(`${L.length} ${t419(L.length > 1 ? 'livres' : 'livre')} : ${t419('notes et citations rendues à')} ${P}`, 3500);
 });
 
 /* ---------- 3. Ménage des photos en ligne ---------- */
