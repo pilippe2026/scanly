@@ -19,7 +19,7 @@ if (typeof themes51 === 'function') {
       th.topics.push({k309: true, v: ['3.09'], t: 'Ouverture rapide, même hors ligne', s: 'L’application démarre depuis votre appareil',
         kw: 'rapide lent ouverture demarrage hors ligne reseau 4g leger poids mise a jour cache version',
         steps: [
-          {x: 'SCANIBOOK s’ouvre directement depuis votre appareil, sans attendre Internet : l’ouverture est plus rapide, surtout en 4G faible ou sans réseau.'},
+          {x: 'ScaniBook s’ouvre directement depuis votre appareil, sans attendre Internet : l’ouverture est plus rapide, surtout en 4G faible ou sans réseau.'},
           {x: 'Quand une nouvelle version est publiée, elle se télécharge en arrière-plan ; l’application se recharge d’elle-même au retour (ou vous propose de la rouvrir si une fiche est ouverte).'},
           {x: 'Les images des univers ne sont téléchargées qu’une fois, quand vous les utilisez. Votre version est indiquée en haut des Paramètres.',
             prep: async () => { if (typeof settings51 === 'function') await settings51('#pLanguage'); }, sel: ['#pLanguage']}]});

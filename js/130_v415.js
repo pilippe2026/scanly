@@ -152,7 +152,7 @@ function edges415(img, M) {
   const mid = (Q, i, j) => (Q[i][0] + Q[j][0]) / 2, wd = Q => (mid(Q, 1, 2) - mid(Q, 0, 3)), old = new Map();
   M.forEach(s => { if (s.spineQ) return; old.set(s, s.Q);
     try { const a = grow415(img, s.Q), b = s.Q0 && s.Q0 !== s.Q ? grow415(img, s.Q0) : null; const g = b && b.score > a.score + .12 ? b : a, fine = size363(s.Q).wr < 34;   // tranche de quelques pixels : la couleur du bord est mêlée à celle du voisin, il faut un gain net
-      if (g.moved && g.score > g.score0 + (fine ? G415.fine : .05)) s.Q = g.quad; else if (g === b && !fine) s.Q = b.quad; } catch (e) { console.warn('SCANIBOOK V4.15 bords', e); } });
+      if (g.moved && g.score > g.score0 + (fine ? G415.fine : .05)) s.Q = g.quad; else if (g === b && !fine) s.Q = b.quad; } catch (e) { console.warn('ScaniBook V4.15 bords', e); } });
   for (const row of new Set(M.map(s => s.row))) { const L = M.filter(s => s.row === row && !s.spineQ).sort((p, q) => mid(old.get(p), 0, 2) - mid(old.get(q), 0, 2));
     for (let i = 1; i < L.length; i++) { const p = L[i - 1], q = L[i], over = Math.min(mid(p.Q, 1, 2), mid(q.Q, 1, 2)) - Math.max(mid(q.Q, 0, 3), mid(p.Q, 0, 3)); if (over < .2 * Math.min(wd(old.get(p)), wd(old.get(q)))) continue;
       const po = old.get(p), qo = old.get(q); if (mid(p.Q, 1, 2) > mid(po, 1, 2)) p.Q = [p.Q[0], po[1], po[2], p.Q[3]]; if (mid(q.Q, 0, 3) < mid(qo, 0, 3)) q.Q = [qo[0], q.Q[1], q.Q[2], qo[3]]; } }

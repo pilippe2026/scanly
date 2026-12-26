@@ -151,7 +151,7 @@ addDetected = async function () {
         tr.classList.add('m93'); });
       $('#review table')?.addEventListener('input', e => { const tr = e.target.closest('tr.m93'); if (tr && e.target.dataset.k === '_sel') { const d = detected[+tr.dataset.i]; if (d) d._pick93 = e.target.checked; } });
       const rc = $('#rCase'); if (rc) rc.addEventListener('change', () => { setTimeout(() => renderReview(), 0); });
-    } catch (e) { console.warn('SCANIBOOK V2.93 tableau', e); }
+    } catch (e) { console.warn('ScaniBook V2.93 tableau', e); }
     return r;
   }; }
 

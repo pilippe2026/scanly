@@ -124,7 +124,7 @@ async function syncPush(force = false) {
     await gh('/git/refs/heads/' + SY.branch, 'PATCH', {sha: cm.sha, force: false});
     if (typeof menageFait419 === 'function') menageFait419();
     SY.last = {sha: cm.sha, date, device: SY.device}; done359(rev); // V3.59 : une modification faite après l'instantané reste à envoyer
-    syncMsg(`Envoyé : ${books.filter(b => !b.wish).length} livres, ${todo.length} nouvelle(s) image(s)`); toast('☁ Bibliothèque envoyée', 2500);
+    syncMsg(`Envoyé : ${books.filter(b => !b.wish).length} livres, ${todo.length} nouvelle(s) image(s)`); toast('☁︎ Bibliothèque envoyée', 2500);
   } catch (e) { fail417(e); }
   SHA359.clear(); SY.busy = false; syncPill(); renderSyncInfo();
 }
@@ -142,7 +142,7 @@ async function syncPull(h) {
     if (!res.ok) { SHA359.clear(); SY.busy = false; syncPill(); return; }
     SY.last = {sha: h.sha, date: h.date, device: h.device};
     if (res.edited) { SY.dirty = true; pushLater359(); } else done359(res.rev);
-    syncMsg(`Récupéré : ${books.filter(b => !b.wish).length} livres (envoyés depuis ${esc(h.device)})`); toast(`☁ Bibliothèque récupérée depuis ${h.device}`, 3500);
+    syncMsg(`Récupéré : ${books.filter(b => !b.wish).length} livres (envoyés depuis ${esc(h.device)})`); toast(`☁︎ Bibliothèque récupérée depuis ${h.device}`, 3500);
   } catch (e) { fail417(e); }
   SHA359.clear(); SY.busy = false; syncPill(); renderSyncInfo();
 }
@@ -267,7 +267,7 @@ async function syncMerge(h) {
     if (st.fromRemote) parts.push(T28(`${st.fromRemote} modification(s) reçue(s)`));
     if (st.delLocal + st.delRemote) parts.push(T28(`${st.delLocal + st.delRemote} suppression(s)`));
     if (st.conflicts) parts.push(T28(`${st.conflicts} champ(s) changé(s) des deux côtés : valeur de cet appareil gardée`));
-    toast('☁ ' + T28('Versions fusionnées') + (parts.length ? ' : ' + parts.join(' · ') : ''), 6000);
+    toast('☁︎ ' + T28('Versions fusionnées') + (parts.length ? ' : ' + parts.join(' · ') : ''), 6000);
   } catch (e) { fail417(e); }
   SHA359.clear(); SY.busy = false; syncPill(); renderSyncInfo();
   if (ok) { SY.dirty = true; await syncPush(); } // la fusion part tout de suite ; si un autre appareil a encore envoyé entre-temps, on fusionne de nouveau (V3.59)
@@ -304,12 +304,12 @@ async function syncBoot() {
   SY.dirty = true; pushLater359(); return r; }; });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SY.dirty && syncOn() && SY.auto && !SY.busy) { clearTimeout(SY.timer); syncPush(); } });
 function renderSyncInfo() { const el = $('#syInfo'); if (!el) return; const L = SY.last;
-  el.innerHTML = !syncOn() ? 'Non configurée.' : `${SY.private === false ? '<b style="color:var(--ko)">⚠ Ce dépôt est PUBLIC : rendez-le privé (Settings › General › Change visibility).</b><br>' : ''}Cet appareil : <b>${esc(SY.device)}</b> · ${L ? `dernière synchro le ${new Date(L.date).toLocaleString('fr-FR')} (${esc(L.device)})` : 'jamais synchronisé'}${SY.dirty ? ' · <b>modifications à envoyer</b>' : ''}${merge311Info()}${tokenWarn26()}${typeof info362 === 'function' ? info362() : ''}`; }
+  el.innerHTML = !syncOn() ? 'Non configurée.' : `${SY.private === false ? '<b style="color:var(--ko)">⚠︎ Ce dépôt est PUBLIC : rendez-le privé (Settings › General › Change visibility).</b><br>' : ''}Cet appareil : <b>${esc(SY.device)}</b> · ${L ? `dernière synchro le ${new Date(L.date).toLocaleString('fr-FR')} (${esc(L.device)})` : 'jamais synchronisé'}${SY.dirty ? ' · <b>modifications à envoyer</b>' : ''}${merge311Info()}${tokenWarn26()}${typeof info362 === 'function' ? info362() : ''}`; }
 /* V3.11 : dernière fusion automatique */
 function merge311Info() { let m = SY.merge311; if (!m) try { m = JSON.parse(localStorage.getItem('scanly_merge311') || 'null'); } catch (e) { m = null; } if (!m) return '';
   return `<br>${T28('Dernière fusion automatique')} : ${new Date(m.date).toLocaleString('fr-FR')} (${esc(m.device)}) · ${m.conflicts ? `<b>${m.conflicts}</b> ${T28('champ(s) changé(s) des deux côtés, valeur de cet appareil gardée')}` : T28('aucun conflit')}`; }
 /* V2.26 : un jeton « classique » (ghp_…) donne accès à TOUS les dépôts du compte : on le signale */
-const tokenWarn26 = () => /^gh[ops]_/.test(SY.token) ? '<br><b style="color:var(--ko)">⚠ Jeton « classique » : il donne accès à tous vos dépôts. Remplacez-le par un jeton « Fine-grained » limité au dépôt de données.</b>' : '';
+const tokenWarn26 = () => /^gh[ops]_/.test(SY.token) ? '<br><b style="color:var(--ko)">⚠︎ Jeton « classique » : il donne accès à tous vos dépôts. Remplacez-le par un jeton « Fine-grained » limité au dépôt de données.</b>' : '';
 function bindSyncSettings() {
   if (!$('#syOwner')) return; renderSyncInfo(); const pane = () => { if (typeof pane346 === 'function') pane346(); if (typeof pane419 === 'function') pane419(); }; pane(); // V3.46 : QR code
   const save = () => { localStorage.setItem('scanly_gh_owner', $('#syOwner').value.trim()); localStorage.setItem('scanly_gh_repo', $('#syRepo').value.trim() || 'scanly-data');
@@ -318,7 +318,7 @@ function bindSyncSettings() {
   ['#syOwner', '#syRepo', '#syToken', '#syDev', '#syAuto'].forEach(s => $(s).onchange = save);
   $('#syTest').onclick = async () => { save(); syncMsg('<span class="spin"></span> Test…'); try { const h = await headInfo();
       syncMsg(`✔ Connexion réussie au dépôt ${SY.private ? 'privé' : '<b style="color:var(--ko)">PUBLIC</b>'} « ${esc(SY.repo)} ». ${h.hasData ? `Une bibliothèque y est déjà stockée (envoyée depuis ${esc(h.device)} le ${new Date(h.date).toLocaleString('fr-FR')}).` : 'Aucune bibliothèque stockée pour l\'instant.'}${tokenWarn26()}`); renderSyncInfo(); }
-    catch (e) { syncMsg('⚠ ' + esc(e.message)); } };
+    catch (e) { syncMsg('⚠︎ ' + esc(e.message)); } };
   $('#syPush').onclick = () => { save(); syncPush(true); }; $('#syPull').onclick = async () => { save(); if (books.length && !await ask312('Remplacer la bibliothèque de cet appareil par celle stockée sur GitHub ?')) return; syncPull(); };
   $('#syOff').onclick = () => { if (!confirm('Déconnecter cet appareil de la synchronisation ? (les données restent sur l\'appareil et sur GitHub)')) return;
     ['scanly_gh_token', 'scanly_sync_last'].forEach(k => localStorage.removeItem(k)); $('#syToken').value = ''; syncPill(); renderSyncInfo(); syncMsg('Synchronisation désactivée sur cet appareil.'); pane(); };

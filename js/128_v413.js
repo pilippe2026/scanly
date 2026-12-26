@@ -15,13 +15,13 @@ function row413(b, late, info, btns) {
 }
 function body413() {
   const P = books.filter(isLoaned).sort(byDue413(b => b.loanDue)), E = books.filter(libOn338).sort(byDue413(b => b.lib338.due));
-  const when = (late, d) => d ? ` · ${late ? '⚠️ ' + T28('en retard depuis le') : T28('à rendre le')} ${esc(fmtD(d))}` : '';
+  const when = (late, d) => d ? ` · ${late ? '⚠︎ ' + T28('en retard depuis le') : T28('à rendre le')} ${esc(fmtD(d))}` : '';
   const pr = P.map(b => { const late = isLate(b); return row413(b, late, `<span data-no-i18n>${esc(b.loanTo || '?')}</span>${when(late, b.loanDue)}`,
     `<button type="button" class="btn ${late ? 'g' : 's'} sm" data-l29rem="${esc(b.id)}">${T28('Relancer')}</button><button type="button" class="btn s sm" data-l29ret="${esc(b.id)}">✓ ${T28('Rendu')}</button>`); }).join('');
   const em = E.map(b => { const late = libLate338(b); return row413(b, late, `<span data-no-i18n>${esc(b.lib338.n || T28('Médiathèque'))}</span>${when(late, b.lib338.due)}`,
     `<button type="button" class="btn ${late ? 'g' : 's'} sm" data-libret338="${esc(b.id)}">✓ ${T28('Rendu')}</button><button type="button" class="btn s sm" data-libext338="${esc(b.id)}">＋3 ${T28('sem.')}</button>`); }).join('');
   return `<section id="pret413"><h4>${T28('Livres prêtés')} <span class="badge">${P.length}</span></h4>${pr || `<p class="hint">${T28('Aucun livre prêté. Pour prêter un livre : ouvrez sa fiche et renseignez « Prêté à ».')}</p>`}</section>
-    <section id="emp413"><h4>🏛️ ${T28('Emprunts en médiathèque')} <span class="badge">${E.length}</span></h4>${em || `<p class="hint">${T28('Notez ici les livres empruntés : ils entrent dans vos lectures sans être rangés dans vos meubles.')}</p>`}
+    <section id="emp413"><h4>${I424('library')} ${T28('Emprunts en médiathèque')} <span class="badge">${E.length}</span></h4>${em || `<p class="hint">${T28('Notez ici les livres empruntés : ils entrent dans vos lectures sans être rangés dans vos meubles.')}</p>`}
       <button type="button" class="btn s" id="libNew413">＋ ${T28('Nouvel emprunt')}</button></section>`;
 }
 function openLoans29() {
@@ -31,7 +31,7 @@ document.addEventListener('click', async e => {
   const t = e.target && e.target.closest ? e.target : null; if (!t || !t.closest('#loans413')) return;
   const id = k => { const el = t.closest(`[data-${k}]`); return el && books.find(x => x.id === el.dataset[k]); };
   /* la fenêtre reste ouverte à la même hauteur : on rend souvent plusieurs livres à la suite */
-  const done = async (b, msg) => { await saveBook(b); try { renderAll(); } catch (er) { console.warn('SCANIBOOK V4.13', er); }
+  const done = async (b, msg) => { await saveBook(b); try { renderAll(); } catch (er) { console.warn('ScaniBook V4.13', er); }
     if ($('#v-reads')?.classList.contains('on')) reads327();
     const m = $('#loans413'); if (m) m.innerHTML = body413(); toast(msg, 2500); };
   let b;
@@ -48,7 +48,7 @@ document.addEventListener('click', async e => {
   st.textContent = `#loans413 h4{margin:0 0 4px;font-size:1rem}#loans413 section+section{margin-top:22px}#loans413 .loan29{gap:8px}
 #loans413 .lo413{flex:1;min-width:0;display:flex;gap:12px;align-items:center;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 #loans413 .lc,#loans413 .lt{display:block}#loans413 .lt b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}#loans413 .lt small{display:block;font-size:.8125rem}
-#libNew413{margin-top:12px}#tabs29 button span{white-space:nowrap;font-size:min(.6563rem,3.3vw)}`;
+#libNew413{margin-top:12px}`;
   document.head.appendChild(st); }
 
 /* ---------- Aide « ? » ---------- */

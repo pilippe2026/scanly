@@ -47,8 +47,8 @@ function card338(livre) {
   const row = (k, v) => v ? `<div><dt>${t338(k)}</dt><dd data-no-i18n>${v}</dd></div>` : '';
   let h = '';
   if (libOn338(b) || (b.lib338 && b.lib338.ret)) { const L = b.lib338, late = libLate338(b);
-    h += `<div class="c338 lib338${late ? ' late338' : ''}"><b>🏛️ ${t338('Emprunté')}${L.n ? ' · <span data-no-i18n>' + esc(L.n) + '</span>' : ''}</b>
-      <small>${L.ret ? t338('Rendu le') + ' ' + esc(fmt327(L.ret)) : (late ? '⚠️ ' + t338('En retard : à rendre le') : t338('À rendre le')) + ' ' + esc(fmt327(L.due))}</small>
+    h += `<div class="c338 lib338${late ? ' late338' : ''}"><b>${I424('library')} ${t338('Emprunté')}${L.n ? ' · <span data-no-i18n>' + esc(L.n) + '</span>' : ''}</b>
+      <small>${L.ret ? t338('Rendu le') + ' ' + esc(fmt327(L.ret)) : (late ? '⚠︎ ' + t338('En retard : à rendre le') : t338('À rendre le')) + ' ' + esc(fmt327(L.due))}</small>
       ${L.ret ? '' : `<div class="btns"><button type="button" class="btn p sm" id="libRet338">✓ ${t338('Rendu')}</button><button type="button" class="btn s sm" id="libExt338">＋3 ${t338('semaines')}</button></div>`}</div>`; }
   if (!b.wish) {
     const s = st327(b), R = b.reads338 || [], n = timesRead338(b);
@@ -70,7 +70,7 @@ function card338(livre) {
   const E = b.ed338 || {};
   const ex = [row('Édition', esc(E.ed || '')), row('Traduction', E.trd ? esc(E.trd) : ''), row('Première édition', E.first ? '✓' : ''),
     row('Dédicace', esc(E.ded || '')), row('État', E.etat ? esc(t338(E.etat)) : ''), row('Provenance', esc(E.prov || '')), row('Prix payé', b.paid366 != null ? eur(b.paid366) : ''), row('Acheté le', b.bought366 ? esc(fmt327(b.bought366)) : '')].join('');
-  if (ex) h += `<div class="c338"><h4>📕 ${t338('Mon exemplaire')}</h4><dl class="rd327-info">${ex}</dl></div>`;
+  if (ex) h += `<div class="c338"><h4>${I424('tome')} ${t338('Mon exemplaire')}</h4><dl class="rd327-info">${ex}</dl></div>`;
   return h;
 }
 function fiche338(b, isNew) {
@@ -92,7 +92,7 @@ function form338(b, isNew) {
       <div><label class="l" for="eBought366">${t338('Acheté le')}</label><input class="fld" id="eBought366" type="date" max="${today()}" value="${esc(b.bought366 || '')}"></div></div>
     <div class="g2"><div><label class="l" for="eProv338">${t338('Provenance')}</label><input class="fld" id="eProv338" value="${esc(E.prov || '')}" placeholder="${t338('ex. Cadeau de Marie, bouquiniste…')}"></div>
       <div><label class="chk338"><input type="checkbox" id="eFirst338" ${E.first ? 'checked' : ''}> ${t338('Première édition / édition originale')}</label></div></div>
-    <div class="fsub20"><label class="chk338"><input type="checkbox" id="eLib338" ${L ? 'checked' : ''}> 🏛️ ${t338('Emprunté à une médiathèque (je ne le possède pas)')}</label>
+    <div class="fsub20"><label class="chk338"><input type="checkbox" id="eLib338" ${L ? 'checked' : ''}> ${I424('library')} ${t338('Emprunté à une médiathèque (je ne le possède pas)')}</label>
       <div class="g3" id="eLibF338" ${L ? '' : 'hidden'}><div><label class="l" for="eLibN338">${t338('Médiathèque')}</label><input class="fld" id="eLibN338" value="${esc(L ? L.n || '' : lastLib338())}" placeholder="${t338('Nom de la médiathèque')}"></div>
         <div><label class="l" for="eLibD338">${t338('Emprunté le')}</label><input class="fld" id="eLibD338" type="date" value="${esc(L ? L.d || '' : today())}"></div>
         <div><label class="l" for="eLibR338">${t338('À rendre le')}</label><input class="fld" id="eLibR338" type="date" value="${esc(L ? L.due || '' : addDays(today(), 21))}"></div></div>
@@ -113,7 +113,7 @@ function form338(b, isNew) {
 }
 const lastLib338 = () => localStorage.getItem('scanly_lib338') || '';
 ficheApres(function (idOrBook, isNew = false) {
-  try { fiche338(isNew ? idOrBook : books.find(x => x.id === idOrBook), isNew); } catch (e) { console.warn('SCANIBOOK V3.38 fiche', e); }
+  try { fiche338(isNew ? idOrBook : books.find(x => x.id === idOrBook), isNew); } catch (e) { console.warn('ScaniBook V3.38 fiche', e); }
 });
 document.addEventListener('click', async e => {
   const t = e.target && e.target.closest ? e.target : null; if (!t || !t.closest('#rd327 .c338')) return;
@@ -142,9 +142,9 @@ function reads338(v) {
   const ttl = b => `<b data-no-i18n>${esc(typeof dispTitle === 'function' ? dispTitle(b) : b.title)}</b><small data-no-i18n>${esc(b.author || '')}</small>`;
   /* V3.75 : seules les lectures choisies (rang posé) sont numérotées ; le reste de la pile se range dans « Ranger ma pile » (js/121_v375.js) */
   const P = pile338(), S = choisis375(P), top = S.length ? S : P.slice(0, 1), rest = P.slice(top.length), shown = S338.allPile ? top.slice(0, 200) : top.slice(0, 10);
-  const pile = `<section class="rv327-card" id="rvPal338"><h3>📚 ${t338('Pile à lire')} (${P.length})</h3>
-    ${P.length > 1 ? `<button type="button" class="btn p" id="rvRange375">☝️ ${vt345('Ranger ma pile', 'Ranger ma pile')}</button><p class="hint">${vt345('Touchez les couvertures dans l’ordre où vous voulez les lire.', 'Touche les couvertures dans l’ordre où tu veux les lire.')}</p>` : P.length ? '' : `<p class="hint">${t338('Aucun livre à lire.')}</p>`}
-    ${shown.map((b, i) => `${i ? '' : `<h4 class="next367h" id="next367">${vt345('Prochaine lecture', 'Ta prochaine lecture')}</h4>`}<div class="rv327-row pal338r${i ? '' : ' next367'}${S338.open === b.id ? ' open367' : ''}" data-id="${esc(b.id)}"><span class="n338">${i + 1}</span>${cov(b)}<div class="rv327-t" data-open327="${esc(b.id)}">${ttl(b)}<small>${b.volume ? `<span data-no-i18n>T${esc(b.volume)}</span>${b.addedAt ? ' · ' : ''}` : ''}${b.addedAt ? t338('attend depuis') + ' ' + ago338(b.addedAt) : ''}${libOn338(b) ? ' · 🏛️' : ''}</small></div>${S.length > 1 ? `<button type="button" class="hd367" data-hd367="${esc(b.id)}" aria-label="${t338('Déplacer dans la pile')} : ${esc(dispTitle(b))}" aria-expanded="${S338.open === b.id}">⠿</button>` : ''}
+  const pile = `<section class="rv327-card" id="rvPal338"><h3>${I424('books')} ${t338('Pile à lire')} (${P.length})</h3>
+    ${P.length > 1 ? `<button type="button" class="btn p" id="rvRange375">${I424('hand')} ${vt345('Ranger ma pile', 'Ranger ma pile')}</button><p class="hint">${vt345('Touchez les couvertures dans l’ordre où vous voulez les lire.', 'Touche les couvertures dans l’ordre où tu veux les lire.')}</p>` : P.length ? '' : `<p class="hint">${t338('Aucun livre à lire.')}</p>`}
+    ${shown.map((b, i) => `${i ? '' : `<h4 class="next367h" id="next367">${vt345('Prochaine lecture', 'Ta prochaine lecture')}</h4>`}<div class="rv327-row pal338r${i ? '' : ' next367'}${S338.open === b.id ? ' open367' : ''}" data-id="${esc(b.id)}"><span class="n338">${i + 1}</span>${cov(b)}<div class="rv327-t" data-open327="${esc(b.id)}">${ttl(b)}<small>${b.volume ? `<span data-no-i18n>T${esc(b.volume)}</span>${b.addedAt ? ' · ' : ''}` : ''}${b.addedAt ? t338('attend depuis') + ' ' + ago338(b.addedAt) : ''}${libOn338(b) ? ' · ' + I424('library') : ''}</small></div>${S.length > 1 ? `<button type="button" class="hd367" data-hd367="${esc(b.id)}" aria-label="${t338('Déplacer dans la pile')} : ${esc(dispTitle(b))}" aria-expanded="${S338.open === b.id}">⠿</button>` : ''}
       <div class="rv327-b"><button type="button" class="btn p sm" data-go338="${esc(b.id)}">▶ ${t338('Je commence')}</button></div></div>`).join('')}
     ${top.length > 10 ? `<button type="button" class="linkbtn20" id="rvPalAll338">${S338.allPile ? t338('Réduire') : t338('Tout afficher') + ' (' + top.length + ')'}</button>` : ''}
     ${rest.length ? `<h4 class="rest375h">${t338('Le reste de la pile')} (${rest.length})</h4><div class="rest375" data-range375 aria-hidden="true">${rest.slice(0, 12).map(b => coverHTML(b, 'cover')).join('')}${rest.length > 12 ? `<span>+${rest.length - 12}</span>` : ''}</div>` : ''}</section>`;
@@ -170,7 +170,7 @@ function boot338() {
   const soon = addDays(today(), 3), L = books.filter(b => libOn338(b) && b.lib338.due && b.lib338.due <= soon);
   const k = 'scanly_lib338_tip'; if (!L.length || localStorage.getItem(k) === today()) return;
   localStorage.setItem(k, today()); const late = L.filter(libLate338).length;
-  tip326(`🏛️ ${late ? late + ' ' + t338(late > 1 ? 'emprunts en retard' : 'emprunt en retard') : t338('À rendre bientôt à la médiathèque')} : ${L.slice(0, 3).map(b => '« ' + dispTitle(b) + ' » (' + fmtD(b.lib338.due) + ')').join(', ')} – ${t338('voir l’onglet « Prêts et emprunts »')}`, 8000);
+  tip326(`${late ? late + ' ' + t338(late > 1 ? 'emprunts en retard' : 'emprunt en retard') : t338('À rendre bientôt à la médiathèque')} : ${L.slice(0, 3).map(b => '« ' + dispTitle(b) + ' » (' + fmtD(b.lib338.due) + ')').join(', ')} – ${t338('voir l’onglet « Prêts et emprunts »')}`, 8000);
 }
 
 /* ---------- CSS (tailles en rem) ---------- */
@@ -196,7 +196,7 @@ if (typeof sujet51 === 'function') {
     kw: 'carnet lecteur citation passage extrait relecture relire relu historique mediatheque bibliotheque emprunt rendre retour pile a lire ordre prochaine edition traducteur dedicace premiere edition etat exemplaire',
     steps: [
       {x: 'Dans la fiche d’un livre, « ❝ Citations » garde vos passages préférés avec leur page ; « ↺ Je le relis » conserve la lecture précédente : la fiche affiche « Lu 3 fois » et les dates. « ＋ Une lecture passée » ajoute une ancienne lecture.', prep: fiche, sel: ['#qq338', '#rd327', '#dBody']},
-      {x: '« ✏️ Modifier la fiche » › « Mon exemplaire et médiathèque » : édition, traducteur, première édition, dédicace, état, provenance. Cochez « Emprunté à une médiathèque » pour un livre que vous ne possédez pas : il n’est rangé dans aucun meuble et porte l’icône 🏛️.', prep: fiche, sel: ['#bEdit327', '#rd327']},
+      {x: '« Modifier la fiche » › « Mon exemplaire et médiathèque » : édition, traducteur, première édition, dédicace, état, provenance. Cochez « Emprunté à une médiathèque » pour un livre que vous ne possédez pas : il n’est rangé dans aucun meuble et porte l’icône de la médiathèque.', prep: fiche, sel: ['#bEdit327', '#rd327']},
       {x: '« Mes lectures » : la pile à lire (« Ranger ma pile » pour choisir l’ordre, « attend depuis… » montre les oubliés), vos relectures et vos citations. Les emprunts en médiathèque sont dans l’onglet « Prêts et emprunts ».', prep: lect, sel: ['#rvPal338', '#v-reads']}]});
 }
 if (typeof visite41 === 'function') {

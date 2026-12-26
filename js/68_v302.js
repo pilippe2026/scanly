@@ -49,7 +49,7 @@ function hidden302() {
   el.insertAdjacentHTML('beforeend', `<details class="hid302"><summary>Masquées <span data-no-i18n>(${H.length})</span></summary><p class="hint">Une série n’apparaît qu’à partir de 2 livres possédés. Pour en réunir, ouvrez un livre et corrigez son champ « Série » (ou videz-le).</p><ul>${li}</ul></details>`);
 }
 { const el = document.getElementById('v-series');
-  if (el) try { new MutationObserver(() => { try { hidden302(); } catch (e) { console.warn('SCANIBOOK V3.02', e); } }).observe(el, {childList: true}); } catch (e) {} }
+  if (el) try { new MutationObserver(() => { try { hidden302(); } catch (e) { console.warn('ScaniBook V3.02', e); } }).observe(el, {childList: true}); } catch (e) {} }
 
 (function () { const s = document.createElement('style'); s.id = 'css302';
   s.textContent = '.hid302{margin:18px 2px 8px;color:var(--mut,#9aa)}.hid302 summary{cursor:pointer;font:600 .8125rem var(--fT);color:var(--gold2);padding:6px 0;-webkit-tap-highlight-color:transparent}'

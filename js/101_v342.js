@@ -115,14 +115,14 @@ async function makeRec342() {
 function recHtml342(code) {
   return `<p class="hint">${esc(t342('Notez ce code de secours sur papier et gardez-le hors de portée des enfants. Il remplace le code parent si vous l’oubliez. Il ne sera plus affiché.'))}</p>
     <p class="rec342" data-no-i18n aria-label="${esc(t342('Code de secours'))}">${esc(code)}</p>
-    <div class="btns"><button type="button" class="btn s" data-copy342="${esc(code)}">📋 ${esc(t342('Copier'))}</button></div>`;
+    <div class="btns"><button type="button" class="btn s" data-copy342="${esc(code)}">${I424('copy')} ${esc(t342('Copier'))}</button></div>`;
 }
 /* fenêtre « code de secours » ; appelée par setPin337 (js/96_v337.js) à chaque nouveau code parent */
 function rescue342() {
   return new Promise(async res => {
     const code = await makeRec342(), old = document.getElementById('rec342'); if (old) old.remove();
     const el = document.createElement('div'); el.id = 'rec342'; el.className = 'a312';
-    el.innerHTML = `<div class="a312-box w342" role="dialog" aria-modal="true" aria-labelledby="recT342"><p class="a312-t" id="recT342">🔑 ${esc(t342('Code de secours'))}</p>
+    el.innerHTML = `<div class="a312-box w342" role="dialog" aria-modal="true" aria-labelledby="recT342"><p class="a312-t" id="recT342">${I424('key')} ${esc(t342('Code de secours'))}</p>
       ${recHtml342(code)}<div class="a312-b"><button type="button" class="btn p" data-rec342="ok">${esc(t342('J’ai noté ce code'))}</button></div></div>`;
     el.addEventListener('click', e => { if (e.target.closest('[data-rec342]')) { el.remove(); res(true); } });
     document.body.appendChild(el); setTimeout(() => el.querySelector('[data-rec342]')?.focus(), 30);
@@ -138,7 +138,7 @@ function pinNew342(why) {
   return new Promise(res => {
     const old = document.getElementById('pinNew342'); if (old) old.remove();
     const el = document.createElement('div'); el.id = 'pinNew342'; el.className = 'a312';
-    el.innerHTML = `<div class="a312-box w342" role="dialog" aria-modal="true" aria-labelledby="pnT342"><p class="a312-t" id="pnT342">🔒 ${esc(t342('Code parent'))}</p>
+    el.innerHTML = `<div class="a312-box w342" role="dialog" aria-modal="true" aria-labelledby="pnT342"><p class="a312-t" id="pnT342">${I424('lock')} ${esc(t342('Code parent'))}</p>
       <p class="hint">${esc(why || t342('Choisissez un code parent de 4 à 6 chiffres.'))}</p>${pinFields342()}
       <div class="a312-b"><button type="button" class="btn s" data-pn342="0">${esc(t342('Annuler'))}</button><button type="button" class="btn p" data-pn342="1">${esc(t342('Enregistrer le code'))}</button></div></div>`;
     const done = v => { el.remove(); res(v); };
@@ -210,15 +210,15 @@ function wDraw342() {
       <p class="msg340" role="alert"></p><div class="a312-b">${back}<button type="button" class="btn p" data-wn342="1">${esc(t342('Continuer'))}</button></div>`;
   } else if (W.step === 'code') {
     const pin = pin342(), kids = W.rows.filter(r => under15_342(r.age)).map(r => r.n).filter(Boolean);
-    h = `<p class="a312-t" id="wT342">👪 ${esc(t342('Un parent donne son accord'))}</p>
-      <p class="hint">${esc(t342('Avant 15 ans, un parent ou responsable légal accepte que SCANIBOOK garde la liste des livres de l’enfant. Pour remplir les fiches, l’ISBN, le titre ou l’auteur sont envoyés à des bases de livres, jamais le prénom. Pas d’IA, pas de publicité, pas de compte.'))}</p>
+    h = `<p class="a312-t" id="wT342">${I424('family')} ${esc(t342('Un parent donne son accord'))}</p>
+      <p class="hint">${esc(t342('Avant 15 ans, un parent ou responsable légal accepte que ScaniBook garde la liste des livres de l’enfant. Pour remplir les fiches, l’ISBN, le titre ou l’auteur sont envoyés à des bases de livres, jamais le prénom. Pas d’IA, pas de publicité, pas de compte.'))}</p>
       ${kids.length ? `<p class="kids342" data-no-i18n>${kids.map(n => esc(n)).join(' · ')}</p>` : ''}
       <label class="chk340"><input type="checkbox" id="wOk342" ${W.consent ? 'checked' : ''}> <span>${esc(t342('Je suis le parent ou le responsable légal et je donne mon accord.'))}</span></label>
       ${pin ? `<label for="wPin342">${esc(t342('Code parent'))}</label><input class="fld pin340" id="wPin342" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off"><p class="msg340" role="alert"></p>`
         : `<p class="hint">${esc(t342('Le code parent protège le mode enfant et les réglages. Vous recevrez aussi un code de secours.'))}</p>${pinFields342()}`}
       ${lien377()}<div class="a312-b">${back}<button type="button" class="btn p" data-wn342="1">${esc(t342('Continuer'))}</button></div>`;
   } else if (W.step === 'rescue') {
-    h = `<p class="a312-t" id="wT342">🔑 ${esc(t342('Code de secours'))}</p>${recHtml342(W.rec)}
+    h = `<p class="a312-t" id="wT342">${I424('key')} ${esc(t342('Code de secours'))}</p>${recHtml342(W.rec)}
       <div class="a312-b"><button type="button" class="btn p" data-wn342="1">${esc(t342('J’ai noté ce code'))}</button></div>`;
   } else if (W.step === 'modes') {
     const M = W.rows.filter(r => minor342(r.age));
@@ -300,7 +300,7 @@ async function finish342b() {
   const W = W342, rows = W.rows.filter(r => r.n); if (!rows.length) return;
   const today = new Date().toISOString().slice(0, 10);
   // le premier profil remplace « Moi » (nom par défaut) : ses lectures suivent
-  if (V27.me === 'Moi' && rows[0].n !== 'Moi' && !V27.readers.includes(rows[0].n)) { try { await rename339('Moi', rows[0].n); } catch (e) { console.warn('SCANIBOOK 3.42', e); } }
+  if (V27.me === 'Moi' && rows[0].n !== 'Moi' && !V27.readers.includes(rows[0].n)) { try { await rename339('Moi', rows[0].n); } catch (e) { console.warn('ScaniBook 3.42', e); } }
   const R = V27.readers; rows.forEach(r => { if (!R.includes(r.n)) R.push(r.n); }); V27.readers = R;
   const P = FAM339.prof, used = new Set(R.map(n => P[n] && P[n].av).filter(Boolean));
   rows.forEach(r => {
@@ -331,7 +331,7 @@ async function finish342b() {
 function wiz342() {
   const w = document.createElement('div'); w.id = 'pWiz342'; w.className = 'p342';
   w.innerHTML = `<p class="hint">${esc(t342('Un seul endroit pour savoir qui utilise l’appareil : profils et âges, accord parental, mode d’utilisation et code parent.'))}</p>
-    <div class="btns"><button type="button" class="btn g" id="pWizGo342">👪 ${esc(t342('Relancer l’assistant « Qui utilise cet appareil ? »'))}</button></div>`;
+    <div class="btns"><button type="button" class="btn g" id="pWizGo342">${I424('family')} ${esc(t342('Relancer l’assistant « Qui utilise cet appareil ? »'))}</button></div>`;
   return w;
 }
 /* code parent : créer, changer, nouveau code de secours */
@@ -339,8 +339,8 @@ function code342() {
   const pin = pin342(), rec = hasRec342(), w = document.createElement('div'); w.id = 'pCode342'; w.className = 'p342';
   w.innerHTML = `<p>${esc(t342('Code parent'))} : <b>${esc(t342(pin ? 'défini' : 'aucun'))}</b>${pin ? ` · ${esc(t342('code de secours'))} : <b>${esc(t342(rec ? 'remis' : 'aucun'))}</b>` : ''}</p>
     <p class="hint">${esc(t342('Le code parent protège le mode enfant, l’âge et la famille. Le code de secours (8 caractères) le remplace en cas d’oubli. Ils restent sur cet appareil.'))}</p>
-    <div class="btns">${pin ? `<button type="button" class="btn s" id="pCodeChg342">${esc(t342('Changer le code parent'))}</button><button type="button" class="btn s" id="pCodeRec342">🔑 ${esc(t342('Nouveau code de secours'))}</button>`
-      : `<button type="button" class="btn s" id="pCodeNew342">🔒 ${esc(t342('Créer un code parent'))}</button>`}</div>`;
+    <div class="btns">${pin ? `<button type="button" class="btn s" id="pCodeChg342">${esc(t342('Changer le code parent'))}</button><button type="button" class="btn s" id="pCodeRec342">${I424('key')} ${esc(t342('Nouveau code de secours'))}</button>`
+      : `<button type="button" class="btn s" id="pCodeNew342">${I424('lock')} ${esc(t342('Créer un code parent'))}</button>`}</div>`;
   return w;
 }
 const parentOK342 = why => (pin342() ? pinAsk340(why) : Promise.resolve(true));

@@ -44,7 +44,7 @@ async function spineDraw49(b) {
     x.drawImage(im, x0, y0, x1 - x0, y1 - y0, 0, 0, c.width, c.height); x.strokeStyle = '#ff2030'; x.lineWidth = Math.max(3, c.width / 250); x.beginPath();
     Q.forEach((p, i) => { const X = (p[0] - x0) * k, Y = (p[1] - y0) * k; i ? x.lineTo(X, Y) : x.moveTo(X, Y); }); x.closePath(); x.stroke();
     ctx = c.toDataURL('image/jpeg', .9);
-  } catch (e) { console.warn('SCANIBOOK V2.49 photo d\'origine', e); } }
+  } catch (e) { console.warn('ScaniBook V2.49 photo d\'origine', e); } }
   if (!sp && b.spineImg) sp = await srcToImg(b.spineImg);
   if (!sp) return {imgs: out, ctx: false};
   // tranche agrandie (jusqu’à 160 px de large ou 2000 px de haut)
@@ -130,5 +130,5 @@ function bindIdent49(b) {
     } catch (er) { btn.disabled = false; btn.textContent = T28('Identifier avec l\'IA'); toast(er.message, 4000); } };
 }
 {  ficheApres(function (idOrBook, isNew) {
-  try { const b = isNew ? idOrBook : books.find(x => x.id === (idOrBook && idOrBook.id || idOrBook)); if (b) bindIdent49(b); } catch (e) { console.warn('SCANIBOOK V2.49', e); }
+  try { const b = isNew ? idOrBook : books.find(x => x.id === (idOrBook && idOrBook.id || idOrBook)); if (b) bindIdent49(b); } catch (e) { console.warn('ScaniBook V2.49', e); }
 }); }

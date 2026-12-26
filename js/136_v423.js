@@ -34,8 +34,8 @@ function dupBody421() {
   return `<p class="hint">${t421('« Fusionner » garde la fiche déjà rangée, à sa place, et la complète. « Garder les 2 » : vous avez deux exemplaires. ↶ annule.')}</p>
     ${L.length > 1 ? `<div class="btns all421">${k ? `<button type="button" class="btn g sm" data-a421="mergeall">⇄ ${t421('Tout fusionner')} (${k})</button>` : ''}<button type="button" class="btn s sm" data-a421="bothall">${t421('Tout garder')} (${L.length})</button></div>` : ''}
     ${L.map(({b, o, autres, fmt}) => `<div class="row421" data-b421="${esc(b.id)}" data-o421="${esc(o.id)}"><span class="lc">${picHTML72(b)}</span>
-      <div class="lt"><b data-no-i18n>${titre421(b)}</b><small data-no-i18n>${esc(b.author || '')}</small><small data-no-i18n>📍 ${where72(o)}</small>
-        ${autres ? `<small>${n421(autres, 'autre exemplaire rangé', 'autres exemplaires rangés')}</small>` : ''}${fmt ? `<small class="w421">⚠ ${t421('Format différent (papier ou numérique)')}</small>` : ''}
+      <div class="lt"><b data-no-i18n>${titre421(b)}</b><small data-no-i18n>${esc(b.author || '')}</small><small data-no-i18n>${I424('place')} ${where72(o)}</small>
+        ${autres ? `<small>${n421(autres, 'autre exemplaire rangé', 'autres exemplaires rangés')}</small>` : ''}${fmt ? `<small class="w421">⚠︎ ${t421('Format différent (papier ou numérique)')}</small>` : ''}
         <div class="btns"><button type="button" class="btn p sm" data-a421="merge">⇄ ${t421('Fusionner')}</button><button type="button" class="btn s sm" data-a421="both">${t421('Garder les 2')}</button><button type="button" class="btn s sm" data-a421="see">◎ ${t421('Voir')}</button></div></div></div>`).join('')}`;
 }
 function openDup421() {
@@ -95,7 +95,7 @@ function tidyBody421() {
   p.side.forEach(b => { const x = place351(b); if (x) dest.set(b.id, `${cases.find(c => c.id === x.caseId)?.name || ''} · ${t421('étagère')} ${x.row}`); });
   p.fill.forEach((L, r) => L.forEach(b => dest.set(b.id, `${p.c ? p.c.name : R421.name || t421('Nouveau meuble')} · ${t421('étagère')} ${r}`)));
   const has = side421(R421.ids.map(id => books.find(b => b.id === id)).filter(Boolean)).length || !R421.side;
-  return `${dups ? `<p class="hint w421">⚠ ${n421(dups, 'de ces livres est déjà dans un autre meuble.', 'de ces livres sont déjà dans un autre meuble.')} <button type="button" class="linkbtn20" data-a421="dup">${t421('Vérifier d’abord')}</button></p>` : ''}
+  return `${dups ? `<p class="hint w421">⚠︎ ${n421(dups, 'de ces livres est déjà dans un autre meuble.', 'de ces livres sont déjà dans un autre meuble.')} <button type="button" class="linkbtn20" data-a421="dup">${t421('Vérifier d’abord')}</button></p>` : ''}
     ${has ? `<label class="ck421"><input type="checkbox" id="side421" ${R421.side ? 'checked' : ''}><span>${t421('Mettre chaque tome à côté de sa série')}${p.side.length ? `<small>${n421(p.side.length, 'livre', 'livres')} → <span data-no-i18n>${esc(where.join(', '))}</span></small>` : ''}</span></label>` : ''}
     ${p.rest.length || !n ? `<h4>${p.side.length ? n421(p.rest.length, 'autre livre à ranger', 'autres livres à ranger') : n421(p.rest.length, 'livre à ranger', 'livres à ranger')}</h4>
     <label class="l" for="dest421">${t421('Ranger dans')}</label><select class="fld" id="dest421">${cases.map(c => `<option value="${esc(c.id)}" data-no-i18n ${c.id === R421.dest ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}<option value="__new" ${p.c ? '' : 'selected'}>＋ ${t421('Nouveau meuble…')}</option></select>

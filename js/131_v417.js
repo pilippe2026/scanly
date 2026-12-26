@@ -47,7 +47,7 @@ async function retry417(quiet) {
     ok = !L.q.size;
   } catch (e) { L.full = full417(e); }
   L.busy = false; if (ok) L.soft = false; paint417();
-  if (ok) { try { renderAll(); } catch (e) { console.warn('SCANIBOOK V4.17', e); } toast('✔ ' + T28('Modification enregistrée'), 3000); }
+  if (ok) { try { renderAll(); } catch (e) { console.warn('ScaniBook V4.17', e); } toast('✔ ' + T28('Modification enregistrée'), 3000); }
   return ok;
 }
 function paint417() {
@@ -60,7 +60,7 @@ function paint417() {
   const kid = typeof kid337 === 'function' && kid337(), btn = (k, t, c) => `<button type="button" class="btn ${c}" data-x417="${k}">${esc(T28(t))}</button>`;
   const why = L.full ? 'L’appareil n’a plus assez de place.' : 'L’appareil a refusé l’enregistrement.';
   const what = n ? 'Gardez l’application ouverte : votre modification est encore là, mais elle serait perdue en fermant.' : 'Le dernier changement n’a pas été gardé : il faudra le refaire.';
-  el.innerHTML = `<b>⚠ ${esc(T28('Modification non enregistrée'))}</b><p>${esc(T28(why))} ${esc(T28(what))}</p><div class="btns">${n ? L.busy ? `<button type="button" class="btn p" disabled><span class="spin"></span> ${esc(T28('Enregistrement…'))}</button>` : btn('retry', 'Réessayer', 'p') : ''}${
+  el.innerHTML = `<b>⚠︎ ${esc(T28('Modification non enregistrée'))}</b><p>${esc(T28(why))} ${esc(T28(what))}</p><div class="btns">${n ? L.busy ? `<button type="button" class="btn p" disabled><span class="spin"></span> ${esc(T28('Enregistrement…'))}</button>` : btn('retry', 'Réessayer', 'p') : ''}${
     kid ? '' : (L.full ? btn('room', 'Voir la place utilisée', 's') : '') + (n ? btn('save', 'Sauvegarder dans un fichier', 's') : '')}${btn('hide', n ? 'Masquer' : 'Fermer', 's')}</div>`;
 }
 
@@ -80,7 +80,7 @@ async function free417() {
 function fail417(e) {
   if (e.later417) { later417(5000); return; }
   if (full417(e)) e = new Error(T28('L’appareil n’a plus assez de place.'));
-  SY.err = e.message; syncMsg('⚠ ' + esc(e.message)); if (!RS417.auto) toast('Synchronisation : ' + e.message, 6000);
+  SY.err = e.message; syncMsg('⚠︎ ' + esc(e.message)); if (!RS417.auto) toast('Synchronisation : ' + e.message, 6000);
 }
 function wake417() {
   if (document.hidden || !DB.db) return;

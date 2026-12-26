@@ -87,7 +87,7 @@ function html95() {
   }
   const n = list95().length; if (!n) return '';
   return `<div class="rc95" id="rc95">
-    <button type="button" class="btn g" id="rc95b" data-rc95="go">🔎 ${t95('Relancer la recherche des couvertures')} (${n})</button>
+    <button type="button" class="btn g" id="rc95b" data-rc95="go">${I424('search')} ${t95('Relancer la recherche des couvertures')} (${n})</button>
     ${cfg.key ? `<label class="rc95-w"><input type="checkbox" id="rc95w"${RC95.web ? ' checked' : ''}> ${t95('Aussi sur les sites des éditeurs et libraires (Gemini, plus lent)')}</label>` : ''}
     <p class="hint">${t95('Cherche à nouveau sur toutes les sources, pour tous les livres listés. Une couverture déjà présente ou photographiée n’est jamais remplacée. ↶ annule tout en une fois.')}</p></div>`;
 }

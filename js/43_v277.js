@@ -325,17 +325,17 @@ async function fuse77(meta) {
     shots.forEach((s, i) => { if (meta[i] && !SHOT77.has(s)) SHOT77.set(s, meta[i]); });
     if (!detected.length) return r;
     let res = null; try { res = await fuse77(meta); } catch (e) { console.warn('fusion77', e); }
-    if (res && res.photos > 1) { const m = $('#sMsg'); if (m) m.textContent += ` · 🧩 ${res.photos} ${tr77('photos assemblées')}${res.merged ? `, ${res.merged} ${tr77(res.merged > 1 ? 'livres vus sur deux photos gardés une seule fois' : 'livre vu sur deux photos gardé une seule fois')}` : ''}`; }
+    if (res && res.photos > 1) { const m = $('#sMsg'); if (m) m.textContent += ` · ${res.photos} ${tr77('photos assemblées')}${res.merged ? `, ${res.merged} ${tr77(res.merged > 1 ? 'livres vus sur deux photos gardés une seule fois' : 'livre vu sur deux photos gardé une seule fois')}` : ''}`; }
     renderReview(true);
     return r; }; }
 { const o = renderReview; renderReview = function () { const r = o.apply(this, arguments); const R = F77.last, h = $('#review .hint');
-    if (R && R.photos > 1 && h && detected.length && !$('#review .f77')) h.insertAdjacentHTML('afterend', `<p class="hint f77">🧩 ${R.photos} ${tr77('photos assemblées en un seul meuble')}${R.merged ? ` · ${R.merged} ${tr77(R.merged > 1 ? 'livres vus sur deux photos gardés une seule fois' : 'livre vu sur deux photos gardé une seule fois')}` : ''} · ${tr77('étagères et positions numérotées sur l’ensemble')}.</p>`);
+    if (R && R.photos > 1 && h && detected.length && !$('#review .f77')) h.insertAdjacentHTML('afterend', `<p class="hint f77">${I424('join')} ${R.photos} ${tr77('photos assemblées en un seul meuble')}${R.merged ? ` · ${R.merged} ${tr77(R.merged > 1 ? 'livres vus sur deux photos gardés une seule fois' : 'livre vu sur deux photos gardé une seule fois')}` : ''} · ${tr77('étagères et positions numérotées sur l’ensemble')}.</p>`);
     return r; }; }
 
 /* ---------- Bouton dans la fenêtre « Scanner » ---------- */
 { const o = openScan; openScan = function () { F77.last = null; const r = o.apply(this, arguments);
     const grid = $('#mbox .scan-grid');
-    if (grid && !$('#bRaf77')) { grid.insertAdjacentHTML('beforebegin', `<button type="button" class="btn p" id="bRaf77">🎞 ${tr77('Rafale guidée')}<span>${tr77('Longez l’étagère : les photos partent toutes seules, avec le bon chevauchement')}</span></button>`);
+    if (grid && !$('#bRaf77')) { grid.insertAdjacentHTML('beforebegin', `<button type="button" class="btn p" id="bRaf77">${I424('film')} ${tr77('Rafale guidée')}<span>${tr77('Longez l’étagère : les photos partent toutes seules, avec le bon chevauchement')}</span></button>`);
       $('#bRaf77').addEventListener('click', () => { openRaf77(); }); }
     const bb = $('#burstBtn'); if (bb) { bb.textContent = tr77('Rafale guidée'); bb.title = tr77('Photos automatiques en longeant l’étagère'); }
     const mg = $('#sMerge'); if (mg && mg.parentElement && !mg.parentElement.dataset.l77) { mg.parentElement.dataset.l77 = '1'; mg.parentElement.lastChild.textContent = ' ' + tr77('Ces photos se chevauchent (un même meuble) : les assembler et ne garder qu’une fois les livres vus sur deux photos'); }
@@ -352,14 +352,14 @@ if (typeof themes51 === 'function') {
       add.topics.splice(i + 1, 0, {k77: true, t: 'Rafale guidée', s: 'Les photos partent toutes seules en longeant l’étagère', v: ['2.77'],
         kw: 'rafale guidee automatique photos auto video panoramique panorama chevauchement assembler doublon fusion longer glisser bibliotheque entiere rapide vite plusieurs etageres',
         steps: [
-          {x: 'Dans la fenêtre « Scanner », « 🎞 Rafale guidée » ouvre l’appareil photo en plein écran. Cadrez le début de l’étagère (à gauche), d’assez près pour lire les tranches : la 1re photo part toute seule dès que l’image est stable et nette.', prep: openS, sel: ['#bRaf77', '#fabCam', '#hScan']},
+          {x: 'Dans la fenêtre « Scanner », « Rafale guidée » ouvre l’appareil photo en plein écran. Cadrez le début de l’étagère (à gauche), d’assez près pour lire les tranches : la 1re photo part toute seule dès que l’image est stable et nette.', prep: openS, sel: ['#bRaf77', '#fabCam', '#hScan']},
           {x: 'Glissez ensuite doucement vers la droite : un repère doré montre où s’arrête la photo précédente. Quand il atteint la zone verte (environ 70 % d’avance, 30 % de chevauchement), la photo suivante part seule. Si vous allez trop loin ou trop vite, un message vous demande de revenir un peu ou de ralentir.', prep: openS, sel: ['#bRaf77']},
           {x: '« ⤵ Autre étagère » : placez-vous devant l’étagère suivante ; la photo part sans exiger de chevauchement. Le gros bouton blanc prend une photo tout de suite, ⏸ met en pause, « Terminer » revient à la fenêtre « Scanner » avec toutes les photos.', prep: openS, sel: ['#bRaf77']},
           {x: 'À l’analyse, les photos sont assemblées : un livre vu sur deux photos n’est gardé qu’une fois (la vue la plus lisible), et les étagères et positions sont numérotées sur tout le meuble. Cela marche aussi avec des photos importées si la case « Ces photos se chevauchent » est cochée.', prep: openS, sel: ['#sMerge', '#bRaf77']}]});
     }
     const p = T.flatMap(t => t.topics || []).find(x => x.t === 'Photographier une étagère');
     if (p && !p.s77) { p.s77 = true; p.v = [...new Set([...(p.v || []), '2.77'])]; p.kw += ' rafale guidee automatique chevauchement';
-      p.steps = [...p.steps, {x: 'Depuis la V2.77, pour une grande bibliothèque, préférez « 🎞 Rafale guidée » : vous longez l’étagère et les photos partent toutes seules, avec le bon chevauchement ; les livres vus deux fois ne sont gardés qu’une fois.', prep: openS, sel: ['#bRaf77', '#fabCam', '#hScan']}]; }
+      p.steps = [...p.steps, {x: 'Depuis la V2.77, pour une grande bibliothèque, préférez « Rafale guidée » : vous longez l’étagère et les photos partent toutes seules, avec le bon chevauchement ; les livres vus deux fois ne sont gardés qu’une fois.', prep: openS, sel: ['#bRaf77', '#fabCam', '#hScan']}]; }
     return T;
   });
 }

@@ -8,7 +8,7 @@
 const t361 = s => (typeof T28 === 'function' ? T28(s) : s);
 function text361() {
   const h = document.documentElement.classList, L = LOG361.load().slice().reverse(), d = t => new Date(t).toLocaleString('fr-FR');
-  return [`SCANIBOOK V${VERSION} – ${d(Date.now())}`, navigator.userAgent, `${innerWidth}×${innerHeight} · ${books.length} livres · ${cases.length} meubles${h.contains('eco52') ? ' · mode économie' : ''}`, '',
+  return [`ScaniBook V${VERSION} – ${d(Date.now())}`, navigator.userAgent, `${innerWidth}×${innerHeight} · ${books.length} livres · ${cases.length} meubles${h.contains('eco52') ? ' · mode économie' : ''}`, '',
     ...L.map(x => `${d(x.t)} · V${x.v} · ${x.k}${x.n > 1 ? ' ×' + x.n : ''}${x.p ? ' · écran ' + x.p : ''}\n  ${x.m}${x.w ? '\n  ' + x.w : ''}`)].join('\n');
 }
 function journal361() {
@@ -22,7 +22,7 @@ function journal361() {
   box.addEventListener('click', async e => { const b = e.target.closest('[data-j361]'); if (!b) return; const k = b.dataset.j361;
     if (k === 'clear') { LOG361.clear(); draw(); return; }
     if (k === 'copy') { try { await navigator.clipboard.writeText(text361()); toast(t361('Journal copié')); return; } catch (er) {} }
-    await saveFile(`scanibook_journal_${today()}.txt`, text361(), 'text/plain', '.txt', 'Journal SCANIBOOK'); });
+    await saveFile(`scanibook_journal_${today()}.txt`, text361(), 'text/plain', '.txt', 'Journal ScaniBook'); });
   return box;
 }
 { const st = document.createElement('style'); st.id = 'css361';
@@ -32,7 +32,7 @@ function journal361() {
 /* ---------- Aide « ? » ---------- */
 if (typeof sujet51 === 'function') sujet51('save', {k361: true, v: ['3.61'], t: 'Journal des erreurs', s: 'Signaler un problème avec les bonnes informations',
   kw: 'journal erreur bug probleme panne plantage signaler copier diagnostic',
-  steps: [{x: 'Si quelque chose ne marche pas, SCANIBOOK le note ici : Paramètres › Aide et à propos › Journal des erreurs. « Copier le journal » prépare un texte à envoyer pour trouver la cause.', prep: () => settings51('#jrn361'), sel: '#jrn361'},
+  steps: [{x: 'Si quelque chose ne marche pas, ScaniBook le note ici : Paramètres › Aide et à propos › Journal des erreurs. « Copier le journal » prépare un texte à envoyer pour trouver la cause.', prep: () => settings51('#jrn361'), sel: '#jrn361'},
     {x: 'Le journal reste sur cet appareil : il n’est jamais envoyé tout seul et vos clés y sont masquées. « Effacer le journal » le vide.', prep: () => settings51('#jrn361'), sel: '#jrn361'}]});
 if (typeof aide51 === 'function') aide51(function (T) {
   const p = T.flatMap(t => t.topics || []).find(x => /^economie lent chauffe/.test(x.kw || ''));

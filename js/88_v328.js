@@ -131,7 +131,7 @@ if (typeof themes51 === 'function') {
       steps: [
         {x: 'Paramètres › Intelligence artificielle › Consommation : nombre d’appels à l’IA aujourd’hui et ce mois-ci, jetons, recherches web et coût estimé, détaillés par usage (tranches, codes-barres, recherche web…).', prep: set328('#pUse328'), sel: ['#pUse328', '#pKey']},
         {x: 'Plafonds : appels par jour et coût par mois. Au-delà, les traitements en arrière-plan (tranches reconnues en fond, dos, résumés) s’arrêtent jusqu’au lendemain ; une action que vous demandez vous propose de continuer. 0 = sans plafond.', sel: ['#pCapD328', '#pUse328']},
-        {x: 'SCANIBOOK économise l’IA : modèle léger pour les tâches simples, code-barres lu d’abord par l’appareil, tranches reconnues en fond par lots de 4 en une seule demande, une seule recherche web par livre (couverture, dos, ISBN et fiche ensemble), et le modèle choisi ne change jamais tout seul pour un modèle plus cher.', sel: ['#pModel', '#pUse328']}]});
+        {x: 'ScaniBook économise l’IA : modèle léger pour les tâches simples, code-barres lu d’abord par l’appareil, tranches reconnues en fond par lots de 4 en une seule demande, une seule recherche web par livre (couverture, dos, ISBN et fiche ensemble), et le modèle choisi ne change jamais tout seul pour un modèle plus cher.', sel: ['#pModel', '#pUse328']}]});
     return T;
   });
 }

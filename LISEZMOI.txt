@@ -1,4 +1,4 @@
-SCANIBOOK V2.73 – Saisie manuelle de l'ISBN réparée
+ScaniBook V2.73 – Saisie manuelle de l'ISBN réparée
 =====================================================================
 
 Le problème

@@ -8,7 +8,7 @@ const M={isMobile:true,hasTouch:true,deviceScaleFactor:2};
   await T.open(APP,800);
   const btn=name==='PC'?'#viewSeg [data-n355="loan"]':'#tabs29 [data-tab="loan"]',dot=name==='PC'?'#viewSeg .dot355':'#tabs29 .dot29';
   check(await page.evaluate(()=>+VERSION>=4.13),'version ≥ 4.13');
-  check(/^Prêts et emprunts/.test(await page.textContent(btn+(name==='PC'?'':' span'))),'nom de l’onglet');
+  check((name==='PC'?/^Prêts et emprunts/:/^Prêts$/).test(await page.textContent(btn+(name==='PC'?'':' span'))),'nom de l’onglet');
   await page.click(btn);await w(400);
   check(await page.evaluate(()=>$$('#loans413 .hint').length===2&&!!$('#libNew413')),'vide : deux explications et « Nouvel emprunt »');
   await page.evaluate(async()=>{closeModal();const c=await newCase('Salon',2);curCase=c.id;const D=n=>addDays(today(),n),L=[

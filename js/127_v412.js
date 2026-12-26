@@ -55,6 +55,6 @@ function pinch412(f, x, y, dx, dy) {
 if (typeof sujet51 === 'function') sujet51('look', {k412: true, v: ['4.12'], t: 'Contraste élevé et déplacement fluide', s: 'En-tête lisible en mode sombre, pièce 3D qui suit le doigt',
   kw: 'contraste eleve bandeau blanc entete haut illisible sombre iphone saccade latence lent fluide deplacer doigt zoom',
   steps: [
-    {x: 'Si l’iPhone est réglé sur « Augmenter le contraste », SCANIBOOK renforce ses textes. L’en-tête et les messages gardent leur fond bleu nuit. Vous pouvez choisir Standard ou Élevé dans Paramètres › Contraste.', sel: ['header']},
+    {x: 'Si l’iPhone est réglé sur « Augmenter le contraste », ScaniBook renforce ses textes. L’en-tête et les messages gardent leur fond bleu nuit. Vous pouvez choisir Standard ou Élevé dans Paramètres › Contraste.', sel: ['header']},
     {x: 'Glissez un doigt pour vous déplacer dans la pièce, même devant un grand meuble zoomé : seuls les livres proches de l’écran sont dessinés.',
       prep: async () => { if (typeof setView === 'function') setView('lib'); await new Promise(r => setTimeout(r, 250)); }, room: true, sel: ['#viewport']}]});

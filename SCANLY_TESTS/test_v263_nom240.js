@@ -6,7 +6,7 @@ const {start,check,failures}=require('./harness');const APP=process.argv[2];
  const r=await page.evaluate(async()=>{await document.fonts.ready;const w=$('header .word'),cs=getComputedStyle(w),hd=document.querySelector('header');
   return {txt:w.textContent,label:w.getAttribute('aria-label'),fam:cs.fontFamily,loaded:document.fonts.check('600 20px Outfit'),vis:cs.display!=='none'&&w.getBoundingClientRect().width>0,
    gold:getComputedStyle(w.querySelector('.b40')).color,over:hd.scrollWidth<=hd.clientWidth+1,right:w.getBoundingClientRect().right<=innerWidth};});
- check(r.txt==='ScaniBook'&&r.label==='SCANIBOOK','logo « ScaniBook » (nom lu : SCANIBOOK)',JSON.stringify(r.txt));
+ check(r.txt==='ScaniBook'&&r.label==='ScaniBook','logo « ScaniBook » (nom lu : ScaniBook)',JSON.stringify(r.txt));
  check(/Outfit/.test(r.fam)&&r.loaded,'police Outfit chargée depuis l\'application',r.fam);
  check(r.over&&r.right,'en-tête sans débordement',JSON.stringify(r));
  check(/rgb\(212, 175, 124\)/.test(r.gold),'« Book » en doré',r.gold);

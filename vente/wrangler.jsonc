@@ -1,5 +1,5 @@
 {
-  // SCANIBOOK V4.0 – édition vendue : un seul serveur Cloudflare pour l'application, le relais IA et la page de gestion.
+  // ScaniBook V4.0 – édition vendue : un seul serveur Cloudflare pour l'application, le relais IA et la page de gestion.
   // Mode d'emploi : vente/LISEZMOI_VENTE.md. Aucun secret ici : les clés se saisissent dans Cloudflare (Settings › Variables and Secrets).
   "name": "scanibook",
   "main": "serveur.mjs",

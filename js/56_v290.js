@@ -95,7 +95,7 @@ async function open87(b) {
       <p class="hint">${esc(t87('La couverture actuelle ne sera plus proposée pour ce livre. Touchez la bonne couverture ci-dessous.'))}<br><b>${esc(b.title || '')}</b>${b.author ? ' · ' + esc(b.author) : ''}${b.isbn ? ' · ISBN ' + esc(b.isbn) : ''}</p></div>
     <p class="hint" id="st87"><span class="spin"></span> ${esc(t87('Recherche dans les bases de livres…'))}</p>
     <div class="c87-grid" id="g87"></div>
-    <div class="btns c87-act"><button type="button" class="btn s sm" id="w87">🌐 ${esc(t87('Chercher plus sur le web'))}</button><button type="button" class="btn s sm" id="p87">📷 ${esc(t87('Photographier la couverture'))}</button>${b.cover ? `<button type="button" class="btn s sm" id="r87">✕ ${esc(t87('Retirer la couverture'))}</button>` : ''}</div></div>`);
+    <div class="btns c87-act"><button type="button" class="btn s sm" id="w87">${I424('globe')} ${esc(t87('Chercher plus sur le web'))}</button><button type="button" class="btn s sm" id="p87">${I424('cam')} ${esc(t87('Photographier la couverture'))}</button>${b.cover ? `<button type="button" class="btn s sm" id="r87">✕ ${esc(t87('Retirer la couverture'))}</button>` : ''}</div></div>`);
   const box = () => document.getElementById('cov87');
   const status = () => { const s = $('#st87'); if (!s) return;
     s.innerHTML = busy ? `<span class="spin"></span> ${esc(t87(webDone ? 'Recherche de la couverture sur le web (éditeur, auteur, libraires)…' : 'Recherche dans les bases de livres…'))} ${found.length ? '· ' + found.length + ' ' + esc(t87('proposition(s)')) : ''}`

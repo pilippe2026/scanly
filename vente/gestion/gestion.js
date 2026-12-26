@@ -1,4 +1,4 @@
-/* SCANIBOOK V4.0 – page privée de gestion des codes d'accès (voir vente/serveur.mjs). Le mot de passe n'est gardé que le temps de la page. */
+/* ScaniBook V4.0 – page privée de gestion des codes d'accès (voir vente/serveur.mjs). Le mot de passe n'est gardé que le temps de la page. */
 'use strict';
 const $ = s => document.querySelector(s), eur = v => (v || 0).toFixed(2).replace('.', ',') + ' €';
 let mdp = '';
@@ -17,7 +17,7 @@ async function liste() {
   $('#retr').hidden = !R.length;
   $('#retractations').replaceChildren(...R.map(r => { const li = document.createElement('li'), t = document.createElement('div'); t.textContent = `${new Date(r.date).toLocaleString('fr')} · ${r.type === 'resiliation' ? 'Résiliation' : 'Rétractation'} · ${r.ref} · ${r.nom} · ${r.mail} · ${ETAT[r.etat] || r.etat}`; li.append(t);
     if (r.etat !== 'classe') { const b = document.createElement('div'), m = document.createElement('a'), q = r.type === 'resiliation' ? 'résiliation' : 'rétractation'; b.className = 'b'; m.className = 's'; m.textContent = 'Répondre par e-mail';
-      m.href = `mailto:${encodeURIComponent(r.mail).replace('%40', '@')}?subject=${encodeURIComponent(`SCANIBOOK : votre ${q}, commande ${r.ref}`)}&body=${encodeURIComponent(`Bonjour,\n\nVotre ${q} de la commande ${r.ref} a été reçue le ${new Date(r.date).toLocaleString('fr')}.\n`)}`;
+      m.href = `mailto:${encodeURIComponent(r.mail).replace('%40', '@')}?subject=${encodeURIComponent(`ScaniBook : votre ${q}, commande ${r.ref}`)}&body=${encodeURIComponent(`Bonjour,\n\nVotre ${q} de la commande ${r.ref} a été reçue le ${new Date(r.date).toLocaleString('fr')}.\n`)}`;
       b.append(m, bouton('Traitée', async () => { if (!confirm('Le client a reçu la confirmation par e-mail, et rien ne reste à faire dans Stripe ?')) return; await appel('classer', {id: r.k}); await liste(); })); li.append(b); } else li.className = 'off'; return li; }));
   $('#liste').replaceChildren(...d.clients.map(c => {
     const li = document.createElement('li'), t = document.createElement('div'), b = document.createElement('div'), m = c.mois[d.mois] || {n: 0, eur: 0};
