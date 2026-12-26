@@ -1,10 +1,10 @@
-// V4.27 : huit fonds d'univers remplacés – format 3:2 (rien n'est étiré), poids, vignettes, cache renouvelé, affichage dans la pièce.
+// V4.27 : huit fonds d'univers remplacés – format 3:2 (rien n'est étiré), poids, vignettes, cache renouvelé, affichage dans la pièce. V4.28 : Noël et Printemps dégagés autour du meuble (cache 7).
 const {start,check,failures}=require('./harness');const fs=require('fs'),path=require('path');const APP=process.argv[2],OUT=process.argv[3]||'';
 const K=['automne','chalet','ete','medit','noel','nordique','printemps','steam'];
 (async()=>{
  const big=K.filter(k=>fs.statSync(path.join(APP,`assets/univers/u315_${k}.webp`)).size>400000||fs.statSync(path.join(APP,`assets/univers/t315_${k}.webp`)).size>15000);
  check(!big.length,'fonds ≤ 400 Ko, vignettes ≤ 15 Ko',big.join());
- const a=+(/scanibook-assets-(\d+)/.exec(fs.readFileSync(path.join(APP,'sw.js'),'utf8'))||[])[1];check(a>=6,'cache des images renouvelé',a);
+ const a=+(/scanibook-assets-(\d+)/.exec(fs.readFileSync(path.join(APP,'sw.js'),'utf8'))||[])[1];check(a>=7,'cache des images renouvelé',a);
  for(const [name,opt] of [['iPhone',{viewport:{width:390,height:844},ctxOpts:{isMobile:true,hasTouch:true,deviceScaleFactor:2}}],['PC',{viewport:{width:1500,height:900}}]]){
   const T=await start(opt),{page}=T,ok=(c,l,x)=>check(c,name+' · '+l,x);await T.open(APP,300);
   await page.evaluate(async()=>{localStorage.setItem('scanly_zoomtip29','1');localStorage.setItem('scanly_welcome','1');const c=await newCase('Salon',3);
