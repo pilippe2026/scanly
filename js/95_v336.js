@@ -40,7 +40,7 @@ function lisible336() {
   const d = document.createElement('div'); d.className = 'lis336';
   d.innerHTML = grp('pTxt336', 'Taille du texte', TXT336.L, TXT336.get(), 'data-txt336')
     + `<p class="ex336" aria-hidden="true">${tr('Aperçu : Le Petit Prince, Antoine de Saint-Exupéry')}</p>`
-    + grp('pHc336', 'Contraste', HC336.L, HC336.get(), 'data-hc336')
+    + grp('pHc336', 'Contraste', HC336.L, HC336.get(), 'data-hc336') + (typeof set425 === 'function' ? set425(grp) : '')
     + `<p class="hint">${tr('Le zoom à deux doigts fonctionne aussi partout. « Automatique » suit le réglage « Augmenter le contraste » de l’appareil.')}</p>`;
   return [d];
 }

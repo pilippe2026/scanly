@@ -25,7 +25,7 @@
 const t327 = s => (typeof T28 === 'function' ? T28(s) : s);
 const RD327 = {
   edit: null, year: String(new Date().getFullYear()), goalEdit: false,
-  get on() { const v = localStorage.getItem('scanly_read327'); return v ? v !== '0' : !navigator.webdriver; }
+  get on() { if (kid337()) return true; const v = localStorage.getItem('scanly_read327'); return v ? v !== '0' : !navigator.webdriver; }
 };
 const st327 = b => (typeof readOf27 === 'function' ? readOf27(b).status : (b.status === 'Prêté' ? (b.prevStatus || 'À lire') : (b.status || 'À lire')));
 function setSt327(b, s) { if (b.status === 'Prêté') b.prevStatus = s; else b.status = s; }
@@ -70,12 +70,13 @@ function fiche327(b, isNew) {
   const foot = $('#dFoot .btns') || ($('#bSave') && $('#bSave').parentElement);
   if (foot && !$('#bEdit327')) { foot.insertAdjacentHTML('afterbegin', `<button type="button" class="btn p" id="bEdit327">${I424('pen')} ${t327('Modifier la fiche')}</button>`);
     const sv = $('#bSave'); if (sv) sv.insertAdjacentHTML('beforebegin', `<button type="button" class="btn s" id="bCancel327">${t327('Annuler')}</button>`); }
-  const reading = !b.unknown && RD327.edit !== b.id && !$('#dup83');
+  const reading = kid337() || !b.unknown && RD327.edit !== b.id && !$('#dup83');
   dr.classList.toggle('rd327', reading); dr.classList.add('ed327');
   queueMicrotask(() => { if (dr.classList.contains('rd327') && ($('#rev96') || $('#dup83'))) edit327(false); });
 }
 function edit327(scroll = true) {
-  const dr = $('#drawer'); if (!dr) return; RD327.edit = NAV.cur || null; dr.classList.remove('rd327');
+  const dr = $('#drawer'); if (!dr || kid337()) return; RD327.edit = NAV.cur || null; // V4.25 : pas de modification en mode enfant
+  dr.classList.remove('rd327');
   const s = $('#dBody details.fsec20[data-sec=info]'); if (s) s.open = true;
   if (scroll && s) s.scrollIntoView({block: 'start', behavior: 'smooth'});
 }
@@ -133,6 +134,7 @@ document.addEventListener('click', e => {
 function reads327() { return typeof reads339 === 'function' ? reads339() : readsBase327(); }
 function readsBase327() {
   const v = $('#v-reads'); if (!v || !v.classList.contains('on')) return;
+  if (!books.length) { v.innerHTML = debut425('reads'); return; } // V4.25
   const own = books.filter(b => !b.wish && !b.unknown), y = RD327.year, all = y === 'all';
   const cur = own.filter(b => st327(b) === 'En cours').sort((a, b) => String(b.readStart || '').localeCompare(String(a.readStart || '')) || (pct327(b) || 0) - (pct327(a) || 0));
   const lus = own.filter(b => st327(b) === 'Lu'), yr = lus.filter(b => all || String(b.readDate || '').startsWith(y))

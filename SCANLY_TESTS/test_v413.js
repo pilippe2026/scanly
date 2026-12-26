@@ -10,7 +10,7 @@ const M={isMobile:true,hasTouch:true,deviceScaleFactor:2};
   check(await page.evaluate(()=>+VERSION>=4.13),'version ≥ 4.13');
   check((name==='PC'?/^Prêts et emprunts/:/^Prêts$/).test(await page.textContent(btn+(name==='PC'?'':' span'))),'nom de l’onglet');
   await page.click(btn);await w(400);
-  check(await page.evaluate(()=>$$('#loans413 .hint').length===2&&!!$('#libNew413')),'vide : deux explications et « Nouvel emprunt »');
+  check(await page.evaluate(()=>/médiathèque.*Prêté à/.test($('#loans413 .vide425 p').textContent)&&!!$('#libNew413')),'vide : emprunt et prêt expliqués, « Nouvel emprunt » (V4.25 : écran vide unique)');
   await page.evaluate(async()=>{closeModal();const c=await newCase('Salon',2);curCase=c.id;const D=n=>addDays(today(),n),L=[
    newBook({title:'Prêté en retard',caseId:c.id,row:1,position:1,loanTo:'Paul',loanDate:D(-40),loanDue:D(-3),status:'Prêté',prevStatus:'Lu'}),
    newBook({title:'Prêté à temps, avec un titre vraiment très long pour vérifier la mise en page',caseId:c.id,row:1,position:2,loanTo:'Léa',loanDate:D(-1),loanDue:D(20),status:'Prêté'}),

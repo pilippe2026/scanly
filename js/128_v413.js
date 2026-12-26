@@ -15,6 +15,7 @@ function row413(b, late, info, btns) {
 }
 function body413() {
   const P = books.filter(isLoaned).sort(byDue413(b => b.loanDue)), E = books.filter(libOn338).sort(byDue413(b => b.lib338.due));
+  if (!P.length && !E.length) return vide425('Aucun prêt ni emprunt', 'Notez un livre emprunté en médiathèque. Pour prêter un des vôtres : ouvrez sa fiche et renseignez « Prêté à ».', 'loan');
   const when = (late, d) => d ? ` · ${late ? '⚠︎ ' + T28('en retard depuis le') : T28('à rendre le')} ${esc(fmtD(d))}` : '';
   const pr = P.map(b => { const late = isLate(b); return row413(b, late, `<span data-no-i18n>${esc(b.loanTo || '?')}</span>${when(late, b.loanDue)}`,
     `<button type="button" class="btn ${late ? 'g' : 's'} sm" data-l29rem="${esc(b.id)}">${T28('Relancer')}</button><button type="button" class="btn s sm" data-l29ret="${esc(b.id)}">✓ ${T28('Rendu')}</button>`); }).join('');
@@ -24,7 +25,8 @@ function body413() {
     <section id="emp413"><h4>${I424('library')} ${T28('Emprunts en médiathèque')} <span class="badge">${E.length}</span></h4>${em || `<p class="hint">${T28('Notez ici les livres empruntés : ils entrent dans vos lectures sans être rangés dans vos meubles.')}</p>`}
       <button type="button" class="btn s" id="libNew413">＋ ${T28('Nouvel emprunt')}</button></section>`;
 }
-function openLoans29() {
+function openLoans29(ok) {
+  if (ok !== true && kid337()) { parent337('Réservé aux parents').then(v => { if (v) openLoans29(true); }); return; } // V4.25
   openModal(`<div class="dhead"><h3>${T28('Prêts et emprunts')}</h3><button class="x" data-close>×</button></div><div class="mbody" id="loans413">${body413()}</div>`, 'sm');
 }
 document.addEventListener('click', async e => {
