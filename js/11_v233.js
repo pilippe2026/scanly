@@ -160,7 +160,7 @@ async function analyseList33(files) {
       if (s.preview) notes.push(`« ${f.name} » : seul l'aperçu de la 1re page a pu être lu. Pour tout importer, exportez le document en PDF.`);
       L.push(...await aiList33(s, (d, n) => say(`L'IA lit « ${esc(f.name)} »${n > 1 ? ` (partie ${d}/${n})` : ''}…`)));
     } catch (e) {
-      if (e.message === 'nokey') { notes.push(`« ${f.name} » : l'analyse par l'IA demande une clé Gemini (gratuite, ⚙ Paramètres). Les tableaux avec une colonne « Titre » s'importent sans IA.`); continue; }
+      if (e.message === 'nokey') { notes.push(`« ${f.name} » : l'analyse par l'IA demande une clé Gemini (gratuite, Paramètres). Les tableaux avec une colonne « Titre » s'importent sans IA.`); continue; }
       notes.push(e.message.startsWith('«') || /navigateur|format|PDF|Pages|enregistrez/i.test(e.message) ? e.message : `« ${f.name} » : ${e.message}`); }
   }
   showList33(L, notes, files.length === 1 ? src : 'Liste', direct);
@@ -171,7 +171,7 @@ function showList33(L0, notes, src, direct) {
   const seen = new Set(), L = L0.filter(b => { const k = key33(b); if (seen.has(k)) return false; seen.add(k); return true; });
   const have = new Set(books.filter(b => !b.wish).map(key33));
   L.forEach(b => { b.dup33 = have.has(key33(b)); });
-  const noteH = notes.length ? `<div class="li33-notes">${notes.map(n => `<p class="hint">⚠ ${esc(n)}</p>`).join('')}</div>` : '';
+  const noteH = notes.length ? `<div class="li33-notes">${notes.map(n => `<p class="hint">⚠︎ ${esc(n)}</p>`).join('')}</div>` : '';
   if (!L.length) { box.innerHTML = noteH + '<p class="hint">Aucun livre trouvé dans ce document.</p>'; return; }
   const fresh = L.filter(b => !b.dup33).length, wishN = L.filter(b => b.toRead && !b.dup33).length;
   box.innerHTML = `${noteH}<div class="fsub20 li33" style="margin-top:12px"><b>${L.length} livre(s) trouvé(s)</b>

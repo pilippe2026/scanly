@@ -1,6 +1,6 @@
 # Carte du code SCANIBOOK
 
-Générée par `node outils/carte_du_code.js` (103 fichiers js/, 1815.6 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
+Générée par `node outils/carte_du_code.js` (103 fichiers js/, 1821.5 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
 
 ## Fonctions les plus modifiées
 
@@ -36,9 +36,9 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 00_langue.js | 0.2 Ko | V3.09 (fichier depuis la V3.25) : traductions supplémentaires seulement hors français | – |
 | 00_moderne.js | 0.3 Ko | V3.25 : test de syntaxe moderne (?. et ??). Un navigateur trop ancien ne sait pas lire ce fichier : SCANLY_MOD | – |
 | 00_splash.js | 1.3 Ko | V3.77 : « Tout effacer de cet appareil » (js/122_v377.js) pose la marque scanly_effacer377 puis recharge la pa | – |
-| 01_base.js | 86.4 Ko | SCANIBOOK – 01_base.js : Configuration, utilitaires, stockage IndexedDB, IA Gemini, images, reconnaissance, en | – |
+| 01_base.js | 90.8 Ko | SCANIBOOK – 01_base.js : Configuration, utilitaires, stockage IndexedDB, IA Gemini, images, reconnaissance, en | – |
 | 01_ia.js | 25.4 Ko | IA ÉCONOME : UN SEUL POINT D'ENTRÉE POUR TOUTE L'IA | – |
-| 02_piece.js | 107.9 Ko | SCANIBOOK – 02_piece.js : Rendu, univers, caméra, meubles, livres 3D, pièce, sélection, glisser-déposer, range | – |
+| 02_piece.js | 108.1 Ko | SCANIBOOK – 02_piece.js : Rendu, univers, caméra, meubles, livres 3D, pièce, sélection, glisser-déposer, range | – |
 | 03_fiche.js | 151.8 Ko | SCANIBOOK – 03_fiche.js : Fiche livre, reprise sur la photo d'origine, ajout d'un livre. Les fichiers js/ sont | modalExtraCleanup (remplace) |
 | 04_scan.js | 50.1 Ko | SCANIBOOK – 04_scan.js : Scanner, historique des imports, voix, assistant IA. Les fichiers js/ sont chargés da | – |
 | 05_parametres.js | 27.9 Ko | SCANIBOOK – 05_parametres.js : Sauvegarde, paramètres, stockage protégé, conversion des images. Les fichiers j | – |
@@ -46,13 +46,13 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 07_synchro.js | 30.9 Ko | SCANLY – 07_synchro.js : Synchronisation GitHub entre appareils. Les fichiers js/ sont chargés dans l'ordre pa | – |
 | 08_tactile_et_v2.js | 50.2 Ko | SCANIBOOK – 08_tactile_et_v2.js : Tactile iPhone/iPad, ajouts V2.20 et suivants (types, réglage fin, étagères) | – |
 | 09_v227.js | 47.5 Ko | SCANIBOOK – 09_v227.js : nouveautés V2.27. 1. Scan d'ISBN en rafale 5. Étiquettes libres et listes personnel | addManual, bindFiche20, passF, filterCount19, openFilters19, renderDash, renderWishlist18, renderSeries, openSettings |
-| 10_v229.js | 12.2 Ko | design | – |
+| 10_v229.js | 12.3 Ko | design | – |
 | 11_v233.js | 20.5 Ko | IMPORT D'UNE LISTE DE LIVRES | – |
 | 12_v234.js | 22.0 Ko | METTRE À JOUR UNE ÉTAGÈRE PAR PHOTO | – |
 | 13_v236.js | 10.6 Ko | REDRESSEMENT AUTOMATIQUE DES PHOTOS | – |
 | 14_v241.js | 18.5 Ko | DIDACTICIEL INTÉGRÉ | – |
 | 15_v243.js | 1.9 Ko |  | openAI, closeDrawer, applyView |
-| 16_v246.js | 1.2 Ko | VERSION VISIBLE PARTOUT | – |
+| 16_v246.js | 1.1 Ko | VERSION VISIBLE PARTOUT | – |
 | 17_v249.js | 13.2 Ko | « IDENTIFIER AVEC L'IA » FIABLE SUR UNE TRANCHE FINE | – |
 | 18_v250.js | 9.0 Ko | TRANCHES PLUS NETTES + LIVRE QUI SORT DE LA BIBLIOTHÈQUE | – |
 | 19_v251.js | 29.4 Ko | BIBLIOTHÈQUE D'AIDE PAR THÈME | – |
@@ -74,11 +74,11 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 35_v269.js | 13.3 Ko | Les couvertures reviennent automatiquement. | – |
 | 36_v270.js | 29.0 Ko | La flèche ↶ annule TOUT, depuis n'importe quelle page. | undo (remplace), redo (remplace), pushUndo (remplace), updUndoBtns (remplace), persistUndo (remplace), showUndo |
 | 37_v271.js | 14.7 Ko | Laisser un espace (serre-livre) entre des livres d'une étagère. | openShelfMenu20 |
-| 38_v272.js | 26.5 Ko | « À vérifier » simplifié et doublons côte à côte. | reviewReasons18, renderReviewQueue18 (remplace) |
+| 38_v272.js | 26.6 Ko | « À vérifier » simplifié et doublons côte à côte. | reviewReasons18, renderReviewQueue18 (remplace) |
 | 39_v273.js | 6.3 Ko | Saisie manuelle de l'ISBN réparée. | addManual, openBarcode |
 | 40_v274.js | 6.8 Ko | Plus de lenteurs ni de blocages d'écran. | applyPerf52 |
 | 41_v275.js | 9.5 Ko | Les couvertures trouvées sur Internet sont enregistrées sur l'appareil. | sharedCovers (remplace) |
-| 42_v276.js | 17.3 Ko | Sélectionner une série de livres pour la déplacer. | renderSelBar |
+| 42_v276.js | 17.4 Ko | Sélectionner une série de livres pour la déplacer. | renderSelBar |
 | 43_v277.js | 31.1 Ko | Rafale guidée + fusion des chevauchements. | burst (remplace) |
 | 44_v278.js | 13.7 Ko | TOUS LES OUTILS DANS LE LIVRE 3D, FICHE PLUS CLAIRE | toolsHTML58 (remplace), openMenu60 |
 | 45_v279.js | 36.3 Ko | CODES-BARRES EN PHOTO (1 OU PLUSIEURS) + RECHERCHE EN FOND | openRafale27 |
@@ -131,9 +131,9 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 93_v334.js | 2.8 Ko | Corrections issues de la critique de la V3.33 | – |
 | 94_v335.js | 2.0 Ko | Suite de la critique de la V3.33 (démarrage et clé Gemini inchangés, choix de l'utilisateur) | – |
 | 95_v336.js | 7.8 Ko | « Lisible par tous » (critique par âges de la V3.35, version 1) | – |
-| 96_v337.js | 19.3 Ko | MODE SIMPLE ET MODE ENFANT (code parent) | – |
-| 97_v338.js | 23.7 Ko | CARNET DU LECTEUR | – |
+| 96_v337.js | 19.4 Ko | MODE SIMPLE ET MODE ENFANT (code parent) | – |
+| 97_v338.js | 23.8 Ko | CARNET DU LECTEUR | – |
 | 98_v339.js | 41.6 Ko | FAMILLE (profils lecteurs) | – |
-| 99_v340.js | 30.9 Ko | ADOS ET PARTAGE | – |
+| 99_v340.js | 31.7 Ko | ADOS ET PARTAGE | – |
 
 Total : 108 surcouches sur 80 fonctions, dont 25 remplacements complets.

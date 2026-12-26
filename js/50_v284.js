@@ -328,7 +328,7 @@ function apply84(b, R, over = []) {
 const on84 = () => localStorage.getItem('scanly_bib84') !== '0';
 { const en0 = enrich;
   enrich = async function (b) {
-    if (b && on84() && (I84.ok(b.isbn) || b.title)) { try { const R = await bib84(b, {onIsbn: i => ahead365(b, i)}); apply84(b, R); } catch (e) { console.warn('SCANIBOOK V2.84 moteur', e); } }
+    if (b && on84() && (I84.ok(b.isbn) || b.title)) { try { const R = await bib84(b, {onIsbn: i => ahead365(b, i)}); apply84(b, R); } catch (e) { console.warn('ScaniBook V2.84 moteur', e); } }
     return b && b.title ? en0.apply(this, arguments) : b;
   }; }
 { const lk0 = isbnLookup;
@@ -340,7 +340,7 @@ const on84 = () => localStorage.getItem('scanly_bib84') !== '0';
       if (R.pool.length) { const before = {...tmp}; apply84(tmp, R);
         ['title', 'subtitle', 'author', 'publisher', 'year', 'pages', 'series', 'volume', 'description'].forEach(k => { if ((r[k] == null || r[k] === '') && tmp[k] != null && tmp[k] !== '' && tmp[k] !== before[k]) r[k] = tmp[k]; });
         if (!r.cover && tmp.cover) r.cover = tmp.cover;
-        r.sources = [...new Set([...(r.sources || []), ...R.pool.map(x => name84(x.src))])]; r.prov84 = tmp.prov84; r.bib84 = tmp.bib84; } } catch (e) { console.warn('SCANIBOOK V2.84 ISBN', e); }
+        r.sources = [...new Set([...(r.sources || []), ...R.pool.map(x => name84(x.src))])]; r.prov84 = tmp.prov84; r.bib84 = tmp.bib84; } } catch (e) { console.warn('ScaniBook V2.84 ISBN', e); }
     return typeof complete322 === 'function' ? complete322(r, isbn, arguments[1], arguments[2] || {}) : r;   // V3.22 : couverture lue + web si les bases n'ont rien
   }; }
 /* recherche web IA : sites classés selon le pays de l'édition (et WorldCat) */
@@ -397,7 +397,7 @@ async function run84() {
   const finish = (b, r, n) => comp.push(sem(async () => {
     if (weak365(r)) { r = await better365(b, r, n); if (!books.includes(b)) return; if (read84(b, r)) AUTO84.ok++; await save84(b); }
     if (b.ai84 && b.ai84.applied && books.includes(b)) { await fill84(b, r); if (books.includes(b)) await save84(b); }
-    if (AUTO84.running) show(); refresh(); }).catch(e => console.warn('SCANIBOOK V3.70 fiche', e)));
+    if (AUTO84.running) show(); refresh(); }).catch(e => console.warn('ScaniBook V3.70 fiche', e)));
   const lane = async w => {
     while (AUTO84.q.length && !stop) {
       if (!cfg.key || !autoOn84()) break;
@@ -461,14 +461,14 @@ setTimeout(() => { try { if (!cfg.key || !autoOn84() || typeof books === 'undefi
 /* ---------- 7. Fiche : « Notice » › Moteur bibliographique ---------- */
 function openBib84(b) {
   if (!b) return;
-  const S = srcs84(b), row = s => `<tr data-s84="${s.id}"><td>${esc(s.name)}</td><td class="hint" data-st84>${s.web ? esc(t84('via la recherche web IA (clé OCLC payante pour l’accès direct)')) : down84(s.id) ? '⚠ ' + esc(t84(BIB84.st[s.id].why || '')) : '…'}</td></tr>`;
+  const S = srcs84(b), row = s => `<tr data-s84="${s.id}"><td>${esc(s.name)}</td><td class="hint" data-st84>${s.web ? esc(t84('via la recherche web IA (clé OCLC payante pour l’accès direct)')) : down84(s.id) ? '⚠︎ ' + esc(t84(BIB84.st[s.id].why || '')) : '…'}</td></tr>`;
   openModal(`<div class="dhead"><h3>${esc(t84('Moteur bibliographique'))}</h3><button class="x" data-close>×</button></div><div class="mbody" id="bib84">
     <p class="hint">${esc(t84('ISBN d’abord, puis titre et auteur. Les notices de toutes les bases sont comparées ; en cas de désaccord, l’IA choisit la plus fiable. Chaque champ indique ses sources.'))}</p>
     <table class="t84"><tbody>${S.map(row).join('')}<tr data-s84="ai"><td>${esc(t84('Arbitrage IA'))}</td><td class="hint" data-st84>—</td></tr></tbody></table>
     <div id="res84"><p class="hint"><span class="spin"></span> ${esc(t84('Recherche dans les bases…'))}</p></div></div>`);
   const st = (id, s) => { const td = document.querySelector(`#bib84 [data-s84="${id}"] [data-st84]`); if (!td) return;
-    td.textContent = s.run ? t84('comparaison…') : s.why === 'inutile' ? '— ' + t84('pas nécessaire (auteur déjà confirmé)') : s.skip ? '⚠ ' + t84(s.why || 'mise de côté') : s.err ? '⚠ ' + t84(s.err) : s.n ? '✓ ' + s.n + ' ' + t84('notice(s)') + (s.ms ? ` · ${s.ms} ms` : '') : '— ' + t84('rien trouvé'); };
-  bib84(b, {full: true, force: true, onStep: st}).then(R => show84(b, R)).catch(e => { const d = $('#res84'); if (d) d.innerHTML = `<p class="hint">⚠ ${esc(e.message)}</p>`; });
+    td.textContent = s.run ? t84('comparaison…') : s.why === 'inutile' ? '— ' + t84('pas nécessaire (auteur déjà confirmé)') : s.skip ? '⚠︎ ' + t84(s.why || 'mise de côté') : s.err ? '⚠︎ ' + t84(s.err) : s.n ? '✓ ' + s.n + ' ' + t84('notice(s)') + (s.ms ? ` · ${s.ms} ms` : '') : '— ' + t84('rien trouvé'); };
+  bib84(b, {full: true, force: true, onStep: st}).then(R => show84(b, R)).catch(e => { const d = $('#res84'); if (d) d.innerHTML = `<p class="hint">⚠︎ ${esc(e.message)}</p>`; });
 }
 function show84(b, R) {
   const box = $('#res84'); if (!box) return;
@@ -497,7 +497,7 @@ function fiche84(b) {
 }
 {
   ficheApres(function (idOrBook, isNew) {
-  try { const b = isNew ? idOrBook : books.find(x => x.id === (idOrBook && idOrBook.id || idOrBook)); if (b) fiche84(b); } catch (e) { console.warn('SCANIBOOK V2.84 fiche', e); }
+  try { const b = isNew ? idOrBook : books.find(x => x.id === (idOrBook && idOrBook.id || idOrBook)); if (b) fiche84(b); } catch (e) { console.warn('ScaniBook V2.84 fiche', e); }
 }); }
 if (typeof TOOLS58 !== 'undefined' && !TOOLS58.notice.includes('#bBib84')) { const i = TOOLS58.notice.indexOf('#bWeb80'); TOOLS58.notice.splice(i >= 0 ? i + 1 : TOOLS58.notice.length, 0, '#bBib84'); }
 if (typeof NOTICE78 !== 'undefined' && !NOTICE78.includes('#bBib84')) NOTICE78.push('#bBib84');
@@ -508,7 +508,7 @@ if (typeof IC60 !== 'undefined') IC60.bBib84 = 'bib84';
 /* ---------- 8. Paramètres ---------- */
 function openBibSettings84() {
   const u = userOrder84(), ord = u || DEF84, off = off84();
-  const st = id => { const s = SRC84.find(x => x.id === id); if (s.web) return t84('via la recherche web IA'); const x = BIB84.st[id]; if (!x) return '—'; if (x.until && x.until > Date.now()) return '⚠ ' + t84(x.why || ''); return x.ok ? '✓ ' + t84('répond') : x.why ? '⚠ ' + t84(x.why) : '—'; };
+  const st = id => { const s = SRC84.find(x => x.id === id); if (s.web) return t84('via la recherche web IA'); const x = BIB84.st[id]; if (!x) return '—'; if (x.until && x.until > Date.now()) return '⚠︎ ' + t84(x.why || ''); return x.ok ? '✓ ' + t84('répond') : x.why ? '⚠︎ ' + t84(x.why) : '—'; };
   openModal(`<div class="dhead"><h3>${esc(t84('Moteur bibliographique'))}</h3><button class="x" data-close>×</button></div><div class="mbody" id="set84">
    <label class="enhance-line"><input type="checkbox" id="auto84" ${autoOn84() ? 'checked' : ''}> ${esc(t84('Reconnaissance IA automatique des tranches non reconnues (en arrière-plan)'))}</label>
    <p class="hint">${todo84().length} ${esc(t84('tranche(s) en attente'))}${AUTO84.running ? ' · ' + esc(t84('en cours')) : ''}${+localStorage.getItem(AUTO84.pauseKey) > Date.now() ? ' · ' + esc(t84('en pause (quota du jour)')) : ''} <button type="button" class="btn s sm" id="run84">${esc(t84('Lancer maintenant'))}</button></p>
@@ -553,7 +553,7 @@ function openBibSettings84() {
     try { const anchor = $('#pWeb80') || $('#pCovMiss69') || $('#pCov'); if (anchor && !$('#pBib84')) {
         anchor.insertAdjacentHTML('afterend', `<button class="btn g" id="pBib84" title="${esc(t84('Bases interrogées, ordre de pertinence, reconnaissance IA automatique des tranches'))}">${esc(t84('Moteur bibliographique'))}</button>`);
         $('#pBib84').addEventListener('click', () => { try { closeModal(); } catch (e) {} openBibSettings84(); });
-      } } catch (e) { console.warn('SCANIBOOK V2.84 paramètres', e); }
+      } } catch (e) { console.warn('ScaniBook V2.84 paramètres', e); }
     return r;
   }; }
 

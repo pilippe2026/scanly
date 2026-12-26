@@ -23,7 +23,7 @@
     c.dusk = !CAM.dusk; CAM.dusk = c.dusk;
     $('#scene').style.transition = 'transform .7s cubic-bezier(.2,.7,.2,1)'; applyCam();
     toast(c.dusk ? `Ambiance nuit enregistrée pour « ${c.name} »` : `Ambiance de jour enregistrée pour « ${c.name} »`);
-    try { await DB.put('cases', c); } catch (err) { console.warn('SCANIBOOK V2.68', err); }
+    try { await DB.put('cases', c); } catch (err) { console.warn('ScaniBook V2.68', err); }
     setTimeout(() => $$('.ddw').forEach(w => w.classList.remove('open')), 0);
   }, true);
   const st = document.createElement('style'); st.id = 'v268css';

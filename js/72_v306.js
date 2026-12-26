@@ -97,7 +97,7 @@ if (typeof themes51 === 'function') {
     if (th && !th.topics.some(p => p.k306)) th.topics.push({k306: true, v: ['3.06'], t: 'La pastille d’avancement (en haut)', s: 'Recherche de couvertures, fiches, IA en cours',
       kw: 'pastille avancement en cours haut entete couvertures fiches web ia tranches compteur tronque coupe iphone',
       steps: [
-        {x: 'Quand SCANIBOOK travaille en arrière-plan (couvertures, fiches, recherche web, lecture des tranches par l’IA), une pastille dorée en haut indique l’avancement, par exemple « Couvertures 9/120 · 3 trouvée(s) ».',
+        {x: 'Quand ScaniBook travaille en arrière-plan (couvertures, fiches, recherche web, lecture des tranches par l’IA), une pastille dorée en haut indique l’avancement, par exemple « Couvertures 9/120 · 3 trouvée(s) ».',
           prep: () => { if (!BGJ306.full) { bgPill(`<span class="spin"></span> ${T28('Couvertures')} 9/120 · 3 ${T28('trouvée(s)')}`); BGJ306.demo = true; setTimeout(() => { if (BGJ306.demo) { BGJ306.demo = false; bgPill(''); } }, 9000); } }, sel: '#bgJob'},
         {x: 'Sur un petit écran, elle se raccourcit pour que l’en-tête tienne toujours (« Couvertures 9/120 », puis seulement « 9/120 »). Touchez-la pour lire le message complet.', sel: '#bgJob'}]});
     return T;

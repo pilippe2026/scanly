@@ -76,13 +76,13 @@ function sujet51(theme, tp, fin) {
 }
 function themes51() {
   let T = themesBase51.apply(this, arguments);
-  for (const f of AIDE51) try { const r = f.call(this, T); if (Array.isArray(r)) T = r; } catch (e) { console.warn('SCANIBOOK aide', e); }
+  for (const f of AIDE51) try { const r = f.call(this, T); if (Array.isArray(r)) T = r; } catch (e) { console.warn('ScaniBook aide', e); }
   return T;
 }
 function themesBase51() {
   const T = touch51();
   return [
-    {k: 'start', ic: '🧭', t: 'Premiers pas', topics: [
+    {k: 'start', ic: 'compass', t: 'Premiers pas', topics: [
       {t: 'Se déplacer dans la pièce 3D', s: 'Zoomer, glisser, ouvrir un livre', kw: 'zoom molette pincer deplacer naviguer bouger',
         steps: [{x: T ? 'Pincez avec deux doigts pour zoomer, glissez pour vous déplacer, touchez un livre pour ouvrir sa fiche.' : 'Molette pour zoomer, cliquer-glisser pour vous déplacer, clic sur un livre pour ouvrir sa fiche.', room: true, sel: ['#unit .book', '#viewport']}]},
       {t: 'Ouvrir la fiche d’un livre', s: 'Couverture, résumé, rangement', kw: 'fiche detail livre informations modifier editer',
@@ -91,23 +91,23 @@ function themesBase51() {
       {t: 'Changer de vue', s: 'Pièce 3D, catalogue, liste, séries…', kw: 'vue catalogue liste tableau affichage grille',
         steps: [{x: 'Passez de la pièce 3D au catalogue, à la liste, aux séries ou au tableau de bord.', prep: tb51, sel: ['#viewCompact19', '#viewSeg']}]}
     ]},
-    {k: 'add', ic: '📷', t: 'Ajouter des livres', topics: [
+    {k: 'add', ic: 'cam', t: 'Ajouter des livres', topics: [
       {t: 'Photographier une étagère', s: 'Reconnaissance automatique des tranches', kw: 'photo scanner scan camera appareil tranche reconnaissance ia',
-        steps: [{x: 'Prenez l’étagère de face, bien éclairée : SCANIBOOK reconnaît chaque tranche et range les livres dans l’ordre. Vous vérifiez le résultat avant de l’ajouter.', prep: addSheet51, sel: ['#ad29Cam', '#fabCam', '#hScan']}]},
+        steps: [{x: 'Prenez l’étagère de face, bien éclairée : ScaniBook reconnaît chaque tranche et range les livres dans l’ordre. Vous vérifiez le résultat avant de l’ajouter.', prep: addSheet51, sel: ['#ad29Cam', '#fabCam', '#hScan']}]},
       {t: 'Importer des photos', s: 'Depuis la photothèque ou l’ordinateur', kw: 'photo image galerie phototheque fichier glisser deposer',
         steps: [{x: 'Choisissez une ou plusieurs photos d’étagères déjà prises. Sur ordinateur, vous pouvez aussi les glisser-déposer dans la fenêtre.', prep: addSheet51, sel: ['#ad29Imp', '#fabImp']}]},
       {t: 'Scanner des codes-barres', s: 'En série : bip, pile, Terminer', v: ['3.43'], kw: 'isbn code barre rafale pile ean serie suite enchainer terminer webcam compteur',
-        steps: [{x: 'Touchez « ＋ Ajouter » › « Scanner des codes-barres ». Passez les livres l’un après l’autre devant la caméra : la lecture est automatique. Chaque livre fait un bip, s’ajoute à la pile en bas à gauche de l’image et le compteur augmente. « 📸 Photographier » lit plusieurs codes d’un coup.', prep: async () => { if (tabs51()) return addSheet51(); addManual(); H51.modal = true; await wait51(120); $('#aRafale27')?.scrollIntoView({block: 'center'}); await wait51(300); }, sel: ['#ad29Rf', '#aRafale27']},
+        steps: [{x: 'Touchez « ＋ Ajouter » › « Scanner des codes-barres ». Passez les livres l’un après l’autre devant la caméra : la lecture est automatique. Chaque livre fait un bip, s’ajoute à la pile en bas à gauche de l’image et le compteur augmente. « Photographier » lit plusieurs codes d’un coup.', prep: async () => { if (tabs51()) return addSheet51(); addManual(); H51.modal = true; await wait51(120); $('#aRafale27')?.scrollIntoView({block: 'center'}); await wait51(300); }, sel: ['#ad29Rf', '#aRafale27']},
           {x: '« Terminer » reste en bas de la fenêtre : choisissez le meuble, l’étagère et le statut, puis touchez-le. Les fiches encore en recherche se complètent toutes seules ensuite.', prep: async () => { if (typeof closeDrawer === 'function') closeDrawer(); openRafale27(); H51.modal = true; await wait51(300); }, sel: ['#rfSave', '#mbox']},
           {x: 'Depuis « Ajouter un livre › Webcam », c’est le même scanner : avec un seul livre, « Terminer » ouvre directement sa fiche ; avec plusieurs, vous les rangez ensemble.', prep: async () => { addManual(); H51.modal = true; await wait51(200); $('#aCam')?.scrollIntoView({block: 'center'}); await wait51(250); }, sel: ['#aCam', '#mbox']}]},
       {t: 'Ajouter un livre à la main', s: 'Par titre, auteur ou ISBN', kw: 'manuel saisie ajouter nouveau livre titre isbn',
-        steps: [{x: 'Tapez un titre ou un ISBN : SCANIBOOK cherche la fiche (couverture, éditeur, année), il ne reste qu’à choisir où ranger le livre.', prep: addSheet51, sel: ['#ad29Man', '#fabAdd']}]},
+        steps: [{x: 'Tapez un titre ou un ISBN : ScaniBook cherche la fiche (couverture, éditeur, année), il ne reste qu’à choisir où ranger le livre.', prep: addSheet51, sel: ['#ad29Man', '#fabAdd']}]},
       {t: 'Importer une liste', s: 'Excel, Word, PDF, CSV, Goodreads…', kw: 'import liste excel csv word pdf pages goodreads babelio tableur fichier',
         steps: [{x: 'Importez une liste existante : tableur, document, PDF, export Goodreads / Babelio, ou même la photo d’une liste.', prep: () => tabs51() ? addSheet51() : settings51('#pImport27'), sel: ['#ad29Csv', '#pImport27']}]},
       {t: 'Vérifier une reconnaissance', s: 'Livres à identifier, recadrer, livre oublié', kw: 'verifier identifier erreur corriger recadrer oublie annuler import',
         steps: [{x: 'Les tranches mal lues arrivent dans « À vérifier ». Après un scan, la fenêtre de reconnaissance permet aussi de recadrer une tranche ou d’ajouter un livre oublié ; ↶ annule l’ajout.', prep: async () => { await view51('review'); await tb51(); }, sel: ['#viewSeg [data-v="review"]', '#viewCompact19']}]}
     ]},
-    {k: 'order', ic: '🗂', t: 'Ranger et organiser', topics: [
+    {k: 'order', ic: 'shelfI', t: 'Ranger et organiser', topics: [
       {t: 'Numéros et menu d’étagère', s: 'Menu de l’étagère, déplacer une étagère', kw: 'etagere numero rond menu deplacer rangee',
         steps: [{x: 'Chaque étagère porte son numéro, 1 = en haut. Touchez le rond pour son menu ; maintenez-le pour déplacer toute l’étagère.', grip: true, sel: '#unit .shgrip'}]},
       {t: 'Déplacer un livre', s: 'Glisser vers une autre place', kw: 'deplacer glisser bouger ranger livre place',
@@ -125,7 +125,7 @@ function themesBase51() {
       {t: 'Historique des imports', s: 'Déplacer ou remettre un import entier', kw: 'imports historique photo deplacer remettre',
         steps: [{x: 'Retrouvez chaque import : déplacez-le en entier vers un autre meuble ou remettez-le comme sur la photo.', prep: () => dd51(DD51.tools), sel: '#camBar [data-act="imports"]'}]}
     ]},
-    {k: 'find', ic: '🔍', t: 'Rechercher', topics: [
+    {k: 'find', ic: 'search', t: 'Rechercher', topics: [
       {t: 'Rechercher un livre', s: 'Titre, auteur, tome, étiquette', v: ['3.72', '4.20'], kw: 'faute frappe approchant initiales orthographe chercher trouver ou est recherche loupe mots ordre tome etiquette citation isbn',
         steps: [{x: 'Tapez un ou plusieurs mots, dans n’importe quel ordre : « camus etranger », « asterix 3 »… Titre, auteur, série, tome, éditeur, ISBN, étiquettes et citations sont cherchés. La pièce montre aussitôt où se trouve le livre.', sel: '.hsearch'},
           {x: 'Une faute de frappe ne bloque plus : si aucun livre ne correspond exactement, les titres et auteurs les plus proches s’affichent (« hary potter », « rowlling »). Les initiales s’écrivent avec ou sans points : « JK Rowling » trouve « J. K. Rowling ».', sel: '.hsearch'}]},
@@ -137,11 +137,11 @@ function themesBase51() {
       {t: 'Assistant IA', s: 'Recommandations, tomes manquants…', kw: 'ia intelligence artificielle assistant question gemini recommandation',
         steps: [{x: 'Posez une question sur votre bibliothèque : recommandations, tomes manquants, où se trouve un livre… L’assistant peut ensuite montrer les livres dans la pièce.', sel: '#hAI'}]}
     ]},
-    {k: 'read', ic: '📖', t: 'Lecture, prêts et souhaits', topics: [
+    {k: 'read', ic: 'book', t: 'Lecture, prêts et souhaits', topics: [
       {t: 'Statut de lecture et note', s: 'À lire, en cours, lu, étoiles', kw: 'statut lu lire en cours note etoile lecture',
         steps: [{x: 'Dans la fiche d’un livre : À lire, En cours, Lu… Les étoiles en haut de la fiche donnent votre note.', prep: () => fiche51('#eStatus'), sel: '#eStatus'}]},
       {t: 'Prêter un livre', s: 'À qui, jusqu’à quand, rappels', kw: 'pret preter emprunt rendre retard rappel ami',
-        steps: [{x: 'Indiquez à qui vous prêtez le livre et la date de retour : SCANIBOOK vous rappelle les prêts en retard.', prep: () => fiche51('#eLoan'), sel: '#eLoan'},
+        steps: [{x: 'Indiquez à qui vous prêtez le livre et la date de retour : ScaniBook vous rappelle les prêts en retard.', prep: () => fiche51('#eLoan'), sel: '#eLoan'},
           {x: 'L’onglet « Prêts et emprunts » liste les livres que vous avez prêtés et ceux que vous avez empruntés ; un point rouge signale un retard.', sel: ['#tabs29 [data-tab="loan"]', '[data-n355="loan"]'], need: true},
           {x: 'Au démarrage, un message signale les prêts en retard : ouvrez l’onglet « Prêts et emprunts » pour les relancer.', sel: ['#tabs29 [data-tab="loan"]', '[data-n355="loan"]']}]},
       {t: 'Liste de souhaits', s: 'Les livres que vous voulez', kw: 'souhait envie acheter cadeau wishlist fantome',
@@ -151,7 +151,7 @@ function themesBase51() {
       {t: 'Tableau de bord', s: 'Statistiques de la bibliothèque', kw: 'statistiques tableau bord chiffres valeur doublons',
         steps: [{x: 'Les chiffres de votre bibliothèque : nombre de livres, valeur estimée, lectures par année, prêts, doublons…', prep: async () => { await view51('dash'); await tb51(); }, sel: ['#viewSeg [data-v="dash"]', '#viewCompact19', '#v-dash']}]}
     ]},
-    {k: 'look', ic: '🎨', t: 'Apparence', topics: [
+    {k: 'look', ic: 'palette', t: 'Apparence', topics: [
       {t: 'Changer de décor', s: 'Salon, loft, grande bibliothèque…', kw: 'decor univers theme ambiance piece fond',
         steps: [{x: 'Changez l’ambiance de la pièce : salon, loft, grande bibliothèque…', prep: () => dd51('#themeBar [data-dd]'), sel: ['#themeBar .ddw.open .dd', '#themeBar']}]},
       {t: 'Angle de vue et ambiance', s: 'Face, 3D, nuit, tranches photo', kw: 'angle vue face 3d nuit tranches photo parallaxe fantome',
@@ -161,7 +161,7 @@ function themesBase51() {
       {t: 'Langue de l’application', s: 'Français, English, Español…', kw: 'langue language anglais espagnol coreen allemand traduction',
         steps: [{x: 'Français, English, Español, 한국어, Deutsch : toute l’application change de langue.', prep: () => settings51('#pLanguage'), sel: '#pLanguage'}]}
     ]},
-    {k: 'save', ic: '☁️', t: 'Sauvegarde et appareils', topics: [
+    {k: 'save', ic: 'cloud', t: 'Sauvegarde et appareils', topics: [
       {t: 'Enregistrer une sauvegarde', s: 'Un fichier complet de la bibliothèque', kw: 'sauvegarde sauvegarder fichier restaurer ouvrir backup',
         steps: [{x: 'Enregistrez un fichier de sauvegarde complet (Ctrl+S sur ordinateur). « Ouvrir une sauvegarde » le restaure.', prep: () => settings51('#pExp'), sel: '#pExp'}]},
       {t: 'Modification non enregistrée', s: 'L’appareil n’a plus de place', v: ['4.17'], kw: 'erreur enregistrer enregistrement impossible place espace plein stockage perdu reessayer',
@@ -173,14 +173,14 @@ function themesBase51() {
           {x: 'Vous pouvez continuer à modifier vos livres pendant une synchronisation : ce que vous changez est gardé, puis envoyé ensuite. Seules les images nouvelles sont téléchargées.', prep: () => settings51('#syInfo'), sel: '#syInfo'},
           {x: 'Quand vous revenez dans l’application, les changements faits sur un autre appareil arrivent tout seuls. Étiquettes, citations, relectures, contacts et lecteurs ajoutés des deux côtés sont réunis.', prep: () => settings51('#syInfo'), sel: '#syInfo'}]},
       {t: 'Points de restauration', s: 'Revenir à un état antérieur', kw: 'restauration retour arriere securite erreur perdu',
-        steps: [{x: 'SCANIBOOK garde des points de restauration automatiques : revenez à un état antérieur en cas d’erreur.', prep: () => settings51('#pSafety'), sel: '#pSafety'}]},
+        steps: [{x: 'ScaniBook garde des points de restauration automatiques : revenez à un état antérieur en cas d’erreur.', prep: () => settings51('#pSafety'), sel: '#pSafety'}]},
       {t: 'Corbeille', s: 'Récupérer un livre supprimé', kw: 'corbeille supprime efface recuperer restaurer',
         steps: [{x: 'Les livres supprimés restent dans la corbeille : vous pouvez les restaurer.', prep: () => settings51('#pTrash'), sel: '#pTrash'}]},
       {t: 'Exporter', s: 'Excel, image, inventaire PDF', v: ['3.73'], kw: 'etiquettes citations mediatheque export exporter excel csv pdf inventaire assurance image imprimer',
         steps: [{x: 'Exportez pour Excel, enregistrez une image de la bibliothèque ou un inventaire PDF pour l’assurance.', prep: () => settings51('#pCsv'), sel: [() => $('#pCsv')?.parentElement, '#pCsv']},
           {x: 'Le fichier Excel contient aussi vos étiquettes, vos citations, l’état de lecture (même d’un livre prêté) et vos emprunts en médiathèque.', prep: () => settings51('#pCsv'), sel: '#pCsv'}]}
     ]},
-    {k: 'set', ic: '⚙️', t: 'Réglages', topics: [
+    {k: 'set', ic: 'gear', t: 'Réglages', topics: [
       {t: 'Clé IA Gemini', s: 'Activer la reconnaissance et l’assistant', kw: 'cle api gemini google ia intelligence artificielle',
         steps: [{x: 'La reconnaissance des tranches et l’assistant utilisent votre clé Google Gemini. Collez-la ici puis « Tester la connexion ».', prep: () => settings51('#pKey'), sel: '#pKey'}]},
       {t: 'Installer sur l’écran d’accueil', s: 'Comme une vraie application', kw: 'installer application ecran accueil iphone ipad safari mac pc raccourci',
@@ -212,16 +212,16 @@ function ui51() {
 }
 function render51() {
   const o = ui51(), TH = themes51(); H51.data = TH;
-  o.setAttribute('aria-label', T28('Aide de SCANIBOOK'));
-  o.querySelector('.h51-head h3').textContent = T28('Aide de SCANIBOOK');
+  o.setAttribute('aria-label', T28('Aide de ScaniBook'));
+  o.querySelector('.h51-head h3').textContent = T28('Aide de ScaniBook');
   o.querySelector('.h51-x').setAttribute('aria-label', T28('Fermer l’aide'));
   const q = o.querySelector('#h51Q'); q.placeholder = T28('Rechercher dans l’aide…'); q.setAttribute('aria-label', T28('Rechercher dans l’aide…')); q.value = H51.q;
   o.querySelector('#h51Clr').setAttribute('aria-label', T28('Effacer'));
   const esc51 = s => esc(T28(s));
-  o.querySelector('#h51Chips').innerHTML = `<button type="button" data-th51="">${esc51('Tous')}</button>` + TH.map(th => `<button type="button" data-th51="${th.k}"><span aria-hidden="true">${th.ic}</span> ${esc51(th.t)}</button>`).join('');
+  o.querySelector('#h51Chips').innerHTML = `<button type="button" data-th51="">${esc51('Tous')}</button>` + TH.map(th => `<button type="button" data-th51="${th.k}"><span aria-hidden="true">${I424(th.ic)}</span> ${esc51(th.t)}</button>`).join('');
   o.querySelector('#h51List').innerHTML = `<button type="button" class="h51-court" data-court="1"><span class="h51-ic" aria-hidden="true">▶</span><span><b>${esc51('Visite courte')}</b><small>${esc51('L’essentiel pour votre profil, en quelques étapes')}</small></span></button>`
     + `<button type="button" class="h51-tour"><span class="h51-ic" aria-hidden="true">▶</span><span><b>${esc51('Visite guidée complète')}</b><small>${esc51('Toutes les fonctions, étape par étape')}</small></span></button>`
-    + TH.map(th => `<section data-k51="${th.k}"><h4><span aria-hidden="true">${th.ic}</span> ${esc51(th.t)} <i></i></h4>${th.topics.map((tp, j) => {
+    + TH.map(th => `<section data-k51="${th.k}"><h4><span aria-hidden="true">${I424(th.ic)}</span> ${esc51(th.t)} <i></i></h4>${th.topics.map((tp, j) => {
       tp.hay = norm51([tp.t, tp.s, T28(tp.t), T28(tp.s), tp.kw, ...tp.steps.flatMap(s => [s.x, T28(s.x)])].join(' '));
       return `<button type="button" class="h51-t" data-t51="${th.k}.${j}"><span><b>${esc51(tp.t)}</b><small>${esc51(tp.s)}</small></span><span class="h51-go" aria-hidden="true">›</span></button>`; }).join('')}</section>`).join('')
     + `<p class="h51-none" hidden></p>`;

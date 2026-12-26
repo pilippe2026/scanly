@@ -46,7 +46,7 @@ async function fiche61(id, spine) {
 async function zoom61() {
   await fiche61(null);
   if (!$('#drawer #b3v') || typeof openZoom55 !== 'function') return;
-  try { openZoom55(); } catch (e) { console.warn('SCANIBOOK aide', e); }
+  try { openZoom55(); } catch (e) { console.warn('ScaniBook aide', e); }
   if (typeof Z55 !== 'undefined' && Z55.open) { H61.zoom = true; document.documentElement.classList.add('h61z'); }
   await wait51(200);
 }
@@ -59,7 +59,7 @@ async function zoom61() {
 function topics61() {
   const T = touch51();
   return {
-    book: {k: 'book', ic: '📘', t: 'La fiche du livre', topics: [
+    book: {k: 'book', ic: 'tome', t: 'La fiche du livre', topics: [
       {t: 'Voir le livre en 3D', s: 'Le faire tourner, voir chaque face', v: ['2.55', '2.56', '2.57'], kw: 'zoom3d zoom 3d grand agrandir tourner volume couverture dos tranche pages livre fiche',
         steps: [{x: T ? 'Dans la fiche, touchez le livre en haut : il s’affiche en grand et en volume.' : 'Dans la fiche, cliquez sur le livre en haut : il s’affiche en grand et en volume.', prep: () => fiche61('#b3v'), sel: ['#drawer #b3v', '#drawer']},
           {x: T ? 'Glissez le doigt pour le faire tourner : couverture, tranche, dos, pages. Un simple toucher ramène à la fiche.' : 'Glissez avec la souris (ou les flèches du clavier) pour le faire tourner : couverture, tranche, dos, pages. Un clic ou Échap ramène à la fiche.', prep: zoom61, sel: ['#zoom55 .z56-stage', '#drawer']}]},
@@ -72,7 +72,7 @@ function topics61() {
       {t: 'Fenêtres plein écran', s: 'La croix ✕ toujours accessible', v: ['2.54'], kw: 'croix fermer fenetre plein ecran encoche pincer zoom double',
         steps: [{x: T ? 'Agrandir la tranche, Photo d’origine, Couverture… s’ouvrent en plein écran sous l’heure : la croix ✕ en haut les ferme. Pincez pour zoomer, glissez pour déplacer, touchez deux fois pour ajuster.' : 'Agrandir la tranche, Photo d’origine, Couverture… se ferment avec la croix ✕ ou Échap. Molette pour zoomer, cliquer-glisser pour déplacer, double-clic pour ajuster.'}]}
     ]},
-    spine: {k: 'spine', ic: '📚', t: 'Tranches photographiées', topics: [
+    spine: {k: 'spine', ic: 'books', t: 'Tranches photographiées', topics: [
       {t: 'Agrandir ou ajuster une tranche', s: 'Loupe et détourage', v: ['2.54'], kw: 'tranche agrandir loupe detourage coins ajuster cadre bords',
         steps: [{x: 'Dans la fiche, « Agrandir » montre la tranche en grand ; « Ajuster le détourage » place les 4 coins sur les vrais bords du livre.', prep: () => fiche61('#bQuad', true), sel: ['#bQuad', '#drawer [data-sec="images"]', '#drawer']}]},
       {t: 'Redresser une tranche', s: 'Selon son propre angle', v: ['2.59'], kw: 'redresser penche travers incline angle droit tranche auto',
@@ -88,7 +88,7 @@ function topics61() {
     ]},
     add: [
       {t: 'Confirmer le meuble et l’étagère', s: 'Avant d’ajouter les livres scannés', v: ['2.48'], kw: 'confirmer meuble etagere destination ajouter scan ou ranger',
-        steps: [{x: 'Avant d’ajouter les livres reconnus, SCANIBOOK demande de confirmer le meuble et les étagères. Ils se placent à la suite des livres déjà présents ; ↶ annule l’ajout.', prep: addSheet51, sel: ['#ad29Cam', '#fabCam', '#hScan']}]}
+        steps: [{x: 'Avant d’ajouter les livres reconnus, ScaniBook demande de confirmer le meuble et les étagères. Ils se placent à la suite des livres déjà présents ; ↶ annule l’ajout.', prep: addSheet51, sel: ['#ad29Cam', '#fabCam', '#hScan']}]}
     ],
     set: [
       {t: 'Affichage de la pièce 3D', s: 'Mode économie, fluide sur iPhone', v: ['2.52', '3.18'], kw: 'economie lent chauffe fluide performance batterie qualite volume 3d lenteur mac pc ordinateur opera chrome safari',
@@ -96,7 +96,7 @@ function topics61() {
           {x: 'Depuis la version 3.18, sur ordinateur aussi (Mac, PC, Chrome, Opera, Safari…), « Automatique » dessine à plat un meuble qui montre plus de 250 livres, et la vue d’ensemble : en volume, chaque livre coûte 6 calques graphiques et chaque clic devenait lent. Les meubles plus petits restent en volume.', prep: () => settings51('#pPerf52'), sel: '#pPerf52'},
           {x: 'Si les clics restent lents (plus d’un quart de seconde, plusieurs fois de suite), l’affichage allégé s’active de lui-même sur cet appareil. Choisissez « Qualité maximale » ici pour garder les livres en volume partout.', prep: () => settings51('#pPerf52'), sel: '#pPerf52'}]},
       {t: 'Appareil ancien', s: 'iOS 14.5 au minimum', v: ['2.52'], kw: 'ancien vieux ios mise a jour version iphone android compatible',
-        steps: [{x: 'SCANIBOOK fonctionne à partir d’iOS 14.5 (iPhone 6s et plus récents). Sur un appareil trop ancien, un message explique comment mettre à jour : Réglages › Général › Mise à jour logicielle.'}]}
+        steps: [{x: 'ScaniBook fonctionne à partir d’iOS 14.5 (iPhone 6s et plus récents). Sur un appareil trop ancien, un message explique comment mettre à jour : Réglages › Général › Mise à jour logicielle.'}]}
     ]
   };
 }

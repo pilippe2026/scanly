@@ -25,7 +25,7 @@ function famille419(b) {
       ${R.map((r, i) => `<div class="fl419"><span>↺ ${r.e ? esc(fmt327(r.e)) : esc(t419('date inconnue'))}</span>${moi(n, 'reads338', i)}</div>`).join('')}
       ${Q.map((q, i) => `<blockquote class="q338"><p data-no-i18n>${esc(q.t).replace(/\n/g, '<br>')}</p><footer><span>${q.p ? esc(t419('page')) + ' ' + esc(q.p) : ''}</span>${moi(n, 'quotes338', i)}</footer></blockquote>`).join('')}</div>`);
   });
-  return L.length ? `<details class="c338" id="fam419"${famille419.open === b.id ? ' open' : ''}><summary>👪 ${esc(t419('Notes et citations de la famille'))}</summary>${L.join('')}</details>` : '';
+  return L.length ? `<details class="c338" id="fam419"${famille419.open === b.id ? ' open' : ''}><summary>${I424('family')} ${esc(t419('Notes et citations de la famille'))}</summary>${L.join('')}</details>` : '';
 }
 const triLu419 = (a, c) => String(a.e || '').localeCompare(String(c.e || ''));
 document.addEventListener('click', async e => {
@@ -87,7 +87,7 @@ function menage419(tree, core, force) {
       if (!force && !vide && d <= lim && out.length < MEN419.LOT) out.push(retrait419(x)); else now[k] = d; });
     MEN419.next = {vus: now, n: out.length};
     return out;
-  } catch (e) { console.warn('SCANIBOOK V4.19 ménage', e); MEN419.next = null; return []; }
+  } catch (e) { console.warn('ScaniBook V4.19 ménage', e); MEN419.next = null; return []; }
 }
 /* l'envoi a réussi : les dates sont retenues */
 function menageFait419() {
@@ -117,7 +117,7 @@ async function nettoyer419() {
       SY.last = {sha: cm.sha, date, device: SY.device}; }
     try { localStorage.removeItem(MEN419.KEY); localStorage.setItem(MEN419.DONE, JSON.stringify({d: today(), n})); } catch (e) {}
     fini = true; syncMsg(`✔ ${n} ${esc(t419(n > 1 ? 'photos inutiles retirées' : 'photo inutile retirée'))}`);
-  } catch (e) { syncMsg('⚠ ' + esc(e.message)); }
+  } catch (e) { syncMsg('⚠︎ ' + esc(e.message)); }
   finally { SY.busy = false; syncPill(); renderSyncInfo(); if (fini) info419(); if (SY.dirty) pushLater359(); }
 }
 function info419() {
@@ -127,13 +127,13 @@ function info419() {
 /* appelée par bindSyncSettings (js/07_synchro.js) */
 function pane419() {
   const a = $('#syInfo'), m = $('#men419'); if (m && !syncOn()) m.remove(); if (!a || !syncOn() || m) return;
-  a.insertAdjacentHTML('beforebegin', `<div id="men419" class="men419"><button type="button" class="btn s" id="menGo419">🧹 ${esc(t419('Effacer les photos inutiles en ligne'))}</button>
+  a.insertAdjacentHTML('beforebegin', `<div id="men419" class="men419"><button type="button" class="btn s" id="menGo419">${I424('trash')} ${esc(t419('Effacer les photos inutiles en ligne'))}</button>
     <p class="hint">${esc(t419('Les photos des livres supprimés ou remplacées quittent le rangement en ligne toutes seules après 30 jours. L’historique GitHub en garde une copie : pour tout effacer, supprimez le dépôt.'))} <span id="menInfo419"></span></p></div>`);
   $('#menGo419').addEventListener('click', () => { nettoyer419(); }); info419();
 }
 
 { const st = document.createElement('style'); st.id = 'css419';
-  st.textContent = `.nt419{color:var(--gold,#b8913a);white-space:nowrap}
+  st.textContent = `.nt419{color:var(--gold2);white-space:nowrap}
 #fam419 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;font-weight:600;font-size:.9375rem}
 .fq419{margin:4px 0 12px}.fl419{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.875rem;min-height:44px}.fq419 .btn{min-height:44px}
 .rep419{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.rep419 .btn{margin:0 6px 6px 0;min-height:44px}

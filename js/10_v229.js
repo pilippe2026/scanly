@@ -39,11 +39,11 @@ let tab29 = 'lib';
 function setTab29(t) { tab29 = t; $$('#tabs29 button').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); }
 /* V3.25 (navigation unifiée) : Bibliothèque, Lectures, Ajouter, Prêts, Plus. Les vues Pièce 3D / Catalogue / Liste / Séries
    se choisissent en haut, dans l'onglet Bibliothèque (js/89_v329.js) ; Souhaits, Tableau de bord, À vérifier, Paramètres sont dans « Plus ». */
-const TABS29 = [['lib', 'Bibliothèque'], ['reads', 'Lectures'], ['add', 'Ajouter'], ['loan', 'Prêts et emprunts'], ['more', 'Plus']];
+const TABS29 = [['lib', 'Bibliothèque'], ['reads', 'Lectures'], ['add', 'Ajouter'], ['loan', 'Prêts'], ['more', 'Plus']];
 function initTabs29() {
   if ($('#tabs29')) return;
   const nav = document.createElement('nav'); nav.id = 'tabs29'; nav.setAttribute('aria-label', 'Navigation');
-  nav.innerHTML = TABS29.map(([k, l]) => `<button type="button" data-tab="${k}" class="${k === 'lib' ? 'on' : ''}">${ico29(k)}<span>${l}</span>${k === 'loan' ? '<i class="dot29" hidden></i>' : ''}</button>`).join('');
+  nav.innerHTML = TABS29.map(([k, l]) => `<button type="button" data-tab="${k}"${k === 'loan' ? ` aria-label="${esc(T28('Prêts et emprunts'))}"` : ''} class="${k === 'lib' ? 'on' : ''}">${ico29(k)}<span>${l}</span>${k === 'loan' ? '<i class="dot29" hidden></i>' : ''}</button>`).join('');
   document.body.appendChild(nav); document.body.classList.add('tabs29');
   nav.onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) return; const t = b.dataset.tab;
     if (t === 'lib') { closeModal?.(); setView(NAV325.lib); }
@@ -60,10 +60,10 @@ function openAdd29() {
   // V3.44 : sans clé IA, les codes-barres passent en tête ; la photo d'étagère demande la clé au premier usage (askKey344)
   openModal(`<div class="dhead"><h3>Ajouter</h3><button class="x" data-close>×</button></div><div class="mbody sheet29">
     ${min ? scan367() : cfg.key ? '' : rf}
-    ${sheetBtn29('ad29Cam', '📷', 'Photographier une étagère', T28('SCANIBOOK reconnaît toutes les tranches') + nk)}
-    ${sheetBtn29('ad29Imp', '🖼', 'Importer des photos', T28('Depuis la photothèque') + nk)}
+    ${sheetBtn29('ad29Cam', I424('cam'), 'Photographier une étagère', T28('ScaniBook reconnaît toutes les tranches') + nk)}
+    ${sheetBtn29('ad29Imp', I424('img'), 'Importer des photos', T28('Depuis la photothèque') + nk)}
     ${cfg.key && !min ? rf : ''}
-    ${sheetBtn29('ad29Man', '✎', 'Ajouter un livre', 'Saisie manuelle, titre ou ISBN')}
+    ${sheetBtn29('ad29Man', I424('pen'), 'Ajouter un livre', 'Saisie manuelle, titre ou ISBN')}
     ${sheetBtn29('ad29Csv', '⇪', 'Importer une liste', 'Excel, Word, Pages, PDF, CSV ou photo d\'une liste')}
   </div>`, 'sm');
   const go = f => () => { closeModal(); f(); };
@@ -95,7 +95,7 @@ function initZoom29() {
 }
 
 /* ---------- 4. Paramètres repliables ---------- */
-{ const orig = openSettings; openSettings = function () { orig.apply(this, arguments); try { sections29(); } catch (e) { console.warn('SCANIBOOK 2.29 sections', e); } }; }
+{ const orig = openSettings; openSettings = function () { orig.apply(this, arguments); try { sections29(); } catch (e) { console.warn('ScaniBook 2.29 sections', e); } }; }
 function sections29() {
   const body = $('#mbox .mbody'); if (!body || body.dataset.s29) return; body.dataset.s29 = '1';
   // Apparence en tête
@@ -124,7 +124,7 @@ ficheApres(function (idOrBook, isNew) {
   try { const b = isNew ? idOrBook : books.find(x => x.id === idOrBook), top = $('#dBody .det-top'); if (!b || !top) return;
     top.classList.add('hero29'); const col = colOf(b);
     top.style.setProperty('--hero29', b.cover && !/["\\)]/.test(b.cover) ? `url("${b.cover}")` : `linear-gradient(135deg,${col},${shade(col, .55)})`);
-  } catch (e) { console.warn('SCANIBOOK 2.29 fiche', e); } });
+  } catch (e) { console.warn('ScaniBook 2.29 fiche', e); } });
 
 /* ---------- 7. Animations ---------- */
 const RM29 = matchMedia('(prefers-reduced-motion: reduce)');

@@ -23,7 +23,7 @@ if (typeof themes51 === 'function') {
       th.topics.unshift({k313: true, v: ['3.13'], t: 'Changer l’ISBN en scannant', s: 'Même si un numéro est déjà mis',
         kw: 'isbn code barre changer remplacer numero scanner modifier faux mauvais automatique ean',
         steps: [
-          {x: 'Si l’ISBN d’un livre est faux (même mis automatiquement), scannez le bon code-barres : livre 3D › « Notice » › « Scanner le code-barres » ou « Photographier les codes-barres ». SCANIBOOK demande « Êtes-vous sûr de vouloir changer ce numéro ? » en montrant l’ancien et le nouveau : « Changer le numéro » le remplace, « Annuler » garde l’ancien.',
+          {x: 'Si l’ISBN d’un livre est faux (même mis automatiquement), scannez le bon code-barres : livre 3D › « Notice » › « Scanner le code-barres » ou « Photographier les codes-barres ». ScaniBook demande « Êtes-vous sûr de vouloir changer ce numéro ? » en montrant l’ancien et le nouveau : « Changer le numéro » le remplace, « Annuler » garde l’ancien.',
             prep: () => openFiche313(false), sel: ['#dBody #eIsbn', '#dBody']},
           {x: 'Ensuite, « Mettre à jour depuis l’ISBN » reprend la notice du bon livre (titre, éditeur, couverture…). Vous pouvez aussi taper le numéro directement dans le champ ISBN, puis « Enregistrer ».', sel: ['#dBody #eIsbn', '#dBody']}]});
       th.topics.unshift({k313d: true, v: ['3.13'], t: 'Dimensions du livre', s: 'Hauteur, largeur, épaisseur en cm',

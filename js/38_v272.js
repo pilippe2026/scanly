@@ -93,7 +93,7 @@ function groupHTML72(g, gi) {
       <div class="dup72-no">${tr72('Fiche')} ${k + 1}</div>
       <button type="button" class="dup72-pic" data-open72="${b.id}" title="${tr72('Ouvrir la fiche')}">${picHTML72(b)}</button>
       <dl>${vals.map(r => `<div class="${diff(r) ? 'd72' : ''}"><dt>${tr72(r.l)}</dt><dd data-no-i18n>${r.v[k] ? esc(r.v[k]) : '<i>—</i>'}</dd></div>`).join('')}</dl>
-      <p class="dup72-where" data-no-i18n>📍 ${where72(b)}</p>
+      <p class="dup72-where" data-no-i18n>${I424('place')} ${where72(b)}</p>
       <button type="button" class="btn p sm" data-keep72="${b.id}">✓ ${tr72('Garder celle-ci')}</button>
       <button type="button" class="btn s sm" data-open72="${b.id}">${tr72('Ouvrir la fiche')}</button>
     </div>`).join('')}</div>
@@ -107,7 +107,7 @@ function cardHTML72(b) {
   const rs = reviewReasons18(b).filter(k => k !== 'duplicate');
   return `<article class="rv72-card" data-open72="${b.id}" tabindex="0" role="button">
     <div class="enhance-cover">${picHTML72(b)}</div>
-    <div class="rv72-txt"><h3 data-no-i18n>${esc(dispTitle(b))}</h3><p data-no-i18n>${esc(b.author || '')}</p><p class="hint" data-no-i18n>📍 ${where72(b)}</p>
+    <div class="rv72-txt"><h3 data-no-i18n>${esc(dispTitle(b))}</h3><p data-no-i18n>${esc(b.author || '')}</p><p class="hint" data-no-i18n>${I424('place')} ${where72(b)}</p>
       <div>${rs.map(k => `<span class="badge">${tr72(reviewLabels18[k])}</span>`).join(' ')}</div>
       <div class="btns"><button type="button" class="btn s sm" data-ok72="${b.id}" title="${tr72('Masque les alertes jusqu’à une modification de la fiche')}">✓ ${tr72('C’est bon')}</button></div></div>
     <span class="rv72-go" aria-hidden="true">›</span></article>`;

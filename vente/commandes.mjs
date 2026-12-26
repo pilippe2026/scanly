@@ -38,7 +38,7 @@ async function stripe(env, chemin, params, cle, methode) {
   const r = await fetch((env.STRIPE_URL || API) + chemin, {method: methode || (params ? 'POST' : 'GET'), headers: {authorization: 'Bearer ' + env.STRIPE_KEY, 'stripe-version': VERSION,
     ...(params ? {'content-type': 'application/x-www-form-urlencoded'} : {}), ...(cle ? {'idempotency-key': cle} : {})}, ...(params ? {body: new URLSearchParams(params).toString()} : {})});
   const d = await r.json().catch(() => ({}));
-  if (!r.ok) { console.error('SCANIBOOK vente : Stripe a répondu', r.status, (d.error && (d.error.code || d.error.type)) || ''); const e = new Error('stripe'); e.code = d.error && d.error.code; throw e; }
+  if (!r.ok) { console.error('ScaniBook vente : Stripe a répondu', r.status, (d.error && (d.error.code || d.error.type)) || ''); const e = new Error('stripe'); e.code = d.error && d.error.code; throw e; }
   return d;
 }
 /* arrêt immédiat ; un abonnement déjà arrêté est introuvable chez Stripe : c'est le résultat voulu */

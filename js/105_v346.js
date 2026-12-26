@@ -65,8 +65,8 @@ async function share346() {
   clearInterval(J346.timer);
   const code = code346(), exp = Date.now() + J346.ttl;
   openModal(`<div class="dhead"><h3>${esc(t346('Ajouter un appareil à la bibliothèque'))}</h3><button class="x" data-close aria-label="${esc(t346('Fermer'))}">×</button></div><div class="mbody qr346">
-    <p class="warn346" role="alert">⚠ ${esc(t346('Ce QR code et ce code donnent l’accès à votre bibliothèque GitHub. Montrez-les seulement à un appareil de la famille : ne les photographiez pas, ne les envoyez pas.'))}</p>
-    <ol class="ol346"><li>${esc(t346('Sur l’autre appareil, ouvrez SCANIBOOK : à l’accueil « Déjà SCANIBOOK sur un autre appareil ? », ou Paramètres › Sauvegarde et appareils › « Rejoindre une bibliothèque ».'))}</li>
+    <p class="warn346" role="alert">⚠︎ ${esc(t346('Ce QR code et ce code donnent l’accès à votre bibliothèque GitHub. Montrez-les seulement à un appareil de la famille : ne les photographiez pas, ne les envoyez pas.'))}</p>
+    <ol class="ol346"><li>${esc(t346('Sur l’autre appareil, ouvrez ScaniBook : à l’accueil « Déjà ScaniBook sur un autre appareil ? », ou Paramètres › Sauvegarde et appareils › « Rejoindre une bibliothèque ».'))}</li>
       <li>${esc(t346('Visez ce QR code, puis tapez le code à 6 chiffres.'))}</li></ol>
     <div class="qrw346"><div id="qrBox346" class="qrb346"><span class="spin"></span></div>
       <div class="cd346"><span>${esc(t346('Code'))}</span><b id="qrCode346" data-no-i18n>${code.slice(0, 3)} ${code.slice(3)}</b><small id="qrLeft346"></small></div></div>
@@ -112,7 +112,7 @@ function join346(pre) {
     </div>
     <p class="msg346" id="jnMsg346" role="status" aria-live="polite"></p></div>`, 'sm');
   const msg = t => { const m = document.getElementById('jnMsg346'); if (m) m.textContent = t; };
-  const got = text => { const p = payload346(text); if (!p) { msg(t346('Ce n’est pas un QR code SCANIBOOK pour rejoindre une bibliothèque.')); return false; }
+  const got = text => { const p = payload346(text); if (!p) { msg(t346('Ce n’est pas un QR code ScaniBook pour rejoindre une bibliothèque.')); return false; }
     P.payload = p; stopCam(); const a = document.getElementById('jnScan346'), b = document.getElementById('jnCode346'); if (a) a.hidden = true; if (b) b.hidden = false; msg('');
     setTimeout(() => { const i = document.getElementById('jnPin346'); if (i) i.focus(); }, 50); return true; };
   if (P.payload) got(P.payload);
@@ -121,8 +121,8 @@ function join346(pre) {
   if (f) f.addEventListener('change', async () => { const file = f.files && f.files[0]; if (!file) return; msg(t346('Lecture…'));
     try { const img = new Image(), u = URL.createObjectURL(file); img.src = u; await img.decode();
       const r = await detect79(img, {photo: true, formats: ['qr_code']}); URL.revokeObjectURL(u);
-      const c = r.find(x => payload346(x.rawValue)); if (!c || !got(c.rawValue)) msg(t346('Aucun QR code SCANIBOOK trouvé sur cette photo.')); }
-    catch (e) { msg(t346('Aucun QR code SCANIBOOK trouvé sur cette photo.')); } });
+      const c = r.find(x => payload346(x.rawValue)); if (!c || !got(c.rawValue)) msg(t346('Aucun QR code ScaniBook trouvé sur cette photo.')); }
+    catch (e) { msg(t346('Aucun QR code ScaniBook trouvé sur cette photo.')); } });
   const ln = document.getElementById('jnLink346'); if (ln) ln.addEventListener('input', () => { if (payload346(ln.value)) got(ln.value); });
   const go = async () => {
     if (P.done) return; const pin = (document.getElementById('jnPin346')?.value || '').replace(/\D/g, '');
@@ -149,8 +149,8 @@ function pane346() {
   const el = document.getElementById('pJoin346'); if (!el) return;
   const on = syncOn();
   el.innerHTML = on
-    ? `<button type="button" class="btn g" id="qr346">📱 ${esc(t346('Ajouter un appareil (QR code)'))}</button><span class="hint">${esc(t346('Reliez un autre appareil sans retaper le jeton : il lit ce QR code.'))}</span>`
-    : `<button type="button" class="btn g" id="su362">🧭 ${esc(t346('Relier cet appareil (pas à pas)'))}</button><span class="hint">${esc(t346('Premier appareil de la famille : trois étapes guidées, une seule fois.'))}</span><button type="button" class="btn p" id="jn346">📷 ${esc(t346('Rejoindre une bibliothèque (QR code)'))}</button><span class="hint">${esc(t346('Un autre appareil a déjà la bibliothèque ? Lisez son QR code au lieu de saisir le jeton.'))}</span>`;
+    ? `<button type="button" class="btn g" id="qr346">${I424('phone')} ${esc(t346('Ajouter un appareil (QR code)'))}</button><span class="hint">${esc(t346('Reliez un autre appareil sans retaper le jeton : il lit ce QR code.'))}</span>`
+    : `<button type="button" class="btn g" id="su362">${I424('compass')} ${esc(t346('Relier cet appareil (pas à pas)'))}</button><span class="hint">${esc(t346('Premier appareil de la famille : trois étapes guidées, une seule fois.'))}</span><button type="button" class="btn p" id="jn346">${I424('cam')} ${esc(t346('Rejoindre une bibliothèque (QR code)'))}</button><span class="hint">${esc(t346('Un autre appareil a déjà la bibliothèque ? Lisez son QR code au lieu de saisir le jeton.'))}</span>`;
 }
 document.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('#qr346,#jn346'); if (!t) return; if (t.id === 'qr346') share346(); else join346(); });
 
@@ -189,7 +189,7 @@ html.noc340 #pJoin346,html.noc340 #wjoin346,html.kid337 #wjoin346{display:none!i
 if (typeof sujet51 === 'function') sujet51('save', {k346: true, v: ['3.46'], t: 'Ajouter un appareil par QR code', s: 'Rejoindre la bibliothèque familiale sans retaper le jeton',
   kw: 'qr code qrcode rejoindre famille appareil ajouter synchronisation jeton github telephone tablette ordinateur relier',
   steps: [
-    {x: 'Sur l’appareil déjà relié : Paramètres › Sauvegarde et appareils › « 📱 Ajouter un appareil (QR code) ». Un QR code et un code à 6 chiffres s’affichent pendant 10 minutes.',
+    {x: 'Sur l’appareil déjà relié : Paramètres › Sauvegarde et appareils › « Ajouter un appareil (QR code) ». Un QR code et un code à 6 chiffres s’affichent pendant 10 minutes.',
       prep: () => (typeof settings51 === 'function' ? settings51('#pJoin346') : null), sel: ['#pJoin346', '#mbox']},
-    {x: 'Sur le nouvel appareil : à l’accueil « Déjà SCANIBOOK sur un autre appareil ? », ou Paramètres › « 📷 Rejoindre une bibliothèque ». Visez le QR code, tapez le code : la bibliothèque arrive toute seule.'},
+    {x: 'Sur le nouvel appareil : à l’accueil « Déjà ScaniBook sur un autre appareil ? », ou Paramètres › « Rejoindre une bibliothèque ». Visez le QR code, tapez le code : la bibliothèque arrive toute seule.'},
     {x: 'Sécurité : le QR code contient l’accès à votre dépôt GitHub, protégé par le code à 6 chiffres. Ne le photographiez pas et ne l’envoyez pas. Si quelqu’un d’autre a pu voir les deux, créez un nouveau jeton sur GitHub.'}]}, true);

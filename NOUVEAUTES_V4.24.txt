@@ -1,0 +1,11 @@
+ScaniBook V4.24 – Première impression
+
+- Un seul nom partout : ScaniBook. Un seul slogan : « Votre bibliothèque, en un scan. »
+- Lien de l'application envoyé à un proche : une image et une phrase de présentation s'affichent dans le message.
+- « Roman · Roman » : le genre ne s'affiche plus quand il répète le type (fiche et liste).
+- Liste : le titre des couvertures dessinées n'est plus coupé.
+- Texte « Très grand » : l'onglet « Séries » est entier.
+- Onglets du bas à 12 px ; « Prêts et emprunts » s'y appelle « Prêts ».
+- Les emojis en couleurs sont remplacés par des dessins au trait, dans le style des autres icônes.
+- Étoiles, flèche de retour et petits textes dorés plus foncés sur fond clair.
+- Tranches dessinées : l'apostrophe de « L’Étranger » ne laisse plus de trou dans le titre.

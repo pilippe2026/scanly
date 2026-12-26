@@ -151,7 +151,7 @@ const J70 = (() => {
     const g = J[de].pop(); if (!g) { paint(); return null; }
     let p; running = p = (async () => { const inv = await apply(g); J.gone.add(g.id); J[vers].push(inv); J.dirty.add(inv.id); return inv; })();
     try { const inv = await p; flash(0, de === 'undo' ? 'r' : 'u'); save(); paint(); done(inv); return inv; }
-    catch (e) { console.warn('SCANIBOOK V2.70', e); J[de].push(g); paint(); toast('Annulation impossible : ' + (e && e.message || e)); return null; }
+    catch (e) { console.warn('ScaniBook V2.70', e); J[de].push(g); paint(); toast('Annulation impossible : ' + (e && e.message || e)); return null; }
     finally { running = null; }
   }
   const undo70 = () => step('undo', 'redo', g => toastDone('↶ Annulé : ' + g.label, '↷ Rétablir', redo70));
@@ -184,8 +184,8 @@ const J70 = (() => {
     try { const t = J.idb.transaction('g', 'readwrite'), s = t.objectStore('g');
       del.forEach(id => s.delete(id));
       put.forEach(id => { const [kind, g] = kept.get(id); s.put({id: g.id, seq: g.seq, at: g.at, label: g.label, lp: g.lp, kind, ops: [...g.ops.values()]}); });
-      t.onerror = e => { e.preventDefault && e.preventDefault(); console.warn('SCANIBOOK V2.70 : journal non conservé', t.error); };
-    } catch (e) { console.warn('SCANIBOOK V2.70', e); }
+      t.onerror = e => { e.preventDefault && e.preventDefault(); console.warn('ScaniBook V2.70 : journal non conservé', t.error); };
+    } catch (e) { console.warn('ScaniBook V2.70', e); }
   }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { clearTimeout(saveT); flush(); } });
 

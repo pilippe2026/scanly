@@ -148,7 +148,7 @@ function fiche80(b) {
 }
 {
   ficheApres(function (idOrBook, isNew) {
-  try { const b = isNew ? idOrBook : books.find(x => x.id === idOrBook); if (b) fiche80(b); } catch (e) { console.warn('SCANIBOOK V2.80 fiche', e); }
+  try { const b = isNew ? idOrBook : books.find(x => x.id === idOrBook); if (b) fiche80(b); } catch (e) { console.warn('ScaniBook V2.80 fiche', e); }
 }); }
 async function webOne80(b, quiet) {
   if (!cfg.key) { if (!quiet) toast(IA.why('Ajoutez votre clé Gemini (Paramètres) pour chercher sur le web.'), 5000); return; }
@@ -212,7 +212,7 @@ async function queue80(L, quiet) {
         const n = webTodo80().length;
         anchor.insertAdjacentHTML('afterend', `<button class="btn g" id="pWeb80" title="${esc(t80('Cherche sur le web (clé Gemini) le prix éditeur, la couverture et le sous-titre des livres au prix estimé ou sans couverture'))}">${esc(t80('Prix réels et couvertures (web)'))} (${n})</button>`);
         $('#pWeb80').onclick = () => { if (!cfg.key) { toast(IA.why('Ajoutez votre clé Gemini (Paramètres) pour chercher sur le web.'), 5000); return; } const L = webTodo80(); if (!L.length) { toast(t80('Rien à compléter : prix et couvertures déjà trouvés.')); return; } try { closeModal(); } catch (e) {} queue80(L); };
-      } } catch (e) { console.warn('SCANIBOOK V2.80 paramètres', e); }
+      } } catch (e) { console.warn('ScaniBook V2.80 paramètres', e); }
     return r;
   }; }
 
@@ -231,7 +231,7 @@ if (typeof themes51 === 'function') {
       add.topics.splice(i < 0 ? add.topics.length : i + 1, 0, {k80: true, t: 'Prix réel, couverture et sous-titre', s: 'Recherche sur le web avec l’IA', v: ['2.80'],
         kw: 'prix reel estimation ia editeur couverture manquante sous-titre titre complet web internet recherche google fnac cultura amazon',
         steps: [
-          {x: 'Quand les bases de livres ne trouvent pas tout, SCANIBOOK cherche sur le web avec votre clé Gemini : prix public de l’éditeur, couverture, sous-titre, date, pages. Dans la fiche : touchez le livre, puis « Notice » › « Chercher sur le web ». C’est aussi fait tout seul après « Photographier les codes-barres » et « Scanner plusieurs livres ».', prep: () => zoomMenu62('notice'), sel: ['#zoom55 .z60-item[data-t58="bWeb80"]', '#zoom55 .z60-menu']},
+          {x: 'Quand les bases de livres ne trouvent pas tout, ScaniBook cherche sur le web avec votre clé Gemini : prix public de l’éditeur, couverture, sous-titre, date, pages. Dans la fiche : touchez le livre, puis « Notice » › « Chercher sur le web ». C’est aussi fait tout seul après « Photographier les codes-barres » et « Scanner plusieurs livres ».', prep: () => zoomMenu62('notice'), sel: ['#zoom55 .z60-item[data-t58="bWeb80"]', '#zoom55 .z60-menu']},
           {x: 'Le prix suit un ordre de confiance : votre prix saisi, puis le prix imprimé sur le livre, puis le prix éditeur trouvé sur le web, puis Google Books ; l’estimation IA (≈) n’est gardée qu’en dernier recours. Le haut de la fiche suit le champ Prix en direct.', prep: async () => { if (typeof Z55 !== 'undefined' && Z55.open) closeZoom55(); await fiche51('#ePrice'); }, sel: ['#dBody #ePrice', '#dBody .price', '#drawer']},
           {x: 'Pour toute la bibliothèque : Paramètres › « Prix réels et couvertures (web) » complète en fond les livres au prix estimé ou sans couverture.', prep: async () => { if (typeof closeDrawer === 'function') closeDrawer(); if (typeof openSettings === 'function') { openSettings(); H51.modal = true; await wait51(300); $('#pWeb80')?.scrollIntoView({block: 'center'}); } }, sel: ['#pWeb80', '#mbox']}]});
     }

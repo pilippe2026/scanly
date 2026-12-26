@@ -150,7 +150,7 @@ async function pages366({title, sub = [], blocks, thead = null, fixed = true, vr
     if (thead) { thead.paint(x, M, y, inW); y += thead.h; }
     const imgs = await Promise.all(p.L.map(b => b.b ? pic366(b.b, vrai) : null));
     p.L.forEach((b, k) => { b.paint(x, M, y, inW, imgs[k]); y += b.h; });
-    text366(x, 'SCANIBOOK', M, cv.height - M + 24, 300, `700 20px Georgia, serif`, '#8a6a35');
+    text366(x, 'ScaniBook', M, cv.height - M + 24, 300, `700 20px Georgia, serif`, '#8a6a35');
     if (fixed) text366(x, `${i + 1} / ${pages.length}`, W - M, cv.height - M + 24, 200, `400 20px ${F366}`, '#56637a', 'right');
     const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .86)); if (!blob) throw new Error(t366('Le document n’a pas pu être créé.'));
     out.push({blob, w: W, h: cv.height});
@@ -164,7 +164,7 @@ async function pdf366(pages, title) {
   const obj = (id, ...body) => { off[id] = n; add(id + ' 0 obj\n'); body.forEach(add); add('\nendobj\n'); };
   const hex = '<FEFF' + [...Array(title.length)].map((_, i) => title.charCodeAt(i).toString(16).padStart(4, '0')).join('') + '>';
   add('%PDF-1.4\n'); obj(1, '<</Type/Catalog/Pages 2 0 R>>');
-  obj(2, `<</Type/Pages/Count ${pages.length}/Kids[${pages.map((_, i) => 4 + i * 3 + ' 0 R').join(' ')}]>>`); obj(3, `<</Title ${hex}/Producer(SCANIBOOK)>>`);
+  obj(2, `<</Type/Pages/Count ${pages.length}/Kids[${pages.map((_, i) => 4 + i * 3 + ' 0 R').join(' ')}]>>`); obj(3, `<</Title ${hex}/Producer(ScaniBook)>>`);
   for (const [i, p] of pages.entries()) {
     const id = 4 + i * 3, jpg = new Uint8Array(await p.blob.arrayBuffer()), c = 'q 595 0 0 842 0 0 cm /I Do Q';
     obj(id, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I ${id + 1} 0 R>>>>/Contents ${id + 2} 0 R>>`);
@@ -192,7 +192,7 @@ async function deliver366(title, name, make, back) {
     if (can) $('#outShare366').addEventListener('click', async () => { try { await navigator.share({files: [file], title}); } catch (e) { if (!e || e.name !== 'AbortError') toast(t366('Partage impossible : utilisez « Enregistrer ».')); } });
     $('#outSave366').addEventListener('click', async () => { const n = await saveFile(name, blob, mime, pdf ? '.pdf' : '.jpg', pdf ? 'PDF' : 'JPEG'); if (n) toast(t366('Fichier enregistré') + ' : ' + n); });
     $('#outBack366').addEventListener('click', () => back());
-  } catch (e) { console.warn('SCANIBOOK 3.69', e); const m = $('#outMsg366'); if (m && box.isConnected) m.textContent = t366('Le document n’a pas pu être créé.'); }
+  } catch (e) { console.warn('ScaniBook 3.69', e); const m = $('#outMsg366'); if (m && box.isConnected) m.textContent = t366('Le document n’a pas pu être créé.'); }
   finally { S366.busy = false; }
 }
 

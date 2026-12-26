@@ -161,7 +161,7 @@ async function run319() {
       await sleep(2500);
     }
     if (ISBN319.found && typeof DOS300 !== 'undefined' && DOS300.schedule) DOS300.schedule(15000);
-  } catch (e) { console.warn('SCANIBOOK V3.19 ISBN', e); }
+  } catch (e) { console.warn('ScaniBook V3.19 ISBN', e); }
   finally { ISBN319.busy = false; }
 }
 ISBN319.run = run319;
@@ -189,11 +189,11 @@ if (typeof themes51 === 'function') {
     const T = T51, all = T.flatMap(t => t.topics || []);
     const p86 = all.find(p => p.k86), p300 = all.find(p => p.k300);
     if (p86 && !p86.k319) { p86.k319 = true; p86.v = [...new Set([...(p86.v || []), '3.19'])]; p86.kw += ' bnf serie tome collection sans ia quota';
-      p86.steps.splice(1, 0, {x: 'D’abord sans IA : SCANIBOOK cherche le livre à la BnF par sa série, son numéro de tome et son auteur (le titre d’un tome est souvent différent de celui de la série). L’ISBN trouvé donne la couverture ; l’éditeur et l’année sont corrigés d’après la notice (↶ annule). L’IA (clé Gemini) ne sert qu’ensuite, si la BnF ne connaît pas le livre.'}); }
+      p86.steps.splice(1, 0, {x: 'D’abord sans IA : ScaniBook cherche le livre à la BnF par sa série, son numéro de tome et son auteur (le titre d’un tome est souvent différent de celui de la série). L’ISBN trouvé donne la couverture ; l’éditeur et l’année sont corrigés d’après la notice (↶ annule). L’IA (clé Gemini) ne sert qu’ensuite, si la BnF ne connaît pas le livre.'}); }
     if (p86 && !p86.k320) { p86.k320 = true; p86.v = [...new Set([...(p86.v || []), '3.20'])]; p86.kw += ' album double integrale mauvais tome';
       p86.steps.splice(2, 0, {x: 'Si la fiche porte son propre titre (ex. « Pour Maria » dans la série XIII), la notice BnF doit avoir ce titre : un mauvais numéro de tome ne donne plus la couverture d’un autre album. Un album double (« Pour Maria — El Cascador ») n’est retenu que si la BnF connaît ce recueil ; sinon tapez son ISBN (au dos, sous le code-barres) ou photographiez la couverture.'}); }
     if (p300 && !p300.k319) { p300.k319 = true; p300.v = [...new Set([...(p300.v || []), '3.19'])]; p300.kw += ' isbn manquant bnf pourquoi peu de dos';
-      p300.steps.push({x: 'Le dos se cherche avec l’ISBN : un livre sans ISBN n’a pas de dos. En arrière-plan, SCANIBOOK complète les ISBN manquants depuis la BnF (série, tome, auteur), puis cherche leur dos. Les sites marchands n’ont une photo du dos que pour une partie des livres : pour les autres, photographiez le dos (« Ajouter le dos du livre »). Paramètres montre combien de livres n’ont pas d’ISBN.'}); }
+      p300.steps.push({x: 'Le dos se cherche avec l’ISBN : un livre sans ISBN n’a pas de dos. En arrière-plan, ScaniBook complète les ISBN manquants depuis la BnF (série, tome, auteur), puis cherche leur dos. Les sites marchands n’ont une photo du dos que pour une partie des livres : pour les autres, photographiez le dos (« Ajouter le dos du livre »). Paramètres montre combien de livres n’ont pas d’ISBN.'}); }
     return T;
   });
 }

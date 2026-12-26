@@ -11,7 +11,7 @@ const ROOT = path.resolve(__dirname, '..');
 const TEXTES = [
   // français
   [/ Vous pouvez aussi y ajouter une clé Google Books pour que les couvertures soient trouvées automatiquement\./g, ''],
-  [/ ?\(gratuite, ⚙ Paramètres\)/g, ' (⚙ Paramètres)'],
+  [/ ?\(gratuite, Paramètres\)/g, ' (Paramètres)'],
   [/clé Gemini manquante/g, 'code d’accès IA manquant'], [/une clé (?:Google )?Gemini/g, 'un code d’accès IA'], [/([Ll])a clé (?:API |IA )?(?:Google )?Gemini/g, '$1e code d’accès IA'],
   [/Clé (?:API |IA )?(?:Google )?Gemini/g, 'Code d’accès IA'], [/clé (?:API |IA )?(?:Google )?Gemini/g, 'code d’accès IA'],
   [/Il faut un code d’accès IA ; sans elle/g, 'Il faut un code d’accès IA ; sans lui'],
@@ -42,7 +42,7 @@ const OBLIGATOIRES = {editeur: 'nom du vendeur (« Prénom Nom EI » pour une en
 const manques = E => Object.keys(OBLIGATOIRES).filter(k => k === 'prix' ? !(+E.prix > 0) : !String(E[k] || '').trim());
 function pagesVente(E, sortie) {
   const h = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c])), pret = !manques(E).length, centimes = Math.round(+E.prix * 100) || 0;
-  const prix = centimes ? (centimes / 100).toFixed(2).replace('.', ',') + ' €' : '(prix à compléter)', nom = 'Abonnement IA SCANIBOOK';
+  const prix = centimes ? (centimes / 100).toFixed(2).replace('.', ',') + ' €' : '(prix à compléter)', nom = 'Abonnement IA ScaniBook';
   const V = {...E, nom, prix, centimes, version: new Date(E.conditions).toLocaleDateString('fr-FR', {dateStyle: 'long', timeZone: 'UTC'})}, lien = (u, t) => `<a href="${h(u)}">${h(t)}</a>`;
   const val = k => k === 'contact_lien' ? (E.contact ? lien('mailto:' + E.contact, E.contact) : h('(contact à compléter)')) : k === 'mediateur_lien' ? (/^https:\/\//.test(E.mediateur_site || '') ? lien(E.mediateur_site, E.mediateur_site) : h(E.mediateur_site || '(site du médiateur à compléter)'))
     : k === 'mediateur_adresse' || String(V[k] || '').trim() ? h(V[k] || '') : h(`(${(OBLIGATOIRES[k] || k).replace(/ \(.*/, '')} à compléter)`);
@@ -55,7 +55,7 @@ function pagesVente(E, sortie) {
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${pret && p !== 'merci' ? '' : '<meta name="robots" content="noindex">'}
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'"><meta name="referrer" content="no-referrer">
 <title>${h(titre)}</title><link rel="icon" href="/assets/icon-64.png"><link rel="stylesheet" href="/vente/vente.css"></head>
-<body><header><a href="/vente/"><img src="/assets/symbole_inverse.png" alt="">SCANIBOOK</a></header>${pret ? '' : '<p class="avant">Page en préparation : la vente n’est pas ouverte.</p>'}
+<body><header><a href="/vente/"><img src="/assets/symbole_inverse.png" alt="">ScaniBook</a></header>${pret ? '' : '<p class="avant">Page en préparation : la vente n’est pas ouverte.</p>'}
 <main>
 ${t}</main>
 <footer><nav aria-label="Informations légales"><a href="/vente/resiliation/">Résilier votre contrat</a><a href="/vente/retractation/">Renoncer au contrat ici</a><a href="/vente/conditions/">Conditions de vente</a><a href="/vente/mentions/">Mentions légales</a><a href="/">Ouvrir l’application</a></nav></footer>
@@ -71,7 +71,7 @@ Rétractation : 14 jours après la commande, remboursement total, même si l’I
 Garantie légale de conformité pendant toute la durée de l’abonnement (art. L. 224-25-1 et suivants du code de la consommation) et garantie des vices cachés (art. 1641 et suivants du code civil).
 Médiateur de la consommation : ${E.mediateur}${E.mediateur_adresse ? ', ' + E.mediateur_adresse : ''}, ${E.mediateur_site}.
 Activer : ouvrez {site}, puis Paramètres › Intelligence artificielle, et saisissez votre code d’accès.`;
-  fs.writeFileSync(path.join(dest, 'offre.json'), JSON.stringify({pret, nom, resume: 'Fonctions d’IA de SCANIBOOK, chaque mois, sans engagement', centimes, cgv: E.conditions, facture}));
+  fs.writeFileSync(path.join(dest, 'offre.json'), JSON.stringify({pret, nom, resume: 'Fonctions d’IA de ScaniBook, chaque mois, sans engagement', centimes, cgv: E.conditions, facture}));
   return pret;
 }
 
@@ -85,6 +85,9 @@ async function fabriquer(sortie = path.join(ROOT, 'dist'), reglages) {
   fs.rmSync(sortie, {recursive: true, force: true}); fs.mkdirSync(path.join(sortie, 'js'), {recursive: true}); fs.writeFileSync(path.join(sortie, MARQUE), '');
   const copier = (de, vers = de) => fs.cpSync(path.join(ROOT, de), path.join(sortie, vers), {recursive: true});
   ['index.html', 'scanly.css', 'manifest.webmanifest', 'sw.js', 'LICENSE', 'assets', 'js/vendor'].forEach(f => copier(f));
+  // aperçu du lien partagé : l'adresse du site vendu (« site » dans vente/edition.json), sinon pas d'adresse de la bêta
+  { const f = path.join(sortie, 'index.html'), site = /^https:\/\//.test(E.site || '') ? E.site.replace(/\/*$/, '/') : '/';
+    fs.writeFileSync(f, fs.readFileSync(f, 'utf8').split('https://pilippe2026.github.io/scanly/').join(site)); }
   fs.readdirSync(path.join(ROOT, 'js')).filter(f => /^00_.*\.js$/.test(f)).forEach(f => copier('js/' + f));
   E.pret = pagesVente(E, sortie);
   copier('vente/gestion', 'gestion'); copier('vente/_headers', '_headers');

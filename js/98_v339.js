@@ -126,7 +126,7 @@ function card339(b) {
     const head = html.replace(/<b>[^<]*<\/b>/, `<b class="rd339">${avH339(P)}<span data-no-i18n>${esc(P)}</span></b>`);
     const own = b.own339 && V27.readers.includes(b.own339) ? `<p class="hint own339">${esc(t339('Appartient à'))} ${avH339(b.own339)}<span data-no-i18n>${esc(b.own339)}</span></p>` : '';
     const row = `<div class="fam339" role="group" aria-label="${esc(t339('Lectures de la famille'))}">${V27.readers.filter(n => n !== P).map(n => { const s = stOf339(b, n);
-      return `<button type="button" class="famb339 s-${s === 'Lu' ? 'lu' : s === 'En cours' ? 'cours' : 'alire'}" data-who339="${esc(n)}" title="${esc(t339('Lire pour'))} ${esc(n)}">${avH339(n)}<span class="n339" data-no-i18n>${esc(n)}</span><small>${s === 'Lu' ? '✓ ' + esc(t339('Lu')) : s === 'En cours' ? '📖 ' + esc(t339('En cours')) : '—'}${note419(b, n) ? ` <span class="nt419" role="img" aria-label="${note419(b, n)}/5">${'★'.repeat(note419(b, n))}</span>` : ''}</small></button>`; }).join('')}</div>${own}`;
+      return `<button type="button" class="famb339 s-${s === 'Lu' ? 'lu' : s === 'En cours' ? 'cours' : 'alire'}" data-who339="${esc(n)}" title="${esc(t339('Lire pour'))} ${esc(n)}">${avH339(n)}<span class="n339" data-no-i18n>${esc(n)}</span><small>${s === 'Lu' ? '✓ ' + esc(t339('Lu')) : s === 'En cours' ? I424('book') + ' ' + esc(t339('En cours')) : '—'}${note419(b, n) ? ` <span class="nt419" role="img" aria-label="${note419(b, n)}/5">${'★'.repeat(note419(b, n))}</span>` : ''}</small></button>`; }).join('')}</div>${own}`;
     const i = head.indexOf('<dl class="rd327-info">'), j = i >= 0 ? i : head.lastIndexOf('</section>');
     return head.slice(0, j) + row + head.slice(j);
 }
@@ -190,7 +190,7 @@ function sheet339() {
   const P = who339();
   openModal(`<div class="dhead"><h3>${esc(t339('Qui lit ?'))}</h3><button class="x" data-close aria-label="${esc(t339('Fermer'))}">×</button></div><div class="mbody">
     <div class="who339g" role="radiogroup" aria-label="${esc(t339('Qui lit ?'))}">${V27.readers.map(n => `<button type="button" class="whob339${n === P ? ' on' : ''}" role="radio" aria-checked="${n === P}" data-who339="${esc(n)}"><span class="av339 big" aria-hidden="true">${fig422(FAM339.av(n))}</span><b data-no-i18n>${esc(n)}</b>${FAM339.kid(n) ? `<small>${esc(t339('enfant'))}</small>` : ''}</button>`).join('')}</div>
-    <div class="btns"><button type="button" class="btn s" id="whoBooks339">📚 ${esc(t339('Les livres de'))} <span data-no-i18n>${esc(P)}</span></button><button type="button" class="btn s" id="whoSet339">⚙ ${esc(t339('Gérer la famille'))}</button></div>
+    <div class="btns"><button type="button" class="btn s" id="whoBooks339">${I424('books')} ${esc(t339('Les livres de'))} <span data-no-i18n>${esc(P)}</span></button><button type="button" class="btn s" id="whoSet339">${I424('gear')} ${esc(t339('Gérer la famille'))}</button></div>
     <p class="hint">${esc(t339('Le lecteur choisi est propre à cet appareil. « Ma lecture », « Mes lectures » et l’objectif de l’année suivent ce lecteur.'))}</p></div>`, 'sm');
 }
 document.addEventListener('click', async e => {
@@ -348,8 +348,8 @@ if (typeof sujet51 === 'function') sujet51('read', {k339: true, v: ['3.39', '4.2
         const d = $('#pFam339')?.closest('details'); if (d) d.open = true; $('#pFam339')?.scrollIntoView({block: 'center'}); await new Promise(r => setTimeout(r, 250)); }, sel: ['#pFam339', '#mbox']},
     {x: 'Touchez le médaillon à gauche d’un prénom pour changer de figurine : 24 dessins dorés, 16 animaux et 8 personnages d’histoires. Votre choix actuel est entouré.', sel: ['#pFam339 .avb339', '#pFam339', '#mbox']},
     {x: '« Qui lit ? » : touchez l’avatar en haut de l’écran, ou en tête de « Mes lectures ». La carte « Ma lecture » de la fiche, « Mes lectures », l’objectif de l’année et le bilan suivent alors ce lecteur.', sel: ['#who339', '#hHelp41']},
-    {x: 'Dans la fiche d’un livre, la rangée « Famille » montre où en est chacun ; toucher un avatar lit pour cette personne. « ✏️ Modifier la fiche » propose aussi « Appartient à ».', sel: ['#rd327', '#dBody']},
-    {x: 'Filtres › Famille › « Les livres de … » : les livres qui appartiennent à une personne, ou qu’elle lit ou a lus. Dans la fenêtre « Qui lit ? », le bouton « 📚 Les livres de … » y mène directement.', sel: ['#filtersOpen19', '#viewCompact19', '#hHelp41']}]});
+    {x: 'Dans la fiche d’un livre, la rangée « Famille » montre où en est chacun ; toucher un avatar lit pour cette personne. « Modifier la fiche » propose aussi « Appartient à ».', sel: ['#rd327', '#dBody']},
+    {x: 'Filtres › Famille › « Les livres de … » : les livres qui appartiennent à une personne, ou qu’elle lit ou a lus. Dans la fenêtre « Qui lit ? », le bouton « Les livres de … » y mène directement.', sel: ['#filtersOpen19', '#viewCompact19', '#hHelp41']}]});
 if (typeof visite41 === 'function') visite41(function (S) {
   if (S.some(x => x && x.s339)) return S;
   const i = S.findIndex(x => x && x.s327);
