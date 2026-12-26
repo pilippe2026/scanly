@@ -43,7 +43,7 @@ function imgWanted304() { return !window.showSaveFilePicker && (IS_IOS || docume
     try {
       const cv = await renderImage(), blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .9));
       if (!blob) throw new Error('canvas');
-      const name = `scanibook_bibliotheque_${today()}.jpg`, file = new File([blob], name, {type: 'image/jpeg'});
+      const name = `libraid_bibliotheque_${today()}.jpg`, file = new File([blob], name, {type: 'image/jpeg'});
       if (IMG304.url) URL.revokeObjectURL(IMG304.url); IMG304.url = URL.createObjectURL(blob);
       const body = $('#mbox .img304'); if (!body || !$('#modal').classList.contains('on')) return;
       const canShare = !!(navigator.canShare && navigator.canShare({files: [file]}));

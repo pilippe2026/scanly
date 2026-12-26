@@ -11,7 +11,7 @@ openAI = function () {
   try {
     if (touch43) { const q = $('#aiQ'); if (q && document.activeElement === q) q.blur(); } // pas de clavier automatique
     pauseRoom43(aiFull43());
-  } catch (e) { console.warn('ScaniBook assistant', e); }
+  } catch (e) { console.warn('LibraID assistant', e); }
   return r;
 };
 const closeDrawer42 = closeDrawer;

@@ -82,7 +82,7 @@ function fit64(b) {
   const need = [];
   if (b.spineImg) { const u = spineURL(b); if (u && ratio64(u) === undefined) need.push(load64(u)); }
   const c = coverSrc64(b); if (c && !b.faceOut && ratio64(c) === undefined) need.push(load64(c));
-  if (need.length) Promise.all(need).then(() => { try { reshape64(b); } catch (e) { console.warn('ScaniBook V2.64', e); } });
+  if (need.length) Promise.all(need).then(() => { try { reshape64(b); } catch (e) { console.warn('LibraID V2.64', e); } });
 }
 /* la fiche (et le livre précédent / suivant) : on lit les proportions des photos du livre affiché */
 if (typeof initViewer === 'function') {

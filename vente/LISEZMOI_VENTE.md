@@ -1,4 +1,4 @@
-# Mettre en ligne l'édition vendue de ScaniBook
+# Mettre en ligne l'édition vendue de LibraID
 
 La bêta reste sur GitHub Pages et ne change pas. L'édition vendue est une deuxième adresse, chez Cloudflare. Un seul serveur y sert l'application, l'IA et votre page de gestion.
 

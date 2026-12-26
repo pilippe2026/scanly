@@ -132,7 +132,7 @@ function complete365(b, o, box, r) {
   const job = act332('Fiche, couverture et dos', {job: true, hint: 'Vous pouvez enregistrer sans attendre'}); paint();
   const give = async () => { const s = books.find(x => x.id === b.id); if (s && mine() && J.saved && same365(s, t)) await give365(s, J); };
   /* le bandeau s'arrête dès que la fiche et la couverture sont là (le dos continue sans bruit), et de toute façon après TIME365.all */
-  const G = gather365(t, () => { if (J.rec && t.cover) job.end(); paint(); give().catch(() => {}); }, J).catch(e => console.warn('ScaniBook V3.71 fiche', e))
+  const G = gather365(t, () => { if (J.rec && t.cover) job.end(); paint(); give().catch(() => {}); }, J).catch(e => console.warn('LibraID V3.71 fiche', e))
     .then(async () => { J.end = J.done = true; job.end(); paint(); await give(); });
   J.p = Promise.race([G, sleep(TIME365.all).then(() => { if (!J.end) { J.done = true; job.end(); paint(); } })]);
   return J.p;
@@ -184,7 +184,7 @@ async function enrichAhead365(b) {
 /* ---------- Aide « ? » et visite guidée ---------- */
 if (typeof sujet51 === 'function') sujet51('add', {k365: true, v: ['3.70', '3.71'], t: 'Tranche lue : fiche, couverture et dos ensemble', s: 'Tout se cherche pendant que vous vérifiez',
   kw: 'identifier ia tranche rapide vitesse couverture dos isbn annee pages genre resume temps masque arriere plan verifier',
-  steps: [{x: 'Fiche › Tranche › « Identifier avec l’IA » : dès que le titre est lu, ScaniBook cherche en même temps l’ISBN, l’éditeur, l’année, les pages, le genre, le résumé, la couverture et le dos. Les cases vides se remplissent sous vos yeux ; ce que vous avez saisi n’est jamais remplacé.'},
+  steps: [{x: 'Fiche › Tranche › « Identifier avec l’IA » : dès que le titre est lu, LibraID cherche en même temps l’ISBN, l’éditeur, l’année, les pages, le genre, le résumé, la couverture et le dos. Les cases vides se remplissent sous vos yeux ; ce que vous avez saisi n’est jamais remplacé.'},
     {x: 'N’attendez pas : touchez Enregistrer dès que le titre est bon. La couverture et le dos rejoignent le livre enregistré un par un, dès qu’ils sont trouvés ; la recherche affichée s’arrête au bout de 75 secondes au plus. « Titre confirmé par » indique les bases de livres qui connaissent ce titre.'},
     {x: 'Après une photo d’étagère, les fiches des livres reconnus se préparent pendant que vous vérifiez le tableau. Une tranche mal lue est comparée aux bases de livres, puis relue seule par l’IA avant de vous être proposée.'},
     {x: 'Le dos vient surtout des sites marchands : autorisez-les dans les Paramètres pour en trouver davantage. Aucun site n’a le dos de tous les livres ; sinon, photographiez-le.'}]});

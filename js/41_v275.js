@@ -80,7 +80,7 @@ const COV75 = {src: new Map(), busy: false, done: 0, fail: 0, timer: 0, lastInpu
         await one(L[0]);
         await new Promise(r => setTimeout(r, 250)); // laisse respirer l'écran
       }
-    } catch (e) { console.warn('ScaniBook V2.75', e); }
+    } catch (e) { console.warn('LibraID V2.75', e); }
     finally { COV75.busy = false; }
   }
   COV75.run = run;

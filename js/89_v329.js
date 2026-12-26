@@ -44,7 +44,7 @@ function openMore325() {
     ${sheetBtn29('mo325Rev', '⚑', 'À vérifier', rv ? `${rv} livre${rv > 1 ? 's' : ''} : doublons, non reconnus, incertains${cv ? ` · ${cv} sans couverture` : ''}` : cv ? `${cv} livre${cv > 1 ? 's' : ''} sans couverture` : 'Rien à vérifier pour l’instant')}
     ${sheetBtn29('mo325Save', '⬇︎', 'Sauvegarder', typeof saveSub97 === 'function' ? saveSub97() : 'Enregistrer une copie de la bibliothèque')}
     ${sheetBtn29('mo325Set', '⚙︎', 'Paramètres', 'Apparence, langue, clé IA, sauvegardes…')}
-    <p class="hint v325">ScaniBook V${esc(String(VERSION))}</p>
+    <p class="hint v325">LibraID V${esc(String(VERSION))}</p>
   </div>`, 'sm');
   const go = f => () => { closeModal(); f(); };
   $('#mo341Sug').onclick = go(() => setView('sug')); $('#mo325Wish').onclick = go(() => setView('wish')); $('#mo325Dash').onclick = go(() => setView('dash')); $('#mo325Rev').onclick = go(() => setView('review'));
@@ -60,7 +60,7 @@ function bar325(v) {
   const lib = LIBV325.includes(v); document.body.classList.toggle('navu325', !lib);
   t.querySelector('h2').textContent = lib ? '' : v === 'dash' && NAV325.from === 'reads' ? 'Lectures' : (VTITLE325[v] || ($(`#viewSeg [data-v="${v}"]`)?.textContent || ''));
 }
-{ const o = setView; setView = function (v) { const r = o.apply(this, arguments); try { bar325(v); if (typeof BARS425 !== 'undefined') BARS425.show(); } catch (e) { console.warn('ScaniBook nav', e); } return r; }; }
+{ const o = setView; setView = function (v) { const r = o.apply(this, arguments); try { bar325(v); if (typeof BARS425 !== 'undefined') BARS425.show(); } catch (e) { console.warn('LibraID nav', e); } return r; }; }
 /* Liste : cartes sous 600 px ; on redessine quand on passe d'un format à l'autre (rotation, fenêtre redimensionnée) */
 const CARDS325 = matchMedia('(max-width:599px)');
 CARDS325.addEventListener?.('change', () => { if ($('#v-list')?.classList.contains('on')) renderList(); });

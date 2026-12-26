@@ -9,9 +9,9 @@
 (function () {
   const tag = document.querySelector('header .brand .tag');
   if (tag && !tag.querySelector('.ver46')) tag.insertAdjacentHTML('beforeend', `<span class="ver46" data-no-i18n> · V${VERSION}</span>`);
-  const brand = document.querySelector('header .brand'); if (brand) brand.title = 'ScaniBook V' + VERSION;
+  const brand = document.querySelector('header .brand'); if (brand) brand.title = 'LibraID V' + VERSION;
 })();
 { const o = openSettings; openSettings = function () { const r = o.apply(this, arguments);
     const body = document.querySelector('#mbox .mbody'); if (body && !body.querySelector('.ver46p'))
-      body.insertAdjacentHTML('afterbegin', `<p class="ver46p"><span>Version installée</span> <b data-no-i18n>ScaniBook V${VERSION}</b></p>`);
+      body.insertAdjacentHTML('afterbegin', `<p class="ver46p"><span>Version installée</span> <b data-no-i18n>LibraID V${VERSION}</b></p>`);
     return r; }; }

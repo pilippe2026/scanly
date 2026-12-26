@@ -60,7 +60,7 @@ function openAdd29() {
   // V3.44 : sans clé IA, les codes-barres passent en tête ; la photo d'étagère demande la clé au premier usage (askKey344)
   openModal(`<div class="dhead"><h3>Ajouter</h3><button class="x" data-close>×</button></div><div class="mbody sheet29">
     ${min ? scan367() : cfg.key ? '' : rf}
-    ${sheetBtn29('ad29Cam', I424('cam'), 'Photographier une étagère', T28('ScaniBook reconnaît toutes les tranches') + nk)}
+    ${sheetBtn29('ad29Cam', I424('cam'), 'Photographier une étagère', T28('LibraID reconnaît toutes les tranches') + nk)}
     ${sheetBtn29('ad29Imp', I424('img'), 'Importer des photos', T28('Depuis la photothèque') + nk)}
     ${cfg.key && !min ? rf : ''}
     ${sheetBtn29('ad29Man', I424('pen'), 'Ajouter un livre', 'Saisie manuelle, titre ou ISBN')}
@@ -95,7 +95,7 @@ function initZoom29() {
 }
 
 /* ---------- 4. Paramètres repliables ---------- */
-{ const orig = openSettings; openSettings = function () { orig.apply(this, arguments); try { sections29(); } catch (e) { console.warn('ScaniBook 2.29 sections', e); } }; }
+{ const orig = openSettings; openSettings = function () { orig.apply(this, arguments); try { sections29(); } catch (e) { console.warn('LibraID 2.29 sections', e); } }; }
 function sections29() {
   const body = $('#mbox .mbody'); if (!body || body.dataset.s29) return; body.dataset.s29 = '1';
   // Apparence en tête
@@ -124,7 +124,7 @@ ficheApres(function (idOrBook, isNew) {
   try { const b = isNew ? idOrBook : books.find(x => x.id === idOrBook), top = $('#dBody .det-top'); if (!b || !top) return;
     top.classList.add('hero29'); const col = colOf(b);
     top.style.setProperty('--hero29', b.cover && !/["\\)]/.test(b.cover) ? `url("${b.cover}")` : `linear-gradient(135deg,${col},${shade(col, .55)})`);
-  } catch (e) { console.warn('ScaniBook 2.29 fiche', e); } });
+  } catch (e) { console.warn('LibraID 2.29 fiche', e); } });
 
 /* ---------- 7. Animations ---------- */
 const RM29 = matchMedia('(prefers-reduced-motion: reduce)');

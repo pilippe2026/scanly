@@ -35,7 +35,7 @@ const title = f => {
   return m ? m[1].trim().replace(/\s+/g, ' ').slice(0, 110) : '';
 };
 const kb = n => (n / 1024).toFixed(1) + ' Ko';
-let out = '# Carte du code SCANIBOOK\n\n';
+let out = '# Carte du code LibraID\n\n';
 out += `Générée par \`node outils/carte_du_code.js\` (${files.length} fichiers js/, ${kb(files.reduce((a, f) => a + src[f].length, 0))}). ` +
   'À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : ' +
   '« enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.\n\n';

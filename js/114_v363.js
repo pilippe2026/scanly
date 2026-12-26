@@ -91,8 +91,8 @@ function draw363(img, R) {
 async function rect363(img) {
   window.LAST363 = null; window.GEO363 = null;
   try { const R = plan363(img); window.GEO363 = R; if (!R || R.skip) return null;   // presque de face : la géométrie ne sert qu'à mesurer les tailles
-    R.url = draw363(img, R); R.img = await srcToImg(R.url); window.LAST363 = R; console.log('ScaniBook 3.63 : photo redressée, ' + R.d); return R; }
-  catch (e) { console.warn('ScaniBook 3.63 redressement', e); return null; }
+    R.url = draw363(img, R); R.img = await srcToImg(R.url); window.LAST363 = R; console.log('LibraID 3.63 : photo redressée, ' + R.d); return R; }
+  catch (e) { console.warn('LibraID 3.63 redressement', e); return null; }
 }
 /* taille d'un cadre mesurée sur la photo redressée (hr, wr) */
 function size363(Q) { const dd = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]); return {hr: (dd(Q[0], Q[3]) + dd(Q[1], Q[2])) / 2, wr: (dd(Q[0], Q[1]) + dd(Q[3], Q[2])) / 2}; }
@@ -172,7 +172,7 @@ async function harmonize363(btn) {
 }
 
 /* ---------- Aide « ? » et visite guidée ---------- */
-if (typeof sujet51 === 'function') sujet51('add', {k363: true, v: ['3.63'], t: 'Photo de biais, sombre, tailles des livres', s: 'Ce que ScaniBook corrige tout seul',
+if (typeof sujet51 === 'function') sujet51('add', {k363: true, v: ['3.63'], t: 'Photo de biais, sombre, tailles des livres', s: 'Ce que LibraID corrige tout seul',
   kw: 'detourage angle perspective biais penche inclinaison luminosite contraste sombre reflet taille format hauteur harmoniser',
   steps: [{x: 'Une photo prise de biais, d’en haut ou un peu penchée est remise de face avant le découpage, et une zone sombre ou un reflet est compensé. Le mieux reste une photo bien en face de l’étagère, avec les planches du haut et du bas visibles.'},
     {x: 'La taille des livres ne dépend plus de la photo : elle vient de leur format (poche, roman, comics, BD…). Deux livres du même format ont la même hauteur, même sur deux photos différentes.'},

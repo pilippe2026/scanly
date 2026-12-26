@@ -58,7 +58,7 @@ async function bgApply332(b0, r, snap, code, cov0, desc0) {
   if (b.title) b.unknown = false;
   if (!changed.length) return changed;
   /* V3.51 : livre ajouté il y a peu (hors photo d'étagère) dont la recherche vient de trouver la série ou le tome → rangé à sa place dans la série */
-  if (ser351 && !b.importId && b.addedAt > Date.now() - 6e5 && typeof range351 === 'function') { try { await range351(b, b.wish || !b.caseId ? {} : {caseId: b.caseId}); } catch (e) { console.warn('ScaniBook 3.51', e); } }
+  if (ser351 && !b.importId && b.addedAt > Date.now() - 6e5 && typeof range351 === 'function') { try { await range351(b, b.wish || !b.caseId ? {} : {caseId: b.caseId}); } catch (e) { console.warn('LibraID 3.51', e); } }
   await saveBook(b);
   if (typeof renderAll === 'function') renderAll();
   /* fiche de ce livre ouverte : rafraîchie si l'utilisateur n'est pas en train de la modifier */

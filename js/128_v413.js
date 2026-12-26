@@ -33,7 +33,7 @@ document.addEventListener('click', async e => {
   const t = e.target && e.target.closest ? e.target : null; if (!t || !t.closest('#loans413')) return;
   const id = k => { const el = t.closest(`[data-${k}]`); return el && books.find(x => x.id === el.dataset[k]); };
   /* la fenêtre reste ouverte à la même hauteur : on rend souvent plusieurs livres à la suite */
-  const done = async (b, msg) => { await saveBook(b); try { renderAll(); } catch (er) { console.warn('ScaniBook V4.13', er); }
+  const done = async (b, msg) => { await saveBook(b); try { renderAll(); } catch (er) { console.warn('LibraID V4.13', er); }
     if ($('#v-reads')?.classList.contains('on')) reads327();
     const m = $('#loans413'); if (m) m.innerHTML = body413(); toast(msg, 2500); };
   let b;
