@@ -1438,4 +1438,4 @@ html[data-mode29=dark]{--gold2:#e0c08f}
 @media (max-width:599px){#grid .phc .pht{font-size:clamp(7px,calc(112px / var(--m424,8)),14px)}}
 #wjoin346 .ico{vertical-align:-.24em}#welcome h2{text-wrap:balance}
 /* Tranches dessinées : l'apostrophe courbe (« L’Étranger ») se couche avec le reste du titre */
-.book .fr>span,.book .fr span,.b3v span{-webkit-text-orientation:sideways;text-orientation:sideways}
+.book .fr span,.stx{-webkit-text-orientation:sideways;text-orientation:sideways}
