@@ -7,3 +7,4 @@ LibraID V4.26 – L'application s'appelle LibraID
 - Les anciennes sauvegardes s'ouvrent comme avant. Les nouveaux fichiers s'appellent « libraid_… ».
 - Écran d'accueil : l'icône déjà installée peut garder l'ancien nom. Sur iPhone et iPad, ne la supprimez pas pour la
   renommer : cela efface les livres gardés dans l'application.
+- « Ajouter un appareil (QR code) » : certains QR codes étaient illisibles. L'application relit chacun avant de l'afficher.

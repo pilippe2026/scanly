@@ -58,6 +58,14 @@ async function qrImg346(text) { // V3.62 : niveau L (écran net) = cases plus gr
   return c.toDataURL('image/png');
 }
 
+/* V4.26 : selon le tirage du chiffrement, environ un QR code sur six n'était pas relu par notre lecteur (iPhone, photo ou caméra).
+   On le relit donc avant de l'afficher, avec les deux réglages ; s'il échoue, share346 en refait un (nouveau sel, même code). */
+async function lisible346(src, text) {
+  try { const img = new Image(); img.src = src; await img.decode();
+    for (const o of [{hard: false, max: 900, multi: 1}, {hard: true, max: 1600, multi: 4}]) if (!(await zxDecode79(img, {formats: ['qr_code'], ...o})).some(c => c.rawValue === text)) return false;
+    return true; } catch (e) { return false; }
+}
+
 /* ---------- 1. Appareil déjà relié : montrer le QR code ---------- */
 async function share346() {
   if (typeof noc340 === 'function' && noc340()) return toast(t346('Synchronisation coupée : il faut d’abord l’accord d’un parent (Paramètres › Confidentialité et sécurité).'), 5000);
@@ -73,8 +81,9 @@ async function share346() {
     <div class="btns"><button type="button" class="btn s" id="qrCopy346">${esc(t346('Copier le lien (ordinateur sans caméra)'))}</button><button type="button" class="btn s" data-close>${esc(t346('Terminé'))}</button></div>
     <p class="hint">${esc(t346('Valable 10 minutes. Fermer cette fenêtre efface le QR code. Si quelqu’un d’autre a pu voir le QR code et le code, créez un nouveau jeton sur GitHub et remplacez-le dans les Paramètres.'))}${typeof tokenWarn26 === 'function' ? tokenWarn26() : ''}</p></div>`, 'sm');
   let payload = '';
-  try { payload = await seal346({o: SY.owner, r: SY.repo, t: SY.token, e: exp, f: SY.device, x: Math.floor((+localStorage.getItem('scanly_ghexp362') || 0) / 864e5) || undefined}, code);
-    const src = await qrImg346(link346(payload)), box = document.getElementById('qrBox346'); if (!box) return;
+  try { const data = {o: SY.owner, r: SY.repo, t: SY.token, e: exp, f: SY.device, x: Math.floor((+localStorage.getItem('scanly_ghexp362') || 0) / 864e5) || undefined}; let src = '';
+    for (let k = 0; k < 8; k++) { payload = await seal346(data, code); src = await qrImg346(link346(payload)); if (await lisible346(src, link346(payload))) break; } // V4.26
+    const box = document.getElementById('qrBox346'); if (!box) return;
     box.innerHTML = `<img id="qrImg346" src="${src}" alt="${esc(t346('QR code pour rejoindre la bibliothèque'))}">`; }
   catch (e) { const box = document.getElementById('qrBox346'); if (box) box.textContent = t346('Le QR code n’a pas pu être créé.') + ' ' + (e.message || ''); return; }
   J346.data = {exp, code};
