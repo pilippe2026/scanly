@@ -12,6 +12,8 @@ const {start,check,failures}=require('./harness');const APP=process.argv[2];
   const it=await page.evaluate(()=>[...document.querySelectorAll('#zoom55 .z60-item')].map(e=>e.dataset.t58));
   check(it.join()==='bScanIsbn,bCodes79,bIsbnUpd,bWeb80,bBib84,bEdition',nom+' : Notice, 6 choix',it.join());
   if(process.env.SHOT)await page.screenshot({path:process.env.SHOT+nom+'.png'});
+  const h0=await page.evaluate(()=>{toast('Astuce',9000);const t=document.querySelector('#toast');t.style.bottom='160px';return t.getBoundingClientRect().height;});
+  check(h0<90,nom+' : une astuce affichée ne recouvre plus le livre 3D',h0);
   await page.evaluate(()=>document.querySelector('#zoom55 .z60-item[data-t58=bBib84]').click());await w(1500);
   check(await page.evaluate(()=>/bibliographique/.test(document.querySelector('#modal.on h3')?.textContent||'')),nom+' : « Moteur bibliographique » s’ouvre');
   await page.evaluate(()=>{closeModal();closeDrawer();});await w(300);

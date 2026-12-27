@@ -6,3 +6,4 @@ LibraID V4.41 – Menus plus courts
 - « Conseiller » reste sur la fiche : un appui pour partager, un appui long pour choisir la personne et écrire un petit mot.
 - Tableau de bord : l'analyse IA des doublons est retirée. « À vérifier › Doublons » les cherche sans IA.
 - Paramètres : « Corriger les couvertures » cherche aussi celles qui manquent, un seul bouton au lieu de deux.
+- Livre 3D sur iPhone : une astuce encore affichée ne recouvre plus tout l'écran.
