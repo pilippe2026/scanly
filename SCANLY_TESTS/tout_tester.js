@@ -33,7 +33,8 @@ for (const f of list) {
   if (NOTER && allFails.length) noted[f] = crash ? ['PLANTAGE'] : fails;
   fresh += news.length; stillKnown += olds.length;
   console.log(`${news.length ? '✘' : '✔'} ${f} (${Math.round((Date.now() - t0) / 1000)} s)${olds.length ? ` — ${olds.length} échec(s) connu(s)` : ''}`);
-  news.forEach(x => console.log('     NOUVEAU : ' + (x === 'PLANTAGE' ? crash : x)));
+  news.forEach(x => { console.log('     NOUVEAU : ' + (x === 'PLANTAGE' ? crash : x));
+    if (x !== 'PLANTAGE') out.split('\n').filter(l => l.includes('✘') && norm(l.replace(/^\s*✘\s*/, '')) === x).forEach(l => console.log('       détail : ' + l.trim().slice(0, 1500))); });   // sans le détail, un échec vu seulement sur GitHub est introuvable
 }
 if (NOTER) { fs.writeFileSync(KF, JSON.stringify(noted, null, 1)); console.log('\nechecs_connus.json écrit (' + Object.keys(noted).length + ' fichiers).'); process.exit(0); }
 if (fixed.length) console.log('\nRéparés (à retirer de echecs_connus.json) : ' + fixed.join(', '));

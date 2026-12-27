@@ -1,0 +1,7 @@
+LibraID V4.38 – Dos arrondis et anciens cadres
+
+- Dos arrondis (reliures en cuir) : le cadre s'arrête au creux sombre entre deux livres. Il ne déborde plus sur le voisin.
+- « Ajuster le détourage » : si un cadre plus juste existe, il est proposé dès l'ouverture. Rien n'est enregistré avant
+  « Appliquer », et « Revenir au cadre enregistré » remet l'ancien.
+- Paramètres › Couvertures et tranches › « Redresser toutes les tranches photo » : seuls les cadres nettement améliorables
+  changent. Les cadres déjà bons et ceux appliqués à la main restent tels quels.

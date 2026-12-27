@@ -342,7 +342,7 @@ async function openBookTool(b,kind){
  if(kind==='quad'){
   const imp=b.srcRef?.imp?imports.find(i=>i.id===b.srcRef.imp):null,hd=imp?.hd?.[b.srcRef?.pi]||imp?.photos?.[b.srcRef?.pi];
   const src=hd&&b.quad?hd:(b.spineOrig||b.spineImg),quad=hd&&b.quad?b.quad:(b.srcRef?.orig?b.quad:null);
-  return openQuadEditor({src,quad,title:`Ajuster le détourage – ${dispTitle(b)}`,toolBook:b,onSave:async(qn,sp)=>{preserveSpine18(b);if(!(hd&&b.quad)&&!b.spineOrig)b.spineOrig=b.spineImg;if(!(hd&&b.quad))b.srcRef={orig:true};applySpine(b,sp,qn);await saveBook(b);renderAll();openBook(b.id,false,true);toast('Détourage enregistré');await openBookTool(b,'quad');}});
+  return openQuadEditor({src,quad,title:`Ajuster le détourage – ${dispTitle(b)}`,toolBook:b,onSave:async(qn,sp)=>{preserveSpine18(b);if(!(hd&&b.quad)&&!b.spineOrig)b.spineOrig=b.spineImg;if(!(hd&&b.quad))b.srcRef={orig:true};applySpine(b,sp,qn);b.okQuad=JSON.stringify(b.quad);await saveBook(b);renderAll();openBook(b.id,false,true);toast('Détourage enregistré');await openBookTool(b,'quad');}});
  }
  if(kind==='loupe')return openLoupe(b);
  if(kind==='origin')return openOrigin(b);
