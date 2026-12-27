@@ -151,21 +151,20 @@ function fitStage() { applyView(); }
 function applyCam() {
   const a356 = typeof camBase356 === 'function' ? camBase356() : 7, base = {left: a356, front: 0, right: -a356}[CAM.view] || 0, // V3.57 : angle plus fort devant un meuble à niches
     f = 1 / Math.sqrt(VIEW.R);
-  const ry = base * f + (CAM.move ? CAM.mx * 2 * f : 0), rx = CAM.move ? -CAM.my * 1.5 * f : 0, z = CAM.view === 'front' ? 0 : -40;
+  const ry = base * f, z = CAM.view === 'front' ? 0 : -40;
   if (typeof cam437 === 'function') cam437(); // V4.37 : la copie nette de la vue d'ensemble suit l'angle
-  $('#scene').style.transform = `translateZ(${z}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+  $('#scene').style.transform = `translateZ(${z}px) rotateY(${ry.toFixed(2)}deg)`;
   $('#v-lib').classList.toggle('dusk', CAM.dusk);
   if (typeof wall356 === 'function') wall356(); // V3.58
   $('#unit').style.setProperty('--ledOn', CAM.dusk ? 1 : (rt === 'salon' ? .35 : rt === 'bnf' ? .45 : .7));
-  $$('#camBar [data-cam]').forEach(b => { const c = b.dataset.cam; b.classList.toggle('on', c === CAM.view || (c === 'move' && CAM.move) || (c === 'dusk' && CAM.dusk) || (c === 'ghost' && CAM.ghost) || (c === 'photo' && CAM.photo) || (c === 'select' && CAM.sel)); });
+  $$('#camBar [data-cam]').forEach(b => { const c = b.dataset.cam; b.classList.toggle('on', c === CAM.view || (c === 'dusk' && CAM.dusk) || (c === 'ghost' && CAM.ghost) || (c === 'photo' && CAM.photo) || (c === 'select' && CAM.sel)); });
 }
 $('#camBar').onclick = e => {
   const a = e.target.closest('[data-act]'); if (a) return ({undo, redo, origin: restoreOrigin, sort: openSortMenu, imports: openImports, shot: exportImageFile})[a.dataset.act]();
   const zb = e.target.closest('[data-z]'); if (zb) { const d = +zb.dataset.z; if (!d) applyView(VIEW.z <= zMin() + .01 ? 'reset' : 'all'); else zoomAt(d > 0 ? 1.25 : 0.8); return; }
   const b = e.target.closest('[data-cam]'); if (!b) return; const c = b.dataset.cam;
   const tg = (k, ls) => { CAM[k] = !CAM[k]; localStorage.setItem(ls, CAM[k] ? '1' : '0'); };
-  if (c === 'move') { tg('move', 'scanly_move'); CAM.mx = CAM.my = 0; }
-  else if (c === 'dusk') tg('dusk', 'scanly_dusk');
+  if (c === 'dusk') tg('dusk', 'scanly_dusk');
   else if (c === 'ghost') { tg('ghost', 'scanly_ghost'); toast(CAM.ghost ? 'Liste de souhaits affichée sur les étagères' : 'Liste de souhaits masquée'); return renderRoom(); }
   else if (c === 'select') { CAM.sel = !CAM.sel; toast(CAM.sel ? 'Mode sélection : cliquez sur des livres ou sur « Étagère n » pour tout cocher, puis Déplacer ou Supprimer' : 'Mode sélection désactivé', 5000); return renderRoom(); }
   else if (c === 'photo') { tg('photo', 'scanly_photo'); toast(CAM.photo ? 'Tranches réelles (photos) affichées' : 'Tranches dessinées (titre + couleur)'); return renderRoom(); }
@@ -203,17 +202,14 @@ VP.addEventListener('dblclick', e => { if (e.target.closest('.shgrip,.plaque,.ro
 VP.addEventListener('wheel', e => { e.preventDefault(); const r = VP.getBoundingClientRect();
   if (e.shiftKey) { VIEW.px -= e.deltaY; applyView(); return; }
   zoomAt(Math.exp(-e.deltaY * .0015), e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2); }, {passive: false});
-let pan = null, pxRaf = 0;
+let pan = null;
 VP.addEventListener('mousedown', e => { if ((e.button !== 0 && e.button !== 1) || (e.button === 0 && e.target.closest('.book,.plaque,.rowsel,.shgrip'))) return;
   pan = {x: e.clientX, y: e.clientY, px: VIEW.px, py: VIEW.py, moved: false}; e.preventDefault(); });
 window.addEventListener('mousemove', e => {
-  if (pan) { const dx = e.clientX - pan.x, dy = e.clientY - pan.y; if (Math.abs(dx) + Math.abs(dy) > 4) { pan.moved = true; VP.classList.add('panning'); } VIEW.px = pan.px + dx; VIEW.py = pan.py + dy; panSoon412(); return; }
-  if (!CAM.move || drag || !e.target.closest || !e.target.closest('#viewport')) return; const r = VP.getBoundingClientRect();
-  CAM.mx = ((e.clientX - r.left) / r.width - .5) * 2; CAM.my = ((e.clientY - r.top) / r.height - .5) * 2;
-  if (!pxRaf) pxRaf = requestAnimationFrame(() => { pxRaf = 0; $('#scene').style.transition = 'transform .5s ease-out'; applyCam(); });
+  if (pan) { const dx = e.clientX - pan.x, dy = e.clientY - pan.y; if (Math.abs(dx) + Math.abs(dy) > 4) { pan.moved = true; VP.classList.add('panning'); } VIEW.px = pan.px + dx; VIEW.py = pan.py + dy; panSoon412(); }
 });
 window.addEventListener('mouseup', () => { if (pan) { if (pan.moved) { justDragged = true; setTimeout(() => justDragged = false, 60); } pan = null; VP.classList.remove('panning'); } });
-VP.addEventListener('mouseleave', () => { if (CAM.move && !drag) { CAM.mx = CAM.my = 0; applyCam(); } $('#tip').style.display = 'none'; });
+VP.addEventListener('mouseleave', () => { $('#tip').style.display = 'none'; });
 
 /* =====================================================================
    MEUBLES

@@ -154,8 +154,8 @@ function themesBase51() {
     {k: 'look', ic: 'palette', t: 'Apparence', topics: [
       {t: 'Changer de décor', s: 'Salon, loft, grande bibliothèque…', kw: 'decor univers theme ambiance piece fond',
         steps: [{x: 'Changez l’ambiance de la pièce : salon, loft, grande bibliothèque…', prep: () => dd51('#themeBar [data-dd]'), sel: ['#themeBar .ddw.open .dd', '#themeBar']}]},
-      {t: 'Angle de vue et ambiance', s: 'Face, 3D, nuit, tranches photo', kw: 'angle vue face 3d nuit tranches photo parallaxe fantome',
-        steps: [{x: 'Vue de face ou en 3D, vraies tranches photographiées, ambiance nuit, effet de profondeur, souhaits en livres fantômes.', prep: () => dd51(DD51.view), sel: [() => DD51.view()?.closest('.dd'), '#camBar']}]},
+      {t: 'Angle de vue et ambiance', s: 'Face, 3D, nuit, tranches photo', kw: 'angle vue face 3d nuit tranches photo fantome',
+        steps: [{x: 'Vue de face ou en 3D, vraies tranches photographiées, ambiance nuit, souhaits en livres fantômes.', prep: () => dd51(DD51.view), sel: [() => DD51.view()?.closest('.dd'), '#camBar']}]},
       {t: 'Mode sombre', s: 'Clair, sombre ou automatique', kw: 'sombre clair nuit dark theme couleur',
         steps: [{x: 'Clair, Sombre ou Automatique (suit le réglage de l’appareil).', prep: () => settings51('#mbox .mode29'), sel: '#mbox .mode29'}]},
       {t: 'Langue de l’application', s: 'Français, English, Español…', kw: 'langue language anglais espagnol coreen allemand traduction',

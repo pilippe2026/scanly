@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '4.39';
+const VERSION = '4.40';
 /* V3.61 : journal des erreurs, gardé sur cet appareil seulement (jamais envoyé ni synchronisé), lu dans Paramètres › Aide et à propos
    (js/112_v361.js). Placé ici pour noter aussi les erreurs du démarrage. Les clés et jetons sont masqués avant d'être écrits. */
 const LOG361 = {KEY: 'scanly_journal361', MAX: 60, list: null, busy: false,
@@ -471,8 +471,8 @@ let rt = theme, aiHits = null, drag = null, justDragged = false, dupAIhtml = '';
 const SEL = new Set();
 let SMETA = {}; try { SMETA = JSON.parse(localStorage.getItem('scanly_series') || '{}'); } catch (e) {}
 const F = {q: '', type: '', status: '', author: '', genre: '', format: '', sort: 'shelf'};
-const CAM = {view: localStorage.getItem('scanly_cam') || 'front', move: localStorage.getItem('scanly_move') === '1', dusk: localStorage.getItem('scanly_dusk') === '1',
-  ghost: localStorage.getItem('scanly_ghost') !== '0', photo: localStorage.getItem('scanly_photo') !== '0', sel: false, mx: 0, my: 0};
+const CAM = {view: localStorage.getItem('scanly_cam') || 'front', dusk: localStorage.getItem('scanly_dusk') === '1',
+  ghost: localStorage.getItem('scanly_ghost') !== '0', photo: localStorage.getItem('scanly_photo') !== '0', sel: false};
 /* V3.28 : cfg.key = « l'IA est utilisable » (clé Gemini, clé Claude ou relais) ; cfg.gkey = la clé Google seule ;
    cfg.model = modèle principal, figé (jamais de montée en silence, voir js/01_ia.js). */
 const cfg = { get key() { return typeof IA !== 'undefined' && IA.ready() ? (IA.provider() === 'claude' ? IA.ckey() || 'relais' : localStorage.getItem('scanly_key') || 'relais') : ''; },

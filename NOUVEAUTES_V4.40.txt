@@ -1,0 +1,5 @@
+LibraID V4.40 – Menu « Vue » plus court
+
+- « Parallaxe » est retiré du menu « Vue ». Il ne faisait rien sur iPhone et iPad, ni sur ordinateur dès que beaucoup de livres
+  étaient affichés.
+- Les vues Face, 3D gauche et 3D droite ne changent pas.
