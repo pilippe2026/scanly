@@ -14,8 +14,8 @@
    3. Mode éco (iPhone) : le fond reste à plat dans le meuble ; seulement 7 petits plans transformés en plus.
    4. Vue d'ensemble : inchangée (budget de calques, V2.88/V2.98). */
 const M356 = {D: 118};
-function meuble356(Wu, H, TOP, rowH, rowsN) {
-  const T = typeof U !== 'undefined' ? U.T : 16, D = typeof U !== 'undefined' ? U.D : M356.D; let h = '', y0 = 0;
+function meuble356(Wu, H, TOP, rowH, rowsN, UT) {
+  const T = UT || (typeof U !== 'undefined' ? U.T : 16), D = typeof U !== 'undefined' ? U.D : M356.D; let h = '', y0 = 0;
   for (let i = 0; i < rowsN; i++) {
     const y = Math.round(TOP + (i + 1) * rowH - T);
     h += `<i class="nb356" aria-hidden="true" style="left:0;top:${y0}px;width:${Wu}px;height:${Math.max(0, y - y0)}px"></i>`;
@@ -44,7 +44,14 @@ let O356 = [0, 0];
 function wall356(ox, oy) {
   if (ox === undefined) [ox, oy] = O356; else O356 = [ox, oy]; // sans argument (applyCam) : dernier cadrage connu
   const on = !!(document.getElementById('unit') || {classList: {contains: () => false}}).classList.contains('m356'), P = 1700, s = (P + WZ356) / P;
+  /* V4.35 : mode économie, le mur et le voile de nuit gardent la taille de leur image (≈ 1 650 × 1 150) et sont agrandis par la carte
+     graphique, au lieu d'être dessinés à la taille de la pièce (5 700 × 3 840 devant un meuble de 500 livres). Même rendu à l'écran. */
+  const q = document.documentElement.classList.contains('eco52') ? Math.max(1, VIEW.R) : 1, small = q > 1.01, k = on ? s : 1;
   ['wall', 'dusk'].forEach(id => { const e = document.getElementById(id); if (!e) return;
+    const w = small ? ((1536 * VIEW.R + 120) / q).toFixed(1) + 'px' : '', h = small ? ((1024 * VIEW.R + 120) / q).toFixed(1) + 'px' : '';
+    if (e.style.width !== w) { e.style.width = w; e.style.height = h; e.style.setProperty('--q435', small ? q.toFixed(3) : '1'); }
+    if (small) { e.style.transformOrigin = '0 0';
+      e.style.transform = (on ? `translateZ(-${WZ356}px) translate(${((ox + 60) * (1 - s)).toFixed(1)}px,${((oy + 60) * (1 - s)).toFixed(1)}px) ` : '') + `scale(${(k * q).toFixed(5)})`; return; }
     e.style.transformOrigin = on ? `${(ox + 60).toFixed(0)}px ${(oy + 60).toFixed(0)}px` : '';
     e.style.transform = on ? `translateZ(-${WZ356}px) scale(${s.toFixed(4)})` : ''; });
 }

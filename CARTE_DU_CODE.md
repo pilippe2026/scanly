@@ -1,6 +1,6 @@
 # Carte du code LibraID
 
-Générée par `node outils/carte_du_code.js` (103 fichiers js/, 1826.4 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
+Générée par `node outils/carte_du_code.js` (103 fichiers js/, 1828.1 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
 
 ## Fonctions les plus modifiées
 
@@ -8,8 +8,8 @@ Pour changer l’une d’elles, lire TOUTES ses couches dans l’ordre.
 
 | Fonction | Déclarée dans | Couches (ordre de chargement) |
 |---|---|---|
-| `renderRoom` | 02_piece.js | 34_v268.js:18 → 48_v282.js:28 → 49_v283.js:29 → 54_v288.js:28 → 57_v291.js:179 → 64_v298.js:92 |
-| `reviewReasons18` | 03_fiche.js | 20_v252.js:111 (REMPLACE) → 38_v272.js:43 → 49_v283.js:57 → 74_v308.js:37 |
+| `renderRoom` | 02_piece.js | 34_v268.js:18 → 48_v282.js:28 → 49_v283.js:30 → 54_v288.js:28 → 57_v291.js:179 → 64_v298.js:95 |
+| `reviewReasons18` | 03_fiche.js | 20_v252.js:111 (REMPLACE) → 38_v272.js:43 → 49_v283.js:58 → 74_v308.js:37 |
 | `openZoom55` | 22_v255.js | 23_v256.js:54 (REMPLACE) → 24_v258.js:37 → 29_v263.js:95 → 57_v291.js:119 |
 | `coverFor` | 01_base.js | 46_v280.js:52 → 52_v286.js:101 → 55_v289.js:105 → 80_v319.js:131 |
 | `settingsHTML300` | 66_v300.js | 80_v319.js:176 → 81_v321.js:159 → 82_v322.js:107 → 84_v324.js:181 |
@@ -36,9 +36,9 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 00_langue.js | 0.2 Ko | V3.09 (fichier depuis la V3.25) : traductions supplémentaires seulement hors français | – |
 | 00_moderne.js | 0.3 Ko | V3.25 : test de syntaxe moderne (?. et ??). Un navigateur trop ancien ne sait pas lire ce fichier : SCANLY_MOD | – |
 | 00_splash.js | 1.3 Ko | V3.77 : « Tout effacer de cet appareil » (js/122_v377.js) pose la marque scanly_effacer377 puis recharge la pa | – |
-| 01_base.js | 91.9 Ko | SCANIBOOK – 01_base.js : Configuration, utilitaires, stockage IndexedDB, IA Gemini, images, reconnaissance, en | – |
+| 01_base.js | 92.4 Ko | SCANIBOOK – 01_base.js : Configuration, utilitaires, stockage IndexedDB, IA Gemini, images, reconnaissance, en | – |
 | 01_ia.js | 25.4 Ko | IA ÉCONOME : UN SEUL POINT D'ENTRÉE POUR TOUTE L'IA | – |
-| 02_piece.js | 108.4 Ko | SCANIBOOK – 02_piece.js : Rendu, univers, caméra, meubles, livres 3D, pièce, sélection, glisser-déposer, range | – |
+| 02_piece.js | 108.9 Ko | SCANIBOOK – 02_piece.js : Rendu, univers, caméra, meubles, livres 3D, pièce, sélection, glisser-déposer, range | – |
 | 03_fiche.js | 152.7 Ko | SCANIBOOK – 03_fiche.js : Fiche livre, reprise sur la photo d'origine, ajout d'un livre. Les fichiers js/ sont | modalExtraCleanup (remplace) |
 | 04_scan.js | 50.1 Ko | SCANIBOOK – 04_scan.js : Scanner, historique des imports, voix, assistant IA. Les fichiers js/ sont chargés da | – |
 | 05_parametres.js | 27.9 Ko | SCANIBOOK – 05_parametres.js : Sauvegarde, paramètres, stockage protégé, conversion des images. Les fichiers j | – |
@@ -56,7 +56,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 17_v249.js | 13.2 Ko | « IDENTIFIER AVEC L'IA » FIABLE SUR UNE TRANCHE FINE | – |
 | 18_v250.js | 9.0 Ko | TRANCHES PLUS NETTES + LIVRE QUI SORT DE LA BIBLIOTHÈQUE | – |
 | 19_v251.js | 29.4 Ko | BIBLIOTHÈQUE D'AIDE PAR THÈME | – |
-| 20_v252.js | 16.0 Ko | FLUIDITÉ ET COMPATIBILITÉ (iPhone, iPad, anciens iOS) | reviewFingerprint18 (remplace), reviewReasons18 (remplace) |
+| 20_v252.js | 16.1 Ko | FLUIDITÉ ET COMPATIBILITÉ (iPhone, iPad, anciens iOS) | reviewFingerprint18 (remplace), reviewReasons18 (remplace) |
 | 21_v253.js | 5.9 Ko | FICHE OUVRAGE PLUS HAUTE SUR IPHONE | – |
 | 22_v255.js | 4.7 Ko | ZOOM SUR LE LIVRE DANS LA FICHE OUVRAGE | – |
 | 23_v256.js | 6.7 Ko | ZOOM DU LIVRE EN 3D | openZoom55 (remplace), fitZoom55 (remplace) |
@@ -85,7 +85,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 46_v280.js | 19.1 Ko | PRIX RÉEL, COUVERTURE ET TITRE COMPLET MIEUX TROUVÉS | coverFor, isbnLookup, finish79, applyTo79 |
 | 47_v281.js | 7.5 Ko | MODÈLES GEMINI À JOUR, DOS DÉTOURÉ, ZOOM 800 % | fetchT |
 | 48_v282.js | 7.5 Ko | ===================================================================== SCANIBOOK V2.82 1. Déplacer un livre : l | renderRoom, activeTheme, applyCam, renderThemeBar |
-| 49_v283.js | 9.1 Ko | ===================================================================== SCANIBOOK V2.83 1. Écran d'ouverture ani | reviewReasons18, renderRoom, sameEdition18 (remplace), dupWhy72 (remplace) |
+| 49_v283.js | 9.2 Ko | ===================================================================== SCANIBOOK V2.83 1. Écran d'ouverture ani | reviewReasons18, renderRoom, sameEdition18 (remplace), dupWhy72 (remplace) |
 | 50_v284.js | 62.4 Ko | RECONNAISSANCE IA AUTOMATIQUE DES TRANCHES + MOTEUR BIBLIOGRAPHIQUE MONDIAL | isbnLookup, enrich, web80, geminiWeb80 |
 | 51_v285.js | 17.8 Ko | CONSEILLER UN LIVRE À QUELQU'UN (SMS / E-MAIL) | – |
 | 52_v286.js | 11.3 Ko | COUVERTURE INTROUVABLE : RECHERCHE SUR TOUT LE WEB | coverFor, webFill80, webOne80 |
@@ -99,7 +99,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 61_v295.js | 10.5 Ko | « À vérifier » › « Sans couverture » : relancer la recherche en masse. | renderReviewQueue18 |
 | 62_v296.js | 14.3 Ko | ===================================================================== SCANIBOOK V2.96 1. « À vérifier » › fich | openReviewBook18, locateBook20, locateMany72 |
 | 63_v297.js | 14.7 Ko | PROFIL → PARAMÈTRES, RANGÉS PAR THÈMES | – |
-| 64_v298.js | 11.7 Ko | Vue d'ensemble sur iPhone : plus d'écran blanc ni de redémarrage (avec ou sans filtre). | renderRoom, spineURL, book3D |
+| 64_v298.js | 12.2 Ko | Vue d'ensemble sur iPhone : plus d'écran blanc ni de redémarrage (avec ou sans filtre). | renderRoom, spineURL, book3D |
 | 65_v299.js | 13.0 Ko | LE RÉSUMÉ SUIT LA LANGUE DE L'APPLICATION | – |
 | 66_v300.js | 24.6 Ko | LE DOS DES LIVRES (4e DE COUVERTURE) ENFIN AJOUTÉ | – |
 | 67_v301.js | 5.0 Ko | LE DOS SUIT LA COUVERTURE | – |

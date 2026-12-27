@@ -1,0 +1,8 @@
+LibraID V4.35 – iPhone : une pièce 3D plus légère
+
+- Changer de meuble, zoomer ou tourner l'écran demande beaucoup moins de mémoire à l'iPhone : c'est ce qui pouvait faire
+  redémarrer l'application. Le fond de la pièce et les tranches ne sont plus dessinés plus grands que nécessaire.
+- Tranches : petit format d'abord, photo nette dès que vous zoomez.
+- Écran tourné : le meuble se recadre tout seul ; si vous aviez zoomé, votre zoom est gardé.
+- Si l'application redémarre malgré tout : elle rouvre le même meuble sans attendre, allège la pièce sur cet appareil et le
+  note dans Paramètres › Aide et à propos › Journal des erreurs.

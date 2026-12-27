@@ -182,6 +182,7 @@ function inflateRaw52(src) {
           : PERF52.mode === 'eco' ? T28('Livres dessinés à plat, animations réduites : idéal pour les téléphones et les grandes bibliothèques.')
           : T28('Livres en volume : plus beau, mais plus gourmand. Sur iPhone, le téléphone peut chauffer avec beaucoup de livres.'); };
       hint();
-      $('#pPerf52').onchange = e => { try { localStorage.setItem('scanly_perf52', e.target.value); } catch (er) {} applyPerf52(); hint(); renderRoom(); };
+      $('#pPerf52').onchange = e => { try { localStorage.setItem('scanly_perf52', e.target.value); localStorage.removeItem('scanly_cap435'); } catch (er) {} applyPerf52(); // V4.35 : choisir un réglage annule l'allègement décidé après un redémarrage
+        hint(); renderRoom(); };
     }
     return r; }; }

@@ -16,12 +16,14 @@ const CULL412 = {first: null, L: [], px: 0, py: 0, sc: 0, w: 0, h: 0, t: 0};
 function cull412(sc, Vw, Vh, idle) {
   const C = CULL412, u = document.getElementById('unit'); if (!u) return;
   const on = document.documentElement.classList.contains('eco52') && curCase !== ALL;
-  if (!on) { if (C.L.length) { C.L.forEach(b => { if (b.far) b.el.classList.remove('far412'); }); C.L = []; } C.first = null; return; }
+  if (!on) { if (C.L.length) { C.L.forEach(b => { if (b.far) b.el.classList.remove('far412'); }); C.L = []; } if (C.G) { C.G.forEach(g => g.el.classList.remove('far435')); C.G = null; } C.first = null; return; }
   let fresh = false;
   if (C.first !== u.firstChild || (C.L.length && !C.L[0].el.isConnected)) { // meuble redessiné
     fresh = true; C.first = u.firstChild;
     C.L = [...u.querySelectorAll('.book')].map(el => { const x = parseFloat(el.style.left) || 0, y = parseFloat(el.style.top) || 0;
       return {el, x0: x, x1: x + (parseFloat(el.style.width) || 0), y0: y, y1: y + (parseFloat(el.style.height) || 0), far: el.classList.contains('far412')}; });
+    // V4.35 : étagères entières (planche, ombres, étiquette) : hors du champ, leur calque graphique n'est plus gardé en mémoire
+    const rh = +u.dataset.rowh || 0; C.G = rh ? [...u.querySelectorAll('.rowgrp')].map(el => { const i = +el.dataset.rg - 1; return {el, x0: -1e6, x1: 1e6, y0: 46 + i * rh - 60, y1: 46 + (i + 1) * rh + 60, far: false}; }) : [];
   }
   if (!C.L.length) return;
   const same = !fresh && sc === C.sc && Vw === C.w && Vh === C.h;
@@ -35,6 +37,11 @@ function cull412(sc, Vw, Vh, idle) {
   for (const b of C.L) {
     if (b.far) { if (!out(b, N)) { b.far = false; b.el.classList.remove('far412'); } }
     else if (out(b, F)) { if (hide) { b.far = true; b.el.classList.add('far412'); } else late = true; }
+  }
+  const NG = box(.5), FG = box(.8);
+  for (const g of C.G || []) {
+    if (g.far) { if (!out(g, NG)) { g.far = false; g.el.classList.remove('far435'); } }
+    else if (out(g, FG)) { if (hide) { g.far = true; g.el.classList.add('far435'); } else late = true; }
   }
   clearTimeout(C.t); if (late) C.t = setTimeout(rest412, 250);
 }

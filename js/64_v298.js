@@ -40,7 +40,7 @@ function loadThumbs98() {
         c.continue(); };
       tx.oncomplete = () => res(); tx.onerror = () => res(); } catch (e) { res(); } })).then(() => { THUMB98.ready = true; });
 }
-function queueThumb98(b, k) { if (THUMB98.qs.has(k)) return; THUMB98.qs.add(k); THUMB98.q.push(b); if (!THUMB98.busy) setTimeout(runThumbs98, 400); }
+function queueThumb98(b, k) { if (THUMB98.qs.has(k)) return; THUMB98.qs.add(k); THUMB98.q.push(b); if (!THUMB98.busy) setTimeout(runThumbs98, THUMB98.active ? 400 : 1500); }
 async function makeThumb98(b) {
   const k = tkey98(b), src = THUMB98.full(b); if (!src) return;
   const im = new Image(); im.decoding = 'async'; im.src = src;
@@ -54,16 +54,19 @@ async function makeThumb98(b) {
 async function runThumbs98() {
   if (THUMB98.busy) return; THUMB98.busy = true;
   try { while (THUMB98.q.length) {
-      if (document.hidden) { await new Promise(r => setTimeout(r, 1000)); continue; }
+      if (document.hidden || Date.now() - PAN412.last < 400) { await new Promise(r => setTimeout(r, 1000)); continue; }
       const t0 = performance.now();
       while (THUMB98.q.length && performance.now() - t0 < 40) { const b = THUMB98.q.shift(); try { await makeThumb98(b); } catch (e) {} }
       await new Promise(r => setTimeout(r, 30)); } }
   finally { THUMB98.busy = false; THUMB98.qs.clear(); }
   // une seule mise à jour de la pièce quand toutes les vignettes sont prêtes
   if (curCase === ALL && compact98() && $('#v-lib').classList.contains('on')) try { renderRoom(); } catch (e) {}
+  if (curCase !== ALL) res435();
 }
 { const full = spineURL; THUMB98.full = b => full(b);
   spineURL = function (b) {
+    if (THUMB98.one && b && hasImg360(b, 'spineImg') && !RES435.hi.has(b.id)) { // V4.35 : un meuble seul en économie : vignette, la photo entière arrive en zoomant (js/141_v435.js)
+      const k = tkey98(b), u = THUMB98.map.get(k); if (u) { RES435.low.add(b.id); return u; } if (THUMB98.ready) queueThumb98(b, k); }
     if (!THUMB98.active || !b || !hasImg360(b, 'spineImg')) return full.apply(this, arguments);
     const k = tkey98(b), u = THUMB98.map.get(k); if (u) return u;
     if (THUMB98.ready) queueThumb98(b, k); // pas avant d'avoir relu celles déjà gardées sur l'appareil
@@ -89,13 +92,13 @@ function unit98(u, html) {
 const ZMAX98 = {base: typeof ZMAX81 === 'number' ? ZMAX81 : 8, restore(on) { if (typeof ZMAX81 === 'number' && !on) ZMAX81 = this.base; }, apply(on) { if (on && typeof ZMAX81 === 'number') ZMAX81 = this.base * Math.max(1, VIEW.boost98 || 1); }};
 { const prevRR = renderRoom;
   renderRoom = function () {
-    const on = curCase === ALL && compact98(); ALL98.on = on; ALL98.dims = new Set(); THUMB98.active = on;
+    const on = curCase === ALL && compact98(); ALL98.on = on; ALL98.dims = new Set(); THUMB98.active = on; begin435(on);
     document.documentElement.classList.toggle('all98', on);
     ZMAX98.restore(on);
     if (on && !THUMB98.loaded) loadThumbs98().then(() => { if (curCase === ALL && compact98()) try { renderRoom(); } catch (e) {} });
     guard317(on);
-    try { const r = prevRR.apply(this, arguments); ZMAX98.apply(on); return r; }
-    finally { ALL98.on = false; THUMB98.active = false; if (!on) ALL98.prev = ''; }
+    try { const r = prevRR.apply(this, arguments); ZMAX98.apply(on || VIEW.boost98 > 1.01); return r; }
+    finally { ALL98.on = false; THUMB98.active = THUMB98.one = false; if (!on) ALL98.prev = ''; }
   };
 }
 

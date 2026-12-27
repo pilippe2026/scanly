@@ -88,7 +88,8 @@ function zMin() { const vp = $('#viewport'); return Math.min(1, vp.clientWidth /
 function applyView(mode) {
   const vp = $('#viewport'), Vw = vp.clientWidth, Vh = vp.clientHeight; if (!Vw || !Vh) return;
   const R = VIEW.R, T = THEMES[rt].unit; VIEW.k = Math.min(Vw / (1536 * 0.82), Vh / 1000);
-  if (mode === 'reset') { VIEW.z = 1; const sc = VIEW.k;
+  const z435 = curCase !== ALL && VIEW.boost98 > 1.01 ? VIEW.boost98 : 1; // V4.35 : pièce allégée après un redémarrage (livres réduits) : même taille à l'écran
+  if (mode === 'reset') { VIEW.z = z435; const sc = VIEW.k * z435;
     const ux = parseFloat($('#unit').style.left), L = isFinite(ux) ? ux : T.x * R; // V3.14 : meuble centré (plus étroit que le mur)
     const uw = parseFloat($('#unit').style.width) || 0;
     if (R > 1.02) { VIEW.px = uw * sc < Vw - 140 ? -(L + uw / 2 - 768 * R) * sc : 70 - Vw / 2 - (L - 768 * R) * sc; VIEW.py = 30 - Vh / 2 - (T.y * R - 512 * R) * sc; } else { VIEW.px = 0; VIEW.py = 0; } }
@@ -103,7 +104,8 @@ function applyView(mode) {
   const ox = 768 * R - VIEW.px / sc, oy = 512 * R - VIEW.py / sc;
   st.style.perspectiveOrigin = `${ox.toFixed(0)}px ${(oy - 60 / sc).toFixed(0)}px`; $('#scene').style.transformOrigin = `${ox.toFixed(0)}px ${oy.toFixed(0)}px`;
   if (typeof wall356 === 'function') wall356(ox, oy - 60 / sc); // V3.58 : mur reculé (Safari)
-  const zl = $('#zoomLbl'), zt = Math.round(VIEW.z * 100) + '%'; if (zl.textContent !== zt) zl.textContent = zt; // V4.12 : réécrit à chaque mouvement, il obligeait à recalculer toute la page
+  if (typeof calm435 === 'function') calm435(mode, Vw, Vh); // V4.35 : photos de tranches adaptées au zoom, une fois le geste terminé
+  const zl = $('#zoomLbl'), zt = Math.round(VIEW.z / z435 * 100) + '%'; if (zl.textContent !== zt) zl.textContent = zt; // V4.12 : réécrit à chaque mouvement, il obligeait à recalculer toute la page
 }
 /* V3.29 : cadrage automatique sur téléphone et tablette en portrait (écran ≤ 900 px de large) : le meuble remplit la place
    libre entre les boutons du haut (meuble / univers) et la barre du bas, au lieu d'un tiers de l'écran. Zoom jamais réduit, au plus ×2,5. */
@@ -417,7 +419,7 @@ function renderRoom(resetView) {
   const needOf = () => zones.map((g, i) => Math.max(isAll ? Math.max(110, 170 * e) : 360, in314[i] * s + (isAll ? 40 * e + 14 * s : 48 + 24 * s)));
   let rowHneed = maxBH * s + U.T + GAP, need = needOf(), sumNeed = need.reduce((a, b) => a + b, 0);
   // V2.98 : vue d'ensemble sur iPhone/iPad, la pièce n'est plus agrandie au-delà de RC : les livres sont réduits à la place
-  const RC = isAll && typeof allCap98 === 'function' ? allCap98() : 6;
+  const RC = isAll ? (typeof allCap98 === 'function' ? allCap98() : 6) : typeof cap435 === 'function' ? cap435() : 6; // V4.35 : un meuble seul aussi, après un redémarrage
   for (let k = 0; k < 12 && RC < 6; k++) { const over = Math.max(sumNeed / (W0 * RC), (TOP + rowsN * rowHneed) / (H0 * RC)); if (over <= 1.001) break;
     s = s / over * .98; e = s / s0; rowHneed = maxBH * s + (U.T + GAP) * e; need = needOf(); sumNeed = need.reduce((a, b) => a + b, 0); }
   R = clamp(Math.max(1, sumNeed / W0, (TOP + rowsN * rowHneed) / H0), 1, RC);
@@ -435,11 +437,11 @@ function renderRoom(resetView) {
     rowsAll364(g, rowsN).forEach((r, i) => {
       const y = Math.round(TOP + (i + 1) * rowH - UT); let x = zx + pad;
       const sk46 = !isAll && g.id !== NONE && g.id !== 'demo' ? g.id + '|' + (i + 1) : '';
-      if (!isAll) html += `<div class="rowgrp" data-rg="${i + 1}">${shelf3D(y, 0, Wu, sk46)}${g.id !== NONE && g.id !== 'demo' ? `<div class="shgrip" data-grip="${g.id}|${i + 1}" style="left:-52px;top:${y - 22}px" title="Cliquer : menu de l'étagère (sélectionner, supprimer). Maintenir puis glisser : déplacer l'étagère" aria-label="Étagère ${i + 1}"><i class="ghit46"></i><b class="g37n" data-no-i18n>${i + 1}</b></div>` : ''}`;
+      if (!isAll) html += `<div class="rowgrp" data-rg="${i + 1}">${shelf3D(y, 0, Wu, sk46, e)}${g.id !== NONE && g.id !== 'demo' ? `<div class="shgrip" data-grip="${g.id}|${i + 1}" style="left:-52px;top:${y - 22}px" title="Cliquer : menu de l'étagère (sélectionner, supprimer). Maintenir puis glisser : déplacer l'étagère" aria-label="Étagère ${i + 1}"><i class="ghit46"></i><b class="g37n" data-no-i18n>${i + 1}</b></div>` : ''}`;
       html += dz(g.id, i + 1, zx, TOP + i * rowH, zw, rowH);
       if (CAM.sel) { const ids = r.filter(b => !b.wish).map(b => b.id), all = ids.length && ids.every(id => SEL.has(id));
         html += `<button class="rowsel${all ? ' on' : ''}" data-rs="${g.id}|${i + 1}" style="left:${zx + 6}px;top:${TOP + i * rowH + 6 * e}px${e < 1 ? `;transform:translateZ(125px) scale(${Math.max(e, .45).toFixed(3)});transform-origin:0 0` : ''}">${all ? '☑' : '☐'} Étagère ${i + 1}${ids.length ? ` (${ids.length})` : ''}</button>`; }
-      if (!isAll) html += rowTag37(i + 1, zx + 24, y, sk46);
+      if (!isAll) html += rowTag37(i + 1, zx + 24, y, sk46, tagE);
       r.forEach(b => { html += book3D(b, x, y, sz, dimmed(b)); x += (bookDims(b).w + 1) * sz;
         if (b.gapAfter > 0 && typeof gap3D71 === 'function') { const gw = b.gapAfter * sz; html += gap3D71(b, x, y, sz, gw); x += gw; } }); // V2.71 : espace + serre-livre
       if (r.length && !(r[r.length - 1].gapAfter > 0) && x + 14 * sz < zx + zw - 6) html += bookend3D(x + 3, y, sz);
@@ -450,7 +452,7 @@ function renderRoom(resetView) {
   });
   if (isAll) for (let i = 0; i < rowsN; i++) { const y = Math.round(TOP + (i + 1) * rowH - UT);
     html += shelf3D(y, 0, Wu, '', e) + rowTag37(i + 1, 10 * e, y, '', tagE); } // V3.64 : étiquette dessinée après la planche (pièce à plat sur iPhone : elle passait derrière)
-  if (!isAll && typeof meuble356 === 'function') html = meuble356(Wu, H, TOP, rowH, rowsN) + html; // V3.56 : niches éclairées (js/111_v356.js)
+  if (!isAll && typeof meuble356 === 'function') html = meuble356(Wu, H, TOP, rowH, rowsN, UT) + html; // V3.56 : niches éclairées (js/111_v356.js)
   const u = $('#unit'); Object.assign(u.style, {left: T.x * R + Math.max(0, (W - Wu) / 2) + 'px', top: T.y * R + (H0R - H) / 2 + 'px', width: Wu + 'px', height: H + 'px'});
   u.dataset.rowh = rowH; if (typeof unit98 === 'function') unit98(u, html); else u.innerHTML = html; u.classList.toggle('m356', !isAll && typeof meuble356 === 'function'); $('#fx').style.transform = `scale(${R})`;
   const key = curCase + '|' + rt; const reset = resetView || VIEW.key !== key || Math.abs(VIEW.R - R) > .01; VIEW.R = R; VIEW.key = key;
@@ -483,7 +485,7 @@ $('#unit').addEventListener('mousemove', e => {
   t.style.display = 'block'; t.style.left = Math.min(e.clientX + 16, innerWidth - 300) + 'px'; t.style.top = Math.min(e.clientY + 16, innerHeight - 150) + 'px';
 });
 $('#welcome').addEventListener('click', e => { const c = e.target.closest('[data-act]'); if (!c) return; ({cam: () => openScan(null, 'cam'), imp: () => openScan(null, 'imp'), add: addManual, key: () => openSettings(), bar: () => (typeof firstBar344 === 'function' ? firstBar344() : openBarcode(newFromIsbn)), join: () => join346()})[c.dataset.act](); });
-window.addEventListener('resize', () => applyView());
+window.addEventListener('resize', () => resize435()); // V4.35 : un seul dessin par image, meuble recadré quand l'écran tourne (js/141_v435.js)
 
 /* =====================================================================
    SÉLECTION MULTIPLE ET DÉPLACEMENT GROUPÉ
@@ -801,7 +803,7 @@ function renderList() {
 $('#grid').onclick = e => { const b = e.target.closest('.bk'); if (b) openBook(b.dataset.id); };
 $('#tlist').onclick = e => { const ck = e.target.closest('[data-chk]'); if (ck) { ck.checked ? SEL.add(ck.dataset.chk) : SEL.delete(ck.dataset.chk); ck.closest('tr').classList.toggle('chk', ck.checked); renderListBar(); return renderSelBar(); } const th = e.target.closest('th[data-s]'); if (th) { F.sort = th.dataset.s; $('#fSort').value = F.sort; return renderAll(); } const tr = e.target.closest('tr[data-id]'); if (tr) openBook(tr.dataset.id); };
 
-function setView(v) {document.body.classList.toggle('utility-view',v==='wish'||v==='review'); $$('#viewSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v)); if (v === 'lib') { if (SEARCH361.late) renderRoom(); applyView(); }if(v==='review')renderReviewQueue18();if(v==='wish')renderWishlist18();if(v==='sug'&&typeof renderSug341==='function')renderSug341();renderCompactFilters19();if(typeof nav355==='function')try{nav355(v);}catch(e){}requestAnimationFrame(()=>$('#viewSeg button.on')?.scrollIntoView({block:'nearest',inline:'nearest'})); }
+function setView(v) {document.body.classList.toggle('utility-view',v==='wish'||v==='review'); $$('#viewSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v)); if (v === 'lib') { if (SEARCH361.late) renderRoom(); applyView(); }if(typeof run435==='function')run435();if(v==='review')renderReviewQueue18();if(v==='wish')renderWishlist18();if(v==='sug'&&typeof renderSug341==='function')renderSug341();renderCompactFilters19();if(typeof nav355==='function')try{nav355(v);}catch(e){}requestAnimationFrame(()=>$('#viewSeg button.on')?.scrollIntoView({block:'nearest',inline:'nearest'})); }
 $('#viewSeg').onclick = e => { const b = e.target.closest('button'); if (b) setView(b.dataset.v); };
 /* setupCompactFilters19() est appelée dans js/03_fiche.js, juste après sa définition */
 $('#chips').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; F.type = c.dataset.t; renderAll(); };
