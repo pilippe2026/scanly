@@ -302,7 +302,7 @@ document.addEventListener('click', e => { const b = e.target && e.target.closest
 /* ---------- Styles ---------- */
 (function css340() { if (document.getElementById('css340')) return; const st = document.createElement('style'); st.id = 'css340';
   st.textContent = `
-html.min340 #hAI,html.min340 #mo325AI,html.min340 #bIdent,html.min340 #wkey326,html.min340 #camBar [data-act=shot],
+html.min340 #hAI,html.min340 #mo325AI,html.min340 #bIdent,html.min340 #wkey326,html.noc340 #camBar [data-act=shot],
 html.min340 #ad29Cam,html.min340 #ad29Imp,html.min340 #ad34Upd,html.min340 #upd34Btn,html.min340 #welcome [data-act=cam],html.min340 #welcome [data-act=imp],
 html.noc340 #qMic,html.noc340 #hSync,html.noc340 #mo325Sync,html.noc340 #reco85{display:none!important}
 #ask312{z-index:10070}
