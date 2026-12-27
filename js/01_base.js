@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '4.44';
+const VERSION = '4.47';
 /* V3.61 : journal des erreurs, gardé sur cet appareil seulement (jamais envoyé ni synchronisé), lu dans Paramètres › Aide et à propos
    (js/112_v361.js). Placé ici pour noter aussi les erreurs du démarrage. Les clés et jetons sont masqués avant d'être écrits. */
 const LOG361 = {KEY: 'scanly_journal361', MAX: 60, list: null, busy: false,
@@ -128,6 +128,7 @@ const PATHS = {
   place: '<path d="M12 21.5c4.5-5 6.8-8.7 6.8-12a6.8 6.8 0 0 0-13.6 0c0 3.3 2.3 7 6.8 12z"/><circle cx="12" cy="9.5" r="2.4"/>',
   film: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.5 5v14M16.5 5v14M3 9.7h4.5M3 14.3h4.5M16.5 9.7H21M16.5 14.3H21"/>',
   join: '<rect x="3" y="7" width="11" height="13" rx="1.5"/><path d="M10 7V5.5A1.5 1.5 0 0 1 11.5 4h8A1.5 1.5 0 0 1 21 5.5v9a1.5 1.5 0 0 1-1.5 1.5H14"/>',
+  share: '<path d="M12 14.5V3.5M8 7.2l4-3.9 4 3.9"/><path d="M8 10.5H5.5V20.5h13V10.5H16"/>',
   trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
   folder: '<path d="M3 19V6a1 1 0 0 1 1-1h5l2 2.5h9a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>',
   palette: '<path d="M12 3a9 9 0 1 0 0 18c1.6 0 2-1 1.7-2.2-.4-1.5.5-2.8 2-2.8h2a3.3 3.3 0 0 0 3.3-3.3C21 7.3 17 3 12 3z"/><circle cx="7.8" cy="11" r="1"/><circle cx="11" cy="7.2" r="1"/><circle cx="15.7" cy="8" r="1"/>',

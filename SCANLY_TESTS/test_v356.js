@@ -43,7 +43,7 @@ async function run(name,opt){
  const nuit=await page.evaluate(async()=>{const o=()=>+getComputedStyle(document.querySelector('#unit .nb356'),'::after').opacity;const a=o();CAM.dusk=true;applyCam();await new Promise(r=>setTimeout(r,800));const b=o();CAM.dusk=false;applyCam();return {jour:a,nuit:b};});
  check(nuit.nuit>nuit.jour,'mode Nuit : la lueur des LED augmente',JSON.stringify(nuit));
  // image de la pièce
- const img=await page.evaluate(async()=>{try{return !!(await renderImage());}catch(e){return 'ERR '+e.message;}});check(img===true,'image du meuble sans erreur',String(img));
+ const img=await page.evaluate(async()=>{try{return !!(await dessin445({id:curCase}));}catch(e){return 'ERR '+e.message;}});check(img===true,'image du meuble sans erreur',String(img));
  // coût : calques et surface ajoutés (mesuré avec et sans les niches)
  const cdp=await T.ctx.newCDPSession(page);let LAY=[];cdp.on('LayerTree.layerTreeDidChange',e=>{if(e.layers)LAY=e.layers;});await cdp.send('LayerTree.enable');
  const meas=async()=>{await w(1500);return {layers:LAY.length,area:Math.round(LAY.filter(l=>l.drawsContent).reduce((s,l)=>s+l.width*l.height,0)/1e5)/10};};

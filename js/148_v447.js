@@ -1,6 +1,6 @@
 'use strict';
 /* =====================================================================
-   LibraID V4.44 – ESSAYER SANS RIEN SAISIR
+   LibraID V4.47 – ESSAYER SANS RIEN SAISIR
    Constat (critique de la V4.42) : sans livre sous la main, un visiteur ne voyait qu'une pièce vide.
    Une bibliothèque d'exemple de 48 livres inventés (titres, auteurs et couvertures créés pour la vidéo) s'ouvre en un appui.
    - L'étanchéité est dans js/00_exemple.js : rangements à part, réseau coupé. Ici : contenu, boutons, aide.
@@ -89,7 +89,7 @@ function pose444() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pose444); else pose444();
 
 /* ---------- Aide « ? » et visite complète ---------- */
-if (typeof sujet51 === 'function') sujet51('start', {k444: true, v: ['4.44'], t: 'Essayer avec une bibliothèque d’exemple', s: 'Une pièce remplie, sans rien saisir',
+if (typeof sujet51 === 'function') sujet51('start', {k444: true, v: ['4.47'], t: 'Essayer avec une bibliothèque d’exemple', s: 'Une pièce remplie, sans rien saisir',
   kw: 'essayer exemple demonstration demo decouvrir test visiteur sans rien saisir effacer quitter',
   steps: [
     {x: 'À l’accueil d’une bibliothèque vide, « Essayer avec une bibliothèque d’exemple » ouvre une pièce remplie de livres inventés. Ouvrez un livre, changez d’ambiance, parcourez les vues.', sel: ['#ess444', '#viewport']},

@@ -12,7 +12,7 @@ function closeModal() { if(modalLeaveGuard&&!modalLeaveGuard())return false;moda
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) closeModal(); });
 function stopCam() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } }
 function openScan(caseId = null, mode = '') {
-  if (exemple444()) return; // V4.44 : bibliothèque d'exemple
+  if (exemple444()) return; // V4.47 : bibliothèque d'exemple
   if (!cfg.key) { if (typeof askKey344 === 'function') return askKey344(() => openScan(caseId, mode)); toast('Ajoutez d\'abord votre clé Gemini'); return openSettings(); } // V3.44 : la clé est demandée ici seulement
   shots = []; detected = [];
   const sel = caseId || defaultCase() || '__new';
@@ -413,7 +413,7 @@ function highlightIds(ids) {
 }
 const ttsOn = () => localStorage.getItem('scanly_tts') === '1';
 function openAI() {
-  if (exemple444()) return; // V4.44 : bibliothèque d'exemple
+  if (exemple444()) return; // V4.47 : bibliothèque d'exemple
   openDrawer('Assistant IA', `<div class="sugg">${SUGG.map(s => `<button class="chip">${s}</button>`).join('')}<button class="chip" id="aiTts" style="border-color:var(--gold)">${ttsOn() ? 'Lecture vocale : oui' : 'Lecture vocale : non'}</button></div><div class="chat" id="chat">${chatHTML}</div>`,
     `<div class="compose"><button class="btn s" id="aiMic" title="Poser la question à voix haute">${I('mic')}</button><textarea class="fld" id="aiQ" placeholder="Posez votre question… (Entrée pour envoyer)"></textarea><button class="btn p" id="aiSend">Envoyer</button></div>`);
   $('.sugg').onclick = e => { if (e.target.id === 'aiTts') { const on = !ttsOn(); localStorage.setItem('scanly_tts', on ? '1' : '0'); e.target.textContent = on ? 'Lecture vocale : oui' : 'Lecture vocale : non'; if (!on && window.speechSynthesis) speechSynthesis.cancel(); return; }

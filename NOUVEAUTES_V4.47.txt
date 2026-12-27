@@ -1,4 +1,4 @@
-LibraID V4.44 – Essayer sans rien saisir
+LibraID V4.47 – Essayer sans rien saisir
 
 - À l'accueil, et dès le premier écran, un bouton ouvre une bibliothèque d'exemple : 48 livres inventés, déjà rangés
   dans un meuble. On ouvre un livre, on change d'ambiance, on parcourt les vues.

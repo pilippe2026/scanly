@@ -1,4 +1,4 @@
-/* V4.44 : bibliothèque d'exemple, étanche. Chargé AVANT tout le reste (index.html), sans rien qui dépende de l'application.
+/* V4.47 : bibliothèque d'exemple, étanche. Chargé AVANT tout le reste (index.html), sans rien qui dépende de l'application.
    Quand la marque libraid_exemple est dans sessionStorage (cet onglet seulement), l'application entière tourne sur des
    rangements à part, sans le savoir :
    - localStorage et sessionStorage : chaque clé est lue et écrite dans sessionStorage, avec un préfixe ;

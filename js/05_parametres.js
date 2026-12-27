@@ -5,7 +5,7 @@
    SAUVEGARDE (via l'explorateur) & PARAMÈTRES
    ===================================================================== */
 async function backupNow() {
-  if (exemple444()) return; // V4.44 : bibliothèque d'exemple
+  if (exemple444()) return; // V4.47 : bibliothèque d'exemple
   if (!books.length && !cases.length) return toast('Rien à sauvegarder pour l\'instant');
   const data = async () => ({app: 'SCANLY', version: VERSION, date: new Date().toISOString(), cases: await full360(cases), imports: await full360(imports), books: (await full360(books)).map(b => ({...b, shelfId: b.caseId})),
     shelves: cases.map(c => ({id: c.id, name: c.name, photos: [], createdAt: c.createdAt})), seriesMeta: SMETA, types: [...TYPES], genres323: [...GENRES], readers27: localStorage.getItem('scanly_readers27'), goal27: localStorage.getItem('scanly_goal27'), contacts85: localStorage.getItem('scanly_contacts85'), prof339: localStorage.getItem('scanly_prof339')});
@@ -13,7 +13,7 @@ async function backupNow() {
   if (n) { localStorage.setItem('scanly_lastsave', new Date().toISOString()); toast('Sauvegarde enregistrée : ' + n); renderDash(); }
 }
 async function openBackup() {
-  if (exemple444()) return; // V4.44 : bibliothèque d'exemple
+  if (exemple444()) return; // V4.47 : bibliothèque d'exemple
   if (window.showOpenFilePicker) {
     try { const [h] = await window.showOpenFilePicker({types: [{description: 'Sauvegarde LibraID / ScaniBook / SCANLY', accept: {'application/json': ['.json']}}]}); return importFile(await h.getFile()); }
     catch (e) { if (e.name === 'AbortError') return; }
@@ -50,7 +50,7 @@ async function exportCsv() {
    on vérifie donc le résultat, on l'affiche dans les Paramètres et on redemande au premier geste. */
 const STORE25 = {persisted: null};
 async function askPersist25(force = false) {
-  if (EXEMPLE444.on) return true; // V4.44 : rien à protéger dans la bibliothèque d'exemple
+  if (EXEMPLE444.on) return true; // V4.47 : rien à protéger dans la bibliothèque d'exemple
   const st = navigator.storage; if (!st?.persist) { STORE25.persisted = null; return true; } // API absente : rien à protéger de plus
   try { let ok = st.persisted ? await st.persisted() : false; if (!ok || force) ok = await st.persist(); STORE25.persisted = !!ok; }
   catch (e) { STORE25.persisted = false; }
@@ -85,7 +85,7 @@ async function gcImgs26() {
   catch (e) { console.warn('LibraID : ménage des images reporté', e); } // en cas de doute on ne supprime rien
 }
 function openSettings() {
-  if (exemple444()) return; // V4.44 : bibliothèque d'exemple
+  if (exemple444()) return; // V4.47 : bibliothèque d'exemple
   const cur = cfg.model, last = localStorage.getItem('scanly_lastsave');
   openModal(`<div class="dhead"><h3>Paramètres</h3><button class="x" data-close>×</button></div><div class="mbody">
     <div class="step">Langue de l’application</div>
@@ -144,7 +144,7 @@ function openSettings() {
     <p class="hint">Les données sont stockées dans ce navigateur. Vous choisissez à chaque fois où enregistrer, dans l'explorateur Windows (PC, clé USB, OneDrive…). Dernière sauvegarde : <b>${last ? new Date(last).toLocaleString('fr-FR') : 'jamais'}</b></p>
     <p class="hint" id="pStore25"><span class="spin"></span></p>
     <div class="btns"><button class="btn g" id="pExp">Enregistrer une sauvegarde… (Ctrl+S)</button><button class="btn s" id="pImp">Ouvrir une sauvegarde…</button></div>
-    <div class="btns"><button class="btn s" id="pCsv">Exporter pour Excel (CSV)…</button><button class="btn s" id="pImg">Image de la bibliothèque…</button><button class="btn s" id="pPdf">Inventaire PDF (assurance)…</button></div>
+    <div class="btns"><button class="btn s" id="pCsv">Exporter pour Excel (CSV)…</button><button class="btn s" id="pImg">Montrer mon étagère…</button><button class="btn s" id="pPdf">Inventaire PDF (assurance)…</button></div>
     <p class="hint">iPhone : le fichier de sauvegarde est compatible avec BiblioScan, dans les deux sens.</p>
     <div class="step" style="margin-top:22px">Corbeille</div><div id="pTrash"><p class="hint"><span class="spin"></span></p></div>
     <div class="btns"><button class="btn s" id="pStraight" title="Re-détourage précis et redressement vertical de toutes les tranches photographiées">Redresser toutes les tranches photo</button><button class="btn s" id="pSize363" title="Remet à la même hauteur les livres d’un même format, même pris sur des photos différentes">Harmoniser les tailles</button><button class="btn s" id="pCov" title="Cherche les couvertures manquantes, et une couverture propre à chaque tome (séries dont plusieurs tomes ont le même visuel)">Corriger les couvertures</button><button class="btn s" id="pCov21" title="Revérifie toutes les couvertures trouvées automatiquement : une couverture qui ne correspond pas au titre est remplacée ou retirée. Les couvertures personnelles ne sont pas touchées.">Revérifier les couvertures automatiques</button><button class="btn s" id="pEnr">Compléter les fiches incomplètes</button><button class="btn k" id="pWipe">Vider la bibliothèque</button></div>
@@ -186,7 +186,7 @@ function openSettings() {
     if (mv.length && await ask312(`Supprimer aussi ses ${mv.length} livre(s) (corbeille) ?\nOK = supprimer les livres · Annuler = les garder en « Non rangés »`)) await deleteBooks(mv.map(b => b.id), 'Meuble « ' + c.name + ' »', false);
     else { mv.forEach(b => b.caseId = null); await DB.putMany('books', mv); } await DB.del('cases', id); cases = cases.filter(x => x.id !== id); renderAll(); openSettings(); };
   $('#pNewCase').onclick = async () => { const n = prompt('Nom du nouveau meuble :'); if (!n) return; curCase = (await newCase(n)).id; renderAll(); openSettings(); };
-  renderStore25(); $('#pExp').onclick = backupNow; $('#pImp').onclick = openBackup; $('#pCsv').onclick = exportCsv; $('#pImg').onclick = exportImageFile; $('#pPdf').onclick = openValue366;
+  renderStore25(); $('#pExp').onclick = backupNow; $('#pImp').onclick = openBackup; $('#pCsv').onclick = exportCsv; $('#pImg').onclick = () => openMontrer445(); $('#pPdf').onclick = openValue366;
   $('#pSize363').onclick = e => harmonize363(e.currentTarget);
   $('#pStraight').onclick = e => restraightenMany(books.filter(b => !b.wish), e.currentTarget);
   $('#pCov').onclick = e => fixCovers(e.currentTarget);

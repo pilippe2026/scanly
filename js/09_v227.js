@@ -42,7 +42,7 @@ const beep27 = (() => { let ctx = null; return (ok = true) => { try { ctx = ctx 
    compteur, bouton « Terminer » toujours visible en bas). opt.solo = ouverte depuis « Ajouter un livre › Webcam » :
    avec un seul livre, « Terminer » ouvre sa fiche comme avant ; à partir de deux, le choix du rangement apparaît. */
 function openRafale27(opt = {}) {
-  if (exemple444()) return; // V4.44 : bibliothèque d'exemple
+  if (exemple444()) return; // V4.47 : bibliothèque d'exemple
   const R = {items: [], seen: new Set(), done: false, solo: !!(opt && opt.solo)};
   openModal(`<div class="dhead"><h3>Scanner en série</h3><button class="x" data-close>×</button></div><div class="mbody rf343${R.solo ? ' solo343' : ''}">
     <p class="hint" style="margin-top:0">Présentez les codes-barres l'un après l'autre : chaque code lu fait un bip et s'ajoute à la pile. Touchez « Terminer » à la fin.</p>

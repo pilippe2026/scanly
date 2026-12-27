@@ -53,7 +53,7 @@ async function run(name,opt){
  const tap=await page.evaluate(()=>{const L=[...document.querySelectorAll('#unit .book')].filter(e=>{const r=e.getBoundingClientRect();return r.top>120&&r.bottom<innerHeight-20&&r.left>0&&r.right<innerWidth&&r.width>=2;});
   if(!L.length)return 'aucun';const ok=L.filter(e=>{const r=e.getBoundingClientRect();const h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return h&&h.closest('.book')===e;}).length;return ok>=Math.min(15,L.length*.5)?'ok':ok+'/'+L.length;});
  check(tap==='ok','vue d’ensemble : les livres restent touchables',tap);
- const img=await page.evaluate(async()=>{try{const c=await renderImage();return !!c;}catch(e){return 'ERR '+e.message;}});check(img===true,'image de la pièce (vue d’ensemble) sans erreur',String(img));
+ const img=await page.evaluate(async()=>{try{const c=await dessin445({id:ALL});return !!c;}catch(e){return 'ERR '+e.message;}});check(img===true,'image de la pièce (vue d’ensemble) sans erreur',String(img));
  await page.evaluate(()=>{curCase=cases[0].id;renderRoom(true);});await page.waitForTimeout(400);
  const back=await geo();check(Math.abs(back.w-(560*Math.min(1,1)))>0&&back.inner[0]===560&&back.center<2,'retour sur le meuble : largeur réglée, centré',JSON.stringify(back));
  // 4. aide et visite guidée

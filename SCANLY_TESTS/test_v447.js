@@ -1,4 +1,4 @@
-// V4.44 : bibliothèque d'exemple. Ouverte en un appui, effacée en un appui, jamais mélangée à la vraie bibliothèque, à la synchronisation ni aux sauvegardes.
+// V4.47 : bibliothèque d'exemple. Ouverte en un appui, effacée en un appui, jamais mélangée à la vraie bibliothèque, à la synchronisation ni aux sauvegardes.
 const {start,check:_check,failures}=require('./harness');const APP=process.argv[2],SHOT=process.env.SHOT;
 const UA='Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 const ENV={iPhone:{viewport:{width:390,height:760},ctxOpts:{isMobile:true,hasTouch:true,deviceScaleFactor:3,userAgent:UA}},couché:{viewport:{width:844,height:390},ctxOpts:{isMobile:true,hasTouch:true,deviceScaleFactor:2,userAgent:UA}},iPad:{viewport:{width:820,height:1100},ctxOpts:{hasTouch:true,deviceScaleFactor:2}},PC:{viewport:{width:1366,height:768},ctxOpts:{}}};
@@ -60,6 +60,6 @@ const vrais=page=>page.evaluate(async()=>{const f=document.createElement('iframe
   // hors ligne : on reste où l'on est
   await T.ctx.route('**/livres-1.json',r=>r.abort());await page.evaluate(async()=>{for(const k of await caches.keys()){const c=await caches.open(k);for(const q of await c.keys())if(/livres-1/.test(q.url))await c.delete(q);}});await page.evaluate(()=>{toast=m=>{window._t=m;};ouvrir444();});await page.waitForFunction(()=>window._t,null,{timeout:15000}).catch(()=>{});check(await page.evaluate(()=>!EXEMPLE444.on&&/connexion/.test(window._t||'')),'sans réseau : message, rien ne change',await page.evaluate(()=>window._t||'aucun message'));
   await page.goto('https://scanly.test/?exemple');await page.waitForFunction(()=>typeof books!=='undefined'&&!EXEMPLE444.on&&books.length===3,null,{timeout:20000});check(true,'adresse ?exemple sans réseau : retour à ma bibliothèque');
-  const h=await page.evaluate(()=>helpCoverage61().filter(x=>!x.ok).map(x=>x.v));check(!h.length,'aide à jour',h.join());check(await page.evaluate(()=>+VERSION>=4.44),'version ≥ 4.44');
+  const h=await page.evaluate(()=>helpCoverage61().filter(x=>!x.ok).map(x=>x.v));check(!h.length,'aide à jour',h.join());check(await page.evaluate(()=>+VERSION>=4.47),'version ≥ 4.47');
   const err=T.errors;check(!err.length,'aucune erreur JavaScript',err.join(' | '));await T.close();}
  console.log(failures()?`✘ ${failures()} échec(s)`:'✔ tout est bon');process.exit(failures()?1:0);})();
