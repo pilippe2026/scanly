@@ -1,6 +1,6 @@
 # Carte du code LibraID
 
-Générée par `node outils/carte_du_code.js` (103 fichiers js/, 1828.1 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
+Générée par `node outils/carte_du_code.js` (103 fichiers js/, 1828.5 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
 
 ## Fonctions les plus modifiées
 
@@ -8,7 +8,7 @@ Pour changer l’une d’elles, lire TOUTES ses couches dans l’ordre.
 
 | Fonction | Déclarée dans | Couches (ordre de chargement) |
 |---|---|---|
-| `renderRoom` | 02_piece.js | 34_v268.js:18 → 48_v282.js:28 → 49_v283.js:30 → 54_v288.js:28 → 57_v291.js:179 → 64_v298.js:95 |
+| `renderRoom` | 02_piece.js | 34_v268.js:18 → 48_v282.js:28 → 49_v283.js:30 → 54_v288.js:28 → 57_v291.js:179 → 64_v298.js:96 |
 | `reviewReasons18` | 03_fiche.js | 20_v252.js:111 (REMPLACE) → 38_v272.js:43 → 49_v283.js:58 → 74_v308.js:37 |
 | `openZoom55` | 22_v255.js | 23_v256.js:54 (REMPLACE) → 24_v258.js:37 → 29_v263.js:95 → 57_v291.js:119 |
 | `coverFor` | 01_base.js | 46_v280.js:52 → 52_v286.js:101 → 55_v289.js:105 → 80_v319.js:131 |
@@ -99,7 +99,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 61_v295.js | 10.5 Ko | « À vérifier » › « Sans couverture » : relancer la recherche en masse. | renderReviewQueue18 |
 | 62_v296.js | 14.3 Ko | ===================================================================== SCANIBOOK V2.96 1. « À vérifier » › fich | openReviewBook18, locateBook20, locateMany72 |
 | 63_v297.js | 14.7 Ko | PROFIL → PARAMÈTRES, RANGÉS PAR THÈMES | – |
-| 64_v298.js | 12.2 Ko | Vue d'ensemble sur iPhone : plus d'écran blanc ni de redémarrage (avec ou sans filtre). | renderRoom, spineURL, book3D |
+| 64_v298.js | 12.6 Ko | Vue d'ensemble sur iPhone : plus d'écran blanc ni de redémarrage (avec ou sans filtre). | renderRoom, spineURL, book3D |
 | 65_v299.js | 13.0 Ko | LE RÉSUMÉ SUIT LA LANGUE DE L'APPLICATION | – |
 | 66_v300.js | 24.6 Ko | LE DOS DES LIVRES (4e DE COUVERTURE) ENFIN AJOUTÉ | – |
 | 67_v301.js | 5.0 Ko | LE DOS SUIT LA COUVERTURE | – |

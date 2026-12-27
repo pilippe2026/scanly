@@ -89,5 +89,5 @@ if (typeof sujet51 === 'function') sujet51('look', {k435: true, v: ['4.35'], t: 
   steps: [
     {x: 'Les tranches s’affichent d’abord en petit format. Zoomez : les photos des livres à l’écran deviennent nettes en un instant.',
       prep: async () => { if (typeof setView === 'function') setView('lib'); await new Promise(r => setTimeout(r, 250)); }, room: true, sel: ['#viewport']},
-    {x: 'Tournez l’iPhone : le meuble se recadre tout seul. Si vous aviez zoomé, votre zoom est gardé.', sel: ['#viewport']},
+    {x: 'Tournez l’iPhone : le meuble se recadre tout seul et garde votre zoom.', sel: ['#viewport']},
     {x: 'Si l’application redémarre malgré tout, elle rouvre le même meuble et allège la pièce sur cet appareil. Pour revenir à l’affichage complet, choisissez de nouveau un réglage dans Paramètres › Affichage de la pièce 3D.'}]});
