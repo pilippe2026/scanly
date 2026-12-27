@@ -24,10 +24,14 @@ const syncOn = () => !!(SY.owner && SY.repo && SY.token);
 const DIR = 'scanly-data', IMGP = DIR + '/img/', TAG = '§img:';
 async function gh(path, method = 'GET', body) {
   if (typeof noc340 === 'function' && noc340()) throw new Error(T28('Synchronisation coupée : il faut d’abord l’accord d’un parent (Paramètres › Confidentialité et sécurité).')); // V3.40 : moins de 15 ans
-  const r = await fetch(`https://api.github.com/repos/${encodeURIComponent(SY.owner)}/${encodeURIComponent(SY.repo)}${path}`, {method, cache: 'no-store',
+  const ab = new AbortController(), tm = setTimeout(() => ab.abort(), 150000); // V4.39 : une connexion muette ne bloque plus la synchronisation
+  try {
+  const r = await fetch(`https://api.github.com/repos/${encodeURIComponent(SY.owner)}/${encodeURIComponent(SY.repo)}${path}`, {method, cache: 'no-store', signal: ab.signal,
     headers: {Authorization: 'Bearer ' + SY.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(body ? {'Content-Type': 'application/json'} : {})}, body: body ? JSON.stringify(body) : undefined});
-  if (!r.ok) { let m = ''; try { m = (await r.json()).message || ''; } catch (e) {} const er = new Error(r.status === 401 ? 'Jeton GitHub refusé (vérifiez le jeton ou sa date d\'expiration)' : r.status === 404 ? 'Dépôt introuvable (vérifiez le pseudo, le nom du dépôt et les droits du jeton)' : r.status === 403 ? 'Accès refusé par GitHub : le jeton doit avoir « Contents : Read and write » sur ce dépôt' : `GitHub ${r.status} ${m}`); er.status = r.status; er.msg = m; throw er; }
-  return r.status === 204 ? null : r.json();
+  if (!r.ok) { let m = ''; try { m = (await r.json()).message || ''; } catch (e) {} const pause = pause439(r, m), er = new Error(pause ? T28('GitHub demande une pause : l’envoi reprendra tout seul') : r.status === 401 ? 'Jeton GitHub refusé (vérifiez le jeton ou sa date d\'expiration)' : r.status === 404 ? 'Dépôt introuvable (vérifiez le pseudo, le nom du dépôt et les droits du jeton)' : r.status === 403 ? 'Accès refusé par GitHub : le jeton doit avoir « Contents : Read and write » sur ce dépôt' : `GitHub ${r.status} ${m}`); er.status = r.status; er.msg = m; er.pause = pause; throw er; }
+  return r.status === 204 ? null : await r.json();
+  } catch (e) { if (e.status) throw e; throw Object.assign(new Error(T28('Connexion interrompue')), {reseau: true}); }
+  finally { clearTimeout(tm); }
 }
 const b64utf8 = s => { const bytes = new TextEncoder().encode(s); let bin = ''; for (let i = 0; i < bytes.length; i += 32768) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768)); return btoa(bin); };
 const utf8b64 = b => { const bin = atob(b.replace(/\s/g, '')), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new TextDecoder('utf-8').decode(u); };
@@ -41,7 +45,7 @@ async function extern(o, imgs) { // remplace les images par leur empreinte
 }
 function intern(o, imgs) { // image téléchargée -> data URL ; déjà rangée sur l'appareil -> sa référence suffit (V3.60)
   if (Array.isArray(o)) return o.map(v => intern(v, imgs));
-  if (typeof o === 'string' && o.startsWith(TAG)) { const h = o.slice(TAG.length); return imgs.get(h) || (imgs.has(h) ? o : null); }
+  if (typeof o === 'string' && o.startsWith(TAG)) { const h = o.slice(TAG.length); return imgs.get(h) || o; } // V4.39 : image absente en ligne : la référence reste (avant : effacée de la fiche), elle sera reçue à un prochain envoi
   if (o && typeof o === 'object') { const r = {}; for (const k of Object.keys(o)) r[k] = intern(o[k], imgs); return r; }
   return o;
 }
@@ -114,18 +118,17 @@ async function syncPush(force = false) {
     if (!force && h.hasData && SY.last && h.sha !== SY.last.sha) { SY.busy = false; syncPill(); return syncConflict(h); }
     if (!force && h.hasData && !SY.last && (books.length || cases.length)) { SY.busy = false; syncPill(); return syncConflict(h); }
     const {core, imgs, rev} = await snapshot(), tree = await gh(`/git/trees/${h.tree}?recursive=1`), have = new Set(tree.tree.map(t => t.path));
-    const todo = [...collectRefs(core, new Set())].filter(k => imgs.has(k) && !have.has(IMGP + k + '.txt')), entries = []; let n = 0;
-    await pool(todo, 4, async k => { const data = imgs.get(k) || await imgData360(TAG + k); if (!data) throw new Error('image illisible sur cet appareil'); const bl = await gh('/git/blobs', 'POST', {content: data, encoding: 'utf-8'}); entries.push({path: IMGP + k + '.txt', mode: '100644', type: 'blob', sha: bl.sha}); n++; syncMsg(`<span class="spin"></span> Envoi des images ${n}/${todo.length}…`); });
-    if (entries.length < todo.length) throw new Error('certaines images n\'ont pas pu être envoyées, réessaie');
-    const cb = await gh('/git/blobs', 'POST', {content: JSON.stringify(core), encoding: 'utf-8'}); entries.push({path: DIR + '/core.json', mode: '100644', type: 'blob', sha: cb.sha});
+    const todo = [...collectRefs(core, new Set())].filter(k => imgs.has(k) && !have.has(IMGP + k + '.txt')), entries = [];
+    const env = await envoi439(h.tree, todo, imgs); // V4.39 : par paquets, en reprenant là où l'envoi précédent s'est arrêté (js/145_v439.js)
+    const cb = await tenace439(() => gh('/git/blobs', 'POST', {content: JSON.stringify(core), encoding: 'utf-8'})); entries.push({path: DIR + '/core.json', mode: '100644', type: 'blob', sha: cb.sha});
     if (typeof menage419 === 'function') entries.push(...menage419(tree, core, force)); // V4.19 : photos inutiles depuis 30 jours (js/133_v419.js)
-    const nt = await gh('/git/trees', 'POST', {base_tree: h.tree, tree: entries});
-    const date = new Date().toISOString(), cm = await gh('/git/commits', 'POST', {message: `SCANLY · ${SY.device} · ${date} · ${books.filter(b => !b.wish).length} livres`, tree: nt.sha, parents: [h.sha]});
-    await gh('/git/refs/heads/' + SY.branch, 'PATCH', {sha: cm.sha, force: false});
+    const nt = await tenace439(() => gh('/git/trees', 'POST', {base_tree: env.tree, tree: entries}));
+    const date = new Date().toISOString(), cm = await tenace439(() => gh('/git/commits', 'POST', {message: `SCANLY · ${SY.device} · ${date} · ${books.filter(b => !b.wish).length} livres`, tree: nt.sha, parents: [h.sha]}));
+    await tenace439(() => gh('/git/refs/heads/' + SY.branch, 'PATCH', {sha: cm.sha, force: false}));
     if (typeof menageFait419 === 'function') menageFait419();
     SY.last = {sha: cm.sha, date, device: SY.device}; done359(rev); // V3.59 : une modification faite après l'instantané reste à envoyer
-    syncMsg(`Envoyé : ${books.filter(b => !b.wish).length} livres, ${todo.length} nouvelle(s) image(s)`); toast('☁︎ Bibliothèque envoyée', 2500);
-  } catch (e) { fail417(e); }
+    syncMsg(`Envoyé : ${books.filter(b => !b.wish).length} livres, ${todo.length - env.illisibles.length} nouvelle(s) image(s)`); toast('☁︎ Bibliothèque envoyée', 2500); envoiFini439(core, env.illisibles);
+  } catch (e) { fail417(e); reprise439(e); }
   SHA359.clear(); SY.busy = false; syncPill(); renderSyncInfo();
 }
 async function syncPull(h) {
@@ -136,14 +139,14 @@ async function syncPull(h) {
     const tree = await gh(`/git/trees/${h.tree}?recursive=1`), map = new Map(tree.tree.map(t => [t.path, t.sha]));
     const core = JSON.parse(utf8b64((await gh('/git/blobs/' + map.get(DIR + '/core.json'))).content));
     const need = new Set(); JSON.stringify(core, (k, v) => { if (typeof v === 'string' && v.startsWith(TAG)) need.add(v.slice(TAG.length)); return v; });
-    const todo = [...need].filter(k => !local.has(k) && map.has(IMGP + k + '.txt')); let n = 0;
-    await pool(todo, 5, async k => { const bl = await gh('/git/blobs/' + map.get(IMGP + k + '.txt')); local.set(k, utf8b64(bl.content)); n++; syncMsg(`<span class="spin"></span> Images ${n}/${todo.length}…`); });
+    const todo = [...need].filter(k => !local.has(k) && map.has(IMGP + k + '.txt'));
+    await recevoir439(todo, map, local);
     const res = await applyKeep359(core, local, before, rev, 'Avant récupération depuis un autre appareil');
     if (!res.ok) { SHA359.clear(); SY.busy = false; syncPill(); return; }
     SY.last = {sha: h.sha, date: h.date, device: h.device};
     if (res.edited) { SY.dirty = true; pushLater359(); } else done359(res.rev);
     syncMsg(`Récupéré : ${books.filter(b => !b.wish).length} livres (envoyés depuis ${esc(h.device)})`); toast(`☁︎ Bibliothèque récupérée depuis ${h.device}`, 3500);
-  } catch (e) { fail417(e); }
+  } catch (e) { fail417(e); reprise439(e); }
   SHA359.clear(); SY.busy = false; syncPill(); renderSyncInfo();
 }
 /* V3.11 : écrit une bibliothèque complète (déjà « internée ») sur cet appareil, après un point de restauration */
@@ -248,7 +251,7 @@ async function readCore311(sha) { // core.json d'un envoi (commit) donné
 }
 async function syncMerge(h) {
   if (!syncOn() || SY.busy || (LOST417.q.size && !await ready417()) || SY.busy) return; SY.busy = true; SY.err = ''; syncPill(); syncMsg('<span class="spin"></span> Fusion des deux versions…');
-  let ok = false;
+  let ok = false, repris = false;
   try {
     h = h || await headInfo();
     const remote = await readCore311(h.sha); if (!remote.core) throw new Error('version distante illisible');
@@ -256,8 +259,8 @@ async function syncMerge(h) {
     const {core: local, imgs, rev} = await snapshot();
     const {core: merged, st} = mergeCore311(base, local, remote.core);
     const need = new Set(); JSON.stringify(merged, (k, v) => { if (typeof v === 'string' && v.startsWith(TAG)) need.add(v.slice(TAG.length)); return v; });
-    const todo = [...need].filter(k => !imgs.has(k) && remote.map.has(IMGP + k + '.txt')); let n = 0;
-    await pool(todo, 5, async k => { const bl = await gh('/git/blobs/' + remote.map.get(IMGP + k + '.txt')); imgs.set(k, utf8b64(bl.content)); n++; syncMsg(`<span class="spin"></span> Images ${n}/${todo.length}…`); });
+    const todo = [...need].filter(k => !imgs.has(k) && remote.map.has(IMGP + k + '.txt'));
+    await recevoir439(todo, remote.map, imgs);
     if (!(await applyKeep359(merged, imgs, local, rev, 'Avant fusion avec ' + h.device)).ok) { SHA359.clear(); SY.busy = false; syncPill(); return; }
     SY.last = {sha: h.sha, date: h.date, device: h.device}; SY.merge311 = {date: new Date().toISOString(), device: h.device, ...st};
     try { localStorage.setItem('scanly_merge311', JSON.stringify(SY.merge311)); } catch (e) {}
@@ -268,10 +271,10 @@ async function syncMerge(h) {
     if (st.delLocal + st.delRemote) parts.push(T28(`${st.delLocal + st.delRemote} suppression(s)`));
     if (st.conflicts) parts.push(T28(`${st.conflicts} champ(s) changé(s) des deux côtés : valeur de cet appareil gardée`));
     toast('☁︎ ' + T28('Versions fusionnées') + (parts.length ? ' : ' + parts.join(' · ') : ''), 6000);
-  } catch (e) { fail417(e); }
+  } catch (e) { fail417(e); repris = reprise439(e); }
   SHA359.clear(); SY.busy = false; syncPill(); renderSyncInfo();
   if (ok) { SY.dirty = true; await syncPush(); } // la fusion part tout de suite ; si un autre appareil a encore envoyé entre-temps, on fusionne de nouveau (V3.59)
-  else if (h && h.sha && !RS417.auto) syncConflictChoice(h); // en cas d'échec, l'ancien choix manuel reste possible
+  else if (h && h.sha && !RS417.auto && !repris) syncConflictChoice(h); // en cas d'échec, l'ancien choix manuel reste possible
 }
 function syncConflict(h) { return syncMerge(h); }
 function syncConflictChoice(h) {
@@ -304,7 +307,7 @@ async function syncBoot() {
   SY.dirty = true; pushLater359(); return r; }; });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SY.dirty && syncOn() && SY.auto && !SY.busy) { clearTimeout(SY.timer); syncPush(); } });
 function renderSyncInfo() { const el = $('#syInfo'); if (!el) return; const L = SY.last;
-  el.innerHTML = !syncOn() ? 'Non configurée.' : `${SY.private === false ? '<b style="color:var(--ko)">⚠︎ Ce dépôt est PUBLIC : rendez-le privé (Settings › General › Change visibility).</b><br>' : ''}Cet appareil : <b>${esc(SY.device)}</b> · ${L ? `dernière synchro le ${new Date(L.date).toLocaleString('fr-FR')} (${esc(L.device)})` : 'jamais synchronisé'}${SY.dirty ? ' · <b>modifications à envoyer</b>' : ''}${merge311Info()}${tokenWarn26()}${typeof info362 === 'function' ? info362() : ''}`; }
+  el.innerHTML = !syncOn() ? 'Non configurée.' : `${SY.private === false ? '<b style="color:var(--ko)">⚠︎ Ce dépôt est PUBLIC : rendez-le privé (Settings › General › Change visibility).</b><br>' : ''}Cet appareil : <b>${esc(SY.device)}</b> · ${L ? `dernière synchro le ${new Date(L.date).toLocaleString('fr-FR')} (${esc(L.device)})` : 'jamais synchronisé'}${SY.dirty ? ' · <b>modifications à envoyer</b>' : ''}${merge311Info()}${tokenWarn26()}${typeof info362 === 'function' ? info362() : ''}${info439()}`; }
 /* V3.11 : dernière fusion automatique */
 function merge311Info() { let m = SY.merge311; if (!m) try { m = JSON.parse(localStorage.getItem('scanly_merge311') || 'null'); } catch (e) { m = null; } if (!m) return '';
   return `<br>${T28('Dernière fusion automatique')} : ${new Date(m.date).toLocaleString('fr-FR')} (${esc(m.device)}) · ${m.conflicts ? `<b>${m.conflicts}</b> ${T28('champ(s) changé(s) des deux côtés, valeur de cet appareil gardée')}` : T28('aucun conflit')}`; }

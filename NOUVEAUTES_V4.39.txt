@@ -1,0 +1,7 @@
+LibraID V4.39 – Synchronisation des images par paquets
+
+- Après un gros lot (« Redresser toutes les tranches photo »), les images partent par paquets et non plus une par une :
+  GitHub ne refuse plus la suite de l'envoi.
+- Un envoi coupé (réseau, pause demandée par GitHub) reprend tout seul, là où il s'était arrêté.
+- Une image illisible sur l'appareil ne bloque plus la synchronisation : le livre concerné est indiqué.
+- Réception incomplète : rien n'est écrit, aucune image n'est retirée d'une fiche.
