@@ -51,10 +51,12 @@ const metrics=async cdp=>{const m=await cdp.send('Performance.getMetrics');const
   check(im.back,'image absente de l’appareil : réécrite automatiquement (rien ne peut manquer)');
   // 4. démarrage : tranches affichées depuis l'image rangée (sans double conversion), images correctes
   await page.reload();await page.waitForFunction(()=>typeof books!=='undefined'&&books.length>0);await page.waitForTimeout(2500);
+  // V4.35 : en économie, la pièce vue de loin montre un format intermédiaire (360 px, voir test_v435) ; en zoomant sur le livre, c'est la photo d'origine
+  await page.evaluate(()=>zoomBook($('#unit .fr.ph').closest('.book').dataset.id));await page.waitForTimeout(1200);
   const sp=await page.evaluate(async()=>{const els=$$('#unit .fr.ph');const u=(els[0].style.background.match(/url\("?([^")]+)/)||[])[1]||'';const r=await fetch(u);const bl=await r.blob();
     const b=books.find(x=>x.id===els[0].closest('.book').dataset.id);const ref=await (await fetch(b.spineImg)).blob();
     const buf=async x=>new Uint8Array(await x.arrayBuffer()).join(',');return {n:els.length,blob:u.startsWith('blob:'),size:bl.size,same:await buf(bl)===await buf(ref),cached:IMG74.blob.size};});
-  check(sp.n>50&&sp.blob&&sp.same,'tranches dans la pièce : image d’origine, identique octet pour octet',JSON.stringify(sp));
+  check(sp.n>50&&sp.blob&&sp.same,'tranches dans la pièce, zoom sur un livre : image d’origine, identique octet pour octet',JSON.stringify(sp));
   // 5. mode économie : faces cachées non créées ; qualité maximale : livres en volume
   const ec=await page.evaluate(async()=>{const eco=document.documentElement.classList.contains('eco52');const n1=$$('#unit .book>.sl').length;
     localStorage.setItem('scanly_perf52',eco?'full':'eco');applyPerf52();const n2=$$('#unit .book>.sl').length;const eco2=document.documentElement.classList.contains('eco52');

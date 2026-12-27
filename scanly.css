@@ -1391,7 +1391,7 @@ html:is(.ts336-1,.ts336-2) #dFoot .btn{flex:1 1 auto}
 /* V4.12 : mode sombre, éléments dont le fond est --navy à l'intérieur d'une zone où --navy est le texte clair */
 html[data-mode29=dark] :is(.fab .f1,#dup83,.st362 .on,.grab53){background:#0B1F44}
 /* V4.12 : livres loin de l'écran (js/127_v412.js) : ils gardent leur place mais ne coûtent plus rien au déplacement */
-#unit .book.far412,#unit .book.far412 *{visibility:hidden!important}
+#unit .rowgrp.far435,#unit .rowgrp.far435 *,#unit .book.far412,#unit .book.far412 *{visibility:hidden!important}
 
 /* V4.20 : tableau de bord jamais plus large que l'écran ; sur téléphone, chaque prêt est un petit bloc au lieu d'une ligne de 5 colonnes */
 .dgrid>*{min-width:0;overflow-wrap:anywhere}

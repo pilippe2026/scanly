@@ -19,7 +19,8 @@ function hideSplash83() {
 }
 (() => {
   if (!document.getElementById('splash83')) { S83.done = true; return; }
-  const MIN = navigator.webdriver ? 0 : 1100, MAX = 6000; // l'animation (≈1,4 s) a le temps de se jouer ; jamais plus de 6 s
+  const MIN = navigator.webdriver || CRASH435 || CRASH317 ? 0 : 1100, // V4.35 : après un redémarrage subi, on revient au meuble sans attendre l'animation
+     MAX = 6000; // l'animation (≈1,4 s) a le temps de se jouer ; jamais plus de 6 s
   setTimeout(hideSplash83, MAX);
   const ready = () => { if (S83.done) return; const wait = Math.max(0, MIN - (Date.now() - S83.t0)); setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(hideSplash83)), wait); };
   const bgReady = () => new Promise(res => { try { const src = THEMES[rt] && THEMES[rt].img; if (!src) return res(); const im = new Image(); let ok = false; const fin = () => { if (!ok) { ok = true; res(); } };

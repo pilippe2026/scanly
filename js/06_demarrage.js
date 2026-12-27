@@ -18,7 +18,7 @@ $('#hSet').onclick = openSettings;
 $('#tbToggle').onclick = e => { e.stopPropagation(); document.body.classList.toggle('tbopen'); $('#tbToggle').textContent = document.body.classList.contains('tbopen') ? '▴' : '▾'; };
 document.addEventListener('click', e => { if (document.body.classList.contains('tbopen') && !e.target.closest('.toolbar,#tbToggle,select')) { document.body.classList.remove('tbopen'); $('#tbToggle').textContent = '▾'; } });
 $('#viewSeg').addEventListener('click', () => setTimeout(() => { document.body.classList.remove('tbopen'); $('#tbToggle').textContent = '▾'; }, 50));
-matchMedia('(orientation:landscape)').addEventListener('change', () => setTimeout(() => applyView(), 300));
+matchMedia('(orientation:landscape)').addEventListener('change', () => setTimeout(() => resize435(), 300));
 $('#dBack').onclick = () => closeDrawer();
 $('#hMenu').onclick = () => openMore325(); // V4.31 : téléphone couché, « Plus » en haut à droite (avant : un menu ☰ en double)
 $('#undo').onclick = e => { if (e.target.id !== 'undoBtn') $('#undo').classList.remove('on'); };
@@ -41,7 +41,7 @@ document.addEventListener('keydown', e => {
 window.addEventListener('beforeunload', e => { if (BG.running) { e.preventDefault(); e.returnValue = ''; } });
 (async () => {
   if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r, {once: true})); // V2.26 : tous les fichiers js/ sont chargés
-  await DB.open(); await migrateImgs26(); await load(); purgeTrash(); setTimeout(gcImgs26, 15000); rt = activeTheme(); applyTheme(); renderAll(); renderRoom(true); if (window.syncBoot) setTimeout(syncBoot, 600);
+  await DB.open(); await migrateImgs26(); await load(); await thumbsFirst435(); purgeTrash(); setTimeout(gcImgs26, 15000); rt = activeTheme(); applyTheme(); renderAll(); renderRoom(true); if (window.syncBoot) setTimeout(syncBoot, 600);
   const persisted = await askPersist25(); // V2.25 : demande ET vérifie le stockage protégé
   const late = books.filter(isLate), last = localStorage.getItem('scanly_lastsave');
   // V3.44 : plus de rappel de clé au démarrage (elle est demandée au premier usage de la photo d'étagère)
