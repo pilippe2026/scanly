@@ -26,7 +26,7 @@ async function run(name,opt){
   SEL.clear();selectRow(NONE+'|2');const s=SEL.size;SEL.clear();renderRoom();return {ys:ys.size,s,rows:books.filter(b=>!b.caseId).every(b=>b.row===1)};});
  check(n.ys===5&&n.rows,'« Non rangés » réparti sur 5 étagères, rangement inchangé',JSON.stringify(n));
  check(n.s>5&&n.s<60,'sélection d’une étagère de « Non rangés » : seulement les livres affichés dessus',n.s);
- const one=await page.evaluate(async()=>{curCase=cases[0].id;renderRoom(true);await new Promise(r=>setTimeout(r,400));return {h:document.querySelector('#unit .sh-front').offsetHeight,t:document.querySelector('#unit .rowtag37').style.transform,img:(await renderImage()).width};});
+ const one=await page.evaluate(async()=>{curCase=cases[0].id;renderRoom(true);await new Promise(r=>setTimeout(r,400));return {h:document.querySelector('#unit .sh-front').offsetHeight,t:document.querySelector('#unit .rowtag37').style.transform,img:(await dessin445({id:curCase})).size};});
  check(one.h===16&&!/scale/.test(one.t)&&one.img>0,'meuble seul : inchangé',JSON.stringify(one));
  check(T.errors.length===0,'aucune erreur JavaScript',T.errors.join(' | '));await T.close();}
 (async()=>{await run('iPhone',IP);await run('PC',{viewport:{width:1440,height:900}});console.log(failures()?`✘ ${failures()} échec(s)`:'✔ tout est bon');process.exit(failures()?1:0);})();

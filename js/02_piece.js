@@ -160,7 +160,7 @@ function applyCam() {
   $$('#camBar [data-cam]').forEach(b => { const c = b.dataset.cam; b.classList.toggle('on', c === CAM.view || (c === 'dusk' && CAM.dusk) || (c === 'ghost' && CAM.ghost) || (c === 'photo' && CAM.photo) || (c === 'select' && CAM.sel)); });
 }
 $('#camBar').onclick = e => {
-  const a = e.target.closest('[data-act]'); if (a) return ({undo, redo, origin: restoreOrigin, sort: openSortMenu, imports: openImports, shot: exportImageFile})[a.dataset.act]();
+  const a = e.target.closest('[data-act]'); if (a) return ({undo, redo, origin: restoreOrigin, sort: openSortMenu, imports: openImports, shot: openMontrer445})[a.dataset.act]();
   const zb = e.target.closest('[data-z]'); if (zb) { const d = +zb.dataset.z; if (!d) applyView(VIEW.z <= zMin() + .01 ? 'reset' : 'all'); else zoomAt(d > 0 ? 1.25 : 0.8); return; }
   const b = e.target.closest('[data-cam]'); if (!b) return; const c = b.dataset.cam;
   const tg = (k, ls) => { CAM[k] = !CAM[k]; localStorage.setItem(ls, CAM[k] ? '1' : '0'); };
@@ -669,7 +669,7 @@ async function autoSort(key) {
 }
 
 /* =====================================================================
-   EXPORT IMAGE / PDF
+   ENREGISTRER UN FICHIER (image de l'étagère : js/147_v445.js)
    ===================================================================== */
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0;
@@ -686,44 +686,6 @@ async function saveFile(name, content, mime, ext, desc) {
   if (IS_IOS && navigator.canShare) { try { const f = new File([blob], name, {type: mime}); if (navigator.canShare({files: [f]})) { await navigator.share({files: [f], title: name}); return name; } }
     catch (e) { if (e.name === 'AbortError') return null; } }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); return name;
-}
-async function renderImage() {
-  if (!$('#unit .shelf')) renderRoom();
-  const T = THEMES[rt], R = VIEW.R, f = Math.min(1, 4096 / (1536 * R)), cv = document.createElement('canvas'); cv.width = Math.round(1536 * R * f); cv.height = Math.round(1024 * R * f);
-  const x = cv.getContext('2d');
-  try { x.drawImage(await srcToImg(T.img), 0, 0, cv.width, cv.height); } catch (e) { x.fillStyle = '#0B1F44'; x.fillRect(0, 0, cv.width, cv.height); }
-  x.scale(f, f);
-  const ox = parseFloat($('#unit').style.left) || T.unit.x * R, oy = parseFloat($('#unit').style.top) || T.unit.y * R, px = el => ['left', 'top', 'width', 'height'].map(k => parseFloat(el.style[k]) || 0);
-  const wood = rt === 'futur' ? ['#2a3a4f', '#0a1019'] : rt === 'magie' ? ['#7a4d28', '#3a2210'] : rt === 'bnf' ? ['#e9ebee', '#868c95'] : ['#d9b386', '#9c7146'];
-  $$('#unit .zonebg').forEach(z => { const [l, t, w, h] = px(z); x.fillStyle = 'rgba(255,255,255,.05)'; x.fillRect(ox + l, oy + t, w, h); });
-  $$('#unit .divider').forEach(d => { const [l, t, w, h] = px(d); x.fillStyle = wood[0]; x.fillRect(ox + l, oy + t, w, h); });
-  $$('#unit .shelf').forEach(s => { const [l, t, w, h] = px(s); x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(ox + l, oy + t + h, w, h * 9 / 16);
-    const g = x.createLinearGradient(0, oy + t, 0, oy + t + h); g.addColorStop(0, wood[0]); g.addColorStop(1, wood[1]); x.fillStyle = g; x.fillRect(ox + l, oy + t, w, h);
-    if (rt === 'futur') { x.fillStyle = '#4fd6ff'; x.fillRect(ox + l, oy + t, w, 2); } });
-  const fit = (s, max) => { s = String(s); while (s.length > 1 && x.measureText(s).width > max) s = s.slice(0, -2); return s; };
-  for (const el of $$('#unit .book')) { const b = books.find(z => z.id === el.dataset.id); if (!b) continue; const [l, t, w, h] = px(el), bx = ox + l, by = oy + t, col = colOf(b);
-    x.globalAlpha = b.wish ? .35 : el.classList.contains('dim') ? .3 : 1;
-    let drawn = false;
-    if (CAM.photo && b.spineImg && !b.faceOut && !b.wish) { try { x.drawImage(await srcToImg(b.spineImg), bx, by, w, h); drawn = true; } catch (e) {} }
-    if (!drawn) { const g = x.createLinearGradient(bx, 0, bx + w, 0); g.addColorStop(0, shade(col, .75)); g.addColorStop(.5, shade(col, 1.1)); g.addColorStop(1, shade(col, .7)); x.fillStyle = g; x.fillRect(bx, by, w, h);
-      x.fillStyle = txtCol(col); x.save();
-      if (b.faceOut) { x.font = `700 ${Math.max(9, w / 9)}px Segoe UI, Arial`; x.textAlign = 'center'; x.fillText(fit(dispTitle(b), w - 8), bx + w / 2, by + h / 2); }
-      else { x.translate(bx + w / 2, by + h - 8); x.rotate(-Math.PI / 2); x.font = `600 ${clamp(w * .42, 7, 12)}px Segoe UI, Arial`; x.textBaseline = 'middle'; x.fillText(fit(b.unknown ? '?' : b.series && b.volume ? b.series + ' ' + b.volume : b.title, h - 16), 0, 0); }
-      x.restore(); }
-    x.globalAlpha = 1; }
-  $$('#unit .plaque').forEach(p => { const l = parseFloat(p.style.left), t = parseFloat(p.style.top) || 0, txt = (p.childNodes[0]?.textContent || '').toUpperCase();
-    x.font = '700 13px Segoe UI, Arial'; const tw = x.measureText(txt).width + 28;
-    x.fillStyle = rt === 'futur' ? 'rgba(8,18,30,.9)' : rt === 'bnf' ? '#e9ebee' : '#D4AF7C'; x.fillRect(ox + l - tw / 2, oy + t, tw, 26);
-    x.fillStyle = rt === 'futur' ? '#7fe3ff' : rt === 'magie' ? '#5e1a1a' : '#0B1F44'; x.textAlign = 'center'; x.fillText(txt, ox + l, oy + t + 17); x.textAlign = 'left'; });
-  x.setTransform(1, 0, 0, 1, 0, 0);
-  x.fillStyle = 'rgba(11,31,68,.78)'; x.fillRect(0, cv.height - 40, cv.width, 40); x.fillStyle = '#F8F6F0'; x.font = '800 20px Segoe UI, Arial'; x.fillText('LibraID', 20, cv.height - 13);
-  const lw = x.measureText('LibraID').width; x.font = '500 13px Segoe UI, Arial'; x.fillStyle = '#D4AF7C';
-  x.fillText(`${new Date().toLocaleDateString('fr-FR')} · ${books.filter(b => !b.wish).length} ouvrages · ${curCase === ALL ? 'Vue d\'ensemble' : (cases.find(c => c.id === curCase)?.name || '')}`, Math.max(120, 20 + lw + 16), cv.height - 14);
-  return cv;
-}
-async function exportImageFile() {
-  const cv = await renderImage(), blob = await new Promise(r => cv.toBlob(r, 'image/png'));
-  const n = await saveFile(`scanly_bibliotheque_${today()}.png`, blob, 'image/png', '.png', 'Image PNG'); if (n) toast('Image enregistrée : ' + n);
 }
 /* V3.69 : valeur d'un livre possédé = prix payé, sinon prix indiqué / public / estimé (inventaire : js/119_v369.js) */
 const valOf366 = b => b.wish || b.lib338 ? 0 : Number(b.paid366) > 0 ? Number(b.paid366) : Number(b.price) || 0;

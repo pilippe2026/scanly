@@ -1,4 +1,4 @@
-// V3.04 : menu Outils (clé à molette) de la barre du bas — un seul toucher ouvre chaque outil, dans un meuble et dans la vue d'ensemble ; « Image » utilisable sur iPhone.
+// V3.04 : menu Outils (clé à molette) de la barre du bas — un seul toucher ouvre chaque outil, dans un meuble et dans la vue d'ensemble ; « Montrer » (V4.45, ex-« Image ») utilisable sur iPhone.
 const {start,check,failures}=require('./harness');const APP=process.argv[2],OUT=process.argv[3]||'';
 async function run(name,opt,touch){
  console.log('— '+name);const T=await start(opt);const {page}=T;
@@ -29,10 +29,10 @@ async function run(name,opt,touch){
   await tap('#camBar .ddt[title="Outils"]');await tap('#camBar [data-cam=select]');check(await page.evaluate(()=>CAM.sel&&$('#selBar').classList.contains('on')),`${v} : Sélection s'active au 1er toucher`);
   await tap('#camBar .ddt[title="Outils"]');await tap('#camBar [data-cam=select]');check(await page.evaluate(()=>!CAM.sel),`${v} : Sélection se désactive au 1er toucher`);
   if(touch){
-   await tap('#camBar .ddt[title="Outils"]');await tap('#camBar [data-act=shot]');
-   await page.waitForFunction(()=>document.querySelector('#img304')&&document.querySelector('#img304').complete,null,{timeout:8000}).catch(()=>{});
-   const im=await page.evaluate(()=>{const i=document.querySelector('#img304');return i?{w:i.naturalWidth,btn:!!document.querySelector('#img304Go')}:null;});
-   check(im&&im.w>800&&im.btn,`${v} : Image affiche l'image + bouton Partager / Enregistrer`,JSON.stringify(im));
+   await tap('#bMontrer445');
+   await page.waitForFunction(()=>document.querySelector('#img445')&&document.querySelector('#img445').complete,null,{timeout:8000}).catch(()=>{});
+   const im=await page.evaluate(()=>{const i=document.querySelector('#img445');return i?{w:i.naturalWidth,btn:!!document.querySelector('#go445')}:null;});
+   check(im&&im.w>800&&im.btn,`${v} : Montrer (V4.45) affiche l'image + bouton Partager / Enregistrer`,JSON.stringify(im));
    if(OUT)await page.screenshot({path:OUT+'/image_'+v+'_'+name+'.png'});
    await close();
   }

@@ -1,0 +1,8 @@
+LibraID V4.45 – Montrer mon étagère
+
+- Nouveau bouton doré « Montrer » dans la pièce 3D : une belle image de vos livres dans leur meuble éclairé, aux couleurs de
+  votre univers, à partager ou à enregistrer. Elle est signée LibraID.
+- Au choix : image carrée ou story, tout le meuble, une seule étagère ou toute la bibliothèque.
+- Une étagère très longue continue sur la planche suivante, dans le même ordre, pour que les titres restent lisibles.
+- Ni souhait, ni prêt, ni lecteur sur l'image. Le nom du meuble se retire d'une case.
+- L'ancien bouton « Image » du menu « Outils » est remplacé par celui-ci.
