@@ -254,7 +254,7 @@ function filtre376(k) {
 async function vite376(row, it, bt) {
   if (bt.disabled) return; bt.disabled = true; bt.classList.add('va376');
   try { if (!it.full348) await Promise.race([complete348(row, it).catch(() => {}), new Promise(r => setTimeout(r, 8000))]);
-    await wish341(row, it); renderAll(); redraw341(); hero376(); toast('Ajouté à vos souhaits ♡'); }
+    await wish341(row, it); renderAll(); redraw341(); hero376(); toast('Ajouté à vos souhaits. Bonne lecture à venir.'); }
   catch (e) { toast(e.message || String(e)); } finally { if (bt.isConnected) { bt.disabled = false; bt.classList.remove('va376'); } }
 }
 function cache376(it) {
@@ -372,7 +372,7 @@ function open341(row, it) {
     const o = t.closest('[data-od376]'); if (o) { o.nextElementSibling.hidden = false; o.remove(); } });
   $('#sugHide341').onclick = () => cache376(it);
   $('#sugWish341').onclick = async () => { const bt = $('#sugWish341'); if (bt.disabled) return; bt.disabled = true;
-    try { await wish341(row, it); closeModal(); renderAll(); redraw341(); hero376(); toast('Ajouté à vos souhaits ♡'); } catch (e) { toast(e.message || String(e)); } finally { if (bt.isConnected) bt.disabled = false; } };
+    try { await wish341(row, it); closeModal(); renderAll(); redraw341(); hero376(); toast('Ajouté à vos souhaits. Bonne lecture à venir.'); } catch (e) { toast(e.message || String(e)); } finally { if (bt.isConnected) bt.disabled = false; } };
 }
 async function wish341(row, it) {
   if (it.sk && it.sv) {   // tome d'une série : même chemin que l'onglet Séries (place fantôme dans le meuble)

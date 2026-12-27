@@ -88,7 +88,7 @@ function openRafale27(opt = {}) {
     await DB.putMany('books', made); books.push(...made); await rangeMany351(made); R.done = true; closeModal(); renderAll();   // V3.51 : chaque tome à sa place dans la série
     /* V3.32 : les recherches pas encore finies continuent et complètent les livres rangés */
     late.forEach(([b, it]) => it.p.then(r => r && bgApply332(b, r, {}, it.isbn)).catch(() => {}));
-    toast(`${made.length} livre(s) ajouté(s)` + (late.length ? ` – ${late.length} ${T28('fiche(s) se complètent en arrière-plan')}` : made.some(b => b.unknown) ? ' – certains sont à compléter (vue « À vérifier »)' : ''), 5000); };
+    toast((books.filter(x => !x.wish).length === made.length ? T28(made.length > 1 ? 'Premiers livres identifiés. Votre bibliothèque commence ici.' : 'Premier livre identifié. Votre bibliothèque commence ici.') + ' ' : '') + `${made.length} livre(s) ajouté(s)` + (late.length ? ` – ${late.length} ${T28('fiche(s) se complètent en arrière-plan')}` : made.some(b => b.unknown) ? ' – certains sont à compléter (vue « À vérifier »)' : ''), 5000); };
   modalLeaveGuard = () => R.done || !R.items.length || confirm('Fermer sans ranger les livres scannés ?');
   draw();
   (async () => {

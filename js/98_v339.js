@@ -83,7 +83,7 @@ const avH339 = n => `<span class="av339" aria-hidden="true">${fig422(FAM339.av(n
 /* V4.19 : note, citations et relectures propres à chaque lecteur. Lecteur principal = champs habituels du livre (rating,
    quotes338, reads338) ; les autres = b.perso419 = {nom: {rating, quotes338, reads338}} (mêmes formes). Champ à part, et non dans
    readers27 : un appareil resté sur une ancienne version recopie perso419 sans y toucher, alors qu'il réécrit readers27. */
-const PK419 = ['rating', 'quotes338', 'reads338'];
+const PK419 = ['rating', 'quotes338', 'reads338', 'carte433'];   // carte433 (V4.33) : humeur et citations choisies
 const plein419 = v => Array.isArray(v) ? v.length > 0 : !!v;
 const perso419 = (b, P) => (b.__v339 || !P || P === V27.me ? b : (b.perso419 || {})[P] || {});
 const note419 = (b, P) => +perso419(b, P || (b.__v339 ? '' : who339())).rating || 0;

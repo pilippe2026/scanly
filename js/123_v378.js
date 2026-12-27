@@ -23,7 +23,7 @@ const IRR378 = {choisissez: ['choisis'], saisissez: ['saisis'], 'élargissez': [
   'répondez': ['réponds'], 'écrivez': ['écris'], ouvrez: ['ouvre', 'ouvres'], rouvrez: ['rouvre', 'rouvres'], recevez: ['reçois'], allez: ['va', 'vas'], appuyez: ['appuie', 'appuies'],
   essayez: ['essaie', 'essaies'], 'réessayez': ['réessaie', 'réessaies'], envoyez: ['envoie', 'envoies'], renouvelez: ['renouvelle', 'renouvelles'], achetez: ['achète', 'achètes'],
   rappelez: ['rappelle', 'rappelles'], enlevez: ['enlève', 'enlèves'], 'complétez': ['complète', 'complètes'], 'possédez': ['possède', 'possèdes'], 'préférez': ['préfère', 'préfères'],
-  avez: ['aie', 'as'], ayez: ['aie', 'aies'], 'êtes': ['sois', 'es'], pouvez: ['', 'peux'], voulez: ['', 'veux'], savez: ['', 'sais'], voyez: ['vois'], devez: ['', 'dois'], faites: ['fais'], dites: ['dis'], saisissiez: ['', 'saisissais']};
+  avez: ['aie', 'as'], aviez: ['', 'avais'], ayez: ['aie', 'aies'], 'êtes': ['sois', 'es'], pouvez: ['', 'peux'], voulez: ['', 'veux'], savez: ['', 'sais'], voyez: ['vois'], devez: ['', 'dois'], faites: ['fais'], dites: ['dis'], saisissiez: ['', 'saisissais']};
 const ER378 = new Set(('touchez vérifiez glissez ajoutez photographiez cliquez tapez enregistrez utilisez pincez collez cochez décochez indiquez créez recréez changez activez placez gardez passez repassez copiez recopiez ' +
   'notez zoomez dézoomez présentez visez pensez reliez exportez importez limitez renseignez ajustez posez souhaitez filtrez remplacez commencez recommencez scannez rescannez montrez entrez laissez rephotographiez rangez renommez ' +
   'retrouvez trouvez cadrez recadrez continuez rapprochez approchez retirez confirmez installez fermez refermez réorganisez demandez rognez tracez déposez modifiez sélectionnez oubliez tournez retournez connectez déconnectez cherchez recherchez ' +
@@ -32,7 +32,7 @@ const ER378 = new Set(('touchez vérifiez glissez ajoutez photographiez cliquez 
 /* noms féminins après « votre » ; devant une voyelle « ton » de toute façon. Nom inconnu : la phrase n'est pas convertie. */
 const F378 = new Set(('bibliothèque clé liste note messagerie photo collection couverture question réponse pile confirmation version responsabilité carte famille série tranche tablette voix prochaine première dernière lecture ' +
   'langue région page main caméra position sauvegarde clef recherche sélection modification').split(' '));
-const M378 = new Set(('dépôt objectif appareil nom dernier prénom premier petit choix usage pc catalogue profil livre prix navigateur serveur mac téléphone iphone ipad ordinateur code parent compte jeton meuble ' +
+const M378 = new Set(('humeur dépôt objectif appareil nom dernier prénom premier petit choix usage pc catalogue profil livre prix navigateur serveur mac téléphone iphone ipad ordinateur code parent compte jeton meuble ' +
   'âge classement mot pays écran avis goût rang attention accord étagère image adresse autre envie histoire étoile enfant bibliothécaire').split(' '));
 const VOY378 = /^[aeiouyhâàéèêîïôûœ]/i, L378 = "[\\p{L}]", maj378 = (m, r) => (m[0] !== m[0].toLowerCase() ? r[0].toUpperCase() + r.slice(1) : r);
 /* forme avec « tu » d'un verbe à la 2e personne du pluriel ; '' si inconnu. imp = impératif */

@@ -44,7 +44,7 @@ document.addEventListener('click', async e => {
 /* livres que « P » est seul à avoir ouverts, et dont la note, les citations ou les relectures sont au nom du lecteur principal */
 function aReprendre419(P) {
   const me = V27.me;
-  return books.filter(b => { if (b.wish || !PK419.some(k => plein419(b[k]))) return false;
+  return books.filter(b => { if (b.wish || !PK419.some(k => k !== 'carte433' && plein419(b[k]))) return false;
     const r = readOf27(b, me); if (r.status !== 'À lire' || r.date || r.page) return false;
     const qui = V27.others.filter(n => readOf27(b, n).status !== 'À lire'); return qui.length === 1 && qui[0] === P; });
 }
@@ -60,8 +60,8 @@ document.addEventListener('click', async e => {
   if (!(await ask312(`${t419('Donner la note, les citations et les relectures de ces livres à')} ${P} ? (${L.length})`))) return;
   try { pushUndo(t419('Notes et citations') + ' : ' + P); } catch (er) {}
   L.forEach(b => { const a = perso419(b, P);
-    setPerso419(b, P, {rating: +a.rating || +b.rating || 0, quotes338: [...(a.quotes338 || []), ...(b.quotes338 || [])], reads338: [...(a.reads338 || []), ...(b.reads338 || [])].sort(triLu419)});
-    b.rating = 0; delete b.quotes338; delete b.reads338; b.updatedAt = Date.now(); });
+    setPerso419(b, P, {rating: +a.rating || +b.rating || 0, quotes338: [...(a.quotes338 || []), ...(b.quotes338 || [])], reads338: [...(a.reads338 || []), ...(b.reads338 || [])].sort(triLu419), carte433: a.carte433 || b.carte433});
+    b.rating = 0; delete b.carte433; delete b.quotes338; delete b.reads338; b.updatedAt = Date.now(); });
   await DB.putMany('books', L); refam339(); try { renderAll(); } catch (er) {}
   toast(`${L.length} ${t419(L.length > 1 ? 'livres' : 'livre')} : ${t419('notes et citations rendues à')} ${P}`, 3500);
 });
