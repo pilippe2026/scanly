@@ -32,7 +32,7 @@ var BARS425 = { // var : setView et renderRoom peuvent passer avant que ce fichi
     clearTimeout(this.timer); if (!this.can()) return;
     if (this.hold()) { this.timer = setTimeout(() => this.again(), 700); return; }
     document.documentElement.classList.add('fade425');
-    tip326(t425('Les boutons s’effacent pour montrer le meuble. Touchez la pièce pour les revoir.'), 5000, 'scanly_tip425');
+    tip326(t425('Les boutons s’effacent pour montrer le meuble. Touchez la pièce pour les revoir.'), 5000, 'scanly_tip425', {si: () => document.documentElement.classList.contains('fade425') && !!$('#v-lib')?.classList.contains('on')}); // V4.43 : pas sur une autre vue
   },
   again() { if (this.can() && this.hold()) this.timer = setTimeout(() => this.again(), 700); else this.show(); } // fenêtre refermée : 5 s entières
 };

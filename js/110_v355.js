@@ -72,10 +72,10 @@ document.addEventListener('keydown', e => {
 .keys355 table{width:100%;border-collapse:collapse}.keys355 td{padding:6px 4px;border-bottom:1px solid var(--line);font-size:.9375rem}
 .keys355 td:first-child{width:8.5rem;white-space:nowrap}
 .keys355 kbd{display:inline-block;min-width:1.6rem;padding:2px 7px;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;background:var(--cream);font:600 .8125rem var(--fB);text-align:center}
-@media (min-width:901px){
+@media (min-width:901px),(orientation:landscape) and (max-height:500px){ /* V4.43 : iPhone couché aussi */
   #wall{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 calc(110px / var(--q435,1)),#000 calc(100% - 110px / var(--q435,1)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 calc(110px / var(--q435,1)),#000 calc(100% - 110px / var(--q435,1)),transparent 100%)}
-  #v-lib::before{filter:blur(28px) brightness(.8)}
-}`;
+}
+@media (min-width:901px){#v-lib::before{filter:blur(28px) brightness(.8)}}`;
   document.head.appendChild(st); })();
 
 /* ---------- Aide « ? » et visite guidée ---------- */

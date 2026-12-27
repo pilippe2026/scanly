@@ -1,0 +1,9 @@
+LibraID V4.43 – Couvertures nettes
+
+- Les vraies couvertures vont jusqu'au bord : le cadre gris qui les entourait dans le catalogue, la liste et la carte d'identité
+  a disparu.
+- Le rappel de sauvegarde tient en une phrase, avec un bouton « Enregistrer ». Il s'affiche une fois par jour au plus, et jamais en
+  mode enfant. Avant, il cachait le bas du meuble à chaque ouverture.
+- iPhone en paysage : le mur se fond dans le décor sur les côtés, sans couture visible.
+- L'astuce sur les boutons qui s'effacent ne s'affiche plus que dans la pièce 3D.
+- Carte d'identité : la ligne « Signes particuliers » n'apparaît que s'il y en a.

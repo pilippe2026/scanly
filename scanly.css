@@ -1451,3 +1451,6 @@ html[data-mode29=dark]{--gold2:#e0c08f}
   #viewSeg .b355[data-n355=more]{display:none!important}
 }
 @media (max-height:500px) and (max-width:700px){#hMenu .lb31{display:none}}
+/* V4.43 : la marge et le fond gris de .cover sont pour les couvertures dessinées ; une vraie couverture va jusqu'au bord */
+img.cover{padding:0!important}
+.act443{pointer-events:auto;margin:-4px -6px -4px 12px;min-height:44px;padding:0 14px;border:0;border-radius:8px;background:var(--gold);color:var(--navy);font:700 .875rem var(--fB);cursor:pointer;vertical-align:middle}
