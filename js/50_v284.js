@@ -550,7 +550,7 @@ function openBibSettings84() {
 { const os0 = typeof openSettings === 'function' ? openSettings : null;
   if (os0) openSettings = function () {
     const r = os0.apply(this, arguments);
-    try { const anchor = $('#pWeb80') || $('#pCovMiss69') || $('#pCov'); if (anchor && !$('#pBib84')) {
+    try { const anchor = $('#pWeb80') || $('#pCov'); if (anchor && !$('#pBib84')) {
         anchor.insertAdjacentHTML('afterend', `<button class="btn g" id="pBib84" title="${esc(t84('Bases interrogées, ordre de pertinence, reconnaissance IA automatique des tranches'))}">${esc(t84('Moteur bibliographique'))}</button>`);
         $('#pBib84').addEventListener('click', () => { try { closeModal(); } catch (e) {} openBibSettings84(); });
       } } catch (e) { console.warn('LibraID V2.84 paramètres', e); }

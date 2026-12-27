@@ -90,7 +90,7 @@ function a2hs326() {
   if (IS_IOS && !standalone) tip326('Astuce : touchez Partager ⬆︎ puis « Sur l\'écran d\'accueil » pour installer LibraID comme une app', 8000, 'scanly_a2hs');
 }
 
-(function(){const lib=document.getElementById('v-lib'),btn=document.getElementById('smartMode');let quick=localStorage.getItem('scanly_smart_read')==='1';function update(){lib.classList.toggle('smart-read',quick);btn.setAttribute('aria-pressed',String(quick));btn.classList.toggle('on',quick);btn.textContent=quick?'Immersion 3D':'Lecture rapide';btn.title=quick?'Revenir aux perspectives 3D':'Vue frontale et effets réduits';}btn.addEventListener('click',function(e){e.stopPropagation();quick=!quick;localStorage.setItem('scanly_smart_read',quick?'1':'0');update();});update();})();
+
 /* SCANIBOOK V2.20 – détourage précis.
    Un vrai bord de livre est une ligne continue sur presque toute la hauteur : on mesure la
    présence du contour bande par bande (le texte du titre, présent seulement par endroits,

@@ -139,12 +139,9 @@ function openReco85(b) {
   pick(list.length === 1 ? list[0] : '');
 }
 
-/* ---------- 1. Boutons : fiche (sous le livre) et livre 3D › Notice ---------- */
+/* ---------- 1. Bouton « Conseiller » de la fiche (sous le livre) ---------- */
 function fiche85(b, isNew) {
-  const body = $('#dBody'); if (!body || isNew || $('#dBody #bReco85')) return;
-  const box = body.querySelector('.fsub20 .btns') || body.querySelector('.fsub20');
-  if (box) { const h = document.createElement('button'); h.type = 'button'; h.className = 'btn s sm'; h.id = 'bReco85'; h.textContent = t85('Conseiller à quelqu’un (SMS, e-mail)');
-    h.addEventListener('click', () => openReco85(books.find(x => x.id === b.id) || b)); box.appendChild(h); }
+  const body = $('#dBody'); if (!body || isNew) return;
   const host = $('#dBody .bk78') || ($('#dBody #b3v') && $('#dBody #b3v').parentNode);
   if (host && !$('#dBody #reco85')) { const v = document.createElement('button'); v.type = 'button'; v.className = 'reco85'; v.id = 'reco85';
     v.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span>${esc(t85('Conseiller'))}</span>`;
@@ -155,11 +152,6 @@ function fiche85(b, isNew) {
   ficheApres(function (idOrBook, isNew) {
   try { const b = isNew ? idOrBook : books.find(x => x.id === (idOrBook && idOrBook.id || idOrBook)); if (b) fiche85(b, isNew); } catch (e) { console.warn('LibraID V2.85 fiche', e); }
 }); }
-if (typeof TOOLS58 !== 'undefined' && !TOOLS58.notice.includes('#bReco85')) TOOLS58.notice.push('#bReco85');
-if (typeof NOTICE78 !== 'undefined' && !NOTICE78.includes('#bReco85')) NOTICE78.push('#bReco85');
-if (typeof LAB78 !== 'undefined') LAB78.bReco85 = 'Conseiller à quelqu’un (SMS, e-mail)';
-if (typeof ICON60 !== 'undefined') ICON60.reco85 = '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>';
-if (typeof IC60 !== 'undefined') IC60.bReco85 = 'reco85';
 
 /* ---------- Styles ---------- */
 (function () { const s = document.createElement('style'); s.id = 'css85';
@@ -180,9 +172,9 @@ if (typeof themes51 === 'function') {
       th.topics.push({k85: true, t: 'Conseiller un livre par SMS ou e-mail', s: 'À une personne de votre liste, selon l’appareil', v: ['2.85'],
         kw: 'conseiller recommander partager envoyer sms texto message mail e-mail courriel ami lecteur emprunteur contact telephone',
         steps: [
-          {x: 'Dans la fiche d’un livre, le bouton « Conseiller » sous le livre (ou livre 3D › Notice › « Conseiller à quelqu’un ») prépare un message pour recommander ce livre.', prep: () => fiche51('#reco85'), sel: ['#reco85', '#b3v']},
+          {x: 'Dans la fiche d’un livre, le bouton « Conseiller » sous le livre prépare un message pour recommander ce livre.', prep: () => fiche51('#reco85'), sel: ['#reco85', '#b3v']},
           {x: 'Choisissez la personne : vos lecteurs (bibliothèque familiale), les personnes à qui vous avez prêté un livre ou déjà conseillé, ou tapez un autre prénom. Son téléphone et son e-mail sont retenus (et synchronisés) pour la prochaine fois.'},
-          {x: 'Le message contient le titre, l’auteur, la série, un résumé court, l’ISBN, un lien vers le livre et votre petit mot ; il reste modifiable. Sur iPhone, iPad et Android : « SMS » ouvre Messages avec le texte prêt ; sur ordinateur, « E-mail » ouvre votre messagerie (sur Mac, « SMS » ouvre Messages). « Partager… » envoie aussi l’image de la couverture quand l’appareil le permet.', prep: () => zoomMenu62('notice'), sel: ['#zoom55 .z60-item[data-t58="bReco85"]', '#zoom55 .z60-menu']}]});
+          {x: 'Le message contient le titre, l’auteur, la série, un résumé court, l’ISBN, un lien vers le livre et votre petit mot ; il reste modifiable. Sur iPhone, iPad et Android : « SMS » ouvre Messages avec le texte prêt ; sur ordinateur, « E-mail » ouvre votre messagerie (sur Mac, « SMS » ouvre Messages). « Partager… » envoie aussi l’image de la couverture quand l’appareil le permet.', prep: () => fiche51('#reco85'), sel: ['#reco85', '#b3v']}]});
     }
     return T;
   });

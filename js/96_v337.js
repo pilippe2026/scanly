@@ -4,7 +4,7 @@
    Réglage propre à l'appareil (localStorage scanly_mode337, jamais synchronisé) : une tablette d'enfant
    peut être en mode Enfant pendant que le téléphone du parent reste complet.
    1. Simple (html.simple337) : cache les outils experts (Comme sur les photos, vues 3D gauche/droite,
-      tranches photo, lecture rapide, Ranger, Imports, Mettre à jour, onglet « Tranche » du
+      tranches photo, Ranger, Imports, Mettre à jour, onglet « Tranche » du
       livre 3D, Mettre en vitrine). Rien n'est supprimé : revenir en Complet rend tout.
    2. Enfant (html.kid337, inclut Simple) : pas d'IA (IA.ready() faux et IA.gate refuse, js/01_ia.js),
       pas de partage (Conseiller, Image), pas de sauvegarde ni de synchronisation, pas de Paramètres,
@@ -125,7 +125,7 @@ function reward337() {
 }
 
 /* ---------- Garde : en mode enfant, ces boutons (masqués) demandent le code s'ils sont atteints ---------- */
-const GUARD337 = '#hSet,#mo325Set,#hSave,#mo325Save,#hSync,#mo325Sync,#hAI,#mo325AI,#reco85,#bReco85,#shDel20,#bEdit327,#tabs29 [data-tab=loan],[data-n355=loan]';
+const GUARD337 = '#hSet,#mo325Set,#hSave,#mo325Save,#hSync,#mo325Sync,#hAI,#mo325AI,#reco85,#shDel20,#bEdit327,#tabs29 [data-tab=loan],[data-n355=loan]';
 let pass337 = false;
 document.addEventListener('click', e => {
   const t = e.target && e.target.closest ? e.target : null; if (!t) return;
@@ -180,11 +180,11 @@ document.addEventListener('click', async e => {
 (function css337() { if (document.getElementById('css337')) return; const st = document.createElement('style'); st.id = 'css337';
   st.textContent = `
 html.simple337 #camBar .orig,html.simple337 #camBar .orig+.sep,html.simple337 #camBar [data-cam=left],html.simple337 #camBar [data-cam=right],
-html.simple337 #camBar [data-cam=photo],html.simple337 #smartMode,html.simple337 #camBar [data-act=imports],
+html.simple337 #camBar [data-cam=photo],html.simple337 #camBar [data-act=imports],
 html.simple337 #upd34Btn,html.simple337 #camBar [data-act=sort],html.simple337 #zoom55 .z60-tab[data-grp60=spine],html.simple337 #bFace{display:none!important}
 html.kid337 #hAI,html.kid337 #mo325AI,html.kid337 #hSave,html.kid337 #mo325Save,html.kid337 #hSync,html.kid337 #mo325Sync,html.kid337 #hSet,html.kid337 #mo325Set,
-html.kid337 #mo325Rev,html.kid337 #viewSeg [data-v=review],html.kid337 #reco85,html.kid337 #bReco85,html.kid337 #camBar [data-act=shot],html.kid337 #ad29Cam,
-html.kid337 #ad29Imp,html.kid337 #ad29Csv,html.kid337 #ad34Upd,html.kid337 #wkey326,html.kid337 #bAI,html.kid337 #bIdent{display:none!important}
+html.kid337 #mo325Rev,html.kid337 #viewSeg [data-v=review],html.kid337 #reco85,html.kid337 #camBar [data-act=shot],html.kid337 #ad29Cam,
+html.kid337 #ad29Imp,html.kid337 #ad29Csv,html.kid337 #ad34Upd,html.kid337 #wkey326,html.kid337 #bIdent{display:none!important}
 html.kid337 .grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
 @media (max-width:600px){html.kid337 .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
 .star337{display:inline-flex;align-items:center;min-height:36px;padding:0 10px;border-radius:999px;background:rgba(255,215,90,.18);color:#ffd75a;font-weight:700;font-size:.9375rem;white-space:nowrap}

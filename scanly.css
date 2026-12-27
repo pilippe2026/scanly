@@ -565,7 +565,7 @@ input,select,textarea{font-size:1rem}  /* évite le zoom automatique d'iOS sur l
 #unit .book:hover .fr{outline:1px solid var(--gold);outline-offset:-1px}
 #unit .book .sl,#unit .book .sr{filter:brightness(1.35)}
 #unit .book.dim{opacity:.12}
-#v-lib.smart-read #fx{display:none}#v-lib.smart-read #scene{transform:none!important;transition:none!important}#v-lib.smart-read .sh-glow{opacity:.15}
+
 @media(prefers-reduced-motion:reduce){#v-lib #fx{display:none}#v-lib #scene,#v-lib .book{transition:none!important}}
 
 /* V2.15: stationary hold feedback, without lifting books. */
@@ -1104,7 +1104,7 @@ html.z63on .toast,html.z63on #toast,html.z63on #undo{z-index:1150}
   #zoom55 .z63-pos b,#zoom55 .z63-pos small{display:inline;font-size:.7813rem}#zoom55 .z63-pos small{margin-left:6px}
   #zoom55.z63 .z55-hint{margin-bottom:0}
   #zoom55 .z63-msg{max-height:22vh;padding:6px 10px}}
-html.z63on #toast{top:calc(72px + env(safe-area-inset-top));bottom:auto}
+html.z63on #toast{top:calc(72px + env(safe-area-inset-top));bottom:auto!important}
 @media (max-height:500px){html.z63on #toast{top:calc(30px + env(safe-area-inset-top))}}
 
 /* ===== V3.03 : Tableau de bord lisible (contraste ≥ 4,5:1 en clair et en sombre) ===== */

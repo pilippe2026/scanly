@@ -954,26 +954,13 @@ function renderDash() {
       ${dashValue366()}
       <div class="dcard"><h3>Auteurs les plus présents</h3>${barsSVG(countBy(own, b => (b.author || '').split(',')[0].trim() || null).slice(0, 8), {color: '#b8915b'})}</div>
       <div class="dcard wide"><h3>Prêts en cours (${loans.length})</h3>${loans.length ? `<table class="mini loans418"><tr><th>Ouvrage</th><th>Prêté à</th><th>Depuis le</th><th>Retour prévu</th><th></th></tr>${loans.map(b => `<tr><td><b>${esc(b.title)}</b></td><td data-l="${T28('Prêté à')}">${esc(b.loanTo || '—')}</td><td data-l="${T28('Depuis le')}">${fmtD(b.loanDate)}</td><td data-l="${T28('Retour prévu')}" style="${isLate(b) ? 'color:var(--ko);font-weight:700' : ''}">${fmtD(b.loanDue)}${isLate(b) ? ' – en retard' : ''}</td><td style="text-align:right"><button class="btn s sm" data-open="${b.id}">Fiche</button> <button class="btn g sm" data-ret="${b.id}">Rendu</button></td></tr>`).join('')}</table>` : '<p class="hint">Aucun prêt en cours. Pour prêter un livre : ouvrez sa fiche et renseignez « Prêté à ».</p>'}</div>
-      <div class="dcard wide"><h3>Doublons et éditions différentes</h3>${dups.length ? dups.map(g => dupGroupHTML(g.kind, g.items, g.why)).join('') : '<p class="hint">Aucun doublon évident (même ISBN, même tome ou même titre).</p>'}
-        <div class="btns" style="margin-top:6px"><button class="btn s" id="dbAI">Analyse IA approfondie (traductions, rééditions, titres différents)</button></div><div style="margin-top:10px">${dupAIhtml}</div></div>
+      <div class="dcard wide"><h3>Doublons et éditions différentes</h3>${dups.length ? dups.map(g => dupGroupHTML(g.kind, g.items, g.why)).join('') : '<p class="hint">Aucun doublon évident (même ISBN, même tome ou même titre).</p>'}</div>
     </div>`;
-}
-async function dupAI() {
-  const own = books.filter(b => !b.wish && b.title).slice(0, 600); if (own.length < 2) return toast('Pas assez d\'ouvrages'); $('#dbAI').innerHTML = '<span class="spin"></span> Analyse en cours…';
-  try {
-    const out = await gemini([{text: `Voici une bibliothèque (id | titre | auteur | éditeur | année | ISBN). Repère les ouvrages qui sont la MÊME œuvre : doublons exacts, éditions différentes (poche / grand format, réédition, intégrale), traductions ou titres légèrement différents. Ignore les tomes différents d'une même série.
-JSON : [{"ids":["id1","id2"],"type":"doublon|edition","raison":"courte explication"}] (liste vide si rien).
-${own.map(b => `${b.id} | ${b.title}${b.volume ? ' T' + b.volume : ''} | ${b.author || ''} | ${b.publisher || ''} | ${b.year || ''} | ${b.isbn || ''}`).join('\n')}`}], {task: 'doublons', json: true});
-    const groups = (Array.isArray(out) ? out : out.groupes || []).map(g => ({...g, items: (g.ids || []).map(id => books.find(b => b.id === id)).filter(Boolean)})).filter(g => g.items.length > 1);
-    dupAIhtml = `<div class="hint" style="margin-bottom:6px"><b>Résultat de l'analyse IA :</b></div>` + (groups.length ? groups.map(g => dupGroupHTML(g.type === 'doublon' ? 'doublon' : 'edition', g.items, g.raison)).join('') : '<p class="hint">L\'IA n\'a trouvé aucun autre doublon.</p>');
-  } catch (e) { dupAIhtml = `<p class="hint">${esc(e.message)}</p>`; }
-  renderDash();
 }
 $('#v-dash').onclick = async e => {
   const o = e.target.closest('[data-open]'); if (o) return openBook(o.dataset.open);
   const r = e.target.closest('[data-ret]'); if (r) { const b = books.find(x => x.id === r.dataset.ret); if (!b) return; returnLoan(b); await saveBook(b); renderAll(); return toast(`« ${b.title} » est revenu dans votre bibliothèque`); }
-  const d = e.target.closest('[data-del]'); if (d) { const b = books.find(x => x.id === d.dataset.del); if (b) { dupAIhtml = ''; await deleteBooks([b.id], 'Doublon'); } return; }
-  if (e.target.closest('#dbAI')) dupAI();
+  const d = e.target.closest('[data-del]'); if (d) { const b = books.find(x => x.id === d.dataset.del); if (b) await deleteBooks([b.id], 'Doublon'); return; }
 };
 function returnLoan(b) { b.status = b.prevStatus && b.prevStatus !== 'Prêté' ? b.prevStatus : (b.readDate ? 'Lu' : 'À lire'); b.loanTo = ''; b.loanDate = ''; b.loanDue = ''; }
 
