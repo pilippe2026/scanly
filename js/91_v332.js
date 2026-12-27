@@ -99,12 +99,13 @@ async function bgApply332(b0, r, snap, code, cov0, desc0) {
   document.head.appendChild(st); })();
 
 /* ---------- Aide ---------- */
-if (typeof sujet51 === 'function') sujet51('add', {k332: true, v: ['3.32'], t: 'Recherches en cours : ce qui se passe', s: 'Après un scan de code-barres : étapes visibles, Enregistrer tout de suite',
+if (typeof sujet51 === 'function') sujet51('add', {k332: true, v: ['3.32', '4.34'], t: 'Recherches en cours : ce qui se passe', s: 'Après un scan de code-barres : étapes visibles, Enregistrer tout de suite',
   kw: 'recherche en cours progression attente lent bloque fige rien ne se passe enregistrer code barre scan isbn couverture patienter',
   steps: [
     {x: 'Après un scan de code-barres (ou un ISBN tapé), la fiche s’ouvre tout de suite. Un bandeau « ⟳ Recherche du livre » indique l’étape en cours (Google Books, BnF, bibliothèques nationales, couverture, lecture IA…) et le temps écoulé.', sel: ['#tabs29 [data-tab="add"]', '#hScan', '#hMenu']},
     {x: 'Inutile d’attendre : « Ajouter à ma bibliothèque » et « Enregistrer » répondent immédiatement. La recherche continue en arrière-plan et complète le livre enregistré (titre, couverture, résumé…) ; un message le confirme.', sel: ['#drawer #bSave', '#tabs29 [data-tab="add"]', '#hScan', '#hMenu']},
-    {x: 'Partout ailleurs (couverture, recherche web, Infos IA, BnF…), une pastille « ⟳ » montre la recherche en cours et le bouton touché tourne jusqu’à la fin. En scannant plusieurs livres, chaque ligne affiche son étape et « Ranger » est possible sans attendre.', sel: ['#tabs29 [data-tab="add"]', '#hScan', '#hMenu']}]});
+    {x: 'Partout ailleurs (couverture, recherche web, Infos IA, BnF…), une pastille « ⟳ » montre la recherche en cours et le bouton touché tourne jusqu’à la fin. En scannant plusieurs livres, chaque ligne affiche son étape et « Ranger » est possible sans attendre.', sel: ['#tabs29 [data-tab="add"]', '#hScan', '#hMenu']},
+    {x: 'Ouvrir une fiche ne lance plus de recherche déjà faite : si un résumé ou un auteur reste introuvable, LibraID s’en souvient. Pour relancer, touchez le livre, puis « Notice ».', sel: ['#dBody #b3v', '#drawer']}]});
 
 /* ---------- Visite guidée ---------- */
 if (typeof visite41 === 'function') visite41(function (S) {

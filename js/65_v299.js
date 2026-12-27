@@ -32,15 +32,24 @@ const SW99 = {
   de: 'der die das und ist nicht mit den dem ein eine zu von sich auf für im des er sie es nach wird auch aus bei einem einer'
 };
 const SWS99 = Object.fromEntries(Object.entries(SW99).map(([k, v]) => [k, new Set(v.split(' '))]));
+function scores99(s, words) {
+  const sc = {}; for (const k in SWS99) sc[k] = 0;
+  for (const w of words) for (const k in SWS99) if (SWS99[k].has(w)) sc[k]++;
+  if (/[àâçèéêëîïôûùœ]/i.test(s)) sc.fr += 1.5; if (/[äöüß]/i.test(s)) sc.de += 2; if (/[ñ¿¡]/i.test(s)) sc.es += 2;
+  return sc;
+}
+/* V4.34 : résumé court dont la langue reste incertaine, application en français, et rien n'indique une autre langue : pas de traduction par l'IA */
+function probable99(text, lang) {
+  if (lang !== 'fr' || detectLang99(text)) return false;
+  const s = String(text), words = s.toLowerCase().match(/\p{L}+/gu) || []; if (words.length > 40 || (s.match(/[^\p{Script=Latin}\P{L}]/gu) || []).length > 3) return false;
+  const sc = scores99(s, words); return Object.keys(sc).every(k => sc[k] <= sc.fr);
+}
 function detectLang99(text) {
   const s = String(text || ''); if (!s.trim()) return '';
   const hangul = (s.match(/[가-힣]/g) || []).length, letters = (s.match(/\p{L}/gu) || []).length || 1;
   if (hangul / letters > .3) return 'ko';
   const words = s.toLowerCase().match(/\p{L}+/gu) || []; if (words.length < 4) return '';
-  const sc = {}; for (const k in SWS99) sc[k] = 0;
-  for (const w of words) for (const k in SWS99) if (SWS99[k].has(w)) sc[k]++;
-  if (/[àâçèéêëîïôûùœ]/i.test(s)) sc.fr += 1.5; if (/[äöüß]/i.test(s)) sc.de += 2; if (/[ñ¿¡]/i.test(s)) sc.es += 2;
-  const r = Object.entries(sc).sort((a, b) => b[1] - a[1]);
+  const sc = scores99(s, words), r = Object.entries(sc).sort((a, b) => b[1] - a[1]);
   return r[0][1] >= 3 && r[0][1] >= 1.6 * (r[1][1] || .5) ? r[0][0] : '';
 }
 
@@ -51,6 +60,7 @@ function cachedDesc99(b, lang) {
   if (b.descLang99 && b.descLang99.h === h && b.descLang99.l === lang) return b.description;
   if (!b.descLang99 || b.descLang99.h !== h) { const l = detectLang99(b.description); if (l) b.descLang99 = {h, l}; }
   if (b.descLang99 && b.descLang99.h === h && b.descLang99.l === lang) return b.description;
+  if (!(b.descLang99 && b.descLang99.h === h) && probable99(b.description, lang)) return b.description;
   const c = b.descTr99; return c && c.h === h && typeof c[lang] === 'string' ? c[lang] : null;
 }
 
