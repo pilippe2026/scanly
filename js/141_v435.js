@@ -4,7 +4,7 @@
    de la pièce, et 97 à 121 Mo de photos de tranches décodées en 720 px de haut pour être affichées sur 140 px.
    Safari ferme une page qui prend trop de mémoire, puis la recharge : c'est le redémarrage constaté.
    1. Mur et voile de nuit à la taille de leur image, agrandis par la carte graphique : wall356 (js/111_v356.js).
-   2. Tranches en vignettes (celles de la vue d'ensemble, THUMB98) tant que le zoom ne demande pas plus ; la photo entière
+   2. Tranches en format intermédiaire (MID435, 360 px, gardé sur l'appareil avec les vignettes THUMB98) tant que le zoom ne demande pas plus ; la photo entière
       est chargée pour les seuls livres proches de l'écran, et déchargée quand on dézoome : res435.
    3. Étagères entières hors du champ masquées (cull412, js/127_v412.js).
    4. Rotation : un seul dessin par image, et le meuble est recadré si la vue n'avait pas été déplacée : resize435.
@@ -13,7 +13,10 @@
    ===================================================================== */
 'use strict';
 
-const RES435 = {hi: new Set(), low: new Set(), cs: '', q: [], busy: 0, t: 0, up: 0}, NEED435 = 230, CAP435 = 1.6;
+const RES435 = {hi: new Set(), low: new Set(), cs: '', q: [], busy: 0, t: 0, up: 0}, NEED435 = 230, CAP435 = 2.2;
+/* format intermédiaire des tranches : 360 px de haut pour 230 px d'écran au plus (toujours ≥ 1,5 fois ce que l'écran affiche, Retina compris) ;
+   au-delà, la photo entière. Les vignettes de 200 px restent réservées à la vue d'ensemble. */
+const MID435 = {h: 360, tag: ':m', map: new Map()};
 const eco435 = () => document.documentElement.classList.contains('eco52');
 function cap435() { try { return eco435() && localStorage.getItem('scanly_cap435') ? CAP435 : 6; } catch (e) { return 6; } }
 
@@ -39,8 +42,8 @@ function res435() {
     if (want === r.full) continue;
     const b = book(r.id); if (!b || !hasImg360(b, 'spineImg')) continue;
     if (want) { RES435.q.push([r, THUMB98.full(b), true]); continue; }
-    const u = THUMB98.map.get(tkey98(b));
-    if (!u) queueThumb98(b, tkey98(b)); else if (r.far) set435(r, u, false); else RES435.q.push([r, u, false]);
+    const k = tkey98(b) + MID435.tag, u = MID435.map.get(k);
+    if (!u) queueThumb98(b, k); else if (r.far) set435(r, u, false); else RES435.q.push([r, u, false]);
   }
   while (RES435.busy < 3 && RES435.q.length) work435();
 }
