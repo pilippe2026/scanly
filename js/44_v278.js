@@ -3,8 +3,8 @@
    1. Sous le livre, en haut de la fiche, un texte discret indique qu'il faut toucher le livre
       pour ses outils (le texte lui-même ouvre aussi le livre 3D).
    2. Un 3e bouton « Notice » rejoint « Tranche » et « Couverture » sous le livre 3D :
-      Scanner le code-barres, Mettre à jour depuis l'ISBN, Compléter depuis les bases de livres,
-      Choisir une édition, Vérifier avec la BnF, Compléter avec l'IA.
+      Scanner le code-barres, Mettre à jour depuis l'ISBN,
+      Choisir une édition (V4.41 : boutons en panne ou en double retirés).
       Ces boutons disparaissent de la fiche (ils restent dans la page, invisibles, pour garder
       exactement leur fonctionnement). Après un outil de notice, on reste sur la fiche pour
       vérifier puis Enregistrer. Sur téléphone, les 3 boutons passent en « icône au-dessus
@@ -17,18 +17,16 @@
    Aucun calque ni animation en plus (mode économie V2.52 respecté).
    ===================================================================== */
 'use strict';
-const NOTICE78 = ['#bScanIsbn', '#bIsbnUpd', '#bGB', '#bEdition', '#bBnf', '#bAI'];
-const LAB78 = {bScanIsbn: 'Scanner le code-barres', bIsbnUpd: 'Mettre à jour depuis l’ISBN', bGB: 'Compléter depuis les bases de livres', bEdition: 'Choisir une édition', bBnf: 'Vérifier avec la BnF', bAI: 'Compléter avec l’IA (résumé, prix…)'};
+const NOTICE78 = ['#bScanIsbn', '#bIsbnUpd', '#bEdition'];
+const LAB78 = {bScanIsbn: 'Scanner le code-barres', bIsbnUpd: 'Mettre à jour depuis l’ISBN', bEdition: 'Choisir une édition'};
 TOOLS58.notice = NOTICE78.slice();
 Object.assign(ICON60, {
   notice: '<path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 12h6M9 15h4"/>',
   isbn: '<path d="M4 5v14M7 5v14M10 5v14M14 5v14M16 5v14M20 5v14"/>',
   upd: '<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/>',
-  gb: '<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>',
   edition: '<path d="M12 3l9 5l-9 5l-9-5z"/><path d="M3 13l9 5l9-5"/>',
-  bnf: '<path d="M3 10l9-6l9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>',
 });
-Object.assign(IC60, {bScanIsbn: 'isbn', bIsbnUpd: 'upd', bGB: 'gb', bEdition: 'edition', bBnf: 'bnf', bAI: 'ident'});
+Object.assign(IC60, {bScanIsbn: 'isbn', bIsbnUpd: 'upd', bEdition: 'edition'});
 
 /* ---------- 2. Trois boutons sous le livre 3D : Tranche, Couverture, Notice ---------- */
 toolsHTML58 = function () {
@@ -55,7 +53,7 @@ window.addEventListener('click', e => {
   const it = Z55.open && e.target.closest && e.target.closest('#zoom55 .z60-item'); if (!it) return;
   const id = it.dataset.t58; if (!NOTICE78.includes('#' + id)) return;
   if (typeof Z63 !== 'undefined') { Z63.ret = false; Z63.rot = null; }
-  const msg = {bGB: 'Recherche dans les bases de livres…', bAI: 'Demande à l’IA…', bIsbnUpd: 'Recherche avec l’ISBN…'}[id];
+  const msg = {bIsbnUpd: 'Recherche avec l’ISBN…'}[id];
   if (msg) toast(T28(msg), 3500);
   if (id === 'bIsbnUpd') setTimeout(() => { const f = $('#dBody #eIsbn'); if (f) { const d = f.closest('details'); if (d) d.open = true; f.scrollIntoView({block: 'center', behavior: 'smooth'}); } }, 80);
 }, true);
@@ -191,7 +189,7 @@ if (typeof themes51 === 'function') {
         kw: 'fiche ouvrage notice outils livre 3d toucher isbn code barres scanner completer bases edition bnf ia identification edition classement lecture rangement statut',
         steps: [
           {x: 'Sous le livre, en haut de la fiche, un petit texte le rappelle : touchez le livre pour ouvrir ses outils (le texte l’ouvre aussi).', prep: () => fiche51('#tap78'), sel: ['#tap78', '#b3v']},
-          {x: 'Sous le livre 3D, trois boutons : « Tranche », « Couverture » et « Notice ». « Notice » réunit Scanner le code-barres, Mettre à jour depuis l’ISBN, Compléter depuis les bases de livres, Choisir une édition, Vérifier avec la BnF et Compléter avec l’IA. Après ces outils, vous restez sur la fiche pour vérifier puis Enregistrer.', prep: () => zoomMenu62('notice'), sel: ['#zoom55 .z60-menu', '#zoom55 .z58-tools']},
+          {x: 'Sous le livre 3D, trois boutons : « Tranche », « Couverture » et « Notice ». « Notice » réunit Scanner le code-barres, Mettre à jour depuis l’ISBN, Chercher sur le web, Moteur bibliographique et Choisir une édition. Après ces outils, vous restez sur la fiche pour vérifier puis Enregistrer.', prep: () => zoomMenu62('notice'), sel: ['#zoom55 .z60-menu', '#zoom55 .z58-tools']},
           {x: 'Les informations sont regroupées : Identification (titre, auteur, série, tome, ISBN), Édition et classement (type, genre, éditeur, année, pages, prix), Lecture (statut, date de lecture, suivi, étiquettes), Rangement (meuble, étagère, position, format, couleur), puis Prêt et Notes.', prep: async () => { if (typeof Z55 !== 'undefined' && Z55.open) closeZoom55(); await fiche51('#eTitle'); }, sel: ['#dBody details[data-sec="info"]', '#drawer']}]});
     }
     return T;

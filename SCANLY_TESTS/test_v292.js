@@ -53,10 +53,8 @@ let run=async function(name,opt){
  await page.evaluate(()=>closeModal());await page.waitForTimeout(1200);
  await fiche('Le Petit Prince');await tap('#dBody #reco85');await page.waitForTimeout(900);L=await page.evaluate(()=>window.__sh.slice(-1)[0]);
  check(/Tu vas adorer !/.test(L.text),'le petit mot de la fenêtre est repris dans l’envoi direct',L.text.slice(0,90));
- // 3. Notice du livre 3D : envoi direct + « Conseiller… »
- await page.evaluate(()=>openZoom55());await page.waitForTimeout(300);await tap('#zoom55 .z60-tab[data-grp60="notice"]');await page.waitForTimeout(250);
- const items=await page.evaluate(()=>[...document.querySelectorAll('#zoom55 .z60-item')].map(i=>i.dataset.t58));check(items.includes('bReco85')&&items.includes('bReco92'),'Notice : « Conseiller (envoi direct) » et « Conseiller… »',items.join(','));
- await tap('#zoom55 .z60-item[data-t58="bReco92"]');await page.waitForTimeout(800);check(await modal(),'Notice › « Conseiller… » ouvre la fenêtre');
+ // 3. V4.41 : « Conseiller » n'est plus en double dans Notice ; l'appui long ouvre la fenêtre
+ await longPress('#dBody #reco85');await page.waitForTimeout(800);check(await modal(),'appui long : la fenêtre s’ouvre');
  // 4. envoi direct décoché -> l'appui ouvre la fenêtre
  await page.evaluate(()=>{const d=$('#mbox #dir92');d.checked=false;d.dispatchEvent(new Event('change',{bubbles:true}));});await page.evaluate(()=>closeModal());await page.waitForTimeout(1200);
  await fiche('Le Petit Prince');const n1=await sh();await tap('#dBody #reco85');await page.waitForTimeout(600);check(await modal()&&await sh()===n1,'« Envoi direct » décoché : l’appui ouvre la fenêtre');

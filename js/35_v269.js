@@ -8,7 +8,7 @@
    - Open Library cherche aussi dans les ÉDITIONS (édition française d'une œuvre au titre anglais).
    - BnF : retrouve l'ISBN de l'édition française (titre + auteur), puis la couverture par cet ISBN.
    Ici (interface) :
-   - Paramètres : champ « Clé Google Books (facultative) » + bouton « Chercher les couvertures manquantes ».
+   - Paramètres : champ « Clé Google Books (facultative) ».
    - Fiche / livre 3D, menu Couverture : « Chercher la couverture sur Internet » quand il n'y en a pas.
    - Rattrapage : une fois après la mise à jour, proposition de chercher les couvertures manquantes
      (en arrière-plan, 2 livres à la fois, sans bloquer l'application).
@@ -72,12 +72,6 @@ window.addEventListener('scanly-gb69', () => {
           else m.textContent = T28('Google Books refuse') + ' (' + e.message + ')' + (k ? '' : ' – ' + T28('ajoutez une clé')); }
       };
     }
-    const cov = $('#pCov');
-    if (cov && !$('#pCovMiss69')) {
-      const n = missing69().length;
-      cov.insertAdjacentHTML('beforebegin', `<button class="btn g" id="pCovMiss69" title="${esc(T28('Cherche en arrière-plan la couverture des livres qui n’en ont pas'))}">${T28('Chercher les couvertures manquantes')} (${n})</button>`);
-      $('#pCovMiss69').onclick = () => { if (!missing69().length) return toast(T28('Tous les livres ont déjà une couverture')); try { closeModal(); } catch (e) {} coversMissing69(); };
-    }
   } catch (e) { console.warn('LibraID V2.69 paramètres', e); }
   return r; }; }
 
@@ -116,7 +110,7 @@ function offer69() {} // V3.34 : gardé pour compatibilité, n'affiche plus rien
 document.addEventListener('click', ev => {
   const a = ev.target && ev.target.closest ? ev.target.closest('#offer69 [data-o69]') : null; if (!a) return;
   localStorage.setItem(COV69.offerKey, VERSION); const d = $('#offer69'); if (d) d.remove();
-  if (a.dataset.o69 === 'go') coversMissing69(); else tip326(T28('Plus tard : Paramètres › Chercher les couvertures manquantes'), 6000);
+  if (a.dataset.o69 === 'go') coversMissing69(); else tip326(T28('Plus tard : À vérifier › Sans couverture'), 6000);
 });
 { const st = document.createElement('style'); st.id = 'v269css';
   st.textContent = `#offer69{margin:10px 0 4px;background:var(--card,#fff);color:var(--ink,#1e293b);border:1px solid var(--line,#d8d0bf);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:.875rem}
@@ -134,7 +128,7 @@ if (typeof themes51 === 'function') {
       steps: [
         {x: 'Après un scan, LibraID cherche seul la couverture de chaque livre (Google Books, Open Library, BnF). Google Books n’accepte plus les recherches sans clé : sans clé, les couvertures viennent d’Open Library et de la BnF, et certaines peuvent manquer.'},
         {x: 'Votre clé Gemini peut aussi servir aux couvertures : sur console.cloud.google.com, choisissez le projet de cette clé, Bibliothèque › « Books API » › Activer ; dans Identifiants, la clé ne doit pas être limitée à la seule « Generative Language API ». Puis touchez ici « Enregistrer et tester » (champ vide = test de la clé Gemini). Vous pouvez aussi coller une clé Google Books à part.', prep: () => settings51('#pGbKey69'), sel: '#pGbKey69'},
-        {x: 'Ce bouton cherche en arrière-plan la couverture de tous les livres qui n’en ont pas encore (par exemple ceux scannés récemment).', prep: () => settings51('#pCovMiss69'), sel: '#pCovMiss69'},
+        {x: 'Ce bouton cherche la couverture de tous les livres qui n’en ont pas encore (par exemple ceux scannés récemment) et corrige celles partagées par plusieurs tomes.', prep: () => settings51('#pCov'), sel: '#pCov'},
         {x: 'Pour un seul livre : touchez le livre en haut de la fiche, puis « Couverture » › « Chercher la couverture sur Internet ». Si rien n’est trouvé, « Ajouter une couverture » permet de la photographier.'}
       ]});
     return T;

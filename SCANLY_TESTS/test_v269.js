@@ -65,7 +65,7 @@ async function run(name,opt,safe){
    check(await page.evaluate(()=>!$('#offer69')&&!!localStorage.getItem('scanly_cov69_offer')&&(renderReviewQueue18(),!$('#offer69'))),'proposition faite une seule fois');}
   // Paramètres
   await page.evaluate(()=>openSettings());await page.waitForTimeout(400);
-  const ps=await page.evaluate(()=>({k:!!$('#pGbKey69'),b:$('#pCovMiss69')?.textContent}));check(ps.k&&/manquantes \(1\)/.test(ps.b||''),'Paramètres : clé Google Books + « Chercher les couvertures manquantes (1) »',JSON.stringify(ps));
+  const ps=await page.evaluate(()=>({k:!!$('#pGbKey69'),b:$('#pCov')?.title}));check(ps.k&&/manquantes/.test(ps.b||''),'Paramètres : clé Google Books + « Corriger les couvertures » (manquantes comprises)',JSON.stringify(ps));
   if(OUT){await page.evaluate(()=>{const e=$('#pGbKey69');e.closest('details')&&(e.closest('details').open=true);e.scrollIntoView({block:'center'});});await page.waitForTimeout(300);await page.screenshot({path:OUT+'_'+slug(name)+'_parametres.png'});}
   check(T.errors.length===0,'aucune erreur JavaScript (clé Gemini)',T.errors.join(' | '));await T.close();}
  // 3. clé Google Books valable : couverture Google Books

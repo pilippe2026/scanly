@@ -10,7 +10,7 @@ let run=async function(name,opt){
  await page.reload();await page.waitForFunction(()=>typeof books!=='undefined'&&books.length>1);await page.waitForTimeout(900);
  await page.evaluate(()=>{NAV.list=books.slice().sort((a,b)=>a.position-b.position).map(b=>b.id);openBook(NAV.list[0],false,true);});await page.waitForTimeout(900);
  const f=await page.evaluate(()=>{const v=$('#b3v .bx').getBoundingClientRect(),h=$('#tap78');const r=h&&h.getBoundingClientRect();
-  const vis=s=>{const e=$(s);return !!(e&&e.offsetParent);};const N=['#bScanIsbn','#bIsbnUpd','#bGB','#bEdition','#bBnf','#bAI'];
+  const vis=s=>{const e=$(s);return !!(e&&e.offsetParent);};const N=['#bScanIsbn','#bIsbnUpd','#bEdition'];
   return {hint:h&&h.textContent,below:r?Math.round(r.top-v.bottom):null,hintVis:vis('#tap78'),
    hidden:N.filter(vis),exists:N.every(s=>$('#dBody '+s)),
    secs:[...$$('#dBody details.fsec20')].filter(d=>d.offsetParent).map(d=>d.dataset.sec+':'+d.querySelector('summary').textContent),

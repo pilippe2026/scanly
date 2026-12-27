@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '4.40';
+const VERSION = '4.41';
 /* V3.61 : journal des erreurs, gardé sur cet appareil seulement (jamais envoyé ni synchronisé), lu dans Paramètres › Aide et à propos
    (js/112_v361.js). Placé ici pour noter aussi les erreurs du démarrage. Les clés et jetons sont masqués avant d'être écrits. */
 const LOG361 = {KEY: 'scanly_journal361', MAX: 60, list: null, busy: false,
@@ -467,7 +467,7 @@ if (CRASH317 && curCase === ALL) curCase = '';
 const CRASH435 = (() => { try { const t = +localStorage.getItem('scanly_run435') || 0; localStorage.removeItem('scanly_run435');
   if (!t || Date.now() - t > 12e4) return 0; localStorage.setItem('scanly_cap435', '1'); return t; } catch (e) { return 0; } })();
 let theme = THEMES[localStorage.getItem('scanly_theme')] ? localStorage.getItem('scanly_theme') : 'salon';
-let rt = theme, aiHits = null, drag = null, justDragged = false, dupAIhtml = '';
+let rt = theme, aiHits = null, drag = null, justDragged = false;
 const SEL = new Set();
 let SMETA = {}; try { SMETA = JSON.parse(localStorage.getItem('scanly_series') || '{}'); } catch (e) {}
 const F = {q: '', type: '', status: '', author: '', genre: '', format: '', sort: 'shelf'};

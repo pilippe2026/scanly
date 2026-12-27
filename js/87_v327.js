@@ -102,7 +102,7 @@ document.addEventListener('click', async e => {
     if (bookDirty && !(await ask312(t327('Abandonner les modifications de la fiche ?')))) return;
     bookDirty = false; RD327.edit = null; openBook(id, false, true); return; }
   /* outils qui remplissent le formulaire : on passe en modification pour voir et enregistrer */
-  if (dr.classList.contains('rd327') && t.closest('#bScanIsbn,#bIsbnUpd,#bGB,#bEdition,#bBnf,#bAI,#bIdent')) return edit327(false);
+  if (dr.classList.contains('rd327') && t.closest('#bScanIsbn,#bIsbnUpd,#bEdition,#bIdent')) return edit327(false);
   /* Enregistrer (livre existant) : retour au mode lecture */
   if (t.closest('#bSave,#bookSaveNext') && NAV.cur && !dr.classList.contains('rd327')) { RD327.edit = null; if (dr.classList.contains('ed327')) setTimeout(() => { if ($('#drawer.rd327') && Date.now() - DIT433.t > 3000) toast(t327('Enregistré'), 1800); }, 500); return; }
   const b = NAV.cur && books.find(x => x.id === NAV.cur); if (!b || !dr.classList.contains('rd327')) return;

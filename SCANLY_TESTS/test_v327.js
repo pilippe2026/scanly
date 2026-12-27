@@ -50,8 +50,8 @@ async function run(name,opt,full){
   await page.click('#bCancel327');await page.waitForTimeout(700);b=await db('A1');
   check(b.title==='Le Nom du vent (poche)'&&await page.evaluate(()=>$('#drawer').classList.contains('rd327')&&$('#eTitle').value!=='XXX'),'Annuler : modifications abandonnées, mode lecture');
   // outil Notice → modification
-  await page.evaluate(()=>{const x=$('#bGB');x.onclick=null;x.click();});await page.waitForTimeout(200);
-  check(await page.evaluate(()=>!$('#drawer').classList.contains('rd327')),'outil Notice (bases de livres) : passe en modification');
+  await page.evaluate(()=>{const x=$('#bEdition');x.onclick=null;x.click();});await page.waitForTimeout(200);
+  check(await page.evaluate(()=>!$('#drawer').classList.contains('rd327')),'outil Notice (choisir une édition) : passe en modification');
   // livre suivant : lecture
   await page.evaluate(()=>{bookDirty=false;closeDrawer();});await page.waitForTimeout(300);
   // prêté

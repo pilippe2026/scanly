@@ -230,10 +230,6 @@ function press92(el, b) {
 }
 function fiche92(b) {
   const pill = $('#dBody #reco85'); if (pill) { press92(pill, b); pill.title = t85('Appui : envoyer avec l’image 3D · appui long : choisir la personne, petit mot'); } // V3.73 : plus de « … » après « Conseiller » (il faisait croire à un mot coupé)
-  const bt = $('#dBody #bReco85');
-  if (bt) { bt.textContent = t85('Conseiller (envoi direct, image 3D)');
-    if (!$('#dBody #bReco92')) { const w = document.createElement('button'); w.type = 'button'; w.className = 'btn s sm'; w.id = 'bReco92'; w.textContent = t85('Conseiller… (choisir, petit mot)');
-      w.addEventListener('click', () => openReco85(books.find(x => x.id === b.id) || b, true)); bt.after(w); } }
   // l'image est préparée en avance : le partage part sans attendre (et garde le « geste » sur iPhone)
   if (R92.direct && R92.img && canFiles92()) setTimeout(() => { const cur = books.find(x => x.id === b.id); if (cur && $('#dBody')) image92(cur); }, 900);
 }
@@ -241,10 +237,6 @@ function fiche92(b) {
   ficheApres(function (idOrBook, isNew) {
   try { const b = isNew ? null : books.find(x => x.id === (idOrBook && idOrBook.id || idOrBook)); if (b) fiche92(b); } catch (e) { console.warn('LibraID V2.92 fiche', e); }
 }); }
-if (typeof TOOLS58 !== 'undefined' && !TOOLS58.notice.includes('#bReco92')) TOOLS58.notice.push('#bReco92');
-if (typeof NOTICE78 !== 'undefined' && !NOTICE78.includes('#bReco92')) NOTICE78.push('#bReco92');
-if (typeof LAB78 !== 'undefined') { LAB78.bReco85 = 'Conseiller (envoi direct, image 3D)'; LAB78.bReco92 = 'Conseiller… (choisir, petit mot)'; }
-if (typeof IC60 !== 'undefined') IC60.bReco92 = 'reco85';
 
 /* ---------- Styles ---------- */
 (function () { const s = document.createElement('style'); s.id = 'css92';
@@ -262,7 +254,7 @@ if (typeof themes51 === 'function') {
       p.kw += ' image 3d photo perspective partage direct appui long';
       p.steps.splice(1, 0,
         {x: 'Un appui sur « Conseiller » ouvre directement la feuille de partage de votre appareil : choisissez Messages ou Mail, puis le destinataire. Le message contient votre petit mot, un résumé du livre et une image du livre en 3D (couverture et tranche en perspective).'},
-        {x: 'Appui long sur « Conseiller » (ou livre 3D › Notice › « Conseiller… (choisir, petit mot) ») : la fenêtre s’ouvre pour choisir la personne, écrire le petit mot (il est retenu pour les envois directs), vouvoyer, voir l’aperçu de l’image 3D, ou décocher « Envoi direct ».', prep: () => zoomMenu62('notice'), sel: ['#zoom55 .z60-item[data-t58="bReco92"]', '#zoom55 .z60-menu']});
+        {x: 'Appui long sur « Conseiller » : la fenêtre s’ouvre pour choisir la personne, écrire le petit mot (il est retenu pour les envois directs), vouvoyer, voir l’aperçu de l’image 3D, ou décocher « Envoi direct ».', prep: () => fiche51('#reco85'), sel: ['#reco85', '#b3v']});
     }
     return T;
   });
