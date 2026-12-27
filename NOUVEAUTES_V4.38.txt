@@ -1,4 +1,4 @@
-LibraID V4.36 – Dos arrondis et anciens cadres
+LibraID V4.38 – Dos arrondis et anciens cadres
 
 - Dos arrondis (reliures en cuir) : le cadre s'arrête au creux sombre entre deux livres. Il ne déborde plus sur le voisin.
 - « Ajuster le détourage » : si un cadre plus juste existe, il est proposé dès l'ouverture. Rien n'est enregistré avant

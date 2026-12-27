@@ -1,4 +1,4 @@
-// V4.36 : dos bombés (reliure en cuir) délimités par le creux entre deux livres, cadre proposé à l'ouverture, cadres déjà bons
+// V4.38 : dos bombés (reliure en cuir) délimités par le creux entre deux livres, cadre proposé à l'ouverture, cadres déjà bons
 // laissés tels quels. Étagère dessinée, aucune photo privée.
 const {start,check,failures}=require('./harness');const APP=process.argv[2];
 const SCENE=()=>{window.bombe=(dark=0)=>{const c=document.createElement('canvas');c.width=1400;c.height=1000;const x=c.getContext('2d');x.fillStyle='#0d0a08';x.fillRect(0,0,1400,1000);
@@ -21,6 +21,6 @@ const SCENE=()=>{window.bombe=(dark=0)=>{const c=document.createElement('canvas'
   const m=B('main');m.okQuad=JSON.stringify(m.quad);const jm=J('main'),jj=J('juste');await restraightenMany(books.filter(b=>!b.wish));R.lot=off(px('lot'),T[1]);R.main=J('main')===jm;R.jj=J('juste')===jj;R.toast=document.body.innerText.includes('1 tranche(s) corrigée(s) sur 4');return R;});
  check(w.prop&&w.rien&&w.guard,'ancien cadre : un cadre plus juste est proposé, rien n’est enregistré',JSON.stringify(w));check(w.back,'« Revenir au cadre enregistré » remet l’ancien');check(w.saved<16,'« Appliquer » enregistre le cadre proposé',w.saved+' px');
  check(!w.again&&w.juste,'aucune proposition sur un cadre appliqué ou déjà bon');check(w.lot<16&&w.main&&w.jj,'« Redresser toutes » : corrige le mauvais, garde le bon et celui réglé à la main',JSON.stringify([w.lot,w.main,w.jj]));check(w.toast,'le bilan compte les tranches corrigées');
- const a=await page.evaluate(()=>({t:themes51().some(t=>(t.topics||[]).some(x=>x.k436)),v:steps41().some(x=>x.s436)}));check(a.t&&a.v,'aide « ? » et visite guidée',JSON.stringify(a));
+ const a=await page.evaluate(()=>({t:themes51().some(t=>(t.topics||[]).some(x=>x.k438)),v:steps41().some(x=>x.s438)}));check(a.t&&a.v,'aide « ? » et visite guidée',JSON.stringify(a));
  check(S.errors.length===0,'aucune erreur JavaScript',S.errors.join(' | '));await S.close();
  console.log(failures()?`\n${failures()} échec(s)`:'\nTout est vert');process.exit(failures()?1:0);})();

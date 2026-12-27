@@ -70,7 +70,7 @@ function inner415(V, Z, dir) {
   let u = t; while (u < P.length && P[u] < top * .75) u++; if (u - t > Math.max(3, W * .07)) return null;   // la limite doit être franche, pas un bord d'illustration
   const x = Math.round((t + u) / 2); return dir > 0 ? e0 - x : e0 + x;
 }
-/* V4.36 : sillon entre deux livres. Un dos bombé (cuir, reliure) change de clarté ET de teinte du bord au milieu : il n'a pas UNE
+/* V4.38 : sillon entre deux livres. Un dos bombé (cuir, reliure) change de clarté ET de teinte du bord au milieu : il n'a pas UNE
    couleur de fond. Mais là où deux livres se touchent, il reste un creux sombre, au même endroit sur presque toute la hauteur.
    Rend, pour chaque colonne, la part des zones où elle est au fond d'un tel creux, et le profil {l, a, b} de chaque zone. */
 function grooves415(V) {

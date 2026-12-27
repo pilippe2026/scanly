@@ -331,7 +331,7 @@ function spineFromDetection(img, box, coins) {
   return {...sp, quad: quadNorm(q.quad, img), tilt: q.tilt};
 }
 /* Redressement d'une tranche déjà enregistrée (anciens imports : on repart de la découpe d'origine) */
-const FRAME_GAIN = .3;   // V4.36 : gain de netteté exigé avant de remplacer un cadre enregistré (en dessous, le cadre est déjà bon)
+const FRAME_GAIN = .3;   // V4.38 : gain de netteté exigé avant de remplacer un cadre enregistré (en dessous, le cadre est déjà bon)
 const frameKept = b => !!b.okQuad && b.okQuad === JSON.stringify(b.quad);   // cadre validé à la main avec « Appliquer »
 async function restraighten(b) {
   if (!b.spineImg) return false;
@@ -390,11 +390,11 @@ async function openQuadEditor({src, quad, title = 'Ajuster le détourage', onSav
   ed.fit(R); preview();
   $('#qeAuto').onclick = () => { const b = quadBox(Q), dy = ((Q[3][1] - Q[0][1]) + (Q[2][1] - Q[1][1])) / 2, dx = ((Q[3][0] - Q[0][0]) + (Q[2][0] - Q[1][0])) / 2; Q = auto415(img, Q, dy > 0 ? clamp(Math.atan(dx / dy) / DEG, -25, 25) : null).quad; ed.setQ(Q); preview(); };
   $('#qeStraight').onclick = () => { const b = quadBox(Q); Q = [[b.x0, b.y0], [b.x1, b.y0], [b.x1, b.y1], [b.x0, b.y1]]; ed.setQ(Q); preview(); };
-  /* V4.36 : un ancien cadre n'est jamais recalculé tout seul. À l'ouverture, un cadre nettement meilleur est proposé (rien n'est enregistré avant « Appliquer »). */
+  /* V4.38 : un ancien cadre n'est jamais recalculé tout seul. À l'ouverture, un cadre nettement meilleur est proposé (rien n'est enregistré avant « Appliquer »). */
   let proposed = null; const savedQ = Q;
   if (toolBook && quad && !toolBook.srcRef?.orig && !frameKept(toolBook)) setTimeout(() => { try { if (!$('#qeProp') || JSON.stringify(Q) !== originalQ) return;
     const a = auto415(img, Q); if (a.gain <= FRAME_GAIN) return; Q = a.quad; ed.setQ(Q); proposed = JSON.stringify(Q); preview(); $('#qeProp').hidden = false;
-    $('#qeBack').onclick = () => { Q = savedQ.map(p => [...p]); ed.setQ(Q); preview(); $('#qeProp').hidden = true; }; } catch (e) { console.warn('LibraID V4.36 cadre proposé', e); } }, 60);
+    $('#qeBack').onclick = () => { Q = savedQ.map(p => [...p]); ed.setQ(Q); preview(); $('#qeProp').hidden = true; }; } catch (e) { console.warn('LibraID V4.38 cadre proposé', e); } }, 60);
   const guard = () => [originalQ, proposed].includes(JSON.stringify(Q)) || confirm('Le détourage non enregistré sera abandonné. Continuer ?'); modalLeaveGuard = guard;
   const prevCleanup = modalExtraCleanup; modalExtraCleanup = () => { prevCleanup?.(); ed.destroy(); clearTimeout(pt); };
   if (toolBook) toolNav(toolBook, 'quad', guard);
