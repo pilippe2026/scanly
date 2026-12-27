@@ -70,6 +70,32 @@ function inner415(V, Z, dir) {
   let u = t; while (u < P.length && P[u] < top * .75) u++; if (u - t > Math.max(3, W * .07)) return null;   // la limite doit être franche, pas un bord d'illustration
   const x = Math.round((t + u) / 2); return dir > 0 ? e0 - x : e0 + x;
 }
+/* V4.36 : sillon entre deux livres. Un dos bombé (cuir, reliure) change de clarté ET de teinte du bord au milieu : il n'a pas UNE
+   couleur de fond. Mais là où deux livres se touchent, il reste un creux sombre, au même endroit sur presque toute la hauteur.
+   Rend, pour chaque colonne, la part des zones où elle est au fond d'un tel creux, et le profil {l, a, b} de chaque zone. */
+function grooves415(V) {
+  if (V.gr) return V.gr; const nz = 16, w = V.w, H = V.y1 - V.y0, W = V.x1 - V.x0, P = [], hit = new Float32Array(w), r = Math.max(3, Math.round(W * .07)), d = Math.max(1, Math.round(W * .02)), mid = [];
+  for (let i = 0; i < nz; i++) { const ya = Math.round(V.y0 + H * i / nz), yb = Math.round(V.y0 + H * (i + 1) / nz), q = {l: new Float32Array(w).fill(NaN), a: new Float32Array(w), b: new Float32Array(w)};
+    for (let x = 0; x < w; x++) for (const k of ['l', 'a', 'b']) { mid.length = 0; for (let y = ya; y < yb; y++) { const j = y * w + x; if (V.ok[j]) mid.push(V[k][j]); } if (mid.length > (yb - ya) * .6) { mid.sort((m, n) => m - n); q[k][x] = mid[mid.length >> 1]; } }
+    P.push(q); const one = new Uint8Array(w);
+    for (let x = r; x < w - r; x++) { const v = q.l[x]; let L = -9, R = -9, low = true; for (let t = 1; t <= r; t++) { if (q.l[x - t] > L) L = q.l[x - t]; if (q.l[x + t] > R) R = q.l[x + t]; if (t <= d + 1 && (q.l[x - t] < v || q.l[x + t] < v)) low = false; }
+      if (low && Math.min(L, R) - v > .24) for (let t = -d - 1; t <= d + 1; t++) one[x + t] = 1; }
+    for (let x = 0; x < w; x++) hit[x] += one[x] / nz; }
+  return V.gr = {hit, P};
+}
+/* Bord ramené (ou repoussé) sur le sillon le plus proche : nouvelle abscisse ou null */
+function groove415(V, dir) {
+  const {hit, P} = grooves415(V), e0 = dir > 0 ? V.x1 : V.x0, W = V.x1 - V.x0, near = Math.max(2, Math.round(W * .035)), g = Math.max(2, Math.round(W * .06)), at = t => e0 - dir * t;   // t > 0 : vers l'intérieur
+  const peak = t => { let k = 0, n = 0, m = 0; for (let u = -near; u <= near; u++) m = Math.max(m, hit[at(t + u)] || 0); for (let u = -near; u <= near; u++) if (hit[at(t + u)] >= m - .01) { k += t + u; n++; } return {v: m, t: Math.round(k / n)}; };
+  const col = (x, d) => { const o = {}; for (const k of ['l', 'a', 'b']) o[k] = P.map(q => { const v = []; for (let u = near + 1; u <= near + g; u++) v.push(q[k][x + d * u]); return median24(v); }); return o; };
+  if (G415.log) G415.log.push(['sillon', dir, W, Array.from(hit, (v, x) => v >= .5 ? (x - V.x0) + ':' + v.toFixed(2) : '').filter(Boolean).join(' ')]);
+  const other = x => { const i = col(x, -dir), o = col(x, dir); let k = 0, n = 0; P.forEach((q, z) => { if (i.a[z] == null || o.a[z] == null) return; n++; if (Math.hypot(i.a[z] - o.a[z], i.b[z] - o.b[z]) > .13 || Math.abs(i.l[z] - o.l[z]) > .45) k++; }); return n > 5 && k / n >= .6; };   // deux livres différents de part et d'autre
+  const now = peak(0).v; if (now >= .9) return null;   // déjà sur un sillon franc
+  const find = sg => { let m = 0, best = null; for (let t = near + 1; t <= W * .3; t++) m = Math.max(m, hit[at(sg * t)] || 0); if (m < .65 || m < now + .2) return null;
+    for (let t = near + 1; t <= W * .3; t++) if (hit[at(sg * t)] >= m - .1) { best = peak(sg * t).t; break; } return best != null && other(at(best)) ? at(best) : null; };
+  const v = find(1); if (v != null) return v;
+  return now < .3 && !other(e0) ? find(-1) : null;   // rien ne marque le bord actuel : le cadre s'arrête au milieu du dos
+}
 /* part des lignes où x est de la couleur du fond (zones où ce fond est sûr) */
 function share415(V, Z, x, tl) {
   let m = 0, n = 0; for (let y = V.y0 + 2; y < V.y1 - 2; y++) { const c = Z.at(y), j = y * V.w + x; if (!c || x < 0 || x >= V.w || !V.ok[j]) continue; n++; if (like415(V, j, c, tl)) m++; }
@@ -128,10 +154,11 @@ function grow415(img, Q, opt = {}) {
     const sureZ = z.map(c => c && c.part > .4 ? c : null), Z = {at: y => sureZ[clamp(Math.floor((y - V.y0) / H * nz), 0, nz - 1)],
       end: dir => (dir > 0 ? z.slice(-6).reverse() : z.slice(0, 6)).find(c => c && c.part > .35 && near(c, all)) || null};
     const g = Math.max(2, Math.round(H * .008)), sharp = e => { let v = 0; for (let t = -2; t <= 2; t++) v = Math.max(v, cross415(V, V.x0, V.x1, e + t, g)); return v; }, past = (e, dir) => { let v = 0; const m = Math.round(H * .04); for (let t = 3; t < 3 + m; t++) if (e + dir * t >= 0 && e + dir * t < V.h) v += flank415(V, V.x0, V.x1, e + dir * t) / 2; return v / m; };
-    score = sure415(V, Z, -1) + sure415(V, Z, 1) + sharp(V.y0) * (1 - .6 * past(V.y0, -1)) + sharp(V.y1) * (1 - .6 * past(V.y1, 1));
+    const side = dir => { const c = sure415(V, Z, dir), e = dir > 0 ? V.x1 : V.x0; let k = 0; for (let t = -2; t <= 2; t++) k = Math.max(k, grooves415(V).hit[e + t] || 0); return k >= .8 ? Math.max(c, k) : c; };
+    score = side(-1) + side(1) + sharp(V.y0) * (1 - .6 * past(V.y0, -1)) + sharp(V.y1) * (1 - .6 * past(V.y1, 1));
     if (!pass) score0 = score; if (pass === 2) break;
     let l = V.x0, r = V.x1, t = V.y0, b = V.y1, v;
-    for (const dir of [-1, 1]) { const k = dir > 0 ? 'r' : 'l'; if (pass && !moved[k]) continue; v = side415(V, Z, dir); if (v == null && !pass) v = inner415(V, Z, dir); if (v == null) continue;
+    for (const dir of [-1, 1]) { const k = dir > 0 ? 'r' : 'l'; if (pass && !moved[k]) continue; v = side415(V, Z, dir); if (v == null && !pass) v = groove415(V, dir) ?? inner415(V, Z, dir); if (v == null) continue;
       moved[k] = (moved[k] || 0) + (dir > 0 ? v - V.x1 : V.x0 - v) / W; if (dir > 0) r = v; else l = v; }
     if (r - l < W * .35) { l = V.x0; r = V.x1; }
     if (!pass && opt.ends !== false) { if ((v = end415(V, Z, -1, l, r)) != null) { t = v; moved.t = (V.y0 - v) / H; } if ((v = end415(V, Z, 1, l, r)) != null) { b = v; moved.b = (v - V.y1) / H; } }
@@ -144,7 +171,7 @@ function grow415(img, Q, opt = {}) {
    Avant, la recherche repartait de zéro et pouvait abîmer un cadre déjà bon. */
 function auto415(img, Q, tHint) {
   const r = autoQuad(img, quadBox(Q), tHint), a = grow415(img, Q), b = grow415(img, r.quad);
-  return a.score >= b.score - .12 ? {...r, quad: a.quad, score: a.score} : {...r, quad: b.quad, score: b.score};
+  const k = a.score >= b.score - .12 ? a : b; return {...r, quad: k.quad, score: k.score, gain: k.score - a.score0};   // gain : netteté gagnée sur le cadre de départ
 }
 /* Au scan : tous les cadres d'une photo. Un cadre agrandi ne peut pas empiéter sur le livre voisin. */
 function edges415(img, M) {

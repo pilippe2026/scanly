@@ -331,13 +331,17 @@ function spineFromDetection(img, box, coins) {
   return {...sp, quad: quadNorm(q.quad, img), tilt: q.tilt};
 }
 /* Redressement d'une tranche déjà enregistrée (anciens imports : on repart de la découpe d'origine) */
+const FRAME_GAIN = .3;   // V4.36 : gain de netteté exigé avant de remplacer un cadre enregistré (en dessous, le cadre est déjà bon)
+const frameKept = b => !!b.okQuad && b.okQuad === JSON.stringify(b.quad);   // cadre validé à la main avec « Appliquer »
 async function restraighten(b) {
   if (!b.spineImg) return false;
   const imp = b.srcRef?.imp ? imports.find(i => i.id === b.srcRef.imp) : null, hd = imp?.hd?.[b.srcRef.pi];
+  if (hd && b.quad && frameKept(b)) return false;
   let img, B, Q0 = null;
   if (hd && b.quad) { img = await srcToImg(hd); Q0 = quadPx(b.quad, img); B = quadBox(Q0); }
   else { if (!b.spineOrig) b.spineOrig = b.spineImg; img = await srcToImg(b.spineOrig); B = {x0: 0, y0: 0, x1: imgW(img), y1: imgH(img)}; b.srcRef = {orig: true}; }
-  const q = Q0 ? auto415(img, Q0) : autoQuad(img, B), sp = extractQuad(img, q.quad);
+  const q = Q0 ? auto415(img, Q0) : autoQuad(img, B); if (Q0 && q.gain <= FRAME_GAIN) return false;
+  const sp = extractQuad(img, q.quad);
   applySpine(b, sp, quadNorm(q.quad, img)); return true;
 }
 /* V2.24 : taille après un recadrage.
@@ -360,10 +364,10 @@ function applySpine(b, sp, qn) {
 async function restraightenMany(list, btn) {
   if(!await safetyPoint18('Avant redressement groupé'))return;
   const L = list.filter(b => b.spineImg); if (!L.length) return toast('Aucune tranche photographiée à redresser');
-  let n = 0; const lbl = btn ? btn.innerHTML : '';
+  let n = 0, done = 0; const lbl = btn ? btn.innerHTML : '';
   for (const b of L) { try { if (await restraighten(b)) { await DB.put('books', b); n++; } } catch (e) { console.warn(e); }
-    if (btn) btn.innerHTML = `<span class="spin"></span> ${n}/${L.length}`; if (n % 8 === 0) await sleep(0); }
-  if (btn) btn.innerHTML = lbl; renderAll(); toast(`${n} tranche(s) redressée(s) et re-détourée(s). Ajuste un livre à la main depuis sa fiche si besoin.`, 6000);
+    if (btn) btn.innerHTML = `<span class="spin"></span> ${++done}/${L.length}`; else done++; if (done % 8 === 0) await sleep(0); }
+  if (btn) btn.innerHTML = lbl; renderAll(); toast(n ? `${n} tranche(s) corrigée(s) sur ${L.length}. Les autres étaient déjà bien cadrées.` : 'Toutes les tranches étaient déjà bien cadrées', 6000);
 }
 
 /* ----- Éditeur de détourage V2.20 : zoom, loupe, réglage au pixel près + aperçu redressé ----- */
@@ -376,6 +380,7 @@ async function openQuadEditor({src, quad, title = 'Ajuster le détourage', onSav
   openModal(`<div class="dhead"><h3>${esc(title)}</h3><button class="x" data-close>×</button></div><div class="mbody">
     <p class="hint" style="margin-top:0">Faites glisser les 4 coins dorés sur les bords réels de la tranche (y compris si le livre penche). Les carrés au milieu des côtés déplacent un bord entier ; glisser à l'intérieur déplace tout le cadre. Pour un réglage fin : zoomez (＋, pincer ou molette), une loupe apparaît pendant le déplacement ; touchez un coin puis utilisez les flèches pour l'ajuster au pixel près. L'aperçu montre la tranche redressée, telle qu'elle apparaîtra sur l'étagère.</p>
     <div class="fe20-wrap"><div class="fe20-area" id="qeArea"></div><div class="fe20-side"><div class="hint">Aperçu redressé</div><img id="qePrev" alt=""></div></div>
+    <p class="hint" id="qeProp" role="status" hidden>Un cadre plus juste a été trouvé. Touchez « Appliquer » pour le garder. <button class="btn s" id="qeBack">Revenir au cadre enregistré</button></p>
     ${fineToolbar20()}
     <div class="btns"><button class="btn s" id="qeAuto">Détection automatique</button><button class="btn s" id="qeStraight">Rectangle droit</button><span class="tsp"></span><button class="btn s" data-close>Annuler</button><button class="btn g" id="qeOk">Appliquer</button></div></div>`);
   let pt = 0;
@@ -385,7 +390,12 @@ async function openQuadEditor({src, quad, title = 'Ajuster le détourage', onSav
   ed.fit(R); preview();
   $('#qeAuto').onclick = () => { const b = quadBox(Q), dy = ((Q[3][1] - Q[0][1]) + (Q[2][1] - Q[1][1])) / 2, dx = ((Q[3][0] - Q[0][0]) + (Q[2][0] - Q[1][0])) / 2; Q = auto415(img, Q, dy > 0 ? clamp(Math.atan(dx / dy) / DEG, -25, 25) : null).quad; ed.setQ(Q); preview(); };
   $('#qeStraight').onclick = () => { const b = quadBox(Q); Q = [[b.x0, b.y0], [b.x1, b.y0], [b.x1, b.y1], [b.x0, b.y1]]; ed.setQ(Q); preview(); };
-  const guard = () => JSON.stringify(Q) === originalQ || confirm('Le détourage non enregistré sera abandonné. Continuer ?'); modalLeaveGuard = guard;
+  /* V4.36 : un ancien cadre n'est jamais recalculé tout seul. À l'ouverture, un cadre nettement meilleur est proposé (rien n'est enregistré avant « Appliquer »). */
+  let proposed = null; const savedQ = Q;
+  if (toolBook && quad && !toolBook.srcRef?.orig && !frameKept(toolBook)) setTimeout(() => { try { if (!$('#qeProp') || JSON.stringify(Q) !== originalQ) return;
+    const a = auto415(img, Q); if (a.gain <= FRAME_GAIN) return; Q = a.quad; ed.setQ(Q); proposed = JSON.stringify(Q); preview(); $('#qeProp').hidden = false;
+    $('#qeBack').onclick = () => { Q = savedQ.map(p => [...p]); ed.setQ(Q); preview(); $('#qeProp').hidden = true; }; } catch (e) { console.warn('LibraID V4.36 cadre proposé', e); } }, 60);
+  const guard = () => [originalQ, proposed].includes(JSON.stringify(Q)) || confirm('Le détourage non enregistré sera abandonné. Continuer ?'); modalLeaveGuard = guard;
   const prevCleanup = modalExtraCleanup; modalExtraCleanup = () => { prevCleanup?.(); ed.destroy(); clearTimeout(pt); };
   if (toolBook) toolNav(toolBook, 'quad', guard);
   $('#qeOk').onclick = async () => { if (toolBook && !await safetyPoint18('Avant détourage')) return; const sp = extractQuad(img, Q); modalLeaveGuard = null; closeModal(); await onSave(quadNorm(Q, img), sp); };
