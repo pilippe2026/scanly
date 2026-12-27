@@ -24,7 +24,7 @@ function cap435() { try { return eco435() && localStorage.getItem('scanly_cap435
 function thumbsFirst435() { return eco435() && books.length ? Promise.race([loadThumbs98(), new Promise(r => setTimeout(r, 600))]) : null; }
 /* appelée au début de chaque dessin de la pièce (js/64_v298.js) ; all = vue d'ensemble */
 function begin435(all) {
-  THUMB98.one = !all && eco435(); RES435.low = new Set();
+  drop437(); THUMB98.one = !all && eco435(); RES435.low = new Set();
   if (RES435.cs !== curCase) { RES435.cs = curCase; RES435.hi.clear(); }
   if (THUMB98.one && !THUMB98.loaded) loadThumbs98().then(() => { if (curCase !== ALL) res435(); });
 }
@@ -60,12 +60,13 @@ async function work435() {
 /* ---------- Après chaque geste (applyView) ---------- */
 const REST435 = {z: 0, px: 0, py: 0, w: 0, raf: 0};
 function calm435(mode, Vw) {
+  move437();
   if (mode === 'reset') Object.assign(REST435, {z: VIEW.z, px: VIEW.px, py: VIEW.py, w: Vw});
   clearTimeout(RES435.t); RES435.t = setTimeout(idle435, 160);
 }
 function idle435() { if (PAN412.raf || Date.now() - PAN412.last < 150) { RES435.t = setTimeout(idle435, 160); return; }
   if (VP.clientWidth && curCase !== ALL) cull412(VIEW.k * VIEW.z, VP.clientWidth, VP.clientHeight, true); // d'abord écarter les livres loin de l'écran : leurs photos entières ne sont pas chargées
-  res435(); run435(); }
+  res435(); run435(); sharp437(); }
 function resize435() { if (REST435.raf) return;
   REST435.raf = requestAnimationFrame(() => { REST435.raf = 0; const w = VP.clientWidth; if (!w || !VP.clientHeight) return;
     const still = VIEW.z === REST435.z && VIEW.px === REST435.px && VIEW.py === REST435.py;
