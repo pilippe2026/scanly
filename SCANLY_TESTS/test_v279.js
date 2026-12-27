@@ -42,7 +42,7 @@ let run=async function(name,opt){
  await page.evaluate(()=>{NAV.list=books.slice().sort((a,b)=>a.position-b.position).map(b=>b.id);openBook(NAV.list[0],false,true);});await page.waitForTimeout(700);
  await page.evaluate(()=>openZoom55());await page.waitForTimeout(500);await page.evaluate(()=>$('#zoom55 .z60-tab[data-grp60="notice"]').click());await page.waitForTimeout(300);
  const m=await page.evaluate(()=>[...$$('#zoom55 .z60-item')].map(i=>i.dataset.t58+'='+i.textContent.trim()));
- check(m.length>=7&&/^bCodes79=Photographier les codes-barres/.test(m[1]),'menu Notice : « Photographier les codes-barres »',m.join(' | '));
+ check(m.length===6&&/^bCodes79=Photographier les codes-barres/.test(m[1]),'menu Notice : « Photographier les codes-barres »',m.join(' | '));
  if(OUT)await page.screenshot({path:OUT+'/notice79_'+name+'.png'});
  await page.evaluate(()=>$('#zoom55 .z60-item[data-t58="bCodes79"]').click());await page.waitForTimeout(700);
  const md=await page.evaluate(()=>({open:!!$('#c79Shot'),zoom:Z55.open,over:[...$$('#mbox .btn')].filter(b=>b.getBoundingClientRect().right>innerWidth+1).length}));
