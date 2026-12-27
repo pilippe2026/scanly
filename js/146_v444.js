@@ -95,9 +95,10 @@ if (typeof sujet51 === 'function') sujet51('start', {k444: true, v: ['4.44'], t:
     {x: 'À l’accueil d’une bibliothèque vide, « Essayer avec une bibliothèque d’exemple » ouvre une pièce remplie de livres inventés. Ouvrez un livre, changez d’ambiance, parcourez les vues.', sel: ['#ess444', '#viewport']},
     {x: '« Commencer la mienne », en haut, efface l’exemple en un appui et ouvre votre bibliothèque.', sel: ['#fin444', '#hHelp41']},
     {x: 'L’exemple est gardé à part : il ne se mélange jamais à vos livres et ne part ni dans vos sauvegardes ni dans la synchronisation.', sel: ['#fin444', '#hHelp41']}]});
-if (typeof visite41 === 'function') visite41(function (S) {
-  const a = S.find(s => s && s.t === 'Ajouter des livres');
-  if (a && !a.s444) { a.s444 = true; a.x = (a.x || '') + ' ' + t444('Pas de livre sous la main ? L’accueil propose une bibliothèque d’exemple, effacée en un appui.'); }
+if (typeof visite41 === 'function') visite41(function (S) {   // seulement tant que la bibliothèque est vide
+  if (books.length || S.some(x => x && x.s444)) return S; const i = S.findIndex(x => x && x.t === 'Ajouter des livres');
+  S.splice(i >= 0 ? i + 1 : S.length, 0, {s444: true, t: 'Essayer avec une bibliothèque d’exemple', sel: ['#ess444', '#hHelp41'],
+    x: 'Pas de livre sous la main ? L’accueil propose une bibliothèque d’exemple, effacée en un appui.'});
   return S;
 });
 
