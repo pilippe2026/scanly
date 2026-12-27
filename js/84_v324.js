@@ -115,19 +115,25 @@ async function descFree324(b) {
       const t = clean324(typeof o.description === 'string' ? o.description : o.description && o.description.value); if (t.length > 40) return {text: t, src: 'Open Library'}; } } catch (e) {}
   return null;
 }
+/* V4.34 : un résumé déjà cherché sans succès n'est pas recherché à chaque ouverture de la fiche. L'IA (recherche web) n'est
+   sollicitée qu'une fois par livre en 6 mois (b.web80 = la recherche web a répondu ; b.iaKO434 = échec, nouvel essai 3 jours après) ;
+   les bases gratuites, tous les 20 jours. Titre, auteur ou ISBN corrigé (b.descId434) → on recommence. */
+const memeId434 = b => !b.descId434 || b.descId434 === summaryIdentity19(b);
+const iaDue434 = b => !!cfg.key && (!memeId434(b) || !(b.web80 && Date.now() - b.web80 < 180 * DESC324.DAY) && !(b.iaKO434 && Date.now() - b.iaKO434 < 3 * DESC324.DAY));
+const descDue434 = b => iaDue434(b) || !memeId434(b) || !(b.desc324 && Date.now() - b.desc324 < 20 * DESC324.DAY);
 async function desc324(b, {ai = false} = {}) {
   if (!b || b.description || !b.title) return false; let got = false;
   const r = await descFree324(b).catch(() => null);
   if (r && !b.description) { b.description = r.text; b.descSrc324 = r.src; got = true; }
-  else if (ai && cfg.key && typeof webFill80 === 'function') { try { const d = await webFill80(b); got = Array.isArray(d) && d.includes('résumé'); } catch (e) { if (/quota|429/i.test(e.message || '')) DESC324.quota = Date.now(); } }
-  b.desc324 = Date.now(); b.updatedAt = Date.now();
+  else if (ai && iaDue434(b) && typeof webFill80 === 'function') { try { const d = await webFill80(b); b.web80 = Date.now(); delete b.iaKO434; got = Array.isArray(d) && d.includes('résumé'); } catch (e) { b.iaKO434 = Date.now(); if (/quota|429/i.test(e.message || '')) DESC324.quota = Date.now(); } }
+  b.desc324 = Date.now(); b.descId434 = summaryIdentity19(b); b.updatedAt = Date.now();
   if (books.some(x => x.id === b.id)) await J324(b.id, () => DB.put('books', b));
   return got;
 }
 DESC324.run = async function () {
   if (this.running || !this.on() || navigator.onLine === false) return 0; this.running = true; let n = 0, ai = 0;
   try { for (const b0 of this.todo().slice(0, this.MAX)) { const b = books.find(x => x.id === b0.id); if (!b || b.description) continue;
-      const useAI = ai < this.AI && !(this.quota && Date.now() - this.quota < 6 * 36e5); if (useAI && cfg.key) ai++;
+      const useAI = ai < this.AI && !(this.quota && Date.now() - this.quota < 6 * 36e5); if (useAI && iaDue434(b)) ai++;
       if (await desc324(b, {ai: useAI})) { n++; if (NAV.cur === b.id && $('#drawer.on') && !bookDirty) try { openBook(b.id, false, true); } catch (e) {} }
       await new Promise(r => setTimeout(r, 1500)); }
   } finally { this.running = false; }
@@ -138,9 +144,9 @@ DESC324.run = async function () {
 {
   ficheApres(function (idOrBook, isNew) {
   try { const b = !isNew && books.find(x => x.id === (idOrBook && idOrBook.id || idOrBook));
-      if (b && !b.wish && b.title && !b.description && DESC324.on() && !DESC324.tried.has(b.id) && !WD324() && navigator.onLine !== false) {
+      if (b && !b.wish && b.title && !b.description && DESC324.on() && !DESC324.tried.has(b.id) && descDue434(b) && !WD324() && navigator.onLine !== false) {
         DESC324.tried.add(b.id);
-        desc324(b, {ai: true}).then(ok => { if (ok && NAV.cur === b.id && $('#drawer.on') && !bookDirty) { openBook(b.id, false, true); toast(t324('Résumé ajouté')); } }).catch(() => {}); } } catch (e) {}
+        IA.inBg(() => desc324(b, {ai: true})).then(ok => { if (ok && NAV.cur === b.id && $('#drawer.on') && !bookDirty) { openBook(b.id, false, true); toast(t324('Résumé ajouté')); } }).catch(() => {}); } } catch (e) {}
 }); }
 
 /* ---------- 3. Dos des livres ---------- */

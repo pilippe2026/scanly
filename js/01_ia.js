@@ -233,7 +233,7 @@ IA.ask = async function (task, req = {}) {
   if (!IA.ready()) throw IA.noKey();
   const k = task + '|' + hash328(req.parts, (req.json ? 'j' : '') + (req.web ? 'w' : '') + (req.sys || '') + JSON.stringify(req.history || []).length);
   if (IA.flight.has(k)) return IA.flight.get(k);                       // même question déjà en cours : une seule requête
-  const p = (async () => { const h = typeof act332 === 'function' ? act332(IA.label(task), {bg: IA.isBg(task)}) : null;   // V3.32 : visible le temps de la réponse
+  const p = (async () => { const h = typeof act332 === 'function' ? act332(IA.label(task), {bg: !!(IA.TASKS[task] || IA.TASKS.autre)[1]}) : null;   /* IA.bg : jugé par act332 (V4.34) */   // V3.32 : visible le temps de la réponse
     try { return await IA.run(task, req); } finally { IA.flight.delete(k); if (h) h.end(); } })();
   IA.flight.set(k, p); return p;
 };

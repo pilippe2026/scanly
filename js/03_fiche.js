@@ -67,6 +67,7 @@ function openBook(idOrBook, isNew = false, nav = false) {
   finally { for (const f of FICHE_CROCHETS.apres) try { f.apply(this, arguments); } catch (e) { console.warn('LibraID fiche (après)', e); } }
 }
 function openBookBase(idOrBook, isNew = false, nav = false) {
+  ouvre434(idOrBook, isNew);
   if(drawerCleanup19){drawerCleanup19();drawerCleanup19=null;}
   const b = isNew ? idOrBook : books.find(x => x.id === idOrBook); if (!b) return;
   if (!nav && !$('#drawer').classList.contains('on')) NAV.list = isNew ? null : navList();
@@ -283,7 +284,7 @@ function bindISBNForm19(b,isNew){const input=$('#eIsbn'),status=$('#isbnStatus19
  const valid=()=>SCANLY_SOURCES.validISBN(cleanIsbn(input.value)),active=()=>!disposed&&input.isConnected&&$('#drawer').classList.contains('on')&&(isNew||NAV.cur===b.id);
  const msg=s=>{if(active())status.textContent=s;};
  const lookup=async(raw,force=false)=>{const code=cleanIsbn(raw);if(!SCANLY_SOURCES.validISBN(code)){msg(code?'ISBN invalide : vérifiez les 10 ou 13 caractères et la clé de contrôle.':'');return false;}if(!force&&last===code)return true;last=code;const token=++seq,snapshot=Object.fromEntries(Object.entries(isbnFieldMap19).map(([k,s])=>[k,$(s)?.value])),oldISBN=b.isbn,oldIdentity=summaryIdentity19(b);msg('Recherche automatique par ISBN…');button.disabled=true;const cov0=b.cover,desc0=b.description,job=act332('Recherche du livre',{job:true,hint:'Vous pouvez déjà enregistrer : la fiche se complètera toute seule.'});
- const task=(async()=>{try{const r=await isbnLookup(code,s=>{job.step(s);if(token===seq)msg(s);},{useAI:false,force});LK332.set(b,code);
+ const task=(async()=>{try{const r=await isbnLookup(code,s=>{job.step(s);if(token===seq)msg(s);},{useAI:false,force});LK332.set(b,code);if(!r.errors?.length&&!isNew)vu434(b,code,r);
  if(bg.want&&books.some(x=>x.id===b.id)){await bgApply332(b,r,snapshot,code,cov0,desc0);return true;} // V3.32 : enregistrée pendant la recherche → complétée en arrière-plan
  if(!active()||token!==seq||cleanIsbn(input.value)!==code)return false;
  if(isNew&&!bookDirty&&!b.title){applyIsbn(b,r);b.isbn=code;newDone332(r);openBook(b,true);return true;} // V3.32 : nouveau livre pas encore touché → fiche complète (comme avant)
@@ -301,10 +302,13 @@ function bindISBNForm19(b,isNew){const input=$('#eIsbn'),status=$('#isbnStatus19
  if(!active()){NAV.after=null;return;}if(!isNew&&input._isbnResult19?.isbn===code&&bookDirty&&!await safetyPoint18('Avant enregistrement depuis ISBN'))return;const res=await originalSave(...args);
  if(wait&&pending&&books.some(x=>x.id===b.id))toast(T28(isNew?'Livre ajouté':'Enregistré')+'. '+T28('La recherche continue : la fiche se complètera toute seule.'),5000);return res;}finally{saving=false;save.classList.remove('busy332');save.removeAttribute('aria-busy');}};
  const prev=drawerCleanup19;drawerCleanup19=()=>{prev?.();disposed=true;clearTimeout(timer);seq++;};
- if(valid()&&b.title&&b.author)last=cleanIsbn(input.value);
- if(valid()&&(!b.title||!b.author)&&LK332.get(b)!==cleanIsbn(input.value)){timer=setTimeout(()=>lookup(input.value),isNew&&!b.title?0:650);}
+ if(valid()&&(b.title&&b.author||dejaVu434(b,cleanIsbn(input.value))))last=cleanIsbn(input.value);
+ if(valid()&&(!b.title||!b.author)&&last!==cleanIsbn(input.value)&&LK332.get(b)!==cleanIsbn(input.value)){timer=setTimeout(()=>lookup(input.value),isNew&&!b.title?0:650);}
 }
 let drawerCleanup19=null;
+/* V4.34 : les bases n'ont ni titre ni auteur pour cet ISBN → retenu dans le livre, pas relancé à chaque ouverture (nouvel essai 60 jours plus tard, ou par le bouton) */
+const dejaVu434=(b,code)=>!!(b.isbnVu434&&b.isbnVu434.i===code&&Date.now()-b.isbnVu434.at<60*864e5);
+function vu434(b,code,r){if((!b.title&&r.title)||(!b.author&&r.author)||(b.title&&b.author)||!books.some(x=>x.id===b.id))return;b.isbnVu434={i:code,at:Date.now()};J324(b.id,()=>DB.put('books',b)).catch(()=>{});}
 /* V3.13 : dimensions réelles du livre en cm (hauteur, largeur, épaisseur) ; virgule ou point acceptés ; utilisées pour la 3D (bookDims, dims64) */
 function dimOf313(v){const x=parseFloat(String(v??'').replace(',','.').replace(/[^0-9.]/g,''));return isFinite(x)&&x>0&&x<200?Math.round(x*10)/10:null;}
 function dimTxt313(v){return v?String(v).replace('.',','):'';}

@@ -1,0 +1,9 @@
+LibraID V4.34 – Des fiches qui s'ouvrent sans chercher pour rien
+
+- Fiche complète : aucun bandeau « Recherche » à l'ouverture. Les travaux de fond (dos, ISBN, couvertures des autres
+  livres) n'y apparaissent plus ; une recherche que vous demandez reste visible.
+- Résumé introuvable : il n'est plus recherché par l'IA à chaque nouvelle ouverture de l'application. L'IA est sollicitée
+  une fois par livre en 6 mois, et la première recherche se fait sans bandeau.
+- Auteur ou titre introuvable pour un ISBN : la recherche n'est plus relancée à chaque ouverture (nouvel essai après 60 jours).
+- Résumé court en français : il n'est plus envoyé à l'IA pour être traduit en français.
+- Titre, auteur ou ISBN corrigé : la recherche du résumé repart. Tous les boutons de la Notice restent disponibles.

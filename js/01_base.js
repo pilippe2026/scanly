@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '4.33';
+const VERSION = '4.34';
 /* V3.61 : journal des erreurs, gardé sur cet appareil seulement (jamais envoyé ni synchronisé), lu dans Paramètres › Aide et à propos
    (js/112_v361.js). Placé ici pour noter aussi les erreurs du démarrage. Les clés et jetons sont masqués avant d'être écrits. */
 const LOG361 = {KEY: 'scanly_journal361', MAX: 60, list: null, busy: false,
@@ -213,14 +213,20 @@ function toast(m, ms = 2800) { const t = $('#toast'); t.style.bottom = ''; t.tex
    qu'elle dure : act332(libellé, {job, bg}) → {step(texte), end()}. Au-delà de 0,7 s, une pastille « ⟳ Recherche… »
    apparaît : dans la fiche ouverte, dans la fenêtre ouverte, sinon en bas de l'écran. Le bouton qui a lancé la
    recherche tourne (.busy332) jusqu'à la fin. Les travaux de fond (bg) restent discrets (pastille d'en-tête habituelle). */
-const ACT332 = {seq: 0, L: new Map(), clickAt: 0, chainAt: 0, btn: null, soon: 0, tick: 0};
+const ACT332 = {seq: 0, L: new Map(), clickAt: 0, chainAt: 0, askAt: 0, bg: 0, btn: null, soon: 0, tick: 0};
+/* V4.34 : pendant un travail de fond (IA.inBg ou ACT332.bg), ouvrir une fiche ou toucher un bouton quelconque ne suffit plus :
+   seule une recherche demandée par un outil (Notice, tranche, couverture, fenêtre ouverte) s'affiche. */
+const fond434 = () => (typeof IA !== 'undefined' && IA.bg > 0) || ACT332.bg > 0;
+const outil434 = b => !!b && !b.matches('.x,[data-close]') && (!!b.closest('#mbox,.fsub20,.fiche-tools20,.isbnbox') || (typeof TOOLS58 !== 'undefined' && !!b.id && Object.values(TOOLS58).some(L => Array.isArray(L) && L.includes('#' + b.id))));
+/* ouvrir un livre n'est pas demander une recherche (la fiche rouverte sur le même livre après un outil ne compte pas) */
+function ouvre434(id, isNew) { if (isNew || (id === NAV.cur && $('#drawer').classList.contains('on'))) return; ACT332.clickAt = ACT332.chainAt = ACT332.askAt = 0; ACT332.btn = null; }
 const HOST332 = [[/books\.googleapis|googleapis\.com\/books/, 'Google Books'], [/openlibrary\.org/, 'Open Library'], [/bnf\.fr/, 'BnF'], [/wikidata/, 'Wikidata'],
   [/sudoc|idref/, 'Sudoc'], [/loc\.gov/, 'Library of Congress'], [/dnb\.de/, 'DNB'], [/archive\.org/, 'Internet Archive'], [/crossref/, 'Crossref'], [/europeana/, 'Europeana'],
   [/viaf/, 'VIAF'], [/amazon|leclerc|centprod/, 'Couverture']];
 const host332 = url => { const u = String(url || ''), m = HOST332.find(([r]) => r.test(u)); return m ? m[1] : ''; };
 function act332(label, o = {}) {
   const now = Date.now(), id = ++ACT332.seq, live = [...ACT332.L.values()];
-  const user = !!o.job || (!o.bg && (now - ACT332.clickAt < 3000 || now - ACT332.chainAt < 1500 || live.some(a => a.user)));
+  const user = !!o.job || (!o.bg && ((fond434() ? now - ACT332.askAt < 3000 : now - ACT332.clickAt < 3000) || (!fond434() || now - ACT332.askAt < 30000) && (now - ACT332.chainAt < 1500 || live.some(a => a.user))));
   const a = {id, label: String(label || ''), step: '', t: now, job: !!o.job, hint: o.hint || '', user, btn: null};
   const bt = ACT332.btn; if (user && bt && now - ACT332.clickAt < 600 && bt.isConnected && !bt.matches('#bSave,.x,[data-close]')) { a.btn = bt; bt.classList.add('busy332'); bt.setAttribute('aria-busy', 'true'); }
   ACT332.L.set(id, a); paint332soon(); let done = false;
@@ -232,7 +238,7 @@ function act332(label, o = {}) {
   };
 }
 const busy332 = () => [...ACT332.L.values()].some(a => a.user);
-document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('button,.btn'); ACT332.clickAt = Date.now(); ACT332.btn = b || null; }, true);
+document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('button,.btn'); ACT332.clickAt = Date.now(); ACT332.btn = b || null; if (outil434(b)) ACT332.askAt = ACT332.clickAt; }, true);
 function paint332soon() { if (!ACT332.soon) ACT332.soon = setTimeout(() => { ACT332.soon = 0; paint332(); }, 120); }
 function paint332() {
   const L = [...ACT332.L.values()].filter(a => a.user), now = Date.now(); let el = document.getElementById('act332');

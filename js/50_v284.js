@@ -368,7 +368,7 @@ const cand84 = b => !!(b && !b.wish && books.includes(b) && (hasImg360(b, 'spine
 function todo84() { return books.filter(cand84); }
 function queue84(ids, delay = 2500) {
   ids.forEach(id => { if (!AUTO84.q.includes(id)) AUTO84.q.push(id); });
-  clearTimeout(AUTO84.timer); AUTO84.timer = setTimeout(run84, delay);
+  clearTimeout(AUTO84.timer); AUTO84.timer = setTimeout(() => { ACT332.bg++; run84().finally(() => { ACT332.bg--; }); }, delay);   /* V4.34 : travail de fond, sans bandeau dans la fiche */
 }
 async function save84(b) {
   const J = typeof J70 !== 'undefined' ? J70.J : null; if (J) J.tait(b.id);   // action automatique : pas dans ↶
