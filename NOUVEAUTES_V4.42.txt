@@ -1,0 +1,6 @@
+LibraID V4.42 – Le meuble garde sa taille quand on tourne l'iPhone
+
+- En repassant de paysage à portrait, le meuble pouvait rester tout petit au milieu de l'écran. Il se recadre maintenant
+  tout seul pour remplir l'écran, même si vous l'aviez déplacé ou affiché en entier.
+- Même chose si vous tournez l'iPhone dans un autre onglet ou pendant qu'une fiche est ouverte.
+- Si vous aviez zoomé sur des livres, votre zoom est gardé et la vue reste au même endroit.

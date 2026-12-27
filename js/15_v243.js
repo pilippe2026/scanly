@@ -4,7 +4,7 @@
 // (Safari libère alors ses images et ses couches 3D), et on n'ouvre plus le clavier tout seul.
 const touch43 = (() => { try { return matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0; } catch (e) { return false; } })();
 function aiFull43() { const d = $('#drawer'); return !!d && d.classList.contains('on') && d.offsetWidth >= innerWidth - 2; }
-function pauseRoom43(on) { const was = document.body.classList.contains('ai43'); document.body.classList.toggle('ai43', !!on); if (was && !on) requestAnimationFrame(() => { try { applyView(); } catch (e) {} }); }
+function pauseRoom43(on) { const was = document.body.classList.contains('ai43'); document.body.classList.toggle('ai43', !!on); if (was && !on) requestAnimationFrame(() => { try { resize435(); } catch (e) {} }); }
 const openAI42 = openAI;
 openAI = function () {
   const r = openAI42.apply(this, arguments);
