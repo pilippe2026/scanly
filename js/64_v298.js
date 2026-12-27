@@ -46,8 +46,9 @@ async function makeThumb98([b, k]) {
   const im = new Image(); im.decoding = 'async'; im.src = src;
   try { await im.decode(); } catch (e) { return; }
   const h = Math.min(mid ? MID435.h : TH98, im.naturalHeight || TH98), w = Math.max(2, Math.round((im.naturalWidth || 2) * h / (im.naturalHeight || h)));
-  const c = document.createElement('canvas'); c.width = w; c.height = h; const cx = c.getContext('2d'); cx.imageSmoothingQuality = 'high'; cx.drawImage(im, 0, 0, w, h); im.src = '';
-  const blob = await new Promise(r => { try { c.toBlob(r, 'image/jpeg', mid ? .92 : .82); } catch (e) { r(null); } }); c.width = c.height = 0;
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const cx = c.getContext('2d'); cx.imageSmoothingQuality = 'high'; cx.drawImage(im, 0, 0, w, h);
+  // V4.35 : photo déjà petite : gardée telle quelle, sans nouvelle compression
+  const keep = mid && im.naturalHeight <= MID435.h, blob = keep ? await fetch(src).then(r => r.blob()).catch(() => null) : await new Promise(r => { try { c.toBlob(r, 'image/jpeg', mid ? .92 : .82); } catch (e) { r(null); } }); c.width = c.height = 0; im.src = '';
   if (!blob) return; (mid ? MID435.map : THUMB98.map).set(k, URL.createObjectURL(blob)); THUMB98.made++;
   const db = await thumbDB98(); if (db) try { db.transaction('t', 'readwrite').objectStore('t').put(blob, k); } catch (e) {}
 }
