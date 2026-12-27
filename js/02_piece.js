@@ -152,6 +152,7 @@ function applyCam() {
   const a356 = typeof camBase356 === 'function' ? camBase356() : 7, base = {left: a356, front: 0, right: -a356}[CAM.view] || 0, // V3.57 : angle plus fort devant un meuble à niches
     f = 1 / Math.sqrt(VIEW.R);
   const ry = base * f + (CAM.move ? CAM.mx * 2 * f : 0), rx = CAM.move ? -CAM.my * 1.5 * f : 0, z = CAM.view === 'front' ? 0 : -40;
+  if (typeof cam437 === 'function') cam437(); // V4.37 : la copie nette de la vue d'ensemble suit l'angle
   $('#scene').style.transform = `translateZ(${z}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
   $('#v-lib').classList.toggle('dusk', CAM.dusk);
   if (typeof wall356 === 'function') wall356(); // V3.58

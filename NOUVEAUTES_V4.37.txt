@@ -1,0 +1,5 @@
+LibraID V4.37 – Une « Vue d'ensemble » nette quand on zoome
+
+- iPhone et iPad : zoomez dans la « Vue d'ensemble », levez les doigts, et les livres à l'écran deviennent nets avec leur
+  vraie photo. Les titres dessinés, les plaques des meubles et les numéros d'étagère le deviennent aussi.
+- La mémoire utilisée reste faible : seuls les livres à l'écran sont redessinés.
