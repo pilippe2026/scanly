@@ -31,6 +31,7 @@ const HELP_SKIP61 = {
   '4.10': 'Pages de vente et paiement de l’édition vendue : rien de visible dans la bêta',
   '4.29': 'Icônes de l’en-tête centrées et dorées : aucune fonction nouvelle à expliquer',
   '4.11': 'Fiche plus simple : « Écouter le résumé » est retiré (rien de nouveau à expliquer)',
+  '4.40': 'Menu Vue plus court : « Parallaxe » est retiré (rien de nouveau à expliquer)',
   '3.49': 'Allègement : le code est regroupé en un seul fichier (js/scanibook.js), l’application s’ouvre plus vite (aucun changement visible)'
 };
 const H61 = {zoom: false};

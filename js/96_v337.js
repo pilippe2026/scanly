@@ -4,7 +4,7 @@
    Réglage propre à l'appareil (localStorage scanly_mode337, jamais synchronisé) : une tablette d'enfant
    peut être en mode Enfant pendant que le téléphone du parent reste complet.
    1. Simple (html.simple337) : cache les outils experts (Comme sur les photos, vues 3D gauche/droite,
-      parallaxe, tranches photo, lecture rapide, Ranger, Imports, Mettre à jour, onglet « Tranche » du
+      tranches photo, lecture rapide, Ranger, Imports, Mettre à jour, onglet « Tranche » du
       livre 3D, Mettre en vitrine). Rien n'est supprimé : revenir en Complet rend tout.
    2. Enfant (html.kid337, inclut Simple) : pas d'IA (IA.ready() faux et IA.gate refuse, js/01_ia.js),
       pas de partage (Conseiller, Image), pas de sauvegarde ni de synchronisation, pas de Paramètres,
@@ -180,7 +180,7 @@ document.addEventListener('click', async e => {
 (function css337() { if (document.getElementById('css337')) return; const st = document.createElement('style'); st.id = 'css337';
   st.textContent = `
 html.simple337 #camBar .orig,html.simple337 #camBar .orig+.sep,html.simple337 #camBar [data-cam=left],html.simple337 #camBar [data-cam=right],
-html.simple337 #camBar [data-cam=move],html.simple337 #camBar [data-cam=photo],html.simple337 #smartMode,html.simple337 #camBar [data-act=imports],
+html.simple337 #camBar [data-cam=photo],html.simple337 #smartMode,html.simple337 #camBar [data-act=imports],
 html.simple337 #upd34Btn,html.simple337 #camBar [data-act=sort],html.simple337 #zoom55 .z60-tab[data-grp60=spine],html.simple337 #bFace{display:none!important}
 html.kid337 #hAI,html.kid337 #mo325AI,html.kid337 #hSave,html.kid337 #mo325Save,html.kid337 #hSync,html.kid337 #mo325Sync,html.kid337 #hSet,html.kid337 #mo325Set,
 html.kid337 #mo325Rev,html.kid337 #viewSeg [data-v=review],html.kid337 #reco85,html.kid337 #bReco85,html.kid337 #camBar [data-act=shot],html.kid337 #ad29Cam,

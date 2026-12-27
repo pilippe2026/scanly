@@ -39,12 +39,9 @@ function applyPerf52() {
   const a = perfAuto52(), was = PERF52.eco; PERF52.mode = m; PERF52.why = a.why; PERF52.eco = m === 'eco' || (m === 'auto' && a.eco);
   document.documentElement.classList.toggle('eco52', PERF52.eco);
   if (was === PERF52.eco) return false;
-  if (PERF52.eco && CAM.move) { CAM.move = false; CAM.mx = CAM.my = 0; try { applyCam(); } catch (e) {} } // pas d'effet de parallaxe en économie
   return true;
 }
 applyPerf52();
-// la parallaxe reste coupée en mode économie, même si on la réactive depuis le menu Vue
-{ const o = applyCam; applyCam = function () { if (PERF52.eco && CAM.move) { CAM.move = false; CAM.mx = CAM.my = 0; } return o.apply(this, arguments); }; }
 
 /* ---------- 1 bis. Garde-fou : appareil lent repéré en mesurant la fluidité (tout navigateur, tout système) ----------
    En mode Automatique, si la pièce se déplace à moins de ~25 images/seconde (médiane mesurée pendant les gestes),
