@@ -34,36 +34,40 @@ function thumbDB98() {
 function loadThumbs98() {
   if (THUMB98.loaded) return THUMB98.loaded;
   return THUMB98.loaded = thumbDB98().then(db => new Promise(res => { if (!db) return res();
-    try { const tx = db.transaction('t', 'readwrite'), st = tx.objectStore('t'), want = new Set(books.filter(b => hasImg360(b, 'spineImg')).map(tkey98));
+    try { const tx = db.transaction('t', 'readwrite'), st = tx.objectStore('t'), want = new Set(books.filter(b => hasImg360(b, 'spineImg')).flatMap(b => { const k = tkey98(b); return [k, k + MID435.tag]; }));
       const rq = st.openCursor(); rq.onsuccess = () => { const c = rq.result; if (!c) return;
-        if (want.has(c.key) && c.value && c.value.size) { if (!THUMB98.map.has(c.key)) THUMB98.map.set(c.key, URL.createObjectURL(c.value)); } else c.delete(); // ménage : livres supprimés ou tranche changée
+        if (want.has(c.key) && c.value && c.value.size) { const m = String(c.key).endsWith(MID435.tag) ? MID435.map : THUMB98.map; if (!m.has(c.key)) m.set(c.key, URL.createObjectURL(c.value)); } else c.delete(); // ménage : livres supprimés ou tranche changée
         c.continue(); };
       tx.oncomplete = () => res(); tx.onerror = () => res(); } catch (e) { res(); } })).then(() => { THUMB98.ready = true; });
 }
-function queueThumb98(b, k) { if (THUMB98.qs.has(k)) return; THUMB98.qs.add(k); THUMB98.q.push(b); if (!THUMB98.busy) setTimeout(runThumbs98, 400); }
-async function makeThumb98(b) {
-  const k = tkey98(b), src = THUMB98.full(b); if (!src) return;
+function queueThumb98(b, k) { if (THUMB98.qs.has(k)) return; THUMB98.qs.add(k); THUMB98.q.push([b, k]); if (!THUMB98.busy) setTimeout(runThumbs98, THUMB98.active ? 400 : 1500); }
+async function makeThumb98([b, k]) {
+  const mid = k.endsWith(MID435.tag), src = THUMB98.full(b); if (!src) return;
   const im = new Image(); im.decoding = 'async'; im.src = src;
   try { await im.decode(); } catch (e) { return; }
-  const h = Math.min(TH98, im.naturalHeight || TH98), w = Math.max(2, Math.round((im.naturalWidth || 2) * h / (im.naturalHeight || h)));
-  const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h); im.src = '';
-  const blob = await new Promise(r => { try { c.toBlob(r, 'image/jpeg', .82); } catch (e) { r(null); } }); c.width = c.height = 0;
-  if (!blob) return; THUMB98.map.set(k, URL.createObjectURL(blob)); THUMB98.made++;
+  const h = Math.min(mid ? MID435.h : TH98, im.naturalHeight || TH98), w = Math.max(2, Math.round((im.naturalWidth || 2) * h / (im.naturalHeight || h)));
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const cx = c.getContext('2d'); cx.imageSmoothingQuality = 'high'; cx.drawImage(im, 0, 0, w, h);
+  // V4.35 : photo déjà petite : gardée telle quelle, sans nouvelle compression
+  const keep = mid && im.naturalHeight <= MID435.h, blob = keep ? await fetch(src).then(r => r.blob()).catch(() => null) : await new Promise(r => { try { c.toBlob(r, 'image/jpeg', mid ? .92 : .82); } catch (e) { r(null); } }); c.width = c.height = 0; im.src = '';
+  if (!blob) return; (mid ? MID435.map : THUMB98.map).set(k, URL.createObjectURL(blob)); THUMB98.made++;
   const db = await thumbDB98(); if (db) try { db.transaction('t', 'readwrite').objectStore('t').put(blob, k); } catch (e) {}
 }
 async function runThumbs98() {
   if (THUMB98.busy) return; THUMB98.busy = true;
   try { while (THUMB98.q.length) {
-      if (document.hidden) { await new Promise(r => setTimeout(r, 1000)); continue; }
+      if (document.hidden || Date.now() - PAN412.last < 400) { await new Promise(r => setTimeout(r, 1000)); continue; }
       const t0 = performance.now();
       while (THUMB98.q.length && performance.now() - t0 < 40) { const b = THUMB98.q.shift(); try { await makeThumb98(b); } catch (e) {} }
       await new Promise(r => setTimeout(r, 30)); } }
   finally { THUMB98.busy = false; THUMB98.qs.clear(); }
   // une seule mise à jour de la pièce quand toutes les vignettes sont prêtes
   if (curCase === ALL && compact98() && $('#v-lib').classList.contains('on')) try { renderRoom(); } catch (e) {}
+  if (curCase !== ALL) res435();
 }
 { const full = spineURL; THUMB98.full = b => full(b);
   spineURL = function (b) {
+    if (THUMB98.one && b && hasImg360(b, 'spineImg') && !RES435.hi.has(b.id)) { // V4.35 : un meuble seul en économie : vignette, la photo entière arrive en zoomant (js/141_v435.js)
+      const k = tkey98(b) + MID435.tag, u = MID435.map.get(k); if (u) { RES435.low.add(b.id); return u; } if (THUMB98.ready) queueThumb98(b, k); }
     if (!THUMB98.active || !b || !hasImg360(b, 'spineImg')) return full.apply(this, arguments);
     const k = tkey98(b), u = THUMB98.map.get(k); if (u) return u;
     if (THUMB98.ready) queueThumb98(b, k); // pas avant d'avoir relu celles déjà gardées sur l'appareil
@@ -89,13 +93,13 @@ function unit98(u, html) {
 const ZMAX98 = {base: typeof ZMAX81 === 'number' ? ZMAX81 : 8, restore(on) { if (typeof ZMAX81 === 'number' && !on) ZMAX81 = this.base; }, apply(on) { if (on && typeof ZMAX81 === 'number') ZMAX81 = this.base * Math.max(1, VIEW.boost98 || 1); }};
 { const prevRR = renderRoom;
   renderRoom = function () {
-    const on = curCase === ALL && compact98(); ALL98.on = on; ALL98.dims = new Set(); THUMB98.active = on;
+    const on = curCase === ALL && compact98(); ALL98.on = on; ALL98.dims = new Set(); THUMB98.active = on; begin435(on);
     document.documentElement.classList.toggle('all98', on);
     ZMAX98.restore(on);
     if (on && !THUMB98.loaded) loadThumbs98().then(() => { if (curCase === ALL && compact98()) try { renderRoom(); } catch (e) {} });
     guard317(on);
-    try { const r = prevRR.apply(this, arguments); ZMAX98.apply(on); return r; }
-    finally { ALL98.on = false; THUMB98.active = false; if (!on) ALL98.prev = ''; }
+    try { const r = prevRR.apply(this, arguments); ZMAX98.apply(on || VIEW.boost98 > 1.01); return r; }
+    finally { ALL98.on = false; THUMB98.active = THUMB98.one = false; if (!on) ALL98.prev = ''; }
   };
 }
 

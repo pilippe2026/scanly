@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '4.34';
+const VERSION = '4.35';
 /* V3.61 : journal des erreurs, gardé sur cet appareil seulement (jamais envoyé ni synchronisé), lu dans Paramètres › Aide et à propos
    (js/112_v361.js). Placé ici pour noter aussi les erreurs du démarrage. Les clés et jetons sont masqués avant d'être écrits. */
 const LOG361 = {KEY: 'scanly_journal361', MAX: 60, list: null, busy: false,
@@ -462,6 +462,10 @@ let books = [], cases = [], imports = [], curCase = localStorage.getItem('scanly
 const CRASH317 = (() => { try { const t = +localStorage.getItem('scanly_all317') || 0; localStorage.removeItem('scanly_all317');
   if (!t || Date.now() - t > 864e5) return 0; localStorage.setItem('scanly_allcap317', '1'); return t; } catch (e) { return 0; } })();
 if (CRASH317 && curCase === ALL) curCase = '';
+/* V4.35 : même sécurité devant un meuble (marque scanly_run435 = heure du dernier geste dans la pièce, voir js/141_v435.js) :
+   si l'appli redémarre moins de 2 min après un geste sans avoir été fermée ni quittée, la pièce est dessinée plus légère sur cet appareil. */
+const CRASH435 = (() => { try { const t = +localStorage.getItem('scanly_run435') || 0; localStorage.removeItem('scanly_run435');
+  if (!t || Date.now() - t > 12e4) return 0; localStorage.setItem('scanly_cap435', '1'); return t; } catch (e) { return 0; } })();
 let theme = THEMES[localStorage.getItem('scanly_theme')] ? localStorage.getItem('scanly_theme') : 'salon';
 let rt = theme, aiHits = null, drag = null, justDragged = false, dupAIhtml = '';
 const SEL = new Set();

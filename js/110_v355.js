@@ -73,7 +73,7 @@ document.addEventListener('keydown', e => {
 .keys355 td:first-child{width:8.5rem;white-space:nowrap}
 .keys355 kbd{display:inline-block;min-width:1.6rem;padding:2px 7px;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;background:var(--cream);font:600 .8125rem var(--fB);text-align:center}
 @media (min-width:901px){
-  #wall{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 110px,#000 calc(100% - 110px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 110px,#000 calc(100% - 110px),transparent 100%)}
+  #wall{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 calc(110px / var(--q435,1)),#000 calc(100% - 110px / var(--q435,1)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 calc(110px / var(--q435,1)),#000 calc(100% - 110px / var(--q435,1)),transparent 100%)}
   #v-lib::before{filter:blur(28px) brightness(.8)}
 }`;
   document.head.appendChild(st); })();

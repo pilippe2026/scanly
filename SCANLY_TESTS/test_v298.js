@@ -55,9 +55,9 @@ async function run(name,opt){
   if(!L.length)return 'aucun';const ok=L.filter(e=>{const r=e.getBoundingClientRect();const h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return h&&h.closest('.book')===e;}).length;return ok>=Math.min(20,L.length*.5)?'ok':ok+'/'+L.length;});
  check(tap==='ok','les livres restent touchables',tap);
  await page.evaluate(()=>{curCase=cases[0].id;renderRoom(true);});await page.waitForTimeout(300);
- const back=await page.evaluate(()=>{const u=[...document.querySelectorAll('#unit .fr.ph')].map(e=>(e.getAttribute('style')||'').match(/url\('([^']+)'\)/)?.[1]);const th=new Set(THUMB98.map.values());
-  return {all98:document.documentElement.classList.contains('all98'),zmax:ZMAX81,full:u.length>0&&u.every(x=>x&&!th.has(x))};});
- check(!back.all98&&back.zmax===8&&back.full,'retour sur un meuble : rendu normal, photos pleine taille, zoom 800 %',JSON.stringify(back));
+ const back=await page.evaluate(()=>{const u=[...document.querySelectorAll('#unit .fr.ph')].map(e=>(e.style.backgroundImage).match(/url\(["']?([^"')]+)/)?.[1]);const th=new Set(THUMB98.map.values());
+  return {all98:document.documentElement.classList.contains('all98'),zmax:ZMAX81,full:u.length>0&&u.every(x=>x&&(PERF52.eco||!th.has(x)))};});
+ check(!back.all98&&back.zmax===8&&back.full,'retour sur un meuble : rendu normal, photos présentes (entières sur ordinateur, vignettes en économie depuis la V4.35), zoom 800 %',JSON.stringify(back));
  const cov=await page.evaluate(()=>helpCoverage61().filter(x=>!x.ok).map(x=>x.v));check(!cov.length,'chaque version est couverte par l’aide',cov.join());
  check(await page.evaluate(()=>VERSION)>='2.98','version 2.98');
  check(T.errors.length===0,'aucune erreur JavaScript',T.errors.join(' | '));await T.close();
