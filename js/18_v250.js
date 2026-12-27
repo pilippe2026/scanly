@@ -95,7 +95,7 @@ function clearOut49() {
 function pullOut49(b) {
   clearOut49(); OUT49.id = null;
   if (!b || (b.wish && !CAM.ghost) || caseOf(b) === NONE) return false;
-  if (!OUT49.saved) OUT49.saved = {view: curView49(), z: VIEW.z, px: VIEW.px, py: VIEW.py, curCase};
+  if (!OUT49.saved) OUT49.saved = {view: curView49(), z: VIEW.z, px: VIEW.px, py: VIEW.py, curCase, wide: innerWidth > innerHeight};
   if (curView49() !== 'lib') setView('lib');
   if (curCase !== ALL && curCase !== caseOf(b)) { curCase = caseOf(b); renderRoom(true); }
   document.body.classList.add('out49on'); document.body.classList.toggle('peek49', peekLayout49());
@@ -108,7 +108,7 @@ function putBack49() {
   clearOut49(); OUT49.id = null; document.body.classList.remove('out49on', 'peek49');
   const s = OUT49.saved; OUT49.saved = null; if (!s || OUT49.keep) { OUT49.keep = false; return; }
   if (s.curCase !== curCase) { curCase = s.curCase; renderRoom(); }
-  VIEW.z = s.z; VIEW.px = s.px; VIEW.py = s.py; applyView();
+  VIEW.z = s.z; VIEW.px = s.px; VIEW.py = s.py; applyView(s.wide !== innerWidth > innerHeight ? 'reset' : null); // V4.42 : écran tourné pendant la lecture de la fiche
   if (s.view !== 'lib' && curView49() === 'lib') setView(s.view);
 }
 {  ficheApres(function (idOrBook, isNew = false) {

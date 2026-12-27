@@ -58,19 +58,31 @@ async function work435() {
 }
 
 /* ---------- Après chaque geste (applyView) ---------- */
-const REST435 = {z: 0, px: 0, py: 0, w: 0, raf: 0};
-function calm435(mode, Vw) {
-  move437();
-  if (mode === 'reset') Object.assign(REST435, {z: VIEW.z, px: VIEW.px, py: VIEW.py, w: Vw});
+const REST435 = {z: 0, px: 0, py: 0, w: 0, h: 0, raf: 0};
+function calm435(mode, Vw, Vh) {
+  move437(); Object.assign(SIZE442, {w: Vw, h: Vh, k: VIEW.k}); if (SIZE442.wide === null) SIZE442.wide = Vw > Vh;
+  if (mode === 'reset') Object.assign(REST435, {z: VIEW.z, px: VIEW.px, py: VIEW.py, w: Vw, h: Vh});
   clearTimeout(RES435.t); RES435.t = setTimeout(idle435, 160);
 }
 function idle435() { if (PAN412.raf || Date.now() - PAN412.last < 150) { RES435.t = setTimeout(idle435, 160); return; }
   if (VP.clientWidth && curCase !== ALL) cull412(VIEW.k * VIEW.z, VP.clientWidth, VP.clientHeight, true); // d'abord écarter les livres loin de l'écran : leurs photos entières ne sont pas chargées
   res435(); run435(); sharp437(); }
+/* V4.42 : la pièce est redessinée dès que SA taille change (ResizeObserver), pas seulement sur l'événement « resize » : iOS l'envoie parfois
+   avant d'avoir fini de tourner, et il se perd quand la pièce est cachée (autre onglet) ou réduite au bandeau de la fiche. Le meuble restait alors
+   à l'échelle de l'ancien écran, tout petit. Écran tourné : on garde un vrai zoom, sinon le meuble est recadré comme à l'ouverture. */
+const SIZE442 = {w: 0, h: 0, k: 0, wide: null, vw: 0, vh: 0}; // dernier dessin (w, h, k) ; dernière taille prise en compte par resize435 (wide, vw, vh)
+const ficheOut442 = () => !!(OUT49.id || OUT49.saved); // fiche ouverte : c'est elle qui cadre la pièce (js/18_v250.js, js/21_v253.js)
 function resize435() { if (REST435.raf) return;
-  REST435.raf = requestAnimationFrame(() => { REST435.raf = 0; const w = VP.clientWidth; if (!w || !VP.clientHeight) return;
-    const still = VIEW.z === REST435.z && VIEW.px === REST435.px && VIEW.py === REST435.py;
-    applyView(still && Math.abs(w - REST435.w) > 40 ? 'reset' : null); }); }
+  REST435.raf = requestAnimationFrame(() => { REST435.raf = 0; const w = VP.clientWidth, h = VP.clientHeight; if (!w || !h) return;
+    const S = SIZE442; S.vw = w; S.vh = h; if (ficheOut442()) return applyView();
+    const k0 = S.k, turned = S.wide !== null && S.wide !== w > h, {z, px, py} = VIEW;
+    const still = z === REST435.z && px === REST435.px && py === REST435.py; S.wide = w > h;
+    if (still ? Math.abs(w - REST435.w) > 40 || Math.abs(h - REST435.h) > 40 : turned) {
+      applyView('reset'); if (still || z <= VIEW.z * 1.05) return;
+      VIEW.z = z; VIEW.px = px; VIEW.py = py; }
+    const f = k0 ? Math.min(w / (1536 * .82), h / 1000) / k0 : 1; VIEW.px *= f; VIEW.py *= f; // même endroit de la pièce au centre
+    applyView(); }); }
+if (window.ResizeObserver) new ResizeObserver(() => { const w = VP.clientWidth, h = VP.clientHeight; if (w && h && (w !== SIZE442.vw || h !== SIZE442.vh)) resize435(); }).observe(VP);
 
 /* ---------- Redémarrage subi : repéré, noté, allégé ---------- */
 const RUN435 = {t: 0};
@@ -85,10 +97,10 @@ if (CRASH435) { LOG361.add('redémarrage', 'La page a été fermée par le navig
   setTimeout(() => tip326('L’application avait redémarré : la pièce 3D est maintenant plus légère sur cet appareil.', 6000), 1500); }
 
 /* ---------- Aide « ? » ---------- */
-if (typeof sujet51 === 'function') sujet51('look', {k435: true, v: ['4.35'], t: 'iPhone : une pièce 3D plus légère', s: 'Changer de meuble, zoomer, tourner l’écran',
+if (typeof sujet51 === 'function') sujet51('look', {k435: true, v: ['4.35', '4.42'], t: 'iPhone : une pièce 3D plus légère', s: 'Changer de meuble, zoomer, tourner l’écran',
   kw: 'iphone ipad redemarrage redemarre lent lenteur memoire paysage portrait rotation tourner ecran zoom flou tranche photo meuble',
   steps: [
     {x: 'Les tranches s’affichent d’abord en petit format. Zoomez : les photos des livres à l’écran deviennent nettes en un instant.',
       prep: async () => { if (typeof setView === 'function') setView('lib'); await new Promise(r => setTimeout(r, 250)); }, room: true, sel: ['#viewport']},
-    {x: 'Tournez l’iPhone : le meuble se recadre tout seul et garde votre zoom.', sel: ['#viewport']},
+    {x: 'Tournez l’iPhone : le meuble se recadre tout seul pour remplir l’écran. Si vous aviez zoomé, votre zoom est gardé.', sel: ['#viewport']},
     {x: 'Si l’application redémarre malgré tout, elle rouvre le même meuble et allège la pièce sur cet appareil. Pour revenir à l’affichage complet, choisissez de nouveau un réglage dans Paramètres › Affichage de la pièce 3D.'}]});
