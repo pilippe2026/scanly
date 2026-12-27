@@ -130,7 +130,7 @@ if (typeof themes51 === 'function') {
     const ad = T.find(t => t.k === 'add');
     if (ad && !all.some(p => p.k323r)) ad.topics.push({k323r: true, v: ['3.23'], t: 'Résumé du livre', s: 'Cherché aussi quand seul le résumé manque',
       kw: 'resume synopsis description isbn kindle vide manque web',
-      steps: [{x: 'Livre ajouté par son ISBN sans résumé dans les bases : LibraID le cherche sur le web (IA, clé Gemini). Les livres ajoutés ces 30 derniers jours sans résumé sont complétés en arrière-plan, quelques-uns à chaque ouverture. Pour un livre précis : touchez le livre › Notice › « Compléter avec l’IA ».', sel: '#hAI'}]});
+      steps: [{x: 'Livre ajouté par son ISBN sans résumé dans les bases : LibraID le cherche sur le web (IA, clé Gemini). Les livres ajoutés ces 30 derniers jours sans résumé sont complétés en arrière-plan, quelques-uns à chaque ouverture. Pour un livre précis : touchez le livre › Notice › « Chercher sur le web ».', sel: '#hAI'}]});
     const ph = all.find(p => p.k321 || (p.steps || []).some(s => /Photographier : le dos/.test(s.x || '')));
     if (ph) ph.v = [...new Set([...(ph.v || []), '3.23'])];
     return T;

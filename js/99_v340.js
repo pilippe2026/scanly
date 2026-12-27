@@ -168,7 +168,7 @@ document.addEventListener('click', async e => {
 function refresh340() { try { if ($('#v-reads.on') && typeof reads327 === 'function') reads327(); } catch (e) {} }
 
 /* garde : sans accord parental, les boutons de partage et de synchronisation (cachés) ne font rien */
-const GUARD340 = '#hSync,#mo325Sync,#reco85,#bReco85,#card340,#wishShare27,#shShare366,#wsShare,#outShare366';
+const GUARD340 = '#hSync,#mo325Sync,#reco85,#card340,#wishShare27,#shShare366,#wsShare,#outShare366';
 document.addEventListener('click', e => {
   const t = e.target && e.target.closest ? e.target : null; if (!t || !noc340()) return;
   if (!t.closest(GUARD340)) return;
@@ -302,9 +302,9 @@ document.addEventListener('click', e => { const b = e.target && e.target.closest
 /* ---------- Styles ---------- */
 (function css340() { if (document.getElementById('css340')) return; const st = document.createElement('style'); st.id = 'css340';
   st.textContent = `
-html.min340 #hAI,html.min340 #mo325AI,html.min340 #bAI,html.min340 #bIdent,html.min340 #wkey326,html.min340 #camBar [data-act=shot],
+html.min340 #hAI,html.min340 #mo325AI,html.min340 #bIdent,html.min340 #wkey326,html.min340 #camBar [data-act=shot],
 html.min340 #ad29Cam,html.min340 #ad29Imp,html.min340 #ad34Upd,html.min340 #upd34Btn,html.min340 #welcome [data-act=cam],html.min340 #welcome [data-act=imp],
-html.noc340 #qMic,html.noc340 #hSync,html.noc340 #mo325Sync,html.noc340 #reco85,html.noc340 #bReco85{display:none!important}
+html.noc340 #qMic,html.noc340 #hSync,html.noc340 #mo325Sync,html.noc340 #reco85{display:none!important}
 #ask312{z-index:10070}
 #age340,#pinAsk340{z-index:10050}
 .age340{max-width:460px;max-height:calc(100vh - 40px);overflow:auto}.age340 .hint{line-height:1.45}

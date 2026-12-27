@@ -18,7 +18,7 @@ let run=async function(name,opt){
  const fiche=async()=>{await page.evaluate(()=>{try{closeModal()}catch(e){};try{closeZoom55()}catch(e){};NAV.list=books.slice().sort((a,b)=>a.position-b.position).map(b=>b.id);openBook(NAV.list[0],false,true);});await page.waitForTimeout(500);};
  const launch=async(grp,id)=>{await fiche();await tap('#b3v');await page.waitForTimeout(400);if(!await page.evaluate(()=>Z55.open)){await page.evaluate(()=>openZoom55());await page.waitForTimeout(300);}
    await tap(`#zoom55 .z60-tab[data-grp60="${grp}"]`);await page.waitForTimeout(250);const ok=await tap(`#zoom55 .z60-item[data-t58="${id}"]`);await page.waitForTimeout(900);return ok&&await page.evaluate(()=>$('#modal').classList.contains('on'));};
- const TOOLS=[['spine','bLoupe'],['spine','bQuad'],['spine','bStraight'],['spine','bSplit'],['spine','bZone'],['cover','bCoverOpen'],['cover','bBackOpen'],['notice','bScanIsbn'],['notice','bEdition'],['notice','bBnf'],['notice','bReco92']];
+ const TOOLS=[['spine','bLoupe'],['spine','bQuad'],['spine','bStraight'],['spine','bSplit'],['spine','bZone'],['cover','bCoverOpen'],['cover','bBackOpen'],['notice','bScanIsbn'],['notice','bEdition']];
  const bad=[];
  for(const [g,id] of TOOLS){const on=await launch(g,id);if(!on){bad.push(id+':pas ouvert');continue;}
   const x=await tap('#modal.on [data-close]');if(!x)await page.evaluate(()=>closeModal());await page.waitForTimeout(1400);const s=await st();

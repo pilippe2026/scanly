@@ -160,7 +160,7 @@ async function webOne80(b, quiet) {
     if (!quiet || done.length) toast(done.length ? `${t80('Trouvé sur le web')} : ${done.map(t80).join(', ')}${b.webSrc80 ? ' (' + b.webSrc80.slice(0, 2).join(', ') + ')' : ''}` : t80('Rien de plus trouvé sur le web pour ce livre.'), 6500);
   } catch (e) { if (!quiet) toast(t80('Recherche web') + ' : ' + e.message, 5000); }
 }
-if (!TOOLS58.notice.includes('#bWeb80')) TOOLS58.notice.splice(TOOLS58.notice.indexOf('#bGB') + 1 || TOOLS58.notice.length, 0, '#bWeb80');
+if (!TOOLS58.notice.includes('#bWeb80')) TOOLS58.notice.splice(TOOLS58.notice.indexOf('#bIsbnUpd') + 1 || TOOLS58.notice.length, 0, '#bWeb80');
 if (!NOTICE78.includes('#bWeb80')) NOTICE78.push('#bWeb80');
 LAB78.bWeb80 = 'Chercher sur le web (prix éditeur, couverture, sous-titre)';
 ICON60.web80 = '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 2.6 14.4 0 17M12 3.5c-2.6 2.6-2.6 14.4 0 17"/>';
@@ -208,7 +208,7 @@ async function queue80(L, quiet) {
 { const os0 = typeof openSettings === 'function' ? openSettings : null;
   if (os0) openSettings = function () {
     const r = os0.apply(this, arguments);
-    try { const anchor = $('#pCovMiss69') || $('#pCov'); if (anchor && !$('#pWeb80')) {
+    try { const anchor = $('#pCov'); if (anchor && !$('#pWeb80')) {
         const n = webTodo80().length;
         anchor.insertAdjacentHTML('afterend', `<button class="btn g" id="pWeb80" title="${esc(t80('Cherche sur le web (clé Gemini) le prix éditeur, la couverture et le sous-titre des livres au prix estimé ou sans couverture'))}">${esc(t80('Prix réels et couvertures (web)'))} (${n})</button>`);
         $('#pWeb80').onclick = () => { if (!cfg.key) { toast(IA.why('Ajoutez votre clé Gemini (Paramètres) pour chercher sur le web.'), 5000); return; } const L = webTodo80(); if (!L.length) { toast(t80('Rien à compléter : prix et couvertures déjà trouvés.')); return; } try { closeModal(); } catch (e) {} queue80(L); };

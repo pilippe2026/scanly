@@ -1,0 +1,8 @@
+LibraID V4.41 – Menus plus courts
+
+- « Lecture rapide » (menu Vue) est retiré : il bloquait les vues 3D gauche et 3D droite. Si vous l'aviez activé, elles refonctionnent.
+- Livre 3D › Notice : 6 choix au lieu de 11. « Compléter depuis les bases de livres » et « Compléter avec l'IA » ne répondaient plus ;
+  « Moteur bibliographique » et « Chercher sur le web » font ce travail. « Vérifier avec la BnF » y était en double.
+- « Conseiller » reste sur la fiche : un appui pour partager, un appui long pour choisir la personne et écrire un petit mot.
+- Tableau de bord : l'analyse IA des doublons est retirée. « À vérifier › Doublons » les cherche sans IA.
+- Paramètres : « Corriger les couvertures » cherche aussi celles qui manquent, un seul bouton au lieu de deux.

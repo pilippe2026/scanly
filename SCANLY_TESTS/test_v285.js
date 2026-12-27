@@ -16,8 +16,8 @@ async function run(name,opt,safe,dev){
  await page.reload();await page.waitForFunction(()=>typeof books!=='undefined'&&books.length>1);await page.waitForTimeout(500);
  await page.evaluate(()=>{document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="sms:"],a[href^="mailto:"]');if(a){e.preventDefault();window.__href85=a.getAttribute('href');}},true);});
  await page.evaluate(()=>openBook(books.find(b=>b.title==='Le Petit Prince').id));await page.waitForTimeout(600);
- const vb=await page.evaluate(()=>{const v=$('#reco85');if(!v)return null;const r=v.getBoundingClientRect();return {w:r.width,h:r.height,top:r.top,bot:r.bottom,ih:innerHeight,hidden:!!$('#dBody #bReco85')};});
- check(vb&&vb.w>0&&vb.h>=26&&vb.bot<=vb.ih&&vb.hidden,'bouton « Conseiller » visible sous le livre de la fiche',JSON.stringify(vb));
+ const vb=await page.evaluate(()=>{const v=$('#reco85');if(!v)return null;const r=v.getBoundingClientRect();return {w:r.width,h:r.height,top:r.top,bot:r.bottom,ih:innerHeight};});
+ check(vb&&vb.w>0&&vb.h>=26&&vb.bot<=vb.ih,'bouton « Conseiller » visible sous le livre de la fiche',JSON.stringify(vb));
  if(OUT)await page.screenshot({path:OUT+'_'+slug(name)+'_fiche.png'});
  await page.click('#reco85');await page.waitForTimeout(400);
  const m=await page.evaluate(()=>({chips:[...document.querySelectorAll('#mbox .c85')].map(x=>x.textContent),btn:[...document.querySelectorAll('#b85 .btn')].map(x=>x.id+(x.classList.contains('p')?'*':''))}));
@@ -48,11 +48,6 @@ async function run(name,opt,safe,dev){
  // nouvelle personne tapée
  await page.fill('#who85','Paul');check(/Bonjour Paul/.test(await page.inputValue('#txt85')),'autre personne tapée à la main');
  await page.evaluate(()=>closeModal());
- // livre 3D › Notice
- await page.evaluate(()=>openZoom55());await page.waitForTimeout(500);
- await page.click('#zoom55 .z60-tab[data-grp60="notice"]');await page.waitForTimeout(250);
- const it=await page.$('#zoom55 .z60-item[data-t58="bReco85"]');check(!!it,'livre 3D › Notice : « Conseiller à quelqu’un »');
- if(it){await it.click();await page.waitForTimeout(600);check(await page.evaluate(()=>!!$('#mbox #txt85')&&$('#modal').classList.contains('on')),'ouvre la fenêtre Conseiller depuis le livre 3D');}
  const hp=await page.evaluate(()=>themes51().flatMap(x=>x.topics||[]).filter(p=>(p.v||[]).includes('2.85')).map(p=>p.t));check(hp.length>=1,'aide : sujet V2.85',hp.join(' | '));
  check(parseFloat(await page.evaluate(()=>VERSION))>=2.85,'version ≥ 2.85');
  check(T.errors.length===0,'aucune erreur JavaScript',T.errors.join(' | '));await T.close();

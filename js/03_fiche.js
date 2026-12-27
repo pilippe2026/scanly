@@ -98,7 +98,7 @@ function openBookBase(idOrBook, isNew = false, nav = false) {
       <button class="btn s" id="bIsbnUpd" title="Lancer la recherche avec l'ISBN saisi">Mettre à jour depuis l'ISBN</button>
       <p class="hint" style="margin:4px 0 0;width:100%">Un ISBN valide lance automatiquement la recherche dans Google Books, Open Library et, si nécessaire, la BnF. Les informations disponibles sont renseignées sans appel IA. Vérifiez puis Enregistrer. Emplacement, statut, note, prêt et notes sont conservés.</p></div>
     <div class="g2"><div><label class="l">Prix (€)</label><input class="fld" id="ePrice" type="number" step="0.01" value="${esc(b.price)}"></div><div><label class="l">Statut</label><select class="fld" id="eStatus">${STATUS.map(s => `<option ${(b.status || 'À lire') === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div></div>
-    <div class="fsub20"><b>Compléter ou vérifier la notice</b><div class="btns"><button class="btn s sm" id="bGB">Compléter (bases de livres)</button><button type="button" class="btn s sm" id="bEdition">Choisir une édition</button><button class="btn s sm" id="bBnf">Vérifier avec la BnF</button><button class="btn s sm" id="bAI">Infos IA</button></div>${b.bnfRef ? `<p class="hint">Complément BnF${b.bnfRef.url ? ` · <a href="${esc(b.bnfRef.url)}" target="_blank" rel="noopener">Notice BnF</a>` : ''}</p>` : ''}</div>`)}
+    <div class="fsub20"><b>Compléter ou vérifier la notice</b><div class="btns"><button type="button" class="btn s sm" id="bEdition">Choisir une édition</button></div>${b.bnfRef ? `<p class="hint">Complément BnF${b.bnfRef.url ? ` · <a href="${esc(b.bnfRef.url)}" target="_blank" rel="noopener">Notice BnF</a>` : ''}</p>` : ''}</div>`)}
     ${sec20('place', 'Rangement et lecture', `<div class="g3"><div><label class="l">Meuble</label><select class="fld" id="eCase"><option value="">Non rangé</option>${cases.map(c => `<option value="${c.id}" ${b.caseId === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}<option value="__new">＋ Nouveau meuble…</option></select></div>
       <div><label class="l">Étagère (1 = haut)</label><input class="fld" id="eRow" type="number" min="1" max="15" value="${esc(b.row || 1)}"></div><div><label class="l">Position (vide = à la fin)</label><input class="fld" id="ePos" type="number" min="1" value="${esc(isNew ? '' : b.position)}"></div></div>
     <div class="g3"><div><label class="l">Couleur de tranche</label><input class="fld" id="eColor" type="color" value="${colOf(b)}" style="height:38px;padding:3px"></div><div><label class="l">Format</label><select class="fld" id="eFmt">${[['', 'Auto (selon le type)'], ['petite', 'Poche / manga'], ['normale', 'Standard'], ['grande', 'Grand format / BD']].map(([v, l]) => `<option value="${v}" ${(b.hU ? '' : (b.height || '')) === v && !b.hU ? 'selected' : ''}>${l}</option>`).join('')}${b.hU ? '<option value="photo" selected>Mesuré sur la photo</option>' : ''}</select></div><div><label class="l">Lu le</label><input class="fld" id="eRead" type="date" value="${esc(b.readDate)}"></div></div>`)}
@@ -184,24 +184,11 @@ function openBookBase(idOrBook, isNew = false, nav = false) {
   if ($('#bZoomRoom')) $('#bZoomRoom').onclick = () => { closeDrawer(); setView('lib'); if (curCase !== ALL) curCase = caseOf(b); renderRoom(true); setTimeout(() => zoomBook(b.id), 80); };
   if ($('#bStraight')) $('#bStraight').onclick = async () => {if(await prepareToolBook())openBookTool(b,'straight');};
   $('#bFace').onclick = async () => { await read(); b.faceOut = !b.faceOut; if (!isNew) await saveBook(b); reopen(); toast(b.faceOut ? 'Livre mis en vitrine (couverture visible)' : 'Livre remis sur la tranche'); };
-  $('#bBnf').onclick = async () => { await read(); if (!b.title && !b.isbn) return toast('Saisissez un titre ou un ISBN');
-    openModal(`<div class="dhead"><h3>Vérifier avec la BnF</h3><button class="x" data-close>×</button></div><div class="mbody"><p class="hint">Seuls les champs vides seront complétés. Vérifiez l’édition et le tome avant de choisir une notice.</p><div id="bnfResults" aria-live="polite">Recherche…</div></div>`,'sm');
-    toolNav(b,'bnf');
-    try { const rows=await SCANLY_SOURCES.lookup(b);const box=$('#bnfResults');if(!box)return;
-      box.innerHTML=rows.length?rows.map((r,i)=>`<div style="padding:12px;border-bottom:1px solid var(--line)"><b data-no-i18n>${esc(r.title)}</b><p data-no-i18n>${esc(r.subtitle)}<br>${esc(r.author)}<br>${esc(r.publisher)} · ${r.year||''} · ISBN ${esc(r.isbn)}</p>${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">Notice BnF</a>`:''}<button class="btn s" data-bnf="${i}">Compléter les champs vides</button></div>`).join(''):'Aucune notice trouvée.';
-      box.onclick=async e=>{const btn=e.target.closest('[data-bnf]');if(!btn)return;const r=rows[+btn.dataset.bnf];if(!await ask312('Compléter les champs vides avec cette notice ?'))return;const changed=SCANLY_SOURCES.fill(b,r);if(!isNew)await saveBook(b);closeModal();reopen();toast(changed.length?'Champs complétés avec la BnF':'Aucun champ vide à compléter');};
-    } catch(e){if($('#bnfResults'))$('#bnfResults').textContent='BnF inaccessible (réseau ou accès navigateur). Les autres bases restent disponibles. '+e.message;}
-  };
   $('#bEdition').onclick=async()=>{if(await prepareToolBook())editionPicker18(b);};
   $('#bCoverOpen').onclick = async () => {if(await prepareToolBook())openCoverTool(b);};
   if ($('#bBackOpen')) $('#bBackOpen').onclick = async () => { if (await prepareToolBook()) openBackTool22(b); };
   if ($('#bBackFlip')) $('#bBackFlip').onclick = e => { const back = window.flipViewer22?.(); e.currentTarget.textContent = back ? '↻ Voir la couverture' : '↻ Voir le dos'; e.currentTarget.setAttribute('aria-pressed', String(!!back)); $('#b3v')?.scrollIntoView({block: 'nearest', behavior: 'smooth'}); };
   $('#bZone').onclick = async () => {if(await prepareToolBook())openZoneTool(b);};
-  $('#bGB').onclick = async e => { await read(); if (!b.title) return toast('Saisissez d\'abord le titre'); e.currentTarget.innerHTML = '<span class="spin"></span> Recherche…'; await enrich(b, true); if (!isNew) await saveBook(b); reopen(); toast('Fiche complétée'); };
-  $('#bAI').onclick = async e => { await read(); if (!b.title) return toast('Saisissez d\'abord le titre'); e.currentTarget.innerHTML = '<span class="spin"></span> IA…';
-    const keep = {price: b.price, src: b.priceSource}; b.description = null; if (b.priceSource === 'Estimation IA') b.price = null;
-    await aiComplete([b]); if (b.price == null && keep.price != null) { b.price = keep.price; b.priceSource = keep.src; }
-    if (!isNew) await saveBook(b); reopen(); };
 }
 /* V2.1 : loupe sur la tranche */
 /* V2.17: shared tool navigation, non-destructive cover crop and zone re-scan. */
@@ -328,7 +315,7 @@ async function showBriefSummary19(b,isNew){const box=$('#briefSummaryBox19'),but
 }
 
 async function prepareToolBook(){if(!bookDirty)return true;if(!await ask312('Enregistrer les modifications de la fiche avant d’ouvrir cet outil ? Annuler reste sur la fiche.'))return false;const save=$('#bSave');if(save?.onclick)await save.onclick();return !bookDirty;}
-function toolList(b, kind){const list=(NAV.list||navList()).filter(id=>books.some(o=>o.id===id&&(['cover','back','bnf','zone'].includes(kind)||hasImg360(o, 'spineImg'))));if(!list.includes(b.id))list.unshift(b.id);return list;}
+function toolList(b, kind){const list=(NAV.list||navList()).filter(id=>books.some(o=>o.id===id&&(['cover','back','zone'].includes(kind)||hasImg360(o, 'spineImg'))));if(!list.includes(b.id))list.unshift(b.id);return list;}
 function toolNav(b,kind,guard=()=>true){
  const list=toolList(b,kind),at=list.indexOf(b.id),head=$('#mbox .dhead');if(!head)return;
  const n=document.createElement('div');n.className='tool-nav';n.innerHTML=`<button type="button" class="btn s sm" id="toolPrev" aria-label="Livre précédent" ${at>0?'':'disabled'}>‹</button><span>${at+1} / ${list.length}</span><button type="button" class="btn s sm" id="toolNext" aria-label="Livre suivant" ${at<list.length-1?'':'disabled'}>›</button>`;head.insertBefore(n,head.querySelector('[data-close]'));
@@ -350,7 +337,6 @@ async function openBookTool(b,kind){
  if(kind==='cover')return openCoverTool(b);
  if(kind==='back')return openBackTool22(b);
  if(kind==='zone')return openZoneTool(b);
- if(kind==='bnf'){openBook(b.id,false,true);$('#bBnf').click();return;}
  if(kind==='straight'){
   openModal(`<div class="dhead"><h3 data-no-i18n>Redresser auto – ${esc(dispTitle(b))}</h3><button class="x" data-close>×</button></div><div class="mbody"><p class="hint">Le résultat est un aperçu. Enregistrez pour l’appliquer à ce livre uniquement.</p><div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap"><div><p>Avant</p><img src="${spineURL(b)}" style="height:48vh;max-width:38vw;object-fit:contain"></div><div><p>Aperçu</p><img id="straightPreview" src="${spineURL(b)}" style="height:48vh;max-width:38vw;object-fit:contain"></div></div><div class="btns"><button type="button" class="btn s" id="straightRun">Redresser auto</button><button type="button" class="btn p" id="straightSave" disabled>Enregistrer</button></div><p id="straightMsg" class="hint" aria-live="polite"></p></div>`,'sm');
   let draft=null,busy=false;const guard=()=>!busy&&(!draft||confirm('Un aperçu non enregistré sera abandonné. Continuer ?'));modalLeaveGuard=guard;toolNav(b,'straight',guard);

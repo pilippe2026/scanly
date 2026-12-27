@@ -565,7 +565,7 @@ input,select,textarea{font-size:1rem}  /* évite le zoom automatique d'iOS sur l
 #unit .book:hover .fr{outline:1px solid var(--gold);outline-offset:-1px}
 #unit .book .sl,#unit .book .sr{filter:brightness(1.35)}
 #unit .book.dim{opacity:.12}
-#v-lib.smart-read #fx{display:none}#v-lib.smart-read #scene{transform:none!important;transition:none!important}#v-lib.smart-read .sh-glow{opacity:.15}
+
 @media(prefers-reduced-motion:reduce){#v-lib #fx{display:none}#v-lib #scene,#v-lib .book{transition:none!important}}
 
 /* V2.15: stationary hold feedback, without lifting books. */

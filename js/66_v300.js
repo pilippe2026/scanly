@@ -281,7 +281,7 @@ function wire300() {
   });
 }
 { const o = openSettings; openSettings = function () { const r = o.apply(this, arguments);
-    try { const after = $('#pCov75') || $('#pCovMiss69'); if (after && !$('#pBack300')) { after.insertAdjacentHTML('afterend', settingsHTML300()); wire300(); } } catch (e) { console.warn('LibraID V3.00 paramètres', e); }
+    try { const after = $('#pCov75') || $('#pCov'); if (after && !$('#pBack300')) { after.insertAdjacentHTML('afterend', settingsHTML300()); wire300(); } } catch (e) { console.warn('LibraID V3.00 paramètres', e); }
     return r; }; }
 
 { const st = document.createElement('style'); st.id = 'st300';

@@ -2,7 +2,7 @@
 // « Dernière sauvegarde » sans « Invalid Date », rien d'inaccessible. PC, iPhone, iPad.
 const {start,check,failures}=require('./harness');const APP=process.argv[2],OUT=process.argv[3]||'';
 const slug=s=>s.replace(/[^A-Za-z0-9]+/g,'_');
-const IDS=['#pLanguage','#pTheme','#pHoldDelay','#pPerf52','#pSafety','#pBnfAuto','#pBiblioClear','#pKey','#pModel','#pTest','#pGbKey69','#pCases','#pNewCase','#syOwner','#syToken','#syPush','#syPull','#pExp','#pImp','#pImport27','#pReaders27','#pNotif27','#pRel27','#pCsv','#pImg','#pPdf','#pTrash','#pStraight','#pCovMiss69','#pBib84','#pCov','#pEnr','#pInfo','#pWipe','#mbox .mode29'];
+const IDS=['#pLanguage','#pTheme','#pHoldDelay','#pPerf52','#pSafety','#pBnfAuto','#pBiblioClear','#pKey','#pModel','#pTest','#pGbKey69','#pCases','#pNewCase','#syOwner','#syToken','#syPush','#syPull','#pExp','#pImp','#pImport27','#pReaders27','#pNotif27','#pRel27','#pCsv','#pImg','#pPdf','#pTrash','#pStraight','#pBib84','#pCov','#pEnr','#pInfo','#pWipe','#mbox .mode29'];
 async function run(name,opt,phone){
  console.log('— '+name);const T=await start(opt);const {page}=T;await T.open(APP,300);
  await page.evaluate(()=>{localStorage.setItem('scanly_zoomtip29','1');localStorage.setItem('scanly_cov69_offer','1');localStorage.setItem('scanly_auto84','0');localStorage.setItem('scanly_lastsave','2026-12-03T10:00:00.000Z');});
