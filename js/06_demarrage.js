@@ -41,7 +41,7 @@ document.addEventListener('keydown', e => {
 window.addEventListener('beforeunload', e => { if (BG.running) { e.preventDefault(); e.returnValue = ''; } });
 (async () => {
   if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r, {once: true})); // V2.26 : tous les fichiers js/ sont chargés
-  await DB.open(); await migrateImgs26(); await load(); await thumbsFirst435(); purgeTrash(); setTimeout(gcImgs26, 15000); rt = activeTheme(); applyTheme(); renderAll(); renderRoom(true); if (window.syncBoot) setTimeout(syncBoot, 600);
+  await DB.open(); await migrateImgs26(); await load(); if (EXEMPLE444.on && !books.length) await semer444(); await thumbsFirst435(); purgeTrash(); setTimeout(gcImgs26, 15000); rt = activeTheme(); applyTheme(); renderAll(); renderRoom(true); if (window.syncBoot) setTimeout(syncBoot, 600);
   const persisted = await askPersist25(); // V2.25 : demande ET vérifie le stockage protégé
   const late = books.filter(isLate), last = localStorage.getItem('scanly_lastsave');
   // V3.44 : plus de rappel de clé au démarrage (elle est demandée au premier usage de la photo d'étagère)
@@ -126,6 +126,7 @@ function applyIsbn(b, r) {
 
 /* Fenêtre de lecture du code-barres : webcam (détection auto ou lecture IA), photo, ou saisie */
 function openBarcode(onCode, title = 'Scanner le code-barres ISBN') {
+  if (exemple444()) return; // V4.44 : bibliothèque d'exemple
   openModal(`<div class="dhead"><h3>${esc(title)}</h3><button class="x" data-close>×</button></div><div class="mbody">
     <div class="camwrap" style="aspect-ratio:16/9"><video id="bcVid" autoplay playsinline muted></video><div class="camframe" style="top:22%;right:14%;bottom:22%;left:14%;inset:22% 14%"><i></i><i></i><i></i><i></i></div>
       <div class="camoff" id="bcOff">${I('isbn')}<div>Activation de la caméra…</div></div></div>

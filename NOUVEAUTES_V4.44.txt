@@ -1,0 +1,8 @@
+LibraID V4.44 – Essayer sans rien saisir
+
+- À l'accueil, et dès le premier écran, un bouton ouvre une bibliothèque d'exemple : 48 livres inventés, déjà rangés
+  dans un meuble. On ouvre un livre, on change d'ambiance, on parcourt les vues.
+- « Commencer la mienne », en haut de l'écran, efface l'exemple en un appui et ouvre votre bibliothèque.
+- L'exemple est gardé à part : il ne se mélange jamais à vos livres, ne part ni dans vos sauvegardes ni dans la
+  synchronisation, et n'envoie rien en ligne.
+- Adresse à partager : ajoutez « ?exemple » à l'adresse de l'application pour l'ouvrir directement sur l'exemple.
