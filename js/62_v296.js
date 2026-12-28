@@ -162,7 +162,7 @@ if (typeof themes51 === 'function') {
         steps: [
           {x: 'Dans « À vérifier », touchez un livre : sa fiche s’ouvre avec un bandeau « À vérifier 1 / n » qui rappelle pourquoi il est à vérifier (non reconnu, incertain, sans couverture, doublon…).', prep: async () => { await view51('review'); REVIEW18.filter = 'all'; renderReviewQueue18(); await wait51(120); }, sel: ['#v-review .rv72-card', '#v-review [data-f72="all"]']},
           {x: '« ✓ C’est bon » confirme les informations (comme sur la carte) et passe au livre suivant ; ‹ et › parcourent la liste sans rien valider. Si l’IA a lu la tranche sans en être sûre, sa proposition s’affiche : « Appliquer la proposition » ou « Ignorer ». Les boutons « Chercher la couverture », « Identifier avec l’IA » et « Comparer les doublons » apparaissent selon l’alerte. ↶ annule.'},
-          {x: 'Textes trop pâles à votre goût ? Paramètres › Apparence et langue › Lisibilité : agrandissez le texte ou renforcez le contraste, en mode clair comme en mode sombre.'}
+          {x: 'Textes trop pâles ou trop petits ? Dans les Paramètres, partie « Lisibilité », choisissez un texte plus grand ou un contraste élevé, en mode clair comme en mode sombre.'}
         ]});
       const lib = T.find(t => (t.topics || []).some(p => p.g72)) || add;
       lib.topics.push({k96: true, v: ['2.96'], t: 'Retrouver un livre dans la pièce', s: 'La mise en évidence reste pendant le zoom',

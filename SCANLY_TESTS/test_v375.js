@@ -46,7 +46,7 @@ const {start,check,failures}=require('./harness');const APP=process.argv[2],OUT=
   ok(/^35,/.test(await sel())&&await page.evaluate(()=>document.activeElement.dataset.ote375==='b35'),'clavier : flèche = déplacer, livre gardé actif');
   // tri et recherche
   await hit('[data-tri375="ancien"]');ok(await page.evaluate(()=>{const L=$$('#rest375 [data-add375]').map(e=>books.find(b=>b.id===e.dataset.add375).addedAt);return L.every((x,i)=>!i||L[i-1]<=x)&&$$('.gh375').length===0;}),'tri « Plus anciens »');
-  await hit('[data-tri375="auteur"]');ok(await page.evaluate(()=>$$('.gh375').length===4),'tri « Par auteur »');
+  await hit('[data-tri375="auteur"]');ok(await page.evaluate(()=>$$('.gh375').length===4),'tri « Par auteur »',await page.evaluate(()=>{const r=$('[data-tri375="auteur"]').getBoundingClientRect(),e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return tri375()+' '+$$('.gh375').length+' dessus : '+(e?e.outerHTML.slice(0,90):'rien');}));
   await page.fill('#q375','quete 5');await w(200);ok(await page.evaluate(()=>$$('#rest375 [data-add375]').length===1&&document.activeElement.id==='q375'),'recherche dans la pile, curseur gardé');
   await page.fill('#q375','');const fin=await sel();await hit('#fin375');await w(400);
   ok(await page.evaluate(()=>!$('#modal.on')&&$$('#rvPal338 .pal338r').length===Math.min(10,choisis375().length)&&document.querySelector('.next367').dataset.id==='b35'),'« Terminé » : « Mes lectures » à jour');
