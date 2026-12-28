@@ -96,7 +96,7 @@ async function dessin433(livre, {story, avis}) {
     if (!b.wish) { x.font = `700 28px ${F}`; const w = x.measureText(d.statut).width + 44; x.fillStyle = '#13213f'; rr340(x, X, y - 24, w, 50, 25); x.fill(); x.fillStyle = '#ffd75a'; x.fillText(d.statut, X + 22, y + 11); }
     y = top + Math.max(hh, story ? 560 : 380) + (story ? 76 : 54); const LL = cw - 120, bas = cy + ch - 60;
     if (d.signes) { x.fillStyle = '#8f6829'; x.font = `700 26px ${F}`; x.fillText(t433('Signes particuliers').toUpperCase(), cx + 60, y); y += story ? 52 : 42;
-    y = texte(d.signes, cx + 60, y, LL, story ? 3 : 1, `600 ${story ? 42 : 34}px ${S}`, story ? 54 : 44, '#13213f') + (story ? 34 : 14); } // V4.46 : pas de ligne vide
+    y = texte(d.signes, cx + 60, y, LL, story ? 3 : 1, `600 ${story ? 42 : 34}px ${S}`, story ? 54 : 44, '#13213f') + (story ? 34 : 14); } // V4.48 : pas de ligne vide
     if (avis && !b.wish) {
       if (d.note || d.humeur) { let X2 = cx + 60; x.font = `400 44px ${F}`;
         if (d.note) { x.fillStyle = '#b07d22'; const s = '★'.repeat(d.note); x.fillText(s, X2, y + 14); X2 += x.measureText(s).width + 24; }

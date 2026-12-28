@@ -56,6 +56,7 @@ function initTabs29() {
 function updateLoanDot29() { const n = books.filter(b => (isLoaned(b) && isLate(b)) || libLate338(b)).length; ['#tabs29 .dot29', '#viewSeg .dot355'].forEach(s => { const d = $(s); if (d) { d.hidden = !n; d.textContent = n || ''; } }); } // V3.55 : aussi sur le bouton de l'ordinateur ; V4.13 : emprunts en retard compris
 const sheetBtn29 = (id, icon, title, sub) => `<button type="button" class="sheet29-b" id="${id}"><span class="si">${icon}</span><span><b>${title}</b><small>${sub}</small></span></button>`;
 function openAdd29() {
+  if (exemple444()) return; // V4.47 : bibliothèque d'exemple
   const rf = sheetBtn29('ad29Rf', '▥', 'Scanner des codes-barres', T28('En série : bip, pile, Terminer') + (cfg.key ? '' : ' · ' + T28('sans clé IA'))), nk = cfg.key ? '' : ' · ' + T28('clé IA demandée'), min = IA.kid(); // V3.67 : sans IA (moins de 18 ans), le scan en série est mis en avant
   // V3.44 : sans clé IA, les codes-barres passent en tête ; la photo d'étagère demande la clé au premier usage (askKey344)
   openModal(`<div class="dhead"><h3>Ajouter</h3><button class="x" data-close>×</button></div><div class="mbody sheet29">

@@ -1,4 +1,4 @@
-// V4.46 : couvertures sans cadre gris, rappel de sauvegarde court (bouton, une fois par jour, jamais en mode enfant), astuce des boutons
+// V4.48 : couvertures sans cadre gris, rappel de sauvegarde court (bouton, une fois par jour, jamais en mode enfant), astuce des boutons
 // seulement dans la pièce, mur sans couture sur iPhone couché, carte d'identité sans ligne vide.
 const {start,check,failures}=require('./harness');const APP=process.argv[2],OUT=process.argv[3]||'';
 const IP=(w,h)=>({viewport:{width:w,height:h},bars:true,ctxOpts:{isMobile:true,hasTouch:true,deviceScaleFactor:2,userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'}});
@@ -10,7 +10,7 @@ async function run(nom,opt){const T=await start(opt),{page}=T,w=ms=>page.waitFor
   await DB.putMany('books',Array.from({length:30},(_,i)=>newBook({title:'Livre '+i,author:'A',caseId:c.id,row:1+i%3,position:i,cover:i%2?u:null,rating:5,status:'Lu'})));});
  // rappel de sauvegarde
  await page.reload();await page.waitForSelector('#toast.on .act443',{timeout:15000});await w(400);
- const r=await ev(()=>{const t=$('#toast'),b=t.querySelector('.act443').getBoundingClientRect(),q=t.getBoundingClientRect();return {txt:t.innerText.replace(/\s+/g,' '),h:q.height,l:q.left,r:innerWidth-q.right,bh:b.height};});
+ const r=await ev(()=>{const t=$('#toast'),b=t.querySelector('.act443'),q=t.getBoundingClientRect();return {txt:t.innerText.replace(/\s+/g,' '),h:q.height,l:q.left,r:innerWidth-q.right,bh:b.offsetHeight};});
  ok(/^Gardez une copie de vos livres\. ?Enregistrer$/.test(r.txt)&&r.h<=(nom==='petit'?90:72)&&r.l>=0&&r.r>=0&&r.bh>=44,'rappel court avec bouton',JSON.stringify(r));await shot('rappel');
  // le message s'efface devant le menu Outils, revient ensuite ; caché, il ne prend aucun toucher
  if(await ev(()=>{const d=$('#camBar .ddt[title="Outils"]');return !!d&&d.offsetWidth>0;})){
@@ -37,7 +37,7 @@ async function run(nom,opt){const T=await start(opt),{page}=T,w=ms=>page.waitFor
   ok(await ev(()=>!/s’effacent/.test($('#toast.on')?.textContent||'')&&!localStorage.getItem('scanly_tip425')),'astuce absente du tableau de bord');
   await ev(()=>{setView('lib');MSG326.gap=0;});await page.waitForFunction(()=>/s’effacent/.test($('#toast.on')?.textContent||''),null,{timeout:9000}).then(()=>ok(true,'astuce montrée dans la pièce'),()=>ok(false,'astuce montrée dans la pièce'));}
  const m=await ev(()=>{const s=getComputedStyle($('#wall'));return s.maskImage||s.webkitMaskImage;});ok((nom==='portrait'||nom==='petit')?m==='none':/gradient/.test(m),'fondu du mur',m.slice(0,30));await ev(()=>$('#toast').classList.remove('on'));await w(300);await shot('piece');
- const h=await ev(()=>helpCoverage61().filter(x=>!x.ok).map(x=>x.v));ok(!h.length,'aide à jour',h.join());ok(await ev(()=>+VERSION>=4.46),'version ≥ 4.46');
+ const h=await ev(()=>helpCoverage61().filter(x=>!x.ok).map(x=>x.v));ok(!h.length,'aide à jour',h.join());ok(await ev(()=>+VERSION>=4.48),'version ≥ 4.48');
  ok(!T.errors.length,'aucune erreur JavaScript',T.errors.join(' | '));await T.close();}
 (async()=>{await run('portrait',IP(390,844));await run('petit',IP(320,568));await run('paysage',IP(844,390));await run('pc',{viewport:{width:1440,height:900}});
  console.log(failures()?`✘ ${failures()} échec(s)`:'✔ tout est bon');process.exit(failures()?1:0);})();

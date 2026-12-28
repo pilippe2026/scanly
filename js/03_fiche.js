@@ -721,6 +721,7 @@ const defaultCase = () => cases.some(c => c.id === curCase) ? curCase : (cases[0
    AJOUT D'UN LIVRE : manuel, recherche par titre, code-barres / ISBN
    ===================================================================== */
 function addManual() {
+  if (exemple444()) return; // V4.47 : bibliothèque d'exemple
   openModal(`<div class="dhead"><h3>Ajouter un livre</h3><button class="x" data-close>×</button></div><div class="mbody">
     <div class="step"><i>1</i>Saisie manuelle</div>
     <p class="hint" style="margin-top:0">Ouvre une fiche vierge : vous choisissez le meuble, l'étagère et la position (vide = à la fin de l'étagère).</p>

@@ -1,4 +1,4 @@
-LibraID V4.46 – Couvertures nettes
+LibraID V4.48 – Couvertures nettes
 
 - Les vraies couvertures vont jusqu'au bord : le cadre gris qui les entourait dans le catalogue, la liste et la carte d'identité
   a disparu.

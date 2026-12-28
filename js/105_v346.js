@@ -103,6 +103,7 @@ async function share346() {
 
 /* ---------- 2. Nouvel appareil : lire le QR code ---------- */
 function join346(pre) {
+  if (exemple444()) return; // V4.47 : bibliothèque d'exemple
   if (typeof noc340 === 'function' && noc340()) return toast(t346('Synchronisation coupée : il faut d’abord l’accord d’un parent (Paramètres › Confidentialité et sécurité).'), 5000);
   const P = {payload: payload346(pre), done: false};
   openModal(`<div class="dhead"><h3>${esc(t346('Rejoindre la bibliothèque familiale'))}</h3><button class="x" data-close aria-label="${esc(t346('Fermer'))}">×</button></div><div class="mbody jn346">

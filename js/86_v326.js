@@ -21,7 +21,7 @@ if (typeof themes51 === 'function') {
   aide51(function (T51) {
     const T = T51, all = T.flatMap(t => t.topics || []);
     const st = T.find(t => t.k === 'start') || T[0];
-    if (!all.some(p => p.k326)) st.topics.push({k326: true, v: ['3.26', '4.46'], t: 'Accueil, messages et astuces', s: 'Un message à la fois, jamais sur une fiche',
+    if (!all.some(p => p.k326)) st.topics.push({k326: true, v: ['3.26', '4.48'], t: 'Accueil, messages et astuces', s: 'Un message à la fois, jamais sur une fiche',
       kw: 'message astuce rappel notification accueil premier lancement couverture manquante installer meuble ambiance',
       steps: [
         {x: 'Bibliothèque vide : l’accueil propose les trois façons d’ajouter vos livres (photo, import, saisie). Les barres « Meuble » et « Ambiance » apparaissent dès le premier livre.', room: true, sel: ['#caseBar', '#viewport']},
