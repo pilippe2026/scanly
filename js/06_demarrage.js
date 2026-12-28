@@ -196,8 +196,8 @@ async function trashHTML() {
 function renderListBar() {
   const bar = $('#listBar'); if (!bar) return; bar.hidden = !books.length; const vis = visible(), nv = vis.filter(b => SEL.has(b.id)).length;
   bar.innerHTML = `<div class="lbar"><label class="hint" style="display:flex;gap:6px;align-items:center;color:var(--navy)"><input type="checkbox" id="lbAll" ${vis.length && nv === vis.length ? 'checked' : ''}> Tout cocher (${vis.length} affiché${vis.length > 1 ? 's' : ''})</label>
-    <span class="hint">Astuce : filtrez d'abord (type, statut, recherche…) puis cochez tout.</span><span class="tsp"></span>
-    ${SEL.size ? `<b>${SEL.size} coché${SEL.size > 1 ? 's' : ''}</b><span class="hint">Déplacer vers</span><select id="lbCase" class="tsel">${caseOptions(cases.some(c => c.id === curCase) ? curCase : '')}</select><span class="hint">étagère</span><input id="lbRow" type="number" min="1" max="15" value="1" class="tsel" style="width:60px">
+    <span class="hint tip455">Astuce : filtrez d'abord (type, statut, recherche…) puis cochez tout.</span><span class="tsp"></span>
+    ${SEL.size ? `<b>${SEL.size} coché${SEL.size > 1 ? 's' : ''}</b><span class="hint tip455">Déplacer vers</span><select id="lbCase" class="tsel">${caseOptions(cases.some(c => c.id === curCase) ? curCase : '')}</select><span class="hint">étagère</span><input id="lbRow" type="number" min="1" max="15" value="1" class="tsel" style="width:60px">
     <button class="btn g sm" id="lbMove">Déplacer</button><button class="btn k sm" id="lbDel">Supprimer (${SEL.size})</button><button class="btn s sm" id="lbClr">Décocher</button>` : ''}</div>`;
   $('#lbAll').onchange = e => { vis.forEach(b => e.target.checked ? SEL.add(b.id) : SEL.delete(b.id)); renderList(); renderSelBar(); };
   if ($('#lbDel')) { $('#lbDel').onclick = () => deleteBooks([...SEL], `Suppression depuis la liste`);

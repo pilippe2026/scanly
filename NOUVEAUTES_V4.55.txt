@@ -4,3 +4,4 @@ LibraID V4.55 – Paramètres à l'aise sur iPhone
 - Paramètres › Bibliothèque : chaque meuble tient dans la largeur du téléphone. Son nom est de nouveau lisible, et le nombre d'étagères et le bouton de suppression sont visibles.
 - Monter, ajouter ou supprimer un meuble ne renvoie plus en haut des Paramètres.
 - Pièce 3D : l'icône du menu des meubles, en haut à gauche, est dorée comme les autres.
+- Liste (iPhone couché, iPad, Mac et PC) : en mode sombre, une ligne cochée reste lisible. Son fond devenait blanc sous un texte clair.

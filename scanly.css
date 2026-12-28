@@ -1474,3 +1474,9 @@ img.cover{padding:0!important}
   .row455 .n455{grid-column:2/-1;grid-row:3;justify-self:end;align-self:center}
 }
 .orig352 .row{gap:8px}.orig352 .row .btn{margin-top:8px}
+/* V4.55 : Liste en tableau (iPhone couché, iPad, Mac, PC) : ligne cochée lisible en mode sombre (avant : fond blanc sous le texte clair) */
+html[data-mode29=dark] table.list tr.chk td,html[data-mode29=dark] table.list tr.chk:hover td{background:#243d73;border-color:#4a68a6}
+html[data-mode29=dark] table.list tr.chk td:first-child{box-shadow:inset 4px 0 0 var(--gold)}
+html[data-mode29=dark] table.list.cards325 tr.chk td:first-child{box-shadow:none}
+/* iPhone couché : l'astuce passait sous la languette ▾ ; retirée, comme en mode portrait */
+@media (max-height:500px) and (orientation:landscape){#listBar .tip455{display:none}}
