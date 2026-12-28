@@ -188,8 +188,10 @@ const but433 = n => n > 1 ? t433('{0} livres, {0} identités. Votre étagère es
 @media (hover:hover){#id433:hover{background:#ecd2a6}}
 #drawer:not(.rd327) #id433{display:none}
 @media (max-width:900px){.det-top.hero29:not(html.c53 *) #id433{margin-left:auto;margin-right:auto}}
+/* résumé long : le livre reste en haut, à côté du titre et de la carte (avant : centré, donc sous le bas de l'écran) */
+html.c53:not(.kid337) .det-top.hero29{align-items:flex-start}
 /* iPhone couché : le livre à gauche, le texte à droite, sinon le titre et la carte sont sous le bas de l'écran */
-@media (max-height:500px) and (orientation:landscape){html:not(.kid337) .det-top.hero29{flex-direction:row;align-items:center;text-align:left;padding:8px 12px;gap:6px}html:not(.kid337) .det-top.hero29 .b3v{transform:scale(.56);margin:-50px -36px}
+@media (max-height:500px) and (orientation:landscape){html:not(.kid337) .det-top.hero29{flex-direction:row;align-items:flex-start;text-align:left;padding:8px 12px;gap:6px}html:not(.kid337) .det-top.hero29 .b3v{transform:scale(.56);margin:-50px -36px}
 html:not(.kid337) .det-top.hero29 .bk78{width:104px}html:not(.kid337) .det-top.hero29 .tap78{font-size:.6875rem;max-width:104px}html:not(.kid337) .det-top.hero29 #id433{margin-left:0}}
 .c433{background:#f8f3e7;color:#13213f;border:2px solid #c9a24b;border-radius:16px;padding:16px;box-shadow:0 6px 20px rgba(0,0,0,.18);margin-bottom:14px}
 .c433 header{all:unset;display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:2px solid #c9a24b;padding-bottom:6px;margin-bottom:12px;color:#7a5720}

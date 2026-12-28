@@ -9,11 +9,12 @@ async function run(nom,opt,{taille='',sombre=false,defile=false}={}){const T=awa
   newBook({id:'a',title:'La Quête du temps – Les mémoires imaginaires d’un bibliothécaire',author:'Anne-Charlotte de Montmorency',publisher:'Glénat',year:2008,isbn:'9782723461238',description:'Un long résumé. '.repeat(30),caseId:c.id,row:1,position:1}),
   newBook({id:'s',title:'Sans auteur',caseId:c.id,row:1,position:2}),newBook({id:'u',title:'',unknown:true,caseId:c.id,row:1,position:3})]);await load();renderAll();});
  const etat=()=>ev(()=>{const e=$('#id433');if(!e)return null;const r=e.getBoundingClientRect(),B=$('#dBody'),b=B.getBoundingClientRect(),f=$('#dFoot').getBoundingClientRect(),x=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
-  return {n:document.querySelectorAll('#id433').length,haut:!!e.closest('.det-top'),apres:e.previousElementSibling.matches('h2+div'),vu:r.width>0&&r.top>=b.top&&r.bottom<=f.top,touche:!!x&&!!x.closest('#id433'),h:r.height,coupe:e.scrollWidth-e.clientWidth,large:B.scrollWidth-B.clientWidth,y:B.scrollTop};});
+  return {n:document.querySelectorAll('#id433').length,haut:!!e.closest('.det-top'),apres:e.previousElementSibling.matches('h2+div'),vu:r.width>0&&r.top>=b.top&&r.bottom<=f.top,touche:!!x&&!!x.closest('#id433'),h:r.height,livre:(()=>{const q=$('#b3v').getBoundingClientRect();return q.top>=b.top-2&&q.bottom<=f.top+2;})(),coupe:e.scrollWidth-e.clientWidth,large:B.scrollWidth-B.clientWidth,y:B.scrollTop};});
  for(const id of ['a','s']){await ev(i=>openBook(i),id);await w(900);if(defile)await ev(()=>$('#id433').scrollIntoView({block:'center'}));const r=await etat();
   ok(r&&r.n===1&&r.haut&&r.apres,'un seul bouton, sous l’auteur ('+id+')',JSON.stringify(r));
   ok(r&&r.vu&&r.touche&&(defile||!r.y),'visible et touchable'+(defile?'':' sans faire défiler')+' ('+id+')',JSON.stringify(r));
   ok(r&&r.h>=44&&r.coupe<=0&&r.large<=0,'44 px au moins, texte entier, pas de débordement ('+id+')',JSON.stringify(r));
+  if(!defile)ok(r&&r.livre,'couverture visible à côté, même avec un long résumé ('+id+')',JSON.stringify(r));
   if(OUT)await page.screenshot({path:`${OUT}_${nom.replace(/\W+/g,'_')}_${id}.png`});}
  const c=await ev(()=>{const e=$('#id433'),L=s=>{const [r,g,b]=s.match(/[\d.]+/g).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4;});return .2126*r+.7152*g+.0722*b;},t=L(getComputedStyle(e).color);
   return Math.min(...getComputedStyle(e).backgroundImage.match(/rgb\([^)]+\)/g).map(L).map(f=>(Math.max(f,t)+.05)/(Math.min(f,t)+.05)));});ok(c>=4.5,'texte lisible sur le doré',c.toFixed(2));
