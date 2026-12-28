@@ -1480,3 +1480,9 @@ html[data-mode29=dark] table.list tr.chk td:first-child{box-shadow:inset 4px 0 0
 html[data-mode29=dark] table.list.cards325 tr.chk td:first-child{box-shadow:none}
 /* iPhone couché : l'astuce passait sous la languette ▾ ; retirée, comme en mode portrait */
 @media (max-height:500px) and (orientation:landscape){#listBar .tip455{display:none}}
+/* iPhone couché, « Plus » : zone tactile jusqu'au bord de l'écran (le bouton touche le haut), et les six choix visibles sans défiler */
+@media (max-height:500px) and (orientation:landscape){
+  #hMenu{position:relative}#hMenu::after{content:"";position:absolute;top:0;left:-3px;bottom:-8px;right:calc(-1 * max(10px,env(safe-area-inset-right)))}
+  #mbox>.mbody.more325{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start;padding-top:10px;padding-bottom:10px}
+  .more325 .v325{grid-column:1/-1;margin:0}
+}

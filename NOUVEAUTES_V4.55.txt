@@ -5,3 +5,4 @@ LibraID V4.55 – Paramètres à l'aise sur iPhone
 - Monter, ajouter ou supprimer un meuble ne renvoie plus en haut des Paramètres.
 - Pièce 3D : l'icône du menu des meubles, en haut à gauche, est dorée comme les autres.
 - Liste (iPhone couché, iPad, Mac et PC) : en mode sombre, une ligne cochée reste lisible. Son fond devenait blanc sous un texte clair.
+- iPhone couché, « Plus » : un toucher un peu double ne referme plus la fenêtre aussitôt, la zone à toucher est plus grande, et les six choix se voient d'un coup.

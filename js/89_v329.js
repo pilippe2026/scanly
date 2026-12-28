@@ -46,6 +46,8 @@ function openMore325() {
     ${sheetBtn29('mo325Set', '⚙︎', 'Paramètres', 'Apparence, langue, clé IA, sauvegardes…')}
     <p class="hint v325">LibraID V${esc(String(VERSION))}</p>
   </div>`, 'sm');
+  /* V4.55 : iPhone couché, le ✕ arrive exactement sous « Plus » : un second toucher trop rapide refermait la fenêtre aussitôt */
+  const t455 = Date.now(); $('#mbox .dhead .x').addEventListener('click', e => { if (Date.now() - t455 < 600) e.stopPropagation(); });
   const go = f => () => { closeModal(); f(); };
   $('#mo341Sug').onclick = go(() => setView('sug')); $('#mo325Wish').onclick = go(() => setView('wish')); $('#mo325Dash').onclick = go(() => setView('dash')); $('#mo325Rev').onclick = go(() => setView('review'));
   /* V3.53 : Assistant IA (✦), Synchroniser (☁) et Aide (?) ne sont plus ici : ils sont déjà en haut de l'écran */
@@ -79,7 +81,7 @@ if (typeof themes51 === 'function') {
         {x: 'Sur iPhone, cinq onglets en bas : Bibliothèque, Lectures, Ajouter, Prêts et emprunts, et « Plus ».', sel: ['#tabs29', '#viewSeg']},
         {x: 'iPhone couché : « Ajouter » (doré) et « Plus » sont en haut à droite. La petite flèche ▾, en haut au milieu, ouvre les vues.', sel: ['#hMenu', '#tabs29 [data-tab="more"]', '#viewSeg .b355[data-n355="more"]']},
         {x: 'Dans Bibliothèque, choisissez la vue en haut : Pièce 3D, Catalogue, Liste ou Séries. Sur iPhone, la Liste s’affiche en cartes (couverture, titre, auteur, statut).', sel: '#viewSeg'},
-        {x: '« Plus » regroupe Suggestions, Souhaits, Tableau de bord, À vérifier, Sauvegarder et Paramètres.', prep: more, sel: ['#mbox .more325', '#tabs29 [data-tab="more"]', '#hMenu', '#viewSeg']},
+        {x: '« Plus » regroupe Suggestions, Souhaits, Tableau de bord, À vérifier, Sauvegarder et Paramètres. iPhone couché : les six choix sont visibles d’un coup, sur deux colonnes.', prep: more, sel: ['#mbox .more325', '#tabs29 [data-tab="more"]', '#hMenu', '#viewSeg']},
         {x: 'L’Assistant IA (✦), la synchronisation (☁︎) et l’aide (?) restent en haut de l’écran : ils ne sont plus répétés dans « Plus ».', prep: () => { try { closeModal(); } catch (e) {} }, sel: ['#hAI', '#hHelp41', '#hSync']},
         {x: 'Pour ajouter des livres, une seule porte : l’onglet « Ajouter » sur iPhone, le bouton doré « Ajouter » en haut sur iPad, Mac et PC. Le même menu partout : photo d’étagère, photos, codes-barres, saisie, liste.', prep: () => { try { closeModal(); } catch (e) {} }, sel: ['#tabs29 [data-tab="add"]', '#hScan', '#hMenu']},
         {x: 'Sur téléphone, la pièce 3D se cadre toute seule sur le meuble : les tranches sont lisibles sans zoomer. Pincez pour zoomer davantage ; « Tout voir » (menu Vue) montre la pièce entière.', prep: async () => { try { setView('lib'); } catch (e) {} }, sel: ['#unit', '#viewport']}

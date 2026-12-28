@@ -49,8 +49,16 @@ async function run(nom,opt,taille){const T=await start(opt),{page}=T,w=ms=>page.
   for(const survol of [false,true]){if(survol)await page.locator('#tlist tr.chk').first().hover();else await page.mouse.move(1,1);await w(350);
    const r=await ev(faibles,'#tlist tr.chk');ok(r.n>1&&!r.bad.length,`Liste : ligne cochée lisible (${m}${survol?', survol':''})`,r.n+' textes'+(r.bad.length?' ; '+r.bad.join(' | '):''));
    if(OUT&&!survol)await page.screenshot({path:`${OUT}_${nom.replace(/\W+/g,'_')}_liste_${m}.png`});}}
+ // iPhone couché : « Plus » en haut à droite
+ if(await page.locator('#hMenu').isVisible()){const b=await page.locator('#hMenu').boundingBox(),x=b.x+b.width/2,y=b.y+b.height/2,ouvert=()=>ev(()=>!!document.querySelector('#modal.on .more325')),V=opt.viewport;
+  await ev(()=>document.documentElement.dataset.mode29='dark');
+  await page.touchscreen.tap(x,y);await w(150);await page.touchscreen.tap(x,y);await w(300);ok(await ouvert(),'« Plus » : un double toucher ne referme pas la fenêtre');
+  const c6=await ev(()=>[...document.querySelectorAll('.more325 .sheet29-b')].filter(e=>{const r=e.getBoundingClientRect(),m=e.closest('.mbody').getBoundingClientRect();return r.bottom<=m.bottom+1&&r.right<=innerWidth;}).length);ok(c6===6,'« Plus » : les six choix visibles sans défiler',c6);
+  if(OUT)await page.screenshot({path:OUT+'_plus.png'});
+  await w(400);await page.touchscreen.tap(x,y);await w(300);ok(!(await ouvert()),'« Plus » : le ✕ referme ensuite');
+  await page.touchscreen.tap(V.width-4,b.y+b.height+5);await w(300);ok(await ouvert(),'« Plus » : toucher au bord de l’écran l’ouvre aussi');await ev(()=>closeModal());}
  ok(await ev(()=>+VERSION>=4.55),'version ≥ 4.55');ok(!(await ev(()=>helpCoverage61().filter(x=>!x.ok).length)),'aide à jour');ok(!T.errors.length,'aucune erreur JavaScript',T.errors.join(' | '));await T.close();}
-const ECRANS=[['iPhone 393',tel(393,852)],['iPhone SE 320',tel(320,568)],['iPhone couché',tel(852,393)],['iPad',tel(820,1180)],['PC',{viewport:{width:1440,height:900}}]];
+const ECRANS=[['iPhone 393',tel(393,852)],['iPhone SE 320',tel(320,568)],['iPhone couché',tel(852,393)],['iPhone SE couché',tel(667,375)],['iPad',tel(820,1180)],['PC',{viewport:{width:1440,height:900}}]];
 // ECRAN=« iPad » : un seul écran (pour lancer les écrans en parallèle)
 (async()=>{for(const [n,o] of ECRANS)if(!process.env.ECRAN||process.env.ECRAN===n)await run(n,o);
  console.log(failures()?`✘ ${failures()} échec(s)`:'✔ tout est bon');process.exit(failures()?1:0);})();
