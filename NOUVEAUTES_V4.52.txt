@@ -1,0 +1,9 @@
+LibraID V4.52 – Photo d'étagère fiable
+
+- Un montant de meuble n'est plus pris pour un livre, et un livre n'est plus coupé en plusieurs quand l'IA tarde à répondre.
+- Chaque cadre est contrôlé une dernière fois sur la photo en couleur : hauteur, largeur et inclinaison du livre. Un cadre trop haut, trop large ou coupé est remis au bord de la tranche.
+- Une étagère coupée par le bord de la photo est ignorée.
+- Si l'IA ne répond pas du tout, LibraID le dit au lieu de proposer des cadres au hasard.
+- iPhone en paysage : la zone photo tient dans l'écran.
+- Pincer à deux doigts agrandit la photo, à la vérification comme au détourage, et plus tout l'écran.
+- La pièce 3D n'est plus dessinée derrière ces fenêtres : moins de mémoire utilisée, donc moins de risques de redémarrage.

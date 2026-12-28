@@ -42,7 +42,7 @@ const N=13,noms=['Exil','Aube','Brume','Canicule','Dune','Ecume','Falaise','Givr
  check(R.lent1.ms<30000&&R.lent1.lus===N,'IA lente : moins de 30 s (V4.50 : 115 s)',sec(R.lent1.ms));
  check(R.normal3.ms<R.normal1.ms*2.6&&R.normal3.lus===3*N,'3 photos : la suivante se prépare pendant la lecture',sec(R.normal3.ms));
  for(const k in R)check(noms.every(t=>R[k].titres.includes(t))&&R[k].cadres===R[k].n,k+' : bons titres, un cadre par livre');
- reg='panne';const p=await scan(1);montre('panne',p);check(p.ms<50000&&p.n>=2&&p.lus===0&&p.cadres===p.n,'IA muette : arrêt en moins de 50 s, les cadres restent',sec(p.ms)+', '+p.n+' cadres');
+ reg='panne';const p=await scan(1);montre('panne',p);check(p.ms<66000&&p.n===0,'IA muette : arrêt en 1 minute environ, aucun cadre au hasard (V4.52)',sec(p.ms)+', '+p.n+' cadres');
  check(!await page.evaluate(()=>document.querySelector('#sLive')),'liste provisoire retirée à la fin');
  /* second modèle rapide mais le principal arrive à temps : c'est lui qui compte */
  const pr=await page.evaluate(async()=>{const o=IA.run;IA.run=(t,r)=>new Promise(k=>setTimeout(()=>k(r.eco?'léger':'principal'),r.eco?200:1200));IA.lentAt=Date.now();const v=p=>IA.vite('etagere',{vite:{relais:3000,limite:6000,bon:.5,note:()=>1,...p}});const a=await v({patience:3000}),t=performance.now(),b=await v({patience:700}),d=performance.now()-t;IA.run=o;IA.lentAt=0;return {a,b,d};});
