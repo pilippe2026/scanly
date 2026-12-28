@@ -115,7 +115,7 @@ function sections29() {
     if (el.classList.contains('step')) { cur = document.createElement('details'); cur.className = 'sec29' + (el.classList.contains('adv29') ? ' adv29' : ''); const sum = document.createElement('summary');
       el.removeAttribute('style'); sum.appendChild(el); cur.appendChild(sum); cur.dataset.k = String(i++);
       if (openKey === cur.dataset.k || (openKey == null && i === 1)) cur.open = true;
-      cur.addEventListener('toggle', function () { if (this.open) { localStorage.setItem('scanly_setsec29', this.dataset.k); $$('#mbox details.sec29').forEach(d => { if (d !== this) d.open = false; }); } });
+      cur.addEventListener('toggle', function () { if (this.open && this.isConnected) { localStorage.setItem('scanly_setsec29', this.dataset.k); $$('#mbox details.sec29').forEach(d => { if (d !== this) d.open = false; }); } });
       body.appendChild(cur); continue; }
     if (cur) cur.appendChild(el); }
 }

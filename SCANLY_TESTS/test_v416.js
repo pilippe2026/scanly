@@ -14,7 +14,7 @@ const {start,check,failures}=require('./harness');const APP=process.argv[2],OUT=
    check(r.txt==='','aucun emoji ni caractère');check(r.gold,'trait doré');
    if(OUT)await page.screenshot({path:`${OUT}_${name}_${m}.png`});
   }
-  check(await page.evaluate(()=>themes51().some(t=>(t.topics||[]).some(p=>p.k97&&p.v.includes('4.16')&&p.steps.length===3))),'aide à jour');
+  check(await page.evaluate(()=>themes51().some(t=>(t.topics||[]).some(p=>p.k97&&p.v.includes('4.16')&&p.steps.length>=3))),'aide à jour');
   check(!T.errors.length,'aucune erreur JavaScript',T.errors.join(' | '));await T.close();
  }
  console.log(failures()?`\n${failures()} échec(s)`:'\nTout est vert');process.exit(failures()?1:0);

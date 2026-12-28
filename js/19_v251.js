@@ -120,8 +120,8 @@ function themesBase51() {
         steps: [{x: '↶ annule, ↷ rétablit, le pourcentage règle le zoom (touchez-le pour tout voir). Pour remettre les livres comme sur les photos d’origine : Paramètres › Bibliothèque.', sel: ['#bUndo', '#camBar']}]},
       {t: 'Choisir un meuble', s: 'Un meuble ou la vue d’ensemble', kw: 'meuble bibliotheque ensemble etagere ajouter',
         steps: [{x: 'Choisissez le meuble affiché ou la vue d’ensemble ; ce menu permet aussi d’ajouter un meuble ou une étagère.', prep: () => dd51('#caseBar [data-dd]'), sel: ['#caseBar .ddw.open .dd', '#caseBar']}]},
-      {t: 'Renommer ou réordonner les meubles', s: 'Dans les Paramètres', kw: 'renommer meuble ordre nouveau nom',
-        steps: [{x: 'Dans les Paramètres, renommez vos meubles, changez leur ordre ou créez-en un nouveau.', prep: () => settings51('#pCases'), sel: '#pCases'}]},
+      {t: 'Renommer ou réordonner les meubles', s: 'Dans les Paramètres', v: ['4.55'], kw: 'univers etageres supprimer renommer meuble ordre nouveau nom',
+        steps: [{x: 'Paramètres › Bibliothèque : chaque meuble a son nom, son univers et son nombre d’étagères. ▲ le fait monter dans l’ordre, ✕ le supprime, « Nouveau meuble » en crée un.', prep: () => settings51('#pCases'), sel: '#pCases'}]},
       {t: 'Historique des imports', s: 'Déplacer ou remettre un import entier', kw: 'imports historique photo deplacer remettre',
         steps: [{x: 'Retrouvez chaque import : déplacez-le en entier vers un autre meuble ou remettez-le comme sur la photo.', prep: () => dd51(DD51.tools), sel: '#camBar [data-act="imports"]'}]}
     ]},

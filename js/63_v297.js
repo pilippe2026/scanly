@@ -131,10 +131,17 @@ function regroup97() {
   const key = localStorage.getItem('scanly_setsec97');
   $$('#mbox details.sec29').forEach(d => {
     d.open = !!key && d.dataset.k === key && (Date.now() - (+localStorage.getItem('scanly_setsec97t') || 0) < 6e5);
+    /* V4.55 : le thème touché s'ouvre avec son titre en haut de l'écran. Avant, refermer le thème ouvert au-dessus faisait
+       remonter la page et on se retrouvait en bas du nouveau (Safari ne recale pas le défilement). Tout se fait d'un coup, sans saut. */
+    d.querySelector('summary').addEventListener('click', e => { if (d.open) return; e.preventDefault();
+      $$('#mbox details.sec29').forEach(x => { if (x !== d) x.open = false; }); d.open = true; top455(d); });
     d.addEventListener('toggle', function () { if (!this.open) return; localStorage.setItem('scanly_setsec97', this.dataset.k); localStorage.setItem('scanly_setsec97t', String(Date.now()));
       $$('#mbox details.sec29').forEach(x => { if (x !== this) x.open = false; }); });
   });
 }
+function top455(d) { const m = d.closest('.mbody'); if (m) m.scrollTop += d.getBoundingClientRect().top - m.getBoundingClientRect().top - 10; }
+/* Paramètres redessinés après une action (meuble monté, ajouté, supprimé) : on reste au même endroit */
+function reopen455() { const m = $('#mbox .mbody'), y = m ? m.scrollTop : 0; openSettings(); const n = $('#mbox .mbody'); if (n) n.scrollTop = y; }
 /* La sauvegarde met à jour le sous-titre si les Paramètres sont ouverts */
 { const o = backupNow; backupNow = async function () { const r = await o.apply(this, arguments); const s = $('#s97save'); if (s) s.textContent = saveSub97(); return r; }; }
 
@@ -153,10 +160,11 @@ if (typeof themes51 === 'function') {
   aide51(function (T51) {
     const T = T51, save = T.find(t => t.k === 'save') || T[T.length - 1];
     if (save && save.topics && !T.some(t => (t.topics || []).some(p => p.k97))) {
-      save.topics.unshift({k97: true, v: ['2.97', '4.16'], t: 'Les Paramètres', s: 'Réglages rangés par thèmes', kw: 'parametres reglages profil options configuration themes cle sauvegarde synchronisation langue',
+      save.topics.unshift({k97: true, v: ['2.97', '4.16', '4.55'], t: 'Les Paramètres', s: 'Réglages rangés par thèmes', kw: 'parametres reglages profil options configuration themes cle sauvegarde synchronisation langue',
         steps: [
           {x: 'Tous les réglages sont rangés en thèmes : Apparence et langue, Bibliothèque, Intelligence artificielle et sources, Couvertures et tranches, Sauvegarde et synchronisation, Importer et exporter, Corbeille, Confort et performance, Aide et à propos, Avancé. Touchez un thème pour l’ouvrir.', prep: () => settings51('#mbox details.sec97'), sel: ['#mbox details.sec97']},
           {x: 'Sur iPhone, l’onglet « Plus » (en bas à droite) › Paramètres les ouvre ; sur iPad, Mac et PC, c’est le bouton en haut. Le Tableau de bord et « À vérifier » sont aussi dans « Plus » sur iPhone, l’Assistant IA sous ✦ en haut.', sel: ['#tabs29 [data-tab="more"]', '#hSet']},
+          {x: 'Touchez un thème : il s’ouvre avec son titre en haut de l’écran, et le thème ouvert avant se referme.', prep: () => settings51('#mbox details.sec97'), sel: ['#mbox details.sec97']},
           {x: 'Chaque thème a son icône dorée, dessinée comme celles des onglets et du menu « Plus ».', prep: () => settings51('#mbox details.sec97'), sel: ['#mbox details.sec97 .i97']}
         ]});
     }
