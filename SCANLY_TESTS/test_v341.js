@@ -36,7 +36,7 @@ const vol=(id,t,a,extra={})=>({id,volumeInfo:{title:t,authors:[a],language:'fr',
   check(rows[0]==='ser'&&rows.includes('g:Fantasy')&&rows.includes('g:Policier')&&rows.indexOf('g:Fantasy')<rows.indexOf('g:Policier'),'lignes : séries puis genres (Fantasy avant Policier)',JSON.stringify(rows));
   if(name==='iPhone')check(/Suggestions/.test(await page.textContent('#vtitle325 h2')),'titre « Suggestions » en haut (iPhone)');
   // 2. Contenu des lignes
-  await page.evaluate(()=>document.querySelector('#v-sug .row341[data-row341="g:Policier"]').scrollIntoView());await w(1500);
+  await page.evaluate(()=>document.querySelector('#v-sug .row341[data-row341="g:Policier"]').scrollIntoView());await w(300);await page.evaluate(()=>document.querySelector('#v-sug .row341[data-row341="g:Fantasy"]').scrollIntoView());await page.waitForFunction(()=>['ser','g:Fantasy','g:Policier'].every(k=>SUG341.rows.find(r=>r.k===k).items),null,{timeout:15000}).catch(()=>{});await w(300);
   const R=await page.evaluate(()=>{const t=k=>[...document.querySelectorAll(`#v-sug .row341[data-row341="${k}"] .cd341 b`)].map(b=>b.textContent);return {ser:t('ser'),fan:t('g:Fantasy'),pol:t('g:Policier')};});
   check(R.ser.length===1&&/tome 4/.test(R.ser[0]),'séries : le tome 4 suivant est proposé',JSON.stringify(R.ser));
   check(R.fan.includes('Fils-des-Brumes')&&R.fan.includes('Elantris')&&R.fan.includes('Le Nom du vent'),'Fantasy : livres de l’auteur préféré + du genre',JSON.stringify(R.fan));
