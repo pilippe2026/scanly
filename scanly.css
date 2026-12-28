@@ -335,7 +335,7 @@ textarea.fld{min-height:70px;resize:vertical}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .hint{color:var(--slate);font-size:.75rem}
 .badge{display:inline-block;font-size:.6875rem;padding:2px 8px;border-radius:10px;background:var(--cream);border:1px solid var(--line);color:var(--slate);margin:2px 4px 0 0}
-.badge.g{background:#f6ecdc;border-color:var(--gold);color:#7d5f33}.badge.k{background:#fbe9e6;border-color:#e3a79c;color:var(--ko)}
+.badge.g{background:#f6ecdc;border-color:var(--gold);color:#7d5f33}.badge.k{background:#fbe9e6;border-color:#e3a79c;color:#a63d2d}
 .det-top{display:flex;gap:16px}
 .det-top h2{margin:0 0 4px;font:800 1.25rem var(--fT)}
 .stars{font-size:1.375rem;color:#d9d3c6;cursor:pointer;-webkit-user-select:none;user-select:none;margin-top:6px}.stars b.on{color:var(--gold)}
@@ -1390,6 +1390,9 @@ html:is(.ts336-1,.ts336-2) #dFoot .btn{flex:1 1 auto}
 .alt347{display:inline-block;margin:.4rem 0 0;padding:.15rem .55rem;border-radius:999px;font-size:.8rem;background:rgba(255,255,255,.14);color:inherit;opacity:.9}
 /* V4.12 : mode sombre, éléments dont le fond est --navy à l'intérieur d'une zone où --navy est le texte clair */
 html[data-mode29=dark] :is(.fab .f1,#dup83,.st362 .on,.grab53){background:#0B1F44}
+/* V4.53 : même défaut, éléments oubliés : encadré « À vérifier » de la fiche, étagère choisie, contact choisi, mot-clé, figurines, repère numéroté */
+html[data-mode29=dark] :is(#rev96,.chip421.on,.c85.on,.tag27.on,.av339,.avb339,.avg339 button,.pic422,#unit .locpin20.locpin72){background:#0B1F44}
+html[data-mode29=dark] .badge.g{color:#e0c08f}html[data-mode29=dark] .badge.k,html[data-mode29=dark] #bDel.del312{color:#ff9686}
 /* V4.12 : livres loin de l'écran (js/127_v412.js) : ils gardent leur place mais ne coûtent plus rien au déplacement */
 #unit .rowgrp.far435,#unit .rowgrp.far435 *,#unit .book.far412,#unit .book.far412 *{visibility:hidden!important}
 
