@@ -1,0 +1,7 @@
+LibraID V4.54 – Quota IA du jour reconnu
+
+- Quand le quota gratuit de Google est épuisé, LibraID le reconnaît et donne l'heure de la recharge. Avant, il croyait à une limite d'une minute et redemandait sans fin.
+- Un modèle épuisé n'est plus demandé. Un modèle plus léger prend le relais, et les lectures en arrière-plan attendent la recharge.
+- Les livres écartés de la reconnaissance automatique à cause du quota reviennent dans la file.
+- Analyse d'une photo d'étagère : la raison d'un échec reste affichée.
+- iPhone : le rappel « Gardez une copie de vos livres » ne couvre plus les boutons d'une fiche ou d'« Ajuster le détourage ».

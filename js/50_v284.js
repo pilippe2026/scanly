@@ -365,7 +365,9 @@ const autoOn84 = () => localStorage.getItem('scanly_auto84') !== '0';
 const conf84 = b => { const c = b.scanConfidence ?? b.confidence; return c == null || c === '' ? null : +c; };
 const cand84 = b => !!(b && !b.wish && books.includes(b) && (hasImg360(b, 'spineImg') || b.quad) && !b.ai84 && (b.ai84n || 0) < 3 && !b.reviewValidated
   && (b.unknown || !b.title || (conf84(b) != null && conf84(b) < .6 && !b.reviewReadAt)));
-function todo84() { return books.filter(cand84); }
+/* V4.54 : une panne ou un quota épuisé n'est pas un livre illisible ; les livres écartés à tort reviennent dans la file */
+const PANNE454 = /quota|limite de débit|momentanément|trop de temps|connexion à l'ia/i;
+function todo84() { books.forEach(b => { if (b.ai84 && b.ai84.err && PANNE454.test(b.ai84.err)) { delete b.ai84; delete b.ai84n; } }); return books.filter(cand84); }
 function queue84(ids, delay = 2500) {
   ids.forEach(id => { if (!AUTO84.q.includes(id)) AUTO84.q.push(id); });
   clearTimeout(AUTO84.timer); AUTO84.timer = setTimeout(() => { ACT332.bg++; run84().finally(() => { ACT332.bg--; }); }, delay);   /* V4.34 : travail de fond, sans bandeau dans la fiche */
@@ -415,9 +417,10 @@ async function run84() {
         show(); refresh(); }
       catch (e) { const m = String(e.message || '');
         if (VENTE379 && IA.stop()) { if (!stop) toast(m, 8000); localStorage.setItem(AUTO84.pauseKey, String(Date.now() + 36e5)); back(L); break; }   // V4.0 : forfait épuisé ou code refusé
-        if (/journalier|per ?day|daily/i.test(m)) { if (!stop) toast(t84('Reconnaissance IA des tranches en pause : quota Gemini du jour atteint. Elle reprendra toute seule plus tard.'), 8000); localStorage.setItem(AUTO84.pauseKey, String(Date.now() + 6 * 3600000)); back(L); break; }
+        if (/journalier|per ?day|daily/i.test(m)) { if (!stop) toast(t84('Reconnaissance IA des tranches en pause : quota Gemini du jour atteint. Elle reprendra toute seule plus tard.'), 8000); localStorage.setItem(AUTO84.pauseKey, String(IA.quotaFin() || Date.now() + 6 * 3600000)); back(L); break; }
         if (/Plafond/i.test(m)) { const t = new Date(); t.setHours(24, 5, 0, 0); if (!stop) toast(t84('Reconnaissance IA des tranches en pause : plafond IA du jour atteint (Paramètres › Intelligence artificielle). Reprise demain.'), 8000); localStorage.setItem(AUTO84.pauseKey, String(t.getTime())); back(L); break; }
         if (/Clé API|API key/i.test(m)) { back(L); break; }
+        if (/quota|limite de débit/i.test(m)) { back(L); localStorage.setItem(AUTO84.pauseKey, String(Date.now() + 10 * 60000)); setTimeout(() => queue84([], 100), 602000); break; }   // V4.54 : limite à la minute qui dure : 10 min de pause, aucun livre écarté
         for (const b of L) { b.ai84n = (b.ai84n || 0) + 1; if (b.ai84n >= 3) b.ai84 = {at: Date.now(), err: m.slice(0, 120)}; if (books.includes(b)) await save84(b); } }
       AUTO84.n += L.length; if (AUTO84.q.length) await sleep(gap);
     } };
