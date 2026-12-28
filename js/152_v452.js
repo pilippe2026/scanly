@@ -190,6 +190,7 @@ if (typeof sujet51 === 'function') sujet51('add', {k452: true, v: ['4.52'], t: '
     {x: 'Une étagère coupée par le bord de la photo est ignorée. Photographiez une étagère à la fois, livres entiers. Un livre manque : « ＋ Livre oublié ».'},
     {x: 'Si l’IA ne répond pas, LibraID le dit au lieu de proposer des cadres au hasard. Vos photos restent là : touchez de nouveau « Analyser avec l’IA ».'}]});
 if (typeof visite41 === 'function') visite41(function (S) {
-  const s = S.find(x => x && x.s451); if (s && !s.s452) { s.s452 = true; s.x += ' ' + t452('Le zoom agit sur la photo, pas sur l’écran') + '.'; }
+  const s = S.find(x => x && x.s451); if (s && !s.s452) { s.s452 = true; s.x = 'Pendant l’analyse d’une étagère, les titres s’affichent au fur et à mesure. La fiche, la couverture et le dos se cherchent ensuite en arrière-plan : vous pouvez enregistrer sans attendre. Le zoom agit sur la photo, pas sur l’écran.';   // une seule phrase : elle est traduite d'un bloc
+  }
   return S;
 });
