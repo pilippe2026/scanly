@@ -27,7 +27,7 @@ const RV=/(?<!\p{L})(vous|votre|vos|(?!chez|assez|nez|thilliez)\p{L}{2,}ez|êtes
   const attend=()=>page.waitForFunction(()=>SUG341.rows.length&&!SUG341.running&&SUG341.rows.some(r=>r.items),null,{timeout:8000}).then(async()=>{for(const k of await page.evaluate(()=>SUG341.rows.map(r=>r.k))){await page.evaluate(k=>document.querySelector(`[data-row341="${CSS.escape(k)}"]`).scrollIntoView(),k);await w(80);}await page.waitForFunction(()=>SUG341.rows.every(r=>r.items),null,{timeout:8000});await w(150);});
   // 1. Adulte : vouvoiement, micro compris ; suggestions comme avant
   await page.evaluate(()=>setView('sug'));await attend();let L=await titres();
-  ok(/Pour vous/.test(await txt('#v-sug .fl376'))&&L.includes('Une place à prendre')&&L.includes('Pandemia'),'adulte : vouvoiement, suggestions sans tri par âge',L.join(' | '));
+  ok(/Pour vous/.test(await txt('#v-sug .fl376'))&&!L.includes('Une place à prendre')&&L.includes('Bilbo le Hobbit')&&L.includes('Pandemia'),'adulte : vouvoiement, sans tri par âge ; un roman pour adultes n’entre pas dans la ligne Jeunesse (V4.58)',L.join(' | '));
   ok(!Q.some(q=>/juvenile fiction"\s|young adult/.test(q)),'adulte : recherches inchangées');
   if(name==='PC'){const F=await page.evaluate(()=>{const a=[...document.querySelectorAll('#v-sug .row341')].map(s=>{const t=s.querySelector('.trk341'),n=[...s.querySelectorAll('.ar341')].filter(b=>b.getClientRects().length);return {def:t.scrollWidth>t.clientWidth+8,n:n.length};});return a;});
     ok(F.every(x=>x.def||x.n===0),'PC : pas de flèche sans livres à faire défiler',JSON.stringify(F));

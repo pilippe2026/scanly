@@ -1,0 +1,10 @@
+LibraID V4.58 – Suggestions cohérentes
+
+- « La suite de vos séries » : le tome proposé doit porter le nom exact de la série et le bon numéro, et venir du même auteur et du même type de livre. Cobra en comics n'amène plus le roman « Cobra ». Les coffrets, intégrales et numéros comme 10.5 sont écartés.
+- Si Google Books ne connaît pas le tome, LibraID le cherche à la Bibliothèque nationale de France, ce qui donne plus souvent la couverture.
+- Un tome déjà dans vos souhaits n'est plus proposé.
+- Romans, BD, mangas et comics ont chacun leurs lignes, et chaque livre doit correspondre au genre de sa ligne.
+- Quatre nouvelles lignes : « Déjà chez vous, à lire », « Parutions récentes de vos auteurs », « Des auteurs à découvrir » et « Séries à commencer ».
+- Vos goûts comptent : un auteur que vous avez mal noté, ou refusé deux fois avec « Pas pour moi », n'est plus proposé.
+- Un livre n'apparaît que dans une seule ligne. Une ligne vide ne s'affiche plus.
+- Toujours sans IA.
