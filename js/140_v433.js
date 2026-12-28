@@ -1,6 +1,6 @@
 /* =====================================================================
    LibraID V4.33 – LA CARTE D'IDENTITÉ DU LIVRE
-   1. Bouton « Carte d'identité » dans la fiche (mode lecture) : une carte recto verso. Recto : couverture, « Né en … chez … »,
+   1. Bouton doré « Carte d'identité » en haut de la fiche, sous le titre et l'auteur (mode lecture ; V4.56, avant : au milieu de « Ma lecture ») : une carte recto verso. Recto : couverture, « Né en … chez … »,
       signes particuliers, statut (« Adoré » = 5 étoiles, rien de plus à saisir). Verso : note, humeur en un mot, 3 citations
       choisies, dates, provenance, prêt.
    2. Image à partager (carrée 1080 × 1080 ou story 1080 × 1920), dessinée sur l'appareil. Jamais dessus : prêt, provenance,
@@ -140,7 +140,7 @@ async function envoie433() {
 }
 document.addEventListener('click', async e => {
   const t = e.target && e.target.closest ? e.target : null; if (!t) return;
-  if (t.closest('#rd327 #id433')) { e.preventDefault(); if (NAV.cur) openCarte433(NAV.cur); return; }
+  if (t.closest('#drawer #id433')) { e.preventDefault(); if (NAV.cur) openCarte433(NAV.cur); return; }
   if (t.closest('#tour433')) { C433.verso = !C433.verso; dessine433(); const b = $('#tour433'); if (b) b.focus(); return; }
   if (t.closest('#part433')) return openPartage433();
   if (t.closest('#ret433')) return openCarte433(C433.id);
@@ -162,8 +162,8 @@ const complet433 = b => !!(b && !b.unknown && b.title && b.author && b.publisher
 ficheApres(function (idOrBook, isNew = false) {
   const b = isNew ? idOrBook : books.find(x => x.id === idOrBook); if (!b) return;
   Object.assign(DIT433, {id: b.id, pret: b.loanTo || '', ok: complet433(b)});
-  const rd = $('#rd327'); if (isNew || b.unknown || !rd || $('#id433')) return;
-  const h = `<button type="button" class="btn s" id="id433">${I('isbn', 'ico i424')} ${e433('Carte d’identité')}</button>`, dl = rd.querySelector('.rd327-info'); if (dl) dl.insertAdjacentHTML('beforebegin', h); else rd.insertAdjacentHTML('beforeend', h);
+  const auteur = $('#dBody .det-top h2+div'); if (isNew || b.unknown || !$('#rd327') || !auteur || $('#id433')) return;
+  auteur.insertAdjacentHTML('afterend', `<button type="button" class="btn" id="id433">${I424('idcard')} <span>${e433('Carte d’identité')}</span></button>`);
 });
 
 /* ---------- 5. Textes de la marque ---------- */
@@ -183,7 +183,16 @@ const but433 = n => n > 1 ? t433('{0} livres, {0} identités. Votre étagère es
 
 /* ---------- 6. Style, aide, visite ---------- */
 (function () { const s = document.createElement('style'); s.id = 'css433'; s.textContent = `
-#id433{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:10px 0;min-height:44px}
+#id433{display:flex;gap:8px;width:100%;max-width:320px;min-height:44px;margin:10px 0;padding:8px 12px;background:linear-gradient(180deg,#e6c796,#d4af7c);color:#0b1f44;font-weight:700;line-height:1.2;box-shadow:0 3px 12px rgba(0,0,0,.35)}
+#id433 .ico{flex:none;width:1.375rem;height:1.375rem;color:#0b1f44}#id433:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (hover:hover){#id433:hover{background:#ecd2a6}}
+#drawer:not(.rd327) #id433{display:none}
+@media (max-width:900px){.det-top.hero29:not(html.c53 *) #id433{margin-left:auto;margin-right:auto}}
+/* résumé long : le livre reste en haut, à côté du titre et de la carte (avant : centré, donc sous le bas de l'écran) */
+html.c53:not(.kid337) .det-top.hero29{align-items:flex-start}
+/* iPhone couché : le livre à gauche, le texte à droite, sinon le titre et la carte sont sous le bas de l'écran */
+@media (max-height:500px) and (orientation:landscape){html:not(.kid337) .det-top.hero29{flex-direction:row;align-items:flex-start;text-align:left;padding:8px 12px;gap:6px}html:not(.kid337) .det-top.hero29 .b3v{transform:scale(.56);margin:-50px -36px}
+html:not(.kid337) .det-top.hero29 .bk78{width:104px}html:not(.kid337) .det-top.hero29 .tap78{font-size:.6875rem;max-width:104px}html:not(.kid337) .det-top.hero29 #id433{margin-left:0}}
 .c433{background:#f8f3e7;color:#13213f;border:2px solid #c9a24b;border-radius:16px;padding:16px;box-shadow:0 6px 20px rgba(0,0,0,.18);margin-bottom:14px}
 .c433 header{all:unset;display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:2px solid #c9a24b;padding-bottom:6px;margin-bottom:12px;color:#7a5720}
 .c433 header b{font-size:.875rem;text-transform:uppercase;letter-spacing:.06em}.c433 header span{font:700 1rem Georgia,serif}
@@ -197,11 +206,11 @@ const but433 = n => n > 1 ? t433('{0} livres, {0} identités. Votre étagère es
 .q433{display:flex;gap:8px;width:100%;min-height:44px;align-items:flex-start;text-align:left;background:none;border:0;border-radius:8px;padding:8px 4px;color:#13213f;font:italic 500 1rem Georgia,serif;cursor:pointer}.q433>span:first-child{color:#946514;font-size:1.25rem;line-height:1}.q433.on{background:#efe4c6}
 #pcarte433 .img304w img{max-height:46vh}#pcarte433 .chk{display:flex;gap:8px;align-items:center;min-height:44px}
 `; document.head.appendChild(s); })();
-if (typeof sujet51 === 'function') sujet51('read', {k433: true, v: ['4.33'], t: 'La carte d’identité d’un livre', s: 'Recto, verso et image à partager',
+if (typeof sujet51 === 'function') sujet51('read', {k433: true, v: ['4.33', '4.56'], t: 'La carte d’identité d’un livre', s: 'Recto, verso et image à partager',
   kw: 'carte identite card recto verso partager image instagram story humeur citation signes particuliers adore dedicace',
   steps: [
-    {x: 'Dans la fiche d’un livre, « Carte d’identité » montre sa carte : où et quand il est né, et ses signes particuliers (dédicace, première édition, relectures).', prep: () => fiche51('#id433'), sel: ['#id433', '#drawer']},
+    {x: 'En haut de la fiche d’un livre, le bouton doré « Carte d’identité » montre sa carte : où et quand il est né, et ses signes particuliers (dédicace, première édition, relectures).', prep: () => fiche51('#id433'), sel: ['#id433', '#drawer']},
     {x: '« Voir le verso » : votre humeur en un mot et vos trois citations préférées. Cinq étoiles, et le livre devient « Adoré ».'},
     {x: '« Partager la carte » prépare une image carrée ou une story. Ni prêt, ni provenance, ni nom de personne n’y figurent, et vous pouvez retirer votre avis.'}]});
 if (typeof visite41 === 'function') visite41(function (S) {
-  const s = S.find(x => x && x.s327); if (s && !s.s433) { s.s433 = true; s.x = (s.x || '') + ' Chaque livre a aussi sa carte d’identité, à ouvrir depuis sa fiche.';   /* texte français entier : c’est la clé de traduction */ } return S; });
+  const s = S.find(x => x && x.s327); if (s && !s.s433) { s.s433 = true; s.x = (s.x || '') + ' Chaque livre a aussi sa carte d’identité : le bouton doré, en haut de sa fiche.';   /* texte français entier : c’est la clé de traduction */ } return S; });
