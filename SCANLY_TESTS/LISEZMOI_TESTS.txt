@@ -32,3 +32,9 @@ V3.10 : lancer TOUS les tests et comparer aux échecs déjà connus :
    Résultat OK = aucun échec nouveau. echecs_connus.json liste les échecs qui existaient déjà
    en V3.08 (à corriger un jour) ; archives/ contient les tests de fonctions remplacées.
    test_storage.js se lance à part avec une ancienne version (lancer_tests.js).
+
+PRÉCISION DES CADRES (obligatoire avant toute modification du détourage)
+node SCANLY_TESTS/test_cadres.js .            mesure gauche, droite, haut, bas et inclinaison de chaque cadre, IA présente puis muette
+PHOTO=v452 (ou v267, v282, v247)              une seule photo réelle ; lancer les quatre en parallèle
+SORTIE=dossier                                enregistre les photos avec leurs cadres : les regarder avant de les montrer
+Lancer aussi test_v244, test_v245, test_v247 et test_v282 (BD fines, perspective, planche du dessus).

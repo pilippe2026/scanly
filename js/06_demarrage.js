@@ -1087,6 +1087,7 @@ JSON : {"regroupements":[{"bandes":[8,9,10],"tranche":10}],"vides":[]}  (listes 
       if (typeof edges415 === 'function') edges415(img, M);   // V4.15 : bords contrôlés d'après la couleur et les écritures
       if (typeof level363 === 'function') level363(M, G, W, H);   // V3.63 : hauts et bas remis d'accord avec les voisins
       M.forEach(s => bas452(s, bands[s.row - 1], H));
+      justes452(img, M);   // V4.52 : hauteur, largeur et inclinaison contrôlées sur la photo en couleur
       dedupe33(M);
       M.forEach(s => { const Qf = s.Q, refined = s.Q0 !== s.Q; const Qo = R63 ? s.Q.map(p => { const q = ap363(R63.Hi, p); return [CL(q[0], 0, W0), CL(q[1], 0, H0)]; }) : s.Q;   // V3.63 : cadre sur la photo d'origine
         const sp = R63 ? warp(img0, Qo) : s.merged || refined ? warp(img, s.Q) : s.sp, xs = Qo.map(p => p[0]), ys = Qo.map(p => p[1]);
