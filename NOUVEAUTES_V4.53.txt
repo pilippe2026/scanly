@@ -1,0 +1,5 @@
+LibraID V4.53 – Encadré « À vérifier » lisible en mode sombre
+
+- Fiche d'un livre à vérifier : l'encadré était crème avec un texte crème et doré. Il est maintenant bleu nuit, texte clair, sur iPhone, iPad, Mac et PC.
+- Même défaut corrigé en mode sombre sur l'étiquette du type (BD, Roman…), l'étagère et le contact choisis, les mots-clés, les figurines des lecteurs et le bouton Supprimer.
+- En mode clair, seule l'étiquette rouge « Non reconnu » est un peu plus foncée.
