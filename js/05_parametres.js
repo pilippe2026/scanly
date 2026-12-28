@@ -126,9 +126,9 @@ function openSettings() {
     <p class="hint">Au-delà du plafond, les traitements en arrière-plan s’arrêtent jusqu’au lendemain (ils n’utilisent que 70 % du plafond du jour) ; une action que vous demandez vous propose de continuer.</p>
     </div>
     <div class="step" style="margin-top:22px">Meubles (ordre des zones de la vue d'ensemble)</div>
-    <div id="pCases">${cases.length ? cases.map((c, i) => `<div style="display:flex;gap:6px;margin-bottom:6px;align-items:center"><button class="btn s sm" data-cup="${c.id}" ${i ? '' : 'disabled'} title="Monter">▲</button><input class="fld" data-cid="${c.id}" value="${esc(c.name)}">
-      <select class="fld" data-cth="${c.id}" style="width:auto;padding:6px" title="Univers du meuble"><option value="" ${c.theme ? '' : 'selected'}>Univers général</option>${themeGroups().map(g => `<optgroup label="${esc(g.name)}">` + g.keys.map(k => `<option value="${k}" ${c.theme === k ? 'selected' : ''}>${THEMES[k].name}</option>`).join('') + '</optgroup>').join('')}</select>
-      <label class="hint" style="white-space:nowrap">Étagères <input class="fld" data-crows="${c.id}" type="number" min="1" max="15" value="${Math.max(c.rows || 3, ...books.filter(b => b.caseId === c.id).map(b => b.row || 1))}" style="width:56px;display:inline-block;padding:5px"></label><span class="hint" style="white-space:nowrap">${books.filter(b => b.caseId === c.id && !b.wish).length} ouvr.</span><button class="btn k sm" data-cdel="${c.id}">✕</button></div>`).join('') : '<p class="hint">Aucun meuble : il sera créé au premier scan.</p>'}</div>
+    <div id="pCases">${cases.length ? cases.map((c, i) => `<div class="row455"><button class="btn s sm" data-cup="${c.id}" ${i ? '' : 'disabled'} title="Monter">▲</button><input class="fld" data-cid="${c.id}" value="${esc(c.name)}" title="Nom du meuble">
+      <select class="fld" data-cth="${c.id}" title="Univers du meuble"><option value="" ${c.theme ? '' : 'selected'}>Univers général</option>${themeGroups().map(g => `<optgroup label="${esc(g.name)}">` + g.keys.map(k => `<option value="${k}" ${c.theme === k ? 'selected' : ''}>${THEMES[k].name}</option>`).join('') + '</optgroup>').join('')}</select>
+      <label class="hint">Étagères <input class="fld" data-crows="${c.id}" type="number" inputmode="numeric" min="1" max="15" value="${Math.max(c.rows || 3, ...books.filter(b => b.caseId === c.id).map(b => b.row || 1))}"></label><span class="hint n455">${books.filter(b => b.caseId === c.id && !b.wish).length} ouvr.</span><button class="btn k sm" data-cdel="${c.id}" title="Supprimer le meuble">✕</button></div>`).join('') : '<p class="hint">Aucun meuble : il sera créé au premier scan.</p>'}</div>
     <button class="btn s" id="pNewCase">＋ Nouveau meuble</button>
     <div class="step" style="margin-top:22px">Synchronisation entre appareils (iPhone, iPad, Mac, PC)</div>
     <p class="hint" style="margin-top:0">Livres, étagères, meubles, infos IA, tranches et photos d'origine sont stockés dans <b>votre dépôt GitHub privé</b> (gratuit) et retrouvés sur vos autres appareils. Procédure de création : fichier INSTALLER_SUR_IPHONE_IPAD_MAC.txt.</p>
@@ -179,13 +179,13 @@ function openSettings() {
     else c.theme = t.value || null;
     await DB.put('cases', c); renderAll(); };
   $('#pCases').onclick = async e => {
-    const up = e.target.closest('[data-cup]'); if (up) { const i = cases.findIndex(c => c.id === up.dataset.cup); if (i > 0) { const a = cases[i - 1], b = cases[i]; [a.createdAt, b.createdAt] = [b.createdAt, a.createdAt]; if (a.createdAt === b.createdAt) b.createdAt -= 1; await DB.putMany('cases', [a, b]); cases.sort((x, y) => x.createdAt - y.createdAt); renderAll(); openSettings(); } return; }
+    const up = e.target.closest('[data-cup]'); if (up) { const i = cases.findIndex(c => c.id === up.dataset.cup); if (i > 0) { const a = cases[i - 1], b = cases[i]; [a.createdAt, b.createdAt] = [b.createdAt, a.createdAt]; if (a.createdAt === b.createdAt) b.createdAt -= 1; await DB.putMany('cases', [a, b]); cases.sort((x, y) => x.createdAt - y.createdAt); renderAll(); reopen455(); } return; }
     const id = e.target.dataset.cdel; if (!id) return; const c = cases.find(x => x.id === id);
     if (!await ask312(`Supprimer le meuble « ${c.name} » ? Ses ouvrages seront conservés en « Non rangés ».`)) return;
     const mv = books.filter(b => b.caseId === id);
     if (mv.length && await ask312(`Supprimer aussi ses ${mv.length} livre(s) (corbeille) ?\nOK = supprimer les livres · Annuler = les garder en « Non rangés »`)) await deleteBooks(mv.map(b => b.id), 'Meuble « ' + c.name + ' »', false);
-    else { mv.forEach(b => b.caseId = null); await DB.putMany('books', mv); } await DB.del('cases', id); cases = cases.filter(x => x.id !== id); renderAll(); openSettings(); };
-  $('#pNewCase').onclick = async () => { const n = prompt('Nom du nouveau meuble :'); if (!n) return; curCase = (await newCase(n)).id; renderAll(); openSettings(); };
+    else { mv.forEach(b => b.caseId = null); await DB.putMany('books', mv); } await DB.del('cases', id); cases = cases.filter(x => x.id !== id); renderAll(); reopen455(); };
+  $('#pNewCase').onclick = async () => { const n = prompt('Nom du nouveau meuble :'); if (!n) return; curCase = (await newCase(n)).id; renderAll(); reopen455(); };
   renderStore25(); $('#pExp').onclick = backupNow; $('#pImp').onclick = openBackup; $('#pCsv').onclick = exportCsv; $('#pImg').onclick = () => openMontrer445(); $('#pPdf').onclick = openValue366;
   $('#pSize363').onclick = e => harmonize363(e.currentTarget);
   $('#pStraight').onclick = e => restraightenMany(books.filter(b => !b.wish), e.currentTarget);

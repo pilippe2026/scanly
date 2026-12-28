@@ -1,0 +1,6 @@
+LibraID V4.55 – Paramètres à l'aise sur iPhone
+
+- Paramètres : le thème touché s'ouvre avec son titre en haut de l'écran. Avant, on se retrouvait en bas et il fallait remonter.
+- Paramètres › Bibliothèque : chaque meuble tient dans la largeur du téléphone. Son nom est de nouveau lisible, et le nombre d'étagères et le bouton de suppression sont visibles.
+- Monter, ajouter ou supprimer un meuble ne renvoie plus en haut des Paramètres.
+- Pièce 3D : l'icône du menu des meubles, en haut à gauche, est dorée comme les autres.
