@@ -34,10 +34,12 @@ async function spineImages49(b) { const p = PREP365.get(b.id); if (p) { PREP365.
 //   V3.70 : souvent déjà prêtes
 async function spineDraw49(b) {
   const out = []; let sp = null, ctx = null;
-  const imp = typeof origImport === 'function' ? origImport(b) : null, full = imp && (imp.hd?.[b.srcRef?.pi ?? 0] || imp.photos?.[b.srcRef?.pi ?? 0]);
+  const net = await nette450(b), seule = (net && !net.Q) || (b.spineQ450 && b.spineQ450 === sig449(b));   // V4.50 : photo d'origine, ou tranche rephotographiée (seule)
+  if (net) sp = net.Q ? await srcToImg(extractQuad(net.im, net.Q, 2000).crop) : net.im;
+  const imp = seule ? null : typeof origImport === 'function' ? origImport(b) : null, full = imp && (imp.hd?.[b.srcRef?.pi ?? 0] || imp.photos?.[b.srcRef?.pi ?? 0]);
   if (full && Array.isArray(b.quad) && b.quad.length === 4) { try {
     const im = await photo365(full, imp.id + '|' + (b.srcRef?.pi ?? 0)), IW = imgW(im), IH = imgH(im), Q = quadPx(b.quad, im);
-    sp = await srcToImg(extractQuad(im, Q, 1600).crop);
+    if (!sp) sp = await srcToImg(extractQuad(im, Q, 1600).crop);
     // contexte : la tranche encadrée en rouge, avec un livre ou deux de chaque côté
     const xs = Q.map(p => p[0]), ys = Q.map(p => p[1]), w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
     const x0 = clamp(Math.min(...xs) - Math.max(4 * w, .25 * h), 0, IW), x1 = clamp(Math.max(...xs) + Math.max(4 * w, .25 * h), 0, IW), y0 = clamp(Math.min(...ys) - .06 * h, 0, IH), y1 = clamp(Math.max(...ys) + .06 * h, 0, IH);

@@ -35,7 +35,7 @@ const BON={lu:'JEANNE MARTIN LE SECRET RIVAGE',titre:'Le Secret Rivage',auteur:'
  if(process.env.PHOTO)await page.screenshot({path:process.env.PHOTO+'_3d.png'});
  await page.evaluate(()=>closeZoom55());
  const l=await until(()=>!!document.querySelector('#dBody #ident49 [data-i49="again"]'),24000);check(l>=0&&l<21500,'aucune réponse : arrêt au bout de 20 s',sec(l));
- const a=await page.evaluate(()=>[...document.querySelectorAll('#ident49 [data-i49]')].map(x=>x.dataset.i49+':'+(x.offsetHeight>=44)).join());check(a==='again:true,titre:true,code:true','Réessayer, Saisir le titre, Scanner le code-barres',a);
+ const a=await page.evaluate(()=>[...document.querySelectorAll('#ident49 [data-i49]')].map(x=>x.dataset.i49+':'+(x.offsetHeight>=44)).join());check(a==='again:true,photo:true,titre:true,code:true','Réessayer, Photographier, Saisir le titre, Scanner le code-barres',a);
  if(process.env.PHOTO)await page.screenshot({path:process.env.PHOTO+'_limite.png'});
  await page.evaluate(()=>document.querySelector('#ident49 [data-i49="titre"]').click());check(await page.evaluate(()=>document.activeElement&&document.activeElement.id==='eTitle'),'Saisir le titre : curseur dans la case');
  /* Arrêter : effet immédiat, la réponse tardive n'écrit rien */

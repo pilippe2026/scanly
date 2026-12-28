@@ -66,7 +66,7 @@ function openShelfUpdate34(caseId) {
     <div class="btns"><button class="btn p" id="u34Go" disabled>Comparer avec ma bibliothèque</button></div>
     <p id="sMsg" class="hint" aria-live="polite"></p><div id="u34Res"></div></div>`, 'sm');
   const add = async e => { const fs = [...(e.target.files || [])]; e.target.value = '';
-    for (const f of fs) { const u = URL.createObjectURL(f); try { const im = await srcToImg(u); UPD34.shots.push(resize(im, 2560, .9)); } catch (er) { toast('Photo illisible : ' + f.name); } finally { URL.revokeObjectURL(u); } }
+    for (const f of fs) { const u = URL.createObjectURL(f); try { const im = await srcToImg(u), d = resize(im, 2560, .9); orig450(d, f); UPD34.shots.push(d); } catch (er) { toast('Photo illisible : ' + f.name); } finally { URL.revokeObjectURL(u); } }
     UPD34.shots = UPD34.shots.slice(0, 4); shots34(); };
   $('#u34Cam').onchange = add; $('#u34File').onchange = add; $('#u34Go').onclick = analyse34;
 }
@@ -177,7 +177,7 @@ async function apply34() {
   made.forEach(b => { b.orig = {caseId, row: b.row, position: b.position}; });
   const kc = cases.find(c => c.id === caseId), maxRow = Math.max(...R.rows); if (kc && (kc.rows || 3) < maxRow) { kc.rows = maxRow; await DB.put('cases', kc); }
   if (made.length) { await DB.put('imports', imp); imports.push(imp); books.push(...made); }
-  await DB.putMany('books', [...changed]);
+  await DB.putMany('books', [...changed]); garde450(newSel.map(d => ({b: d.made, shot: UPD34.shots[d.shot]})));   // V4.50
   const comp = $('#u34Comp')?.checked;
   closeModal(); setView('lib'); curCase = caseId; localStorage.setItem('scanly_case', curCase); renderRoom(true); renderAll();
   const nMv = order ? R.moved.length : 0;

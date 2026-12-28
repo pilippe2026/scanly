@@ -27,11 +27,12 @@ function box449(html) {
 }
 /* pas de lecture sûre : il y a toujours une suite */
 function suite449(b, html, plus) {
-  const box = box449(`${html}<div class="fiche-tools20">${plus}<button type="button" class="btn s sm" data-i49="titre">${esc(t449('Saisir le titre'))}</button><button type="button" class="btn s sm" data-i49="code">${esc(t449('Scanner le code-barres'))}</button></div>`);
+  const box = box449(`${html}<div class="fiche-tools20">${plus}<button type="button" class="btn s sm" data-i49="photo">${esc(t449('Photographier la tranche'))}</button><button type="button" class="btn s sm" data-i49="titre">${esc(t449('Saisir le titre'))}</button><button type="button" class="btn s sm" data-i49="code">${esc(t449('Scanner le code-barres'))}</button></div>`);
   box.onclick = ev => { const k = ev.target.closest('[data-i49]'), q = k && k.dataset.i49; if (!q) return;
     if (q === 'again') { const x = $('#dBody #bIdent'); if (x) x.click(); return; }
     if (Z55.open) closeZoom55();
     if (q === 'titre') { const d = $('#drawer'); if (d.classList.contains('rd327')) edit327(false); const t = $('#dBody #eTitle'); if (t) { t.scrollIntoView({block: 'center'}); t.focus(); } }
+    if (q === 'photo') { prepareToolBook().then(ok => { if (ok) openSpine321(b); }); }
     if (q === 'code') { const x = $('#dBody #bScanIsbn'); if (x) x.click(); } };
   return box;
 }
