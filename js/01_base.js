@@ -279,11 +279,14 @@ function tip326(m, ms = 6000, key = '', {si = null, act = null, vu = null} = {})
 function actTip443([label, go], tip) {
   const t = $('#toast'), b = document.createElement('button'); b.type = 'button'; b.className = 'act443'; b.tip = tip; b.textContent = T28(label);
   b.onclick = () => { t.classList.remove('on'); go(); }; t.appendChild(b);
+  const iv = setInterval(() => { if (!b.isConnected || !t.classList.contains('on')) return clearInterval(iv); if (busy326()) { clearInterval(iv); cede454(t, b); } }, 200);   // V4.54 : une fiche ou une fenêtre s'ouvre
 }
+/* V4.54 : le rappel laisse la place (avant : seulement devant un menu ; il couvrait les boutons d'« Ajuster le détourage » sur iPhone) et revient quand l'écran est libre */
+function cede454(t, b) { t.classList.remove('on'); clearTimeout(t._t); if (b.tip) { MSG326.tips.unshift(b.tip); MSG326.gap = 0; setTimeout(pump326, 300); } }
 /* un menu s'ouvre (Outils, Vue…) : le message lui laisse la place, et revient quand l'écran est libre */
 document.addEventListener('click', e => {
   const t = $('#toast'), b = t && t.classList.contains('on') && t.querySelector('.act443'); if (!b || !e.target.closest || !e.target.closest('.ddt')) return;
-  t.classList.remove('on'); clearTimeout(t._t); if (b.tip) { MSG326.tips.unshift(b.tip); MSG326.gap = 0; setTimeout(pump326, 300); }
+  cede454(t, b);
 }, true);
 /* V4.48 : rappel de sauvegarde, une fois par jour au plus et jamais en mode enfant (avant : à chaque ouverture, quatre lignes sur le meuble) */
 function rappel443() {

@@ -4,3 +4,4 @@ LibraID V4.54 – Quota IA du jour reconnu
 - Un modèle épuisé n'est plus demandé. Un modèle plus léger prend le relais, et les lectures en arrière-plan attendent la recharge.
 - Les livres écartés de la reconnaissance automatique à cause du quota reviennent dans la file.
 - Analyse d'une photo d'étagère : la raison d'un échec reste affichée.
+- iPhone : le rappel « Gardez une copie de vos livres » ne couvre plus les boutons d'une fiche ou d'« Ajuster le détourage ».

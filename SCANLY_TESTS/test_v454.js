@@ -24,6 +24,8 @@ const {start,check,failures}=require('./harness');const path=require('path');con
   return {T:T.join(),file:AUTO84.q.length,ecartes:books.filter(b=>b.ai84&&b.id!=='f1').length,n:books.reduce((s,b)=>s+(b.ai84n||0),0),pause:+localStorage.getItem(AUTO84.pauseKey)===IA.quotaFin()};});
  check(q.T==='f0,f2,f3,f4,f5','livre écarté à cause du quota : de retour dans la file ; tranche illisible : non',q.T);
  check(q.pause&&q.file===5&&!q.ecartes&&!q.n&&!hits.length,'file en pause jusqu’à la recharge, aucun livre perdu, aucune demande',JSON.stringify(q)+' '+hits.length);
+ /* rappel avec bouton : il s'efface devant une fiche, puis revient */
+ const g=await page.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),on=()=>!!document.querySelector('#toast.on .act443');const at=async(f,ms)=>{const t=Date.now();while(!f()&&Date.now()-t<ms)await w(50);return f();};$('#toast').classList.remove('on');MSG326.tips.length=0;MSG326.gap=0;tip326('Essai de rappel',8000,'',{act:['Enregistrer',()=>{}]});const a=await at(on,8000);openBook('f2');const b=await at(()=>!on(),1500);closeDrawer();return {a,b,c:await at(on,8000)};});check(g.a&&g.b&&g.c,'le rappel s’efface devant une fiche et revient ensuite',JSON.stringify(g));
  /* autre clé : autre quota ; réussite : le modèle redevient disponible */
  vides=/^$/;hits=[];await page.evaluate(()=>localStorage.setItem('scanly_key','k2'));r=await ask('etagere');check(hits.join()==='gemini-3.8-flash'&&r.ok,'nouvelle clé : le modèle principal est redemandé',hits.join());
  /* limite à la minute : ce n'est pas le quota du jour */
