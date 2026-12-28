@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '4.55';
+const VERSION = '4.56';
 /* V3.61 : journal des erreurs, gardé sur cet appareil seulement (jamais envoyé ni synchronisé), lu dans Paramètres › Aide et à propos
    (js/112_v361.js). Placé ici pour noter aussi les erreurs du démarrage. Les clés et jetons sont masqués avant d'être écrits. */
 const LOG361 = {KEY: 'scanly_journal361', MAX: 60, list: null, busy: false,
@@ -74,6 +74,7 @@ const MODELS = ['gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite','g
 
 /* ---------- Icônes au trait (charte : bleu nuit / or / crème) ---------- */
 const PATHS = {
+  idcard: '<rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><circle cx="8.5" cy="10.5" r="2"/><path d="M5.5 16c.4-1.8 1.5-2.6 3-2.6s2.6.8 3 2.6M14.5 10h4M14.5 14h4"/>',
   salon: '<path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3"/><path d="M3 12a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3z"/><path d="M6 17v2M18 17v2"/>',
   futur: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><circle cx="12" cy="12" r="3"/>',
   palais: '<path d="M3 18h18M4 18L3 8l5 4 4-7 4 7 5-4-1 10"/>',

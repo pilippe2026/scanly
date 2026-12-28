@@ -1,0 +1,6 @@
+LibraID V4.56 – La carte d'identité au premier plan
+
+- Fiche d'un livre : « Carte d'identité » est maintenant un bouton doré tout en haut, juste sous le titre et l'auteur. On le voit sans faire défiler. Avant, il était plus bas, au milieu de « Ma lecture ».
+- Il n'y a qu'un seul bouton : l'ancien a disparu. Il a sa propre icône, une carte, au lieu du code-barres.
+- iPhone couché : le livre passe à gauche et le texte à droite. Le titre et la carte se voient dès l'ouverture de la fiche.
+- L'aide et la visite guidée indiquent le nouvel emplacement.
