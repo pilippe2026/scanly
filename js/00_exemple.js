@@ -9,7 +9,7 @@
    supprimées au rechargement. Application fermée pendant l'exemple : le ménage se fait à une ouverture suivante (24 h). */
 var EXEMPLE444=(function(){
 var FLAG='libraid_exemple',FIN='libraid_exemple_fin',PL='ex444:',PS='ex444s:',SUF='__exemple',DATE='scanly_exemple444';
-var BASES=['scanly','SCANLY_SafetyPoints','SCANLY_Undo70','SCANIBOOK_Thumbs98'];
+var BASES=['scanly','SCANLY_SafetyPoints','SCANLY_Undo70','SCANIBOOK_Thumbs98','LIBRAID_Tranches450'];
 /* réglages de confort et protections de l'appareil, recopiés à l'entrée (lecture seule) */
 var REPRIS=['scanly_language','scanly_txt336','scanly_hc336','scanly_perf52','scanly_slow52','scanly_age340','scanly_consent340','scanly_mode337','scanly_pin337','scanly_rec342'];
 var X={on:false,reel:false,entrer:function(){},sortir:function(){}},L,S,P,get,set,rem;

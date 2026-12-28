@@ -1,0 +1,8 @@
+LibraID V4.50 – Les titres sont lus sur la photo d'origine
+
+- Avant, la photo d'étagère était réduite, puis chaque tranche rétrécie avant d'être envoyée à l'IA : le titre d'un livre fin
+  devenait illisible. LibraID découpe maintenant les tranches dans la photo d'origine, au scan comme à la relecture.
+- Livre non reconnu ou incertain : sa zone de la photo d'origine est gardée sur l'appareil jusqu'à son identification.
+- « Photographier la tranche » est proposé pour tout livre à identifier. La nouvelle photo est lue aussitôt ; avant, l'IA relisait
+  l'ancienne.
+- Photos déjà scannées : la version réduite est la seule gardée. Rephotographiez la tranche si elle reste illisible.

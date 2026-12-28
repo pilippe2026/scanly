@@ -65,7 +65,7 @@ async function burst() {
   cd.style.display = 'none'; $('#sMerge').checked = true; toast('4 photos prises : elles seront assemblées en un seul meuble');
 }
 async function addFiles(fl) { for (const f of [...fl]) { if (!f.type.startsWith('image/')) continue;
-  try { const url = URL.createObjectURL(f); const img = await srcToImg(url); addShot(resize(img, 2560, .9)); URL.revokeObjectURL(url); } catch (e) { toast(f.name + ' : format non lu (convertis en JPG)'); } } }
+  try { const url = URL.createObjectURL(f); const img = await srcToImg(url), d = resize(img, 2560, .9); orig450(d, f); addShot(d); URL.revokeObjectURL(url); } catch (e) { toast(f.name + ' : format non lu (convertis en JPG)'); } } }
 $('#fileIn').onchange = e => { if (!$('#modal').classList.contains('on') || !$('#thumbs')) openScan(); addFiles(e.target.files); e.target.value = ''; };
 function addShot(d) { shots.push(d); renderShots(); }
 function renderShots() {
@@ -281,6 +281,7 @@ async function addDetected() {
   const imp = {id: 'imp_' + uid(), date: new Date().toISOString(), caseId: dest, count: sel.length, photos: [], hd: []}, piOf = {};
   for (const si of [...new Set(sel.map(d => d._shot))].filter(v => shots[v])) { const im = await srcToImg(shots[si]); piOf[si] = imp.hd.length; imp.photos.push(resize(im, 900, .6)); imp.hd.push(resize(im, 2200, .85)); }
   sel.forEach(d => { if (d.quad && piOf[d._shot] != null) d.srcRef = {imp: imp.id, pi: piOf[d._shot]}; });
+  const shot450 = new Map(sel.map(d => [d, shots[d._shot]]));
   const rows = new Map(); sel.forEach(d => { const r = d.row; if (!rows.has(r)) rows.set(r, []); rows.get(r).push(d); });
   rows.forEach((L, r) => { const base = nextPos(dest, r) - 1; L.sort((a, b) => (a.position || 999) - (b.position || 999)).forEach((d, i) => { d.row = r; d.position = base + i + 1; }); });
   sel.forEach((d, i) => { d.title = String(d.title || '').trim(); d.unknown = !d.title; ['_sel', '_dup', '_shot', '_box', '_alts', 'added48', '_prow', '_rowMan'].forEach(k => delete d[k]);
@@ -288,7 +289,7 @@ async function addDetected() {
   await DB.put('imports', imp); imports.push(imp);
   pushUndo(T28('Ajout de livres scannés') + ` (${sel.length})`);   // V2.48 : ↶ retire les livres ajoutés (voir V2.35)
   if ($('#rGap71')?.checked && typeof gapBeforeAdd71 === 'function') await gapBeforeAdd71(dest, [...rows.keys()]); // V2.71 : espace avant les nouveaux livres (↶ l'enlève aussi)
-  await DB.putMany('books', sel); books.push(...sel);
+  await DB.putMany('books', sel); books.push(...sel); garde450(sel.map(b => ({b, shot: shot450.get(b)})));   // V4.50
   { const u = UNDO.stack[UNDO.stack.length - 1]; if (u) { u.added = sel.map(d => d.id); persistUndo(); } }
   closeModal(); setView('lib'); curCase = dest; localStorage.setItem('scanly_case', curCase); renderRoom(true); renderAll();
   sel.forEach((d, i) => { const el = $(`#unit .book[data-id="${d.id}"]`); if (el) { el.style.animationDelay = (i * 30) + 'ms'; el.classList.add('new'); } });

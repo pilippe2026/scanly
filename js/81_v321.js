@@ -124,10 +124,11 @@ function openSpine321(b) {
   const start = src => openRectCrop({src, b, kind: 'back', title: t321('Rogner la tranche') + ' – ' + dispTitle(b), label: t321('Enregistrer la tranche'), onApply: async result => {
     let im = await srcToImg(result.src);
     if ((im.naturalWidth || im.width) > (im.naturalHeight || im.height)) { const c = document.createElement('canvas'); c.width = im.naturalHeight; c.height = im.naturalWidth; const x = c.getContext('2d'); x.translate(c.width, 0); x.rotate(Math.PI / 2); x.drawImage(im, 0, 0); im = await srcToImg(c.toDataURL('image/jpeg', .92)); }
-    b.spineImg = resize(im, typeof SPINE_H !== 'undefined' ? SPINE_H : 720, .88); delete b.spineGen321; b.spinePhoto321 = Date.now();
+    b.spineImg = resize(im, typeof SPINE_H !== 'undefined' ? SPINE_H : 720, .88); delete b.spineGen321; b.spinePhoto321 = Date.now(); await photo450(b, im);
     try { const c = document.createElement('canvas'); c.width = 8; c.height = 32; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 8, 32); const d = x.getImageData(0, 0, 8, 32).data; let r = 0, g = 0, bl = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; bl += d[i + 2]; } const n = d.length / 4; b.color = '#' + [r, g, bl].map(v => Math.round(v / n).toString(16).padStart(2, '0')).join(''); } catch (e) {}
     if (books.some(o => o.id === b.id)) await saveBook(b);
     closeModal(); renderAll(); openBook(b.id, false, true); toast(t321('Tranche enregistrée'));
+    if ((b.unknown || !b.title) && IA.ready() && $('#dBody #bIdent')) $('#dBody #bIdent').click();   // V4.50 : la nouvelle photo est lue aussitôt
   }});
   const pick = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const u = URL.createObjectURL(f);
     try { const im = await srcToImg(u); const c = document.createElement('canvas'), k = Math.min(1, 3200 / Math.max(imgW(im), imgH(im))); c.width = Math.round(imgW(im) * k); c.height = Math.round(imgH(im) * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); await start(c.toDataURL('image/jpeg', .94)); }
