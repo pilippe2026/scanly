@@ -115,7 +115,7 @@ async function analyze() {
   const batches = merge ? [shots.map((_, i) => i).slice(0, 8)] : shots.map((_, i) => [i]);
   stopCam(); $('#shoot').style.display = 'none'; $('#burstBtn').style.display = 'none'; $('#camoff').style.display = 'flex';
   $('#sGo').disabled = true; $('#sProg').style.display = 'block'; detected = []; const tScan = performance.now(); PERF.reset();
-  let rowOff = 0; debut451();
+  let rowOff = 0, souci = ''; debut451();
   for (let bi = 0; bi < batches.length; bi++) {
     const batch = batches[bi];
     $('#sMsg').innerHTML = `<span class="spin"></span> Lecture des tranches – ${merge ? `assemblage de ${batch.length} photos` : `photo ${bi + 1}/${batches.length}`}…`; $('#sProg i').style.width = (bi / batches.length * 100) + '%';
@@ -142,7 +142,7 @@ async function analyze() {
       }
       Object.values(SZ).forEach(sizes363);
       if (!merge) rowOff = 0; // chaque photo garde ses propres étagères (modifiable dans le tableau)
-    } catch (e) { toast((merge ? 'Assemblage' : 'Photo ' + (bi + 1)) + ' : ' + e.message, 5000); }
+    } catch (e) { toast((merge ? 'Assemblage' : 'Photo ' + (bi + 1)) + ' : ' + e.message, 5000); souci = e.message; if (/journalier/.test(souci)) break; }   // V4.54 : quota du jour épuisé, inutile d'envoyer les photos suivantes
   }
   fin451();
   detected.sort((a, b) => a._shot - b._shot || a.row - b.row || a.position - b.position);
@@ -151,6 +151,7 @@ async function analyze() {
   $('#sProg').style.display = 'none'; $('#sGo').disabled = false;
   { const T = window.SCAN_T; if (T && T.steps.length) { const L = T.steps[T.steps.length - 1]; if (L.ms == null) L.ms = performance.now() - L.t; } }
   $('#sMsg').textContent = `Mode ${scanMode() === 'fast' ? 'rapide' : 'précis'} · ${PERF.aiCalls} appel(s) IA · durée ${fmtDur(performance.now() - tScan)}${window.SCAN_T && window.SCAN_T.steps.length ? ' (' + window.SCAN_T.steps.filter(x => x.ms > 500).map(x => x.k.replace(/^lecture d'ensemble$/, 'ensemble').replace(/^regroupement des morceaux.*$/, 'regroupement').replace(/^lecture des tranches$/, 'lecture').replace(/^découpage des tranches$/, 'découpage') + ' ' + fmtDur(x.ms)).join(', ') + ')' : ''}${PERF.waitMs > 2000 ? ` (dont ${fmtDur(PERF.waitMs)} d'attente quota)` : ''}${unk ? ` · ${unk} livre(s) non reconnu(s), ajouté(s) avec des champs vides` : ''}`;
+  if (souci && !detected.length) $('#sMsg').textContent = souci;   // la raison reste à l'écran
   renderReview(true); reviewAhead365();   // V3.70 : fiches et couvertures cherchées pendant la vérification
 }
 function rebindScan() {

@@ -149,6 +149,32 @@ IA.gate = async task => {
   localStorage.setItem('scanly_ia_capok', day328());
 };
 
+/* ---------- V4.54 : quota du jour épuisé chez Google ----------
+   Google ne l'écrit pas dans le message (« You exceeded your current quota ») mais dans les détails (quotaId …PerDay…) : LibraID le prenait
+   pour une limite à la minute et redemandait sans fin. Chaque modèle a son propre quota ; tous se rechargent à minuit, heure du Pacifique.
+   Un modèle épuisé n'est plus demandé : les autres prennent le relais ; s'il n'en reste aucun, le fond attend la recharge sans rien envoyer.
+   Une action de l'utilisateur redonne sa chance à un modèle au bout d'une heure (clé changée de formule), ou tout de suite s'il n'en reste aucun. */
+const QUOTA454 = 'scanly_ia_quota454';
+IA.recharge = (now = Date.now()) => {
+  try { const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone: 'America/Los_Angeles', hourCycle: 'h23', hour: 'numeric', minute: 'numeric', second: 'numeric'}).formatToParts(now).map(x => [x.type, +x.value]));
+    return now + (86400 - (p.hour % 24) * 3600 - p.minute * 60 - p.second + 120) * 1000; }
+  catch (e) { return now + 6 * 36e5; }
+};
+const cle454 = () => hash328([], (localStorage.getItem('scanly_key') || '').trim() + IA.relay());   // autre clé = autre quota (la clé elle-même n'est pas recopiée)
+IA.quotas = () => { try { const q = JSON.parse(localStorage.getItem(QUOTA454) || '{}'); return q && q.cle === cle454() && q.m ? q.m : {}; } catch (e) { return {}; } };
+const nomQ454 = (model, web) => model + (web ? '|web' : '');
+IA.epuise = (model, task, web) => { const Q = IA.quotas(), now = Date.now();
+  return [Q[model], web && Q[nomQ454(model, 1)]].some(x => x && now < (IA.isBg(task) ? x.fin : Math.min(x.fin, x.at + 36e5))); };
+IA.quotaFin = () => Math.max(0, ...Object.values(IA.quotas()).map(x => x.fin).filter(t => t > Date.now()));
+IA.quotaDit = () => { const h = new Date(IA.quotaFin() || IA.recharge()); return `Quota IA journalier de Google atteint : il se recharge à ${String(h.getHours()).padStart(2, '0')}:${String(h.getMinutes() < 5 ? 0 : h.getMinutes()).padStart(2, '0')}`; };
+IA.noteQuota = (model, web, det) => {
+  const m = IA.quotas(), n = nomQ454(model, web && !/generate_content/.test(det)), neuf = !(m[n] && m[n].fin > Date.now()); m[n] = {at: Date.now(), fin: IA.recharge()};
+  try { localStorage.setItem(QUOTA454, JSON.stringify({cle: cle454(), m})); } catch (e) {}
+  if (neuf && n === IA.mainModel() && typeof toast === 'function') toast(IA.quotaDit() + '. D’ici là, un modèle plus léger prend le relais tant qu’il le peut.', 8000);
+};
+IA.quotaOk = (model, web) => { const m = IA.quotas(); if (!m[model] && !m[nomQ454(model, 1)]) return; delete m[model]; if (web) delete m[nomQ454(model, 1)];
+  try { localStorage.setItem(QUOTA454, JSON.stringify({cle: cle454(), m})); } catch (e) {} };
+
 /* ---------- Gemini ---------- */
 IA.gemBase = () => IA.relay() ? IA.relay() + '/gemini' : 'https://generativelanguage.googleapis.com/v1beta';
 IA.headers = extra => { const h = {'Content-Type': 'application/json', ...(extra || {})}; const t = localStorage.getItem('scanly_ia_relay_token');
@@ -167,7 +193,8 @@ async function gemCall328(model, req, task) {
   const d = await r.json().catch(() => ({})); PERF.aiCalls++; PERF.aiMs += performance.now() - t0;
   const msg = (d.error && d.error.message) || '';
   if (r.status === 429 || r.status >= 500) {
-    if (r.status === 429 && /per ?day|PerDay|daily/i.test(msg)) return {next: true, err: 'Quota gratuit journalier atteint pour ' + model};
+    const vio = (d.error && d.error.details || []).flatMap(x => x.violations || []).filter(v => /per ?day/i.test(v.quotaId || ''));
+    if (r.status === 429 && (vio.length || /per ?day|daily/i.test(msg))) { IA.noteQuota(model, !!req.web, vio.map(v => v.quotaMetric || '').join() || 'generate_content'); return {next: true, epuise: true, err: 'Quota gratuit journalier atteint pour ' + model}; }
     const ri = (d.error && d.error.details || []).find(x => String(x['@type'] || '').includes('RetryInfo'));
     return {wait: Math.min(60000, ri ? parseFloat(ri.retryDelay) * 1000 + 500 : 3000), err: r.status === 429 ? 'Quota gratuit atteint, réessayez dans une minute.' : 'Service IA momentanément indisponible.'};
   }
@@ -175,6 +202,7 @@ async function gemCall328(model, req, task) {
   if (r.status === 400 && req.web && body.tools.length > 1) { req.tools = [{google_search: {}}]; return {again: true}; }
   if (r.status === 404 || (r.status === 400 && /model/i.test(msg) && !/API key/i.test(msg))) return {next: true, dead: true, err: msg || model};
   if (!r.ok) throw new Error(msg || ('Erreur IA ' + r.status));
+  IA.quotaOk(model, !!req.web);
   const um = d.usageMetadata || {}, c = (d.candidates || [])[0] || {};
   IA.record(task, model, um.promptTokenCount || 0, (um.candidatesTokenCount || 0) + (um.thoughtsTokenCount || 0), req.web ? 1 : 0);
   const txt = ((c.content && c.content.parts) || []).filter(p => p.text && !p.thought).map(p => p.text).join('');
@@ -279,22 +307,26 @@ IA.run = async function (task, req) {
   const first = req.model || IA.modelFor(task); IA.pin();
   let chain = req.model ? [first] : [first, ...IA.fallbacks(first)];
   if (req.vite && !req.model) { const e = IA.second(); chain = chain.filter((m, i) => !i || (m !== e && fam328(m) !== 'eco')); }   // le second modèle (léger) est déjà interrogé à côté
+  const web = !!req.web, vide = m => prov === 'gemini' && IA.epuise(m, task, web), reste = chain.filter(m => !vide(m));   // V4.54
+  if (!reste.length && IA.isBg(task)) throw new Error(IA.quotaDit());
+  chain = reste.length ? reste : [first];   // tout est épuisé, demande de l'utilisateur : un seul essai
   const vite = !!req.vite, tour = chain.length; if (vite) chain = [...chain, ...chain];   // V4.49 : un modèle saturé n'est pas redemandé 4 fois, on passe au suivant ; deux tours au plus
   let pause = 0;
-  let last = '';
+  let last = '', quota = 0, autre = 0;
   const end = req.limit ? Date.now() + req.limit : Infinity, slow = () => new Error(last || T28('L\'IA met trop de temps à répondre'));   // V3.71 : durée totale, essais et pauses compris
   for (let mi = 0; mi < chain.length; mi++) {
-    const model = chain[mi]; if (vite && mi >= tour && dead328(model)) continue;
+    const model = chain[mi]; if ((vite && mi >= tour && dead328(model)) || (mi && vide(model))) continue;
     if (vite && mi === tour) { if (Date.now() + pause >= end) throw slow(); await sleep(Math.max(1000, pause)); }
     for (let a = 0; a < 4; a++) {
       if (Date.now() >= end - 500 || (req.mort && req.mort())) throw slow();   // mort : l'autre modèle a déjà répondu
       if (req.limit) R.timeout = Math.min(req.timeout || 150000, end - Date.now());   // même objet R : l'appel y note l'outil web refusé (R.tools)
       const res = await call(model, R, task);
       if (res.again) { a--; continue; }
+      if (res.epuise) quota++; else if (!res.txt) autre++;
       if (res.retry) { last = res.err; if (req.lent) req.lent(); if (vite) break; continue; }
       if (res.wait) { last = res.err; if (req.lent) req.lent(); if (vite) { pause = Math.max(pause, res.wait); break; } if (Date.now() + res.wait >= end) throw slow(); if (res.wait > 4000) toast(`${T28('Limite de débit de l’IA : pause de')} ${Math.round(res.wait / 1000)} s…`, Math.min(res.wait, 8000)); PERF.waitMs += res.wait; await sleep(res.wait); continue; }
       if (res.next) { last = res.err; if (req.lent) req.lent(); if (res.dead && typeof markDead81 === 'function') markDead81(model, res.err); break; }
-      if (mi > 0 && !req.model && model !== first) IA.switched(first, model, last);
+      if (mi > 0 && !req.model && model !== first && !IA.epuise(first, task, web)) IA.switched(first, model, last);
       if (!res.txt) throw new Error('Réponse IA vide');
       if (req.web) { let o = {}; try { o = parseJSON(res.txt); } catch (e) { throw new Error('Réponse IA illisible'); }
         return {o: o && typeof o === 'object' && !Array.isArray(o) ? o : {}, src: [...new Set(res.src || [])].slice(0, 5)}; }
@@ -302,7 +334,7 @@ IA.run = async function (task, req) {
     }
     if (/journalier|clé|key/i.test(last) && IA.provider() === 'claude') break;
   }
-  throw new Error(last || 'IA indisponible');
+  throw new Error(quota && !autre ? IA.quotaDit() : last || 'IA indisponible');
 };
 /* passage à un autre modèle : toujours dit, jamais vers un modèle plus cher */
 IA.switched = (from, to, why) => {

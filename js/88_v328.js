@@ -126,12 +126,13 @@ if (typeof themes51 === 'function') {
       old.steps = [{x: 'Paramètres › Intelligence artificielle : choisissez le fournisseur (Google Gemini pendant la bêta, ou Claude), puis collez la clé et « Tester la connexion ». Mode « Serveur relais » : la clé reste sur votre serveur, l’application n’en a pas besoin.', prep: set328('#pProv328'), sel: ['#pProv328', '#pKey']}];
       old.v = [...new Set([...(old.v || []), '3.28'])]; }
     const th = T.find(t => (t.topics || []).includes(old)) || T.find(t => t.k === 'add') || T[0];
-    if (!all.some(p => p.k328c)) th.topics.unshift({k328c: true, v: ['3.28'], t: 'Consommation de l’IA et plafonds', s: 'Appels, coût estimé, limite par jour et par mois',
+    if (!all.some(p => p.k328c)) th.topics.unshift({k328c: true, v: ['3.28', '4.54'], t: 'Consommation de l’IA et plafonds', s: 'Appels, coût estimé, limite par jour et par mois',
       kw: 'ia consommation cout prix plafond limite quota appels jetons tokens econome gemini claude modele leger fond',
       steps: [
         {x: 'Paramètres › Intelligence artificielle › Consommation : nombre d’appels à l’IA aujourd’hui et ce mois-ci, jetons, recherches web et coût estimé, détaillés par usage (tranches, codes-barres, recherche web…).', prep: set328('#pUse328'), sel: ['#pUse328', '#pKey']},
         {x: 'Plafonds : appels par jour et coût par mois. Au-delà, les traitements en arrière-plan (tranches reconnues en fond, dos, résumés) s’arrêtent jusqu’au lendemain ; une action que vous demandez vous propose de continuer. 0 = sans plafond.', sel: ['#pCapD328', '#pUse328']},
-        {x: 'LibraID économise l’IA : modèle léger pour les tâches simples, code-barres lu d’abord par l’appareil, tranches reconnues en fond par lots de 4 en une seule demande, une seule recherche web par livre (couverture, dos, ISBN et fiche ensemble), et le modèle choisi ne change jamais tout seul pour un modèle plus cher.', sel: ['#pModel', '#pUse328']}]});
+        {x: 'LibraID économise l’IA : modèle léger pour les tâches simples, code-barres lu d’abord par l’appareil, tranches reconnues en fond par lots de 4 en une seule demande, une seule recherche web par livre (couverture, dos, ISBN et fiche ensemble), et le modèle choisi ne change jamais tout seul pour un modèle plus cher.', sel: ['#pModel', '#pUse328']},
+        {x: 'Quota gratuit de Google : il est compté par modèle et par jour, et se recharge vers 9 h, heure de Paris. Quand le modèle principal est épuisé, un modèle plus léger prend le relais. Quand tout est épuisé, LibraID donne l’heure de la recharge et les lectures en arrière-plan attendent ; le code-barres, l’ISBN et la saisie à la main marchent toujours.', sel: ['#pUse328']}]});
     return T;
   });
 }
