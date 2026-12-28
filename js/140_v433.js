@@ -46,7 +46,7 @@ function recto433(d) {
   const b = d.b;
   return `<div class="r433"><span class="cv433">${coverHTML(b)}</span><div class="tx433"><h4 data-no-i18n>${esc(dispTitle(b))}</h4>${b.author ? `<p data-no-i18n>${esc(b.author)}</p>` : ''}<span class="st433">${esc(d.statut)}</span></div></div>
     ${d.ne ? `<p class="ne433" data-no-i18n>${esc(d.ne)}</p>` : ''}
-    <dl>${rang433('Signes particuliers', d.signes ? esc(d.signes) : e433('Aucun pour l’instant'))}${rang433('ISBN', esc(b.isbn || ''))}</dl>`;
+    <dl>${rang433('Signes particuliers', esc(d.signes || ''))}${rang433('ISBN', esc(b.isbn || ''))}</dl>`;
 }
 function verso433(d, livre) {
   const b = d.b, j = ms => ms ? esc(fmt327(new Date(ms).toLocaleDateString('sv-SE'))) : '', E = b.ed338 || {};
@@ -95,8 +95,8 @@ async function dessin433(livre, {story, avis}) {
     if (d.ne) y = texte(d.ne, X, y, L, 3, `italic 500 32px ${S}`, 40, '#13213f') + 14;
     if (!b.wish) { x.font = `700 28px ${F}`; const w = x.measureText(d.statut).width + 44; x.fillStyle = '#13213f'; rr340(x, X, y - 24, w, 50, 25); x.fill(); x.fillStyle = '#ffd75a'; x.fillText(d.statut, X + 22, y + 11); }
     y = top + Math.max(hh, story ? 560 : 380) + (story ? 76 : 54); const LL = cw - 120, bas = cy + ch - 60;
-    x.fillStyle = '#8f6829'; x.font = `700 26px ${F}`; x.fillText(t433('Signes particuliers').toUpperCase(), cx + 60, y); y += story ? 52 : 42;
-    y = texte(d.signes || t433('Aucun pour l’instant'), cx + 60, y, LL, story ? 3 : 1, `600 ${story ? 42 : 34}px ${S}`, story ? 54 : 44, '#13213f') + (story ? 34 : 14);
+    if (d.signes) { x.fillStyle = '#8f6829'; x.font = `700 26px ${F}`; x.fillText(t433('Signes particuliers').toUpperCase(), cx + 60, y); y += story ? 52 : 42;
+    y = texte(d.signes, cx + 60, y, LL, story ? 3 : 1, `600 ${story ? 42 : 34}px ${S}`, story ? 54 : 44, '#13213f') + (story ? 34 : 14); } // V4.48 : pas de ligne vide
     if (avis && !b.wish) {
       if (d.note || d.humeur) { let X2 = cx + 60; x.font = `400 44px ${F}`;
         if (d.note) { x.fillStyle = '#b07d22'; const s = '★'.repeat(d.note); x.fillText(s, X2, y + 14); X2 += x.measureText(s).width + 24; }

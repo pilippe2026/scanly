@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '4.47';
+const VERSION = '4.48';
 /* V3.61 : journal des erreurs, gardé sur cet appareil seulement (jamais envoyé ni synchronisé), lu dans Paramètres › Aide et à propos
    (js/112_v361.js). Placé ici pour noter aussi les erreurs du démarrage. Les clés et jetons sont masqués avant d'être écrits. */
 const LOG361 = {KEY: 'scanly_journal361', MAX: 60, list: null, busy: false,
@@ -271,9 +271,24 @@ function busy326() {
   return typing || document.hidden || !!document.querySelector('#drawer.on,#modal.on,#help51.on,#tuto41.on,#zoom55.on,#raf77,#ask312,#pin337,#age340,#pinAsk340,#who342,#rec342,#pinNew342,#welcome.on,#w314.on,.ddw.open') || /\bz63on\b/.test(document.documentElement.className) || document.body.classList.contains('dnd');
 }
 function msgOn326() { return !!document.querySelector('#toast.on,#undo.on'); }
-function tip326(m, ms = 6000, key = '') {
+/* V4.48 : si() = l'astuce a-t-elle encore un sens ? (sinon elle n'est pas montrée, ni comptée comme vue) ; act = [libellé, action] : un bouton dans le message ; vu() = appelé quand elle s'affiche */
+function tip326(m, ms = 6000, key = '', {si = null, act = null, vu = null} = {}) {
   if (key) { try { if (localStorage.getItem(key)) return; } catch (e) {} }
-  if (!MSG326.tips.some(x => x.m === m)) MSG326.tips.push({m, ms, key}); pump326();
+  if (!MSG326.tips.some(x => x.m === m)) MSG326.tips.push({m, ms, key, si, act, vu}); pump326();
+}
+function actTip443([label, go], tip) {
+  const t = $('#toast'), b = document.createElement('button'); b.type = 'button'; b.className = 'act443'; b.tip = tip; b.textContent = T28(label);
+  b.onclick = () => { t.classList.remove('on'); go(); }; t.appendChild(b);
+}
+/* un menu s'ouvre (Outils, Vue…) : le message lui laisse la place, et revient quand l'écran est libre */
+document.addEventListener('click', e => {
+  const t = $('#toast'), b = t && t.classList.contains('on') && t.querySelector('.act443'); if (!b || !e.target.closest || !e.target.closest('.ddt')) return;
+  t.classList.remove('on'); clearTimeout(t._t); if (b.tip) { MSG326.tips.unshift(b.tip); MSG326.gap = 0; setTimeout(pump326, 300); }
+}, true);
+/* V4.48 : rappel de sauvegarde, une fois par jour au plus et jamais en mode enfant (avant : à chaque ouverture, quatre lignes sur le meuble) */
+function rappel443() {
+  const K = 'scanly_rappel443'; try { if (kid337() || localStorage.getItem(K) === today()) return; } catch (e) {}
+  tip326('Gardez une copie de vos livres.', 8000, '', {si: () => !kid337(), act: ['Enregistrer', backupNow], vu: () => { try { localStorage.setItem(K, today()); } catch (e) {} }});
 }
 /* V4.20 : une astuce ne couvre plus la barre du bas de la pièce 3D (#camBar) : elle s'affiche juste au-dessus */
 function above418() {
@@ -293,8 +308,9 @@ function pump326() {
   const shown = Q.nudges.find(n => !n.hidden), busy = busy326();
   if (shown) { if (busy || msgOn326()) shown.hidden = true; }
   else if (!busy && !msgOn326() && Date.now() > Q.gap) {
+    Q.tips = Q.tips.filter(x => !x.si || x.si());
     const t = Q.tips.shift();
-    if (t) { if (t.key) { try { localStorage.setItem(t.key, '1'); } catch (e) {} } toast(T28(t.m), t.ms); above418(); Q.gap = Date.now() + t.ms + 1500; }
+    if (t) { if (t.key) { try { localStorage.setItem(t.key, '1'); } catch (e) {} } toast(T28(t.m), t.ms); if (t.act) actTip443(t.act, t); if (t.vu) t.vu(); above418(); Q.gap = Date.now() + t.ms + 1500; }
     else if (Q.nudges[0]) Q.nudges[0].hidden = false;
   }
   const need = Q.tips.length || Q.nudges.length;

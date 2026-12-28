@@ -61,8 +61,8 @@ const {start,check,failures}=require('./harness');const fakeGH=require('./fakegi
  B.st.github=gh;
 
  console.log('— rappel de sauvegarde');
- await ev(B,async()=>{const b=books.find(b=>b.id==='b');Object.assign(b,{loanTo:'Léa',loanDate:'2026-01-01',loanDue:'2026-02-01',prevStatus:'À lire',status:'Prêté'});await saveBook(b);localStorage.setItem('scanly_sync_auto','0');localStorage.removeItem('scanly_lastsave');});
- await B.page.reload();const tips=new Set();for(let i=0;i<48&&tips.size<2;i++){await wait(500);const t=await ev(B,()=>{try{const e=document.querySelector('#toast.on');return e?e.textContent:'';}catch(e){return '';}}).catch(()=>'');if(/retard/.test(t))tips.add('retard');if(/sauvegarde/i.test(t))tips.add('sauvegarde');}
+ await ev(B,async()=>{const b=books.find(b=>b.id==='b');Object.assign(b,{loanTo:'Léa',loanDate:'2026-01-01',loanDue:'2026-02-01',prevStatus:'À lire',status:'Prêté'});await saveBook(b);localStorage.setItem('scanly_sync_auto','0');localStorage.removeItem('scanly_lastsave');localStorage.removeItem('scanly_rappel443');}); // V4.48 : rappel une fois par jour, texte « Gardez une copie… »
+ await B.page.reload();const tips=new Set();for(let i=0;i<48&&tips.size<2;i++){await wait(500);const t=await ev(B,()=>{try{const e=document.querySelector('#toast.on');return e?e.textContent:'';}catch(e){return '';}}).catch(()=>'');if(/retard/.test(t))tips.add('retard');if(/Gardez une copie/.test(t))tips.add('sauvegarde');}
  check(tips.size===2,'prêt en retard ET rappel de sauvegarde, l’un après l’autre',[...tips].join());
 
  check(await ev(B,()=>+VERSION>=4.17&&themes51().flatMap(t=>t.topics).filter(p=>(p.v||[]).includes('4.17')).length>=2&&!helpCoverage61().some(x=>!x.ok)),'version et aide à jour');
