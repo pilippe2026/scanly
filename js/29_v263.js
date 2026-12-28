@@ -60,7 +60,7 @@ ficheApres(function () { Z63.auto = Math.max(0, Z63.auto - 1);
 function msgHTML63() {
   const b = cur63(), btn = $('#dBody #bIdent'), box = $('#dBody #ident49'), cv = $('#dBody #bCoverCheck21'), out = [];
   const bt = btn ? (btn.textContent || '').replace(/\s+/g, ' ').trim() : '';
-  if (btn && btn.querySelector('.spin')) out.push(`<p><span class="spin"></span> ${esc(T28('Lecture de la tranche par l’IA…'))}</p>`);
+  if (btn && btn.querySelector('.spin') && !(box && box.querySelector('.spin'))) out.push(`<p><span class="spin"></span> ${esc(T28('Lecture de la tranche par l’IA…'))}</p>`);
   else if (btn && /\d\s*%/.test(bt)) out.push(`<p class="z63-ok">${esc(bt)}</p>`);
   if (box && box.innerHTML.trim()) out.push(`<div class="z63-box">${box.innerHTML}</div>`);
   if (btn && !btn.querySelector('.spin') && /\d\s*%/.test(bt)) out.push(`<div class="fiche-tools20"><button type="button" data-z63="fiche">${esc(T28('Vérifier et enregistrer dans la fiche'))}</button></div>`);
