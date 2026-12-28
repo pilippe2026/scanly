@@ -85,7 +85,7 @@ async function analyse34() {
   try {
     for (let si = 0; si < UPD34.shots.length; si++) {
       $('#sMsg').innerHTML = `<span class="spin"></span> Photo ${si + 1}/${UPD34.shots.length} : lecture des tranches…`;
-      const {list} = await recognize([UPD34.shots[si]]), img = await srcToImg(UPD34.shots[si]);
+      const {list} = await recognize([UPD34.shots[si]], UPD34.shots[si + 1]), img = await srcToImg(UPD34.shots[si]);
       list.forEach(d => { const box = Array.isArray(d.boite) && d.boite.length === 4 && d.boite.every(v => isFinite(v)) ? d.boite.map(v => clamp(Number(v), 0, 1000)) : null; let sp = null;
         if (box && box[2] - box[0] > 8 && box[3] - box[1] > 2) { try { sp = spineFromDetection(img, box, d.coins); } catch (e) { try { sp = spineData(img, box); } catch (e2) {} } }
         const title = d.titre && !d.illisible ? String(d.titre).trim() : '';

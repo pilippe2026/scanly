@@ -12,7 +12,7 @@ const MOTS='Rivage Tempete Horloge Falaise Lanterne Verger Comete Glacier Moulin
    if(/Tu es un expert bibliothécaire/.test(t))return {livres:MOTS.map((m,i)=>({titre:null,illisible:true,rangee:1,position:i+1,confiance:.1,image:0,boite:BOX[i]}))};
    if(/tranches de livres découpées/.test(t))return im.map((_,k)=>({k:k+1,livre:true,titre:k%2?null:'Le secret du '+MOTS[k],auteur:'Jeanne Martin',confiance:k%2?0:.9,nb:1}));
    if(/^tranche/.test(o.task))return {lu:'LE SECRET LU',titre:'Le secret lu',auteur:'Jeanne Martin',type:'BD',confiance:.9};return [];};
-  openScan();shots.length=0;await addFiles([f]);const {list}=await recognize([shots[0]]);const L=G.find(g=>/tranches de livres découpées/.test(g.t));window.LIST=list;
+  openScan();shots.length=0;await addFiles([f]);const {list}=await recognize([shots[0]]);const Ls=G.filter(g=>/tranches de livres découpées/.test(g.t)),L=Ls.length?{im:Ls.flatMap(g=>g.im)}:null;window.LIST=list;
   return {n:list.length,im:L?L.im:[],taille:await Promise.all((L?L.im:[]).slice(0,30).map(async u=>{const i=await srcToImg(u);return [i.naturalWidth,i.naturalHeight];})),ko:L?Math.round(L.im.reduce((a,u)=>a+u.length*.75,0)/1024):0};},MOTS);
  const save=(n,u)=>{if(OUT){fs.mkdirSync(OUT,{recursive:true});fs.writeFileSync(`${OUT}/${n}.jpg`,Buffer.from(u.split(',')[1],'base64'));}};r.im.forEach((u,i)=>save('scan_'+i,u));
  console.log(`  scan : ${r.n} livres, tranches envoyées de ${r.taille[0]} px, ${r.ko} Ko en tout`);

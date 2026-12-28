@@ -776,7 +776,7 @@ async function restoreOrigin() {
 
   /* ---------- 1. lecture d'ensemble ---------- */
   async function globalPass(url, ii) {
-    try { const o = await gemini([{text: SCAN_PROMPT + '\n- ' + NOBOOK}, {inlineData: {mimeType: 'image/jpeg', data: url.split(',')[1]}}], {task: 'etagere', json: true, think: scanMode() === 'fast' ? 'off' : 'low', timeout: 240000});
+    try { const o = await gemini([{text: ENS451 + '\n- ' + NOBOOK}, {inlineData: {mimeType: 'image/jpeg', data: url.split(',')[1]}}], {task: 'etagere', json: true, think: scanMode() === 'fast' ? 'off' : 'low', timeout: 240000, vite: vite451('ensemble')});   // V4.51 : réponse courte, durée bornée
       return asList(o).filter(d => d && Array.isArray(d.boite) && d.boite.length === 4 && d.boite.every(isFinite) && d.boite[2] > d.boite[0] && d.boite[3] > d.boite[1])
         .filter(d => !/sabre|épée|katana|vase|cadre|décor/i.test(d.titre || ''))
         .map(d => { const [y0, x0, y1, x1] = d.boite.map(Number); return {t: d.illisible ? null : d.titre, a: d.auteur, s: d.serie, v: d.tome, e: d.editeur, ty: d.type, c: +d.confiance || 0, hc: +d.haut_cm || null, ii, x0: x0 / 1000, x1: x1 / 1000, y0: y0 / 1000, y1: y1 / 1000}; });
@@ -794,23 +794,24 @@ async function restoreOrigin() {
 
   /* ---------- 3. lecture des tranches par lots ---------- */
   async function readSlices(S, done) {
-    const FAST = scanMode() === 'fast', LOT = FAST ? 25 : 12;
+    const FAST = scanMode() === 'fast', LOT = FAST ? lot451(S.length) : 12;
     const chunks = []; for (let i = 0; i < S.length; i += LOT) chunks.push(S.slice(i, i + LOT)); let n = 0;
     await pool(chunks, FAST ? 4 : 3, async ch => {
       const parts = [{text: `Voici ${ch.length} tranches de livres découpées dans une photo d'étagère, redressées et agrandies, dans l'ordre de gauche à droite (le texte est souvent vertical, parfois à l'envers).
 Pour chaque tranche k, lis le titre, l'auteur, l'éditeur et le tome (édition française en priorité). Un « titre probable » issu d'une lecture d'ensemble de la photo est indiqué quand il existe : vérifie-le sur l'image, corrige-le si besoin. Les voisins d'une même série se ressemblent : sers-t'en.
 Indique "livre": false si l'image n'est pas la tranche d'un livre (mur, planche, objet, ou couverture d'un livre vue de biais), et "suite": true si l'image est un morceau du MÊME livre que la tranche précédente (k-1).
 Regarde bien les bords : une ligne verticale nette, un changement de couleur, de typographie ou deux titres différents signalent DEUX livres. Si l'image contient PLUSIEURS livres côte à côte (souvent des poches très fins), indique "nb" (nombre de livres) et décris le 1er dans les champs normaux, les suivants (de gauche à droite) dans "autres".
-N'invente rien : "titre": null si illisible. Le numéro de "tome" doit être LU sur l'image (chiffre ou mention imprimée) : ne le déduis JAMAIS des voisins ; s'il n'est pas visible, "tome": null.
+N'invente rien : pas de "titre" si illisible. Le numéro de "tome" doit être LU sur l'image (chiffre ou mention imprimée) : ne le déduis JAMAIS des voisins ; s'il n'est pas visible, pas de "tome".
+Réponds en JSON compact (sans retours à la ligne ni espaces) et omets les champs vides ou habituels : null, "livre":true, "suite":false, "nb":1, "autres" vide.
 JSON : [{"k":1,"livre":true,"suite":false,"titre":"…","auteur":"…","serie":"… ou null","tome":nombre ou null,"editeur":"…","type":"un parmi ${TYPES.join(', ')}","confiance":0-1,"nb":1,"autres":[{"titre":"…","auteur":"…","serie":null,"tome":null,"editeur":"…"}]}]`}];
       ch.forEach((s, k) => { parts.push({text: `Tranche k=${k + 1}${s.gap46 ? ' – zone entre deux livres : peut-être un livre oublié, ou seulement une couverture vue de biais ou le fond' : ''}${s.hint ? ` – titre probable : « ${s.hint} »` : ''}${s.prev ? ` – voisin de gauche : « ${s.prev} »` : ''}`},
         {inlineData: {mimeType: 'image/jpeg', data: (s.hd450 || s.read).split(',')[1]}}); });   // V4.50 : tranche prise sur la photo d'origine
-      for (let a = 0; a < 2; a++) { try {
-        asList(await gemini(parts, {task: 'etagere', json: true, think: FAST ? 'off' : 'low', timeout: 180000})).forEach(o => { const s = ch[(+o.k || 0) - 1]; if (!s) return;
+      for (let a = 0; a < (FAST ? 1 : 2); a++) { try {   // V4.51 : la durée bornée comprend déjà le second modèle
+        asList(await gemini(parts, {task: 'etagere', json: true, think: FAST ? 'off' : 'low', timeout: 180000, vite: vite451('lecture', ch.length)})).forEach(o => { const s = ch[(+o.k || 0) - 1]; if (!s) return;
           s.ok = true; s.notBook = o.livre === false; s.cont = !!o.suite; s.nb = CL(parseInt(o.nb) || 1, 1, 6); s.more = Array.isArray(o.autres) ? o.autres : [];
           if (o.titre && (+o.confiance || 0) >= .35) Object.assign(s, {t: o.titre, a: o.auteur, se: o.serie, v: o.tome, e: o.editeur, ty: o.type, c: +o.confiance || .6}); });
         break; } catch (e) { console.warn('LibraID lecture tranches', e); } }
-      n += ch.length; done(n);
+      n += ch.length; done(n); lus451(S);
     });
   }
 
@@ -832,7 +833,7 @@ JSON : [{"k":1,"livre":true,"suite":false,"titre":"…","auteur":"…","serie":"
 Pour chaque image k, compte les livres de gauche à droite. Pour chacun : titre, auteur, série, tome (LU sur l'image, sinon null), éditeur, et la position horizontale de son bord DROIT en fraction de la largeur de l'image (0 = bord gauche, 1 = bord droit ; le dernier vaut 1).
 JSON : [{"k":1,"nb":3,"livres":[{"titre":"…","auteur":"…","serie":null,"tome":null,"editeur":"…","droite":0.31,"confiance":0.8}]}]`}];
       ch.forEach(([s, pc], k) => parts.push({text: `Image k=${k + 1}`}, {inlineData: {mimeType: 'image/jpeg', data: pc.crop.split(',')[1]}}));
-      try { asList(await gemini(parts, {task: 'etagere', json: true, think: 'low', timeout: 150000})).forEach(o => { const e = ch[(+o.k || 0) - 1]; if (!e) return;
+      try { asList(await gemini(parts, {task: 'etagere', json: true, think: 'low', timeout: 150000, vite: vite451('larges')})).forEach(o => { const e = ch[(+o.k || 0) - 1]; if (!e) return;
           const [s, pc] = e, LV = Array.isArray(o.livres) ? o.livres : [], nb = CL(parseInt(o.nb) || LV.length, 1, 8); if (nb < 2 || LV.length < 2) return;
           let cuts = LV.slice(0, -1).map(x => +x.droite).filter(v => v > .03 && v < .97).sort((a, b) => a - b);
           if (cuts.length !== LV.length - 1) cuts = Array.from({length: LV.length - 1}, (_, i) => (i + 1) / LV.length);
@@ -994,14 +995,22 @@ JSON : {"regroupements":[{"bandes":[8,9,10],"tranche":10}],"vides":[]}  (listes 
     });
   }
 
-  recognize = async function (urls) {
+  /* V4.51 : mise de face + lecture d'ensemble d'une photo ; lancée d'avance pour la photo suivante, pendant que l'IA lit les tranches de celle-ci */
+  const AV451 = new Map();
+  async function ensemble451(url, ii) {
+    const img0 = await srcToImg(url);
+    // V3.63 : photo remise de face (inclinaison, perspective) ; tout le découpage se fait dessus, les cadres sont reportés à la fin
+    const R63 = typeof rect363 === 'function' ? await rect363(img0) : null, G63 = R63 ? null : window.GEO363 || null;
+    return {img0, R63, G63, G: globalPass(R63 ? R63.url : url, ii)};
+  }
+  recognize = async function (urls, suivante) {
     const out = [];
     for (let ii = 0; ii < urls.length; ii++) {
-      const img0 = await srcToImg(urls[ii]);
       setMsg(`Photo ${ii + 1}/${urls.length} : lecture d'ensemble…`); await sleep(0);
-      // V3.63 : photo remise de face (inclinaison, perspective) ; tout le découpage se fait dessus, les cadres sont reportés à la fin
-      const R63 = typeof rect363 === 'function' ? await rect363(img0) : null, G63 = R63 ? null : window.GEO363 || null, img = R63 ? R63.img : img0, W = img.naturalWidth, H = img.naturalHeight, W0 = img0.naturalWidth, H0 = img0.naturalHeight;
-      const G = await globalPass(R63 ? R63.url : urls[ii], ii), bands = gapBands33(bandsFrom(G, W, H), H);
+      const prete = AV451.get(urls[ii]); AV451.clear();
+      const {img0, R63, G63, G: attente} = (prete && await prete) || await ensemble451(urls[ii], ii);
+      const img = R63 ? R63.img : img0, W = img.naturalWidth, H = img.naturalHeight, W0 = img0.naturalWidth, H0 = img0.naturalHeight;
+      const G = (await attente).map(d => ({...d, ii})), bands = gapBands33(bandsFrom(G, W, H), H); vus451(G);
       setMsg(`Photo ${ii + 1}/${urls.length} : découpage des tranches…`); await sleep(20);
       const S = [], RAW = bands.map(B => segmentBand(img, B));
       for (let r = 0; r < bands.length; r++) {
@@ -1029,12 +1038,17 @@ JSON : {"regroupements":[{"bandes":[8,9,10],"tranche":10}],"vides":[]}  (listes 
       }));
       S.forEach((s, i) => { if (i && S[i - 1].row === s.row && S[i - 1].hint) s.prev = S[i - 1].hint; });
       if (typeof nettes450 === 'function') await nettes450(urls[ii], S, W0, H0, R63 ? p => ap363(R63.Hi, p) : null);
+      const apres = urls[ii + 1] || suivante; if (apres && scanMode() === 'fast') AV451.set(apres, sleep(50).then(() => ensemble451(apres, 0)).catch(() => null));
+      // V4.51 : en mode rapide, le contrôle des tranches larges part en même temps que la lecture (il ne dépend que de leur forme)
+      const larges = scanMode() === 'fast' ? splitWide(img, S) : null;
+      setMsg(`Photo ${ii + 1}/${urls.length} : lecture des tranches 0/${S.length}…`);
       await readSlices(S, n => setMsg(`Photo ${ii + 1}/${urls.length} : lecture des tranches ${n}/${S.length}…`));
       S.forEach(s => { delete s.hd450; if (s.gap46 && s.ok && !s.t) s.notBook = true; });   // lue sans titre : côté de couverture ou fond (si la lecture a échoué, on garde le cadre)   // V2.47
       S.forEach(s => { if (!s.ok && s.g && s.g.t) Object.assign(s, {t: s.g.t, a: s.g.a, se: s.g.s, v: s.g.v, e: s.g.e, ty: s.g.ty, c: Math.min(.6, s.g.c || .6)}); });
       for (const s of S) if (s.nb > 1 && !s.notBook && s.read) s.nbCuts = await snapCuts(s.read, Array.from({length: s.nb - 1}, (_, j) => (j + 1) / s.nb));   // V2.33
       setMsg(`Photo ${ii + 1}/${urls.length} : contrôle des tranches larges…`);
-      await splitWide(img, S);   // V2.33 : aussi en mode rapide (un appel seulement s'il y a des tranches larges)
+      if (larges) { await larges; S.forEach(s => { if (s.cuts && (s.notBook || s.nb > 1)) s.cuts = null; }); }   // la lecture a déjà tranché
+      else await splitWide(img, S);   // V2.33 : aussi en mode rapide (un appel seulement s'il y a des tranches larges)
       const S2 = [];
       S.forEach(s => { if (s.cuts && s.cuts.length) { const lerp = (p, q, f) => [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f], fr = [0, ...s.cuts, 1];
           for (let j = 0; j < fr.length - 1; j++) { const f0 = fr[j], f1 = fr[j + 1], inf = s.parts[j] || {};

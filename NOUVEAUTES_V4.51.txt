@@ -1,0 +1,6 @@
+LibraID V4.51 – Photographier une étagère : plus court, et visible
+
+- L'IA ne renvoie plus que les informations utiles, et les tranches sont lues par petits lots en même temps au lieu d'une à la suite de l'autre.
+- Une IA lente ou saturée ne bloque plus l'analyse : une seconde lit la même photo, et chaque étape a une durée limite.
+- Les titres s'affichent pendant la lecture. Plusieurs photos : la suivante se prépare pendant que l'IA lit la précédente.
+- Un livre non lu à temps garde son cadre ; il est relu en arrière-plan une fois rangé.
