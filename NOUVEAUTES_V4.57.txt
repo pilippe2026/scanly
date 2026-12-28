@@ -1,0 +1,7 @@
+LibraID V4.57 – Le genre et le résumé sur la carte d'identité
+
+- Recto de la carte : le genre du livre est écrit sous l'auteur.
+- Verso : le résumé est sous les étoiles. S'il est long, on en voit quatre lignes, puis « Lire la suite » l'ouvre en entier.
+- Un livre sans genre ou sans résumé n'affiche rien à la place.
+- L'image à partager ne change pas : ni genre ni résumé (le résumé est souvent le texte de l'éditeur).
+- Petit écran ou iPhone couché : en retournant la carte, on la voit depuis le haut (avant : depuis le bas).
