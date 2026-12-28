@@ -1,6 +1,6 @@
 # Carte du code LibraID
 
-Générée par `node outils/carte_du_code.js` (103 fichiers js/, 1814.3 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
+Générée par `node outils/carte_du_code.js` (104 fichiers js/, 1819.2 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
 
 ## Fonctions les plus modifiées
 
@@ -14,9 +14,9 @@ Pour changer l’une d’elles, lire TOUTES ses couches dans l’ordre.
 | `coverFor` | 01_base.js | 46_v280.js:52 → 52_v286.js:101 → 55_v289.js:105 → 80_v319.js:131 |
 | `settingsHTML300` | 66_v300.js | 80_v319.js:176 → 81_v321.js:159 → 82_v322.js:107 → 84_v324.js:181 |
 | `openModal` | 04_scan.js | 29_v263.js:50 → 33_v267.js:11 → 57_v291.js:36 |
-| `addManual` | 03_fiche.js | 09_v227.js:106 → 39_v273.js:40 |
-| `bindFiche20` | 08_tactile_et_v2.js | 09_v227.js:217 → 84_v324.js:219 |
-| `renderSeries` | 02_piece.js | 09_v227.js:350 → 60_v294.js:47 |
+| `addManual` | 03_fiche.js | 09_v227.js:107 → 39_v273.js:40 |
+| `bindFiche20` | 08_tactile_et_v2.js | 09_v227.js:218 → 84_v324.js:219 |
+| `renderSeries` | 02_piece.js | 09_v227.js:351 → 60_v294.js:47 |
 | `closeDrawer` | 03_fiche.js | 15_v243.js:19 → 55_v289.js:21 |
 | `room56` | 23_v256.js | 24_v258.js:31 (REMPLACE) → 29_v263.js:93 |
 | `toolsHTML58` | 24_v258.js | 26_v260.js:32 (REMPLACE) → 44_v278.js:33 (REMPLACE) |
@@ -33,16 +33,17 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | Fichier | Taille | Sujet | Surcouches posées |
 |---|---|---|---|
 | 00_ancien.js | 1.4 Ko | V2.52 (fichier depuis la V3.25) : appareil trop ancien -> message clair au lieu d'un écran vide (écrit en anci | – |
+| 00_exemple.js | 4.1 Ko | V4.47 : bibliothèque d'exemple, étanche. Chargé AVANT tout le reste (index.html), sans rien qui dépende de l'a | – |
 | 00_langue.js | 0.2 Ko | V3.09 (fichier depuis la V3.25) : traductions supplémentaires seulement hors français | – |
 | 00_moderne.js | 0.3 Ko | V3.25 : test de syntaxe moderne (?. et ??). Un navigateur trop ancien ne sait pas lire ce fichier : SCANLY_MOD | – |
-| 00_splash.js | 1.3 Ko | V3.77 : « Tout effacer de cet appareil » (js/122_v377.js) pose la marque scanly_effacer377 puis recharge la pa | – |
+| 00_splash.js | 1.4 Ko | V3.77 : « Tout effacer de cet appareil » (js/122_v377.js) pose la marque scanly_effacer377 puis recharge la pa | – |
 | 01_base.js | 92.4 Ko | SCANIBOOK – 01_base.js : Configuration, utilitaires, stockage IndexedDB, IA Gemini, images, reconnaissance, en | – |
 | 01_ia.js | 25.4 Ko | IA ÉCONOME : UN SEUL POINT D'ENTRÉE POUR TOUTE L'IA | – |
 | 02_piece.js | 102.6 Ko | SCANIBOOK – 02_piece.js : Rendu, univers, caméra, meubles, livres 3D, pièce, sélection, glisser-déposer, range | – |
 | 03_fiche.js | 150.3 Ko | SCANIBOOK – 03_fiche.js : Fiche livre, reprise sur la photo d'origine, ajout d'un livre. Les fichiers js/ sont | modalExtraCleanup (remplace) |
-| 04_scan.js | 50.1 Ko | SCANIBOOK – 04_scan.js : Scanner, historique des imports, voix, assistant IA. Les fichiers js/ sont chargés da | – |
-| 05_parametres.js | 28.0 Ko | SCANIBOOK – 05_parametres.js : Sauvegarde, paramètres, stockage protégé, conversion des images. Les fichiers j | – |
-| 06_demarrage.js | 110.5 Ko | SCANIBOOK – 06_demarrage.js : Boutons, raccourcis, démarrage, code-barres, corbeille, détourage, étagères, rec | parseJSON, recognize (remplace) |
+| 04_scan.js | 50.2 Ko | SCANIBOOK – 04_scan.js : Scanner, historique des imports, voix, assistant IA. Les fichiers js/ sont chargés da | – |
+| 05_parametres.js | 28.2 Ko | SCANIBOOK – 05_parametres.js : Sauvegarde, paramètres, stockage protégé, conversion des images. Les fichiers j | – |
+| 06_demarrage.js | 110.7 Ko | SCANIBOOK – 06_demarrage.js : Boutons, raccourcis, démarrage, code-barres, corbeille, détourage, étagères, rec | parseJSON, recognize (remplace) |
 | 07_synchro.js | 30.9 Ko | SCANLY – 07_synchro.js : Synchronisation GitHub entre appareils. Les fichiers js/ sont chargés dans l'ordre pa | – |
 | 08_tactile_et_v2.js | 49.6 Ko | SCANIBOOK – 08_tactile_et_v2.js : Tactile iPhone/iPad, ajouts V2.20 et suivants (types, réglage fin, étagères) | – |
 | 09_v227.js | 47.7 Ko | SCANIBOOK – 09_v227.js : nouveautés V2.27. 1. Scan d'ISBN en rafale 5. Étiquettes libres et listes personnel | addManual, bindFiche20, passF, filterCount19, openFilters19, renderDash, renderWishlist18, renderSeries, openSettings |

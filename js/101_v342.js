@@ -194,7 +194,7 @@ function wDraw342() {
       ${W.first ? `<p>${esc(t342('Votre bibliothèque va prendre une identité.'))}</p>` : ''}<p class="hint">${esc(t342('Une seule question pour régler l’âge, le mode et les profils. Seule la tranche d’âge est gardée, jamais la date de naissance.'))}</p>
       <div class="kd342">${[['me', 'Moi seulement', 'Un adulte, un ado ou un senior seul sur cet appareil'], ['family', 'Plusieurs personnes', 'L’appareil est partagé : chacun aura son profil'], ['kid', 'Un enfant', 'Je suis le parent et je règle l’appareil pour lui']].map(([k, t, s]) =>
         `<button type="button" class="kb342" data-wk342="${k}"><span class="i342" aria-hidden="true">${picto422(k)}</span><span><b>${esc(t342(t))}</b><small>${esc(t342(s))}</small></span></button>`).join('')}</div>
-      ${lien377()}${back ? `<div class="a312-b">${back}</div>` : ''}`;
+      ${W.first ? lien444() : ''}${lien377()}${back ? `<div class="a312-b">${back}</div>` : ''}`;
   } else if (W.step === 'people') {
     const r0 = W.rows[0] || {};
     if (W.kind === 'me') h = `<p class="a312-t" id="wT342">${esc(t342('Quel âge avez-vous ?'))}</p>

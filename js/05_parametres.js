@@ -5,6 +5,7 @@
    SAUVEGARDE (via l'explorateur) & PARAMÈTRES
    ===================================================================== */
 async function backupNow() {
+  if (exemple444()) return; // V4.47 : bibliothèque d'exemple
   if (!books.length && !cases.length) return toast('Rien à sauvegarder pour l\'instant');
   const data = async () => ({app: 'SCANLY', version: VERSION, date: new Date().toISOString(), cases: await full360(cases), imports: await full360(imports), books: (await full360(books)).map(b => ({...b, shelfId: b.caseId})),
     shelves: cases.map(c => ({id: c.id, name: c.name, photos: [], createdAt: c.createdAt})), seriesMeta: SMETA, types: [...TYPES], genres323: [...GENRES], readers27: localStorage.getItem('scanly_readers27'), goal27: localStorage.getItem('scanly_goal27'), contacts85: localStorage.getItem('scanly_contacts85'), prof339: localStorage.getItem('scanly_prof339')});
@@ -12,6 +13,7 @@ async function backupNow() {
   if (n) { localStorage.setItem('scanly_lastsave', new Date().toISOString()); toast('Sauvegarde enregistrée : ' + n); renderDash(); }
 }
 async function openBackup() {
+  if (exemple444()) return; // V4.47 : bibliothèque d'exemple
   if (window.showOpenFilePicker) {
     try { const [h] = await window.showOpenFilePicker({types: [{description: 'Sauvegarde LibraID / ScaniBook / SCANLY', accept: {'application/json': ['.json']}}]}); return importFile(await h.getFile()); }
     catch (e) { if (e.name === 'AbortError') return; }
@@ -48,6 +50,7 @@ async function exportCsv() {
    on vérifie donc le résultat, on l'affiche dans les Paramètres et on redemande au premier geste. */
 const STORE25 = {persisted: null};
 async function askPersist25(force = false) {
+  if (EXEMPLE444.on) return true; // V4.47 : rien à protéger dans la bibliothèque d'exemple
   const st = navigator.storage; if (!st?.persist) { STORE25.persisted = null; return true; } // API absente : rien à protéger de plus
   try { let ok = st.persisted ? await st.persisted() : false; if (!ok || force) ok = await st.persist(); STORE25.persisted = !!ok; }
   catch (e) { STORE25.persisted = false; }
@@ -82,6 +85,7 @@ async function gcImgs26() {
   catch (e) { console.warn('LibraID : ménage des images reporté', e); } // en cas de doute on ne supprime rien
 }
 function openSettings() {
+  if (exemple444()) return; // V4.47 : bibliothèque d'exemple
   const cur = cfg.model, last = localStorage.getItem('scanly_lastsave');
   openModal(`<div class="dhead"><h3>Paramètres</h3><button class="x" data-close>×</button></div><div class="mbody">
     <div class="step">Langue de l’application</div>
