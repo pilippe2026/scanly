@@ -11,8 +11,8 @@ async function run(name,opt){
     newBook({id:'b',title:'Un titre vraiment très long qui n’en finit pas, ou les mémoires imaginaires d’un bibliothécaire de province',author:'A',caseId:c.id,row:1,position:2,status:'Prêté',loanTo:'Bob'}),newBook({id:'w',title:'Rêvé',wish:true})]);await load();renderAll();});
   await ev(()=>openBook('a'));await w(500);await ev(()=>$('#id433').scrollIntoView({block:'center'}));await shot('fiche');await page.click('#id433');await w(250);
   const txt=()=>ev(()=>$('#carte433').innerText),over=()=>ev(()=>{const m=$('#mbox');return m.scrollWidth-m.clientWidth;});let t=await txt();
-  ok(/Né en 1997 chez Gallimard/.test(t)&&/Dédicacé, première édition, lu 2 fois, 900 pages/i.test(t)&&/Adoré/.test(t)&&/9782070409228/.test(t),'recto',t.replace(/\n/g,' | '));ok(await over()<=0,'recto sans débordement');await shot('recto');
-  await page.click('#tour433');t=await txt();ok(/3 mars 2026/.test(t)&&/2 novembre 2026/.test(t)&&/offert par Anna/.test(t)&&await page.locator('[data-q433]').count()===4,'verso : dates, provenance, citations');
+  ok(/Né en 1997 chez Gallimard/.test(t)&&/Dédicacé, première édition, lu 2 fois, 900 pages/i.test(t)&&/Adoré/.test(t)&&/9782070409228/.test(t)&&/3 mars 2026/.test(t)&&/2 novembre 2026/.test(t),'recto (et ses dates, V4.57)',t.replace(/\n/g,' | '));ok(await over()<=0,'recto sans débordement');await shot('recto');
+  await page.click('#tour433');t=await txt();ok(/offert par Anna/.test(t)&&await page.locator('[data-q433]').count()===4,'verso : provenance, citations');
   await page.fill('#hum433','bouleversant');await page.locator('#hum433').blur();for(const i of [1,2,3])await page.click(`[data-q433="${i}"]`);await w(100);await page.click('[data-q433="0"]');await w(150);
   let b=await ev(()=>books.find(x=>x.id==='a').carte433);ok(b.h==='bouleversant'&&b.q.length===3&&/numéro 2/.test(b.q[0]),'humeur et 3 citations au plus',JSON.stringify(b));ok(await over()<=0,'verso sans débordement');await shot('verso');
   // image
