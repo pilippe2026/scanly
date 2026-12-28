@@ -1,0 +1,8 @@
+LibraID V4.57 – Genre, étoiles, dates et résumé sur la carte d'identité
+
+- Recto : le genre sous l'auteur, puis vos étoiles, et les dates « Identifié le » et « Lu le ».
+- Verso : le résumé, votre humeur, vos citations, la provenance et le prêt. S'il est long, le résumé montre quatre lignes, puis « Lire la suite » l'ouvre en entier.
+- Le recto et le verso ont toujours la même taille, même quand des informations manquent.
+- Un livre sans genre ou sans résumé n'affiche rien à la place.
+- L'image à partager ne change pas : ni genre ni résumé (le résumé est souvent le texte de l'éditeur).
+- Petit écran ou iPhone couché : en retournant la carte, on la voit depuis le haut (avant : depuis le bas).
