@@ -186,7 +186,7 @@ html.photo452 #mbox{touch-action:pan-x pan-y}
 if (typeof sujet51 === 'function') sujet51('add', {k452: true, v: ['4.52'], t: 'Photo d’étagère : zoomer et corriger un cadre', s: 'Le zoom agit sur la photo, pas sur l’écran',
   kw: 'zoom pincer photo etagere cadre recadrer detourage meuble morceau coupe paysage',
   steps: [
-    {x: 'Après l’analyse, pincez-la à deux doigts, ou touchez ＋, pour agrandir la photo. Touchez un cadre pour le corriger : le même geste zoome aussi dans la fenêtre de détourage.'},
+    {x: 'Après l’analyse, pincez-la à deux doigts, ou touchez ＋, pour agrandir la photo. Touchez un cadre pour le corriger : le même geste zoome aussi dans la fenêtre de détourage.', sel: ['#tabs29 [data-tab="add"]', '#hScan', '#hMenu']},
     {x: 'Une étagère coupée par le bord de la photo est ignorée. Photographiez une étagère à la fois, livres entiers. Un livre manque : « ＋ Livre oublié ».'},
     {x: 'Si l’IA ne répond pas, LibraID le dit au lieu de proposer des cadres au hasard. Vos photos restent là : touchez de nouveau « Analyser avec l’IA ».'}]});
 if (typeof visite41 === 'function') visite41(function (S) {
