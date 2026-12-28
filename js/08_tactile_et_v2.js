@@ -356,11 +356,12 @@ function bindFineToolbar20(root, ed, fitBox) {
     else btn.onclick = act;
   });
 }
+const ED452 = {ed: null};   // éditeur ouvert (js/152_v452.js)
 function fineEditor20({area, source, Q, mode = 'quad', onChange = () => {}}) {
   const cv = document.createElement('canvas'); cv.className = 'fe20-canvas'; cv.tabIndex = 0; cv.setAttribute('role', 'application');
   cv.setAttribute('aria-label', 'Zone de réglage : glisser les coins ou les bords ; flèches = ajuster le coin sélectionné'); area.appendChild(cv);
   const ctx = cv.getContext('2d'), coarse = matchMedia('(pointer:coarse)').matches, HR = coarse ? 30 : 16, CR = coarse ? 11 : 7;
-  let src = source, SW = imgW(src), SH = imgH(src), z = 1, ox = 0, oy = 0, sel = 0, act = null, drawMode = false, raf = 0, alive = true, fitted = false;
+  let src = source, SW = imgW(src), SH = imgH(src), z = 1, ox = 0, oy = 0, sel = 0, act = null, drawMode = false, raf = 0, alive = true, fitted = false, vue = null;
   Q = Q.map(p => [p[0], p[1]]);
   const ptrs = new Map(); let pinch = null;
   const S = p => [p[0] * z + ox, p[1] * z + oy], I = (sx, sy) => [(sx - ox) / z, (sy - oy) / z];
@@ -405,13 +406,14 @@ function fineEditor20({area, source, Q, mode = 'quad', onChange = () => {}}) {
   cv.addEventListener('pointerdown', e => {
     e.preventDefault(); cv.focus({preventScroll: true}); try { cv.setPointerCapture(e.pointerId); } catch (er) {}
     const sp = pos(e); ptrs.set(e.pointerId, sp);
-    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = {d: Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])), m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]}; act = null; req(); return; }
+    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = {d: Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])), m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]}; if (act && act.avant) { Q = act.avant; onChange(Q.map(p => [p[0], p[1]])); } act = null; req(); return; }   // V4.52 : le 1er doigt du pincement ne déplace plus le cadre
     const h = hit(sp[0], sp[1]), ip = I(sp[0], sp[1]);
     if (h.t === 'corner') { sel = h.k; act = {t: 'corner', k: h.k, off: [Q[h.k][0] - ip[0], Q[h.k][1] - ip[1]], sp}; }
     else if (h.t === 'edge') act = {t: 'edge', k: h.k, start: ip, Q0: Q.map(p => [...p]), sp};
     else if (h.t === 'move') act = {t: 'move', start: ip, Q0: Q.map(p => [...p])};
     else if (h.t === 'new') act = {t: 'new', start: clampP(ip)};
     else act = {t: 'pan', sp, ox, oy};
+    act.avant = Q.map(p => [...p]);
     req(); api.info();
   });
   cv.addEventListener('pointermove', e => {
@@ -419,7 +421,7 @@ function fineEditor20({area, source, Q, mode = 'quad', onChange = () => {}}) {
     const sp = pos(e); ptrs.set(e.pointerId, sp);
     if (ptrs.size === 2 && pinch) { const [a, b] = [...ptrs.values()], d = Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; zoomAt(d / pinch.d, m); ox += m[0] - pinch.m[0]; oy += m[1] - pinch.m[1]; pinch = {d, m}; req(); return; }
     if (!act) return; const ip = I(sp[0], sp[1]);
-    if (act.t === 'pan') { ox = act.ox + sp[0] - act.sp[0]; oy = act.oy + sp[1] - act.sp[1]; req(); return; }
+    if (act.t === 'pan') { vue = null; ox = act.ox + sp[0] - act.sp[0]; oy = act.oy + sp[1] - act.sp[1]; req(); return; }
     act.sp = sp;
     if (act.t === 'corner') setCorner(act.k, [ip[0] + act.off[0], ip[1] + act.off[1]]);
     else if (act.t === 'edge') { const dx = ip[0] - act.start[0], dy = ip[1] - act.start[1], k = act.k, j = (k + 1) % 4; Q = act.Q0.map(p => [...p]);
@@ -433,26 +435,29 @@ function fineEditor20({area, source, Q, mode = 'quad', onChange = () => {}}) {
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('wheel', e => { e.preventDefault(); zoomAt(Math.exp(-e.deltaY * .0015), pos(e)); }, {passive: false});
   cv.addEventListener('dblclick', e => { e.preventDefault(); zoomAt(2, pos(e)); });
-  function zoomAt(f, p) { const nz = clamp(z * f, .02, 40); ox = p[0] - (p[0] - ox) * nz / z; oy = p[1] - (p[1] - oy) * nz / z; z = nz; api.info(); req(); }
+  function zoomAt(f, p) { vue = null; const nz = clamp(z * f, .02, 40); ox = p[0] - (p[0] - ox) * nz / z; oy = p[1] - (p[1] - oy) * nz / z; z = nz; api.info(); req(); }
   /* flèches : actives quand la photo a le focus (clic dessus) ; sinon elles gardent leur rôle (livre précédent / suivant) */
   const key = e => { if (!alive || document.activeElement !== cv) return; const m = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[e.key];
     if (m) { e.preventDefault(); e.stopImmediatePropagation(); api.nudge(m[0] * (e.shiftKey ? 10 : 1), m[1] * (e.shiftKey ? 10 : 1)); }
     else if (e.key === 'Tab' && !e.ctrlKey && !e.altKey) { e.preventDefault(); e.stopImmediatePropagation(); api.nextCorner(e.shiftKey ? -1 : 1); }
     else if (e.key === '+' || e.key === '=') { e.preventDefault(); api.zoomBy(1.4); } else if (e.key === '-') { e.preventDefault(); api.zoomBy(1 / 1.4); } };
   window.addEventListener('keydown', key, true);
-  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => req()) : null; ro?.observe(area);
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { if (vue) api.fit(vue); else req(); }) : null; ro?.observe(area);   // V4.52 : écran tourné, le cadre reste entier à l'écran tant qu'on n'a pas zoomé
+  api.pince = (f, x, y, dx, dy) => { const r = cv.getBoundingClientRect(); ox += dx; oy += dy; zoomAt(f, [clamp(x - r.left, 0, r.width), clamp(y - r.top, 0, r.height)]); };   // V4.52 : pincement commencé à côté de la photo
+  api.vus = () => { const {w, h} = dims(); return Q.map(S).every(p => p[0] >= 0 && p[1] >= 0 && p[0] <= w && p[1] <= h); };   // les 4 coins sont à l'écran
+  api.cv = cv; ED452.ed = api;
   Object.assign(api, {
     get Q() { return Q.map(p => [p[0], p[1]]); },
     setQ(q) { Q = q.map(p => clampP(p)); api.info(); req(); },
     setSource(s, q) { src = s; SW = imgW(s); SH = imgH(s); Q = q.map(p => clampP(p)); req(); },
-    fit(B) { const {w, h} = dims(), bw = Math.max(4, B.x1 - B.x0), bh = Math.max(4, B.y1 - B.y0); z = clamp(Math.min(w / bw, h / bh) * .94, .02, 40); ox = w / 2 - (B.x0 + bw / 2) * z; oy = h / 2 - (B.y0 + bh / 2) * z; fitted = true; api.info(); req(); },
+    fit(B) { vue = B; const {w, h} = dims(), bw = Math.max(4, B.x1 - B.x0), bh = Math.max(4, B.y1 - B.y0); z = clamp(Math.min(w / bw, h / bh) * .94, .02, 40); ox = w / 2 - (B.x0 + bw / 2) * z; oy = h / 2 - (B.y0 + bh / 2) * z; fitted = true; api.info(); req(); },
     zoomBy(f) { const {w, h} = dims(); zoomAt(f, [w / 2, h / 2]); },
     nextCorner(d = 1) { sel = (sel + 4 + d) % 4; api.info(); req(); const p = S(Q[sel]), {w, h} = dims(); if (p[0] < 0 || p[1] < 0 || p[0] > w || p[1] > h) { ox += w / 2 - p[0]; oy += h / 2 - p[1]; } },
     nudge(dx, dy) { const step = Math.max(.5, 1 / z); setCorner(sel, [Q[sel][0] + dx * step, Q[sel][1] + dy * step]); act = {t: 'corner', k: sel, off: [0, 0], sp: null}; emit(); clearTimeout(api._nt); api._nt = setTimeout(() => { if (act && !ptrs.size) { act = null; req(); } }, 900); },
     toggleDraw() { drawMode = !drawMode; return drawMode; },
     polyBox,
     info() { const names = ['haut gauche', 'haut droit', 'bas droit', 'bas gauche']; api.onInfo?.(`Coin sélectionné : ${names[sel]} · zoom ${Math.round(z * 100)} %`); },
-    destroy() { alive = false; window.removeEventListener('keydown', key, true); ro?.disconnect(); if (raf) cancelAnimationFrame(raf); }
+    destroy() { alive = false; if (ED452.ed === api) ED452.ed = null; window.removeEventListener('keydown', key, true); ro?.disconnect(); if (raf) cancelAnimationFrame(raf); }
   });
   req();
   return api;

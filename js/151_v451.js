@@ -14,7 +14,7 @@
 const t451 = s => T28(s);
 /* durées en ms : relais = départ du second modèle, limite = arrêt */
 const VITE451 = {
-  fast: {ensemble: {relais: 8000, limite: 22000}, lecture: {relais: 8000, limite: 20000}, larges: {relais: 6000, limite: 12000}},
+  fast: {ensemble: {relais: 8000, limite: 40000}, lecture: {relais: 8000, limite: 20000}, larges: {relais: 6000, limite: 12000}},
   precise: {ensemble: {relais: 20000, limite: 60000}, lecture: {relais: 20000, limite: 60000}, larges: {relais: 15000, limite: 40000}}
 };
 const liste451 = o => Array.isArray(o) ? o : (o && (o.livres || o.tranches)) || [];
@@ -33,6 +33,8 @@ Réponds UNIQUEMENT en JSON compact, sans retours à la ligne ni espaces :
 {"livres":[{"titre":"…","auteur":"…","serie":"…","tome":1,"haut_cm":23,"confiance":0.9,"boite":[ymin,xmin,ymax,xmax]}]}
 Règles :
 - boite = cadre PRÉCIS de la tranche entière (du haut au bas du livre), coordonnées normalisées de 0 à 1000 ; n'englobe ni le fond ni les livres voisins.
+- Étagère coupée par le bord de la photo, dont on ne voit que le haut ou le bas des livres : ignore-la.
+- Livre posé de biais : boite = sa tranche seulement, sans la couverture.
 - haut_cm = hauteur réelle habituelle, en cm, de cette édition ou collection (ex. poche 17.8, manga 18, roman grand format 22.5, BD 30), d'après tes connaissances et non d'après la photo.
 - confiance de 0 à 1. Omets les champs inconnus.
 - Une tranche que tu ne peux pas lire DOIT quand même figurer dans la liste, avec sa boite et sans titre. N'invente jamais de titre.`;
