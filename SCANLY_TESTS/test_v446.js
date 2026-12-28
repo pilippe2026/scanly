@@ -12,6 +12,10 @@ async function run(nom,opt){const T=await start(opt),{page}=T,w=ms=>page.waitFor
  await page.reload();await page.waitForSelector('#toast.on .act443',{timeout:15000});await w(400);
  const r=await ev(()=>{const t=$('#toast'),b=t.querySelector('.act443').getBoundingClientRect(),q=t.getBoundingClientRect();return {txt:t.innerText.replace(/\s+/g,' '),h:q.height,l:q.left,r:innerWidth-q.right,bh:b.height};});
  ok(/^Gardez une copie de vos livres\. ?Enregistrer$/.test(r.txt)&&r.h<=(nom==='petit'?90:72)&&r.l>=0&&r.r>=0&&r.bh>=44,'rappel court avec bouton',JSON.stringify(r));await shot('rappel');
+ // le message s'efface devant le menu Outils, revient ensuite ; caché, il ne prend aucun toucher
+ if(await ev(()=>{const d=$('#camBar .ddt[title="Outils"]');return !!d&&d.offsetWidth>0;})){
+  await page.click('#camBar .ddt[title="Outils"]');await w(400);ok(await ev(()=>!!$('#camBar .ddw.open')&&!$('#toast.on')&&getComputedStyle($('.act443')).pointerEvents==='none'),'le message s’efface devant le menu, sans bouton invisible');await shot('menu');
+  await ev(()=>$$('.ddw.open').forEach(x=>x.classList.remove('open')));await page.waitForSelector('#toast.on .act443',{timeout:6000}).then(()=>ok(true,'le message revient ensuite'),()=>ok(false,'le message revient ensuite'));}
  await ev(()=>{window.SV=0;saveFile=async(n,c)=>{SV++;await c();return n;};});await page.click('.act443');await w(400);
  ok(await ev(()=>SV===1&&!!localStorage.getItem('scanly_lastsave')&&!$('.act443')),'« Enregistrer » crée la sauvegarde');
  const vu=async()=>{await page.reload();await page.waitForFunction(()=>typeof books!=='undefined'&&books.length===30);await w(3500);return ev(()=>/Gardez|Garde une/.test($('#toast').textContent));};

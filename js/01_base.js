@@ -276,10 +276,15 @@ function tip326(m, ms = 6000, key = '', {si = null, act = null, vu = null} = {})
   if (key) { try { if (localStorage.getItem(key)) return; } catch (e) {} }
   if (!MSG326.tips.some(x => x.m === m)) MSG326.tips.push({m, ms, key, si, act, vu}); pump326();
 }
-function actTip443([label, go]) {
-  const t = $('#toast'), b = document.createElement('button'); b.type = 'button'; b.className = 'act443'; b.textContent = T28(label);
+function actTip443([label, go], tip) {
+  const t = $('#toast'), b = document.createElement('button'); b.type = 'button'; b.className = 'act443'; b.tip = tip; b.textContent = T28(label);
   b.onclick = () => { t.classList.remove('on'); go(); }; t.appendChild(b);
 }
+/* un menu s'ouvre (Outils, Vue…) : le message lui laisse la place, et revient quand l'écran est libre */
+document.addEventListener('click', e => {
+  const t = $('#toast'), b = t && t.classList.contains('on') && t.querySelector('.act443'); if (!b || !e.target.closest || !e.target.closest('.ddt')) return;
+  t.classList.remove('on'); clearTimeout(t._t); if (b.tip) { MSG326.tips.unshift(b.tip); MSG326.gap = 0; setTimeout(pump326, 300); }
+}, true);
 /* V4.46 : rappel de sauvegarde, une fois par jour au plus et jamais en mode enfant (avant : à chaque ouverture, quatre lignes sur le meuble) */
 function rappel443() {
   const K = 'scanly_rappel443'; try { if (kid337() || localStorage.getItem(K) === today()) return; } catch (e) {}
@@ -305,7 +310,7 @@ function pump326() {
   else if (!busy && !msgOn326() && Date.now() > Q.gap) {
     Q.tips = Q.tips.filter(x => !x.si || x.si());
     const t = Q.tips.shift();
-    if (t) { if (t.key) { try { localStorage.setItem(t.key, '1'); } catch (e) {} } toast(T28(t.m), t.ms); if (t.act) actTip443(t.act); if (t.vu) t.vu(); above418(); Q.gap = Date.now() + t.ms + 1500; }
+    if (t) { if (t.key) { try { localStorage.setItem(t.key, '1'); } catch (e) {} } toast(T28(t.m), t.ms); if (t.act) actTip443(t.act, t); if (t.vu) t.vu(); above418(); Q.gap = Date.now() + t.ms + 1500; }
     else if (Q.nudges[0]) Q.nudges[0].hidden = false;
   }
   const need = Q.tips.length || Q.nudges.length;
