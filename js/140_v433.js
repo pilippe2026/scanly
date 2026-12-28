@@ -3,6 +3,9 @@
    1. Bouton doré « Carte d'identité » en haut de la fiche, sous le titre et l'auteur (mode lecture ; V4.56, avant : au milieu de « Ma lecture ») : une carte recto verso. Recto : couverture, « Né en … chez … »,
       signes particuliers, statut (« Adoré » = 5 étoiles, rien de plus à saisir). Verso : note, humeur en un mot, 3 citations
       choisies, dates, provenance, prêt.
+      V4.57 : genre, étoiles et dates au recto, résumé au verso (4 lignes puis « Lire la suite ») ; les deux faces sont superposées
+      dans la même case de grille : toujours la même taille, celle de la plus remplie. Ni genre ni résumé
+      sur l'image partagée (le résumé est souvent le texte de l'éditeur).
    2. Image à partager (carrée 1080 × 1080 ou story 1080 × 1920), dessinée sur l'appareil. Jamais dessus : prêt, provenance,
       nom d'une personne, texte de la dédicace. L'avis (note, humeur, une citation) se retire d'une case. Couverture dessinée
       sauf réglage « vraies couvertures » (partage379). Coupée comme les autres partages : mode enfant, moins de 15 ans sans accord.
@@ -12,7 +15,7 @@
 'use strict';
 const t433 = (s, ...a) => a.reduce((r, v, i) => r.split('{' + i + '}').join(v), typeof T28 === 'function' ? T28(s) : s);
 const e433 = (s, ...a) => esc(t433(s, ...a));
-const C433 = {id: '', verso: false, story: false, avis: true, url: '', n: 0, file: null};
+const C433 = {id: '', verso: false, lu: false, story: false, avis: true, url: '', n: 0, file: null};
 const cleQ433 = q => String(q && q.t || '').slice(0, 80);
 
 /* ---------- 1. Contenu de la carte ---------- */
@@ -39,33 +42,40 @@ async function ecrire433(livre, o) {
   setPerso419(livre, who339(), {carte433: Object.keys(c).length ? c : null}); await saveBook(livre);
 }
 
+/* genre dans la langue de l'application ; résumé : traduction déjà faite, sinon texte d'origine (aucun appel à l'IA) */
+function genre433(b) { const g = String(b.genre || '').trim(), i = ['en', 'es', 'ko', 'de'].indexOf(lang99()), l = GENRE99[g.toLowerCase()]; return i >= 0 && l ? l[i] : g; }
+const resume433 = b => String(b.description ? cachedDesc99(b, lang99()) ?? b.description : '').trim();
+
 /* ---------- 2. La fenêtre ---------- */
 const partage433 = () => !kid337() && !noc340();
 const rang433 = (k, v) => v ? `<div><dt>${e433(k)}</dt><dd data-no-i18n>${v}</dd></div>` : '';
-function recto433(d) {
-  const b = d.b;
-  return `<div class="r433"><span class="cv433">${coverHTML(b)}</span><div class="tx433"><h4 data-no-i18n>${esc(dispTitle(b))}</h4>${b.author ? `<p data-no-i18n>${esc(b.author)}</p>` : ''}<span class="st433">${esc(d.statut)}</span></div></div>
+function recto433(d, livre) {
+  const b = d.b, j = ms => ms ? esc(fmt327(new Date(ms).toLocaleDateString('sv-SE'))) : '';
+  return `<div class="r433"><span class="cv433">${coverHTML(b)}</span><div class="tx433"><h4 data-no-i18n>${esc(dispTitle(b))}</h4>${b.author ? `<p data-no-i18n>${esc(b.author)}</p>` : ''}${genre433(b) ? `<p class="g433" data-no-i18n>${esc(genre433(b))}</p>` : ''}${b.wish ? '' : `<div class="n433"><span role="img" aria-label="${d.note}/5">${'★'.repeat(d.note)}<i>${'★'.repeat(5 - d.note)}</i></span></div>`}<span class="st433">${esc(d.statut)}</span></div></div>
     ${d.ne ? `<p class="ne433" data-no-i18n>${esc(d.ne)}</p>` : ''}
+    <dl class="dt433">${rang433('Identifié le', j(livre.addedAt))}${rang433('Lu le', st327(b) === 'Lu' && b.readDate ? esc(fmt327(b.readDate)) : '')}</dl>
     <dl>${rang433('Signes particuliers', esc(d.signes || ''))}${rang433('ISBN', esc(b.isbn || ''))}</dl>`;
 }
 function verso433(d, livre) {
-  const b = d.b, j = ms => ms ? esc(fmt327(new Date(ms).toLocaleDateString('sv-SE'))) : '', E = b.ed338 || {};
+  const b = d.b, E = b.ed338 || {}, R = resume433(b);
   const Q = d.Q.map((q, i) => { const on = d.choix.includes(cleQ433(q));
     return `<button type="button" class="q433${on ? ' on' : ''}" data-q433="${i}" title="${e433('Citation préférée')}" aria-pressed="${on}"><span aria-hidden="true">${on ? '★' : '☆'}</span><span data-no-i18n>« ${esc(q.t.length > 180 ? q.t.slice(0, 180) + '…' : q.t)} »</span></button>`; }).join('');
-  return `${b.wish ? '' : `<div class="n433"><span role="img" aria-label="${d.note}/5">${'★'.repeat(d.note)}<i>${'★'.repeat(5 - d.note)}</i></span></div>
-    <label for="hum433">${e433('Votre humeur en un mot')}</label><input class="fld" id="hum433" maxlength="24" autocomplete="off" value="${esc(d.humeur)}" placeholder="${e433('ex. bouleversant, trop long, cadeau parfait')}" data-no-i18n>`}
+  if (b.wish && !R && !Q && !E.prov) return `<p class="re433">${e433('Pas encore de résumé pour ce livre.')}</p>`;
+  return `${R ? `<p class="lb433">${e433('Résumé')}</p><p class="re433${C433.lu ? ' lu' : ''}" id="re433" data-no-i18n>${esc(R)}</p><button type="button" class="ls433" id="ls433" aria-controls="re433" aria-expanded="${C433.lu}">${e433(C433.lu ? 'Replier' : 'Lire la suite')}</button>` : ''}
+    ${b.wish ? '' : `<label for="hum433">${e433('Votre humeur en un mot')}</label><input class="fld" id="hum433" maxlength="24" autocomplete="off" value="${esc(d.humeur)}" placeholder="${e433('ex. bouleversant, trop long, cadeau parfait')}" data-no-i18n>`}
     ${Q ? `<p class="lb433">${e433('Vos citations préférées (3 au plus)')}</p>${Q}` : ''}
-    <dl>${rang433('Identifié le', j(livre.addedAt))}${rang433('Lu le', st327(b) === 'Lu' && b.readDate ? esc(fmt327(b.readDate)) : '')}${rang433('Provenance', esc(E.prov || ''))}
-      ${rang433('Prêté à', isLoaned(livre) ? esc(livre.loanTo || '?') + (livre.loanDue ? ' · ' + e433('retour le') + ' ' + esc(fmt327(livre.loanDue)) : '') : '')}</dl>`;
+    <dl>${rang433('Provenance', esc(E.prov || ''))}${rang433('Prêté à', isLoaned(livre) ? esc(livre.loanTo || '?') + (livre.loanDue ? ' · ' + e433('retour le') + ' ' + esc(fmt327(livre.loanDue)) : '') : '')}</dl>`;
 }
 function dessine433() {
   const livre = books.find(x => x.id === C433.id), m = $('#carte433'); if (!livre || !m) return; const d = lire433(livre);
-  m.innerHTML = `<article class="c433" aria-label="${e433(C433.verso ? 'Verso de la carte' : 'Recto de la carte')}"><header><b>${e433('Carte d’identité')}</b><span data-no-i18n>LibraID</span></header>${C433.verso ? verso433(d, livre) : recto433(d)}</article>
+  const face = (v, l, h) => `<article class="c433${C433.verso === v ? '' : ' dos433'}"${C433.verso === v ? '' : ' aria-hidden="true"'} aria-label="${e433(l)}"><header><b>${e433('Carte d’identité')}</b><span data-no-i18n>LibraID</span></header>${h}</article>`;
+  m.innerHTML = `<div class="f433">${face(false, 'Recto de la carte', recto433(d, livre))}${face(true, 'Verso de la carte', verso433(d, livre))}</div>
     <div class="btns"><button type="button" class="btn s" id="tour433">↻ ${e433(C433.verso ? 'Voir le recto' : 'Voir le verso')}</button>${partage433() ? `<button type="button" class="btn g" id="part433">${I424('cam')} ${e433('Partager la carte')}</button>` : ''}</div>`;
+  const r = $('#re433'); if (r && !C433.lu && r.scrollHeight <= r.clientHeight + 1) $('#ls433').remove();   // résumé court : déjà entier
 }
 function tete433(t) { return `<div class="dhead"><h3 id="h433">${e433(t)}</h3><button class="x" data-close aria-label="${e433('Fermer')}">×</button></div>`; }
 function openCarte433(id) {
-  C433.id = id; C433.verso = false; openModal(tete433('Carte d’identité') + '<div class="mbody" id="carte433"></div>', 'sm'); dessine433();
+  C433.id = id; C433.verso = false; C433.lu = false; openModal(tete433('Carte d’identité') + '<div class="mbody" id="carte433"></div>', 'sm'); dessine433();
 }
 
 /* ---------- 3. L'image à partager ---------- */
@@ -141,7 +151,8 @@ async function envoie433() {
 document.addEventListener('click', async e => {
   const t = e.target && e.target.closest ? e.target : null; if (!t) return;
   if (t.closest('#drawer #id433')) { e.preventDefault(); if (NAV.cur) openCarte433(NAV.cur); return; }
-  if (t.closest('#tour433')) { C433.verso = !C433.verso; dessine433(); const b = $('#tour433'); if (b) b.focus(); return; }
+  if (t.closest('#tour433')) { C433.verso = !C433.verso; C433.lu = false; dessine433(); const b = $('#tour433'), m = $('#carte433'); if (b) b.focus({preventScroll: true}); if (m) m.scrollTop = 0; return; }
+  if (t.closest('#ls433')) { C433.lu = !C433.lu; dessine433(); const b = $('#ls433'); if (b) b.focus({preventScroll: true}); return; }
   if (t.closest('#part433')) return openPartage433();
   if (t.closest('#ret433')) return openCarte433(C433.id);
   if (t.closest('#go433')) return envoie433();
@@ -194,10 +205,16 @@ html.c53:not(.kid337) .det-top.hero29{align-items:flex-start}
 @media (max-height:500px) and (orientation:landscape){html:not(.kid337) .det-top.hero29{flex-direction:row;align-items:flex-start;text-align:left;padding:8px 12px;gap:6px}html:not(.kid337) .det-top.hero29 .b3v{transform:scale(.56);margin:-50px -36px}
 html:not(.kid337) .det-top.hero29 .bk78{width:104px}html:not(.kid337) .det-top.hero29 .tap78{font-size:.6875rem;max-width:104px}html:not(.kid337) .det-top.hero29 #id433{margin-left:0}}
 .c433{background:#f8f3e7;color:#13213f;border:2px solid #c9a24b;border-radius:16px;padding:16px;box-shadow:0 6px 20px rgba(0,0,0,.18);margin-bottom:14px}
+/* l'autre face reste en place, invisible et hors du clavier : elle donne sa hauteur à la carte */
+.f433{display:grid;margin-bottom:14px}.f433>.c433{grid-area:1/1;min-width:0;margin:0}.f433>.dos433{visibility:hidden}
+.c433 .dt433{display:flex;flex-wrap:wrap;gap:0 24px}.tx433 .n433{font-size:1.25rem;line-height:1.2;white-space:nowrap}
 .c433 header{all:unset;display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:2px solid #c9a24b;padding-bottom:6px;margin-bottom:12px;color:#7a5720}
 .c433 header b{font-size:.875rem;text-transform:uppercase;letter-spacing:.06em}.c433 header span{font:700 1rem Georgia,serif}
 .r433{display:flex;gap:14px;align-items:flex-start}.cv433{flex:0 0 104px;width:104px}.cv433>*{width:104px!important;max-width:none}
 .tx433{min-width:0;overflow-wrap:anywhere}.tx433 h4{margin:0 0 4px;font:700 1.25rem/1.2 Georgia,serif;color:#13213f}.tx433 p{margin:0 0 8px;color:#3d4a66}
+.tx433 .g433{margin-top:-4px;color:#7a5720;font-weight:600;font-size:.9375rem}
+.re433{margin:2px 0 0;font-size:.9375rem;line-height:1.5;overflow-wrap:anywhere;color:#13213f}.re433:not(.lu){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.ls433{display:inline-flex;align-items:center;min-height:44px;padding:0 4px 0 0;background:none;border:0;color:#7a5720;font-weight:700;font-size:.9375rem;text-decoration:underline;cursor:pointer}.c433 .re433+label,.re433+.lb433{margin-top:12px}
 .st433{display:inline-block;background:#13213f;color:#ffd75a;border-radius:99px;padding:3px 12px;font-weight:700;font-size:.875rem}
 .ne433{font:italic 500 1.0625rem Georgia,serif;margin:14px 0 6px;color:#13213f}
 .c433 dl{margin:10px 0 0}.c433 dl>div{margin-top:8px}.c433 dt,.c433 label,.lb433{display:block;font-size:.8125rem;font-weight:700;color:#7a5720;margin:0}.c433 dd{margin:0;overflow-wrap:anywhere}
@@ -206,11 +223,11 @@ html:not(.kid337) .det-top.hero29 .bk78{width:104px}html:not(.kid337) .det-top.h
 .q433{display:flex;gap:8px;width:100%;min-height:44px;align-items:flex-start;text-align:left;background:none;border:0;border-radius:8px;padding:8px 4px;color:#13213f;font:italic 500 1rem Georgia,serif;cursor:pointer}.q433>span:first-child{color:#946514;font-size:1.25rem;line-height:1}.q433.on{background:#efe4c6}
 #pcarte433 .img304w img{max-height:46vh}#pcarte433 .chk{display:flex;gap:8px;align-items:center;min-height:44px}
 `; document.head.appendChild(s); })();
-if (typeof sujet51 === 'function') sujet51('read', {k433: true, v: ['4.33', '4.56'], t: 'La carte d’identité d’un livre', s: 'Recto, verso et image à partager',
+if (typeof sujet51 === 'function') sujet51('read', {k433: true, v: ['4.33', '4.56', '4.57'], t: 'La carte d’identité d’un livre', s: 'Recto, verso et image à partager',
   kw: 'carte identite card recto verso partager image instagram story humeur citation signes particuliers adore dedicace',
   steps: [
-    {x: 'En haut de la fiche d’un livre, le bouton doré « Carte d’identité » montre sa carte : où et quand il est né, et ses signes particuliers (dédicace, première édition, relectures).', prep: () => fiche51('#id433'), sel: ['#id433', '#drawer']},
-    {x: '« Voir le verso » : votre humeur en un mot et vos trois citations préférées. Cinq étoiles, et le livre devient « Adoré ».'},
+    {x: 'En haut de la fiche d’un livre, le bouton doré « Carte d’identité » montre sa carte : son genre, vos étoiles, où et quand il est né, et ses signes particuliers (dédicace, première édition, relectures).', prep: () => fiche51('#id433'), sel: ['#id433', '#drawer']},
+    {x: '« Voir le verso » : le résumé, votre humeur en un mot et vos trois citations préférées. Cinq étoiles, et le livre devient « Adoré ».'},
     {x: '« Partager la carte » prépare une image carrée ou une story. Ni prêt, ni provenance, ni nom de personne n’y figurent, et vous pouvez retirer votre avis.'}]});
 if (typeof visite41 === 'function') visite41(function (S) {
   const s = S.find(x => x && x.s327); if (s && !s.s433) { s.s433 = true; s.x = (s.x || '') + ' Chaque livre a aussi sa carte d’identité : le bouton doré, en haut de sa fiche.';   /* texte français entier : c’est la clé de traduction */ } return S; });
