@@ -777,10 +777,10 @@ async function restoreOrigin() {
   /* ---------- 1. lecture d'ensemble ---------- */
   async function globalPass(url, ii) {
     try { const o = await gemini([{text: ENS451 + '\n- ' + NOBOOK}, {inlineData: {mimeType: 'image/jpeg', data: url.split(',')[1]}}], {task: 'etagere', json: true, think: scanMode() === 'fast' ? 'off' : 'low', timeout: 240000, vite: vite451('ensemble')});   // V4.51 : réponse courte, durée bornée
-      return asList(o).filter(d => d && Array.isArray(d.boite) && d.boite.length === 4 && d.boite.every(isFinite) && d.boite[2] > d.boite[0] && d.boite[3] > d.boite[1])
+      return asList(o).map(boite452).filter(d => d && Array.isArray(d.boite) && d.boite.length === 4 && d.boite.every(isFinite) && d.boite[2] > d.boite[0] && d.boite[3] > d.boite[1])
         .filter(d => !/sabre|épée|katana|vase|cadre|décor/i.test(d.titre || ''))
         .map(d => { const [y0, x0, y1, x1] = d.boite.map(Number); return {t: d.illisible ? null : d.titre, a: d.auteur, s: d.serie, v: d.tome, e: d.editeur, ty: d.type, c: +d.confiance || 0, hc: +d.haut_cm || null, ii, x0: x0 / 1000, x1: x1 / 1000, y0: y0 / 1000, y1: y1 / 1000}; });
-    } catch (e) { console.warn('LibraID lecture d\'ensemble', e); return []; }
+    } catch (e) { console.warn('LibraID lecture d\'ensemble', e); LOG361.add('scan', e, 'lecture d’ensemble'); const V = []; V.ko = e; return V; }
   }
   function bandsFrom(G, W, H) {
     const L = G.filter(d => (d.x1 - d.x0) * W < (d.y1 - d.y0) * H * 1.3);
@@ -807,7 +807,8 @@ JSON : [{"k":1,"livre":true,"suite":false,"titre":"…","auteur":"…","serie":"
       ch.forEach((s, k) => { parts.push({text: `Tranche k=${k + 1}${s.gap46 ? ' – zone entre deux livres : peut-être un livre oublié, ou seulement une couverture vue de biais ou le fond' : ''}${s.hint ? ` – titre probable : « ${s.hint} »` : ''}${s.prev ? ` – voisin de gauche : « ${s.prev} »` : ''}`},
         {inlineData: {mimeType: 'image/jpeg', data: (s.hd450 || s.read).split(',')[1]}}); });   // V4.50 : tranche prise sur la photo d'origine
       for (let a = 0; a < (FAST ? 1 : 2); a++) { try {   // V4.51 : la durée bornée comprend déjà le second modèle
-        asList(await gemini(parts, {task: 'etagere', json: true, think: FAST ? 'off' : 'low', timeout: 180000, vite: vite451('lecture', ch.length)})).forEach(o => { const s = ch[(+o.k || 0) - 1]; if (!s) return;
+        const rep = asList(await gemini(parts, {task: 'etagere', json: true, think: FAST ? 'off' : 'low', timeout: 180000, vite: vite451('lecture', ch.length)})); if (rep.length) ch.forEach(s => { s.vu452 = true; });   // V4.52 : le lot a reçu une réponse
+        rep.forEach(o => { const s = ch[(+o.k || 0) - 1]; if (!s) return;
           s.ok = true; s.notBook = o.livre === false; s.cont = !!o.suite; s.nb = CL(parseInt(o.nb) || 1, 1, 6); s.more = Array.isArray(o.autres) ? o.autres : [];
           if (o.titre && (+o.confiance || 0) >= .35) Object.assign(s, {t: o.titre, a: o.auteur, se: o.serie, v: o.tome, e: o.editeur, ty: o.type, c: +o.confiance || .6}); });
         break; } catch (e) { console.warn('LibraID lecture tranches', e); } }
@@ -1010,7 +1011,7 @@ JSON : {"regroupements":[{"bandes":[8,9,10],"tranche":10}],"vides":[]}  (listes 
       const prete = AV451.get(urls[ii]); AV451.clear();
       const {img0, R63, G63, G: attente} = (prete && await prete) || await ensemble451(urls[ii], ii);
       const img = R63 ? R63.img : img0, W = img.naturalWidth, H = img.naturalHeight, W0 = img0.naturalWidth, H0 = img0.naturalHeight;
-      const G = (await attente).map(d => ({...d, ii})), bands = gapBands33(bandsFrom(G, W, H), H); vus451(G);
+      const lu = await attente, bandes = entieres452(bandsFrom(lu.map(d => ({...d, ii})), W, H), H), G = lu.length ? bandes.flatMap(B => B.G) : [], bands = gapBands33(bandes, H); vus451(G);   // V4.52 : étagère coupée par le bord de la photo écartée
       setMsg(`Photo ${ii + 1}/${urls.length} : découpage des tranches…`); await sleep(20);
       const S = [], RAW = bands.map(B => segmentBand(img, B));
       for (let r = 0; r < bands.length; r++) {
@@ -1073,6 +1074,7 @@ JSON : {"regroupements":[{"bandes":[8,9,10],"tranche":10}],"vides":[]}  (listes 
         if (p && p.row === s.row && ((s.cont && thinPair(p, s)) || (sameBook(p, s) && thinPair(p, s)))) { const ty = Math.min(p.Q[0][1], s.Q[1][1]); p.Q = [[p.Q[0][0], ty], [s.Q[1][0], ty], s.Q[2], p.Q[3]]; if (!p.t && s.t) Object.assign(p, {t: s.t, a: s.a, se: s.se, v: s.v, e: s.e, ty: s.ty, c: s.c}); p.Qr = [p.Qr[0], s.Qr[1], s.Qr[2], p.Qr[3]]; p.wImg = (p.wImg || 0) + (s.wImg || 0); p.merged = true; }
         else M.push({...s}); });
       await reconcile33(img, M, bands, W, H);
+      tri452(M, bands, W, lu.ko);   // V4.52 : morceaux recollés, meuble écarté
       M.sort((p, q) => p.row - q.row || ((p.Q[0][0] + p.Q[1][0]) - (q.Q[0][0] + q.Q[1][0])));
       const pos = {}, rowMap = {}; [...new Set(M.map(s => s.row))].sort((p, q) => p - q).forEach((r, i) => { rowMap[r] = i + 1; });   // V2.33 : pas d'étagère vide
       setMsg(`Photo ${ii + 1}/${urls.length} : affinage du détourage…`); await sleep(10);
@@ -1084,6 +1086,7 @@ JSON : {"regroupements":[{"bandes":[8,9,10],"tranche":10}],"vides":[]}  (listes 
         if (SEG44) { const h = Math.abs(s.Q0[3][1] - s.Q0[0][1]) || 1; s.Q = s.Q.map((p, i) => Math.abs(p[1] - s.Q0[i][1]) > h * .025 ? [p[0], s.Q0[i][1]] : p); } });   // V2.47 : le haut et le bas viennent du découpage
       if (typeof edges415 === 'function') edges415(img, M);   // V4.15 : bords contrôlés d'après la couleur et les écritures
       if (typeof level363 === 'function') level363(M, G, W, H);   // V3.63 : hauts et bas remis d'accord avec les voisins
+      M.forEach(s => bas452(s, bands[s.row - 1], H));
       dedupe33(M);
       M.forEach(s => { const Qf = s.Q, refined = s.Q0 !== s.Q; const Qo = R63 ? s.Q.map(p => { const q = ap363(R63.Hi, p); return [CL(q[0], 0, W0), CL(q[1], 0, H0)]; }) : s.Q;   // V3.63 : cadre sur la photo d'origine
         const sp = R63 ? warp(img0, Qo) : s.merged || refined ? warp(img, s.Q) : s.sp, xs = Qo.map(p => p[0]), ys = Qo.map(p => p[1]);
