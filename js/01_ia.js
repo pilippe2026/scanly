@@ -54,7 +54,7 @@ const IA = {
   flight: new Map(), told: new Set(), bg: 0
 };
 IA.level = t => (IA.TASKS[t] || IA.TASKS.autre)[0];
-IA.isBg = t => !!(IA.TASKS[t] || IA.TASKS.autre)[1] || IA.bg > 0;
+IA.isBg = t => t !== 'tranche' && (!!(IA.TASKS[t] || IA.TASKS.autre)[1] || IA.bg > 0);   // V4.49 : « Identifier avec l'IA » vient toujours d'un bouton, même si le fond travaille
 IA.label = t => (IA.TASKS[t] || IA.TASKS.autre)[2];
 IA.provider = () => VENTE379 || localStorage.getItem('scanly_ia_provider') === 'claude' ? 'claude' : 'gemini';
 IA.relay = () => VENTE379 ? location.origin + EDITION400.relais : localStorage.getItem('scanly_ia_mode') === 'relais' ? String(localStorage.getItem('scanly_ia_relay') || '').trim().replace(/\/+$/, '') : '';
@@ -156,6 +156,7 @@ IA.headers = extra => { const h = {'Content-Type': 'application/json', ...(extra
 async function gemCall328(model, req, task) {
   const key = (localStorage.getItem('scanly_key') || '').trim();
   const body = {contents: [...(req.history || []), {role: 'user', parts: req.parts}], generationConfig: {temperature: req.web ? 0.1 : req.json ? 0.2 : 0.7}};
+  if (req.vite && !/^gemini-[12]\b/.test(model)) delete body.generationConfig.temperature;   // V4.49 : Google déconseille une valeur basse à partir de Gemini 3 (réponses en boucle)
   if (req.json && !req.web) body.generationConfig.responseMimeType = 'application/json';
   if (req.web) body.tools = req.tools || [{google_search: {}}, {url_context: {}}];
   const tc = typeof thinkCfg === 'function' ? thinkCfg(model, req.web ? 'low' : req.think || 'off') : null; if (tc) body.generationConfig.thinkingConfig = tc;
@@ -194,7 +195,7 @@ async function claudeCall328(model, req, task) {
   const key = IA.ckey(), relay = IA.relay();
   const msgs = [...(req.history || []).map(h => ({role: h.role === 'model' ? 'assistant' : 'user', content: claudeContent328(h.parts)})), {role: 'user', content: claudeContent328(req.parts)}];
   const sys = [req.sys, req.json || req.web ? 'Réponds uniquement par du JSON valide, sans texte autour ni balises de code.' : ''].filter(Boolean).join('\n');
-  const body = {model, max_tokens: req.web ? 8000 : 4096, messages: msgs, output_config: {effort: IA.level(task) === 'eco' ? 'low' : 'medium'}};
+  const body = {model, max_tokens: req.web ? 8000 : 4096, messages: msgs, output_config: {effort: IA.level(task) === 'eco' || req.eco ? 'low' : 'medium'}};
   if (sys) body.system = sys;
   if (req.web) body.tools = [{type: 'web_search_20260318', name: 'web_search', max_uses: 5}, {type: 'web_fetch_20260318', name: 'web_fetch', max_uses: 5}];
   const url = relay ? relay + '/anthropic/v1/messages' : 'https://api.anthropic.com/v1/messages';
@@ -234,11 +235,38 @@ IA.ask = async function (task, req = {}) {
   const k = task + '|' + hash328(req.parts, (req.json ? 'j' : '') + (req.web ? 'w' : '') + (req.sys || '') + JSON.stringify(req.history || []).length);
   if (IA.flight.has(k)) return IA.flight.get(k);                       // même question déjà en cours : une seule requête
   const p = (async () => { const h = typeof act332 === 'function' ? act332(IA.label(task), {bg: !!(IA.TASKS[task] || IA.TASKS.autre)[1]}) : null;   /* IA.bg : jugé par act332 (V4.34) */   // V3.32 : visible le temps de la réponse
-    try { return await IA.run(task, req); } finally { IA.flight.delete(k); if (h) h.end(); } })();
+    try { return await (req.vite ? IA.vite(task, req) : IA.run(task, req)); } finally { IA.flight.delete(k); if (h) h.end(); } })();
   IA.flight.set(k, p); return p;
 };
-IA.run = async function (task, req) {
+/* V4.49 : lecture à durée bornée. Le modèle principal est interrogé d'abord ; s'il tarde (relais ms) ou se dit saturé (503, quota), un
+   second modèle plus léger lit la même image en parallèle. La réponse du modèle principal est toujours prise ; celle du second seulement si
+   elle est sûre (note ≥ bon), sinon on attend le premier jusqu'à la limite. Avant : 4 essais par modèle, jusqu'à 150 s chacun.
+   req.vite = {relais, limite, bon, note(réponse) → 0…1} */
+IA.lentAt = 0;   // dernière fois que le modèle principal a tardé : pendant 5 min, les deux partent ensemble
+IA.second = () => { const m = IA.mainModel(), e = IA.ecoModel(); return e !== m ? e : IA.fallbacks(m)[0] || ''; };
+IA.vite = async function (task, req) {
   await IA.gate(task);
+  const V = req.vite, eco = IA.second(), user = !IA.isBg(task), t0 = Date.now(); IA.pin();
+  if (user) IA.presse++;
+  try {
+    return await new Promise((ok, ko) => {
+      let left = eco ? 2 : 1, best = null, err = null, lance = false, fini = false, T = 0, L = 0;
+      const end = (f, v) => { if (fini) return; fini = true; clearTimeout(T); clearTimeout(L); f(v); };
+      const go = (extra, premier) => IA.run(task, {...req, ...extra, garde: true, mort: () => fini, limit: Math.max(1000, V.limite - (Date.now() - t0))}).then(o => {
+        if (premier) { if (Date.now() - t0 < V.relais && !lance) IA.lentAt = 0; return end(ok, o); }
+        const n = V.note ? V.note(o) : 1; if (n >= V.bon) return end(ok, o); best = {o};
+      }).catch(e => { if (premier || !err) err = e; if (premier) relais(); }).then(() => { if (--left <= 0) best ? end(ok, best.o) : end(ko, err); });
+      const relais = () => { if (lance || fini || !eco) return; lance = true; clearTimeout(T); IA.lentAt = Date.now(); if (V.dit) try { V.dit(); } catch (e) {} go({model: eco, think: 'off', eco: true}, false); };
+      L = setTimeout(() => best ? end(ok, best.o) : end(ko, new Error(T28('L\'IA met trop de temps à répondre'))), V.limite);
+      if (eco) T = setTimeout(relais, Date.now() - IA.lentAt < 3e5 ? 0 : V.relais);
+      go({lent: relais}, true);
+    });
+  } finally { if (user) IA.presse--; }
+};
+IA.presse = 0;   // lectures demandées par l'utilisateur en cours : le fond attend (même quota par minute)
+IA.run = async function (task, req) {
+  if (!req.garde) await IA.gate(task);
+  for (let i = 0; i < 100 && IA.presse > 0 && IA.isBg(task); i++) await sleep(250);
   const prov = IA.provider(), call = prov === 'claude' ? claudeCall328 : gemCall328;
   const uiLang = window.SCANLY_I18N && SCANLY_I18N.get ? SCANLY_I18N.get() : 'fr';
   const nl = {fr: 'French', en: 'English', es: 'Spanish', ko: 'Korean', de: 'German'}[uiLang] || 'French';
@@ -246,21 +274,25 @@ IA.run = async function (task, req) {
     ? `Language rule: preserve all JSON keys, enum values, book titles, authors, series, publisher names and ISBNs exactly as required by the task or printed on the book. Do not translate identification metadata. Only free-form summaries, descriptions and explanatory prose should be written in ${nl}.`
     : `Respond in ${nl}. Keep book titles, author names, series and user-defined furniture names in their original language.`);
   const R = {...req, sys: [req.system, lr].filter(Boolean).join('\n')};
-  const first = IA.modelFor(task); IA.pin();
-  const chain = [first, ...IA.fallbacks(first)];
+  const first = req.model || IA.modelFor(task); IA.pin();
+  let chain = req.model ? [first] : [first, ...IA.fallbacks(first)];
+  if (req.vite && !req.model) { const e = IA.second(); chain = chain.filter((m, i) => !i || (m !== e && fam328(m) !== 'eco')); }   // le second modèle (léger) est déjà interrogé à côté
+  const vite = !!req.vite, tour = chain.length; if (vite) chain = [...chain, ...chain];   // V4.49 : un modèle saturé n'est pas redemandé 4 fois, on passe au suivant ; deux tours au plus
+  let pause = 0;
   let last = '';
   const end = req.limit ? Date.now() + req.limit : Infinity, slow = () => new Error(last || T28('L\'IA met trop de temps à répondre'));   // V3.71 : durée totale, essais et pauses compris
   for (let mi = 0; mi < chain.length; mi++) {
-    const model = chain[mi];
+    const model = chain[mi]; if (vite && mi >= tour && dead328(model)) continue;
+    if (vite && mi === tour) { if (Date.now() + pause >= end) throw slow(); await sleep(Math.max(1000, pause)); }
     for (let a = 0; a < 4; a++) {
-      if (Date.now() >= end - 500) throw slow();
+      if (Date.now() >= end - 500 || (req.mort && req.mort())) throw slow();   // mort : l'autre modèle a déjà répondu
       if (req.limit) R.timeout = Math.min(req.timeout || 150000, end - Date.now());   // même objet R : l'appel y note l'outil web refusé (R.tools)
       const res = await call(model, R, task);
       if (res.again) { a--; continue; }
-      if (res.retry) { last = res.err; continue; }
-      if (res.wait) { last = res.err; if (Date.now() + res.wait >= end) throw slow(); if (res.wait > 4000) toast(`${T28('Limite de débit de l’IA : pause de')} ${Math.round(res.wait / 1000)} s…`, Math.min(res.wait, 8000)); PERF.waitMs += res.wait; await sleep(res.wait); continue; }
-      if (res.next) { last = res.err; if (res.dead && typeof markDead81 === 'function') markDead81(model, res.err); break; }
-      if (mi > 0) IA.switched(first, model, last);
+      if (res.retry) { last = res.err; if (req.lent) req.lent(); if (vite) break; continue; }
+      if (res.wait) { last = res.err; if (req.lent) req.lent(); if (vite) { pause = Math.max(pause, res.wait); break; } if (Date.now() + res.wait >= end) throw slow(); if (res.wait > 4000) toast(`${T28('Limite de débit de l’IA : pause de')} ${Math.round(res.wait / 1000)} s…`, Math.min(res.wait, 8000)); PERF.waitMs += res.wait; await sleep(res.wait); continue; }
+      if (res.next) { last = res.err; if (req.lent) req.lent(); if (res.dead && typeof markDead81 === 'function') markDead81(model, res.err); break; }
+      if (mi > 0 && !req.model && model !== first) IA.switched(first, model, last);
       if (!res.txt) throw new Error('Réponse IA vide');
       if (req.web) { let o = {}; try { o = parseJSON(res.txt); } catch (e) { throw new Error('Réponse IA illisible'); }
         return {o: o && typeof o === 'object' && !Array.isArray(o) ? o : {}, src: [...new Set(res.src || [])].slice(0, 5)}; }

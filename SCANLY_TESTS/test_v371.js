@@ -44,7 +44,7 @@ const {start,check,failures}=require('./harness');const APP=process.argv[2];cons
  /* 5. Open Library : le livre regardé passe avant la file du fond */
  hits.length=0;await page.evaluate(async()=>{const P=[1,2,3,4].map(i=>SCANLY_SOURCES.request('https://openlibrary.org/fond'+i).catch(()=>{}));await sleep(50);P.push(SCANLY_SOURCES.request('https://openlibrary.org/moi').catch(()=>{}));await Promise.all(P);});
  const o=hits.filter(h=>/fond|moi/.test(h));check(o.length===5&&o.indexOf('/moi')<=1,'demande récente servie d’abord',o.join(' '));
- const a=await page.evaluate(()=>JSON.stringify(themes51()).includes('75 secondes'));global.window={};require(require('path').resolve(APP,'i18n_extra.js'));
- const k=Object.keys(window.SCANLY_I18N_EXTRA).find(x=>/75 secondes/.test(x));check(a&&k&&window.SCANLY_I18N_EXTRA[k].every(x=>/75/.test(x)),'aide et traductions');
+ const a=await page.evaluate(()=>JSON.stringify(themes51()).includes('30 secondes au plus'));global.window={};require(require('path').resolve(APP,'i18n_extra.js'));
+ const k=Object.keys(window.SCANLY_I18N_EXTRA).find(x=>/au bout de 30 secondes au plus/.test(x));check(a&&k&&window.SCANLY_I18N_EXTRA[k].every(x=>/30/.test(x)),'aide et traductions');
  check(S.errors.length===0,'aucune erreur JavaScript',S.errors.join(' | '));await S.close();
  console.log(failures()?`\n${failures()} échec(s)`:'\nTout est vert');process.exit(failures()?1:0);})();

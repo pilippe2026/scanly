@@ -1,0 +1,8 @@
+LibraID V4.49 – « Identifier avec l'IA » répond en 20 secondes au plus
+
+- La lecture d'une tranche ne peut plus durer plusieurs minutes. Si l'IA principale tarde ou est saturée, une seconde IA lit aussi
+  la tranche. La réponse arrive en 20 secondes au plus, avec un bouton « Arrêter ».
+- Le résultat s'affiche en haut de la fiche. Avant, une proposition douteuse ou un échec s'écrivait dans une partie masquée.
+- Tranche illisible ou IA indisponible : « Réessayer », « Saisir le titre » ou « Scanner le code-barres ».
+- Vous pouvez passer au livre suivant pendant la lecture : la réponse ne remplit plus la mauvaise fiche.
+- Le bandeau de recherche de la couverture et du dos s'arrête au bout de 30 secondes ; ce qui arrive ensuite est quand même ajouté.

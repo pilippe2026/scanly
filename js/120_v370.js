@@ -34,7 +34,7 @@ function photo365(src, key) {
 const PREP365 = new Map();
 async function prep365(ids) {
   for (const id of ids) { const b = books.find(x => x.id === id); if (!b || PREP365.has(id)) continue; if (PREP365.size > 12) PREP365.delete(PREP365.keys().next().value);
-    const p = spineDraw49(b).catch(() => null); PREP365.set(id, p); await p; await sleep(0); }
+    const p = spineDraw49(b).catch(() => null); p.sig449 = sig449(b); PREP365.set(id, p); await p; await sleep(0); }
 }
 
 /* ---------- Couverture demandée dès que l'ISBN est connu ---------- */
@@ -94,7 +94,7 @@ const PEND365 = new Map();   // livre → {t : fiche préparée, done : affichag
 /* V3.71 : cas réel, 351 s d'attente. Les recherches web se suivaient (ISBN, 2e question, couverture, dos), chacune avec plusieurs essais de
    90 s, et le livre enregistré ne recevait rien avant la toute dernière. Maintenant : couverture et dos cherchés en même temps, une seule
    recherche web chacun, durée totale limitée, et chaque élément est donné au livre dès qu'il est trouvé. */
-const TIME365 = {bases: 15000, all: 75000};
+const TIME365 = {bases: 15000, all: 30000};   // V4.49 : bandeau 30 s au plus (avant : 75) ; ce qui arrive ensuite est quand même ajouté
 async function gather365(t, onStep, J = {}) {
   let sig = ''; const step = () => { const s = [...KEYS365, 'price', 'type'].map(k => t[k] == null ? '' : typeof t[k] === 'object' ? 1 : t[k]).join('|') + [t.cover, t.backCover, t.backCand300].map(x => x ? String(x.url || x).length : 0) + !!J.rec;
     if (s === sig) return; sig = s; try { onStep(); } catch (e) {} };
@@ -119,8 +119,8 @@ function complete365(b, o, box, r) {
   const t = {id: 't365_' + uid(), title: String(o.titre).trim(), author: o.auteur || '', series: o.serie || '', volume: parseInt(o.tome) || null, publisher: o.editeur || '', type: TYPES.includes(o.type) ? o.type : 'Autre', isbn: SCANLY_SOURCES.validISBN(isbn) ? isbn : ''};
   const J = {t, done: false, conf: r ? r.conf : null}; PEND365.set(b.id, J); if (PEND365.size > 30) PEND365.delete(PEND365.keys().next().value);
   $$('#dBody .res365').forEach(x => x.remove());
-  if (box) box.insertAdjacentHTML('beforeend', '<div class="res365"></div>');   // repris dans la vue du livre 3D
-  const top = $('#dBody .det-top'); if (top) top.insertAdjacentHTML('afterend', '<div class="res365 top365" aria-live="polite"></div>');   // en haut de la fiche
+  if (box) box.insertAdjacentHTML('beforeend', '<div class="res365 top365" aria-live="polite"></div>');   // V4.49 : le cadre est en haut de la fiche, et repris dans la vue du livre 3D
+  const top = $('#dBody .det-top'); if (top && !box) top.insertAdjacentHTML('afterend', '<div class="res365 top365" aria-live="polite"></div>');   // en haut de la fiche
   const mine = () => PEND365.get(b.id) === J, shown = () => mine() && NAV.cur === b.id && ficheShows79(b);
   const paint = () => { if (!shown() || J.saved) return; const cur = {title: v('#eTitle'), volume: parseInt(v('#eVol')) || null};
     $$('#dBody .res365').forEach(el => { el.innerHTML = html365(J); });
@@ -138,10 +138,10 @@ function complete365(b, o, box, r) {
   return J.p;
 }
 function html365(J) {
-  const t = J.t, src = t.bib84 && t.bib84.n > 0 ? [...new Set(t.bib84.src)].map(name84).join(', ') : '', row = (ok, lab) => `<span class="${ok ? 'ok365' : 'no365'}">${ok ? '✓' : J.done ? '–' : '…'} ${esc(T28(lab))}</span>`;
+  const t = J.t, src = t.bib84 && t.bib84.n > 0 ? [...new Set(t.bib84.src)].map(name84).join(', ') : '', row = (ok, lab) => `<span class="${ok ? 'ok365' : 'no365'}">${ok ? '✓' : J.end ? '–' : '…'} ${esc(T28(lab))}</span>`;
   const im = (u, lab) => u ? `<img src="${esc(u)}" alt="${esc(T28(lab))}" referrerpolicy="no-referrer">` : '';
   return `<div class="im365">${im(t.cover, 'Couverture')}${im(t.backCover, 'Dos')}</div><div class="tx365">${row(t.bib84 && t.bib84.n > 0, 'Fiche')}${row(t.cover, 'Couverture')}${row(t.backCover, t.backCand300 ? 'Dos à confirmer' : 'Dos')}
-    ${src ? `<small>${esc(T28('Titre confirmé par'))} <span data-no-i18n>${esc(src)}</span></small>` : J.done ? `<small>${esc(T28('Aucune base ne connaît ce titre : vérifiez-le avant d’enregistrer.'))}</small>` : ''}</div>`;
+    ${src ? `<small>${esc(T28('Titre confirmé par'))} <span data-no-i18n>${esc(src)}</span></small>` : J.end ? `<small>${esc(T28('Aucune base ne connaît ce titre : vérifiez-le avant d’enregistrer.'))}</small>` : ''}</div>`;
 }
 /* donne la fiche préparée au livre enregistré (sans étape ↶ : suite de l'enregistrement) */
 async function give365(b, J) {
@@ -185,7 +185,7 @@ async function enrichAhead365(b) {
 if (typeof sujet51 === 'function') sujet51('add', {k365: true, v: ['3.70', '3.71'], t: 'Tranche lue : fiche, couverture et dos ensemble', s: 'Tout se cherche pendant que vous vérifiez',
   kw: 'identifier ia tranche rapide vitesse couverture dos isbn annee pages genre resume temps masque arriere plan verifier',
   steps: [{x: 'Fiche › Tranche › « Identifier avec l’IA » : dès que le titre est lu, LibraID cherche en même temps l’ISBN, l’éditeur, l’année, les pages, le genre, le résumé, la couverture et le dos. Les cases vides se remplissent sous vos yeux ; ce que vous avez saisi n’est jamais remplacé.'},
-    {x: 'N’attendez pas : touchez Enregistrer dès que le titre est bon. La couverture et le dos rejoignent le livre enregistré un par un, dès qu’ils sont trouvés ; la recherche affichée s’arrête au bout de 75 secondes au plus. « Titre confirmé par » indique les bases de livres qui connaissent ce titre.'},
+    {x: 'N’attendez pas : touchez Enregistrer dès que le titre est bon. La couverture et le dos rejoignent le livre enregistré un par un, dès qu’ils sont trouvés ; la recherche affichée s’arrête au bout de 30 secondes au plus. « Titre confirmé par » indique les bases de livres qui connaissent ce titre.'},
     {x: 'Après une photo d’étagère, les fiches des livres reconnus se préparent pendant que vous vérifiez le tableau. Une tranche mal lue est comparée aux bases de livres, puis relue seule par l’IA avant de vous être proposée.'},
     {x: 'Le dos vient surtout des sites marchands : autorisez-les dans les Paramètres pour en trouver davantage. Aucun site n’a le dos de tous les livres ; sinon, photographiez-le.'}]});
 if (typeof visite41 === 'function') visite41(function (S) {

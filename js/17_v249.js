@@ -30,7 +30,8 @@ function seriesGuess49(b, nb) {
 }
 const nbTxt49 = o => `« ${o.title} »${o.series ? ` (série ${o.series}${o.volume ? `, tome ${o.volume}` : ''})` : ''}${o.author ? ` – ${o.author}` : ''}`;
 function canvasOf49(img, w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; return [c, x]; }
-async function spineImages49(b) { const p = PREP365.get(b.id); if (p) { PREP365.delete(b.id); const r = await p; if (r && r.imgs.length) return r; } return spineDraw49(b); }   // V3.70 : souvent déjà prêtes
+async function spineImages49(b) { const p = PREP365.get(b.id); if (p) { PREP365.delete(b.id); const r = p.sig449 === sig449(b) ? await p : null; if (r && r.imgs.length) return r; } return spineDraw49(b); }   // V4.49 : pas d'images d'avant un nouveau détourage
+//   V3.70 : souvent déjà prêtes
 async function spineDraw49(b) {
   const out = []; let sp = null, ctx = null;
   const imp = typeof origImport === 'function' ? origImport(b) : null, full = imp && (imp.hd?.[b.srcRef?.pi ?? 0] || imp.photos?.[b.srcRef?.pi ?? 0]);
@@ -69,7 +70,7 @@ function judge49(o, guess, nb) {
   const conf = +o.confiance || 0, trust = o.titre && !noRead && !contra;
   return {o, lu, guess, trust, contra, noRead, conf: trust ? conf : Math.min(conf, .4), nb};
 }
-async function identifySpine49(b, task = 'tranche') {
+async function identifySpine49(b, task = 'tranche', dit = null) {
   const nb = neighbors49(b), guess = seriesGuess49(b, nb), {imgs, ctx} = await spineImages49(b);
   if (!imgs.length) throw new Error('Pas d\'image de la tranche');
   const vois = vois49(nb);
@@ -80,7 +81,9 @@ ${vois ? `Livres voisins déjà identifiés sur la même étagère : ${vois}. Le
 ${SPINE_RULE49}
 JSON : ${SPINE_JSON49}`;
   const parts = [{text}, ...imgs.map(u => ({inlineData: {mimeType: 'image/jpeg', data: u.split(',')[1]}}))];
-  const o = await gemini(parts, {task, json: true, think: 'low'}) || {};
+  /* V4.49 : durée bornée et second modèle en secours (IA.vite) ; une réponse du second ne suffit que si le titre se retrouve dans le texte lu */
+  const note = o => { const r = judge49(o, guess, nb); return weak365(r) ? 0 : r.conf; };
+  const o = await gemini(parts, {task, json: true, think: 'low', vite: {...(task === 'tranche' ? VITE449.fiche : VITE449.fond), bon: .6, note, dit}}) || {};
   return judge49(o, guess, nb);
 }
 /* plusieurs tranches en une demande : renvoie une Map id -> résultat (même forme qu'identifySpine49) */
@@ -96,7 +99,7 @@ JSON : {"livres":[{"k":1,"lu":"…","titre":"… ou null","auteur":"…","serie"
   items.forEach((it, k) => { const v = vois49(it.nb);
     parts.push({text: `Livre k=${k + 1} : ${it.imgs.length} image(s).${v ? ' Voisins déjà identifiés : ' + v + '.' : ''}`});
     it.imgs.forEach(u => parts.push({inlineData: {mimeType: 'image/jpeg', data: u.split(',')[1]}})); });
-  const r = await gemini(parts, {task, json: true, think: 'low', timeout: 180000}) || {};
+  const r = await gemini(parts, {task, json: true, think: 'low', vite: {...VITE449.lot, bon: 1, note: r => { const L = Array.isArray(r) ? r : r && r.livres || []; return L.length >= items.length && items.every((it, k) => !weak365(judge49(L.find(x => +x.k === k + 1), it.guess, it.nb))) ? 1 : 0; }}}) || {};
   const L = Array.isArray(r) ? r : (r.livres || []);
   items.forEach((it, k) => { const o = L.find(x => +x.k === k + 1) || (L.length === items.length ? L[k] : null); if (o) out.set(it.b.id, judge49(o, it.guess, it.nb)); });
   return out;
@@ -108,26 +111,34 @@ function fillFields49(f) {
 function guessFields49(g) { return {titre: g.volume ? `${g.series} – Tome ${g.volume}` : g.series, auteur: g.author, serie: g.series, tome: g.volume, editeur: g.publisher, type: g.type}; }
 function bindIdent49(b) {
   const btn = $('#bIdent'); if (!btn) return;
-  btn.onclick = async e => { e.preventDefault(); e.stopPropagation(); const old = $('#ident49'); if (old) old.remove();
-    btn.disabled = true; btn.innerHTML = '<span class="spin"></span> ' + T28('Lecture…');
-    try {
-      const r = await identifySpine49(b), o = r.o, box = document.createElement('div'); box.id = 'ident49'; box.className = 'ident49';
-      btn.disabled = false; btn.textContent = T28('Identifier avec l\'IA');
-      const pct = v => Math.round(v * 100) + ' %', gTxt = r.guess ? `${r.guess.series}${r.guess.volume ? ' – ' + T28('tome') + ' ' + r.guess.volume : ''}` : '';
-      if (r.trust) { fillFields49(o); btn.textContent = `${T28('Proposé')} (${T28('confiance')} ${pct(r.conf)}) – ${T28('vérifiez puis enregistrez')}`; toast(T28('Champs pré-remplis : vérifiez puis cliquez sur Enregistrer'));
-        if (r.lu) box.innerHTML = `<span class="hint">${T28('Texte lu sur la tranche')} : « ${esc(r.lu)} »</span>`;
-        btn.closest('.fiche-tools20')?.after(box); complete365(b, o, box, r); return; }
-      // proposition douteuse ou illisible : l'utilisateur choisit
-      const why = r.contra ? T28('ne correspond pas aux livres voisins') + ` (${esc(gTxt)})` : r.noRead ? T28('aucun texte n\'a été lu sur la tranche') : '';
-      box.innerHTML = `<p class="hint" style="margin:6px 0">${o.titre ? `${T28('L\'IA propose')} « ${esc(o.titre)} »${o.auteur ? ' – ' + esc(o.auteur) : ''}, ${T28('mais')} ${why} : ${T28('proposition non appliquée')}.` : T28('L\'IA ne parvient pas à lire le titre sur cette tranche.')}${r.lu ? ` ${T28('Texte lu')} : « ${esc(r.lu)} ».` : ''}</p>
-        <div class="fiche-tools20">${r.guess ? `<button type="button" class="btn g sm" data-i49="g">${T28('Utiliser')} : ${esc(gTxt)} (${T28('d\'après les voisins')})</button>` : ''}${o.titre ? `<button type="button" class="btn s sm" data-i49="ai">${T28('Utiliser quand même la proposition de l\'IA')}</button>` : ''}</div>`;
-      btn.closest('.fiche-tools20')?.after(box);
-      box.onclick = ev => { const k = ev.target.closest('[data-i49]'); if (!k) return;
-        if (k.dataset.i49 === 'g') { const g = guessFields49(r.guess); fillFields49(g); complete365(b, g, null, null); toast(T28('Série et tome pré-remplis d’après les voisins : la suite de la fiche est cherchée, vérifiez puis Enregistrer'), 7000); }
-        else { fillFields49(o); complete365(b, o, null, r); toast(T28('Champs pré-remplis : vérifiez puis cliquez sur Enregistrer')); }
-        box.remove(); };
-      if (!o.titre && !r.guess) toast(T28('L\'IA ne parvient pas à lire cette tranche : complète le titre à la main'), 4500);
-    } catch (er) { btn.disabled = false; btn.textContent = T28('Identifier avec l\'IA'); toast(er.message, 4000); } };
+  btn.onclick = async e => { e.preventDefault(); e.stopPropagation(); if (LIT449.id === b.id) return;
+    const run = LIT449 = {id: b.id}, label = T28('Identifier avec l\'IA');
+    /* la fiche a pu être rouverte pendant la lecture : on retrouve son bouton ; null = un autre livre est affiché */
+    const bt = () => NAV.cur === b.id && $('#drawer').classList.contains('on') ? $('#dBody #bIdent') : null, libre = () => { const x = bt(); if (x) { x.disabled = false; x.textContent = label; } if (LIT449 === run) LIT449 = {id: null}; };
+    const txt = m => { run.txt = m; const x = $('#ident49 .lit449'); if (x) x.textContent = m; };
+    run.txt = t449('Lecture de la tranche… 20 secondes au plus');
+    run.montre = () => { const x = bt(); if (!x) return; x.disabled = true; x.innerHTML = '<span class="spin"></span> ' + T28('Lecture…');
+      const box = box449(`<p class="hint lu449"><span class="spin"></span> <span class="lit449">${esc(run.txt)}</span></p><div class="fiche-tools20"><button type="button" class="btn s sm" data-i49="stop">${esc(t449('Arrêter'))}</button></div>`);
+      box.onclick = ev => { if (ev.target.closest('[data-i49="stop"]')) { run.stop = true; libre(); box.remove(); } }; };
+    run.montre();
+    let r;
+    try { r = await identifySpine49(b, 'tranche', () => { if (LIT449 === run) txt(t449('L’IA principale tarde : une seconde IA lit aussi la tranche…')); }); }
+    catch (er) { if (run.stop) return; libre(); if (!bt()) return;
+      suite449(b, `<p class="hint">${esc(T28(er.message))}. ${esc(t449('Le livre n’a pas été modifié.'))}</p>`, `<button type="button" class="btn g sm" data-i49="again">${esc(t449('Réessayer'))}</button>`); return; }
+    if (run.stop) return; libre();
+    if (!bt()) return ailleurs449(b, r);
+    const o = r.o, pct = v => Math.round(v * 100) + ' %', gTxt = r.guess ? `${r.guess.series}${r.guess.volume ? ' – ' + T28('tome') + ' ' + r.guess.volume : ''}` : '';
+    if (r.trust) { fillFields49(o); bt().textContent = `${T28('Proposé')} (${T28('confiance')} ${pct(r.conf)}) – ${T28('vérifiez puis enregistrez')}`; toast(T28('Champs pré-remplis : vérifiez puis cliquez sur Enregistrer'));
+      const x = box449(r.lu ? `<span class="hint">${T28('Texte lu sur la tranche')} : « ${esc(r.lu)} »</span>` : ''); complete365(b, o, x, r); return; }
+    // proposition douteuse ou illisible : l'utilisateur choisit
+    const why = r.contra ? T28('ne correspond pas aux livres voisins') + ` (${esc(gTxt)})` : r.noRead ? T28('aucun texte n\'a été lu sur la tranche') : '';
+    const x = suite449(b, `<p class="hint" style="margin:6px 0">${o.titre ? `${T28('L\'IA propose')} « ${esc(o.titre)} »${o.auteur ? ' – ' + esc(o.auteur) : ''}, ${T28('mais')} ${why} : ${T28('proposition non appliquée')}.` : T28('L\'IA ne parvient pas à lire le titre sur cette tranche.')}${r.lu ? ` ${T28('Texte lu')} : « ${esc(r.lu)} ».` : ''}</p>`,
+      `${r.guess ? `<button type="button" class="btn g sm" data-i49="g">${T28('Utiliser')} : ${esc(gTxt)} (${T28('d\'après les voisins')})</button>` : ''}${o.titre ? `<button type="button" class="btn s sm" data-i49="ai">${T28('Utiliser quand même la proposition de l\'IA')}</button>` : ''}`);
+    const autres = x.onclick;
+    x.onclick = ev => { const k = ev.target.closest('[data-i49]'); if (!k) return;
+      if (k.dataset.i49 === 'g') { const g = guessFields49(r.guess); fillFields49(g); x.remove(); complete365(b, g, null, null); toast(T28('Série et tome pré-remplis d’après les voisins : la suite de la fiche est cherchée, vérifiez puis Enregistrer'), 7000); }
+      else if (k.dataset.i49 === 'ai') { fillFields49(o); x.remove(); complete365(b, o, null, r); toast(T28('Champs pré-remplis : vérifiez puis cliquez sur Enregistrer')); }
+      else autres(ev); }; };
 }
 {  ficheApres(function (idOrBook, isNew) {
   try { const b = isNew ? idOrBook : books.find(x => x.id === (idOrBook && idOrBook.id || idOrBook)); if (b) bindIdent49(b); } catch (e) { console.warn('LibraID V2.49', e); }
