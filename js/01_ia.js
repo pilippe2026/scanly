@@ -241,7 +241,7 @@ IA.ask = async function (task, req = {}) {
 /* V4.49 : lecture à durée bornée. Le modèle principal est interrogé d'abord ; s'il tarde (relais ms) ou se dit saturé (503, quota), un
    second modèle plus léger lit la même image en parallèle. La réponse du modèle principal est toujours prise ; celle du second seulement si
    elle est sûre (note ≥ bon), sinon on attend le premier jusqu'à la limite. Avant : 4 essais par modèle, jusqu'à 150 s chacun.
-   req.vite = {relais, limite, bon, note(réponse) → 0…1} */
+   req.vite = {relais, limite, bon, note(réponse) → 0…1, patience} */
 IA.lentAt = 0;   // dernière fois que le modèle principal a tardé : pendant 5 min, les deux partent ensemble
 IA.second = () => { const m = IA.mainModel(), e = IA.ecoModel(); return e !== m ? e : IA.fallbacks(m)[0] || ''; };
 IA.vite = async function (task, req) {
@@ -250,16 +250,18 @@ IA.vite = async function (task, req) {
   if (user) IA.presse++;
   try {
     return await new Promise((ok, ko) => {
-      let left = eco ? 2 : 1, best = null, err = null, lance = false, fini = false, T = 0, L = 0;
+      let left = eco ? 2 : 1, best = null, sur = false, enPanne = false, err = null, lance = false, fini = false, T = 0, L = 0;
       const end = (f, v) => { if (fini) return; fini = true; clearTimeout(T); clearTimeout(L); f(v); };
       const go = (extra, premier) => IA.run(task, {...req, ...extra, garde: true, mort: () => fini, limit: Math.max(1000, V.limite - (Date.now() - t0))}).then(o => {
         if (premier) { if (Date.now() - t0 < V.relais && !lance) IA.lentAt = 0; return end(ok, o); }
-        const n = V.note ? V.note(o) : 1; if (n >= V.bon) return end(ok, o); best = {o};
-      }).catch(e => { if (premier || !err) err = e; if (premier) relais(); }).then(() => { if (--left <= 0) best ? end(ok, best.o) : end(ko, err); });
+        const n = V.note ? V.note(o) : 1; best = {o}; if (n < V.bon) return;
+        const reste = (V.patience || 0) - (Date.now() - t0); if (enPanne || reste <= 0) return end(ok, o);   // V4.51 : bonne réponse du second modèle, le principal garde la priorité jusqu'à « patience »
+        sur = true; setTimeout(() => end(ok, o), reste);
+      }).catch(e => { if (premier || !err) err = e; if (premier) { enPanne = true; if (sur) end(ok, best.o); else relais(); } }).then(() => { if (--left <= 0) best ? end(ok, best.o) : end(ko, err); });
       const relais = () => { if (lance || fini || !eco) return; lance = true; clearTimeout(T); IA.lentAt = Date.now(); if (V.dit) try { V.dit(); } catch (e) {} go({model: eco, think: 'off', eco: true}, false); };
       L = setTimeout(() => best ? end(ok, best.o) : end(ko, new Error(T28('L\'IA met trop de temps à répondre'))), V.limite);
       if (eco) T = setTimeout(relais, Date.now() - IA.lentAt < 3e5 ? 0 : V.relais);
-      go({lent: relais}, true);
+      go({lent: () => { enPanne = true; if (sur) end(ok, best.o); else relais(); }}, true);
     });
   } finally { if (user) IA.presse--; }
 };

@@ -31,7 +31,7 @@ function openScan(caseId = null, mode = '') {
     </div>
     <div class="thumbs" id="thumbs"></div>
     <div class="smode" id="sMode"><span class="step" style="margin:0"><i>⚡</i>Reconnaissance</span>
-      <label class="smo"><input type="radio" name="smode" value="fast" ${scanMode() === 'fast' ? 'checked' : ''}><b>Rapide</b><span>≈ 30 à 60 s par photo · ~5 appels IA · conseillé</span></label>
+      <label class="smo"><input type="radio" name="smode" value="fast" ${scanMode() === 'fast' ? 'checked' : ''}><b>Rapide</b><span>moins d’une minute par photo · ~5 appels IA · conseillé</span></label>
       <label class="smo"><input type="radio" name="smode" value="precise" ${scanMode() === 'precise' ? 'checked' : ''}><b>Précise</b><span>2 à 4 min · ~15 appels IA · étagères difficiles (poches serrés, livres de biais)</span></label></div>
     <label class="hint" style="display:flex;gap:6px;align-items:center;margin-top:10px"><input type="checkbox" id="sMerge" style="accent-color:var(--navy)"> Ces photos sont des morceaux d'un même grand meuble (de gauche à droite) : les assembler</label>
     <div class="btns"><button class="btn p" id="sGo" disabled>Analyser avec l'IA</button><span class="hint" id="sMsg" style="align-self:center"></span></div>
@@ -115,12 +115,12 @@ async function analyze() {
   const batches = merge ? [shots.map((_, i) => i).slice(0, 8)] : shots.map((_, i) => [i]);
   stopCam(); $('#shoot').style.display = 'none'; $('#burstBtn').style.display = 'none'; $('#camoff').style.display = 'flex';
   $('#sGo').disabled = true; $('#sProg').style.display = 'block'; detected = []; const tScan = performance.now(); PERF.reset();
-  let rowOff = 0;
+  let rowOff = 0; debut451();
   for (let bi = 0; bi < batches.length; bi++) {
     const batch = batches[bi];
     $('#sMsg').innerHTML = `<span class="spin"></span> Lecture des tranches – ${merge ? `assemblage de ${batch.length} photos` : `photo ${bi + 1}/${batches.length}`}…`; $('#sProg i').style.width = (bi / batches.length * 100) + '%';
     try {
-      const {list} = await recognize(batch.map(i => shots[i]));
+      const {list} = await recognize(batch.map(i => shots[i]), batches[bi + 1] && shots[batches[bi + 1][0]]);
       const imgs = await Promise.all(batch.map(i => srcToImg(shots[i])));
       const items = list.map(d => { const ii = clamp(parseInt(d.image) || 0, 0, batch.length - 1);
         const box = Array.isArray(d.boite) && d.boite.length === 4 && d.boite.every(v => isFinite(v)) ? d.boite.map(v => clamp(Number(v), 0, 1000)) : null;
@@ -144,6 +144,7 @@ async function analyze() {
       if (!merge) rowOff = 0; // chaque photo garde ses propres étagères (modifiable dans le tableau)
     } catch (e) { toast((merge ? 'Assemblage' : 'Photo ' + (bi + 1)) + ' : ' + e.message, 5000); }
   }
+  fin451();
   detected.sort((a, b) => a._shot - b._shot || a.row - b.row || a.position - b.position);
   REV38.merge = merge; prows38(); REV38.base = 1; rows38();
   const unk = detected.filter(d => d.unknown).length;
