@@ -27,7 +27,7 @@ function markDead81(model, msg) {
   fetchT = async function (url, opts, ms) {
     const r = await ft0.apply(this, arguments);
     try {
-      const m = /generativelanguage\.googleapis\.com\/v1beta\/models\/([^:/?]+):generateContent/.exec(String(url));
+      const m = /generativelanguage\.googleapis\.com\/v1beta\/models\/([^:/?]+):(?:g|streamG)enerateContent/.exec(String(url));
       if (m && (r.status === 404 || r.status === 400)) { const d = await r.clone().json().catch(() => ({})), msg = (d.error && d.error.message) || '';
         if (r.status === 404 || DEADRX81.test(msg)) markDead81(decodeURIComponent(m[1]), msg); }
     } catch (e) {}

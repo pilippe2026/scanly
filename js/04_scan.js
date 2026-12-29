@@ -27,10 +27,10 @@ function openScan(caseId = null, mode = '') {
         <button class="shoot" id="shoot" title="Prendre la photo (Espace)"></button>
         <button class="btn s sm" id="burstBtn" style="position:absolute;bottom:26px;right:14px;display:none" title="4 photos successives en glissant vers la droite, assemblées automatiquement">Rafale ×4</button>
         <div class="burst" id="burstCd"></div></div>
-      <label class="drop" id="drop" for="fileIn">${I('img')}<b>Importer des photos</b><span>Cliquez ou glissez-déposez des images</span><span class="hint">Astuce : 1 photo par étagère, bien de face, sans reflet</span></label>
+      <label class="drop" id="drop" for="fileIn">${I('img')}<b>Importer des photos</b><span>${IS_TOUCH ? 'Depuis votre photothèque' : 'Cliquez ou glissez-déposez des images'}</span><span class="hint">Astuce : 1 photo par étagère, bien de face, sans reflet</span></label>
     </div>
     <div class="thumbs" id="thumbs"></div>
-    <div class="smode" id="sMode"><span class="step" style="margin:0"><i>⚡</i>Reconnaissance</span>
+    <div class="smode" id="sMode"><span class="step" style="margin:0"><i class="ia459">IA</i>Reconnaissance</span>
       <label class="smo"><input type="radio" name="smode" value="fast" ${scanMode() === 'fast' ? 'checked' : ''}><b>Rapide</b><span>moins d’une minute par photo · ~5 appels IA · conseillé</span></label>
       <label class="smo"><input type="radio" name="smode" value="precise" ${scanMode() === 'precise' ? 'checked' : ''}><b>Précise</b><span>2 à 4 min · ~15 appels IA · étagères difficiles (poches serrés, livres de biais)</span></label></div>
     <label class="hint" style="display:flex;gap:6px;align-items:center;margin-top:10px"><input type="checkbox" id="sMerge" style="accent-color:var(--navy)"> Ces photos sont des morceaux d'un même grand meuble (de gauche à droite) : les assembler</label>
@@ -50,7 +50,7 @@ function openScan(caseId = null, mode = '') {
 async function startCam(devId) {
   try { stopCam();
     stream = await navigator.mediaDevices.getUserMedia({video: devId ? {deviceId: {exact: devId}, width: {ideal: 1920}, height: {ideal: 1080}} : {facingMode: {ideal: 'environment'}, width: {ideal: 1920}, height: {ideal: 1080}}, audio: false});
-    $('#vid').srcObject = stream; $('#camoff').style.display = 'none'; $('#shoot').style.display = 'block'; $('#burstBtn').style.display = 'inline-flex';
+    $('#vid').srcObject = stream; $('#camoff').style.display = 'none'; $('#camwrap').classList.add('on459'); $('#shoot').style.display = 'block'; $('#burstBtn').style.display = 'inline-flex';
     const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
     if (devs.length > 1) { let s = $('#camPick'); if (!s) { s = document.createElement('select'); s.id = 'camPick'; s.className = 'fld'; s.style.cssText = 'position:absolute;top:10px;left:10px;width:auto;max-width:60%;opacity:.9'; $('#camwrap').appendChild(s); s.onchange = () => startCam(s.value); }
       const cur = stream.getVideoTracks()[0].getSettings().deviceId;
@@ -113,7 +113,7 @@ async function analyze() {
   const merge = $('#sMerge').checked && shots.length > 1;
   if (merge && shots.length > 8) toast('Assemblage limité aux 8 premières photos');
   const batches = merge ? [shots.map((_, i) => i).slice(0, 8)] : shots.map((_, i) => [i]);
-  stopCam(); $('#shoot').style.display = 'none'; $('#burstBtn').style.display = 'none'; $('#camoff').style.display = 'flex';
+  stopCam(); $('#shoot').style.display = 'none'; $('#burstBtn').style.display = 'none'; $('#camoff').style.display = 'flex'; $('#camwrap').classList.remove('on459');
   $('#sGo').disabled = true; $('#sProg').style.display = 'block'; detected = []; const tScan = performance.now(); PERF.reset();
   let rowOff = 0, souci = ''; debut451();
   for (let bi = 0; bi < batches.length; bi++) {
@@ -152,7 +152,7 @@ async function analyze() {
   { const T = window.SCAN_T; if (T && T.steps.length) { const L = T.steps[T.steps.length - 1]; if (L.ms == null) L.ms = performance.now() - L.t; } }
   $('#sMsg').textContent = `Mode ${scanMode() === 'fast' ? 'rapide' : 'précis'} · ${PERF.aiCalls} appel(s) IA · durée ${fmtDur(performance.now() - tScan)}${window.SCAN_T && window.SCAN_T.steps.length ? ' (' + window.SCAN_T.steps.filter(x => x.ms > 500).map(x => x.k.replace(/^lecture d'ensemble$/, 'ensemble').replace(/^regroupement des morceaux.*$/, 'regroupement').replace(/^lecture des tranches$/, 'lecture').replace(/^découpage des tranches$/, 'découpage') + ' ' + fmtDur(x.ms)).join(', ') + ')' : ''}${PERF.waitMs > 2000 ? ` (dont ${fmtDur(PERF.waitMs)} d'attente quota)` : ''}${unk ? ` · ${unk} livre(s) non reconnu(s), ajouté(s) avec des champs vides` : ''}`;
   if (souci && !detected.length) $('#sMsg').textContent = souci;   // la raison reste à l'écran
-  renderReview(true); reviewAhead365();   // V3.70 : fiches et couvertures cherchées pendant la vérification
+  window.SOUCI459 = detected.length ? '' : souci; renderReview(true); reviewAhead365();   // V3.70 : fiches et couvertures cherchées pendant la vérification
 }
 function rebindScan() {
   $('#sCase').onchange = () => $('#sNew').style.display = $('#sCase').value === '__new' ? 'block' : 'none';
@@ -184,7 +184,7 @@ function quadSvg45(d) {
 function renderReview(scroll = false) {
   const dups = detected.filter(d => d._dup).length, unk = detected.filter(d => d.unknown).length, used = [...new Set(detected.map(d => d._shot).filter(v => v != null && shots[v]))];
   const s1 = $('#sCase').value, nm = $('#sNew').value;
-  $('#review').innerHTML = !detected.length ? `<p class="hint" style="margin-top:14px">Aucun ouvrage repéré. Essayez une photo plus nette, plus proche et bien éclairée (✎ pour recadrer).</p>` : `
+  $('#review').innerHTML = !detected.length ? window.SOUCI459 ? rate459() : `<p class="hint" style="margin-top:14px">Aucun ouvrage repéré. Essayez une photo plus nette, plus proche et bien éclairée (✎ pour recadrer).</p>` : `
     <div class="step" style="margin-top:20px"><i>3</i>Vérifier et ranger</div>
     <div class="hint"><b style="color:var(--navy)">${detected.length}</b> livre(s) repéré(s)${unk ? ` · <span style="color:var(--ko)">${unk} non reconnu(s) : ajoutés avec des champs vides à compléter</span>` : ''}${dups ? ` · ${dups} déjà présent(s) (décochés)` : ''}.</div>
     ${detected.some(d => d._box) ? `<div class="shots">${used.map(si => `<div class="shotw48"><button type="button" class="btn g sm add48" data-add48="${si}" title="Ajouter un cadre pour un livre oublié par la reconnaissance">＋ Livre oublié</button><div class="shotv"><img src="${shots[si]}" alt="">${detected.map((d, i) => d._shot === si && d._box ? `<div class="bbox${d.unknown ? ' unk' : ''}${d._sel ? '' : ' off'}" data-bi="${i}" style="top:${d._box[0] / 10}%;left:${d._box[1] / 10}%;height:${Math.max(1, d._box[2] - d._box[0]) / 10}%;width:${Math.max(1, d._box[3] - d._box[1]) / 10}%">${quadSvg45(d)}<span>${i + 1}</span></div>` : '').join('')}</div></div>`).join('')}</div>
