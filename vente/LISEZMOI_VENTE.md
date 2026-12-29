@@ -2,6 +2,21 @@
 
 La bêta reste sur GitHub Pages et ne change pas. L'édition vendue est une deuxième adresse, chez Cloudflare. Un seul serveur y sert l'application, l'IA et votre page de gestion.
 
+## D'abord, un serveur d'essai
+
+Il sert à essayer la synchronisation familiale sur de vrais appareils : ni vente, ni IA, aucun secret à saisir, 5 bibliothèques au plus. L'offre gratuite suffit.
+
+Dans Cloudflare : **Workers & Pages › Create application › GitHub**, puis choisissez `scanly`.
+
+| Champ | Valeur |
+| --- | --- |
+| Project name | `libraid-essai` (exactement ce nom, sinon l'installation échoue) |
+| Production branch | `main` |
+| Build command | `npm install --prefix outils && node outils/edition_vendue.js` |
+| Deploy command | `npx wrangler@4 deploy -c vente/wrangler.essai.jsonc` |
+
+L'adresse obtenue ressemble à `https://libraid-essai.votre-nom.workers.dev`. Les autres serveurs du compte ne sont pas touchés. Toute personne qui connaît l'adresse peut y créer une bibliothèque : ne la publiez pas, et supprimez ce serveur une fois l'essai terminé.
+
 ## Avant de commencer
 
 - Un compte Cloudflare. L'offre gratuite suffit pour essayer. Pour vendre, prenez l'offre Workers payante : l'offre gratuite limite le temps de calcul par demande (10 ms), et une grosse photo peut le dépasser.
