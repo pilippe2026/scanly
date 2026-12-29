@@ -59,14 +59,16 @@ function lent459(on = true) {
   z = document.createElement('p'); z.id = 'sLent'; z.className = 'hint'; z.setAttribute('role', 'status'); z.textContent = t459('L’IA de Google est plus lente que d’habitude. L’analyse continue, gardez cette page ouverte.'); (m.closest('.btns') || m).after(z);
 }
 /* aucune réponse du tout : la photo n'y est pour rien */
-function rate459() { return `<div class="rate459" role="alert"><b>${esc(t459('L’IA n’a pas pu lire cette photo'))}</b><p>${esc(t459(window.SOUCI459))}</p><p>${esc(t459('Votre photo est gardée, vous pouvez relancer l’analyse.'))}</p><button type="button" class="btn p" data-relance459>${esc(t459('Relancer l’analyse'))}</button></div>`; }
+function rate459() { return `<div class="rate459" role="alert"><b>${esc(t459('L’IA n’a pas pu lire cette photo'))}</b><p>${esc(t459(window.SOUCI459))}</p><p>${esc(t459('Votre photo est gardée, vous pouvez relancer l’analyse.'))}</p><div class="btns"><button type="button" class="btn p" data-relance459>${esc(t459('Relancer l’analyse'))}</button></div>${detail460()}</div>`; }
+/* V4.60 : ce que chaque modèle a répondu, pour comprendre une panne sans refaire d'essai */
+function detail460() { const L = IA.trace.slice(-12); if (!L.length) return ''; return `<details class="hint"><summary>${esc(t459('Détail des demandes'))}</summary><span data-no-i18n>${L.map(x => esc(`${x.m.replace('gemini-', '')} : ${x.s === 'ok' ? 'ok' : x.s || '…'} (${Math.round((x.ms || Date.now() - x.t) / 1000)} s)`)).join('<br>')}</span></details>`; }
 document.addEventListener('click', e => { if (e.target.closest('[data-relance459]') && shots.length) { $('#review').innerHTML = ''; analyze(); } });
-
-if (typeof sujet51 === 'function') sujet51('add', {k459: true, v: ['4.59'], t: 'Photo d’étagère : l’analyse va jusqu’au bout', s: 'Lente ou non, elle rend toujours ce qu’elle a lu',
+if (typeof sujet51 === 'function') sujet51('add', {k459: true, v: ['4.59', '4.60'], t: 'Photo d’étagère : l’analyse va jusqu’au bout', s: 'Lente ou non, elle rend toujours ce qu’elle a lu',
   kw: 'scan etagere photo temps depasse arret long lent relancer analyse ia resultat',
   steps: [
     {x: 'Les livres s’affichent un à un pendant l’analyse. Si l’IA de Google est lente, LibraID le dit et continue au lieu de s’arrêter. Gardez la page ouverte.', sel: ['#tabs29 [data-tab="add"]', '#hScan', '#hMenu']},
-    {x: 'Si la connexion se coupe en route, les livres déjà lus sont gardés. Si l’IA n’a rien pu lire, votre photo reste en place : touchez « Relancer l’analyse ».'}]});
+    {x: 'Si la connexion se coupe en route, les livres déjà lus sont gardés. Si l’IA n’a rien pu lire, votre photo reste en place : touchez « Relancer l’analyse ».'},
+    {x: 'En mode rapide, le modèle léger lit d’abord ; s’il refuse ou tarde, d’autres prennent le relais. Si aucun ne répond, « Détail des demandes » montre la réponse de chacun.'}]});
 if (typeof visite41 === 'function') visite41(function (S) {
   const s = S.find(x => x && x.s451); if (s && !s.s459) { s.s459 = true; s.x = 'Pendant l’analyse d’une étagère, les titres s’affichent un à un, et l’analyse va jusqu’au bout même si l’IA est lente. La fiche, la couverture et le dos se cherchent ensuite en arrière-plan : vous pouvez enregistrer sans attendre.'; }
   return S;
