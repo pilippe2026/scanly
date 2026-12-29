@@ -176,7 +176,7 @@ html.photo452 #mbox{touch-action:pan-x pan-y}
 .zb452{display:flex;gap:8px;justify-content:flex-end;margin:6px 0}.zb452 .btn{min-width:44px;min-height:44px;font-size:1.125rem}
 @media (min-width:701px){#review .cad452 .shotv{--l452:640px}}
 @media (max-height:500px) and (orientation:landscape){
- .camwrap,#mbox .camwrap[style]{aspect-ratio:auto!important;height:calc(100vh - 130px);height:calc(100dvh - 130px);min-height:160px}
+ .camwrap:not(#camwrap),#camwrap.on459,#mbox .camwrap[style]{aspect-ratio:auto!important;height:calc(100vh - 130px);height:calc(100dvh - 130px);min-height:160px}
  .camwrap video{object-fit:contain}
  #mbox.fe67>.mbody{overflow-y:auto}
  html.photo452 #mbox>.dhead{padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:4px}

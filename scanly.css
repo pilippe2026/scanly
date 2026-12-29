@@ -370,7 +370,11 @@ textarea.fld{min-height:70px;resize:vertical}
 .impc select,.impc input{border:1px solid var(--line);border-radius:8px;padding:5px 8px}
 
 /* scan */
-.scan-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+/* V4.59 : hauteurs fixées, largeur = celle de la fenêtre. Avec aspect-ratio, Safari gardait en portrait la hauteur du paysage et en déduisait la largeur */
+.scan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+.scan-grid>*{min-width:0;max-width:100%;box-sizing:border-box}
+#camwrap{aspect-ratio:auto;height:190px}
+#camwrap.on459{grid-column:1/-1;height:min(62vh,560px)}#camwrap.on459 video{object-fit:contain}
 .camwrap{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:4/3}
 .camwrap video{width:100%;height:100%;object-fit:cover;display:block}
 .camframe{position:absolute;top:8%;right:8%;bottom:8%;left:8%;inset:8%;pointer-events:none}
@@ -383,7 +387,7 @@ textarea.fld{min-height:70px;resize:vertical}
 .camoff .ico{width:30px;height:30px;color:var(--gold)}
 .shoot{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);width:62px;height:62px;border-radius:50%;background:var(--cream);border:5px solid var(--gold);cursor:pointer;display:none}
 .burst{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;display:none;align-items:center;justify-content:center;text-align:center;font:800 4rem/1.2 var(--fT);color:#fff;text-shadow:0 0 20px #000;pointer-events:none;background:rgba(0,0,0,.15)}
-.drop{border:2px dashed #cfc6b2;border-radius:14px;aspect-ratio:4/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--slate);cursor:pointer;text-align:center;padding:16px;transition:.15s;background:var(--cream)}
+.drop{border:2px dashed #cfc6b2;border-radius:14px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--slate);cursor:pointer;text-align:center;padding:16px;transition:.15s;background:var(--cream)}
 .drop .ico{width:30px;height:30px;color:var(--navy)}
 .drop:hover,.drop.over{border-color:var(--gold);background:#f6ecdc}
 .drop b{color:var(--navy);font:700 .9375rem var(--fT)}
@@ -550,7 +554,7 @@ input,select,textarea{font-size:1rem}  /* évite le zoom automatique d'iOS sur l
 #camBar.dd52,#caseBar.dd52,#themeBar.dd52{z-index:40}
 #camBar:has(.ddw.open),#camBar:has(.ddw:hover),#caseBar:has(.ddw.open),#themeBar:has(.ddw.open){z-index:40}
 @media (max-width:420px){.brand .word{display:none}}
-@media (max-width:1400px){.tag,.hbtn .lb,#camBar .ddt .lb{display:none}.scan-grid{grid-template-columns:1fr}#caseBar{max-width:calc(100% - 260px)}}
+@media (max-width:1400px){.tag,.hbtn .lb,#camBar .ddt .lb{display:none}#caseBar{max-width:calc(100% - 260px)}}
 
 /* V2.13 : six univers et appui physique des livres */
 #v-lib.th-canopee{--shTop:linear-gradient(#e5cda6,#b48d5e);--shFront:linear-gradient(#f0dbb8,#c69c69,#997348);--shBot:#735b3d;--led:#fff3ce;--ledGlow:#ffe6b473;--glow:#ffebc33d;--glow2:#ffebc308;--plBg:#e5d6bb;--plCol:#294334;--plFont:600 12px var(--fB);--plBorder:1px solid #ad9573;--zone:#f6ebd512;--div:linear-gradient(90deg,#9c774e,#e4c89e,#9c774e)}
@@ -1486,3 +1490,13 @@ html[data-mode29=dark] table.list.cards325 tr.chk td:first-child{box-shadow:none
   #mbox>.mbody.more325{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start;padding-top:10px;padding-bottom:10px}
   .more325 .v325{grid-column:1/-1;margin:0}
 }
+/* V4.59 : page « Scanner des tranches » */
+@media (max-width:600px){.scan-grid{grid-template-columns:minmax(0,1fr)}#camwrap{height:150px}#camwrap.on459{height:min(62vh,75vw)}.drop{min-height:120px;padding:12px}.smo{flex:1 1 100%;min-width:0}}
+@media (max-height:500px) and (orientation:landscape){#camwrap:not(.on459){height:150px!important;min-height:0!important}.drop{min-height:150px;padding:10px}}
+#mbox .th [data-rm],#mbox .th [data-ed]{width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;font-size:1rem}
+#mbox .th [data-rm]{top:-10px;right:-10px;border-radius:50%;background:radial-gradient(circle,var(--ko) 13px,transparent 14px)}
+#mbox .th [data-ed]{bottom:0;right:0;background:radial-gradient(circle,rgba(11,31,68,.88) 15px,transparent 16px)}
+#mbox .th img{height:96px;max-width:160px;object-fit:cover}
+.rate459{margin-top:14px;padding:14px;border:1px solid var(--gold);border-radius:12px}.rate459 p{margin:6px 0;font-size:.875rem}
+#sLent{margin:10px 0 0}
+.ia459{font-size:.6875rem}#sMode .smo{padding-left:44px}#sMode .smo input{left:12px;top:12px;margin:0;width:20px;height:20px}

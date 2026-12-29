@@ -187,10 +187,12 @@ async function gemCall328(model, req, task) {
   if (req.web) body.tools = req.tools || [{google_search: {}}, {url_context: {}}];
   const tc = typeof thinkCfg === 'function' ? thinkCfg(model, req.web ? 'low' : req.think || 'off') : null; if (tc) body.generationConfig.thinkingConfig = tc;
   if (req.sys) body.systemInstruction = {parts: [{text: req.sys}]};
-  const t0 = performance.now(); let r;
-  try { r = await fetchT(`${IA.gemBase()}/models/${encodeURIComponent(model)}:generateContent`, {method: 'POST', headers: IA.headers(IA.relay() ? {} : {'x-goog-api-key': key}), body: JSON.stringify(body)}, req.timeout || 150000); }
+  const t0 = performance.now(), flux = req.flux && !IA.relay(); let r;   // V4.59 : réponse reçue au fil de l'eau
+  try { r = await fetchT(`${IA.gemBase()}/models/${encodeURIComponent(model)}:${flux ? 'streamGenerateContent?alt=sse' : 'generateContent'}`, {method: 'POST', headers: IA.headers(IA.relay() ? {} : {'x-goog-api-key': key}), body: JSON.stringify(body)}, req.timeout || 150000); }
   catch (e) { PERF.aiMs += performance.now() - t0; return {retry: true, err: e.name === 'AbortError' ? 'L\'IA met trop de temps à répondre' : 'Connexion à l\'IA impossible'}; }
-  const d = await r.json().catch(() => ({})); PERF.aiCalls++; PERF.aiMs += performance.now() - t0;
+  const sse = flux && r.ok && r.body && /event-stream/.test(r.headers.get('content-type') || '');
+  let d = sse ? await fil459(r, req, t0 + (req.timeout || 150000)) : await r.json().catch(() => ({})); if (Array.isArray(d)) d = d[0] || {}; PERF.aiCalls++; PERF.aiMs += performance.now() - t0;
+  if (d.coupe) return {retry: true, err: d.err};
   const msg = (d.error && d.error.message) || '';
   if (r.status === 429 || r.status >= 500) {
     const vio = (d.error && d.error.details || []).flatMap(x => x.violations || []).filter(v => /per ?day/i.test(v.quotaId || ''));
@@ -198,7 +200,7 @@ async function gemCall328(model, req, task) {
     const ri = (d.error && d.error.details || []).find(x => String(x['@type'] || '').includes('RetryInfo'));
     return {wait: Math.min(60000, ri ? parseFloat(ri.retryDelay) * 1000 + 500 : 3000), err: r.status === 429 ? 'Quota gratuit atteint, réessayez dans une minute.' : 'Service IA momentanément indisponible.'};
   }
-  if (r.status === 400 && /thinking/i.test(msg) && tc && typeof noThink !== 'undefined') { noThink.add(model); return {again: true}; }
+  if (r.status === 400 && /thinking/i.test(msg) && tc) { refus459(model, tc); return {again: true}; }
   if (r.status === 400 && req.web && body.tools.length > 1) { req.tools = [{google_search: {}}]; return {again: true}; }
   if (r.status === 404 || (r.status === 400 && /model/i.test(msg) && !/API key/i.test(msg))) return {next: true, dead: true, err: msg || model};
   if (!r.ok) throw new Error(msg || ('Erreur IA ' + r.status));
@@ -269,7 +271,8 @@ IA.ask = async function (task, req = {}) {
 /* V4.49 : lecture à durée bornée. Le modèle principal est interrogé d'abord ; s'il tarde (relais ms) ou se dit saturé (503, quota), un
    second modèle plus léger lit la même image en parallèle. La réponse du modèle principal est toujours prise ; celle du second seulement si
    elle est sûre (note ≥ bon), sinon on attend le premier jusqu'à la limite. Avant : 4 essais par modèle, jusqu'à 150 s chacun.
-   req.vite = {relais, limite, bon, note(réponse) → 0…1, patience} */
+   req.vite = {relais, limite, bon, note(réponse) → 0…1, patience, fin}. V4.59 : à « limite », on prend ce qu'on a ; si on n'a rien, on ne coupe plus :
+   on attend jusqu'à « fin » (V.lent le dit à l'écran), et à « fin » ce qui est déjà arrivé (req.flux) est rendu. */
 IA.lentAt = 0;   // dernière fois que le modèle principal a tardé : pendant 5 min, les deux partent ensemble
 IA.second = () => { const m = IA.mainModel(), e = IA.ecoModel(); return e !== m ? e : IA.fallbacks(m)[0] || ''; };
 IA.vite = async function (task, req) {
@@ -278,16 +281,19 @@ IA.vite = async function (task, req) {
   if (user) IA.presse++;
   try {
     return await new Promise((ok, ko) => {
-      let left = eco ? 2 : 1, best = null, sur = false, enPanne = false, err = null, lance = false, fini = false, T = 0, L = 0;
+      let left = eco ? 2 : 1, best = null, sur = false, tiers = V.fin && IA.fallbacks(IA.mainModel()).find(m => m !== eco && min459(m) && !IA.epuise(m, task)) || '', enPanne = false,   // V4.59 : tiers = troisième modèle, seulement si le second refuse pendant que le premier tarde
+        err = null, lance = false, fini = false, T = 0, L = 0;
       const end = (f, v) => { if (fini) return; fini = true; clearTimeout(T); clearTimeout(L); f(v); };
-      const go = (extra, premier) => IA.run(task, {...req, ...extra, garde: true, mort: () => fini, limit: Math.max(1000, V.limite - (Date.now() - t0))}).then(o => {
+      const stop = e => { if (best) return end(ok, best.o); const p = req.flux && req.flux.reste ? req.flux.reste() : []; p.length ? end(ok, p) : end(ko, e || new Error(T28('L\'IA met trop de temps à répondre'))); };   // V4.59 : ce qui est arrivé n'est jamais jeté
+      const go = (extra, premier) => IA.run(task, {...req, ...extra, garde: true, mort: () => fini, limit: Math.max(1000, (V.fin || V.limite) - (Date.now() - t0))}).then(o => {
         if (premier) { if (Date.now() - t0 < V.relais && !lance) IA.lentAt = 0; return end(ok, o); }
-        const n = V.note ? V.note(o) : 1; best = {o}; if (n < V.bon) return;
+        const n = V.note ? V.note(o) : 1; best = {o}; if (n < V.bon && !(V.fin && Date.now() - t0 >= V.limite)) return;
         const reste = (V.patience || 0) - (Date.now() - t0); if (enPanne || reste <= 0) return end(ok, o);   // V4.51 : bonne réponse du second modèle, le principal garde la priorité jusqu'à « patience »
         sur = true; setTimeout(() => end(ok, o), reste);
-      }).catch(e => { if (premier || !err) err = e; if (premier) { enPanne = true; if (sur) end(ok, best.o); else relais(); } }).then(() => { if (--left <= 0) best ? end(ok, best.o) : end(ko, err); });
+      }).catch(e => { if (premier || !err) err = e; if (premier) { enPanne = true; if (sur) end(ok, best.o); else relais(); }
+        else if (!best && !enPanne && !fini) { const t = tiers; tiers = ''; if (t) { left++; go({model: t, think: 'off', eco: true}, false); } } }).then(() => { if (--left <= 0) stop(err); });
       const relais = () => { if (lance || fini || !eco) return; lance = true; clearTimeout(T); IA.lentAt = Date.now(); if (V.dit) try { V.dit(); } catch (e) {} go({model: eco, think: 'off', eco: true}, false); };
-      L = setTimeout(() => best ? end(ok, best.o) : end(ko, new Error(T28('L\'IA met trop de temps à répondre'))), V.limite);
+      L = setTimeout(() => { if (best || !(V.fin > V.limite)) return stop(); L = setTimeout(stop, V.fin - V.limite); if (V.lent) try { V.lent(); } catch (e) {} }, V.limite);
       if (eco) T = setTimeout(relais, Date.now() - IA.lentAt < 3e5 ? 0 : V.relais);
       go({lent: () => { enPanne = true; if (sur) end(ok, best.o); else relais(); }}, true);
     });
@@ -330,6 +336,7 @@ IA.run = async function (task, req) {
       if (!res.txt) throw new Error('Réponse IA vide');
       if (req.web) { let o = {}; try { o = parseJSON(res.txt); } catch (e) { throw new Error('Réponse IA illisible'); }
         return {o: o && typeof o === 'object' && !Array.isArray(o) ? o : {}, src: [...new Set(res.src || [])].slice(0, 5)}; }
+      if (req.flux && req.json) return lit459(res.txt);
       return req.json ? parseJSON(res.txt) : res.txt;
     }
     if (/journalier|clé|key/i.test(last) && IA.provider() === 'claude') break;
