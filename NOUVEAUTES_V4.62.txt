@@ -1,0 +1,8 @@
+LibraID V4.62 – Copie en ligne chiffrée avec un code familial
+
+- Paramètres › Sauvegarde et appareils › « Chiffrer la copie en ligne » : livres, photos, notes, contacts et profils sont chiffrés
+  sur l'appareil avant de partir. Sans le code familial, personne ne peut les lire, pas même GitHub.
+- Le code (25 caractères) est créé par LibraID. Notez-le : si le code et tous les appareils sont perdus, la copie est illisible.
+- Les autres appareils demandent le code une seule fois. Le QR code familial le transmet aussi.
+- Un appareil qui n'a pas le bon code ne peut rien écraser en ligne.
+- Les envois faits avant le chiffrement restent dans l'historique GitHub ; LibraID explique comment les effacer.

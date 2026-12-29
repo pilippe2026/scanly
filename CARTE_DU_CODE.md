@@ -1,6 +1,6 @@
 # Carte du code LibraID
 
-Générée par `node outils/carte_du_code.js` (104 fichiers js/, 1838.6 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
+Générée par `node outils/carte_du_code.js` (104 fichiers js/, 1840.4 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
 
 ## Fonctions les plus modifiées
 
@@ -44,7 +44,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 04_scan.js | 50.7 Ko | SCANIBOOK – 04_scan.js : Scanner, historique des imports, voix, assistant IA. Les fichiers js/ sont chargés da | – |
 | 05_parametres.js | 28.1 Ko | SCANIBOOK – 05_parametres.js : Sauvegarde, paramètres, stockage protégé, conversion des images. Les fichiers j | – |
 | 06_demarrage.js | 112.6 Ko | SCANIBOOK – 06_demarrage.js : Boutons, raccourcis, démarrage, code-barres, corbeille, détourage, étagères, rec | parseJSON, recognize (remplace) |
-| 07_synchro.js | 31.7 Ko | SCANLY – 07_synchro.js : Synchronisation GitHub entre appareils. Les fichiers js/ sont chargés dans l'ordre pa | – |
+| 07_synchro.js | 32.5 Ko | SCANLY – 07_synchro.js : Synchronisation GitHub entre appareils. Les fichiers js/ sont chargés dans l'ordre pa | – |
 | 08_tactile_et_v2.js | 50.4 Ko | SCANIBOOK – 08_tactile_et_v2.js : Tactile iPhone/iPad, ajouts V2.20 et suivants (types, réglage fin, étagères) | – |
 | 09_v227.js | 47.8 Ko | SCANIBOOK – 09_v227.js : nouveautés V2.27. 1. Scan d'ISBN en rafale 5. Étiquettes libres et listes personnel | addManual, bindFiche20, passF, filterCount19, openFilters19, renderDash, renderWishlist18, renderSeries, openSettings |
 | 10_v229.js | 12.3 Ko | design | – |
@@ -78,7 +78,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 38_v272.js | 26.8 Ko | « À vérifier » simplifié et doublons côte à côte. | reviewReasons18, renderReviewQueue18 (remplace) |
 | 39_v273.js | 6.3 Ko | Saisie manuelle de l'ISBN réparée. | addManual, openBarcode |
 | 40_v274.js | 6.8 Ko | Plus de lenteurs ni de blocages d'écran. | applyPerf52 |
-| 41_v275.js | 9.7 Ko | Les couvertures trouvées sur Internet sont enregistrées sur l'appareil. | sharedCovers (remplace) |
+| 41_v275.js | 9.9 Ko | Les couvertures trouvées sur Internet sont enregistrées sur l'appareil. | sharedCovers (remplace) |
 | 42_v276.js | 17.4 Ko | Sélectionner une série de livres pour la déplacer. | renderSelBar |
 | 43_v277.js | 31.1 Ko | Rafale guidée + fusion des chevauchements. | burst (remplace) |
 | 44_v278.js | 13.2 Ko | TOUS LES OUTILS DANS LE LIVRE 3D, FICHE PLUS CLAIRE | toolsHTML58 (remplace), openMenu60 |
@@ -121,7 +121,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 82_v322.js | 9.9 Ko | AJOUT PAR ISBN : TOUS LES CHAMPS REMPLIS | settingsHTML300 |
 | 83_v323.js | 12.1 Ko | ===================================================================== SCANIBOOK V3.23 1. Genre = liste de choi | – |
 | 84_v324.js | 23.4 Ko | ===================================================================== SCANIBOOK V3.24 1. Genre et séries : cho | bindFiche20, settingsHTML300 |
-| 85_v325.js | 24.2 Ko | Sécurité et conformité | – |
+| 85_v325.js | 24.9 Ko | Sécurité et conformité | – |
 | 86_v326.js | 3.2 Ko | Messages et accueil | – |
 | 87_v327.js | 22.9 Ko | FICHE LECTURE + « MES LECTURES » | setView, renderAll |
 | 88_v328.js | 12.9 Ko | IA ÉCONOME | – |

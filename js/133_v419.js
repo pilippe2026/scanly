@@ -71,19 +71,20 @@ const MEN419 = {KEY: 'scanly_orph419', DONE: 'scanly_menage419', DAYS: 30, LOT: 
   get vus() { try { return JSON.parse(localStorage.getItem(this.KEY) || '{}') || {}; } catch (e) { return {}; } },
   get fait() { try { return JSON.parse(localStorage.getItem(this.DONE) || 'null'); } catch (e) { return null; } }};
 /* photos du dépôt que « core » n'utilise pas ; [] au moindre doute (liste incomplète) */
-function inutiles419(tree, core) {
+function inutiles419(tree, core, C) { // C : coffre du code familial (V4.62), noms déjà prévus
   if (!tree || tree.truncated || !Array.isArray(tree.tree) || !core || !Array.isArray(core.books)) return [];
-  const refs = collectRefs(core, new Set());
+  const refs = collectRefs(core, new Set()), noms = C ? new Set([...refs].map(k => C.chemin(k))) : null;
+  if (C) return tree.tree.filter(x => x.type === 'blob' && x.path.startsWith(CH462.ENC) && !noms.has(x.path));
   return tree.tree.filter(x => x.type === 'blob' && x.path.startsWith(IMGP) && x.path.endsWith('.txt') && !refs.has(x.path.slice(IMGP.length, -4)));
 }
 const retrait419 = x => ({path: x.path, mode: '100644', type: 'blob', sha: null});
 /* appelée par syncPush (js/07_synchro.js) : entrées à retirer dans cet envoi. force = envoi qui écrase la version en ligne : on ne retire rien */
-function menage419(tree, core, force) {
+function menage419(tree, core, force, C) {
   try {
     if (!tree || tree.truncated) return [];
-    const L = inutiles419(tree, core), vus = MEN419.vus, now = {}, lim = addDays(today(), -MEN419.DAYS), out = [];
+    const L = inutiles419(tree, core, C), vus = MEN419.vus, now = {}, lim = addDays(today(), -MEN419.DAYS), out = [];
     const vide = !core.books.length && !core.cases.length; // bibliothèque vide : peut-être un accident, on garde tout
-    L.forEach(x => { const k = x.path.slice(IMGP.length, -4).slice(0, 12), d = vus[k] || today();
+    L.forEach(x => { const k = x.path.split('/').pop().slice(0, 12), d = vus[k] || today();
       if (!force && !vide && d <= lim && out.length < MEN419.LOT) out.push(retrait419(x)); else now[k] = d; });
     MEN419.next = {vus: now, n: out.length};
     return out;
@@ -103,8 +104,8 @@ async function nettoyer419() {
   let fini = false; SY.busy = true; syncPill(); syncMsg('<span class="spin"></span> ' + esc(t419('Recherche des photos inutiles…')));
   try {
     const lire = async () => { const h = await headInfo(); if (!h.hasData || !SY.last || h.sha !== SY.last.sha) throw new Error(t419('Un autre appareil vient d’envoyer des modifications : synchronisez, puis réessayez.'));
-      const tree = await gh(`/git/trees/${h.tree}?recursive=1`), c = tree.tree.find(x => x.path === DIR + '/core.json'); if (!c || tree.truncated) throw new Error(t419('La liste des photos en ligne est incomplète : rien n’a été effacé.'));
-      return {h, L: inutiles419(tree, JSON.parse(utf8b64((await gh('/git/blobs/' + c.sha)).content)))}; };
+      const tree = await gh(`/git/trees/${h.tree}?recursive=1`), map = new Map(tree.tree.map(x => [x.path, x.sha])), core = tree.truncated ? null : await lireCore462(map); if (!core) throw new Error(t419('La liste des photos en ligne est incomplète : rien n’a été effacé.'));
+      const C = map.has(DIR + '/core.json') ? null : await coffre462(); if (C) await C.prevoir(collectRefs(core, new Set())); return {h, L: inutiles419(tree, core, C)}; };
     let {h, L} = await lire();
     if (!L.length) { syncMsg('✔ ' + esc(t419('Aucune photo inutile en ligne.'))); return; }
     const o = L.reduce((s, x) => s + (+x.size || 0), 0);
@@ -112,7 +113,7 @@ async function nettoyer419() {
     ({h, L} = await lire()); // relu après la question : un autre appareil a pu envoyer entre-temps
     const n = L.length; let tree = h.tree;
     for (let i = 0; i < n; i += MEN419.LOT) { tree = (await gh('/git/trees', 'POST', {base_tree: tree, tree: L.slice(i, i + MEN419.LOT).map(retrait419)})).sha; syncMsg(`<span class="spin"></span> ${Math.min(n, i + MEN419.LOT)}/${n}…`); }
-    if (n) { const date = new Date().toISOString(), cm = await gh('/git/commits', 'POST', {message: `SCANLY · ${SY.device} · ${date} · ménage : ${n} photo(s) inutile(s)`, tree, parents: [h.sha]});
+    if (n) { const date = new Date().toISOString(), cm = await gh('/git/commits', 'POST', {message: `SCANLY · ${CH462.fam ? 'LibraID' : SY.device} · ${date} · ménage : ${n} photo(s) inutile(s)`, tree, parents: [h.sha]});
       await gh('/git/refs/heads/' + SY.branch, 'PATCH', {sha: cm.sha, force: false}); // refusé si un autre appareil a envoyé entre-temps
       SY.last = {sha: cm.sha, date, device: SY.device}; }
     try { localStorage.removeItem(MEN419.KEY); localStorage.setItem(MEN419.DONE, JSON.stringify({d: today(), n})); } catch (e) {}

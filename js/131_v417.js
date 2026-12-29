@@ -79,6 +79,7 @@ async function free417() {
 /* échec d'une synchronisation (js/07_synchro.js) */
 function fail417(e) {
   if (e.later417) { later417(5000); return; }
+  if (e.code462) demander462(); // V4.62 : copie en ligne chiffrée
   if (full417(e)) e = new Error(T28('L’appareil n’a plus assez de place.'));
   SY.err = e.message; syncMsg('⚠︎ ' + esc(e.message)); if (!RS417.auto) toast('Synchronisation : ' + e.message, 6000);
 }

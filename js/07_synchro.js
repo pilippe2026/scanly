@@ -119,14 +119,17 @@ async function syncPush(force = false) {
     if (!force && h.hasData && SY.last && h.sha !== SY.last.sha) { SY.busy = false; syncPill(); return syncConflict(h); }
     if (!force && h.hasData && !SY.last && (books.length || cases.length)) { SY.busy = false; syncPill(); return syncConflict(h); }
     const {core, imgs, rev} = await snapshot(), tree = await gh(`/git/trees/${h.tree}?recursive=1`), have = new Set(tree.tree.map(t => t.path));
-    const todo = [...collectRefs(core, new Set())].filter(k => imgs.has(k) && !have.has(IMGP + k + '.txt')), entries = [];
-    const env = await envoi439(h.tree, todo, imgs); // V4.39 : par paquets, en reprenant là où l'envoi précédent s'est arrêté (js/145_v439.js)
-    const cb = await tenace439(() => gh('/git/blobs', 'POST', {content: JSON.stringify(core), encoding: 'utf-8'})); entries.push({path: DIR + '/core.json', mode: '100644', type: 'blob', sha: cb.sha});
-    if (typeof menage419 === 'function') entries.push(...menage419(tree, core, force)); // V4.19 : photos inutiles depuis 30 jours (js/133_v419.js)
+    const refs = collectRefs(core, new Set()), C = await pourEnvoi462(have); if (C) await C.prevoir(refs); // V4.62 : C = coffre du code familial, null = en clair ; copie chiffrée sans le bon code : erreur, rien n'est écrit
+    const todo = [...refs].filter(k => imgs.has(k) && !have.has(chemin462(k, C))), entries = [];
+    const env = await envoi439(h.tree, todo, imgs, C); // V4.39 : par paquets, en reprenant là où l'envoi précédent s'est arrêté (js/145_v439.js)
+    const texte = C ? await C.sceller(C.core, JSON.stringify(core)) : JSON.stringify(core), cb = await tenace439(() => gh('/git/blobs', 'POST', {content: texte, encoding: 'utf-8'})); entries.push({path: C ? C.core : DIR + '/core.json', mode: '100644', type: 'blob', sha: cb.sha});
+    if (typeof menage419 === 'function') entries.push(...menage419(tree, core, force, C)); // V4.19 : photos inutiles depuis 30 jours (js/133_v419.js)
+    if (C) { const la = new Set(have), ill = new Set(env.illisibles); todo.forEach(k => { if (!ill.has(k)) la.add(C.chemin(k)); }); const vus = new Set(entries.map(x => x.path)), R = clairs462(tree, core, C, refs, la).filter(x => !vus.has(x.path)).map(retrait419);
+      while (R.length > 300) { const p = R.splice(0, 300); env.tree = (await tenace439(() => gh('/git/trees', 'POST', {base_tree: env.tree, tree: p}))).sha; } entries.push(...R); }
     const nt = await tenace439(() => gh('/git/trees', 'POST', {base_tree: env.tree, tree: entries}));
-    const date = new Date().toISOString(), cm = await tenace439(() => gh('/git/commits', 'POST', {message: `SCANLY · ${SY.device} · ${date} · ${books.filter(b => !b.wish).length} livres`, tree: nt.sha, parents: [h.sha]}));
+    const date = new Date().toISOString(), cm = await tenace439(() => gh('/git/commits', 'POST', {message: C ? `SCANLY · LibraID · ${date} · chiffré` : `SCANLY · ${SY.device} · ${date} · ${books.filter(b => !b.wish).length} livres`, tree: nt.sha, parents: [h.sha]}));
     await tenace439(() => gh('/git/refs/heads/' + SY.branch, 'PATCH', {sha: cm.sha, force: false}));
-    if (typeof menageFait419 === 'function') menageFait419();
+    if (typeof menageFait419 === 'function') menageFait419(); lie462(C);
     SY.last = {sha: cm.sha, date, device: SY.device}; SY.vu461 = cm.sha; done359(rev); // V3.59 : une modification faite après l'instantané reste à envoyer
     syncMsg(`Envoyé : ${books.filter(b => !b.wish).length} livres, ${todo.length - env.illisibles.length} nouvelle(s) image(s)`); toast('☁︎ Bibliothèque envoyée', 2500); envoiFini439(core, env.illisibles);
   } catch (e) { fail417(e); reprise439(e); }
@@ -138,10 +141,10 @@ async function syncPull(h) {
     const {core: before, imgs: local, rev} = await snapshot(); // V3.59 : état de départ ; toutes ses images (couvertures comprises) sont réutilisées
     h = h || await headInfo(); if (!h.hasData) throw new Error('aucune bibliothèque sur GitHub pour l\'instant : fais d\'abord « Envoyer » depuis l\'appareil principal');
     const tree = await gh(`/git/trees/${h.tree}?recursive=1`), map = new Map(tree.tree.map(t => [t.path, t.sha]));
-    const core = JSON.parse(utf8b64((await gh('/git/blobs/' + map.get(DIR + '/core.json'))).content));
+    const core = await lireCore462(map); if (!core) throw new Error(T28('version en ligne illisible')); h.device = core.device || h.device;
     const need = new Set(); JSON.stringify(core, (k, v) => { if (typeof v === 'string' && v.startsWith(TAG)) need.add(v.slice(TAG.length)); return v; });
-    const todo = [...need].filter(k => !local.has(k) && map.has(IMGP + k + '.txt'));
-    await recevoir439(todo, map, local);
+    const ou = await ou462(need, map), todo = [...need].filter(k => !local.has(k) && ou(k));
+    await recevoir439(todo, map, local, ou);
     const res = await applyKeep359(core, local, before, rev, 'Avant récupération depuis un autre appareil');
     if (!res.ok) { SHA359.clear(); SY.busy = false; syncPill(); return; }
     SY.last = {sha: h.sha, date: h.date, device: h.device};
@@ -250,21 +253,20 @@ function mergeCore311(B, L, R) {
 }
 async function readCore311(sha) { // core.json d'un envoi (commit) donné
   const c = await gh('/git/commits/' + sha), tree = await gh(`/git/trees/${c.tree.sha}?recursive=1`), map = new Map(tree.tree.map(t => [t.path, t.sha]));
-  if (!map.has(DIR + '/core.json')) return {core: null, map};
-  return {core: JSON.parse(utf8b64((await gh('/git/blobs/' + map.get(DIR + '/core.json'))).content)), map};
+  return {core: await lireCore462(map), map};
 }
 async function syncMerge(h) {
   if (!syncOn() || SY.busy || (LOST417.q.size && !await ready417()) || SY.busy) return; SY.busy = true; SY.err = ''; syncPill(); syncMsg('<span class="spin"></span> Fusion des deux versions…');
-  let ok = false, repris = false;
+  let ok = false, repris = false, code = false;
   try {
     h = h || await headInfo();
-    const remote = await readCore311(h.sha); if (!remote.core) throw new Error('version distante illisible');
+    const remote = await readCore311(h.sha); if (!remote.core) throw new Error('version distante illisible'); h.device = remote.core.device || h.device;
     let base = null; if (SY.last && SY.last.sha) try { base = (await readCore311(SY.last.sha)).core; } catch (e) { base = null; }
     const {core: local, imgs, rev} = await snapshot();
     const {core: merged, st} = mergeCore311(base, local, remote.core);
     const need = new Set(); JSON.stringify(merged, (k, v) => { if (typeof v === 'string' && v.startsWith(TAG)) need.add(v.slice(TAG.length)); return v; });
-    const todo = [...need].filter(k => !imgs.has(k) && remote.map.has(IMGP + k + '.txt'));
-    await recevoir439(todo, remote.map, imgs);
+    const ou = await ou462(need, remote.map), todo = [...need].filter(k => !imgs.has(k) && ou(k));
+    await recevoir439(todo, remote.map, imgs, ou);
     if (!(await applyKeep359(merged, imgs, local, rev, 'Avant fusion avec ' + h.device)).ok) { SHA359.clear(); SY.busy = false; syncPill(); return; }
     SY.last = {sha: h.sha, date: h.date, device: h.device}; SY.merge311 = {date: new Date().toISOString(), device: h.device, ...st};
     try { localStorage.setItem('scanly_merge311', JSON.stringify(SY.merge311)); } catch (e) {}
@@ -275,10 +277,10 @@ async function syncMerge(h) {
     if (st.delLocal + st.delRemote) parts.push(T28(`${st.delLocal + st.delRemote} suppression(s)`));
     if (st.conflicts) parts.push(T28(`${st.conflicts} champ(s) changé(s) des deux côtés : valeur de cet appareil gardée`));
     toast('☁︎ ' + T28('Versions fusionnées') + (parts.length ? ' : ' + parts.join(' · ') : ''), 6000);
-  } catch (e) { fail417(e); repris = reprise439(e); }
+  } catch (e) { code = !!e.code462; fail417(e); repris = reprise439(e); }
   SHA359.clear(); SY.busy = false; syncPill(); renderSyncInfo();
   if (ok) { SY.dirty = true; await syncPush(); } // la fusion part tout de suite ; si un autre appareil a encore envoyé entre-temps, on fusionne de nouveau (V3.59)
-  else if (h && h.sha && !RS417.auto && !repris) syncConflictChoice(h); // en cas d'échec, l'ancien choix manuel reste possible
+  else if (h && h.sha && !RS417.auto && !repris && !code) syncConflictChoice(h); // en cas d'échec, l'ancien choix manuel reste possible
 }
 function syncConflict(h) { return syncMerge(h); }
 function syncConflictChoice(h) {
@@ -318,7 +320,7 @@ function merge311Info() { let m = SY.merge311; if (!m) try { m = JSON.parse(loca
 /* V2.26 : un jeton « classique » (ghp_…) donne accès à TOUS les dépôts du compte : on le signale */
 const tokenWarn26 = () => /^gh[ops]_/.test(SY.token) ? '<br><b style="color:var(--ko)">⚠︎ Jeton « classique » : il donne accès à tous vos dépôts. Remplacez-le par un jeton « Fine-grained » limité au dépôt de données.</b>' : '';
 function bindSyncSettings() {
-  if (!$('#syOwner')) return; renderSyncInfo(); const pane = () => { if (typeof pane346 === 'function') pane346(); if (typeof pane419 === 'function') pane419(); }; pane(); // V3.46 : QR code
+  if (!$('#syOwner')) return; renderSyncInfo(); const pane = () => { if (typeof pane346 === 'function') pane346(); if (typeof pane419 === 'function') pane419(); pane462(); }; pane(); // V3.46 : QR code
   const save = () => { localStorage.setItem('scanly_gh_owner', $('#syOwner').value.trim()); localStorage.setItem('scanly_gh_repo', $('#syRepo').value.trim() || 'scanly-data');
     if ($('#syToken').value.trim()) localStorage.setItem('scanly_gh_token', $('#syToken').value.trim()); localStorage.setItem('scanly_device', $('#syDev').value.trim() || SY.device);
     localStorage.setItem('scanly_sync_auto', $('#syAuto').checked ? '1' : '0'); SY.branch = null; syncPill(); renderSyncInfo(); pane(); };

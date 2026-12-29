@@ -94,7 +94,7 @@ function done362(renew) {
   openModal(`<div class="dhead"><h3>${esc(t362(renew ? 'Clé renouvelée' : 'Appareil relié'))}</h3><button class="x" data-close aria-label="${esc(t362('Fermer'))}">×</button></div><div class="mbody set362" data-step="done">
     <p class="ok346">✔ ${esc(t362(renew ? 'La nouvelle clé fonctionne.' : 'C’est fait. Votre bibliothèque se synchronise toute seule à partir de maintenant.'))}</p>
     <p class="hint">${esc(t362(renew ? 'Vos autres appareils utilisent encore l’ancienne clé : montrez-leur ce QR code pour la remplacer.' : 'Pour les autres appareils de la famille, rien à refaire sur GitHub : ils lisent un QR code.'))}</p>
-    <div class="btns"><button type="button" class="btn p" id="qr346">${I424('phone')} ${esc(t362('Ajouter un appareil (QR code)'))}</button><button type="button" class="btn s" data-close>${esc(t362('Terminé'))}</button></div>
+    <div class="btns"><button type="button" class="btn p" id="qr346">${I424('phone')} ${esc(t362('Ajouter un appareil (QR code)'))}</button>${renew || CH462.fam ? '' : `<button type="button" class="btn g" data-act462>${esc(t362('Chiffrer la copie en ligne'))}</button>`}<button type="button" class="btn s" data-close>${esc(t362('Terminé'))}</button></div>
     <p class="hint" id="syMsg"></p></div>`, 'sm');
 }
 
