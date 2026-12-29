@@ -10,9 +10,14 @@
      envoyées une seule fois (seules les nouvelles images partent).
    Chaque envoi = un « commit » horodaté (appareil + date) : historique complet.
    ===================================================================== */
+/* V4.64 : dans l'édition vendue, la copie en ligne est sur le serveur de LibraID, sans GitHub : {i: numéro de la bibliothèque, s: mot de passe},
+   tirés du code familial (js/159_v464.js). Le serveur répond aux mêmes demandes que GitHub (vente/familles.mjs). */
+const NU464 = {KEY: 'scanly_nuage464', get v() { if (!VENTE379) return null; try { const o = JSON.parse(localStorage.getItem(this.KEY) || 'null'); return o && o.i && o.s ? o : null; } catch (e) { return null; } },
+  url: i => (EDITION400.serveur || location.origin) + EDITION400.relais + '/famille/' + i,
+  get appareil() { let a = localStorage.getItem('scanly_app464'); if (!/^[0-9a-f]{16}$/.test(a || '')) { a = [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join(''); try { localStorage.setItem('scanly_app464', a); } catch (e) {} } return a; }};
 const SY = {
-  get owner() { return (localStorage.getItem('scanly_gh_owner') || '').trim(); }, get repo() { return (localStorage.getItem('scanly_gh_repo') || 'scanly-data').trim(); },
-  get token() { return (localStorage.getItem('scanly_gh_token') || '').trim(); }, get auto() { return localStorage.getItem('scanly_sync_auto') !== '0'; },
+  get owner() { if (VENTE379) return NU464.v ? 'libraid' : ''; return (localStorage.getItem('scanly_gh_owner') || '').trim(); }, get repo() { if (VENTE379) return NU464.v ? NU464.v.i : ''; return (localStorage.getItem('scanly_gh_repo') || 'scanly-data').trim(); },
+  get token() { if (VENTE379) return NU464.v ? NU464.v.s : ''; return (localStorage.getItem('scanly_gh_token') || '').trim(); }, get auto() { return localStorage.getItem('scanly_sync_auto') !== '0'; },
   get device() { return localStorage.getItem('scanly_device') || (/iPhone/.test(navigator.userAgent) ? 'iPhone' : /iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'iPad' : /Mac/.test(navigator.platform) ? 'Mac' : /Win/.test(navigator.platform) ? 'PC' : 'Appareil'); },
   get last() { try { return JSON.parse(localStorage.getItem('scanly_sync_last') || 'null'); } catch (e) { return null; } },
   set last(v) { localStorage.setItem('scanly_sync_last', JSON.stringify(v)); },
@@ -26,6 +31,7 @@ async function gh(path, method = 'GET', body) {
   if (typeof noc340 === 'function' && noc340()) throw new Error(T28('Synchronisation coupée : il faut d’abord l’accord d’un parent (Paramètres › Confidentialité et sécurité).')); // V3.40 : moins de 15 ans
   const ab = new AbortController(), tm = setTimeout(() => ab.abort(), 150000); // V4.39 : une connexion muette ne bloque plus la synchronisation
   try {
+  if (VENTE379) return await nuage464(NU464.v, path, method, body, ab.signal);
   const r = await fetch(`https://api.github.com/repos/${encodeURIComponent(SY.owner)}/${encodeURIComponent(SY.repo)}${path}`, {method, cache: 'no-store', signal: ab.signal,
     headers: {Authorization: 'Bearer ' + SY.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(body ? {'Content-Type': 'application/json'} : {})}, body: body ? JSON.stringify(body) : undefined});
   if (!r.ok) { let m = ''; try { m = (await r.json()).message || ''; } catch (e) {} const pause = pause439(r, m), er = new Error(pause ? T28('GitHub demande une pause : l’envoi reprendra tout seul') : r.status === 401 ? 'Jeton GitHub refusé (vérifiez le jeton ou sa date d\'expiration)' : r.status === 404 ? 'Dépôt introuvable (vérifiez le pseudo, le nom du dépôt et les droits du jeton)' : r.status === 403 ? 'Accès refusé par GitHub : le jeton doit avoir « Contents : Read and write » sur ce dépôt' : `GitHub ${r.status} ${m}`); er.status = r.status; er.msg = m; er.pause = pause; throw er; }
@@ -139,7 +145,7 @@ async function syncPull(h) {
   if (!syncOn() || SY.busy || (LOST417.q.size && !await ready417()) || SY.busy) return; SY.busy = true; SY.err = ''; syncPill(); syncMsg('<span class="spin"></span> Récupération…');
   try {
     const {core: before, imgs: local, rev} = await snapshot(); // V3.59 : état de départ ; toutes ses images (couvertures comprises) sont réutilisées
-    h = h || await headInfo(); if (!h.hasData) throw new Error('aucune bibliothèque sur GitHub pour l\'instant : fais d\'abord « Envoyer » depuis l\'appareil principal');
+    h = h || await headInfo(); if (!h.hasData) throw new Error(VENTE379 ? T28('La bibliothèque familiale est encore vide en ligne.') : 'aucune bibliothèque sur GitHub pour l\'instant : fais d\'abord « Envoyer » depuis l\'appareil principal');
     const tree = await gh(`/git/trees/${h.tree}?recursive=1`), map = new Map(tree.tree.map(t => [t.path, t.sha]));
     const core = await lireCore462(map); if (!core) throw new Error(T28('version en ligne illisible')); h.device = core.device || h.device;
     const need = new Set(); JSON.stringify(core, (k, v) => { if (typeof v === 'string' && v.startsWith(TAG)) need.add(v.slice(TAG.length)); return v; });
@@ -286,7 +292,7 @@ function syncConflict(h) { return syncMerge(h); }
 function syncConflictChoice(h) {
   openModal(`<div class="dhead"><h3>Deux versions de la bibliothèque</h3><button class="x" data-close>×</button></div><div class="mbody">
     <p>Une version plus récente a été envoyée depuis <b>${esc(h.device)}</b> le <b>${new Date(h.date).toLocaleString('fr-FR')}</b>, et cet appareil (${esc(SY.device)}) a aussi des modifications.</p>
-    <p class="hint">Les deux versions restent dans l'historique GitHub : rien n'est définitivement perdu.</p>
+    <p class="hint">${VENTE379 ? esc(T28('Avant de remplacer quoi que ce soit ici, LibraID garde un point de sécurité.')) : 'Les deux versions restent dans l\'historique GitHub : rien n\'est définitivement perdu.'}</p>
     <div class="btns"><button class="btn g" id="scPull">Récupérer la version de ${esc(h.device)}</button><button class="btn s" id="scPush">Garder celle de cet appareil et l'envoyer</button><button class="btn s" data-close>Plus tard</button></div></div>`, 'sm');
   $('#scPull').onclick = () => { closeModal(); syncPull(h); }; $('#scPush').onclick = () => { closeModal(); syncPush(true); };
 }
@@ -313,7 +319,7 @@ async function syncBoot() {
   SY.dirty = true; pushLater359(); return r; }; });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SY.dirty && syncOn() && SY.auto && !SY.busy) { clearTimeout(SY.timer); syncPush(); } });
 function renderSyncInfo() { const el = $('#syInfo'); if (!el) return; const L = SY.last;
-  el.innerHTML = !syncOn() ? 'Non configurée.' : `${SY.private === false ? '<b style="color:var(--ko)">⚠︎ Ce dépôt est PUBLIC : rendez-le privé (Settings › General › Change visibility).</b><br>' : ''}Cet appareil : <b>${esc(SY.device)}</b> · ${L ? `dernière synchro le ${new Date(L.date).toLocaleString('fr-FR')} (${esc(L.device)})` : 'jamais synchronisé'}${SY.dirty ? ' · <b>modifications à envoyer</b>' : ''}${merge311Info()}${tokenWarn26()}${typeof info362 === 'function' ? info362() : ''}${info439()}`; }
+  el.innerHTML = !syncOn() ? (VENTE379 ? '' : 'Non configurée.') : `${SY.private === false ? '<b style="color:var(--ko)">⚠︎ Ce dépôt est PUBLIC : rendez-le privé (Settings › General › Change visibility).</b><br>' : ''}Cet appareil : <b>${esc(SY.device)}</b> · ${L ? `dernière synchro le ${new Date(L.date).toLocaleString('fr-FR')} (${esc(L.device)})` : 'jamais synchronisé'}${SY.dirty ? ' · <b>modifications à envoyer</b>' : ''}${merge311Info()}${tokenWarn26()}${typeof info362 === 'function' ? info362() : ''}${info439()}`; }
 /* V3.11 : dernière fusion automatique */
 function merge311Info() { let m = SY.merge311; if (!m) try { m = JSON.parse(localStorage.getItem('scanly_merge311') || 'null'); } catch (e) { m = null; } if (!m) return '';
   return `<br>${T28('Dernière fusion automatique')} : ${new Date(m.date).toLocaleString('fr-FR')} (${esc(m.device)}) · ${m.conflicts ? `<b>${m.conflicts}</b> ${T28('champ(s) changé(s) des deux côtés, valeur de cet appareil gardée')}` : T28('aucun conflit')}`; }
@@ -321,10 +327,10 @@ function merge311Info() { let m = SY.merge311; if (!m) try { m = JSON.parse(loca
 const tokenWarn26 = () => /^gh[ops]_/.test(SY.token) ? '<br><b style="color:var(--ko)">⚠︎ Jeton « classique » : il donne accès à tous vos dépôts. Remplacez-le par un jeton « Fine-grained » limité au dépôt de données.</b>' : '';
 function bindSyncSettings() {
   if (!$('#syOwner')) return; renderSyncInfo(); const pane = () => { if (typeof pane346 === 'function') pane346(); if (typeof pane419 === 'function') pane419(); pane462(); }; pane(); // V3.46 : QR code
-  const save = () => { localStorage.setItem('scanly_gh_owner', $('#syOwner').value.trim()); localStorage.setItem('scanly_gh_repo', $('#syRepo').value.trim() || 'scanly-data');
-    if ($('#syToken').value.trim()) localStorage.setItem('scanly_gh_token', $('#syToken').value.trim()); localStorage.setItem('scanly_device', $('#syDev').value.trim() || SY.device);
+  const save = () => { if (!VENTE379) { localStorage.setItem('scanly_gh_owner', $('#syOwner').value.trim()); localStorage.setItem('scanly_gh_repo', $('#syRepo').value.trim() || 'scanly-data'); }
+    if (!VENTE379 && $('#syToken').value.trim()) localStorage.setItem('scanly_gh_token', $('#syToken').value.trim()); localStorage.setItem('scanly_device', $('#syDev').value.trim() || SY.device);
     localStorage.setItem('scanly_sync_auto', $('#syAuto').checked ? '1' : '0'); SY.branch = null; syncPill(); renderSyncInfo(); pane(); };
-  ['#syOwner', '#syRepo', '#syToken', '#syDev', '#syAuto'].forEach(s => $(s).onchange = save);
+  ['#syOwner', '#syRepo', '#syToken', '#syDev', '#syAuto'].forEach(s => $(s).onchange = save); if (VENTE379) return;
   $('#syTest').onclick = async () => { save(); syncMsg('<span class="spin"></span> Test…'); try { const h = await headInfo();
       syncMsg(`✔ Connexion réussie au dépôt ${SY.private ? 'privé' : '<b style="color:var(--ko)">PUBLIC</b>'} « ${esc(SY.repo)} ». ${h.hasData ? `Une bibliothèque y est déjà stockée (envoyée depuis ${esc(h.device)} le ${new Date(h.date).toLocaleString('fr-FR')}).` : 'Aucune bibliothèque stockée pour l\'instant.'}${tokenWarn26()}`); renderSyncInfo(); }
     catch (e) { syncMsg('⚠︎ ' + esc(e.message)); } };

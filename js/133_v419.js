@@ -129,7 +129,7 @@ function info419() {
 function pane419() {
   const a = $('#syInfo'), m = $('#men419'); if (m && !syncOn()) m.remove(); if (!a || !syncOn() || m) return;
   a.insertAdjacentHTML('beforebegin', `<div id="men419" class="men419"><button type="button" class="btn s" id="menGo419">${I424('trash')} ${esc(t419('Effacer les photos inutiles en ligne'))}</button>
-    <p class="hint">${esc(t419('Les photos des livres supprimés ou remplacées quittent le rangement en ligne toutes seules après 30 jours. L’historique GitHub en garde une copie : pour tout effacer, supprimez le dépôt.'))} <span id="menInfo419"></span></p></div>`);
+    <p class="hint">${esc(t419(VENTE379 ? 'Les photos des livres supprimés ou remplacées quittent la copie en ligne toutes seules après 30 jours.' : 'Les photos des livres supprimés ou remplacées quittent le rangement en ligne toutes seules après 30 jours. L’historique GitHub en garde une copie : pour tout effacer, supprimez le dépôt.'))} <span id="menInfo419"></span></p></div>`);
   $('#menGo419').addEventListener('click', () => { nettoyer419(); }); info419();
 }
 

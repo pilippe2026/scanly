@@ -4,6 +4,7 @@
      /            l'application (dossier dist/, fabriqué par « node outils/edition_vendue.js ») ;
      /ia/…        le relais vers Claude : la clé Anthropic reste ici, jamais dans l'application ;
      /vente/      l'offre, le paiement et les pages légales (V4.1 : vente/commandes.mjs) ;
+     /ia/famille/ la copie en ligne des familles, illisible pour le serveur (V4.64 : vente/familles.mjs) ;
      /gestion/    votre page privée : créer, suspendre, renouveler les codes d'accès des clients.
    Secrets à saisir dans Cloudflare : ANTHROPIC_KEY (clé Claude) et GESTION_CODE (votre mot de passe, 20 caractères ou plus).
    Variables facultatives : PLAFOND_CLIENT (€ par client et par mois, 2 par défaut), PLAFOND_TOTAL (€ par mois pour
@@ -19,6 +20,8 @@
    ===================================================================== */
 
 import {vendre, OPS_VENTE} from './commandes.mjs';
+import {Famille, famille, OPS_FAMILLE} from './familles.mjs';
+export {Famille};   // V4.64 : la copie en ligne des familles
 
 /* dollars par million de jetons : entrée, sortie, lecture du cache ; au-delà de « seuil » jetons d'entrée : tarif « long » */
 const TARIFS = {
@@ -146,8 +149,8 @@ export class Comptes {
     await this.s.delete('h:' + c.h); c.h = a.h; c.bout = a.bout; await this.s.put('c:' + c.id, c); await this.s.put('h:' + a.h, c.id); return {id: c.id}; }
   async supprimer(a) { const c = await this.s.get('c:' + a.id); if (!c) return {refus: 'introuvable'}; await this.s.delete('h:' + c.h); await this.s.delete('c:' + c.id); return {id: c.id}; }
 }
-Comptes.OPS = {reserver: 1, solder: 1, compte: 1, essai: 1, liste: 1, creer: 1, modifier: 1, renouveler: 1, supprimer: 1, frein: 1, vendue: 1, livrer: 1, suivre: 1, retracter: 1, rembourse: 1, resilier: 1, resilie: 1, classer: 1};
-Object.assign(Comptes.prototype, OPS_VENTE);
+Comptes.OPS = {reserver: 1, solder: 1, compte: 1, essai: 1, liste: 1, creer: 1, modifier: 1, renouveler: 1, supprimer: 1, frein: 1, vendue: 1, livrer: 1, suivre: 1, retracter: 1, rembourse: 1, resilier: 1, resilie: 1, classer: 1, famille: 1, famille_fin: 1};
+Object.assign(Comptes.prototype, OPS_VENTE, OPS_FAMILLE);
 const demander = async (env, op, a) => (await env.COMPTES.get(env.COMPTES.idFromName('comptes')).fetch('https://comptes/', {method: 'POST', body: JSON.stringify({op, t: Date.now(), ...a})})).json();
 
 const REFUS = {
@@ -203,7 +206,7 @@ async function gerer(req, env, op) {
 }
 
 /* V4.63 : les applications iPhone (capacitor://localhost) et Android (https://localhost) appellent ce serveur depuis une autre adresse.
-   Seules l'IA et la lecture du forfait leur sont ouvertes, avec le même code d'accès ; ni la gestion ni la vente. */
+   Seules l'IA, la lecture du forfait et la copie en ligne des familles leur sont ouvertes ; ni la gestion ni la vente. */
 const APPS = ['capacitor://localhost', 'https://localhost'], ROUTES_APP = ['/ia/anthropic/v1/messages', '/ia/compte'];
 const permettre = (r, o) => { const h = new Headers(r.headers); h.set('access-control-allow-origin', o); h.append('vary', 'Origin'); h.set('access-control-expose-headers', 'retry-after'); return new Response(r.body, {status: r.status, headers: h}); };
 
@@ -211,12 +214,13 @@ const serveur = {
   async fetch(req, env, ctx) {
     const u = new URL(req.url), p = u.pathname;
     if (!p.startsWith('/ia/')) return env.ASSETS.fetch(req);
-    const o = req.headers.get('origin'), app = APPS.includes(o) && ROUTES_APP.includes(p);
+    const o = req.headers.get('origin'), app = APPS.includes(o) && (ROUTES_APP.includes(p) || p.startsWith('/ia/famille/'));
     if (o && o !== u.origin && !app) return erreur(403, 'origine', 'Origine refusée');   // le site et le serveur ont la même adresse
-    if (app && req.method === 'OPTIONS') return permettre(new Response(null, {status: 204, headers: {'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'content-type, x-scanibook-relais, anthropic-version', 'access-control-max-age': '86400'}}), o);
+    if (app && req.method === 'OPTIONS') return permettre(new Response(null, {status: 204, headers: {'access-control-allow-methods': 'GET, POST, PATCH, DELETE', 'access-control-allow-headers': 'content-type, authorization, x-scanibook-relais, x-libraid-appareil, x-libraid-base, anthropic-version', 'access-control-max-age': '86400'}}), o);
     const r = await serveur.traiter(req, env, ctx, u, p); return app ? permettre(r, o) : r;
   },
   async traiter(req, env, ctx, u, p) {
+    if (p.startsWith('/ia/famille/')) try { return await famille(req, env, p.slice(12), {demander, empreinte, normaliser, nombre}); } catch (e) { console.error('LibraID famille', e && e.name); return json({message: 'Service momentanément indisponible'}, 503); }
     if (req.method !== 'POST') return erreur(405, 'methode', 'POST seulement');
     try {
       if (p === '/ia/anthropic/v1/messages') return await relayer(req, env, ctx);

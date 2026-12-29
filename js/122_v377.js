@@ -21,7 +21,7 @@ function bouton377(host) {
 async function effacer377() {
   if (hasPin340() && !(await pinAsk340('Pour tout effacer, un parent saisit son code.'))) return;
   if (!await ask312(t377('Tout effacer de cet appareil ? Livres, photos, contacts, profils, clés, réglages, corbeille et points de sécurité seront supprimés. Enregistrez une sauvegarde avant si vous voulez garder vos livres.'))) return;
-  const sync = typeof SY !== 'undefined' && SY.token ? ' ' + t377('La copie en ligne sur GitHub n’est pas supprimée : effacez aussi le dépôt sur GitHub.') : '';
+  const sync = typeof SY !== 'undefined' && SY.token ? ' ' + t377(VENTE379 ? 'La copie en ligne de la famille n’est pas supprimée : pour l’effacer aussi, passez d’abord par Paramètres › Sauvegarde et appareils.' : 'La copie en ligne sur GitHub n’est pas supprimée : effacez aussi le dépôt sur GitHub.') : '';
   if (!await ask312(t377('Confirmer ? Cette action est définitive.') + sync, {ok: t377('Tout effacer')})) return;
   try { localStorage.setItem('scanly_effacer377', '1'); } catch (e) {}
   location.reload();

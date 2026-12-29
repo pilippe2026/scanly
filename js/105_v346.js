@@ -45,7 +45,7 @@ async function open346(payload, code) {
   const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: all.slice(16, 28)}, await key346(code, all.slice(0, 16)), all.slice(28));
   return JSON.parse(new TextDecoder().decode(pt));
 }
-const link346 = p => location.origin + location.pathname + '#j346=' + p;
+const link346 = p => (VENTE379 && EDITION400.serveur ? EDITION400.serveur + '/' : location.origin + location.pathname) + '#j346=' + p;
 /* lien complet, texte du QR ou simple charge utile → charge utile */
 function payload346(text) { const s = String(text || '').trim(), m = s.match(/[#&?]j346=([A-Za-z0-9_-]{40,})/); if (m) return m[1]; return /^[A-Za-z0-9_-]{60,}$/.test(s) ? s : ''; }
 
@@ -69,19 +69,19 @@ async function lisible346(src, text) {
 /* ---------- 1. Appareil déjà relié : montrer le QR code ---------- */
 async function share346() {
   if (typeof noc340 === 'function' && noc340()) return toast(t346('Synchronisation coupée : il faut d’abord l’accord d’un parent (Paramètres › Confidentialité et sécurité).'), 5000);
-  if (!syncOn()) return toast(t346('Reliez d’abord cet appareil à GitHub (Paramètres › Synchronisation).'), 5000);
+  if (!syncOn()) return toast(t346(VENTE379 ? 'Créez d’abord votre bibliothèque familiale (Paramètres › Sauvegarde et appareils).' : 'Reliez d’abord cet appareil à GitHub (Paramètres › Synchronisation).'), 5000);
   clearInterval(J346.timer);
   const code = code346(), exp = Date.now() + J346.ttl;
   openModal(`<div class="dhead"><h3>${esc(t346('Ajouter un appareil à la bibliothèque'))}</h3><button class="x" data-close aria-label="${esc(t346('Fermer'))}">×</button></div><div class="mbody qr346">
-    <p class="warn346" role="alert">⚠︎ ${esc(t346('Ce QR code et ce code donnent l’accès à votre bibliothèque GitHub. Montrez-les seulement à un appareil de la famille : ne les photographiez pas, ne les envoyez pas.'))}</p>
+    <p class="warn346" role="alert">⚠︎ ${esc(t346(VENTE379 ? 'Ce QR code et ce code donnent l’accès à votre bibliothèque familiale. Montrez-les seulement à un appareil de la famille : ne les photographiez pas, ne les envoyez pas.' : 'Ce QR code et ce code donnent l’accès à votre bibliothèque GitHub. Montrez-les seulement à un appareil de la famille : ne les photographiez pas, ne les envoyez pas.'))}</p>
     <ol class="ol346"><li>${esc(t346('Sur l’autre appareil, ouvrez LibraID : à l’accueil « Déjà LibraID sur un autre appareil ? », ou Paramètres › Sauvegarde et appareils › « Rejoindre une bibliothèque ».'))}</li>
       <li>${esc(t346('Visez ce QR code, puis tapez le code à 6 chiffres.'))}</li></ol>
     <div class="qrw346"><div id="qrBox346" class="qrb346"><span class="spin"></span></div>
       <div class="cd346"><span>${esc(t346('Code'))}</span><b id="qrCode346" data-no-i18n>${code.slice(0, 3)} ${code.slice(3)}</b><small id="qrLeft346"></small></div></div>
     <div class="btns"><button type="button" class="btn s" id="qrCopy346">${esc(t346('Copier le lien (ordinateur sans caméra)'))}</button><button type="button" class="btn s" data-close>${esc(t346('Terminé'))}</button></div>
-    <p class="hint">${esc(t346('Valable 10 minutes. Fermer cette fenêtre efface le QR code. Si quelqu’un d’autre a pu voir le QR code et le code, créez un nouveau jeton sur GitHub et remplacez-le dans les Paramètres.'))}${typeof tokenWarn26 === 'function' ? tokenWarn26() : ''}</p></div>`, 'sm');
+    <p class="hint">${esc(t346(VENTE379 ? 'Valable 10 minutes. Fermer cette fenêtre efface le QR code.' : 'Valable 10 minutes. Fermer cette fenêtre efface le QR code. Si quelqu’un d’autre a pu voir le QR code et le code, créez un nouveau jeton sur GitHub et remplacez-le dans les Paramètres.'))}${typeof tokenWarn26 === 'function' ? tokenWarn26() : ''}</p></div>`, 'sm');
   let payload = '';
-  try { const data = {o: SY.owner, r: SY.repo, t: SY.token, e: exp, f: SY.device, x: Math.floor((+localStorage.getItem('scanly_ghexp362') || 0) / 864e5) || undefined, k: CH462.fam ? CH462.fam.c : undefined}; let src = '';
+  try { const data = VENTE379 ? {n: 1, k: CH462.fam && CH462.fam.c, e: exp, f: SY.device} : {o: SY.owner, r: SY.repo, t: SY.token, e: exp, f: SY.device, x: Math.floor((+localStorage.getItem('scanly_ghexp362') || 0) / 864e5) || undefined, k: CH462.fam ? CH462.fam.c : undefined}; let src = '';
     for (let k = 0; k < 8; k++) { payload = await seal346(data, code); src = await qrImg346(link346(payload)); if (await lisible346(src, link346(payload))) break; } // V4.26
     const box = document.getElementById('qrBox346'); if (!box) return;
     box.innerHTML = `<img id="qrImg346" src="${src}" alt="${esc(t346('QR code pour rejoindre la bibliothèque'))}">`; }
@@ -112,6 +112,7 @@ function join346(pre) {
       <div class="cam346"><video id="jnVid346" playsinline muted autoplay></video><div id="jnOff346" class="off346"><span class="spin"></span></div><div class="aim346" aria-hidden="true"></div></div>
       <div class="btns"><label class="btn s" for="jnFile346">${esc(t346('Photo du QR code…'))}</label><input type="file" id="jnFile346" accept="image/*" hidden></div>
       <label class="l" for="jnLink346">${esc(t346('Ou collez le lien copié sur l’autre appareil'))}</label><input class="fld" id="jnLink346" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://…#j346=…">
+      ${VENTE379 ? `<div class="btns"><button type="button" class="btn s" data-saisir464>${esc(t346('Taper le code familial'))}</button></div>` : ''}
     </div>
     <div id="jnCode346" hidden>
       <p class="ok346">✔ ${esc(t346('QR code lu.'))}</p>
@@ -139,10 +140,12 @@ function join346(pre) {
     if (pin.length !== 6) return msg(t346('Tapez les 6 chiffres du code.'));
     msg(t346('Vérification…')); let d;
     try { d = await open346(P.payload, pin); } catch (e) { return msg(t346('Code incorrect. Vérifiez les 6 chiffres affichés sous le QR code.')); }
-    if (!d || !d.o || !d.t) return msg(t346('Ce QR code est incomplet. Créez-en un nouveau.'));
+    if (d && !!d.n !== VENTE379) return msg(t346('Ce QR code vient d’une autre édition de LibraID : ouvrez la même adresse sur les deux appareils.'));   // V4.64
+    if (!d || (VENTE379 ? !d.k : !d.o || !d.t)) return msg(t346('Ce QR code est incomplet. Créez-en un nouveau.'));
     if (!(d.e > Date.now() - 2 * 60 * 1000)) return msg(t346('Ce QR code a expiré. Créez-en un nouveau sur l’autre appareil.'));
-    P.done = true;
     const dev = (document.getElementById('jnDev346')?.value || '').trim();
+    if (VENTE379) { try { await relier464(net462(d.k), dev, d.f); } catch (e) { msg(e.message); } return; }   // V4.64
+    P.done = true;
     localStorage.setItem('scanly_gh_owner', d.o); localStorage.setItem('scanly_gh_repo', d.r || 'scanly-data'); localStorage.setItem('scanly_gh_token', d.t);
     if (d.x > 0) localStorage.setItem('scanly_ghexp362', String(d.x * 864e5)); else localStorage.removeItem('scanly_ghexp362'); // V3.62 : fin de validité de la clé
     if (dev) localStorage.setItem('scanly_device', dev); localStorage.setItem('scanly_sync_auto', '1'); localStorage.setItem('scanly_join346', JSON.stringify({date: Date.now(), from: d.f || ''}));
@@ -158,7 +161,7 @@ function join346(pre) {
 /* ---------- 3. Bouton dans Paramètres (#pJoin346, rempli par bindSyncSettings) ---------- */
 function pane346() {
   const el = document.getElementById('pJoin346'); if (!el) return;
-  const on = syncOn();
+  const on = syncOn(); if (VENTE379) return void (el.innerHTML = pane464(on));
   el.innerHTML = on
     ? `<button type="button" class="btn g" id="qr346">${I424('phone')} ${esc(t346('Ajouter un appareil (QR code)'))}</button><span class="hint">${esc(t346('Reliez un autre appareil sans retaper le jeton : il lit ce QR code.'))}</span>`
     : `<button type="button" class="btn g" id="su362">${I424('compass')} ${esc(t346('Relier cet appareil (pas à pas)'))}</button><span class="hint">${esc(t346('Premier appareil de la famille : trois étapes guidées, une seule fois.'))}</span><button type="button" class="btn p" id="jn346">${I424('cam')} ${esc(t346('Rejoindre une bibliothèque (QR code)'))}</button><span class="hint">${esc(t346('Un autre appareil a déjà la bibliothèque ? Lisez son QR code au lieu de saisir le jeton.'))}</span>`;

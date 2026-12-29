@@ -10,8 +10,8 @@
     "binding": "ASSETS",
     "run_worker_first": ["/ia/*"]
   },
-  "durable_objects": {"bindings": [{"name": "COMPTES", "class_name": "Comptes"}]},
-  "migrations": [{"tag": "v1", "new_sqlite_classes": ["Comptes"]}],
+  "durable_objects": {"bindings": [{"name": "COMPTES", "class_name": "Comptes"}, {"name": "FAMILLES", "class_name": "Famille"}]},
+  "migrations": [{"tag": "v1", "new_sqlite_classes": ["Comptes"]}, {"tag": "v2", "new_sqlite_classes": ["Famille"]}],
   // Contenu des demandes (photos, textes) : jamais écrit dans les journaux
   "observability": {"enabled": false}
 }

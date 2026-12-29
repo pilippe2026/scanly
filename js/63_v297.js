@@ -91,7 +91,7 @@ function regroup97() {
   if (host27) host27.remove();
   sub('save', 'Sauvegarde sur cet appareil'); put('save', kids(dSave).filter(c => !ioRows.includes(c)));
   if (safeRow) put('save', [safeRow]);
-  if (typeof fold362 === 'function') { try { fold362(dSync || body); } catch (e) { console.warn('LibraID 3.62', e); } }   // V3.62 : champs GitHub repliés
+  if (typeof fold362 === 'function' && !VENTE379) { try { fold362(dSync || body); } catch (e) { console.warn('LibraID 3.62', e); } }   // V3.62 : champs GitHub repliés
   sub('save', 'Synchronisation entre appareils (iPhone, iPad, Mac, PC)'); put('save', kids(dSync));
   if (typeof syncOn === 'function' && syncOn() && body.querySelector('#syPush') && !body.querySelector('#sy97Now')) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'btn g'; b.id = 'sy97Now'; b.textContent = '☁︎ Synchroniser maintenant';
