@@ -776,7 +776,7 @@ async function restoreOrigin() {
 
   /* ---------- 1. lecture d'ensemble ---------- */
   async function globalPass(url, ii) {
-    try { const o = await gemini([{text: ENS451 + '\n- ' + NOBOOK}, {inlineData: {mimeType: 'image/jpeg', data: url.split(',')[1]}}], {task: 'etagere', json: true, think: scanMode() === 'fast' ? 'off' : 'low', timeout: 240000, vite: vite451('ensemble')});   // V4.51 : réponse courte, durée bornée
+    try { const o = await gemini([{text: ENS451 + '\n- ' + NOBOOK}, {inlineData: {mimeType: 'image/jpeg', data: url.split(',')[1]}}], {task: 'etagere', json: true, think: scanMode() === 'fast' ? 'off' : 'low', timeout: 240000, vite: vite451('ensemble'), flux: flux459(L => AV451.size || vus459(L))});   // V4.51 : réponse courte, durée bornée
       return asList(o).map(boite452).filter(d => d && Array.isArray(d.boite) && d.boite.length === 4 && d.boite.every(isFinite) && d.boite[2] > d.boite[0] && d.boite[3] > d.boite[1])
         .filter(d => !/sabre|épée|katana|vase|cadre|décor/i.test(d.titre || ''))
         .map(d => { const [y0, x0, y1, x1] = d.boite.map(Number); return {t: d.illisible ? null : d.titre, a: d.auteur, s: d.serie, v: d.tome, e: d.editeur, ty: d.type, c: +d.confiance || 0, hc: +d.haut_cm || null, ii, x0: x0 / 1000, x1: x1 / 1000, y0: y0 / 1000, y1: y1 / 1000}; });
@@ -807,12 +807,12 @@ JSON : [{"k":1,"livre":true,"suite":false,"titre":"…","auteur":"…","serie":"
       ch.forEach((s, k) => { parts.push({text: `Tranche k=${k + 1}${s.gap46 ? ' – zone entre deux livres : peut-être un livre oublié, ou seulement une couverture vue de biais ou le fond' : ''}${s.hint ? ` – titre probable : « ${s.hint} »` : ''}${s.prev ? ` – voisin de gauche : « ${s.prev} »` : ''}`},
         {inlineData: {mimeType: 'image/jpeg', data: (s.hd450 || s.read).split(',')[1]}}); });   // V4.50 : tranche prise sur la photo d'origine
       for (let a = 0; a < (FAST ? 1 : 2); a++) { try {   // V4.51 : la durée bornée comprend déjà le second modèle
-        const rep = asList(await gemini(parts, {task: 'etagere', json: true, think: FAST ? 'off' : 'low', timeout: 180000, vite: vite451('lecture', ch.length)})); if (rep.length) ch.forEach(s => { s.vu452 = true; });   // V4.52 : le lot a reçu une réponse
+        const rep = asList(await gemini(parts, {task: 'etagere', json: true, think: FAST ? 'off' : 'low', timeout: 180000, vite: lecture459(ch), flux: flux459(lecteur459(ch, S))})); if (rep.length) ch.forEach((s, k) => { if (!rep.part459 || rep.some(o => +o.k === k + 1)) s.vu452 = true; });   // V4.52 : le lot a reçu une réponse ; V4.59 : ou une partie
         rep.forEach(o => { const s = ch[(+o.k || 0) - 1]; if (!s) return;
           s.ok = true; s.notBook = o.livre === false; s.cont = !!o.suite; s.nb = CL(parseInt(o.nb) || 1, 1, 6); s.more = Array.isArray(o.autres) ? o.autres : [];
           if (o.titre && (+o.confiance || 0) >= .35) Object.assign(s, {t: o.titre, a: o.auteur, se: o.serie, v: o.tome, e: o.editeur, ty: o.type, c: +o.confiance || .6}); });
         break; } catch (e) { console.warn('LibraID lecture tranches', e); } }
-      n += ch.length; done(n); lus451(S);
+      ch.forEach(s => { delete s.vu459; }); n += ch.length; done(n); lus451(S);
     });
   }
 

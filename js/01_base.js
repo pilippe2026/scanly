@@ -549,10 +549,19 @@ async function pool(items, n, fn) { let i = 0; await Promise.all(Array.from({len
 
 /* ---------- Gemini ---------- */
 const noThink = new Set();
+/* V4.59 : tous les modèles n'ont pas le niveau « minimal » (refusé à partir de Gemini 3.7 Flash). Avant, le refus faisait retirer tout réglage :
+   le modèle reprenait son niveau d'origine (« medium », réflexion longue), 40 à 60 s par lecture. Maintenant : « low », le plus court qu'il accepte. */
+const sansMin459 = new Set((() => { try { return JSON.parse(localStorage.getItem('scanly_sansmin459') || '[]'); } catch (e) { return []; } })());
+const min459 = m => !sansMin459.has(m) && /flash/.test(m) && parseFloat((/^gemini-(\d+(?:\.\d+)?)/.exec(m) || [])[1] || 9) < (/lite/.test(m) ? 4 : 3.7);
+/* réglage refusé : un cran au-dessus et on le retient ; à défaut seulement, plus de réglage */
+function refus459(model, tc) {
+  if (tc && tc.thinkingLevel === 'minimal') { sansMin459.add(model); try { localStorage.setItem('scanly_sansmin459', JSON.stringify([...sansMin459].slice(-20))); } catch (e) {} }
+  else noThink.add(model);
+}
 function thinkCfg(model, think) {
   if (noThink.has(model)) return null;
   if (/^gemini-2/.test(model)) return /pro/.test(model) ? {thinkingBudget: 128} : (think === 'off' ? {thinkingBudget: 0} : {thinkingBudget: 1024});
-  return {thinkingLevel: think === 'off' ? 'minimal' : 'low'};
+  return {thinkingLevel: think === 'off' && min459(model) ? 'minimal' : 'low'};
 }
 /* V3.28 : toute l'IA passe par IA.ask (js/01_ia.js) : un seul point d'entrée, Gemini ou Claude, consommation comptée.
    gemini() reste le nom historique ; opts.task dit à quoi sert l'appel (niveau de modèle, part « fond » du plafond). */
