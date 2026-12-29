@@ -1,0 +1,9 @@
+LibraID V4.59 – Photo d'étagère : l'analyse va jusqu'au bout
+
+- Beaucoup plus rapide : LibraID demandait à Gemini 3.8 Flash un réglage que ce modèle refuse. Il repassait alors en réflexion longue à chaque lecture. LibraID demande maintenant le réglage le plus court que chaque modèle accepte, dans toute l'application.
+- L'analyse ne s'arrête plus en cours de route : si l'IA est lente, LibraID le dit et continue.
+- Les livres s'affichent un à un dès qu'ils sont lus. Connexion coupée ou réponse incomplète : ce qui est déjà lu est gardé.
+- Si l'IA principale tarde, une deuxième lit la photo dès 4 secondes, puis une troisième si besoin.
+- Si l'IA ne répond pas du tout, la photo reste en place, avec un bouton « Relancer l'analyse ».
+- Moins de demandes par photo : jusqu'à 16 tranches lues en une fois au lieu de 8, pour ménager le quota du jour.
+- Page « Scanner des tranches » : les zones photo et import restent dans l'écran en paysage, en portrait et après chaque rotation. Elles sont plus compactes, et les boutons des photos plus faciles à toucher.

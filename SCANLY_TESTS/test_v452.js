@@ -41,7 +41,7 @@ const {start,check,failures}=require('./harness');const fs=require('fs'),path=re
  check(S.errors.length===0,'aucune erreur JavaScript',S.errors.join(' | '));const U=await page.evaluate(()=>P.dessin.u);await S.close();
  /* paysage */
  for(const [nom,vp,safe] of [['iPhone',{width:844,height:390},{left:47,right:47,bottom:21}],['iPhone SE',{width:667,height:375},{}]]){const L=await start({viewport:vp,ctxOpts:{hasTouch:true,isMobile:true,deviceScaleFactor:2},safe}),g=L.page;await L.open(APP,300);
-  await g.evaluate(()=>{localStorage.setItem('scanly_key','k');cfg.key='k';openScan();});await wait(500);await g.evaluate(()=>document.querySelector('#camwrap').scrollIntoView({block:'center'}));await wait(200);
+  await g.evaluate(()=>{localStorage.setItem('scanly_key','k');cfg.key='k';openScan();});await wait(500);await g.evaluate(()=>{const c=document.querySelector('#camwrap');c.classList.add('on459');c.scrollIntoView({block:'center'});});await wait(200);
   const w=await g.evaluate(()=>{const r=document.querySelector('#camwrap').getBoundingClientRect(),h=document.querySelector('#mbox .dhead').getBoundingClientRect().bottom,m=document.querySelector('#mbox .mbody');return {haut:Math.round(r.top-h),h:Math.round(r.height),bas:Math.round(innerHeight-r.bottom),x:m.scrollWidth-m.clientWidth};});check(w.haut>=0&&w.bas>=0&&w.h>150&&w.x<=1,nom+' en paysage : la zone photo tient dans l’écran',JSON.stringify(w));
   if(process.env.PHOTO)await g.screenshot({path:process.env.PHOTO+'_paysage.png'});
   await g.evaluate(u=>{openQuadEditor({src:u,quad:[[.18,.3],[.25,.3],[.25,.73],[.18,.73]],onSave(){}});},U);await g.waitForSelector('#qeOk');await wait(700);

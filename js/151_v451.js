@@ -12,20 +12,21 @@
    ===================================================================== */
 'use strict';
 const t451 = s => T28(s);
-/* durées en ms : relais = départ du second modèle, limite = arrêt */
+/* durées en ms : relais = départ du second modèle ; patience = priorité laissée au premier ; limite = on prend ce qu'on a ;
+   fin (V4.59) = attente si on n'a encore rien : une analyse n'est plus coupée en route */
 const VITE451 = {
-  fast: {ensemble: {relais: 8000, limite: 40000}, lecture: {relais: 8000, limite: 20000}, larges: {relais: 6000, limite: 12000}},
-  precise: {ensemble: {relais: 20000, limite: 60000}, lecture: {relais: 20000, limite: 60000}, larges: {relais: 15000, limite: 40000}}
+  fast: {ensemble: {relais: 4000, patience: 8000, limite: 22000, fin: 90000}, lecture: {relais: 4000, patience: 9000, limite: 18000, fin: 60000}, larges: {relais: 4000, patience: 6000, limite: 12000}},
+  precise: {ensemble: {relais: 20000, patience: 20000, limite: 60000, fin: 180000}, lecture: {relais: 20000, patience: 20000, limite: 60000, fin: 150000}, larges: {relais: 15000, patience: 15000, limite: 40000}}
 };
 const liste451 = o => Array.isArray(o) ? o : (o && (o.livres || o.tranches)) || [];
 /* note d'une réponse du second modèle : part des livres lus avec assurance ; trop faible, on attend le modèle principal */
 function vite451(quoi, n) {
-  const v = VITE451[scanMode()][quoi], V = {...v, patience: v.relais};
+  const v = VITE451[scanMode()][quoi], V = {...v, lent: () => lent459()};
   if (quoi === 'larges') return {...V, bon: 0};
   if (quoi === 'ensemble') return {...V, bon: .6, note: o => { const L = liste451(o).filter(d => d && Array.isArray(d.boite) && d.boite.length === 4); return L.length < 2 ? 0 : L.filter(d => d.titre && (+d.confiance || 0) >= .5).length / L.length; }};
   return {...V, bon: .7, note: o => liste451(o).filter(d => d && (d.livre === false || d.suite || d.titre && (+d.confiance || 0) >= .6)).length / Math.max(1, n)};
 }
-const lot451 = n => Math.min(25, Math.max(6, Math.ceil(n / Math.min(4, Math.ceil(n / 8)))));
+const lot451 = n => Math.min(25, Math.max(6, Math.ceil(n / Math.min(4, Math.ceil(n / 16)))));   // V4.59 : 16 tranches par lot (8 avant) : une demande de moins par photo sur le quota du jour
 /* lecture d'ensemble : seulement ce que le découpage utilise */
 const ENS451 = `Tu es un expert bibliothécaire (livres, bandes dessinées, mangas, comics – édition française en priorité).
 Repère CHAQUE livre visible sur la photo, sans en oublier aucun, étagère par étagère, de gauche à droite. Lis les textes des tranches (souvent verticaux, parfois à l'envers).
@@ -49,13 +50,13 @@ function peint451() {
   if (neuf) z.scrollIntoView({block: 'nearest', behavior: 'smooth'});   // liste visible sans avoir à défiler
 }
 const titre451 = (t, v) => t ? t + (v && !String(t).includes(String(v)) ? ' · T' + v : '') : '';
-function debut451() { LU451.avant = []; LU451.ici = []; peint451(); }
-function fin451() { LU451.avant = []; LU451.ici = []; peint451(); }
+function debut451() { lent459(false); LU451.avant = []; LU451.ici = []; peint451(); }
+function fin451() { lent459(false); LU451.avant = []; LU451.ici = []; peint451(); }
 /* après la lecture d'ensemble : titres provisoires */
 function vus451(G) { LU451.avant.push(...LU451.ici.filter(x => x.t)); const mh = G.length ? median24(G.map(d => d.y1 - d.y0)) : 1;
   LU451.ici = [...G].sort((a, b) => Math.abs(a.y0 + a.y1 - b.y0 - b.y1) > mh ? a.y0 - b.y0 : a.x0 - b.x0).map(d => ({t: titre451(d.t, d.v), sur: false})); peint451(); }
 /* après chaque lot de tranches : titres vérifiés de près */
-function lus451(S) { LU451.ici = S.filter(s => !s.notBook && !s.cont).map(s => ({t: titre451(s.t || (s.g && s.g.t), s.t ? s.v : s.g && s.g.v), sur: !!s.t})); peint451(); }
+function lus451(S) { LU451.ici = S.filter(s => !s.notBook && !s.cont).map(s => ({t: titre451(s.t || s.vu459 || (s.g && s.g.t), s.t ? s.v : s.vu459 ? null : s.g && s.g.v), sur: !!(s.t || s.vu459)})); peint451(); }
 
 { const s = document.createElement('style'); s.id = 'css451'; s.textContent = `
 #sLive{margin-top:10px;padding:10px 12px;border:1px solid var(--gold);border-radius:12px;font-size:.875rem}
