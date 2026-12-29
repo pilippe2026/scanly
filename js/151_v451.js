@@ -36,6 +36,7 @@ Règles :
 - boite = cadre PRÉCIS de la tranche entière (du haut au bas du livre), coordonnées normalisées de 0 à 1000 ; n'englobe ni le fond ni les livres voisins.
 - Étagère coupée par le bord de la photo, dont on ne voit que le haut ou le bas des livres : ignore-la.
 - Livre posé de biais : boite = sa tranche seulement, sans la couverture.
+- Livre posé à plat (couché sur la rangée, ou en pile) : à ne pas oublier ; un objet par livre, boite = sa tranche horizontale, et "couche":true.
 - haut_cm = hauteur réelle habituelle, en cm, de cette édition ou collection (ex. poche 17.8, manga 18, roman grand format 22.5, BD 30), d'après tes connaissances et non d'après la photo.
 - confiance de 0 à 1. Omets les champs inconnus.
 - Une tranche que tu ne peux pas lire DOIT quand même figurer dans la liste, avec sa boite et sans titre. N'invente jamais de titre.`;

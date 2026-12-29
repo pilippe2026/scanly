@@ -112,7 +112,8 @@ addDetected = async function () {
     order93(S, P).forEach((b, i) => { if (b.position !== i + 1) { b.position = i + 1; changed.add(b); } });
   });
   // un livre reconnu récupère la photo de tranche s'il n'en avait pas
-  match.forEach((b, d) => { const g321 = typeof isGen321 === 'function' && isGen321(b);   // V3.21 : une vraie photo remplace la tranche dessinée
+  match.forEach((b, d) => { if (d.spineImg && (b.couche466 || '') !== (d.couche466 || '')) { if (d.couche466) b.couche466 = d.couche466; else delete b.couche466; changed.add(b); }   // V4.66 : debout ou couché comme sur la photo
+    const g321 = typeof isGen321 === 'function' && isGen321(b);   // V3.21 : une vraie photo remplace la tranche dessinée
     if ((!b.spineImg || g321) && d.spineImg) { b.spineImg = d.spineImg; delete b.spineGen321; if (d.color && (!b.color || g321)) b.color = d.color; changed.add(b); } });
   newIds.forEach(id => { const b = books.find(x => x.id === id); if (b) { b.orig = {caseId: dest, row: b.row, position: b.position}; changed.add(b); } });
   if (changed.size) await DB.putMany('books', [...changed]);

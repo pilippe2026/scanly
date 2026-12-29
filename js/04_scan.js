@@ -135,6 +135,7 @@ async function analyze() {
         const b = newBook({title, unknown: !title, author: title ? d.auteur || '' : '', series: d.serie || '', volume: parseInt(d.tome) || null, publisher: d.editeur || '',
           type: TYPES.includes(d.type) ? d.type : 'Autre', isbn: d.isbn || '', thickness: d.epaisseur, height: d.hauteur, confidence: title ? d.confiance : 0,scanConfidence:title&&Number.isFinite(+d.confiance)?clamp(+d.confiance,0,1):0, row, position: parseInt(d.position) || 999});
         if (sp) { b.color = sp.color; b.spineImg = sp.crop; (SZ[ii] = SZ[ii] || []).push({b, ...spSize363(sp), haut: d.haut_cm}); }
+        if (d.couche) b.couche466 = d.couche;   // V4.66
         b._shot = batch[ii]; b._box = box;
         if (sp && sp.quad) { b.quad = sp.quad; const xs = sp.quad.map(p => p[0] * 1000), ys = sp.quad.map(p => p[1] * 1000); b._box = [Math.min(...ys), Math.min(...xs), Math.max(...ys), Math.max(...xs)]; }
         b._alts = (Array.isArray(d.alternatives) ? d.alternatives : []).filter(a => a && a.titre && norm(a.titre) !== norm(title)).slice(0, 2);
@@ -187,7 +188,7 @@ function renderReview(scroll = false) {
   $('#review').innerHTML = !detected.length ? window.SOUCI459 ? rate459() : `<p class="hint" style="margin-top:14px">Aucun ouvrage repéré. Essayez une photo plus nette, plus proche et bien éclairée (✎ pour recadrer).</p>` : `
     <div class="step" style="margin-top:20px"><i>3</i>Vérifier et ranger</div>
     <div class="hint"><b style="color:var(--navy)">${detected.length}</b> livre(s) repéré(s)${unk ? ` · <span style="color:var(--ko)">${unk} non reconnu(s) : ajoutés avec des champs vides à compléter</span>` : ''}${dups ? ` · ${dups} déjà présent(s) (décochés)` : ''}.</div>
-    ${detected.some(d => d._box) ? `<div class="shots">${used.map(si => `<div class="shotw48"><button type="button" class="btn g sm add48" data-add48="${si}" title="Ajouter un cadre pour un livre oublié par la reconnaissance">＋ Livre oublié</button><div class="shotv"><img src="${shots[si]}" alt="">${detected.map((d, i) => d._shot === si && d._box ? `<div class="bbox${d.unknown ? ' unk' : ''}${d._sel ? '' : ' off'}" data-bi="${i}" style="top:${d._box[0] / 10}%;left:${d._box[1] / 10}%;height:${Math.max(1, d._box[2] - d._box[0]) / 10}%;width:${Math.max(1, d._box[3] - d._box[1]) / 10}%">${quadSvg45(d)}<span>${i + 1}</span></div>` : '').join('')}</div></div>`).join('')}</div>
+    ${detected.some(d => d._box) ? `<div class="shots">${used.map(si => `<div class="shotw48"><button type="button" class="btn g sm add48" data-add48="${si}" title="Ajouter un cadre pour un livre oublié par la reconnaissance">＋ Livre oublié</button><div class="shotv"><img src="${shots[si]}" alt="">${detected.map((d, i) => d._shot === si && d._box ? `<div class="bbox${d.unknown ? ' unk' : ''}${d._sel ? '' : ' off'}${num466(d, detected)}" data-bi="${i}" style="top:${d._box[0] / 10}%;left:${d._box[1] / 10}%;height:${Math.max(1, d._box[2] - d._box[0]) / 10}%;width:${Math.max(1, d._box[3] - d._box[1]) / 10}%">${quadSvg45(d)}<span>${i + 1}</span></div>` : '').join('')}</div></div>`).join('')}</div>
       <p class="hint">Chaque cadre numéroté = une ligne du tableau (pointillés rouges = non reconnu). <b>Touchez un cadre pour le recadrer</b> ; pour un livre oublié : bouton <b>＋ Livre oublié</b> sur la photo.</p>` : ''}
     <table class="rev"><tr><th>#</th><th><input type="checkbox" id="rAll" ${detected.every(d => d._sel) ? 'checked' : ''}></th><th>Tranche</th><th>Titre</th><th>Auteur</th><th>Série / T.</th><th>Type</th><th title="Étagère du meuble (1 = en haut)">Étagère</th><th>Pos.</th><th>Conf.</th></tr>
     ${detected.map((d, i) => `<tr data-i="${i}" class="${d.unknown ? 'unk' : ''}"><td class="hint" style="padding-top:10px"><b>${i + 1}</b></td><td><input type="checkbox" data-k="_sel" ${d._sel ? 'checked' : ''}></td><td style="white-space:nowrap">${d.spineImg ? `<img class="crop" src="${d.spineImg}" alt="" style="display:inline-block;vertical-align:top">` : `<div class="sw" style="background:${colOf(d)};display:inline-block"></div>`}${d._box ? ` <button type="button" class="btn s sm" data-qe="${i}" title="Ajuster le détourage de ce livre (4 coins)" style="padding:3px 7px;vertical-align:top">✎</button>` : ''}</td>
@@ -234,6 +235,7 @@ function quadEdit48(si, quad, title, onSave) {
     .then(() => $$('#mbox [data-close]').forEach(x => x.addEventListener('click', e2 => { e2.stopPropagation(); if (modalLeaveGuard && !modalLeaveGuard()) return; modalLeaveGuard = null; runModalCleanup(); setTimeout(back, 0); }, true)));
 }
 function setFrame48(d, qn, sp) {
+  if (sp.plat) d.couche466 = d.couche466 || 'dessus'; else delete d.couche466;   // V4.66 : cadre à l'horizontale = livre couché
   d.quad = qn; d.spineImg = sp.crop; d.color = sp.color; if (d.pxMed) { d.hU = Math.round(clamp(170 * sp.hpx / d.pxMed, 90, 300)); d.wU = Math.round(clamp(170 * sp.wpx / d.pxMed, 6, 95)); }
   const xs = qn.map(p => p[0] * 1000), ys = qn.map(p => p[1] * 1000); d._box = [Math.min(...ys), Math.min(...xs), Math.max(...ys), Math.max(...xs)];
 }
@@ -256,11 +258,11 @@ function addFrame48(si) {
   const quad = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(p => [p[0] / 1000, p[1] / 1000]);
   return quadEdit48(si, quad, 'Ajouter un livre oublié : placez le cadre sur sa tranche', async (qn, sp) => {
     const cxn = (qn[0][0] + qn[1][0] + qn[2][0] + qn[3][0]) * 250, cyn = (qn[0][1] + qn[1][1] + qn[2][1] + qn[3][1]) * 250;
-    const dist = o => Math.abs((o._box[1] + o._box[3]) / 2 - cxn) + 3 * Math.abs((o._box[0] + o._box[2]) / 2 - cyn), near = B.slice().sort((p, q) => dist(p) - dist(q))[0];
+    const dist = o => Math.abs((o._box[1] + o._box[3]) / 2 - cxn) + 3 * Math.abs((o._box[0] + o._box[2]) / 2 - cyn), v466 = sp.plat ? voisin466([Math.min(...qn.map(p => p[1])), Math.min(...qn.map(p => p[0])), Math.max(...qn.map(p => p[1])), Math.max(...qn.map(p => p[0]))].map(v => v * 1000), B) : null, near = (v466 && v466.near) || B.slice().sort((p, q) => dist(p) - dist(q))[0];
     const d = {id: uid(), title: '', author: '', series: '', volume: null, type: near ? near.type || 'Roman' : 'Roman', unknown: true, confidence: 0, _sel: true, _shot: si,
       row: near ? near.row || 1 : REV38.base, position: 0, pxMed: near ? near.pxMed : null, added48: true};
     if (near) { d._prow = near._prow; if (near._rowMan) d._rowMan = true; }
-    setFrame48(d, qn, sp);
+    if (v466) d.couche466 = v466.pose; setFrame48(d, qn, sp);
     const at = near ? detected.indexOf(near) + ((d._box[1] + d._box[3]) / 2 > (near._box[1] + near._box[3]) / 2 ? 1 : 0) : detected.length;
     detected.splice(at, 0, d); renumber48(si, d.row || 1); toast('Livre ajouté : complétez son titre dans le tableau (ou plus tard)');
   });

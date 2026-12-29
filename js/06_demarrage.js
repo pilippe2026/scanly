@@ -383,14 +383,18 @@ async function openQuadEditor({src, quad, title = 'Ajuster le détourage', onSav
     <div class="fe20-wrap"><div class="fe20-area" id="qeArea"></div><div class="fe20-side"><div class="hint">Aperçu redressé</div><img id="qePrev" alt=""></div></div>
     <p class="hint" id="qeProp" role="status" hidden>Un cadre plus juste a été trouvé. Touchez « Appliquer » pour le garder. <button class="btn s" id="qeBack">Revenir au cadre enregistré</button></p>
     ${fineToolbar20()}
-    <div class="btns"><button class="btn s" id="qeAuto">Détection automatique</button><button class="btn s" id="qeStraight">Rectangle droit</button><span class="tsp"></span><button class="btn s" data-close>Annuler</button><button class="btn g" id="qeOk">Appliquer</button></div></div>`);
+    <div class="btns"><button class="btn s" id="qeAuto">Détection automatique</button><button class="btn s" id="qeStraight">Rectangle droit</button><button class="btn s" id="qePlat466">Livre couché</button><span class="tsp"></span><button class="btn s" data-close>Annuler</button><button class="btn g" id="qeOk">Appliquer</button></div></div>`);
   let pt = 0;
-  const preview = () => { clearTimeout(pt); pt = setTimeout(() => { try { if ($('#qePrev')) $('#qePrev').src = extractQuad(img, Q).crop; } catch (e) {} }, 70); };
+  const preview = () => { clearTimeout(pt); pt = setTimeout(() => { try { if ($('#qePrev')) $('#qePrev').src = extractQuad(img, aplat466(Q) ? photo466(Q) : Q).crop; } catch (e) {} }, 70); };
   const ed = fineEditor20({area: $('#qeArea'), source: img, Q, onChange: q => { Q = q; preview(); }});
   bindFineToolbar20($('#mbox'), ed, () => R);
   ed.fit(R); preview();
   $('#qeAuto').onclick = () => { const b = quadBox(Q), dy = ((Q[3][1] - Q[0][1]) + (Q[2][1] - Q[1][1])) / 2, dx = ((Q[3][0] - Q[0][0]) + (Q[2][0] - Q[1][0])) / 2; Q = auto415(img, Q, dy > 0 ? clamp(Math.atan(dx / dy) / DEG, -25, 25) : null).quad; ed.setQ(Q); preview(); };
   $('#qeStraight').onclick = () => { const b = quadBox(Q); Q = [[b.x0, b.y0], [b.x1, b.y0], [b.x1, b.y1], [b.x0, b.y1]]; ed.setQ(Q); preview(); };
+  // V4.66 : cadre tourné d'un quart de tour autour de son centre (livre posé à plat, ou retour à un livre debout)
+  const nomPlat = () => { $('#qePlat466').textContent = T28(aplat466(Q) ? 'Livre debout' : 'Livre couché'); };
+  $('#qePlat466').onclick = () => { const b = quadBox(Q), cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2, w = Math.min(b.y1 - b.y0, IW), h = Math.min(b.x1 - b.x0, IH), x = clamp(cx - w / 2, 0, IW - w), y = clamp(cy - h / 2, 0, IH - h);
+    Q = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]; ed.setQ(Q); ed.fit({x0: clamp(x - w * .3, 0, IW), y0: clamp(y - h * 1.5, 0, IH), x1: clamp(x + w * 1.3, 0, IW), y1: clamp(y + h * 2.5, 0, IH)}); preview(); nomPlat(); }; nomPlat();
   /* V4.38 : un ancien cadre n'est jamais recalculé tout seul. À l'ouverture, un cadre nettement meilleur est proposé (rien n'est enregistré avant « Appliquer »). */
   let proposed = null; const savedQ = Q;
   if (toolBook && quad && !toolBook.srcRef?.orig && !frameKept(toolBook)) setTimeout(() => { try { if (!$('#qeProp') || JSON.stringify(Q) !== originalQ) return;
@@ -399,7 +403,7 @@ async function openQuadEditor({src, quad, title = 'Ajuster le détourage', onSav
   const guard = () => [originalQ, proposed].includes(JSON.stringify(Q)) || confirm('Le détourage non enregistré sera abandonné. Continuer ?'); modalLeaveGuard = guard;
   const prevCleanup = modalExtraCleanup; modalExtraCleanup = () => { prevCleanup?.(); ed.destroy(); clearTimeout(pt); };
   if (toolBook) toolNav(toolBook, 'quad', guard);
-  $('#qeOk').onclick = async () => { if (toolBook && !await safetyPoint18('Avant détourage')) return; const sp = extractQuad(img, Q); modalLeaveGuard = null; closeModal(); await onSave(quadNorm(Q, img), sp); };
+  $('#qeOk').onclick = async () => { if (toolBook && !await safetyPoint18('Avant détourage')) return; Q = droit466(Q); const sp = extractQuad(img, Q); sp.plat = aplat466(Q); modalLeaveGuard = null; closeModal(); await onSave(quadNorm(Q, img), sp); };
   if (toolBook) attachToolEnhance18(toolBook, 'quad'); else enhanceModal18();
 }
 
@@ -779,7 +783,7 @@ async function restoreOrigin() {
     try { const o = await gemini([{text: ENS451 + '\n- ' + NOBOOK}, {inlineData: {mimeType: 'image/jpeg', data: url.split(',')[1]}}], {task: 'etagere', json: true, think: scanMode() === 'fast' ? 'off' : 'low', timeout: 240000, vite: vite451('ensemble'), flux: flux459(L => AV451.size || vus459(L))});   // V4.51 : réponse courte, durée bornée
       return asList(o).map(boite452).filter(d => d && Array.isArray(d.boite) && d.boite.length === 4 && d.boite.every(isFinite) && d.boite[2] > d.boite[0] && d.boite[3] > d.boite[1])
         .filter(d => !/sabre|épée|katana|vase|cadre|décor/i.test(d.titre || ''))
-        .map(d => { const [y0, x0, y1, x1] = d.boite.map(Number); return {t: d.illisible ? null : d.titre, a: d.auteur, s: d.serie, v: d.tome, e: d.editeur, ty: d.type, c: +d.confiance || 0, hc: +d.haut_cm || null, ii, x0: x0 / 1000, x1: x1 / 1000, y0: y0 / 1000, y1: y1 / 1000}; });
+        .map(d => { const [y0, x0, y1, x1] = d.boite.map(Number); return {t: d.illisible ? null : d.titre, a: d.auteur, s: d.serie, v: d.tome, e: d.editeur, ty: d.type, c: +d.confiance || 0, hc: +d.haut_cm || null, pl: d.couche === true, ii, x0: x0 / 1000, x1: x1 / 1000, y0: y0 / 1000, y1: y1 / 1000}; });
     } catch (e) { console.warn('LibraID lecture d\'ensemble', e); LOG361.add('scan', e, 'lecture d’ensemble'); const V = []; V.ko = e; return V; }
   }
   function bandsFrom(G, W, H) {
@@ -804,12 +808,12 @@ Regarde bien les bords : une ligne verticale nette, un changement de couleur, de
 N'invente rien : pas de "titre" si illisible. Le numéro de "tome" doit être LU sur l'image (chiffre ou mention imprimée) : ne le déduis JAMAIS des voisins ; s'il n'est pas visible, pas de "tome".
 Réponds en JSON compact (sans retours à la ligne ni espaces) et omets les champs vides ou habituels : null, "livre":true, "suite":false, "nb":1, "autres" vide.
 JSON : [{"k":1,"livre":true,"suite":false,"titre":"…","auteur":"…","serie":"… ou null","tome":nombre ou null,"editeur":"…","type":"un parmi ${TYPES.join(', ')}","confiance":0-1,"nb":1,"autres":[{"titre":"…","auteur":"…","serie":null,"tome":null,"editeur":"…"}]}]`}];
-      ch.forEach((s, k) => { parts.push({text: `Tranche k=${k + 1}${s.gap46 ? ' – zone entre deux livres : peut-être un livre oublié, ou seulement une couverture vue de biais ou le fond' : ''}${s.hint ? ` – titre probable : « ${s.hint} »` : ''}${s.prev ? ` – voisin de gauche : « ${s.prev} »` : ''}`},
+      ch.forEach((s, k) => { parts.push({text: `Tranche k=${k + 1}${s.gap46 ? ' – zone entre deux livres : peut-être un livre oublié, ou seulement une couverture vue de biais ou le fond' : ''}${s.plat ? ' – livre posé à plat : le texte se lit à l’horizontale ; s’il est tête en bas, ajoute "envers":true' : ''}${s.hint ? ` – titre probable : « ${s.hint} »` : ''}${s.prev ? ` – voisin de gauche : « ${s.prev} »` : ''}`},
         {inlineData: {mimeType: 'image/jpeg', data: (s.hd450 || s.read).split(',')[1]}}); });   // V4.50 : tranche prise sur la photo d'origine
       for (let a = 0; a < (FAST ? 1 : 2); a++) { try {   // V4.51 : la durée bornée comprend déjà le second modèle
         const rep = asList(await gemini(parts, {task: 'etagere', json: true, think: FAST ? 'off' : 'low', timeout: 180000, vite: lecture459(ch), flux: flux459(lecteur459(ch, S))})); if (rep.length) ch.forEach((s, k) => { if (!rep.part459 || rep.some(o => +o.k === k + 1)) s.vu452 = true; });   // V4.52 : le lot a reçu une réponse ; V4.59 : ou une partie
         rep.forEach(o => { const s = ch[(+o.k || 0) - 1]; if (!s) return;
-          s.ok = true; s.notBook = o.livre === false; s.cont = !!o.suite; s.nb = CL(parseInt(o.nb) || 1, 1, 6); s.more = Array.isArray(o.autres) ? o.autres : [];
+          s.ok = true; s.envers = !!s.plat && o.envers === true; s.notBook = o.livre === false; s.cont = !!o.suite; s.nb = CL(parseInt(o.nb) || 1, 1, 6); s.more = Array.isArray(o.autres) ? o.autres : [];
           if (o.titre && (+o.confiance || 0) >= .35) Object.assign(s, {t: o.titre, a: o.auteur, se: o.serie, v: o.tome, e: o.editeur, ty: o.type, c: +o.confiance || .6}); });
         break; } catch (e) { console.warn('LibraID lecture tranches', e); } }
       ch.forEach(s => { delete s.vu459; }); n += ch.length; done(n); lus451(S);
@@ -1011,9 +1015,9 @@ JSON : {"regroupements":[{"bandes":[8,9,10],"tranche":10}],"vides":[]}  (listes 
       const prete = AV451.get(urls[ii]); AV451.clear();
       const {img0, R63, G63, G: attente} = (prete && await prete) || await ensemble451(urls[ii], ii);
       const img = R63 ? R63.img : img0, W = img.naturalWidth, H = img.naturalHeight, W0 = img0.naturalWidth, H0 = img0.naturalHeight;
-      const lu = await attente, bandes = entieres452(bandsFrom(lu.map(d => ({...d, ii})), W, H), H), G = lu.length ? bandes.flatMap(B => B.G) : [], bands = gapBands33(bandes, H); vus451(G);   // V4.52 : étagère coupée par le bord de la photo écartée
+      const lu = await attente, bandes = entieres452(bandsFrom(lu.map(d => ({...d, ii})), W, H), H), PL = plats466(img, lu, W, H), debout = !PL.length || lu.some(d => (d.x1 - d.x0) * W < (d.y1 - d.y0) * H * 1.3), G = lu.length ? bandes.flatMap(B => B.G) : [], bands = debout ? gapBands33(bandes, H) : []; vus451([...G, ...PL.map(p => p.g)]);   // V4.66 : PL = livres couchés, lus à part   // V4.52 : étagère coupée par le bord de la photo écartée
       setMsg(`Photo ${ii + 1}/${urls.length} : découpage des tranches…`); await sleep(20);
-      const S = [], RAW = bands.map(B => segmentBand(img, B));
+      const S = [], RAW = bands.map(B => sansPlats466(segmentBand(img, B), PL));
       for (let r = 0; r < bands.length; r++) {
         const L = RAW[r]; if (L.length < 2) continue;
         if (scanMode() === 'precise') setMsg(`Photo ${ii + 1}/${urls.length} : regroupement des morceaux (étagère ${r + 1})…`);
@@ -1038,12 +1042,12 @@ JSON : {"regroupements":[{"bandes":[8,9,10],"tranche":10}],"vides":[]}  (listes 
         S.push({...s, row: r + 1, sp, read: rd.crop, hint: gm ? gm.d.t + (gm.d.v ? ' (tome ' + gm.d.v + ')' : '') : '', g: gm && gm.d});
       }));
       S.forEach((s, i) => { if (i && S[i - 1].row === s.row && S[i - 1].hint) s.prev = S[i - 1].hint; });
-      if (typeof nettes450 === 'function') await nettes450(urls[ii], S, W0, H0, R63 ? p => ap363(R63.Hi, p) : null);
+      if (typeof nettes450 === 'function') { const vp = R63 ? p => ap363(R63.Hi, p) : null; if (PL.length) await nettes450(urls[ii], PL, W0, H0, vp); await nettes450(urls[ii], S, W0, H0, vp); }
       const apres = urls[ii + 1] || suivante; if (apres && scanMode() === 'fast') AV451.set(apres, sleep(50).then(() => ensemble451(apres, 0)).catch(() => null));
       // V4.51 : en mode rapide, le contrôle des tranches larges part en même temps que la lecture (il ne dépend que de leur forme)
       const larges = scanMode() === 'fast' ? splitWide(img, S) : null;
       setMsg(`Photo ${ii + 1}/${urls.length} : lecture des tranches 0/${S.length}…`);
-      await readSlices(S, n => setMsg(`Photo ${ii + 1}/${urls.length} : lecture des tranches ${n}/${S.length}…`));
+      { const LS = PL.length ? [...S, ...PL] : S; await readSlices(LS, n => setMsg(`Photo ${ii + 1}/${urls.length} : lecture des tranches ${n}/${LS.length}…`)); }
       S.forEach(s => { delete s.hd450; if (s.gap46 && s.ok && !s.t) s.notBook = true; });   // lue sans titre : côté de couverture ou fond (si la lecture a échoué, on garde le cadre)   // V2.47
       S.forEach(s => { if (!s.ok && s.g && s.g.t) Object.assign(s, {t: s.g.t, a: s.g.a, se: s.g.s, v: s.g.v, e: s.g.e, ty: s.g.ty, c: Math.min(.6, s.g.c || .6)}); });
       for (const s of S) if (s.nb > 1 && !s.notBook && s.read) s.nbCuts = await snapCuts(s.read, Array.from({length: s.nb - 1}, (_, j) => (j + 1) / s.nb));   // V2.33
@@ -1074,7 +1078,7 @@ JSON : {"regroupements":[{"bandes":[8,9,10],"tranche":10}],"vides":[]}  (listes 
         if (p && p.row === s.row && ((s.cont && thinPair(p, s)) || (sameBook(p, s) && thinPair(p, s)))) { const ty = Math.min(p.Q[0][1], s.Q[1][1]); p.Q = [[p.Q[0][0], ty], [s.Q[1][0], ty], s.Q[2], p.Q[3]]; if (!p.t && s.t) Object.assign(p, {t: s.t, a: s.a, se: s.se, v: s.v, e: s.e, ty: s.ty, c: s.c}); p.Qr = [p.Qr[0], s.Qr[1], s.Qr[2], p.Qr[3]]; p.wImg = (p.wImg || 0) + (s.wImg || 0); p.merged = true; }
         else M.push({...s}); });
       await reconcile33(img, M, bands, W, H);
-      tri452(M, bands, W, lu.ko);   // V4.52 : morceaux recollés, meuble écarté
+      const PL2 = lus466(PL); tri452(M, bands, W, PL2.length ? null : lu.ko);   // V4.52 : morceaux recollés, meuble écarté
       M.sort((p, q) => p.row - q.row || ((p.Q[0][0] + p.Q[1][0]) - (q.Q[0][0] + q.Q[1][0])));
       const pos = {}, rowMap = {}; [...new Set(M.map(s => s.row))].sort((p, q) => p - q).forEach((r, i) => { rowMap[r] = i + 1; });   // V2.33 : pas d'étagère vide
       setMsg(`Photo ${ii + 1}/${urls.length} : affinage du détourage…`); await sleep(10);
@@ -1089,12 +1093,13 @@ JSON : {"regroupements":[{"bandes":[8,9,10],"tranche":10}],"vides":[]}  (listes 
       M.forEach(s => bas452(s, bands[s.row - 1], H));
       justes452(img, M);   // V4.52 : hauteur, largeur et inclinaison contrôlées sur la photo en couleur
       dedupe33(M);
+      if (PL2.length) { pose466(PL2, M); [...new Set(M.map(s => s.row))].sort((p, q) => p - q).forEach((r, i) => { rowMap[r] = i + 1; }); }   // V4.66 : étagère et place des livres couchés
       M.forEach(s => { const Qf = s.Q, refined = s.Q0 !== s.Q; const Qo = R63 ? s.Q.map(p => { const q = ap363(R63.Hi, p); return [CL(q[0], 0, W0), CL(q[1], 0, H0)]; }) : s.Q;   // V3.63 : cadre sur la photo d'origine
-        const sp = R63 ? warp(img0, Qo) : s.merged || refined ? warp(img, s.Q) : s.sp, xs = Qo.map(p => p[0]), ys = Qo.map(p => p[1]);
+        const sp = R63 ? warp(img0, Qo) : s.plat || s.merged || refined ? warp(img, s.Q) : s.sp, xs = Qo.map(p => p[0]), ys = Qo.map(p => p[1]);
         const box = [Math.min(...ys) / H0, Math.min(...xs) / W0, Math.max(...ys) / H0, Math.max(...xs) / W0].map(v => Math.round(CL(v * 1000, 0, 1000)));
-        CACHE.set(box.join(','), {crop: sp.crop, color: sp.color, wpx: sp.wpx, hpx: sp.hpx, ...(R63 ? size363(s.Q) : G63 ? size363(s.Q.map(p => ap363(G63.H, p))) : {}), quad: Qo.map(p => [+(p[0] / W0).toFixed(5), +(p[1] / H0).toFixed(5)]), tilt: s.tilt});
+        CACHE.set(box.join(','), {crop: sp.crop, color: sp.color, plat: !!s.plat, wpx: sp.wpx, hpx: sp.hpx, ...(R63 ? size363(s.Q) : G63 ? size363(s.Q.map(p => ap363(G63.H, p))) : {}), quad: Qo.map(p => [+(p[0] / W0).toFixed(5), +(p[1] / H0).toFixed(5)]), tilt: s.tilt});
         pos[s.row] = (pos[s.row] || 0) + 1;
-        out.push({titre: s.t || null, illisible: !s.t, auteur: s.a || null, serie: s.se || null, tome: parseInt(s.v) || null, editeur: s.e || null, type: s.ty, haut_cm: s.hc || (s.g && s.g.hc) || null, rangee: rowMap[s.row], position: pos[s.row],
+        out.push({couche: s.pose || null, titre: s.t || null, illisible: !s.t, auteur: s.a || null, serie: s.se || null, tome: parseInt(s.v) || null, editeur: s.e || null, type: s.ty, haut_cm: s.hc || (s.g && s.g.hc) || null, rangee: rowMap[s.row], position: pos[s.row],
           confiance: s.t ? (s.c || .7) : 0, image: ii, boite: box, alternatives: []}); });
       console.log(`LibraID ${VER} : ${S.length} tranches découpées, ${M.length} livres après recollage`);
     }

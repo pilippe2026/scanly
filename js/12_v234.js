@@ -90,7 +90,7 @@ async function analyse34() {
         if (box && box[2] - box[0] > 8 && box[3] - box[1] > 2) { try { sp = spineFromDetection(img, box, d.coins); } catch (e) { try { sp = spineData(img, box); } catch (e2) {} } }
         const title = d.titre && !d.illisible ? String(d.titre).trim() : '';
         det.push({title, author: title ? d.auteur || '' : '', series: d.serie || '', volume: parseInt(d.tome) || null, publisher: d.editeur || '', type: TYPES.includes(d.type) ? d.type : 'Autre',
-          haut: d.haut_cm, isbn: d.isbn || '', conf: title ? +d.confiance || .6 : 0, rang: parseInt(d.rangee) || 1, row: base + (parseInt(d.rangee) || 1) - 1, shot: si, pos: parseInt(d.position) || 999, sp, box}); });
+          haut: d.haut_cm, couche: d.couche, isbn: d.isbn || '', conf: title ? +d.confiance || .6 : 0, rang: parseInt(d.rangee) || 1, row: base + (parseInt(d.rangee) || 1) - 1, shot: si, pos: parseInt(d.position) || 999, sp, box}); });
     }
   } catch (e) { $('#sMsg').textContent = 'Analyse interrompue : ' + e.message; $('#u34Go').disabled = false; modalLeaveGuard = null; return; }
   finally { if (prev == null) localStorage.removeItem('scanly_mode'); else localStorage.setItem('scanly_mode', prev); }
@@ -152,12 +152,15 @@ async function apply34() {
   const pi = Object.fromEntries(used.map((si, k) => [si, k]));
   const made = newSel.map((d, k) => { const b = newBook({title: d.title, unknown: !d.title, author: d.author, series: d.series, volume: d.volume, publisher: d.publisher, type: d.type, isbn: d.isbn,
       confidence: d.conf, scanConfidence: d.conf, caseId, row: d.row, importId: imp.id, importOrder: k, addedAt: Date.now()});
+    if (d.couche) b.couche466 = d.couche;
     if (d.sp) { b.color = d.sp.color; b.spineImg = d.sp.crop; if (d.sp.quad) { b.quad = d.sp.quad; b.srcRef = {imp: imp.id, pi: pi[d.shot]}; } }
     d.made = b; return b; });
+  const changed466 = [];
   // V3.63 : taille d'après le format (échelle calculée sur tous les livres de la photo)
   for (const si of used) sizes363(UPD34.det.filter(d => d.shot === si && d.sp).map(d => ({b: d.made || {type: d.type, publisher: d.publisher, series: d.series}, ...spSize363(d.sp), haut: d.haut})));
+  if (order) UPD34.det.forEach(d => { const b = d.match; if (!b || !d.sp || (b.couche466 || '') === (d.couche || '')) return; if (d.couche) b.couche466 = d.couche; else delete b.couche466; changed466.push(b); });   // V4.66 : posé comme sur la photo
   // 2. livres d'autres meubles reconnus sur la photo : déplacés seulement si « ranger comme sur la photo » est coché
-  const changed = new Set(made);
+  const changed = new Set([...made, ...changed466]);
   // 3. ordre final de chaque étagère photographiée
   for (const r of R.rows) {
     const inPhoto = UPD34.det.filter(d => d.row === r && ((d.match && (order || (d.match.caseId === caseId && (d.match.row || 1) === r))) || d.made)).map(d => d.match || d.made);

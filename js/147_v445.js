@@ -27,7 +27,7 @@ function rangs445(id) {
 const T445 = {F: 18, P: 14, M: 20};   // cadre, planche, marge (en unités de livre, comme bookDims)
 /* répartit les livres sur les planches pour qu'ils soient le plus grands possible dans RW × RH */
 function planches445(rangs, RW, RH, suite) {
-  const src = suite ? [rangs.flatMap(r => r.bs)] : rangs.map(r => r.bs), haut = Math.max(...src.flat().map(b => bookDims(b).h)) + 26, larg = b => rowWidth([b]);
+  const src = suite ? [rangs.flatMap(r => r.bs)] : rangs.map(r => r.bs), haut = Math.max(...src.map(haut466)) + 26, larg = larg466;
   const coupe = (L, c) => { const tot = rowWidth(L), out = [[]]; let w = 0; for (const b of L) { const bw = larg(b); if (out.length < c && w + bw / 2 > tot / c * out.length) out.push([]); out[out.length - 1].push(b); w += bw; } return out; };
   let best = null;
   for (let c = 1; c <= 60; c++) {
@@ -100,17 +100,18 @@ async function dessin445({id, row = 0, story = false, nom = true, photo = true},
     bois([[l + ix, b - is], [r - ix, b - is], [r, b], [l, b]], C, A);
     fondu(rect(l + ix, t + iy, Wi - 2 * ix, 26), 0, t + iy, 0, t + iy + 26, [[0, 'rgba(0,0,0,.45)'], [1, 'rgba(0,0,0,0)']]);
     // les livres
-    const sol = b - 3; let X = l + M;
+    const sol = b - 3, L466 = bs.some(plat466) ? rang466(bs) : null; let X = l + M;
     for (let j = 0; j < bs.length; j += 8) {
       const lot = bs.slice(j, j + 8), ims = await Promise.all(lot.map(z => photo445(z, photo))); if (!avance(fait / total)) return null;
-      lot.forEach((z, q) => { const {w, h} = bookDims(z), y = sol - h, im = ims[q];
+      lot.forEach((z, q) => { const {w, h} = bookDims(z), p466 = L466 && L466.P[j + q], couche = plat466(z), X1 = X; if (p466) X = l + M + p466.x; const y = sol - h, im = ims[q];
+        x.save(); if (p466) x.translate(0, -p466.y); if (couche) { x.translate(X + h, sol - w); x.rotate(Math.PI / 2); x.translate(-X, -y); }   // V4.66 : même dessin, tourné d'un quart de tour
         fondu(rect(X - 3, sol - 2.5, w + 9, 5), 0, sol - 2.5, 0, sol + 2.5, [[0, 'rgba(0,0,0,.55)'], [1, 'rgba(0,0,0,0)']]);
         fondu(rect(X + w, y + 3, 13, h - 3), X + w, 0, X + w + 13, 0, [[0, 'rgba(0,0,0,.5)'], [1, 'rgba(0,0,0,0)']]);
         x.save(); x.beginPath(); x.moveTo(X, sol); x.lineTo(X, y + 1.6); x.quadraticCurveTo(X, y, X + 1.6, y); x.lineTo(X + w - 1.6, y); x.quadraticCurveTo(X + w, y, X + w, y + 1.6); x.lineTo(X + w, sol); x.closePath(); x.clip();
         if (im) x.drawImage(im, X, y, w, h); else if (z.faceOut) x.drawImage(fakeCover92(z, Math.round(w * k), Math.round(h * k)), X, y, w, h); else { x.translate(X, y); tranche445(x, z, w, h); x.translate(-X, -y); }
         const g = x.createLinearGradient(X, 0, X + w, 0); (z.faceOut ? [[0, 'rgba(0,0,0,.25)'], [.06, 'rgba(255,255,255,.12)'], [.12, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.12)']] : [[0, 'rgba(0,0,0,.34)'], [.12, 'rgba(0,0,0,.06)'], [.32, 'rgba(255,255,255,.13)'], [.6, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.4)']]).forEach(([p, c]) => g.addColorStop(p, c));
-        x.fillStyle = g; x.fillRect(X, y, w, h); x.fillStyle = 'rgba(255,255,255,.22)'; x.fillRect(X, y, w, .8); x.restore();
-        X += w + 1; const der = j + q === bs.length - 1, serre = (e, s) => { const hs = 92 * s, y2 = sol - hs; x.save(); x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 5 * k; x.shadowOffsetX = 2 * k; const m = x.createLinearGradient(e, 0, e + 9, 0); m.addColorStop(0, '#f0dcae'); m.addColorStop(.5, '#c9a46e'); m.addColorStop(1, '#8a6a35'); x.fillStyle = m; x.fillRect(e, y2, 9, hs); x.restore(); };
+        x.fillStyle = g; x.fillRect(X, y, w, h); x.fillStyle = 'rgba(255,255,255,.22)'; x.fillRect(X, y, w, .8); x.restore(); x.restore();
+        if (p466) X = z.gapAfter > 0 ? l + M + p466.gx : j + q === bs.length - 1 ? l + M + L466.w : X1; else X += w + 1; const der = j + q === bs.length - 1, serre = (e, s) => { const hs = 92 * s, y2 = sol - hs; x.save(); x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 5 * k; x.shadowOffsetX = 2 * k; const m = x.createLinearGradient(e, 0, e + 9, 0); m.addColorStop(0, '#f0dcae'); m.addColorStop(.5, '#c9a46e'); m.addColorStop(1, '#8a6a35'); x.fillStyle = m; x.fillRect(e, y2, 9, hs); x.restore(); };
         if (z.gapAfter > 0 && !der) { serre(X + z.gapAfter / 2 - 5, 1); X += z.gapAfter; } else if (der && r - M - X > 24) serre(X + 3, 1); });
       fait += lot.length; await pause445();
     }

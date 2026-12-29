@@ -39,7 +39,7 @@ async function sharp437() {
   for (const e of u.children) { const bk = e.classList.contains('book'); if (!bk && !e.matches('.plaque,.rowtag37')) continue;
     const s = e.style, x = n(s.left), y = n(s.top), w = n(s.width) || 400, h = n(s.height) || 60, xl = bk ? x : x - w / 2;
     if (xl > x1 || xl + w < x0 || y > y1 || y + h < y0) continue;
-    if (bk) { if (e.matches('.dim,.ghost,.loaned')) continue; big = Math.max(big, h * sc * dpr); } // à demi transparents : la copie les assombrirait
+    if (bk) { if (e.matches('.dim,.ghost,.loaned')) continue; big = Math.max(big, (e.classList.contains('plat466') ? w : h) * sc * dpr); } // à demi transparents : la copie les assombrirait
     L.push(e); }
   if (big <= PIX437) { if (H.el) drop437(); return; }
   const run = ++H.run, by = new Map(books.map(b => [b.id, b])), box = document.createElement('div'), jobs = [];
