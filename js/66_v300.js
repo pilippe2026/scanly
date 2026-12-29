@@ -146,7 +146,7 @@ function setFail300(id, t) { const f = fails300(); if (t) f[id] = t; else delete
 /* livres à traiter : ISBN connu, pas de dos, pas de proposition en attente, pas d'échec récent */
 function todo300(all = false) {
   const f = fails300(), now = Date.now();
-  return books.filter(b => !b.wish && !hasImg360(b, 'backCover') && !b.backCand300 && i13of300(b) && (all || !(f[b.id] && now - f[b.id] < DOS300.RETRY)));
+  return (all ? books : pasAutre461(books)).filter(b => !b.wish && !hasImg360(b, 'backCover') && !b.backCand300 && i13of300(b) && (all || !(f[b.id] && now - f[b.id] < DOS300.RETRY)));
 }
 const pending300 = () => books.filter(b => !hasImg360(b, 'backCover') && b.backCand300 && b.backCand300.url);
 
@@ -155,6 +155,7 @@ const idle300 = () => document.visibilityState !== 'hidden' && navigator.onLine 
 async function run300({bulk = false, ai = false, onStep = null, all = false} = {}) {
   if (DOS300.busy || typeof books === 'undefined' || !DB.db) return false;
   if (!shopOn325()) return false;   // V3.25 : sans sites marchands, aucune source de dos : ne rien marquer « échoué »
+  if (!bulk) { await pret461(); if (DOS300.busy) return false; }   // V4.61 : d'abord recevoir ce que la famille a déjà trouvé
   DOS300.busy = true; DOS300.stop = false; let n = 0;
   const L = todo300(all), tot = L.length;
   try {
@@ -169,7 +170,7 @@ async function run300({bulk = false, ai = false, onStep = null, all = false} = {
       await sleep(bulk ? 200 : 1200);
     }
   } catch (e) { console.warn('LibraID V3.00 dos', e); }
-  finally { DOS300.busy = false; }
+  finally { DOS300.busy = false; noter461(); }
   return true;
 }
 DOS300.run = run300;

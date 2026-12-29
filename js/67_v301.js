@@ -41,7 +41,7 @@ async function run301() {
     } };
   try { await Promise.all([lane(), lane(), lane()]);
   } catch (e) { console.warn('LibraID V3.01', e); }
-  finally { FOL301.busy = false; }
+  finally { FOL301.busy = false; noter461(); }
 }
 FOL301.run = run301;
 { const t0 = Date.now(), boot = () => { if (typeof books !== 'undefined' && DB.db && (books.length || Date.now() - t0 > 15000)) seed301(); else setTimeout(boot, 400); }; boot(); }

@@ -140,10 +140,11 @@ async function cover319(b, r, avoid) {
 /* ---------- arrière-plan : ISBN manquants complétés par la BnF ---------- */
 const fails319 = () => { try { return JSON.parse(localStorage.getItem(ISBN319.FAIL) || '{}'); } catch (e) { return {}; } };
 function setFail319(id, t) { const f = fails319(); if (t) f[id] = t; else delete f[id]; try { localStorage.setItem(ISBN319.FAIL, JSON.stringify(f)); } catch (e) {} }
-const todo319 = () => { const f = fails319(), now = Date.now(); return books.filter(b => !b.wish && !valid319(b) && b.title && b.author && !b.unknown && !(f[b.id] && now - f[b.id] < ISBN319.RETRY)); };
+const todo319 = () => { const f = fails319(), now = Date.now(); return pasAutre461(books).filter(b => !b.wish && !valid319(b) && b.title && b.author && !b.unknown && !(f[b.id] && now - f[b.id] < ISBN319.RETRY)); };
 const idle319 = () => document.visibilityState !== 'hidden' && navigator.onLine !== false && !(typeof COV75 !== 'undefined' && (COV75.busy || Date.now() - COV75.lastInput < 2000));
 async function run319() {
   if (ISBN319.busy || !ISBN319.on() || typeof books === 'undefined' || !DB.db) return;
+  await pret461(); if (ISBN319.busy) return;   // V4.61
   ISBN319.busy = true;
   try {
     for (const b of todo319()) {
@@ -162,7 +163,7 @@ async function run319() {
     }
     if (ISBN319.found && typeof DOS300 !== 'undefined' && DOS300.schedule) DOS300.schedule(15000);
   } catch (e) { console.warn('LibraID V3.19 ISBN', e); }
-  finally { ISBN319.busy = false; }
+  finally { ISBN319.busy = false; noter461(); }
 }
 ISBN319.run = run319;
 ISBN319.schedule = (ms = 30000) => { clearTimeout(ISBN319.timer); if (navigator.webdriver) return; ISBN319.timer = setTimeout(() => IA.inBg(run319), ms); };   // V3.28 : fond

@@ -52,7 +52,7 @@ const COV75 = {src: new Map(), busy: false, done: 0, fail: 0, timer: 0, lastInpu
     } finally { URL.revokeObjectURL(ou); }
   }
   COV75.grab = grab;
-  const todo = () => { const f = fails(), now = Date.now(); return books.filter(b => !refOf360(b, 'cover') && isWeb(b.cover) && srcOk379(b.cover) && !(f[b.cover] && now - f[b.cover] < RETRY)); };
+  const todo = () => { const f = fails(), now = Date.now(); return pasAutre461(books).filter(b => !refOf360(b, 'cover') && isWeb(b.cover) && srcOk379(b.cover) && !(f[b.cover] && now - f[b.cover] < RETRY)); };
   COV75.todo = todo;
   /* enregistre la couverture d'un livre ; true si c'est fait */
   async function one(b) {
@@ -97,7 +97,7 @@ const COV75 = {src: new Map(), busy: false, done: 0, fail: 0, timer: 0, lastInpu
 { const o = openSettings; openSettings = function () { const r = o.apply(this, arguments);
     try { const after = $('#pCov'); if (after && !$('#pCov75')) {
       const web = books.filter(b => !refOf360(b, 'cover') && /^https?:/i.test(b.cover || '')).length, loc = books.filter(b => b.coverUrl75 && (refOf360(b, 'cover') || isDataImg(b.cover))).length;
-      after.insertAdjacentHTML('afterend', `<p class="hint" id="pCov75">${T28('Couvertures enregistrées sur l’appareil')} : <b data-no-i18n>${loc}</b>${web ? ` · ${T28('encore sur Internet')} : <b data-no-i18n>${web}</b>` : ''}. ${T28('Elles restent visibles sans connexion.')}</p>`); } } catch (e) {}
+      after.insertAdjacentHTML('afterend', `<p class="hint" id="pCov75">${T28('Couvertures enregistrées sur l’appareil')} : <b data-no-i18n>${loc}</b>${web ? ` · ${T28('encore sur Internet')} : <b data-no-i18n>${web}</b>` : ''}. ${T28('Elles restent visibles sans connexion.')}${web ? ' ' + T28('Pour les autres, l’adresse est partagée entre vos appareils : aucune recherche n’est refaite.') : ''}</p>`); } } catch (e) {}
     return r; }; }
 
 /* ---------- Aide (V2.61 : chaque version est expliquée) ---------- */
