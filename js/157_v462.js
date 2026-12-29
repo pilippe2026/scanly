@@ -158,4 +158,4 @@ if (typeof sujet51 === 'function') { const prep = () => settings51('#ch462');
       {x: '« Chiffrer la copie en ligne » crée un code familial de 25 caractères. Notez-le : sans lui, personne ne peut lire votre bibliothèque en ligne, pas même GitHub.', prep, sel: ['#ch462', '#pJoin346', '#mbox']},
       {x: 'Chaque autre appareil demande le code une seule fois. Le QR code familial le transmet aussi : rien à taper.', prep, sel: ['#pJoin346', '#mbox']},
       {x: '« Voir le code familial » le montre à nouveau sur un appareil relié. Si le code et tous les appareils sont perdus, la copie en ligne reste illisible.', prep, sel: ['#ch462', '#pJoin346', '#mbox']}]}); }
-if (typeof visite41 === 'function') visite41(S => { const d = S.find(s => s.s439); if (d && !d.s462) { d.s462 = true; d.x += ' Un code familial peut chiffrer cette copie en ligne (Paramètres › Sauvegarde et appareils).'; } return S; });
+if (typeof visite41 === 'function') visite41(S => { const d = S.find(s => s.s439); if (d && !d.s462) { d.s462 = true; d.x = t462(d.x) + ' ' + t462('Un code familial peut chiffrer cette copie en ligne (Paramètres › Sauvegarde et appareils).'); } return S; });
