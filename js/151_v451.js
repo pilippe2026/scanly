@@ -15,7 +15,7 @@ const t451 = s => T28(s);
 /* durées en ms : relais = départ du second modèle ; patience = priorité laissée au premier ; limite = on prend ce qu'on a ;
    fin (V4.59) = attente si on n'a encore rien : une analyse n'est plus coupée en route */
 const VITE451 = {
-  fast: {ensemble: {relais: 4000, patience: 8000, limite: 22000, fin: 90000}, lecture: {relais: 4000, patience: 9000, limite: 18000, fin: 60000}, larges: {relais: 4000, patience: 6000, limite: 12000}},
+  fast: {ensemble: {relais: 4000, patience: 8000, limite: 22000, fin: 90000, course: 8000}, lecture: {relais: 4000, patience: 9000, limite: 18000, fin: 60000, course: 8000}, larges: {relais: 4000, patience: 6000, limite: 12000, fin: 12000, course: 6000}},
   precise: {ensemble: {relais: 20000, patience: 20000, limite: 60000, fin: 180000}, lecture: {relais: 20000, patience: 20000, limite: 60000, fin: 150000}, larges: {relais: 15000, patience: 15000, limite: 40000}}
 };
 const liste451 = o => Array.isArray(o) ? o : (o && (o.livres || o.tranches)) || [];
@@ -50,7 +50,7 @@ function peint451() {
   if (neuf) z.scrollIntoView({block: 'nearest', behavior: 'smooth'});   // liste visible sans avoir à défiler
 }
 const titre451 = (t, v) => t ? t + (v && !String(t).includes(String(v)) ? ' · T' + v : '') : '';
-function debut451() { lent459(false); LU451.avant = []; LU451.ici = []; peint451(); }
+function debut451() { IA.trace.length = 0; lent459(false); LU451.avant = []; LU451.ici = []; peint451(); }
 function fin451() { lent459(false); LU451.avant = []; LU451.ici = []; peint451(); }
 /* après la lecture d'ensemble : titres provisoires */
 function vus451(G) { LU451.avant.push(...LU451.ici.filter(x => x.t)); const mh = G.length ? median24(G.map(d => d.y1 - d.y0)) : 1;

@@ -384,9 +384,10 @@ async function run84() {
   if (AUTO84.running || !AUTO84.q.length) return;
   if (!cfg.key || !autoOn84()) return;
   if (+localStorage.getItem(AUTO84.pauseKey) > Date.now()) return;
-  AUTO84.running = true; const total = AUTO84.q.length; let k = 0, lastR = 0, stop = false, inCall = 0;
+  AUTO84.running = true; const total = AUTO84.q.length; let k = 0, lus = 0, lastR = 0,   // V4.60 : k = envoyées à l'IA, lus = réponses reçues (seul nombre affiché)
+    stop = false, inCall = 0;
   const pill = t => { try { bgPill(t); } catch (e) {} };
-  const show = () => pill(`<span class="spin"></span> ${esc(t84('IA tranches'))} ${k}/${Math.max(total, k)} · ${AUTO84.ok} ${esc(t84('reconnue(s)'))}`);
+  const show = () => pill(`<span class="spin"></span> ${esc(t84('IA tranches'))} ${lus}/${Math.max(total, k)} · ${AUTO84.ok} ${esc(t84('reconnue(s)'))}`);
   const refresh = force => { const now = performance.now(); if (force || now - lastR > 3000) { lastR = now; try { if (!drag && !pan && !$('#drawer').classList.contains('on')) renderAll(); } catch (e) {} } };
   let seen = PERF.waitMs, slow = false; const slowed = () => { if (PERF.waitMs > seen) slow = true; seen = PERF.waitMs; return slow; }, comp = [], sem = sem365(4);
   /* V3.28 : les tranches partent par lots (scanly_auto84_lot, 4 par défaut) dans UNE demande à l'IA :
@@ -409,7 +410,7 @@ async function run84() {
       try { const ask = identifyMany49(L, 'tranche.auto'); inCall++;
         ask.catch(() => {}).then(() => { inCall--; });
         setTimeout(() => { if (inCall && !stop) prep365(AUTO84.q.slice(from(w), from(w) + lot)); }, 400);
-        const R = await ask;
+        const R = await ask; lus += L.length;
         for (const b of L) { const r = R.get(b.id); if (!books.includes(b)) continue;
           if (!r) { b.ai84n = (b.ai84n || 0) + 1; if (b.ai84n >= 3) b.ai84 = {at: Date.now(), err: 'non lu'}; await save84(b); continue; }
           if (!weak365(r)) { if (read84(b, r)) AUTO84.ok++; await save84(b); }
@@ -421,7 +422,7 @@ async function run84() {
         if (/Plafond/i.test(m)) { const t = new Date(); t.setHours(24, 5, 0, 0); if (!stop) toast(t84('Reconnaissance IA des tranches en pause : plafond IA du jour atteint (Paramètres › Intelligence artificielle). Reprise demain.'), 8000); localStorage.setItem(AUTO84.pauseKey, String(t.getTime())); back(L); break; }
         if (/Clé API|API key/i.test(m)) { back(L); break; }
         if (/quota|limite de débit/i.test(m)) { back(L); localStorage.setItem(AUTO84.pauseKey, String(Date.now() + 10 * 60000)); setTimeout(() => queue84([], 100), 602000); break; }   // V4.54 : limite à la minute qui dure : 10 min de pause, aucun livre écarté
-        for (const b of L) { b.ai84n = (b.ai84n || 0) + 1; if (b.ai84n >= 3) b.ai84 = {at: Date.now(), err: m.slice(0, 120)}; if (books.includes(b)) await save84(b); } }
+        lus += L.length; for (const b of L) { b.ai84n = (b.ai84n || 0) + 1; if (b.ai84n >= 3) b.ai84 = {at: Date.now(), err: m.slice(0, 120)}; if (books.includes(b)) await save84(b); } show(); }
       AUTO84.n += L.length; if (AUTO84.q.length) await sleep(gap);
     } };
   try { await Promise.all([lane(0), AUTO84.q.length > lot ? sleep(300).then(() => lane(1)) : null]); await Promise.all(comp); }
@@ -575,10 +576,11 @@ if (typeof themes51 === 'function') {
       const add = T.find(t => t.k === 'add') || T[0];
       const i = add.topics.findIndex(p => p.k80);
       add.topics.splice(i < 0 ? add.topics.length : i + 1, 0,
-        {k84: true, t: 'Reconnaissance IA automatique des tranches', s: 'Plus besoin de lancer « Identifier avec l’IA »', v: ['2.84'],
+        {k84: true, t: 'Reconnaissance IA automatique des tranches', s: 'Plus besoin de lancer « Identifier avec l’IA »', v: ['4.60', '2.84'],
           kw: 'reconnaissance automatique ia tranche non reconnu arriere plan fond identifier quota gemini file attente',
           steps: [
             {x: 'Après « Ajouter » (photo d’étagère, rafale guidée), chaque tranche non reconnue ou lue avec moins de 60 % de confiance est relue toute seule en arrière-plan par l’IA, par petits lots : même lecture que le bouton « Identifier avec l’IA » de la fiche (tranche agrandie, tournée, avec ses voisins). La pastille en haut indique l’avancement.', sel: ['#bgJob', '#viewport']},
+            {x: 'Dans la pastille, le premier nombre compte les tranches déjà lues par l’IA. 0/4 qui tourne : quatre tranches sont envoyées, la réponse arrive.', sel: ['#bgJob', '#viewport']},
             {x: 'Une lecture sûre est appliquée puis la fiche est complétée par le moteur bibliographique ; une lecture douteuse reste à vérifier (fiche › « Identifier avec l’IA »). Si le quota Gemini du jour est atteint, la file se met en pause et reprend plus tard. Réglage et « Lancer maintenant » : Paramètres › Moteur bibliographique.', prep: async () => { if (typeof openSettings === 'function') { openSettings(); H51.modal = true; await wait51(300); $('#pBib84')?.scrollIntoView({block: 'center'}); } }, sel: ['#pBib84', '#mbox']}]},
         {k84b: true, t: 'Moteur bibliographique mondial', s: 'Toutes les grandes bases, ISBN d’abord, l’IA compare', v: ['2.84'],
           kw: 'moteur bibliographique bases notices isbn open library google books bnf wikidata internet archive crossref data.bnf viaf idref europeana worldcat sudoc library of congress dnb sources provenance fiable doublons',
