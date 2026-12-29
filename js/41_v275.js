@@ -22,6 +22,7 @@ const COV75 = {src: new Map(), busy: false, done: 0, fail: 0, timer: 0, lastInpu
 {
   const isWeb = u => typeof u === 'string' && /^https?:\/\//i.test(u);
   const FAILKEY = 'scanly_cov75fail', RETRY = 3 * 864e5;
+  const attente = u => /^https?:\/\/books\.google\./i.test(u) ? 30 * 864e5 : RETRY; // V4.61 : Google Books n'autorise jamais la copie (vérifié le 29/12/2026, aucun en-tête CORS) : un essai par mois au lieu d'un tous les 3 jours
   const fails = () => { try { return JSON.parse(localStorage.getItem(FAILKEY) || '{}'); } catch (e) { return {}; } };
   const setFail = (u, t) => { const f = fails(); if (t) f[u] = t; else delete f[u]; const k = Object.keys(f); if (k.length > 2000) k.slice(0, k.length - 2000).forEach(x => delete f[x]); try { localStorage.setItem(FAILKEY, JSON.stringify(f)); } catch (e) {} };
   /* couverture enregistrée -> son adresse d'origine (pour les comparaisons) */
@@ -52,7 +53,7 @@ const COV75 = {src: new Map(), busy: false, done: 0, fail: 0, timer: 0, lastInpu
     } finally { URL.revokeObjectURL(ou); }
   }
   COV75.grab = grab;
-  const todo = () => { const f = fails(), now = Date.now(); return pasAutre461(books).filter(b => !refOf360(b, 'cover') && isWeb(b.cover) && srcOk379(b.cover) && !(f[b.cover] && now - f[b.cover] < RETRY)); };
+  const todo = () => { const f = fails(), now = Date.now(); return pasAutre461(books).filter(b => !refOf360(b, 'cover') && isWeb(b.cover) && srcOk379(b.cover) && !(f[b.cover] && now - f[b.cover] < attente(b.cover))); };
   COV75.todo = todo;
   /* enregistre la couverture d'un livre ; true si c'est fait */
   async function one(b) {
