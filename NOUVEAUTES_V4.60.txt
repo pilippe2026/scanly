@@ -1,0 +1,3 @@
+LibraID V4.60 – Compteur des tranches lues
+
+- Lecture automatique des tranches : la pastille du haut (par exemple « 2/4 ») compte maintenant les tranches vraiment lues. Avant, elle affichait « 4/4 » dès l'envoi à l'IA, alors qu'aucune réponse n'était encore arrivée.
