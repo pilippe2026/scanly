@@ -5,12 +5,13 @@ const MIME={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
 // (sinon un test verrait l'ancien code). Dossier = 1er argument du test (comme partout dans SCANLY_TESTS).
 let regroupe=null;const regrouper=()=>regroupe||(regroupe=(async()=>{const app=process.argv[2],R=app&&path.join(path.resolve(app),'outils','regrouper.js');
   if(R&&fs.existsSync(R))await require(R).assurer();})());
-async function start({viewport={width:1280,height:900},ctxOpts={},tuto=false,safe=null,age=false,bars=false}={}){
+async function start({viewport={width:1280,height:900},ctxOpts={},tuto=false,safe=null,age=false,bars=false,accord=false}={}){
   await regrouper();
   const br=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});const ctx=await br.newContext({viewport,...ctxOpts});
   if(!tuto)await ctx.addInitScript(()=>{try{if(!localStorage.getItem('scanly_tuto41'))localStorage.setItem('scanly_tuto41','off');}catch(e){}}); // V2.41 : le guide ne gêne pas les autres tests
   if(!age)await ctx.addInitScript(()=>{try{if(!localStorage.getItem('scanly_age340'))localStorage.setItem('scanly_age340','adult');}catch(e){}}); // V3.40 : la question d'âge ne gêne pas les autres tests
   if(!bars)await ctx.addInitScript(()=>{try{if(!localStorage.getItem('scanly_bars425'))localStorage.setItem('scanly_bars425','on');}catch(e){}}); // V4.25 : boutons de la pièce toujours visibles pour les autres tests
+  if(!accord)await ctx.addInitScript(()=>{try{if(!localStorage.getItem('scanly_accord463'))localStorage.setItem('scanly_accord463','{"gemini":"2026-01-01","claude":"2026-01-01"}');}catch(e){}}); // V4.63 : l'accord pour l'IA ne gêne pas les autres tests
   if(process.env.NODS)await ctx.addInitScript(()=>{delete window.DecompressionStream;});
   const st={root:null,github:null};
   await ctx.route('**/*',async r=>{const u=new URL(r.request().url());

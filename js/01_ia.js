@@ -57,7 +57,7 @@ IA.level = t => (IA.TASKS[t] || IA.TASKS.autre)[0];
 IA.isBg = t => t !== 'tranche' && (!!(IA.TASKS[t] || IA.TASKS.autre)[1] || IA.bg > 0);   // V4.49 : « Identifier avec l'IA » vient toujours d'un bouton, même si le fond travaille
 IA.label = t => (IA.TASKS[t] || IA.TASKS.autre)[2];
 IA.provider = () => VENTE379 || localStorage.getItem('scanly_ia_provider') === 'claude' ? 'claude' : 'gemini';
-IA.relay = () => VENTE379 ? location.origin + EDITION400.relais : localStorage.getItem('scanly_ia_mode') === 'relais' ? String(localStorage.getItem('scanly_ia_relay') || '').trim().replace(/\/+$/, '') : '';
+IA.relay = () => VENTE379 ? (EDITION400.serveur || location.origin) + EDITION400.relais : localStorage.getItem('scanly_ia_mode') === 'relais' ? String(localStorage.getItem('scanly_ia_relay') || '').trim().replace(/\/+$/, '') : '';
 /* V4.0 : édition vendue = code d'accès du client, jamais de clé */
 IA.code = () => (localStorage.getItem('scanly_ia_relay_token') || '').trim();
 IA.ckey = () => VENTE379 ? '' : (localStorage.getItem('scanly_claude_key') || '').trim();
@@ -66,12 +66,18 @@ IA.ckey = () => VENTE379 ? '' : (localStorage.getItem('scanly_claude_key') || ''
 IA.minor = () => { try { return /^(teen|child)$/.test(localStorage.getItem('scanly_age340') || ''); } catch (e) { return false; } };
 /* V3.42 : un profil enfant (js/101_v342.js) coupe toujours l'IA, même sans code parent */
 IA.kid = () => { try { return localStorage.getItem('scanly_mode337') === 'kid' || IA.minor() || (typeof kidProf342 === 'function' && kidProf342()); } catch (e) { return false; } };
-IA.ready = () => !IA.kid() && !!(VENTE379 ? IA.code() : IA.relay() || (IA.provider() === 'claude' ? IA.ckey() : (localStorage.getItem('scanly_key') || '').trim()));
+/* V4.63 : accord avant le premier envoi à l'IA (fenêtre et réglage : js/158_v463.js). Un accord par destinataire (Google, Anthropic), gardé sur cet appareil.
+   'oui' ; 'non' = refusé, l'IA est coupée partout comme sans clé ; '' = pas encore demandé, IA.gate pose la question avant d'envoyer. */
+IA.accords = () => { try { return JSON.parse(localStorage.getItem('scanly_accord463') || '{}') || {}; } catch (e) { return {}; } };
+IA.accord = () => { const v = IA.accords()[IA.provider()]; return !v ? '' : v === 'non' ? 'non' : 'oui'; };
+IA.refus = () => !IA.kid() && IA.accord() === 'non';
+IA.refusWhy = () => T28('Vous avez refusé l’envoi à l’IA. Pour changer d’avis : Paramètres › Intelligence artificielle.');
+IA.ready = () => !IA.kid() && !IA.refus() && !!(VENTE379 ? IA.code() : IA.relay() || (IA.provider() === 'claude' ? IA.ckey() : (localStorage.getItem('scanly_key') || '').trim()));
 IA.name = () => IA.provider() === 'claude' ? 'Claude' : 'Gemini';
 /* V4.14 : l'IA coupée par l'âge ou le mode enfant le dit (avant : « Clé API manquante », même avec une clé enregistrée) */
 IA.kidWhy = () => T28(IA.minor() && localStorage.getItem('scanly_mode337') !== 'kid' ? 'L’intelligence artificielle est réservée aux 18 ans et plus. L’âge du lecteur se règle dans Paramètres › Famille et âge.' : 'Le mode enfant n’utilise pas l’intelligence artificielle.');
-IA.why = s => IA.kid() ? IA.kidWhy() : T28(s);
-IA.noKey = () => new Error(IA.kid() ? IA.kidWhy() : VENTE379 ? T28('Code d’accès à l’IA manquant (Paramètres)') : `Clé API ${IA.name()} manquante (Paramètres)`);
+IA.why = s => IA.kid() ? IA.kidWhy() : IA.refus() ? IA.refusWhy() : T28(s);
+IA.noKey = () => new Error(IA.kid() ? IA.kidWhy() : IA.refus() ? IA.refusWhy() : VENTE379 ? T28('Code d’accès à l’IA manquant (Paramètres)') : `Clé API ${IA.name()} manquante (Paramètres)`);
 
 /* ---------- Modèles : jamais de montée en silence ---------- */
 const fam328 = m => /claude-haiku|flash-lite/.test(m) ? 'eco' : /claude-opus|pro/.test(m) ? 'top' : 'main';
@@ -143,6 +149,7 @@ IA.over = task => {
 };
 IA.gate = async task => {
   if (IA.kid()) throw new Error(IA.kidWhy());
+  if (IA.accord() !== 'oui' && !await accorder463(IA.isBg(task))) throw new Error(IA.refusWhy());   // V4.63 : rien ne part sans accord
   const why = IA.over(task); if (!why) return;
   if (IA.isBg(task)) throw new Error(why + (VENTE379 && IA.stop() ? '.' : ' : reprise demain (Paramètres › Intelligence artificielle).'));
   if (localStorage.getItem('scanly_ia_capok') === day328()) return;

@@ -80,6 +80,7 @@ Activer : ouvrez {site}, puis Paramètres › Intelligence artificielle, et sais
 async function fabriquer(sortie = path.join(ROOT, 'dist'), reglages) {
   const E = reglages || JSON.parse(fs.readFileSync(path.join(ROOT, 'vente', 'edition.json'), 'utf8'));
   if (E.vente !== true || !/^\/[a-z]+$/.test(E.relais || '')) throw new Error('vente/edition.json : « vente » doit valoir true et « relais » ressembler à "/ia"');
+  if (E.serveur && !/^https:\/\/[a-z0-9.-]+$/i.test(E.serveur)) throw new Error('vente/edition.json : « serveur » doit ressembler à "https://app.votre-domaine.fr", sans barre à la fin');   // V4.63 : application iPhone / Android
   sortie = path.resolve(sortie);
   // on n'efface qu'un dossier vide ou fabriqué par cet outil
   const MARQUE = '.edition_vendue';

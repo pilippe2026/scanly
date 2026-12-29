@@ -65,6 +65,7 @@ Complétez `vente/edition.json`. **Tant qu'un champ obligatoire est vide, la ven
 | `tva` | la mention fournie convient à la franchise de TVA ; sinon, votre numéro de TVA |
 | `mediateur`, `mediateur_adresse`, `mediateur_site` | le médiateur de la consommation auquel vous adhérez (obligatoire et payant) |
 | `site` | adresse du site, par exemple `https://votre-adresse` : sert à l’aperçu du lien partagé |
+| `serveur` | seulement pour fabriquer l’application iPhone ou Android : adresse du serveur, par exemple `https://app.votre-domaine.fr`. À laisser absent pour le site |
 | `prix` | prix TTC **par mois** en euros, par exemple `4.9` |
 | `conditions` | date de la version des conditions ; changez-la à chaque modification |
 

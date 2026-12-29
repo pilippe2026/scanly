@@ -49,7 +49,7 @@ window.addEventListener('beforeunload', e => { if (BG.running) { e.preventDefaul
   // V4.17 : rappel indépendant du précédent (avant, un seul prêt en retard le cachait pour toujours) ; tip326 les montre l'un après l'autre
   if (books.length && (!last || Date.now() - new Date(last) > (persisted ? 14 : 7) * 864e5)) setTimeout(rappel443, 900);
   if (typeof boot338 === 'function') setTimeout(boot338, 2500); // V3.38 : retours en médiathèque
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) registerSW30();
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !natif463()) registerSW30();
 })();
 
 /* =====================================================================
