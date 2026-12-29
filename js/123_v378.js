@@ -28,7 +28,7 @@ const ER378 = new Set(('touchez vérifiez glissez ajoutez photographiez cliquez 
   'notez zoomez dézoomez présentez visez pensez reliez exportez importez limitez renseignez ajustez posez souhaitez filtrez remplacez commencez recommencez scannez rescannez montrez entrez laissez rephotographiez rangez renommez ' +
   'retrouvez trouvez cadrez recadrez continuez rapprochez approchez retirez confirmez installez fermez refermez réorganisez demandez rognez tracez déposez modifiez sélectionnez oubliez tournez retournez connectez déconnectez cherchez recherchez ' +
   'autorisez effacez déplacez affichez fusionnez longez évitez lâchez relâchez écartez relancez lancez corrigez videz publiez supprimez adressez partagez validez prêtez restez synchronisez séparez comparez écoutez ' +
-  'jouez gagnez donnez terminez quittez rechargez téléchargez désactivez vérifiez sauvegardez restaurez signalez masquez réglez abandonnez coupez élevez éloignez conservez regardez patientez marquez').split(' '));
+  'jouez gagnez donnez terminez quittez rechargez téléchargez désactivez vérifiez sauvegardez restaurez signalez masquez réglez abandonnez coupez élevez éloignez conservez regardez patientez marquez refusez acceptez').split(' '));
 /* noms féminins après « votre » ; devant une voyelle « ton » de toute façon. Nom inconnu : la phrase n'est pas convertie. */
 const F378 = new Set(('bibliothèque clé liste note messagerie photo collection couverture question réponse pile confirmation version responsabilité carte famille série tranche tablette voix prochaine première dernière lecture ' +
   'langue région page main caméra position sauvegarde clef recherche sélection modification').split(' '));
