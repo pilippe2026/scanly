@@ -40,7 +40,7 @@ async function coffreDe462(code) {
   const tirer = (info, alg, us) => crypto.subtle.deriveKey({name: 'HKDF', hash: 'SHA-256', salt: sel, info: T.encode(info)}, base, alg, false, us);
   const aes = await tirer('contenu', {name: 'AES-GCM', length: 256}, ['encrypt', 'decrypt']), mac = await tirer('noms', {name: 'HMAC', hash: 'SHA-256', length: 256}, ['sign']);
   const nom = async s => [...new Uint8Array(await crypto.subtle.sign('HMAC', mac, T.encode(s)))].map(x => x.toString(16).padStart(2, '0')).join('');
-  const C = {noms: new Map(), core: `${DIR}/core-${(await nom('core')).slice(0, 8)}.enc`,
+  const C = {noms: new Map(), nuage: async () => ({i: (await nom('nuage numero')).slice(0, 32), s: await nom('nuage acces')}), core: `${DIR}/core-${(await nom('core')).slice(0, 8)}.enc`,
     async prevoir(L) { for (const k of L) if (!C.noms.has(k)) C.noms.set(k, `${CH462.ENC}${(await nom('img ' + k)).slice(0, 40)}.txt`); return C; },
     chemin: k => C.noms.get(k),
     async sceller(p, s) { const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv, additionalData: T.encode(p)}, aes, emballer462(s))), o = new Uint8Array(12 + ct.length); o.set(iv); o.set(ct, 12); return b64de462(o); },
@@ -54,6 +54,7 @@ const chemin462 = (k, C) => (C ? C.chemin(k) : IMGP + k + '.txt');
 /* avant tout envoi. paths : fichiers en ligne. Renvoie le coffre, ou null (bibliothèque en clair) ; refuse au moindre doute */
 async function pourEnvoi462(paths) {
   const C = await coffre462(), enc = [...paths].filter(p => CH462.RE.test(p)), clair = paths.has(DIR + '/core.json');
+  if (VENTE379 && !C) throw err462('Votre bibliothèque en ligne est chiffrée : saisissez le code familial.');   // V4.64 : jamais d'envoi en clair vers le serveur de LibraID
   if (enc.length && !C) throw err462('Votre bibliothèque en ligne est chiffrée : saisissez le code familial.');
   if (enc.length && !enc.includes(C.core)) throw err462('Le code familial de cet appareil n’est pas celui de la bibliothèque en ligne : saisissez le bon.');
   if (C && clair && !enc.length && CH462.fam.r !== CH462.repo) throw new Error(t462('Ce dépôt contient une autre bibliothèque, non chiffrée. Choisissez un dépôt vide.'));
@@ -124,7 +125,8 @@ async function enLigne462() { const h = await headInfo(); if (h.empty) return nu
 /* copie chiffrée, code absent ou différent. bouton = demandé par la personne ; sinon une fois par ouverture, quand l'écran est libre */
 async function demander462(bouton) {
   if ((typeof kid337 === 'function' && kid337()) || !syncOn()) return;
-  if (!bouton) { if (CH462.demande) return; CH462.demande = true; while (busy326()) await sleep(1000); }
+  if (VENTE379 && bouton) return saisir464();
+  if (!bouton) { if (CH462.demande) return; CH462.demande = true; while (busy326()) await sleep(1000); if (VENTE379) return saisir464(); }
   fen462('Code familial', `<p>${esc(t462('Votre bibliothèque en ligne est chiffrée. Tapez le code familial, ou lisez le QR code sur un appareil déjà relié.'))}</p>
     <label class="l" for="in462">${esc(t462('Code familial (25 caractères)'))}</label><input class="fld in462" id="in462" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX">
     <div class="btns"><button type="button" class="btn p" id="go462">${esc(t462('Ouvrir la bibliothèque'))}</button><button type="button" class="btn s" id="jn346">${esc(t462('Lire le QR code'))}</button></div>
@@ -141,7 +143,7 @@ async function demander462(bouton) {
 }
 /* Paramètres › Sauvegarde et appareils (appelé par bindSyncSettings) */
 function pane462() {
-  const a = $('#pJoin346'); let el = $('#ch462'); if (!a) return; if (!syncOn()) { if (el) el.remove(); return; }
+  const a = $('#pJoin346'); let el = $('#ch462'); if (!a || VENTE379) return; if (!syncOn()) { if (el) el.remove(); return; }
   if (!el) { el = document.createElement('div'); el.id = 'ch462'; a.after(el); }
   const btn = (k, t, c) => `<button type="button" class="btn ${c}" data-${k}462>${esc(t462(t))}</button>`;
   el.innerHTML = CH462.fam ? `<p class="ok346">✔ ${esc(t462('Copie en ligne chiffrée'))}</p>${btn('voir', 'Voir le code familial', 's')} ${btn('saisir', 'Saisir un autre code', 's')}`

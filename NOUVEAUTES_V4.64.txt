@@ -1,0 +1,8 @@
+LibraID V4.64 – La famille sans GitHub (édition vendue)
+
+- Dans la future édition vendue, « Créer la bibliothèque familiale » donne un code de 25 caractères. Les autres appareils lisent le QR code
+  ou tapent ce code. Ni compte, ni adresse e-mail, ni GitHub.
+- Tout est chiffré sur l'appareil avant de partir : le serveur de LibraID ne peut rien lire, et refuse ce qui ne serait pas chiffré.
+- Changements faits en même temps sur deux appareils : réunis, comme aujourd'hui.
+- « Détacher cet appareil » et « Supprimer la copie en ligne » dans Paramètres › Sauvegarde et appareils.
+- La bêta ne change pas : elle continue avec GitHub. Rien n'est installé sur Cloudflare.

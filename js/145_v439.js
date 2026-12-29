@@ -27,7 +27,7 @@ async function tenace439(fn) {
   for (let i = 0; ; i++) {
     try { return await fn(); } catch (e) {
       if (!passager439(e) || i >= ENV439.ATTENTES.length || e.pause > ENV439.PAUSE_MAX || (e.reseau && navigator.onLine === false)) throw e;
-      if (e.pause) syncMsg('<span class="spin"></span> ' + esc(T28('GitHub demande une pause : l’envoi reprendra tout seul')) + ` (${Math.ceil(e.pause / 1000)} s)`);
+      if (e.pause) syncMsg('<span class="spin"></span> ' + esc(T28(VENTE379 ? 'Beaucoup d’images à la fois : la synchronisation reprendra toute seule' : 'GitHub demande une pause : l’envoi reprendra tout seul')) + ` (${Math.ceil(e.pause / 1000)} s)`);
       await attendre439(e.pause || ENV439.ATTENTES[i]);
     }
   }

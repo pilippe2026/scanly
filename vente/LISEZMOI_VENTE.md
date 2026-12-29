@@ -39,6 +39,9 @@ Réglages facultatifs, au même endroit, type **Text** :
 | `PLAFOND_CLIENT` | euros d'IA par client et par mois, pour les nouveaux codes | 2 |
 | `PLAFOND_TOTAL` | euros d'IA par mois pour tous les clients | 50 |
 | `EUR_PAR_USD` | valeur d'un dollar en euros | 0,92 |
+| `FAMILLE_MO` | place en ligne par famille, en Mo | 1000 |
+| `FAMILLES_MAX` | nombre de bibliothèques familiales | 200 |
+| `FAMILLE_OUVERTE` | `1` : créer une bibliothèque familiale sans code d'accès | code exigé, à la création seulement |
 
 ## 3. Brancher votre domaine
 
@@ -52,6 +55,15 @@ Réglages facultatifs, au même endroit, type **Text** :
 4. Revenez sur la page de gestion : la demande et son coût y sont comptés.
 
 L'adresse étant différente, l'application s'ouvre vide. Pour y retrouver vos livres : sauvegarde dans la bêta, puis restauration ici.
+
+## Les bibliothèques familiales
+
+Les clients synchronisent leurs appareils sans GitHub : **Paramètres › Sauvegarde et appareils › Créer la bibliothèque familiale**. Rien à régler ici, le rangement est créé à la première mise en ligne.
+
+- Tout est chiffré sur l'appareil. Vous ne pouvez ni lire une bibliothèque, ni retrouver un code familial perdu.
+- L'offre gratuite de Cloudflare range 5 Go en tout, pour toutes les familles réunies. Au-delà, l'offre payante compte environ 0,20 $ par Go et par mois (tarif lu le 28 décembre 2026).
+- Une bibliothèque déjà créée continue de se synchroniser après la fin d'un abonnement.
+- Pour faire effacer sa copie, le client touche « Supprimer la copie en ligne ». Vous ne pouvez pas savoir laquelle est la sienne.
 
 ## 5. Indiquer qui vend
 
@@ -114,5 +126,6 @@ Stripe facture les abonnements en plus du paiement : vérifiez le [tarif](https:
 
 - `outils/edition_vendue.js` fabrique `dist/`. `vente/serveur.mjs` est le serveur.
 - Essai local : `node outils/edition_vendue.js && npx wrangler dev -c vente/wrangler.jsonc`, avec les deux secrets dans `vente/.dev.vars` (ignoré par git).
+- `vente/familles.mjs` range les bibliothèques familiales chiffrées.
 - `vente/commandes.mjs` gère les commandes, Stripe, les résiliations et les rétractations. Les pages sont dans `vente/pages/`.
-- Tests : `node SCANLY_TESTS/test_v400.js .` et `node SCANLY_TESTS/test_v410.js .`
+- Tests : `node SCANLY_TESTS/test_v400.js .` , `node SCANLY_TESTS/test_v410.js .` et `node SCANLY_TESTS/test_v464.js .`
