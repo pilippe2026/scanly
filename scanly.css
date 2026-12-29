@@ -1500,3 +1500,4 @@ html[data-mode29=dark] table.list.cards325 tr.chk td:first-child{box-shadow:none
 .rate459{margin-top:14px;padding:14px;border:1px solid var(--gold);border-radius:12px}.rate459 p{margin:6px 0;font-size:.875rem}
 #sLent{margin:10px 0 0}
 .ia459{font-size:.6875rem}#sMode .smo{padding-left:44px}#sMode .smo input{left:12px;top:12px;margin:0;width:20px;height:20px}
+.rate459 summary{min-height:44px;display:flex;align-items:center;cursor:pointer}.rate459 .btn{min-height:44px}
