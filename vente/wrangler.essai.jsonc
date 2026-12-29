@@ -1,0 +1,18 @@
+{
+  // LibraID – SERVEUR D'ESSAI de la synchronisation familiale : ni vente, ni IA (aucun secret saisi). Le vrai serveur : wrangler.jsonc.
+  // FAMILLE_OUVERTE : une bibliothèque se crée sans code d'accès ; FAMILLES_MAX limite donc l'essai à 5 bibliothèques.
+  // Mode d'emploi : vente/LISEZMOI_VENTE.md. Aucun secret ici : les clés se saisissent dans Cloudflare (Settings › Variables and Secrets).
+  "name": "libraid-essai",
+  "main": "serveur.mjs",
+  "compatibility_date": "2026-12-01",
+  "vars": {"FAMILLE_OUVERTE": "1", "FAMILLES_MAX": "5"},
+  "assets": {
+    "directory": "../dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/ia/*"]
+  },
+  "durable_objects": {"bindings": [{"name": "COMPTES", "class_name": "Comptes"}, {"name": "FAMILLES", "class_name": "Famille"}]},
+  "migrations": [{"tag": "v1", "new_sqlite_classes": ["Comptes"]}, {"tag": "v2", "new_sqlite_classes": ["Famille"]}],
+  // Contenu des demandes (photos, textes) : jamais écrit dans les journaux
+  "observability": {"enabled": false}
+}
