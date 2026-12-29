@@ -1,0 +1,8 @@
+LibraID V4.63 – Votre accord avant l'IA
+
+- Avant le premier envoi à l'IA, LibraID dit ce qui part (photos, titres, liste des livres pour l'assistant) et chez qui, puis attend
+  votre réponse : « Accepter » ou « Refuser ».
+- Si vous refusez, tout le reste fonctionne : codes-barres, ISBN, saisie, lectures, prêts.
+- Paramètres › Intelligence artificielle : votre réponse est affichée, avec « Retirer mon accord » ou « Donner mon accord ».
+- Préparation de l'application iPhone et Android : le serveur de l'édition vendue les accepte, les exports et le partage passent par
+  le téléphone. Rien ne change dans le navigateur.

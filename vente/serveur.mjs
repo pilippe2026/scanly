@@ -202,11 +202,21 @@ async function gerer(req, env, op) {
   return json({...R, ...(code ? {code} : {}), ...(op === 'liste' ? {defaut: a.defaut, plafondTotal: nombre(env.PLAFOND_TOTAL, 50), cle: !!env.ANTHROPIC_KEY, stripe: !!(env.STRIPE_KEY && env.STRIPE_WEBHOOK)} : {})});
 }
 
-export default {
+/* V4.63 : les applications iPhone (capacitor://localhost) et Android (https://localhost) appellent ce serveur depuis une autre adresse.
+   Seules l'IA et la lecture du forfait leur sont ouvertes, avec le même code d'accès ; ni la gestion ni la vente. */
+const APPS = ['capacitor://localhost', 'https://localhost'], ROUTES_APP = ['/ia/anthropic/v1/messages', '/ia/compte'];
+const permettre = (r, o) => { const h = new Headers(r.headers); h.set('access-control-allow-origin', o); h.append('vary', 'Origin'); h.set('access-control-expose-headers', 'retry-after'); return new Response(r.body, {status: r.status, headers: h}); };
+
+const serveur = {
   async fetch(req, env, ctx) {
     const u = new URL(req.url), p = u.pathname;
     if (!p.startsWith('/ia/')) return env.ASSETS.fetch(req);
-    const o = req.headers.get('origin'); if (o && o !== u.origin) return erreur(403, 'origine', 'Origine refusée');   // l'application et le serveur ont la même adresse
+    const o = req.headers.get('origin'), app = APPS.includes(o) && ROUTES_APP.includes(p);
+    if (o && o !== u.origin && !app) return erreur(403, 'origine', 'Origine refusée');   // le site et le serveur ont la même adresse
+    if (app && req.method === 'OPTIONS') return permettre(new Response(null, {status: 204, headers: {'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'content-type, x-scanibook-relais, anthropic-version', 'access-control-max-age': '86400'}}), o);
+    const r = await serveur.traiter(req, env, ctx, u, p); return app ? permettre(r, o) : r;
+  },
+  async traiter(req, env, ctx, u, p) {
     if (req.method !== 'POST') return erreur(405, 'methode', 'POST seulement');
     try {
       if (p === '/ia/anthropic/v1/messages') return await relayer(req, env, ctx);
@@ -217,3 +227,4 @@ export default {
     return erreur(404, 'route', 'Route inconnue');
   }
 };
+export default {fetch: serveur.fetch};

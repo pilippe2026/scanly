@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '4.62';
+const VERSION = '4.63';
 /* V3.61 : journal des erreurs, gardé sur cet appareil seulement (jamais envoyé ni synchronisé), lu dans Paramètres › Aide et à propos
    (js/112_v361.js). Placé ici pour noter aussi les erreurs du démarrage. Les clés et jetons sont masqués avant d'être écrits. */
 const LOG361 = {KEY: 'scanly_journal361', MAX: 60, list: null, busy: false,
@@ -69,6 +69,8 @@ const NONE = '__none__', ALL = '__all__';
 /* V2.28: translate a label at render time where the page translator cannot reach (3D spines). */
 /* V4.24 : genre à afficher à côté du type : rien s'il répète le type (« Roman · Roman », « Roman · Romans ») */
 const genre424 = b => { const k = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/s$/, ''); return b.type && k(b.genre) === k(b.type) ? '' : b.genre || ''; };
+/* V4.63 : LibraID tourne dans l'application iPhone / Android (Capacitor), pas dans un navigateur. Suite : js/158_v463.js */
+const natif463 = () => { try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch (e) { return false; } };
 const T28 = s => (window.SCANLY_I18N ? SCANLY_I18N.t(s) : s);
 const MODELS = ['gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite','gemini-2.5-flash','gemini-2.5-flash-lite'];
 
@@ -269,7 +271,7 @@ function paint332() {
 const MSG326 = {tips: [], nudges: [], gap: 0, iv: 0};
 function busy326() {
   const a = document.activeElement, typing = !!a && a !== document.body && (a.isContentEditable || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || (a.tagName === 'INPUT' && !/^(checkbox|radio|range|button|submit|file|color|reset)$/i.test(a.type || '')));
-  return typing || document.hidden || !!document.querySelector('#drawer.on,#modal.on,#help51.on,#tuto41.on,#zoom55.on,#raf77,#ask312,#pin337,#age340,#pinAsk340,#who342,#rec342,#pinNew342,#welcome.on,#w314.on,.ddw.open') || /\bz63on\b/.test(document.documentElement.className) || document.body.classList.contains('dnd');
+  return typing || document.hidden || !!document.querySelector('#drawer.on,#modal.on,#help51.on,#tuto41.on,#zoom55.on,#raf77,#ask312,#ac463,#pin337,#age340,#pinAsk340,#who342,#rec342,#pinNew342,#welcome.on,#w314.on,.ddw.open') || /\bz63on\b/.test(document.documentElement.className) || document.body.classList.contains('dnd');
 }
 function msgOn326() { return !!document.querySelector('#toast.on,#undo.on'); }
 /* V4.48 : si() = l'astuce a-t-elle encore un sens ? (sinon elle n'est pas montrée, ni comptée comme vue) ; act = [libellé, action] : un bouton dans le message ; vu() = appelé quand elle s'affiche */

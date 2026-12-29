@@ -677,6 +677,7 @@ const IS_TOUCH = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoi
    d'ouvrir la fenêtre d'enregistrement trop longtemps après le clic) */
 async function saveFile(name, content, mime, ext, desc) {
   let blob = null; const make = async () => { if (!blob) { const c = typeof content === 'function' ? await content() : content; blob = c instanceof Blob ? c : new Blob([c], {type: mime}); } return blob; };
+  if (natif463()) { try { await partager463({files: [new File([await make()], name, {type: mime})]}); return name; } catch (e) { if (e.name === 'AbortError') return null; throw e; } }   // V4.63 : application iPhone / Android
   if (window.showSaveFilePicker) {
     try { const h = await window.showSaveFilePicker({suggestedName: name, types: [{description: desc, accept: {[mime]: [ext]}}]});
       const w = await h.createWritable(); await w.write(await make()); await w.close(); return h.name; }

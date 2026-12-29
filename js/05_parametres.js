@@ -103,6 +103,7 @@ function openSettings() {
     <div id="pTheme">${themeGroups().map(g => `<div class="thgrp315">${esc(g.name)}</div><div class="thcards">` + g.keys.map(k => { const t = THEMES[k]; return `<div class="thcard ${k === theme ? 'on' : ''}" data-th="${k}" title="${esc(t.tip || '')}"><img src="${t.thumb}" alt="" loading="lazy" decoding="async"><b>${I(k)}${t.name}</b></div>`; }).join('') + '</div>').join('')}</div>
     <p class="hint">Chaque meuble garde sa propre ambiance : choisissez-la en haut à droite de la pièce quand le meuble est affiché, elle est enregistrée aussitôt. Vous pouvez aussi la changer dans la liste ci-dessous. L'univers général s'applique aux meubles qui n'ont pas encore d'ambiance et à la vue « Tous les meubles ».</p>
     <div class="step" style="margin-top:22px">Intelligence artificielle – Google Gemini</div>
+    ${accordHTML463()}
     ${VENTE379 ? ia400() : ''}
     <div class="ia328" id="pIA328" ${VENTE379 ? 'hidden' : ''}>
     <div class="g328"><div><label class="l">Fournisseur d’IA</label><select class="fld" id="pProv328"><option value="gemini" ${IA.provider() === 'gemini' ? 'selected' : ''}>Google Gemini (bêta)</option><option value="claude" ${IA.provider() === 'claude' ? 'selected' : ''}>Claude (Anthropic)</option></select></div>
