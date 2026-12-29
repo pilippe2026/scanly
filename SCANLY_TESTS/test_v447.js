@@ -50,7 +50,7 @@ const vrais=page=>page.evaluate(async()=>{const f=document.createElement('iframe
   const net=await page.evaluate(()=>fetch('https://api.github.com/user').then(()=>'passé',()=>'bloqué'));check(net==='bloqué'&&git===0,'réseau extérieur bloqué',net);
   // « Tout effacer » demandé depuis l'exemple ne touche que l'exemple
   await page.evaluate(()=>localStorage.setItem('scanly_effacer377','1'));await page.reload();await page.waitForFunction(()=>typeof books!=='undefined'&&books.length===48,null,{timeout:20000});
-  const pend=await vrais(page);const net1=o=>{const l={...o.ls};delete l.scanly_exemple444;delete l.scanly_run435;/* témoin que la vraie page retire en se fermant */return JSON.stringify([l,o.db]);};
+  const pend=await vrais(page);const net1=o=>{const l={...o.ls};delete l.scanly_exemple444;delete l.scanly_run435;/* témoin que la vraie page retire en se fermant */return JSON.stringify([Object.keys(l).sort().map(k=>[k,l[k]]),o.db]);/* l’ordre des clés de localStorage n’est pas garanti par le navigateur : on compare toutes les clés et valeurs */};
   check(avant&&/Vrai livre 2/.test(avant.db.books)&&net1(avant)===net1(pend),'vraie bibliothèque identique, octet pour octet, pendant l’exemple');
   git=0;await page.evaluate(()=>{SY.auto=false;});await page.click('#fin444');await page.waitForFunction(()=>typeof books!=='undefined'&&DB.db&&!EXEMPLE444.on&&books.length===3,null,{timeout:20000});await w(800);
   const ap=await vrais(page);check(ap.db.books===avant.db.books&&ap.ls.scanly_gh_token==='ghp_secret'&&ap.ls.scanly_theme==='palais'&&!ap.noms.some(n=>/exemple/.test(n)),'retour : mes livres, ma clé et mon ambiance sont là');

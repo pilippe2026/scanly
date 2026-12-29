@@ -93,13 +93,13 @@ async function snapshot() {
   L.cases.sort((a, b) => a.createdAt - b.createdAt);
   const core = {app: 'SCANLY', version: VERSION, date: new Date().toISOString(), device: SY.device,
     books: await extern(L.books, imgs), cases: await extern(L.cases, imgs), imports: await extern(L.imports, imgs), trash: await extern(L.trash, imgs),
-    seriesMeta, settings: {theme: localStorage.getItem('scanly_theme') || '', ghost: localStorage.getItem('scanly_ghost'), photo: localStorage.getItem('scanly_photo'), types: [...TYPES], genres323: [...GENRES], readers27: localStorage.getItem('scanly_readers27'), goal27: localStorage.getItem('scanly_goal27'), contacts85: localStorage.getItem('scanly_contacts85'), prof339: localStorage.getItem('scanly_prof339')}};
+    seriesMeta, settings: {theme: localStorage.getItem('scanly_theme') || '', ghost: localStorage.getItem('scanly_ghost'), photo: localStorage.getItem('scanly_photo'), types: [...TYPES], genres323: [...GENRES], readers27: localStorage.getItem('scanly_readers27'), goal27: localStorage.getItem('scanly_goal27'), contacts85: localStorage.getItem('scanly_contacts85'), prof339: localStorage.getItem('scanly_prof339'), rech461: partage461()}};
   return {core, imgs, rev};
 }
 async function headInfo() { // dernier envoi présent sur GitHub
-  if (!SY.branch) { const rp = await gh(''); SY.branch = rp.default_branch || 'main'; SY.private = rp.private; }
+  if (!SY.branch || SY.private === false) { const rp = await gh(''); SY.branch = rp.default_branch || 'main'; SY.private = rp.private; }
   let ref; try { ref = await gh('/git/ref/heads/' + SY.branch); } catch (e) { if (e.status === 409 || e.status === 404) return {empty: true}; throw e; }
-  SY.seen = Date.now(); // V4.17 : dernière vérification (retour dans l'application)
+  SY.seen = Date.now(); SY.vu461 = ref.object.sha; // V4.17 : dernière vérification (retour dans l'application)
   const c = await gh('/git/commits/' + ref.object.sha), m = /SCANLY · (.+?) · (\S+)/.exec(c.message || '');
   return {sha: ref.object.sha, tree: c.tree.sha, device: m ? m[1] : '?', date: m ? m[2] : c.committer?.date, hasData: !!m};
 }
@@ -114,19 +114,23 @@ async function syncPush(force = false) {
   if (!syncOn() || SY.busy) return; SY.busy = true; SY.err = ''; syncPill(); syncMsg('<span class="spin"></span> Envoi…');
   try {
     let h = await headInfo();
+    if (SY.private === false) throw new Error(T28('Envoi arrêté : ce dépôt GitHub est public, tout le monde pourrait lire votre bibliothèque. Rendez-le privé (sur GitHub : Settings › General › Change visibility).')); // V4.61
     if (h.empty) { await gh(`/contents/${DIR}/LISEZMOI.md`, 'PUT', {message: 'SCANLY : création du stockage', content: b64utf8('Stockage des données SCANLY (ne pas modifier à la main).\n')}); h = await headInfo(); }
     if (!force && h.hasData && SY.last && h.sha !== SY.last.sha) { SY.busy = false; syncPill(); return syncConflict(h); }
     if (!force && h.hasData && !SY.last && (books.length || cases.length)) { SY.busy = false; syncPill(); return syncConflict(h); }
     const {core, imgs, rev} = await snapshot(), tree = await gh(`/git/trees/${h.tree}?recursive=1`), have = new Set(tree.tree.map(t => t.path));
-    const todo = [...collectRefs(core, new Set())].filter(k => imgs.has(k) && !have.has(IMGP + k + '.txt')), entries = [];
-    const env = await envoi439(h.tree, todo, imgs); // V4.39 : par paquets, en reprenant là où l'envoi précédent s'est arrêté (js/145_v439.js)
-    const cb = await tenace439(() => gh('/git/blobs', 'POST', {content: JSON.stringify(core), encoding: 'utf-8'})); entries.push({path: DIR + '/core.json', mode: '100644', type: 'blob', sha: cb.sha});
-    if (typeof menage419 === 'function') entries.push(...menage419(tree, core, force)); // V4.19 : photos inutiles depuis 30 jours (js/133_v419.js)
+    const refs = collectRefs(core, new Set()), C = await pourEnvoi462(have); if (C) await C.prevoir(refs); // V4.62 : C = coffre du code familial, null = en clair ; copie chiffrée sans le bon code : erreur, rien n'est écrit
+    const todo = [...refs].filter(k => imgs.has(k) && !have.has(chemin462(k, C))), entries = [];
+    const env = await envoi439(h.tree, todo, imgs, C); // V4.39 : par paquets, en reprenant là où l'envoi précédent s'est arrêté (js/145_v439.js)
+    const texte = C ? await C.sceller(C.core, JSON.stringify(core)) : JSON.stringify(core), cb = await tenace439(() => gh('/git/blobs', 'POST', {content: texte, encoding: 'utf-8'})); entries.push({path: C ? C.core : DIR + '/core.json', mode: '100644', type: 'blob', sha: cb.sha});
+    if (typeof menage419 === 'function') entries.push(...menage419(tree, core, force, C)); // V4.19 : photos inutiles depuis 30 jours (js/133_v419.js)
+    if (C) { const la = new Set(have), ill = new Set(env.illisibles); todo.forEach(k => { if (!ill.has(k)) la.add(C.chemin(k)); }); const vus = new Set(entries.map(x => x.path)), R = clairs462(tree, core, C, refs, la).filter(x => !vus.has(x.path)).map(retrait419);
+      while (R.length > 300) { const p = R.splice(0, 300); env.tree = (await tenace439(() => gh('/git/trees', 'POST', {base_tree: env.tree, tree: p}))).sha; } entries.push(...R); }
     const nt = await tenace439(() => gh('/git/trees', 'POST', {base_tree: env.tree, tree: entries}));
-    const date = new Date().toISOString(), cm = await tenace439(() => gh('/git/commits', 'POST', {message: `SCANLY · ${SY.device} · ${date} · ${books.filter(b => !b.wish).length} livres`, tree: nt.sha, parents: [h.sha]}));
+    const date = new Date().toISOString(), cm = await tenace439(() => gh('/git/commits', 'POST', {message: C ? `SCANLY · LibraID · ${date} · chiffré` : `SCANLY · ${SY.device} · ${date} · ${books.filter(b => !b.wish).length} livres`, tree: nt.sha, parents: [h.sha]}));
     await tenace439(() => gh('/git/refs/heads/' + SY.branch, 'PATCH', {sha: cm.sha, force: false}));
-    if (typeof menageFait419 === 'function') menageFait419();
-    SY.last = {sha: cm.sha, date, device: SY.device}; done359(rev); // V3.59 : une modification faite après l'instantané reste à envoyer
+    if (typeof menageFait419 === 'function') menageFait419(); lie462(C);
+    SY.last = {sha: cm.sha, date, device: SY.device}; SY.vu461 = cm.sha; done359(rev); // V3.59 : une modification faite après l'instantané reste à envoyer
     syncMsg(`Envoyé : ${books.filter(b => !b.wish).length} livres, ${todo.length - env.illisibles.length} nouvelle(s) image(s)`); toast('☁︎ Bibliothèque envoyée', 2500); envoiFini439(core, env.illisibles);
   } catch (e) { fail417(e); reprise439(e); }
   SHA359.clear(); SY.busy = false; syncPill(); renderSyncInfo();
@@ -137,10 +141,10 @@ async function syncPull(h) {
     const {core: before, imgs: local, rev} = await snapshot(); // V3.59 : état de départ ; toutes ses images (couvertures comprises) sont réutilisées
     h = h || await headInfo(); if (!h.hasData) throw new Error('aucune bibliothèque sur GitHub pour l\'instant : fais d\'abord « Envoyer » depuis l\'appareil principal');
     const tree = await gh(`/git/trees/${h.tree}?recursive=1`), map = new Map(tree.tree.map(t => [t.path, t.sha]));
-    const core = JSON.parse(utf8b64((await gh('/git/blobs/' + map.get(DIR + '/core.json'))).content));
+    const core = await lireCore462(map); if (!core) throw new Error(T28('version en ligne illisible')); h.device = core.device || h.device;
     const need = new Set(); JSON.stringify(core, (k, v) => { if (typeof v === 'string' && v.startsWith(TAG)) need.add(v.slice(TAG.length)); return v; });
-    const todo = [...need].filter(k => !local.has(k) && map.has(IMGP + k + '.txt'));
-    await recevoir439(todo, map, local);
+    const ou = await ou462(need, map), todo = [...need].filter(k => !local.has(k) && ou(k));
+    await recevoir439(todo, map, local, ou);
     const res = await applyKeep359(core, local, before, rev, 'Avant récupération depuis un autre appareil');
     if (!res.ok) { SHA359.clear(); SY.busy = false; syncPill(); return; }
     SY.last = {sha: h.sha, date: h.date, device: h.device};
@@ -159,6 +163,7 @@ async function applyCore311(d, why, guard) {
   if (d.settings?.theme && THEMES[d.settings.theme]) { theme = d.settings.theme; localStorage.setItem('scanly_theme', theme); }
   if (Array.isArray(d.settings?.types)) applyTypesSetting20(d.settings.types); if (Array.isArray(d.settings?.genres323)) applyGenresSetting323(d.settings.genres323);
   for (const k of ['readers27', 'goal27', 'contacts85', 'prof339']) if (typeof d.settings?.[k] === 'string') localStorage.setItem('scanly_' + k, d.settings[k]); // V2.27 : lecteurs et objectifs
+  recevoir461(d.settings?.rech461); // V4.61 : recherches déjà faites par un autre appareil
   UNDO.stack = []; UNDO.redo = []; persistUndo(); SEL.clear();
   for (let i = 0, r; i < 5; i++) { r = SY.rev; await load(); if (SY.rev === r && !SY.writes.size) break; await settle359(); } // modifié pendant la relecture : on relit
   rt = activeTheme(); applyTheme(); renderAll(); renderRoom(true);
@@ -189,6 +194,7 @@ function merge3v311(b, l, r, st, key) { // key : nom du champ (V4.17 : listes fu
   if (MG311.isObj(l) && MG311.isObj(r)) { const o = {}, bb = MG311.isObj(b) ? b : {};
     for (const k of new Set([...Object.keys(l), ...Object.keys(r)])) { const v = k === 'updatedAt' ? Math.max(+l[k] || 0, +r[k] || 0) || undefined : merge3v311(bb[k], l[k], r[k], st, k); if (v !== undefined) o[k] = v; } // date de modification : la plus récente, jamais un conflit
     return o; }
+  if (key === 'notes' && typeof l === 'string' && typeof r === 'string' && l && r) return l.includes(r) ? l : r.includes(l) ? r : l + '\n' + r; // V4.61 : deux personnes ont écrit un commentaire sur le même livre : les deux sont gardés
   st.conflicts++; return l;
 }
 function mergeList311(B, L, R, st, name) {
@@ -232,9 +238,10 @@ function perso3v419(B, L, R, st) {
 }
 const JSON417 = ['readers27', 'goal27', 'contacts85', 'prof339']; // réglages rangés en texte JSON
 function settings417(B, L, R, st) {
-  const open = s => { const o = {...(s || {})}; for (const k of Object.keys(o)) if (o[k] == null) delete o[k]; // jamais réglé ici : ne doit pas effacer l'autre
+  const open = s => { const o = {...(s || {})}; delete o.rech461; for (const k of Object.keys(o)) if (o[k] == null) delete o[k]; // jamais réglé ici : ne doit pas effacer l'autre
     JSON417.forEach(k => { if (typeof o[k] === 'string') try { o[k] = JSON.parse(o[k]); } catch (e) { delete o[k]; } }); return o; };
-  const m = merge3v311(open(B), open(L), open(R), st) || {}; JSON417.forEach(k => { if (m[k] != null) m[k] = JSON.stringify(m[k]); }); return m;
+  const m = merge3v311(open(B), open(L), open(R), st) || {}; JSON417.forEach(k => { if (m[k] != null) m[k] = JSON.stringify(m[k]); });
+  const u = union461(L && L.rech461, R && R.rech461); if (u) m.rech461 = u; return m; // V4.61 : réunies, jamais un conflit
 }
 function mergeCore311(B, L, R) {
   const st = {conflicts: 0, fromRemote: 0, both: 0, addLocal: 0, addRemote: 0, delLocal: 0, delRemote: 0, newBooks: 0}; B = B || {};
@@ -246,21 +253,20 @@ function mergeCore311(B, L, R) {
 }
 async function readCore311(sha) { // core.json d'un envoi (commit) donné
   const c = await gh('/git/commits/' + sha), tree = await gh(`/git/trees/${c.tree.sha}?recursive=1`), map = new Map(tree.tree.map(t => [t.path, t.sha]));
-  if (!map.has(DIR + '/core.json')) return {core: null, map};
-  return {core: JSON.parse(utf8b64((await gh('/git/blobs/' + map.get(DIR + '/core.json'))).content)), map};
+  return {core: await lireCore462(map), map};
 }
 async function syncMerge(h) {
   if (!syncOn() || SY.busy || (LOST417.q.size && !await ready417()) || SY.busy) return; SY.busy = true; SY.err = ''; syncPill(); syncMsg('<span class="spin"></span> Fusion des deux versions…');
-  let ok = false, repris = false;
+  let ok = false, repris = false, code = false;
   try {
     h = h || await headInfo();
-    const remote = await readCore311(h.sha); if (!remote.core) throw new Error('version distante illisible');
+    const remote = await readCore311(h.sha); if (!remote.core) throw new Error('version distante illisible'); h.device = remote.core.device || h.device;
     let base = null; if (SY.last && SY.last.sha) try { base = (await readCore311(SY.last.sha)).core; } catch (e) { base = null; }
     const {core: local, imgs, rev} = await snapshot();
     const {core: merged, st} = mergeCore311(base, local, remote.core);
     const need = new Set(); JSON.stringify(merged, (k, v) => { if (typeof v === 'string' && v.startsWith(TAG)) need.add(v.slice(TAG.length)); return v; });
-    const todo = [...need].filter(k => !imgs.has(k) && remote.map.has(IMGP + k + '.txt'));
-    await recevoir439(todo, remote.map, imgs);
+    const ou = await ou462(need, remote.map), todo = [...need].filter(k => !imgs.has(k) && ou(k));
+    await recevoir439(todo, remote.map, imgs, ou);
     if (!(await applyKeep359(merged, imgs, local, rev, 'Avant fusion avec ' + h.device)).ok) { SHA359.clear(); SY.busy = false; syncPill(); return; }
     SY.last = {sha: h.sha, date: h.date, device: h.device}; SY.merge311 = {date: new Date().toISOString(), device: h.device, ...st};
     try { localStorage.setItem('scanly_merge311', JSON.stringify(SY.merge311)); } catch (e) {}
@@ -271,10 +277,10 @@ async function syncMerge(h) {
     if (st.delLocal + st.delRemote) parts.push(T28(`${st.delLocal + st.delRemote} suppression(s)`));
     if (st.conflicts) parts.push(T28(`${st.conflicts} champ(s) changé(s) des deux côtés : valeur de cet appareil gardée`));
     toast('☁︎ ' + T28('Versions fusionnées') + (parts.length ? ' : ' + parts.join(' · ') : ''), 6000);
-  } catch (e) { fail417(e); repris = reprise439(e); }
+  } catch (e) { code = !!e.code462; fail417(e); repris = reprise439(e); }
   SHA359.clear(); SY.busy = false; syncPill(); renderSyncInfo();
   if (ok) { SY.dirty = true; await syncPush(); } // la fusion part tout de suite ; si un autre appareil a encore envoyé entre-temps, on fusionne de nouveau (V3.59)
-  else if (h && h.sha && !RS417.auto && !repris) syncConflictChoice(h); // en cas d'échec, l'ancien choix manuel reste possible
+  else if (h && h.sha && !RS417.auto && !repris && !code) syncConflictChoice(h); // en cas d'échec, l'ancien choix manuel reste possible
 }
 function syncConflict(h) { return syncMerge(h); }
 function syncConflictChoice(h) {
@@ -314,7 +320,7 @@ function merge311Info() { let m = SY.merge311; if (!m) try { m = JSON.parse(loca
 /* V2.26 : un jeton « classique » (ghp_…) donne accès à TOUS les dépôts du compte : on le signale */
 const tokenWarn26 = () => /^gh[ops]_/.test(SY.token) ? '<br><b style="color:var(--ko)">⚠︎ Jeton « classique » : il donne accès à tous vos dépôts. Remplacez-le par un jeton « Fine-grained » limité au dépôt de données.</b>' : '';
 function bindSyncSettings() {
-  if (!$('#syOwner')) return; renderSyncInfo(); const pane = () => { if (typeof pane346 === 'function') pane346(); if (typeof pane419 === 'function') pane419(); }; pane(); // V3.46 : QR code
+  if (!$('#syOwner')) return; renderSyncInfo(); const pane = () => { if (typeof pane346 === 'function') pane346(); if (typeof pane419 === 'function') pane419(); pane462(); }; pane(); // V3.46 : QR code
   const save = () => { localStorage.setItem('scanly_gh_owner', $('#syOwner').value.trim()); localStorage.setItem('scanly_gh_repo', $('#syRepo').value.trim() || 'scanly-data');
     if ($('#syToken').value.trim()) localStorage.setItem('scanly_gh_token', $('#syToken').value.trim()); localStorage.setItem('scanly_device', $('#syDev').value.trim() || SY.device);
     localStorage.setItem('scanly_sync_auto', $('#syAuto').checked ? '1' : '0'); SY.branch = null; syncPill(); renderSyncInfo(); pane(); };

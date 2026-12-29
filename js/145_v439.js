@@ -51,28 +51,28 @@ async function lire439(k, imgs) {
   return null;
 }
 /* envoie les images « todo » et renvoie {tree : arbre GitHub qui les contient, illisibles} */
-async function envoi439(base, todo, imgs) {
+async function envoi439(base, todo, imgs, C) { // C : coffre du code familial (V4.62), ou null
   const illisibles = [], total = todo.length; let tree = base, n = 0; if (!total) return {tree, illisibles};
   const poster = async entrees => { tree = (await tenace439(() => gh('/git/trees', 'POST', {base_tree: tree, tree: entrees}))).sha; };
   const avance = nb => { n += nb; ENV439.arbre = tree; ENV439.relance = 0; syncMsg(`<span class="spin"></span> Envoi des images ${n}/${total}…`); };
   const vieux = ENV439.arbre;
   if (vieux) try { // déjà envoyées lors d'un essai interrompu
-    const deja = new Map((await tenace439(() => gh(`/git/trees/${vieux}?recursive=1`))).tree.map(x => [x.path, x.sha])), L = todo.filter(k => deja.has(IMGP + k + '.txt'));
-    if (L.length) { await poster(L.map(k => ({path: IMGP + k + '.txt', mode: '100644', type: 'blob', sha: deja.get(IMGP + k + '.txt')}))); const S = new Set(L); todo = todo.filter(k => !S.has(k)); avance(L.length); }
+    const deja = new Map((await tenace439(() => gh(`/git/trees/${vieux}?recursive=1`))).tree.map(x => [x.path, x.sha])), L = todo.filter(k => deja.has(chemin462(k, C)));
+    if (L.length) { await poster(L.map(k => ({path: chemin462(k, C), mode: '100644', type: 'blob', sha: deja.get(chemin462(k, C))}))); const S = new Set(L); todo = todo.filter(k => !S.has(k)); avance(L.length); }
   } catch (e) { if (passager439(e)) throw e; ENV439.arbre = null; } // GitHub a oublié cet essai : on renvoie tout
   const paquet = async P => {
-    try { await poster(P.map(([k, d]) => ({path: IMGP + k + '.txt', mode: '100644', type: 'blob', content: d}))); }
+    try { await poster(P.map(([k, d]) => ({path: chemin462(k, C), mode: '100644', type: 'blob', content: d}))); }
     catch (e) {
       if (!(e.status === 413 || e.status === 422 || e.status >= 500)) throw e;
       if (P.length > 1) { const m = P.length >> 1; await paquet(P.slice(0, m)); return paquet(P.slice(m)); } // paquet trop lourd : en deux
       const bl = await tenace439(() => gh('/git/blobs', 'POST', {content: P[0][1], encoding: 'utf-8'}));
-      await poster([{path: IMGP + P[0][0] + '.txt', mode: '100644', type: 'blob', sha: bl.sha}]);
+      await poster([{path: chemin462(P[0][0], C), mode: '100644', type: 'blob', sha: bl.sha}]);
     }
     avance(P.length);
   };
   let P = [], poids = 0;
   for (const k of todo) {
-    const d = await lire439(k, imgs); if (!d) { illisibles.push(k); continue; }
+    let d = await lire439(k, imgs); if (!d) { illisibles.push(k); continue; } if (C) d = await C.sceller(C.chemin(k), d);
     if (P.length && (P.length >= ENV439.NB || poids + d.length > ENV439.POIDS)) { await paquet(P); P = []; poids = 0; }
     P.push([k, d]); poids += d.length;
   }
@@ -90,10 +90,10 @@ function texte439() { const L = ENV439.illisibles; if (!L.length) return '';
   return `${T28('Image illisible sur cet appareil, à refaire')} : ${L.slice(0, 3).join(', ')}${L.length > 3 ? ` (+ ${L.length - 3})` : ''}`; }
 const info439 = () => (ENV439.illisibles.length ? `<br><b style="color:var(--ko)">⚠︎ ${esc(texte439())}</b>` : '');
 /* reçoit les images « todo » dans « imgs » ; au moindre manque, erreur : l'appelant n'écrit rien */
-async function recevoir439(todo, map, imgs) {
+async function recevoir439(todo, map, imgs, ou) { // ou(k) : chemin en ligne (V4.62)
   let n = 0, err = null;
   await pool(todo, 5, async k => { if (err) return;
-    try { let d = ENV439.recu.get(k); if (!d) { d = utf8b64((await tenace439(() => gh('/git/blobs/' + map.get(IMGP + k + '.txt')))).content); ENV439.recu.set(k, d); }
+    try { let d = ENV439.recu.get(k); if (!d) { d = await lireImg462(ou(k), utf8b64((await tenace439(() => gh('/git/blobs/' + map.get(ou(k))))).content)); ENV439.recu.set(k, d); }
       imgs.set(k, d); n++; syncMsg(`<span class="spin"></span> Images ${n}/${todo.length}…`); } catch (e) { err = err || e; } });
   if (err) throw err;
   ENV439.recu.clear();

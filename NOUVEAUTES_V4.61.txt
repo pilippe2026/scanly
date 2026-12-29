@@ -1,0 +1,9 @@
+LibraID V4.61 – Une recherche sert à toute la famille
+
+- Ce qu'un appareil a cherché sans résultat (dos d'un livre, ISBN) n'est plus cherché de nouveau par les autres appareils de
+  la famille. Les nouveaux tomes parus ne sont plus vérifiés qu'une fois par semaine pour toute la famille.
+- Avant une recherche de fond, l'appareil reçoit d'abord ce que les autres ont déjà trouvé.
+- Un livre ajouté sur un appareil est complété par cet appareil ; les autres ne prennent le relais qu'après 24 heures.
+- Deux personnes écrivent une note personnelle sur le même livre en même temps : les deux textes sont gardés (avant, un seul).
+- Si le dépôt GitHub de votre bibliothèque devient public, l'envoi s'arrête et LibraID vous le dit.
+- La page Confidentialité précise ce qui est en ligne et qui peut le voir.

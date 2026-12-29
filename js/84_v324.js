@@ -93,7 +93,7 @@ async function backfill324() {
 const DESC324 = {MAX: 15, AI: 4, DAY: 864e5, running: false, KEY: 'scanly_desc324', tried: new Set(),
   on() { return localStorage.getItem(this.KEY) !== '0'; },
   todo() { const now = Date.now(), dg = b => (typeof digital323 === 'function' && digital323(b) ? 1 : 0);
-    return books.filter(b => !b.wish && b.title && !b.description && !(b.desc324 && now - b.desc324 < 20 * this.DAY)).sort((a, b) => dg(b) - dg(a) || (+b.addedAt || 0) - (+a.addedAt || 0)); }};
+    return pasAutre461(books).filter(b => !b.wish && b.title && !b.description && !(b.desc324 && now - b.desc324 < 20 * this.DAY)).sort((a, b) => dg(b) - dg(a) || (+b.addedAt || 0) - (+a.addedAt || 0)); }};
 const clean324 = s => String(s || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, '’').replace(/&amp;/g, '&').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 function same324(b, title, authors) {
   const tn = norm(b.title), t = norm(title || ''); if (!t || !tn) return false;
@@ -132,7 +132,7 @@ async function desc324(b, {ai = false} = {}) {
 }
 DESC324.run = async function () {
   if (this.running || !this.on() || navigator.onLine === false) return 0; this.running = true; let n = 0, ai = 0;
-  try { for (const b0 of this.todo().slice(0, this.MAX)) { const b = books.find(x => x.id === b0.id); if (!b || b.description) continue;
+  try { await pret461(); /* V4.61 */ for (const b0 of this.todo().slice(0, this.MAX)) { const b = books.find(x => x.id === b0.id); if (!b || b.description) continue;
       const useAI = ai < this.AI && !(this.quota && Date.now() - this.quota < 6 * 36e5); if (useAI && iaDue434(b)) ai++;
       if (await desc324(b, {ai: useAI})) { n++; if (NAV.cur === b.id && $('#drawer.on') && !bookDirty) try { openBook(b.id, false, true); } catch (e) {} }
       await new Promise(r => setTimeout(r, 1500)); }
@@ -156,7 +156,7 @@ const DOS324 = {busy: false, MAX: 12};
 /* dos « à confirmer » déjà proposés : revérifiés une fois (code-barres puis IA) */
 DOS324.recheck = async function () {
   if (this.busy || typeof fetchImg300 !== 'function' || typeof verify300 !== 'function') return 0; this.busy = true; let n = 0;
-  try { const L = pending300().filter(b => !b.cand324).slice(0, this.MAX);
+  try { await pret461(); const L = pasAutre461(pending300()).filter(b => !b.cand324).slice(0, this.MAX);
     for (const b of L) { if (hasImg360(b, 'backCover') || !b.backCand300) continue; const c = b.backCand300;
       const F = await fetchImg300(c.url); if (!F.img) { b.cand324 = Date.now(); continue; }
       let v = null; try { v = await verify300(b, F, await coverHash300(b), {ai: !!cfg.key}); if (v.state === 'ok') { b.backCover = jpeg300(F.img); b.backSrc89 = c.src; b.backUrl300 = c.url; delete b.backCand300; n++; } }

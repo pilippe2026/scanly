@@ -460,7 +460,7 @@ async function take84(b, r) { const ok = read84(b, r); if (b.ai84.applied) await
     return r;
   }; }
 /* au démarrage : les tranches restées sans lecture IA (bibliothèque existante), 40 par session */
-setTimeout(() => { try { if (!cfg.key || !autoOn84() || typeof books === 'undefined') return; const L = todo84().slice(0, 40); if (L.length) queue84(L.map(b => b.id), 100); } catch (e) {} }, navigator.webdriver ? 600000 : 15000);
+setTimeout(async () => { try { if (!cfg.key || !autoOn84() || typeof books === 'undefined') return; await pret461(); /* V4.61 */ const L = pasAutre461(todo84()).slice(0, 40); if (L.length) queue84(L.map(b => b.id), 100); } catch (e) {} }, navigator.webdriver ? 600000 : 15000);
 
 /* ---------- 7. Fiche : « Notice » › Moteur bibliographique ---------- */
 function openBib84(b) {

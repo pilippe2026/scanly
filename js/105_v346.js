@@ -6,7 +6,7 @@
       (#qr346). La fenêtre montre un QR code et un code à 6 chiffres, valables 10 minutes.
       - Le QR code est un lien vers l'application : …/#j346=<données chiffrées>. La partie après « # »
         n'est jamais envoyée au serveur.
-      - Données = {o: pseudo, r: dépôt, t: jeton, e: expiration (ms), f: nom de l'appareil}, chiffrées
+      - Données = {o: pseudo, r: dépôt, t: jeton, k: code familial (V4.62), e: expiration (ms), f: nom de l'appareil}, chiffrées
         en AES-GCM avec une clé tirée du code à 6 chiffres (PBKDF2-SHA-256, 150 000 tours, sel au hasard).
         Sans le code, le QR code seul ne donne pas le jeton.
       - Avertissement : le QR code + le code donnent l'accès à la bibliothèque. Ne pas le photographier
@@ -81,7 +81,7 @@ async function share346() {
     <div class="btns"><button type="button" class="btn s" id="qrCopy346">${esc(t346('Copier le lien (ordinateur sans caméra)'))}</button><button type="button" class="btn s" data-close>${esc(t346('Terminé'))}</button></div>
     <p class="hint">${esc(t346('Valable 10 minutes. Fermer cette fenêtre efface le QR code. Si quelqu’un d’autre a pu voir le QR code et le code, créez un nouveau jeton sur GitHub et remplacez-le dans les Paramètres.'))}${typeof tokenWarn26 === 'function' ? tokenWarn26() : ''}</p></div>`, 'sm');
   let payload = '';
-  try { const data = {o: SY.owner, r: SY.repo, t: SY.token, e: exp, f: SY.device, x: Math.floor((+localStorage.getItem('scanly_ghexp362') || 0) / 864e5) || undefined}; let src = '';
+  try { const data = {o: SY.owner, r: SY.repo, t: SY.token, e: exp, f: SY.device, x: Math.floor((+localStorage.getItem('scanly_ghexp362') || 0) / 864e5) || undefined, k: CH462.fam ? CH462.fam.c : undefined}; let src = '';
     for (let k = 0; k < 8; k++) { payload = await seal346(data, code); src = await qrImg346(link346(payload)); if (await lisible346(src, link346(payload))) break; } // V4.26
     const box = document.getElementById('qrBox346'); if (!box) return;
     box.innerHTML = `<img id="qrImg346" src="${src}" alt="${esc(t346('QR code pour rejoindre la bibliothèque'))}">`; }
@@ -146,6 +146,7 @@ function join346(pre) {
     localStorage.setItem('scanly_gh_owner', d.o); localStorage.setItem('scanly_gh_repo', d.r || 'scanly-data'); localStorage.setItem('scanly_gh_token', d.t);
     if (d.x > 0) localStorage.setItem('scanly_ghexp362', String(d.x * 864e5)); else localStorage.removeItem('scanly_ghexp362'); // V3.62 : fin de validité de la clé
     if (dev) localStorage.setItem('scanly_device', dev); localStorage.setItem('scanly_sync_auto', '1'); localStorage.setItem('scanly_join346', JSON.stringify({date: Date.now(), from: d.f || ''}));
+    CH462.fam = d.k ? {c: net462(d.k), r: CH462.repo} : null; // V4.62 : code familial de CETTE bibliothèque
     SY.branch = null; syncPill(); closeModal();
     toast(t346('Appareil relié à la bibliothèque familiale') + (d.f ? ' (' + d.f + ')' : '') + '. ' + t346('Récupération en cours…'), 6000);
     try { await syncNow(); } catch (e) {}

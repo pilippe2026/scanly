@@ -333,7 +333,7 @@ renderWishlist18 = function () { renderWish27.apply(this, arguments); const head
 function releases27() { try { return JSON.parse(localStorage.getItem('scanly_releases27') || '[]'); } catch (e) { return []; } }
 function seenRelease27(key) { localStorage.setItem('scanly_releases27', JSON.stringify(releases27().map(r => r.key === key ? {...r, seen: true} : r))); }
 async function checkReleases27(force = false) {
-  if (!cfg.key || localStorage.getItem('scanly_release_auto27') === '0' && !force) return 0;
+  if (!cfg.key || localStorage.getItem('scanly_release_auto27') === '0' && !force) return 0; if (!force) await pret461();   // V4.61
   const last = +localStorage.getItem('scanly_release_last27') || 0; if (!force && Date.now() - last < 7 * 864e5) return 0;
   const S = seriesGroups().filter(s => s.items.some(b => !b.wish) && s.meta.status !== 'terminée').slice(0, 80); if (!S.length) return 0;
   localStorage.setItem('scanly_release_last27', String(Date.now()));
@@ -342,7 +342,7 @@ async function checkReleases27(force = false) {
   (Array.isArray(out) ? out : out.series || []).forEach(o => { const s = S[o.i], t = parseInt(o.total); if (!s || !t) return; const known = s.meta.total || s.max;
     if (t > known && t - known <= 5) { const i = R.findIndex(r => r.key === s.key); const rec = {key: s.key, name: s.name, from: known, to: t, at: today(), seen: false}; if (i >= 0) R[i] = {...rec, from: Math.min(R[i].seen ? known : R[i].from, known)}; else R.push(rec); n++; }
     SMETA[s.key] = {...(SMETA[s.key] || {}), total: Math.max(t, s.meta.total || 0), status: o.statut || s.meta.status || ''}; });
-  localStorage.setItem('scanly_series', JSON.stringify(SMETA)); localStorage.setItem('scanly_releases27', JSON.stringify(R.slice(-60)));
+  localStorage.setItem('scanly_series', JSON.stringify(SMETA)); localStorage.setItem('scanly_releases27', JSON.stringify(R.slice(-60))); noter461();
   if (n) { tip326(`${n} série(s) avec un nouveau tome – voir le Tableau de bord`, 7000); notify27('Nouveaux tomes', `${n} de vos séries ont un nouveau tome (estimation IA)`, 'releases'); }
   return n;
 }
