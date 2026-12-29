@@ -93,7 +93,9 @@ IA.ecoModel = () => {
   const s = localStorage.getItem('scanly_model_eco'); if (s === 'main') return IA.mainModel();
   const m = s && !dead328(s) ? s : IA.defEco(); return m && IA.cost(m) <= IA.cost(IA.mainModel()) ? m : IA.mainModel();
 };
-IA.modelFor = task => IA.level(task) === 'eco' ? IA.ecoModel() : IA.mainModel();
+/* V4.60 : formule gratuite (quota du jour déjà rencontré) : 20 demandes par jour environ pour le modèle principal, 500 pour le léger. Les lectures de fond prennent le léger. */
+IA.gratuit = () => IA.provider() === 'gemini' && (localStorage.getItem('scanly_gratuit460') === '1' || Object.keys(IA.quotas()).length > 0);
+IA.modelFor = task => IA.level(task) === 'eco' || (IA.level(task) === 'vision' && IA.isBg(task) && IA.gratuit()) ? IA.ecoModel() : IA.mainModel();
 /* remplaçant d'un modèle refusé : même famille (ou moins cher), jamais plus cher */
 IA.fallbacks = model => {
   if (IA.provider() === 'claude') return [];
@@ -168,6 +170,7 @@ IA.epuise = (model, task, web) => { const Q = IA.quotas(), now = Date.now();
 IA.quotaFin = () => Math.max(0, ...Object.values(IA.quotas()).map(x => x.fin).filter(t => t > Date.now()));
 IA.quotaDit = () => { const h = new Date(IA.quotaFin() || IA.recharge()); return `Quota IA journalier de Google atteint : il se recharge à ${String(h.getHours()).padStart(2, '0')}:${String(h.getMinutes() < 5 ? 0 : h.getMinutes()).padStart(2, '0')}`; };
 IA.noteQuota = (model, web, det) => {
+  try { localStorage.setItem('scanly_gratuit460', '1'); } catch (e) {}
   const m = IA.quotas(), n = nomQ454(model, web && !/generate_content/.test(det)), neuf = !(m[n] && m[n].fin > Date.now()); m[n] = {at: Date.now(), fin: IA.recharge()};
   try { localStorage.setItem(QUOTA454, JSON.stringify({cle: cle454(), m})); } catch (e) {}
   if (neuf && n === IA.mainModel() && typeof toast === 'function') toast(IA.quotaDit() + '. D’ici là, un modèle plus léger prend le relais tant qu’il le peut.', 8000);
@@ -274,14 +277,43 @@ IA.ask = async function (task, req = {}) {
    req.vite = {relais, limite, bon, note(réponse) → 0…1, patience, fin}. V4.59 : à « limite », on prend ce qu'on a ; si on n'a rien, on ne coupe plus :
    on attend jusqu'à « fin » (V.lent le dit à l'écran), et à « fin » ce qui est déjà arrivé (req.flux) est rendu. */
 IA.lentAt = 0;   // dernière fois que le modèle principal a tardé : pendant 5 min, les deux partent ensemble
-IA.second = () => { const m = IA.mainModel(), e = IA.ecoModel(); return e !== m ? e : IA.fallbacks(m)[0] || ''; };
+IA.second = task => { const m = task ? IA.modelFor(task) : IA.mainModel(), e = IA.ecoModel(); return e !== m ? e : IA.fallbacks(m)[0] || ''; };
+/* V4.60 : modèles à interroger pour une lecture, du plus prompt au plus lent : léger, principal, autre léger, puis les autres */
+IA.file = task => { const m = IA.mainModel(), L = [...new Set([IA.ecoModel(), m, ...MODELS.filter(x => fam328(x) === 'eco' && stable328(x)), ...IA.fallbacks(m)])].filter(x => x && !dead328(x)), ok = L.filter(x => !IA.epuise(x, task)); return ok.length ? ok : [m]; };
+IA.trace = [];   // demandes de la dernière analyse : modèle, durée, issue
+/* V4.60 : course (req.vite.course). Le premier modèle part seul ; à chaque refus, réponse trop faible ou silence de « course » ms, le suivant part à côté.
+   La première réponse sûre gagne ; à « limite », la meilleure ; s'il n'y en a aucune, on attend jusqu'à « fin ». */
+IA.course = async function (task, req) {
+  await IA.gate(task); IA.pin();
+  const V = req.vite, L = IA.file(task), user = !IA.isBg(task), t0 = Date.now(), fin = V.fin || V.limite; if (user) IA.presse++;
+  try {
+    return await new Promise((ok, ko) => {
+      let act = 0, i = 0, best = null, bn = -1, err = null, fini = false, T = 0, F = 0;
+      const end = (f, v) => { if (fini) return; fini = true; clearTimeout(T); clearTimeout(F); f(v); };
+      const stop = () => { if (best) return end(ok, best.o); const p = req.flux && req.flux.reste ? req.flux.reste() : []; p.length ? end(ok, p) : end(ko, err || new Error(T28('L\'IA met trop de temps à répondre'))); };
+      const go = () => {
+        clearTimeout(T); if (fini) return; if (i >= L.length) { if (!act) stop(); return; }
+        const m = L[i++]; let vu = false; const suite = () => { if (!vu) { vu = true; go(); } }; act++;
+        if (V.dit && i > 1) try { V.dit(); } catch (e) {}
+        T = setTimeout(suite, V.course);
+        IA.run(task, {...req, model: m, ...(fam328(m) === 'eco' ? {think: 'off', eco: true} : {}), garde: true, lent: suite, mort: () => fini, limit: Math.max(1000, fin - (Date.now() - t0))}).then(o => {
+          const n = V.note ? V.note(o) : 1; act--; if (n > bn) { bn = n; best = {o}; }
+          if (n >= V.bon || Date.now() - t0 >= V.limite) return end(ok, best.o); suite(); if (!act && i >= L.length) stop();
+        }, e => { act--; if (!err || /quota/i.test(err.message)) err = e; suite(); if (!act && i >= L.length) stop(); });
+      };
+      F = setTimeout(() => { if (best || fin <= V.limite) return stop(); F = setTimeout(stop, fin - V.limite); if (V.lent) try { V.lent(); } catch (e) {} }, V.limite);
+      go();
+    });
+  } finally { if (user) IA.presse--; }
+};
 IA.vite = async function (task, req) {
+  if (req.vite.course && IA.provider() === 'gemini') return IA.course(task, req);
   await IA.gate(task);
-  const V = req.vite, eco = IA.second(), user = !IA.isBg(task), t0 = Date.now(); IA.pin();
+  const V = req.vite, eco = IA.second(task), user = !IA.isBg(task), t0 = Date.now(); IA.pin();
   if (user) IA.presse++;
   try {
     return await new Promise((ok, ko) => {
-      let left = eco ? 2 : 1, best = null, sur = false, tiers = V.fin && IA.fallbacks(IA.mainModel()).find(m => m !== eco && min459(m) && !IA.epuise(m, task)) || '', enPanne = false,   // V4.59 : tiers = troisième modèle, seulement si le second refuse pendant que le premier tarde
+      let left = eco ? 2 : 1, best = null, sur = false, tiers = V.fin && IA.file(task).find(m => m !== eco && m !== IA.modelFor(task)) || '', enPanne = false,   // V4.59 : tiers = troisième modèle, seulement si le second refuse pendant que le premier tarde
         err = null, lance = false, fini = false, T = 0, L = 0;
       const end = (f, v) => { if (fini) return; fini = true; clearTimeout(T); clearTimeout(L); f(v); };
       const stop = e => { if (best) return end(ok, best.o); const p = req.flux && req.flux.reste ? req.flux.reste() : []; p.length ? end(ok, p) : end(ko, e || new Error(T28('L\'IA met trop de temps à répondre'))); };   // V4.59 : ce qui est arrivé n'est jamais jeté
@@ -299,6 +331,7 @@ IA.vite = async function (task, req) {
     });
   } finally { if (user) IA.presse--; }
 };
+const user460 = t => !IA.isBg(t);
 IA.presse = 0;   // lectures demandées par l'utilisateur en cours : le fond attend (même quota par minute)
 IA.run = async function (task, req) {
   if (!req.garde) await IA.gate(task);
@@ -312,7 +345,7 @@ IA.run = async function (task, req) {
   const R = {...req, sys: [req.system, lr].filter(Boolean).join('\n')};
   const first = req.model || IA.modelFor(task); IA.pin();
   let chain = req.model ? [first] : [first, ...IA.fallbacks(first)];
-  if (req.vite && !req.model) { const e = IA.second(); chain = chain.filter((m, i) => !i || (m !== e && fam328(m) !== 'eco')); }   // le second modèle (léger) est déjà interrogé à côté
+  if (req.vite && !req.model) { const e = IA.second(task); chain = chain.filter((m, i) => !i || (m !== e && fam328(m) !== 'eco')); }   // le second modèle (léger) est déjà interrogé à côté
   const web = !!req.web, vide = m => prov === 'gemini' && IA.epuise(m, task, web), reste = chain.filter(m => !vide(m));   // V4.54
   if (!reste.length && IA.isBg(task)) throw new Error(IA.quotaDit());
   chain = reste.length ? reste : [first];   // tout est épuisé, demande de l'utilisateur : un seul essai
@@ -326,7 +359,8 @@ IA.run = async function (task, req) {
     for (let a = 0; a < 4; a++) {
       if (Date.now() >= end - 500 || (req.mort && req.mort())) throw slow();   // mort : l'autre modèle a déjà répondu
       if (req.limit) R.timeout = Math.min(req.timeout || 150000, end - Date.now());   // même objet R : l'appel y note l'outil web refusé (R.tools)
-      const res = await call(model, R, task);
+      const tr = {m: model, t: Date.now(), task}; if (user460(task)) { IA.trace.push(tr); if (IA.trace.length > 30) IA.trace.shift(); }
+      const res = await call(model, R, task); tr.ms = Date.now() - tr.t; tr.s = res.txt ? 'ok' : res.err || (res.again ? 'réglage refusé' : 'vide');
       if (res.again) { a--; continue; }
       if (res.epuise) quota++; else if (!res.txt) autre++;
       if (res.retry) { last = res.err; if (req.lent) req.lent(); if (vite) break; continue; }

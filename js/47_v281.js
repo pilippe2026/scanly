@@ -13,6 +13,7 @@
 'use strict';
 const t81 = s => (typeof T28 === 'function' ? T28(s) : s);
 const M81 = {dead: new Set(), loading: null};
+const ALIAS460 = {'gemini-3.7-flash': 'gemini-3.8-flash', 'gemini-3.5-flash': 'gemini-3.6-flash'};   // Google sert le nouveau sous l'ancien nom
 try { JSON.parse(localStorage.getItem('scanly_dead81') || '[]').forEach(m => M81.dead.add(m)); } catch (e) {}
 const DEADRX81 = /no longer available|not found|is not supported for generatecontent|deprecated|has been discontinued|unsupported model/i;
 function markDead81(model, msg) {
@@ -59,9 +60,12 @@ async function models81(force) {
   return M81.loading;
 }
 function apply81(list) {
-  const ok = list.filter(m => !M81.dead.has(m)); if (!ok.length) return;
-  MODELS.splice(0, MODELS.length, ...ok.slice(0, 8));
   const cur = localStorage.getItem('scanly_model');
+  /* V4.60 : avant, les 8 plus récents : à la sortie de Gemini 4, les modèles légers (seuls rapides en formule gratuite) disparaissaient de la liste,
+     et le « second modèle » n'était plus qu'un autre nom du premier. Les légers ont maintenant leur place, les anciens noms redirigés par Google sont écartés. */
+  const ok = list.filter(m => !M81.dead.has(m) && !(ALIAS460[m] && list.includes(ALIAS460[m]) && m !== cur)); if (!ok.length) return;
+  const lg = ok.filter(m => fam328(m) === 'eco' && stable328(m)).slice(0, 3), au = ok.filter(m => !lg.includes(m)), G = new Set([...lg, ...au.slice(0, 7), ...(ok.includes(cur) ? [cur] : [])]);
+  MODELS.splice(0, MODELS.length, ...ok.filter(m => G.has(m)));
   if (cur && !MODELS.includes(cur)) { const alt = MODELS.find(m => fam328(m) === fam328(cur) && !M81.dead.has(m)) || IA.fallbacks(cur)[0] || IA.defMain();   // V3.28 : même famille
     localStorage.setItem('scanly_model', alt); if (!M81.told) { M81.told = true; setTimeout(() => toast(`${t81('Modèle IA')} « ${cur} » ${t81('indisponible : LibraID utilise')} « ${alt} ».`, 6000), 400); } }
 }

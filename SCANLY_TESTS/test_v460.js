@@ -10,6 +10,10 @@ const {start,check,failures}=require('./harness');const path=require('path');con
   bgPill=pb;identifyMany49=im;better365=b0;return vus;},panne);
  for(const p of [0,1]){const v=await jeu(p);check(v.length>2&&v[0].p==='0/6','envoi : 0 tranche lue'+(p?' (IA en panne)':''),v[0]&&v[0].p);
   check(v.every(x=>+x.p.split('/')[0]<=x.rep),'jamais plus que les réponses reçues',v.map(x=>x.p).join(' '));check(v.some(x=>x.p==='6/6'),'6/6 quand tout est lu',v[v.length-1].p);}
+ /* liste de Google avec Gemini 4 : les modèles légers restent, les anciens noms redirigés partent, le choix de l'utilisateur est gardé */
+ const M=await page.evaluate(()=>{const L=['gemini-3.8-flash','gemini-4-argon','gemini-4-hydrogen','gemini-4-neon','gemini-4-carbon','gemini-3.7-flash','gemini-3.6-flash','gemini-3.5-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3-flash-preview','gemini-2.5-flash'];localStorage.setItem('scanly_model','gemini-3.8-flash');apply81(L);const a={eco:IA.ecoModel(),second:IA.second(),file:IA.file('etagere').slice(0,3).join(),alias:MODELS.includes('gemini-3.7-flash')};IA.noteQuota('gemini-3.8-flash',false,'');a.fond=IA.modelFor('tranche.auto');a.user=IA.modelFor('tranche');a.libre=IA.file('etagere').includes('gemini-3.8-flash');return a;});
+ check(M.eco==='gemini-3.5-flash-lite'&&M.second===M.eco&&M.file==='gemini-3.5-flash-lite,gemini-3.8-flash,gemini-3.1-flash-lite'&&!M.alias,'le modèle léger reste dans la liste',JSON.stringify(M));
+ check(M.fond===M.eco&&M.user==='gemini-3.8-flash'&&!M.libre,'formule gratuite : le fond prend le léger, un modèle épuisé n’est plus demandé');
  const h=await page.evaluate(()=>helpCoverage61().filter(x=>!x.ok).map(x=>x.v));check(!h.length,'aide à jour',h.join());
  global.window={};require(path.resolve(APP,'i18n_extra.js'));const D=window.SCANLY_I18N_EXTRA,k=Object.keys(D).find(x=>/^Dans la pastille, le premier nombre/.test(x));check(k&&D[k].length===4&&await page.evaluate(k=>JSON.stringify(themes51()).includes(k),k),'aide traduite');
  check(!S.errors.length,'aucune erreur JavaScript',S.errors.join(' | '));

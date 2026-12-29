@@ -1,3 +1,7 @@
-LibraID V4.60 – Compteur des tranches lues
+LibraID V4.60 – La photo d'étagère remarche, même quota atteint
 
-- Lecture automatique des tranches : la pastille du haut (par exemple « 2/4 ») compte maintenant les tranches vraiment lues. Avant, elle affichait « 4/4 » dès l'envoi à l'IA, alors qu'aucune réponse n'était encore arrivée.
+- Cause de « L'IA met trop de temps à répondre » : LibraID ne gardait que les 8 modèles les plus récents de Google. Avec l'arrivée de Gemini 4, le modèle léger et rapide sortait de la liste ; il ne restait que des modèles saturés. Les modèles légers ont maintenant toujours leur place.
+- Photo d'étagère en mode rapide : le modèle léger lit en premier. S'il refuse, hésite ou reste muet 8 secondes, un autre part à côté, puis un autre. La première réponse sûre l'emporte.
+- Quota gratuit : la lecture des tranches en arrière-plan utilise le modèle léger, le quota du modèle principal reste pour vos demandes.
+- Si aucune IA ne répond, « Détail des demandes » montre ce que chaque modèle a répondu.
+- Lecture automatique des tranches : la pastille du haut (par exemple « 2/4 ») compte les tranches vraiment lues, et non celles envoyées à l'IA.
