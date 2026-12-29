@@ -170,6 +170,7 @@ function grow415(img, Q, opt = {}) {
 /* « Détection automatique » : le cadre affiché et la recherche habituelle sont contrôlés tous les deux ; le plus net des deux est gardé.
    Avant, la recherche repartait de zéro et pouvait abîmer un cadre déjà bon. */
 function auto415(img, Q, tHint) {
+  if (aplat466(Q)) return auto466(img, Q);   // V4.66 : livre couché
   const r = autoQuad(img, quadBox(Q), tHint), a = grow415(img, Q), b = grow415(img, r.quad);
   const k = a.score >= b.score - .12 ? a : b; return {...r, quad: k.quad, score: k.score, gain: k.score - a.score0};   // gain : netteté gagnée sur le cadre de départ
 }

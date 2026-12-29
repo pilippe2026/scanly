@@ -30,7 +30,7 @@ function begin435(all) {
 }
 
 /* ---------- Finesse des tranches selon le zoom ---------- */
-const need435 = r => !r.far && (r.y1 - r.y0) * VIEW.k * VIEW.z * (window.devicePixelRatio || 1) > NEED435;
+const need435 = r => !r.far && Math.max(r.y1 - r.y0, r.el.classList.contains('plat466') ? r.x1 - r.x0 : 0) * VIEW.k * VIEW.z * (window.devicePixelRatio || 1) > NEED435;
 function res435() {
   if (!eco435() || curCase === ALL || !CAM.photo || !THUMB98.ready) return;
   let by = null; const book = id => (by || (by = new Map(books.map(b => [b.id, b])))).get(id);

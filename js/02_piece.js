@@ -285,23 +285,25 @@ function bookDims(b) {
   return {w, h, d: Math.min(U.D - 10, Math.round(h * (tall ? .62 : .58)))};
 }
 function book3D(b, x, yBottom, s, dimmed) {
-  const {w: w0, h: h0, d: d0} = bookDims(b), w = w0 * s, h = h0 * s, d = Math.min(64, d0 * Math.max(s, .8)), supportZ = U.D - 8, backZ = supportZ - d;
+  const couche = plat466(b), {w: w0, h: h0, d: d0} = bookDims(b), w = (couche ? h0 : w0) * s, h = (couche ? w0 : h0) * s, d = Math.min(64, d0 * Math.max(s, .8)), supportZ = U.D - 8, backZ = supportZ - d;
   const col = colOf(b), tc = txtCol(col), side = shade(col, .62), deco = hash(b.id) % 3, loan = isLoaned(b);
   const ph = CAM.photo && hasImg360(b, 'spineImg') && !b.faceOut && !b.wish ? spineURL(b) : '';
+  /* V4.66 : livre couché : même face que debout, tournée d'un quart de tour */
+  const pose = couche ? `left:${((w - h) / 2).toFixed(1)}px;top:${((h - w) / 2).toFixed(1)}px;width:${h.toFixed(1)}px;height:${w.toFixed(1)}px;transform:translateZ(${d}px) rotate(90deg)` : `transform:translateZ(${d}px)`;
   const label = b.unknown ? '?' : (b.series && b.volume ? b.series : b.title);
-  const cls = ['book', dimmed && 'dim', b.wish && 'ghost', loan && 'loaned', b.faceOut && 'face', b.unknown && 'unk', SEL.has(b.id) && 'sel'].filter(Boolean).join(' ');
+  const cls = ['book', dimmed && 'dim', b.wish && 'ghost', loan && 'loaned', b.faceOut && 'face', b.unknown && 'unk', couche && 'plat466', SEL.has(b.id) && 'sel'].filter(Boolean).join(' ');
   const front = b.faceOut
     ? `<i class="fr" style="transform:translateZ(${d}px);color:${tc};background:linear-gradient(135deg,${col},${shade(col, .7)})"><span class="ft" style="font-size:${Math.max(8, 12 * s)}px">${esc(dispTitle(b))}</span>${b.cover && !b.wish ? `<img src="${esc(b.cover)}" alt="" data-oe="rm">` : ''}</i>`
-    : `<i class="fr${ph ? ' ph' : ''}" style="transform:translateZ(${d}px);color:${tc};background:${ph ? `url('${ph}') center/100% 100% no-repeat,${col}` : `linear-gradient(90deg,${shade(col, .85)},${col} 25%,${shade(col, 1.1)} 50%,${col} 75%,${shade(col, .8)})`}">
+    : `<i class="fr${ph ? ' ph' : ''}" style="${pose};color:${tc};background:${ph ? `url('${ph}') center/100% 100% no-repeat,${col}` : `linear-gradient(90deg,${shade(col, .85)},${col} 25%,${shade(col, 1.1)} 50%,${col} 75%,${shade(col, .8)})`}">
       ${!ph && deco ? '<span class="band b1"></span>' : ''}${!ph && deco === 2 ? '<span class="band b2"></span>' : ''}
       ${b.volume ? `<span class="vol" style="font-size:${Math.max(8, 11 * s)}px">${b.volume}</span>` : ''}
-      <span class="st" style="max-height:${h - 60 * s}px;font-size:${Math.max(8, 12 * s)}px">${esc(label)}</span>
+      <span class="st" style="max-height:${h0 * s - 60 * s}px;font-size:${Math.max(8, 12 * s)}px">${esc(label)}</span>
       <span class="sa" style="font-size:${Math.max(7, 9.5 * s)}px">${esc(lastName(b))}</span></i>`;
   const flat = document.documentElement.classList.contains('eco52'); // V2.74 : en mode économie, les faces cachées (dessus, côtés, contact) ne sont plus créées du tout
   if (flat) return `<div class="${cls}" data-id="${b.id}" data-case="${caseOf(b)}" data-row="${b.row || 1}" style="left:${x.toFixed(1)}px;top:${(yBottom - h).toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;--bookZ:${backZ.toFixed(2)}px">${front}${loan ? `<i class="rib" style="transform:translateZ(${d + 1}px)">${T28('PRÊTÉ')}</i>` : ''}${b.wish ? `<i class="rib wishr" style="transform:translateZ(${d + 1}px)">${T28('SOUHAIT')}</i>` : ''}${b.unknown && w > 14 ? `<i class="rib unkr" style="transform:translateZ(${d + 1}px)">?</i>` : ''}</div>`;
   return `<div class="${cls}" data-id="${b.id}" data-case="${caseOf(b)}" data-row="${b.row || 1}" style="left:${x.toFixed(1)}px;top:${(yBottom - h).toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;--bookZ:${backZ.toFixed(2)}px">${front}<i class="contact" style="top:${h}px;width:${w}px;height:${d}px;transform:rotateX(90deg)"></i>
     ${loan ? `<i class="rib" style="transform:translateZ(${d + 1}px)">${T28('PRÊTÉ')}</i>` : ''}${b.wish ? `<i class="rib wishr" style="transform:translateZ(${d + 1}px)">${T28('SOUHAIT')}</i>` : ''}${b.unknown && w > 14 ? `<i class="rib unkr" style="transform:translateZ(${d + 1}px)">?</i>` : ''}
-    <i class="tp" style="width:${w}px;height:${d}px;transform:rotateX(90deg);background:linear-gradient(90deg,${shade(col, .55)} 0 9%,transparent 9% 91%,${shade(col, .55)} 91%),linear-gradient(0deg,rgba(0,0,0,.35),rgba(0,0,0,0) 70%),repeating-linear-gradient(90deg,#e6dcc6 0 1px,#cdbfa3 1px 2px)"></i>
+    <i class="tp" style="width:${w}px;height:${d}px;transform:rotateX(90deg);background:${couche ? `linear-gradient(0deg,rgba(0,0,0,.35),rgba(0,0,0,0) 70%),${shade(col, .8)}` : `linear-gradient(90deg,${shade(col, .55)} 0 9%,transparent 9% 91%,${shade(col, .55)} 91%),linear-gradient(0deg,rgba(0,0,0,.35),rgba(0,0,0,0) 70%),repeating-linear-gradient(90deg,#e6dcc6 0 1px,#cdbfa3 1px 2px)`}"></i>
     <i class="sl" style="left:0;width:${d}px;height:${h}px;background:linear-gradient(90deg,${shade(col, .45)},${side});transform:rotateY(-90deg)"></i>
     <i class="sr" style="left:${w}px;width:${d}px;height:${h}px;background:linear-gradient(90deg,${shade(col, .55)},${shade(col, .4)});transform:translateZ(${d}px) rotateY(90deg)"></i>
   </div>`;
@@ -372,10 +374,10 @@ const rowsOf = (g, n) => Array.from({length: n}, (_, i) => g.bs.filter(b => (b.r
 function rowsAll364(g, n) {
   const rows = rowsOf(g, n); if (curCase !== ALL || g.id !== NONE || n < 2) return rows;
   const L = rows.flat(), max = rowWidth(L) / n, out = Array.from({length: n}, () => []); let i = 0, w = 0;
-  L.forEach(b => { const bw = rowWidth([b]); if (i < n - 1 && w + bw / 2 > max * (i + 1)) i++; out[i].push(b); w += bw; });
+  L.forEach(b => { const bw = larg466(b); if (i < n - 1 && w + bw / 2 > max * (i + 1)) i++; out[i].push(b); w += bw; });
   return out;
 }
-const rowWidth = r => r.reduce((s, b) => s + bookDims(b).w + 1 + (b.gapAfter > 0 ? b.gapAfter : 0), 0); // V2.71 : espaces (serre-livres) compris
+const rowWidth = r => r.some(plat466) ? rang466(r).w : r.reduce((s, b) => s + bookDims(b).w + 1 + (b.gapAfter > 0 ? b.gapAfter : 0), 0); // V2.71 : espaces (serre-livres) compris
 
 /* =====================================================================
    PIÈCE 3D (la pièce s'agrandit quand il y a beaucoup de livres)
@@ -406,7 +408,7 @@ function renderRoom(resetView) {
   let html = '', R = 1;
   const isAll = curCase === ALL, zones = isAll ? groups.filter(g => g.bs.length || g.id !== NONE) : [groups.find(x => x.id === curCase) || {id: 'demo', name: 'Ma bibliothèque', bs: [], rows: 3}];
   const rowsN = Math.max(...zones.map(rowsCount));
-  const allB = zones.flatMap(g => g.bs), maxBH = Math.max(150, ...allB.map(b => bookDims(b).h));
+  const allB = zones.flatMap(g => g.bs), maxBH = Math.max(150, ...allB.map(b => plat466(b) ? 0 : bookDims(b).h), ...(allB.some(plat466) ? zones.flatMap(g => rowsAll364(g, rowsN).map(haut466)) : []));   // V4.66 : livres couchés sur les autres
   let s = clamp(((H0 - TOP) / 3 - U.T - GAP) / maxBH, .45, 1);
   // V3.14 : largeur d'un meuble = sa plus large étagère (auto) ou la largeur réglée (case.w314, en unités « livre ») ; réglée plus étroite → livres réduits (f314)
   const rmax314 = zones.map(g => Math.max(0, ...rowsAll364(g, rowsN).map(rowWidth))), in314 = zones.map((g, i) => { const c = cases.find(x => x.id === g.id), w = c && c.w314 > 0 ? c.w314 : 0; return w ? Math.max(w, rmax314[i] * .3) : rmax314[i]; });
@@ -439,7 +441,9 @@ function renderRoom(resetView) {
       if (CAM.sel) { const ids = r.filter(b => !b.wish).map(b => b.id), all = ids.length && ids.every(id => SEL.has(id));
         html += `<button class="rowsel${all ? ' on' : ''}" data-rs="${g.id}|${i + 1}" style="left:${zx + 6}px;top:${TOP + i * rowH + 6 * e}px${e < 1 ? `;transform:translateZ(125px) scale(${Math.max(e, .45).toFixed(3)});transform-origin:0 0` : ''}">${all ? '☑' : '☐'} Étagère ${i + 1}${ids.length ? ` (${ids.length})` : ''}</button>`; }
       if (!isAll) html += rowTag37(i + 1, zx + 24, y, sk46, tagE);
-      r.forEach(b => { html += book3D(b, x, y, sz, dimmed(b)); x += (bookDims(b).w + 1) * sz;
+      if (r.some(plat466)) { const L = rang466(r), x0 = x; r.forEach((b, j) => { const p = L.P[j]; html += book3D(b, x0 + p.x * sz, y - p.y * sz, sz, dimmed(b));   // V4.66
+          if (b.gapAfter > 0 && typeof gap3D71 === 'function') html += gap3D71(b, x0 + p.gx * sz, y, sz, b.gapAfter * sz); }); x += L.w * sz; }
+      else r.forEach(b => { html += book3D(b, x, y, sz, dimmed(b)); x += (bookDims(b).w + 1) * sz;
         if (b.gapAfter > 0 && typeof gap3D71 === 'function') { const gw = b.gapAfter * sz; html += gap3D71(b, x, y, sz, gw); x += gw; } }); // V2.71 : espace + serre-livre
       if (r.length && !(r[r.length - 1].gapAfter > 0) && x + 14 * sz < zx + zw - 6) html += bookend3D(x + 3, y, sz);
       if (!isAll && zx + zw - x > 190 * s) html += decor3D((i + hash(g.id)) % 3, zx + zw - 30, y, s);
@@ -573,7 +577,7 @@ function dropTarget(x, y) {
 }
 function rowSlots(caseId, row, exclId) {
   return $$('#unit .book').filter(el => el.dataset.case === caseId && +el.dataset.row === row && el.dataset.id !== exclId)
-    .map(el => ({id: el.dataset.id, r: el.querySelector('.fr').getBoundingClientRect()})).sort((a, b) => a.r.left - b.r.left);
+    .map((el, i) => ({id: el.dataset.id, i, plat: el.classList.contains('plat466'), r: el.querySelector('.fr').getBoundingClientRect()})).sort((a, b) => a.plat || b.plat ? a.i - b.i : a.r.left - b.r.left);   // V4.66 : un livre couché garde son rang (il dépasse sur ses voisins)
 }
 function updateDrop(x, y) {
   $$('.dropz.over,#caseBar .dropok').forEach(el => el.classList.remove('over', 'dropok'));
@@ -581,7 +585,7 @@ function updateDrop(x, y) {
   const t = dropTarget(x, y); drag.t = t; if (!t) return;
   if (t.kind === 'case') { t.el.classList.add('dropok'); return; }
   t.el.classList.add('over');
-  const sl = rowSlots(t.caseId, t.row, drag.id), i = sl.filter(s => s.r.left + s.r.width / 2 < x).length; t.index = i;
+  const sl = rowSlots(t.caseId, t.row, drag.id), i = sl.reduce((n, s, j) => s.r.left + s.r.width / 2 < x ? j + 1 : n, 0); t.index = i;
   const zr = t.el.getBoundingClientRect(), ref = sl[Math.min(i, sl.length - 1)]?.r;
   const mx = sl.length ? (i < sl.length ? sl[i].r.left - 3 : sl[sl.length - 1].r.right + 1) : zr.left + 20;
   Object.assign(m.style, {display: 'block', left: mx + 'px', top: (ref ? ref.top : zr.top + 10) + 'px', height: (ref ? ref.height : Math.max(40, zr.height - 30)) + 'px'});
@@ -661,9 +665,9 @@ async function autoSort(key) {
   for (const cid of ids) {
     const c = cases.find(x => x.id === cid); if (!c) continue;
     const list = books.filter(b => b.caseId === cid).sort(sortCmp(key)); if (!list.length) continue;
-    const rowsN = Math.max(c.rows || 3, 1), total = list.reduce((s, b) => s + bookDims(b).w + 1, 0), per = total / rowsN;
+    const rowsN = Math.max(c.rows || 3, 1), total = list.reduce((s, b) => s + larg466(b), 0), per = total / rowsN;
     let row = 1, acc = 0, pos = 0;
-    list.forEach(b => { const w = bookDims(b).w + 1; if (acc + w / 2 > per * row && row < rowsN) { row++; pos = 0; } acc += w; b.row = row; b.position = ++pos; ch.push(b); });
+    list.forEach(b => { const w = larg466(b); if (acc + w / 2 > per * row && row < rowsN) { row++; pos = 0; } acc += w; b.row = row; b.position = ++pos; ch.push(b); });
   }
   await DB.putMany('books', ch); animateRender(renderAll); showUndo('Rangé par ' + SORTS[key].toLowerCase());
 }

@@ -1,0 +1,8 @@
+LibraID V4.66 – Livres posés à l'horizontal
+
+- Photo d'une étagère : un livre couché sur les autres, ou une pile de livres, est repéré et détouré tout seul.
+- Dans la pièce 3D, la vue d'ensemble et « Montrer mon étagère », il reste couché, à sa place, sans déformation.
+- Cadre ajouté à la main : nouveau bouton « Livre couché ». Un cadre plus large que haut est aussi compris comme un livre couché.
+- Livre déjà enregistré avec une tranche écrasée : remis couché à l'ouverture de LibraID.
+- Fiche, Rangement : « Livre debout ou couché », et « Retourner la tranche » si le titre est à l'envers.
+- Photo après analyse : les numéros ne cachent plus la tranche des livres couchés.

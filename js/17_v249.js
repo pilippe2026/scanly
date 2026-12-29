@@ -80,12 +80,13 @@ async function identifySpine49(b, task = 'tranche', dit = null) {
 Image 1 : la tranche redressée et agrandie (le texte est souvent vertical). Image 2 : la même tranche tournée d'un quart de tour pour lire le texte à l'horizontale (il peut être à l'envers).${ctx ? `
 Image 3 : la tranche dans son contexte sur l'étagère, ENCADRÉE EN ROUGE, avec ses voisins (ne décris que le livre encadré).` : ''}
 ${vois ? `Livres voisins déjà identifiés sur la même étagère : ${vois}. Les tomes d'une même série se suivent souvent : un livre au même graphisme que ses voisins est probablement un tome de leur série (vérifie le numéro sur la tranche).` : ''}
-${SPINE_RULE49}
+${SPINE_RULE49}${plat466(b) ? '\n' + NOTE466 : ''}
 JSON : ${SPINE_JSON49}`;
   const parts = [{text}, ...imgs.map(u => ({inlineData: {mimeType: 'image/jpeg', data: u.split(',')[1]}}))];
   /* V4.49 : durée bornée et second modèle en secours (IA.vite) ; une réponse du second ne suffit que si le titre se retrouve dans le texte lu */
   const note = o => { const r = judge49(o, guess, nb); return weak365(r) ? 0 : r.conf; };
   const o = await gemini(parts, {task, json: true, think: 'low', vite: {...(task === 'tranche' ? VITE449.fiche : VITE449.fond), bon: .6, note, dit}}) || {};
+  await envers466(b, o);
   return judge49(o, guess, nb);
 }
 /* plusieurs tranches en une demande : renvoie une Map id -> résultat (même forme qu'identifySpine49) */
@@ -99,10 +100,11 @@ Les tomes d'une même série se suivent souvent : un livre au même graphisme qu
 ${SPINE_RULE49}
 JSON : {"livres":[{"k":1,"lu":"…","titre":"… ou null","auteur":"…","serie":"… ou null","tome":nombre ou null,"editeur":"…","type":"…","confiance":0.0}]} (un objet par livre k, dans l'ordre)`}];
   items.forEach((it, k) => { const v = vois49(it.nb);
-    parts.push({text: `Livre k=${k + 1} : ${it.imgs.length} image(s).${v ? ' Voisins déjà identifiés : ' + v + '.' : ''}`});
+    parts.push({text: `Livre k=${k + 1} : ${it.imgs.length} image(s).${v ? ' Voisins déjà identifiés : ' + v + '.' : ''}${plat466(it.b) ? ' ' + NOTE466 : ''}`});
     it.imgs.forEach(u => parts.push({inlineData: {mimeType: 'image/jpeg', data: u.split(',')[1]}})); });
   const r = await gemini(parts, {task, json: true, think: 'low', vite: {...VITE449.lot, bon: 1, note: r => { const L = Array.isArray(r) ? r : r && r.livres || []; return L.length >= items.length && items.every((it, k) => !weak365(judge49(L.find(x => +x.k === k + 1), it.guess, it.nb))) ? 1 : 0; }}}) || {};
   const L = Array.isArray(r) ? r : (r.livres || []);
+  for (const [k, it] of items.entries()) await envers466(it.b, L.find(x => +x.k === k + 1));
   items.forEach((it, k) => { const o = L.find(x => +x.k === k + 1) || (L.length === items.length ? L[k] : null); if (o) out.set(it.b.id, judge49(o, it.guess, it.nb)); });
   return out;
 }

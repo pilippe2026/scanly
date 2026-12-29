@@ -303,8 +303,8 @@ async function fuse77(meta) {
   if (drop.size) for (let i = detected.length - 1; i >= 0; i--) if (drop.has(detected[i])) detected.splice(i, 1);
   // étagères : rangées de chaque photo regroupées par hauteur sur le meuble
   const rg = new Map(); detected.forEach(d => { if (!d._g77) return; const k = d._shot + ':' + (d.row || 1); if (!rg.has(k)) rg.set(k, []); rg.get(k).push(d); });
-  const hs = detected.filter(d => d._g77 && !d._g77.nob).map(d => d._g77.y1 - d._g77.y0).sort((a, b) => a - b), hm = hs.length ? hs[hs.length >> 1] : 200;
-  const R = [...rg.values()].map(ds => { const box = ds.filter(d => !d._g77.nob), use = box.length ? box : ds; return {ds, yc: use.reduce((s, d) => s + (d._g77.y0 + d._g77.y1) / 2, 0) / use.length}; }).sort((a, b) => a.yc - b.yc);
+  const hs = detected.filter(d => d._g77 && !d._g77.nob && !d.couche466).map(d => d._g77.y1 - d._g77.y0).sort((a, b) => a - b), hm = hs.length ? hs[hs.length >> 1] : 200;
+  const R = [...rg.values()].map(ds => { const box = (D => D.some(d => !d.couche466) ? D.filter(d => !d.couche466) : D)(ds.filter(d => !d._g77.nob)), use = box.length ? box : ds; return {ds, yc: use.reduce((s, d) => s + (d._g77.y0 + d._g77.y1) / 2, 0) / use.length}; }).sort((a, b) => a.yc - b.yc);
   const clusters = []; R.forEach(g => { const c = clusters[clusters.length - 1]; if (c && Math.abs(g.yc - c.yc) < hm * .5) { c.items.push(g); c.yc = c.items.reduce((s, x) => s + x.yc, 0) / c.items.length; } else clusters.push({yc: g.yc, items: [g]}); });
   clusters.forEach((c, ri) => { const ds = c.items.flatMap(g => g.ds).sort((a, b) => (a._g77.x0 + a._g77.x1) - (b._g77.x0 + b._g77.x1)); ds.forEach((d, pi) => { d.row = ri + 1; d.position = pi + 1; }); });
   res.rows = clusters.length;
