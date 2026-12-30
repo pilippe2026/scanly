@@ -110,7 +110,7 @@ function hero80(b, priceVal, src) {
   const box = top.querySelector('div[style*="flex:1"]') || top.lastElementChild;
   let pr = top.querySelector('.price');
   let v = priceVal === undefined ? b.price : priceVal, s = src === undefined ? b.priceSource : src;
-  if (v == null || v === '' || isNaN(v)) ({v, s} = prix467({...b, price: null}));   // V4.67 : estimation
+  if (v == null || v === '' || isNaN(v)) ({v, s} = prix467({...b, price: null}));   // V4.69 : estimation
   if (v == null || v === '' || isNaN(v)) { if (pr && pr.parentElement) pr.parentElement.style.display = 'none'; }
   else {
     if (!pr) { const d = document.createElement('div'); d.style.marginTop = '8px'; d.innerHTML = '<span class="price"></span> <span class="hint"></span>'; const a = box && box.querySelector('h2'); const after = a && a.nextElementSibling && a.nextElementSibling.nextElementSibling; if (after) after.after(d); else if (box) box.appendChild(d); pr = d.querySelector('.price'); }

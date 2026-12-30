@@ -62,7 +62,7 @@ function miens461(L) {   // appelé par DB.putMany (js/01_base.js) : livres ajou
   const now = Date.now(), n = L.filter(b => b && now - (+b.addedAt || 0) < 120000); if (!n.length) return;
   const m = lire461(RECH461.MIENS, {}); let neuf = false; n.forEach(b => { if (!m[b.id]) { m[b.id] = +b.addedAt; neuf = true; } }); if (!neuf) return;
   for (const k of Object.keys(m)) if (now - m[k] > RECH461.JOUR) delete m[k]; ecrire461(RECH461.MIENS, m);
-  PRIX467.schedule(20000);   // V4.67 : prix des nouveaux livres
+  PRIX467.schedule(20000);   // V4.69 : prix des nouveaux livres
 }
 function pasAutre461(L) {   // retire les livres laissés à l'appareil qui vient de les ajouter
   if (!synchro461()) return L; const m = lire461(RECH461.MIENS, {}), now = Date.now();

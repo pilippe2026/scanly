@@ -20,7 +20,7 @@ async function request(url,kind='json',options={}){
 const clean=s=>String(s||'').replace(/[^0-9X]/gi,'').toUpperCase();
 function validISBN(s){s=clean(s);if(s.length===13){let n=0;for(let i=0;i<13;i++)n+=Number(s[i])*(i%2?3:1);return /^\d{13}$/.test(s)&&n%10===0;}if(s.length===10){let n=0;for(let i=0;i<10;i++)n+=(s[i]==='X'?10:Number(s[i]))*(10-i);return /^\d{9}[\dX]$/.test(s)&&n%11===0;}return false;}
 function isbn13(s){s=clean(s);if(s.length===10&&validISBN(s)){const a='978'+s.slice(0,9);let n=0;for(let i=0;i<12;i++)n+=Number(a[i])*(i%2?3:1);return a+((10-n%10)%10);}return s;}
-/* V4.67 : la BnF classe les livres d'avant 2007 sous leur ISBN à 10 chiffres : on demande toujours les deux formes */
+/* V4.69 : la BnF classe les livres d'avant 2007 sous leur ISBN à 10 chiffres : on demande toujours les deux formes */
 function isbn10(s){s=isbn13(s);if(!/^978\d{10}$/.test(s))return '';const a=s.slice(3,12);let n=0;for(let i=0;i<9;i++)n+=Number(a[i])*(10-i);const c=(11-n%11)%11;return a+(c===10?'X':c);}
 const formes=s=>[...new Set([isbn13(s),isbn10(s)])].filter(Boolean);
 const children=(el,name)=>Array.from(el.getElementsByTagNameNS('*',name));

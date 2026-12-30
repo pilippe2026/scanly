@@ -1,5 +1,5 @@
 /* =====================================================================
-   LibraID V4.67 – UN PRIX POUR CHAQUE LIVRE
+   LibraID V4.69 – UN PRIX POUR CHAQUE LIVRE
    Constat (utilisateur) : « il me manque beaucoup de valorisation de livres ».
    Causes :
    1. les notices de la BnF portent souvent le prix de vente (zone 010 $d, « 13.00 EUR », « 79 F ») : LibraID ne le lisait pas ;
@@ -92,7 +92,7 @@ async function run467() {
         n += ok.length; PRIX467.found += ok.length; ok.forEach(b => { if (ficheShows79(b)) syncForm80(b); }); }
       await sleep(3000);
     }
-  } catch (e) { console.warn('LibraID 4.67 prix', e); }   // panne ou refus : rien n'est noté, reprise au prochain passage
+  } catch (e) { console.warn('LibraID 4.69 prix', e); }   // panne ou refus : rien n'est noté, reprise au prochain passage
   finally { PRIX467.busy = false; if (n) { try { renderCat(); renderList(); renderDash(); } catch (e) {} } noter461(); }
 }
 PRIX467.schedule = (ms = 30000) => { clearTimeout(PRIX467.timer); if (!navigator.webdriver) PRIX467.timer = setTimeout(run467, ms); };
@@ -102,7 +102,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 { const s = document.createElement('style'); s.id = 'css467'; s.textContent = '#drawer .det-top .price{color:var(--gold)}'; document.head.appendChild(s); }   // lisible sur le fond bleu de la fiche
 
 /* ---------- Aide « ? » et visite guidée ---------- */
-if (typeof sujet51 === 'function') sujet51('read', {k467: true, v: ['4.67'], t: 'Un prix pour chaque livre', s: 'Prix de la BnF, sinon une estimation (≈)',
+if (typeof sujet51 === 'function') sujet51('read', {k467: true, v: ['4.69'], t: 'Un prix pour chaque livre', s: 'Prix de la BnF, sinon une estimation (≈)',
   kw: 'prix manquant valeur estimation sans prix bnf franc euro parution serie semblable collection', steps: [
     {x: 'LibraID cherche seul les prix manquants à la Bibliothèque nationale, en arrière-plan et sans IA. C’est le prix à la parution ; un ancien prix en francs est converti en euros.', prep: () => view51('dash'), sel: ['#dVal366', '#v-dash']},
     {x: 'Pas de prix trouvé ? LibraID l’estime d’après les livres de la même série, puis vos livres semblables, sinon le prix courant pour ce type de livre. Le signe ≈ marque une estimation.', prep: () => view51('list'), sel: ['#tlist', '#v-list']},

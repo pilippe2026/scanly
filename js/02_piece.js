@@ -532,15 +532,16 @@ $('#unit').addEventListener('mousedown', e => { if (e.button !== 0) return; cons
 window.addEventListener('mousemove', e => {
   if (!drag) return;
   if (!drag.on) { if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 7) return; startDrag(); }
-  const g = $('#dragGhost'); if (g) { g.style.left = (e.clientX - 15) + 'px'; g.style.top = (e.clientY - 75) + 'px'; }
+  const g = $('#dragGhost'); if (g) { g.style.left = (e.clientX - g.offsetWidth / 2) + 'px'; g.style.top = (e.clientY - g.offsetHeight / 2) + 'px'; }
   updateDrop(e.clientX, e.clientY);
 });
 window.addEventListener('mouseup', async () => { if (!drag) return; const d = drag; drag = null; if (!d.on) return; justDragged = true; setTimeout(() => justDragged = false, 80); await endDrag(d); });
 function startDrag() {
   drag.on = true; const b = books.find(x => x.id === drag.id), col = colOf(b);
   const g = document.createElement('div'); g.id = 'dragGhost'; g.style.background = col; g.style.color = txtCol(col);
-  if (b.spineImg && CAM.photo) g.style.backgroundImage = `url('${spineURL(b)}')`; else g.textContent = b.series && b.volume ? b.series + ' ' + b.volume : dispTitle(b);
-  document.body.appendChild(g);
+  if (b.spineImg && CAM.photo) { g.style.background = `url('${spineURL(b)}') center/100% 100% no-repeat,${col}`; g.classList.add('photo468'); } else g.textContent = b.series && b.volume ? b.series + ' ' + b.volume : dispTitle(b);
+  { const r = drag.el.querySelector('.fr').getBoundingClientRect(), D = bookDims(b), h = clamp(plat466(b) ? r.width : r.height, 70, 320); g.style.height = h + 'px'; g.style.width = clamp(h * D.w / D.h, 12, 200) + 'px'; }   // V4.68 : le livre tenu a la taille du livre affiché
+  g.classList.toggle('couche468', plat466(b)); document.body.appendChild(g);
   drag.el.classList.add('lifted'); $('#unit').classList.add('dragging'); document.body.classList.add('dnd'); $('#tip').style.display = 'none'; document.body.style.cursor = 'grabbing';
 }
 document.addEventListener('click', e => {
@@ -585,10 +586,10 @@ function updateDrop(x, y) {
   const t = dropTarget(x, y); drag.t = t; if (!t) return;
   if (t.kind === 'case') { t.el.classList.add('dropok'); return; }
   t.el.classList.add('over');
-  const sl = rowSlots(t.caseId, t.row, drag.id), i = sl.reduce((n, s, j) => s.r.left + s.r.width / 2 < x ? j + 1 : n, 0); t.index = i;
-  const zr = t.el.getBoundingClientRect(), ref = sl[Math.min(i, sl.length - 1)]?.r;
-  const mx = sl.length ? (i < sl.length ? sl[i].r.left - 3 : sl[sl.length - 1].r.right + 1) : zr.left + 20;
-  Object.assign(m.style, {display: 'block', left: mx + 'px', top: (ref ? ref.top : zr.top + 10) + 'px', height: (ref ? ref.height : Math.max(40, zr.height - 30)) + 'px'});
+  const b = books.find(z => z.id === drag.id); if (!b) return;
+  const p = depot468(rowSlots(t.caseId, t.row, drag.id), x, y, b, t.el.getBoundingClientRect()); t.index = p.index; t.pose = p.pose;   // V4.68 : debout ou couché selon l'endroit visé
+  $('#dragGhost')?.classList.toggle('couche468', !!p.pose);
+  m.style.display = 'block'; for (const k in p.m) m.style[k] = p.m[k] + 'px';
 }
 async function endDrag(d) {
   $('#dragGhost')?.remove(); $('#dropMark').style.display = 'none'; $('#unit').classList.remove('dragging'); document.body.classList.remove('dnd'); document.body.style.cursor = '';
@@ -605,9 +606,9 @@ async function endDrag(d) {
   const order = rowSlots(t.caseId, t.row, d.id).map(s => books.find(z => z.id === s.id)).filter(Boolean);
   order.splice(Math.min(t.index ?? order.length, order.length), 0, b);
   pushUndo(`Déplacement de « ${dispTitle(b)} »`);
-  b.caseId = newCase_; b.row = t.row; order.forEach((z, i) => z.position = i + 1);
+  b.caseId = newCase_; b.row = t.row; order.forEach((z, i) => z.position = i + 1); const p468 = pose468(b, t.pose);
   await DB.putMany('books', order); animateRender(renderAll);
-  showUndo(`« ${dispTitle(b)} » déplacé`);
+  showUndo(p468 === 'couché' ? `« ${dispTitle(b)} » déplacé et couché` : p468 ? `« ${dispTitle(b)} » déplacé et redressé` : `« ${dispTitle(b)} » déplacé`);
 }
 function animateRender(fn) {
   const old = {}; $$('#unit .book').forEach(el => old[el.dataset.id] = [el.style.left, el.style.top]); fn();
@@ -693,7 +694,7 @@ async function saveFile(name, content, mime, ext, desc) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); return name;
 }
 /* V3.69 : valeur d'un livre possédé = prix payé, sinon prix indiqué / public / estimé (inventaire : js/119_v369.js) */
-const valOf366 = b => b.wish || b.lib338 ? 0 : Number(b.paid366) > 0 ? Number(b.paid366) : prix467(b).v || 0;   // V4.67 : à défaut de prix, une estimation (js/162_v467.js)
+const valOf366 = b => b.wish || b.lib338 ? 0 : Number(b.paid366) > 0 ? Number(b.paid366) : prix467(b).v || 0;   // V4.69 : à défaut de prix, une estimation (js/163_v469.js)
 
 /* =====================================================================
    CATALOGUE & LISTE

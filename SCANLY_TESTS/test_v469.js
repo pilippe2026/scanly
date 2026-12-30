@@ -1,4 +1,4 @@
-// V4.67 : un prix pour chaque livre. Prix des notices BnF (fausse BnF, notices recopiées des vraies), anciens ISBN, francs, coffret, estimation, valeur totale.
+// V4.69 : un prix pour chaque livre. Prix des notices BnF (fausse BnF, notices recopiées des vraies), anciens ISBN, francs, coffret, estimation, valeur totale.
 const {start,check,failures}=require('./harness');const APP=process.argv[2],OUT=process.env.PHOTO||'';
 const F=(t,o)=>`<mxc:datafield tag="${t}" ind1=" " ind2=" ">${o.map(([c,v])=>`<mxc:subfield code="${c}">${v}</mxc:subfield>`).join('')}</mxc:datafield>`;
 const N=[ // [ark, 010…, titre, année]

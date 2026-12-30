@@ -33,7 +33,7 @@ async function run(name,opt,lang){
   return {n4:f(4).length,p4:f(4)[0].paid366,d4:f(4)[0].bought366===today(),o,sameCase:f(6)[0].caseId===cases[0].id,des:books.find(b=>b.title==='Désiré').wish,wish:books.filter(b=>b.wish).length,left:localStorage.getItem('scanly_shop366'),pos:new Set(books.filter(b=>b.series==='Astro').map(b=>b.position)).size};});
  check(B.n4===1&&B.p4===7.5&&B.d4,'tome 4 acheté : prix payé et date',JSON.stringify(B));check(B.o==='1,2,3,4,5,6,8'&&B.sameCase&&B.pos===7,'tomes rangés dans l’ordre de la série',B.o);
  check(B.des===false&&B.wish===0&&!B.left,'souhait devenu livre, coches vidées');
- // 3. valeur : 7,5 payé + 5×10 public + 20 estimé par l'IA + 50 estimés faute de prix (V4.67) (numérique et médiathèque exclus)
+ // 3. valeur : 7,5 payé + 5×10 public + 20 estimé par l'IA + 50 estimés faute de prix (V4.69) (numérique et médiathèque exclus)
  const V=await ev(()=>{const r=value366();return {t:r.total,p:r.nPaid,pub:r.nPub,e:r.nEst,n:r.none,num:r.num};});
  check(V.t===127.5&&V.p===1&&V.pub===5&&V.e===4&&V.n===0&&V.num===1,'valeur de la collection',JSON.stringify(V));
  await ev(()=>setView('dash'));await w(400);check(await ev(()=>/127,50/.test(document.querySelector('#dVal366').textContent)),'carte du tableau de bord');

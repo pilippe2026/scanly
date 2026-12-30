@@ -1,4 +1,4 @@
-LibraID V4.67 – Un prix pour chaque livre
+LibraID V4.69 – Un prix pour chaque livre
 
 - Prix manquants : LibraID les cherche seul à la Bibliothèque nationale (BnF), en arrière-plan, gratuitement et sans IA. C'est le prix à la parution.
 - Anciens prix en francs (à partir de 1990) : convertis en euros. Ouvrage en plusieurs volumes vendu en coffret : prix partagé entre les volumes.
