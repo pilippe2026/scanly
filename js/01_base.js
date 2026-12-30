@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '4.68';
+const VERSION = '4.69';
 /* V3.61 : journal des erreurs, gardé sur cet appareil seulement (jamais envoyé ni synchronisé), lu dans Paramètres › Aide et à propos
    (js/112_v361.js). Placé ici pour noter aussi les erreurs du démarrage. Les clés et jetons sont masqués avant d'être écrits. */
 const LOG361 = {KEY: 'scanly_journal361', MAX: 60, list: null, busy: false,
@@ -187,7 +187,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const hash = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
 const isHex = c => /^#[0-9a-f]{6}$/i.test(c || '');
-const eur = (p, src) => p == null || p === '' || isNaN(p) ? '' : (src === 'Estimation IA' ? '≈ ' : '') + Number(p).toLocaleString('fr-FR', {style: 'currency', currency: 'EUR'});
+const eur = (p, src) => p == null || p === '' || isNaN(p) ? '' : (/^Estimation/.test(src || '') ? '≈ ' : '') + Number(p).toLocaleString('fr-FR', {style: 'currency', currency: 'EUR'});
 const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
 const addDays = (d, n) => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
 const fmtD = d => d ? new Date(d + (d.length === 10 ? 'T12:00:00' : '')).toLocaleDateString('fr-FR') : '';

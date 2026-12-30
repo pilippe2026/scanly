@@ -180,7 +180,7 @@ function fields79(P, t) {
 function applyTo79(b, F) {   // F = fields79 ; renvoie les libellés remplis
   const done = [];
   for (const [k, v] of Object.entries(F.f)) {
-    if (k === 'price') { if (b.price == null || b.price === '' || /IA|Google/.test(b.priceSource || '')) { if (b.price !== v) done.push('prix'); b.price = v; b.priceSource = 'Prix imprimé'; } continue; }
+    if (k === 'price') { if (b.price == null || b.price === '' || /IA|Google|BnF/.test(b.priceSource || '')) { if (b.price !== v) done.push('prix'); b.price = v; b.priceSource = 'Prix imprimé'; } continue; }
     if (k === 'type') { if (!b.type || b.type === 'Autre') { b.type = v; done.push('type'); } continue; }
     if (b[k] == null || b[k] === '') { b[k] = v; done.push(META_FIELDS[k] || k); }
   }

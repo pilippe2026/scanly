@@ -20,6 +20,9 @@ async function request(url,kind='json',options={}){
 const clean=s=>String(s||'').replace(/[^0-9X]/gi,'').toUpperCase();
 function validISBN(s){s=clean(s);if(s.length===13){let n=0;for(let i=0;i<13;i++)n+=Number(s[i])*(i%2?3:1);return /^\d{13}$/.test(s)&&n%10===0;}if(s.length===10){let n=0;for(let i=0;i<10;i++)n+=(s[i]==='X'?10:Number(s[i]))*(10-i);return /^\d{9}[\dX]$/.test(s)&&n%11===0;}return false;}
 function isbn13(s){s=clean(s);if(s.length===10&&validISBN(s)){const a='978'+s.slice(0,9);let n=0;for(let i=0;i<12;i++)n+=Number(a[i])*(i%2?3:1);return a+((10-n%10)%10);}return s;}
+/* V4.69 : la BnF classe les livres d'avant 2007 sous leur ISBN à 10 chiffres : on demande toujours les deux formes */
+function isbn10(s){s=isbn13(s);if(!/^978\d{10}$/.test(s))return '';const a=s.slice(3,12);let n=0;for(let i=0;i<9;i++)n+=Number(a[i])*(10-i);const c=(11-n%11)%11;return a+(c===10?'X':c);}
+const formes=s=>[...new Set([isbn13(s),isbn10(s)])].filter(Boolean);
 const children=(el,name)=>Array.from(el.getElementsByTagNameNS('*',name));
 function parseXML(text){const xml=new DOMParser().parseFromString(text,'application/xml');if(xml.getElementsByTagName('parsererror').length)throw new Error('Réponse XML BnF invalide');if(children(xml,'diagnostic').length)throw new Error('Requête BnF refusée');
  const records=children(xml,'record').filter(r=>r.hasAttribute('format')||children(r,'datafield').length>0&&!children(r,'recordData').length);
@@ -30,11 +33,11 @@ function parseXML(text){const xml=new DOMParser().parseFromString(text,'applicat
  const identifier=r.getAttribute('id')||children(r,'controlfield').filter(f=>f.getAttribute('tag')==='003').map(f=>f.textContent).join('');let url='';const m=identifier.match(/ark:\/12148\/cb[\w]+/);if(m)url='https://catalogue.bnf.fr/'+m[0];
  return {title,subtitle,author:names.join(', '),publisher:get('210','c').concat(get('214','c'))[0]||'',year:year?+year[0]:null,pages:pages?+pages[1]:null,isbn:ids.find(s=>s.length===13)||ids[0]||'',isbns:ids,url,source:'BnF'};}).filter(r=>r.title);
 }
-function queryURL(b){const q=s=>String(s||'').replace(/["\\]/g,' ').replace(/\s+/g,' ').trim().slice(0,180);const isbn=clean(b.isbn);let query;if(validISBN(isbn))query='bib.isbn all "'+isbn+'"';else{query='bib.title all "'+q(b.title)+'"';if(b.author)query+=' and bib.author all "'+q(b.author.split(',')[0])+'"';}return 'https://catalogue.bnf.fr/api/SRU?'+new URLSearchParams({version:'1.2',operation:'searchRetrieve',query,recordSchema:'unimarcXchange',maximumRecords:'5'});}
+function queryURL(b){const q=s=>String(s||'').replace(/["\\]/g,' ').replace(/\s+/g,' ').trim().slice(0,180);const isbn=clean(b.isbn);let query;if(validISBN(isbn))query='bib.isbn any "'+formes(isbn).join(' ')+'"';else{query='bib.title all "'+q(b.title)+'"';if(b.author)query+=' and bib.author all "'+q(b.author.split(',')[0])+'"';}return 'https://catalogue.bnf.fr/api/SRU?'+new URLSearchParams({version:'1.2',operation:'searchRetrieve',query,recordSchema:'unimarcXchange',maximumRecords:'5'});}
 async function lookup(b,options={}){if(!validISBN(b.isbn)&&!String(b.title||'').trim())return [];return parseXML(await request(queryURL(b),'text',options));}
 function exact(b,r){return validISBN(b.isbn)&&r.isbns.some(i=>isbn13(i)===isbn13(b.isbn));}
 function fill(b,r){const changed=[];for(const k of ['title','author','publisher','year','pages','isbn'])if((b[k]==null||b[k]==='')&&r[k]){b[k]=r[k];changed.push(k);}if(changed.length){b.bnfRef={url:r.url,checkedAt:new Date().toISOString(),isbn:r.isbn,fields:changed};if(b.title)b.unknown=false;}return changed;}
 async function supplement(b){if(localStorage.getItem('scanly_bnf_auto')==='0'||!validISBN(b.isbn)||b.author&&b.publisher&&b.year&&b.pages)return [];
  try{const rows=await lookup(b),r=rows.find(r=>exact(b,r));return r?fill(b,r):[];}catch(e){console.warn('LibraID BnF:',e.message);return [];}}
-window.SCANLY_SOURCES={request,lookup,exact,fill,supplement,parseXML,queryURL,validISBN,isbn13,clear:()=>{cache={};failures.clear();localStorage.removeItem(KEY);}};
+window.SCANLY_SOURCES={request,lookup,exact,fill,supplement,parseXML,queryURL,validISBN,isbn13,formes,clear:()=>{cache={};failures.clear();localStorage.removeItem(KEY);}};
 })();

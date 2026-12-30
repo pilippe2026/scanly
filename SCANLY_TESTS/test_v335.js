@@ -30,7 +30,7 @@ const {start,check,failures}=require('./harness');const APP=process.argv[2],OUT=
   // 3. Liste en tableau
   await page.evaluate(()=>setView('list'));await w(400);
   const t=await page.evaluate(()=>{const t=$('#tlist');if(t.classList.contains('cards325'))return {cards:true};const th=[...t.querySelectorAll('th')].filter(e=>getComputedStyle(e).display!=='none').map(e=>e.textContent);return {th};});
-  if(!t.cards){check(!t.th.includes('Genre')&&!t.th.includes('Éditeur')&&!t.th.includes('Prix')&&!t.th.includes('Série')&&t.th.includes('Titre')&&t.th.includes('Auteur'),'colonnes vides masquées',t.th.join('|'));
+  if(!t.cards){check(!t.th.includes('Genre')&&!t.th.includes('Éditeur')&&t.th.includes('Prix')&&!t.th.includes('Série')&&t.th.includes('Titre')&&t.th.includes('Auteur'),'colonnes vides masquées, prix toujours affiché (V4.69)',t.th.join('|'));
    await page.evaluate(async()=>{const b=books[0];b.genre='Policier';await saveBook(b);renderAll();});await w(300);
    check(await page.evaluate(()=>[...$$('#tlist th')].some(e=>e.textContent==='Genre'&&getComputedStyle(e).display!=='none')),'la colonne Genre revient dès qu’un livre a un genre différent de son type');
    if(OUT)await page.screenshot({path:OUT+'_'+name+'_liste.png'});}

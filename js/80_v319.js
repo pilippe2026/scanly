@@ -161,6 +161,7 @@ async function run319() {
       } else if (navigator.onLine !== false && !(ISBN319.last && ISBN319.last.err)) setFail319(b.id, Date.now());
       await sleep(2500);
     }
+    if (ISBN319.found) PRIX467.schedule(10000);   // V4.69
     if (ISBN319.found && typeof DOS300 !== 'undefined' && DOS300.schedule) DOS300.schedule(15000);
   } catch (e) { console.warn('LibraID V3.19 ISBN', e); }
   finally { ISBN319.busy = false; noter461(); }

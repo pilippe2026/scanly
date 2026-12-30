@@ -51,7 +51,7 @@ async function seed(page,n=6,price=0){await page.evaluate(async([n,price])=>{con
   // 5. tableau de bord
   await page.evaluate(()=>{if(typeof setView==='function')setView('dash');else $('#viewSeg [data-v="dash"]')?.click();});await page.waitForTimeout(900);
   const D=await page.evaluate(()=>{const st=[...document.querySelectorAll('#v-dash .stat')].map(s=>s.getBoundingClientRect());return {val:/valeur estimée/.test($('#v-dash .stats').innerText),w:[...new Set(st.map(r=>Math.round(r.width)))],h:[...new Set(st.map(r=>Math.round(r.height)))]};});
-  check(!D.val,'aucun prix connu : pas de tuile « valeur estimée »');
+  check(D.val,'aucun prix connu : valeur estimée quand même (V4.69)');
   check(D.w.length===1,'tuiles du tableau de bord de même largeur',D.w.join(','));
   await page.evaluate(async()=>{books.forEach(b=>b.price=12);renderDash();});
   check(await page.evaluate(()=>/valeur estimée/.test($('#v-dash .stats').innerText)),'avec des prix : tuile « valeur estimée » affichée');
