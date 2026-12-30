@@ -274,7 +274,7 @@ IA.ask = async function (task, req = {}) {
   if (!IA.ready()) throw IA.noKey();
   const k = task + '|' + hash328(req.parts, (req.json ? 'j' : '') + (req.web ? 'w' : '') + (req.sys || '') + JSON.stringify(req.history || []).length);
   if (IA.flight.has(k)) return IA.flight.get(k);                       // même question déjà en cours : une seule requête
-  const p = (async () => { const h = typeof act332 === 'function' ? act332(IA.label(task), {bg: !!(IA.TASKS[task] || IA.TASKS.autre)[1]}) : null;   /* IA.bg : jugé par act332 (V4.34) */   // V3.32 : visible le temps de la réponse
+  const p = (async () => { const h = typeof act332 === 'function' && !(req.vite && req.vite.texte) ? act332(IA.label(task), {bg: !!(IA.TASKS[task] || IA.TASKS.autre)[1]}) : null;   /* IA.bg : jugé par act332 (V4.34) */   // V3.32 : visible le temps de la réponse
     try { return await (req.vite ? IA.vite(task, req) : IA.run(task, req)); } finally { IA.flight.delete(k); if (h) h.end(); } })();
   IA.flight.set(k, p); return p;
 };
@@ -314,6 +314,7 @@ IA.course = async function (task, req) {
   } finally { if (user) IA.presse--; }
 };
 IA.vite = async function (task, req) {
+  if (req.vite.texte) return IA.parle(task, req);
   if (req.vite.course && IA.provider() === 'gemini') return IA.course(task, req);
   await IA.gate(task);
   const V = req.vite, eco = IA.second(task), user = !IA.isBg(task), t0 = Date.now(); IA.pin();
@@ -337,6 +338,33 @@ IA.vite = async function (task, req) {
       go({lent: () => { enPanne = true; if (sur) end(ok, best.o); else relais(); }}, true);
     });
   } finally { if (user) IA.presse--; }
+};
+/* V4.73 : réponse écrite, montrée au fil de l'eau (assistant). req.vite = {texte(t), signal, relais, silence, fin}. Un modèle part ; muet « relais » ms
+   ou refusé, le suivant part à côté. Le premier qui écrit garde la parole, les autres s'arrêtent ; s'il se fige « silence » ms ou se coupe, le suivant reprend.
+   Rend {txt, part} ; part = réponse incomplète (arrêtée, ou plus aucun modèle). Formule gratuite : le modèle léger d'abord (le principal y met 20 à 120 s). */
+IA.parle = async function (task, req) {
+  await IA.gate(task); IA.pin();
+  const V = req.vite, gem = IA.provider() === 'gemini', f = gem ? IA.file(task) : [IA.mainModel()], m0 = IA.mainModel(), t0 = Date.now(),
+    L = (!IA.gratuit() && f.includes(m0) ? [m0, ...f.filter(m => m !== m0)] : f).slice(0, 4);
+  IA.presse++;
+  try {
+    return await new Promise((ok, ko) => {
+      let act = 0, i = 0, parle = 0, best = '', err = null, fini = false, T = 0, F = 0;
+      const end = (g, v) => { if (fini) return; fini = true; clearTimeout(T); clearTimeout(F); g(v); };
+      const stop = () => best ? end(ok, {txt: best, part: true}) : end(ko, err || new Error(T28('L\'IA met trop de temps à répondre')));
+      const dit = (id, t) => { if (fini || !t || (parle ? parle !== id : t.length <= best.length)) return; parle = id; if (t === best) return; best = t; clearTimeout(T); T = setTimeout(() => { parle = 0; go(); }, V.silence); V.texte(t); };
+      const go = () => {
+        clearTimeout(T); if (fini) return; if (i >= L.length) { if (!act) stop(); return; }
+        const m = L[i++], id = i; let vu = false; const suite = () => { if (vu || fini || (parle && parle !== id)) return; vu = true; if (parle === id) parle = 0; go(); }; act++;
+        T = setTimeout(() => { if (m === m0) IA.lentAt = Date.now(); suite(); }, m === m0 && Date.now() - IA.lentAt < 3e5 ? 0 : V.relais);
+        IA.run(task, {...req, model: m, ...(!gem || fam328(m) === 'eco' ? {think: 'off', eco: true} : {}), garde: true, lent: suite, flux: t => dit(id, t), mort: () => fini || (parle && parle !== id), limit: Math.max(1000, V.fin - (Date.now() - t0))})
+          .then(t => { act--; if (!parle || parle === id) end(ok, {txt: t}); }, e => { act--; if (fini || (parle && parle !== id)) return; if (!err || /quota/i.test(err.message)) err = e; const suivant = !vu || parle === id || !act; vu = true; if (parle === id) parle = 0; if (suivant) go(); });
+      };
+      F = setTimeout(stop, V.fin);
+      if (V.signal) { if (V.signal.aborted) return stop(); V.signal.addEventListener('abort', stop); }
+      go();
+    });
+  } finally { IA.presse--; }
 };
 const user460 = t => !IA.isBg(t);
 IA.presse = 0;   // lectures demandées par l'utilisateur en cours : le fond attend (même quota par minute)
