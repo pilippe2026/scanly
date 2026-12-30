@@ -1,0 +1,6 @@
+LibraID V4.68 – Un livre se redresse ou se couche là où vous le déposez
+
+- Glissez un livre couché entre deux livres debout : il se met debout.
+- Glissez un livre debout au-dessus d'une rangée, ou sur une pile : il se couche, à l'endroit visé.
+- Avant de lâcher, le repère doré et le livre tenu montrent le résultat.
+- La flèche ↶ remet le livre à sa place et dans sa position d'avant.
