@@ -29,8 +29,8 @@ function sameCovers308() {
 /* autres tomes qui portent la même couverture que b */
 function sameCoverOthers308(b) {
   if (!b || !b.series || !b.volume || !hasImg360(b, 'cover')) return [];
-  const L = sameCovers308().get(ckey(imgKey360(b, 'cover'))) || [], me = norm(b.series) + '#' + b.volume;
-  return L.filter(o => o.id !== b.id && norm(o.series) + '#' + o.volume !== me);
+  const L = sameCovers308().get(ckey(imgKey360(b, 'cover'))) || [];
+  return L.filter(o => o.id !== b.id && (norm(o.series) !== norm(b.series) || frere470(o, b)));
 }
 { const before308 = reviewReasons18;
   reviewReasons18 = function (b) {

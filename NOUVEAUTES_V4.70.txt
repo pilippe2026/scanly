@@ -1,0 +1,7 @@
+LibraID V4.70 – Chaque tome garde son titre, son numéro et sa couverture
+
+- Séries à plusieurs cycles (« La Guerre des Clans »…) : chaque cycle a son tome 1, 2, 3. LibraID confondait ces tomes. Il compare maintenant le titre du tome, pas seulement son numéro, avant d'accepter une fiche, un ISBN ou une couverture.
+- Photo d'étagère : quand des tomes d'une même série sont côte à côte, chaque tranche est lue pour elle-même. Un doute est signalé dans « À vérifier ».
+- « Couverture incorrecte ? » : chaque proposition porte son titre, son éditeur et sa source.
+- Onglet Séries : « Vérifier cette série » montre la tranche et la couverture de chaque livre côte à côte, et recherche les bonnes couvertures, sans IA.
+- Onglet Séries : deux tomes de même numéro sont tous les deux affichés.

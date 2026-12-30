@@ -280,7 +280,7 @@ async function addDetected() {
     if (!await ask312(msg)) return; }
   let dest = $('#rCase').value; if (dest === '__new') dest = (await newCase($('#rNew').value || 'Nouveau meuble', maxRow)).id;
   const kc = cases.find(c => c.id === dest); if (kc && (kc.rows || 3) < maxRow) { kc.rows = maxRow; await DB.put('cases', kc); }
-  for (const d of sel.filter(d => d.title)) { const w = books.find(x => x.wish && keyOf(x) === keyOf(d)) || books.find(x => x.wish && x.series && d.series && norm(x.series) === norm(d.series) && x.volume === d.volume);
+  for (const d of sel.filter(d => d.title)) { const w = books.find(x => x.wish && keyOf(x) === keyOf(d)) || books.find(x => x.wish && x.series && d.series && norm(x.series) === norm(d.series) && x.volume === d.volume && !autre470(x, d));
     if (w) { await DB.del('books', w.id); books = books.filter(x => x.id !== w.id); } }
   const imp = {id: 'imp_' + uid(), date: new Date().toISOString(), caseId: dest, count: sel.length, photos: [], hd: []}, piOf = {};
   for (const si of [...new Set(sel.map(d => d._shot))].filter(v => shots[v])) { const im = await srcToImg(shots[si]); piOf[si] = imp.hd.length; imp.photos.push(resize(im, 900, .6)); imp.hd.push(resize(im, 2200, .85)); }

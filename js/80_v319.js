@@ -32,7 +32,7 @@ const ISBN319 = {on: () => localStorage.getItem('scanly_isbn319on') !== '0', FAI
 const num319 = v => { if (v == null || v === '') return null; if (typeof v === 'number') return v; const m = /(\d+)/.exec(String(v)); return m ? +m[1] : null; };
 const valid319 = b => SCANLY_SOURCES.validISBN(String(b && b.isbn || '').replace(/[^0-9X]/gi, ''));
 function base319(b) {
-  const t = String(b.series || b.title || '').replace(/[,;:.\-–—(]*\s*\b(tome|temps|t\.?|vol\.?|volume|livre|épisode|episode|partie|cycle)\s*\d+\b.*$/i, '').replace(/\s+\d+\s*$/, '').trim();
+  const t = String(b.series || b.title || '').replace(/[,;:.\-–—(]*\s*\b(tome|temps|t\.?|vol\.?|volume|livre|épisode|episode|partie|cycle)\s*(?:\d+|[ivx]+)\b.*$/i, '').replace(/\s+\d+\s*$/, '').trim();
   return t || String(b.title || '').trim();
 }
 function vol319(b) { const v = num319(b.volume); if (v != null) return v; const m = /\b(?:tome|temps|t\.?|vol\.?|volume|livre)\s*(\d+)\b/i.exec(b.title || ''); return m ? +m[1] : null; }
@@ -65,7 +65,7 @@ function own320(b) {
   let t = String(b.title || '');
   const ser = String(b.series || '').trim();
   if (ser) t = t.replace(new RegExp('^\\s*' + ser.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i'), ' ');
-  t = t.replace(/\b(tome|temps|t\.?|vol\.?|volume|livre|épisode|episode|partie|cycle|n°)\s*\d+\b/gi, ' ').replace(/^[\s,;:.\-–—#]+|[\s,;:.\-–—#]+$/g, '');
+  t = t.replace(/\b(tome|temps|t\.?|vol\.?|volume|livre|épisode|episode|partie|cycle|n°)\s*(?:\d+|[ivx]+)\b/gi, ' ').replace(/^[\s,;:.\-–—#]+|[\s,;:.\-–—#]+$/g, '');
   const parts = t.split(/\s+[—–\/]\s+|\s+-\s+|\s*\/\s*/).map(x => x.trim()).filter(x => norm(x).replace(/\s/g, '').length > 2);
   if (parts.length === 1 && (norm(parts[0]) === norm(ser) || norm(parts[0]) === norm(base319(b)))) return [];
   return parts;
@@ -97,8 +97,9 @@ async function isbn319(b) {
     return hit;
   }
   if (vol != null) {
-    hit = L.find(r => r.ser.some(s => (norm(s.name).includes(nb) || nb.includes(norm(s.name))) && s.vol === vol))
-      || L.find(r => (norm(r.title).includes(nb)) && num319(r.part) === vol);
+    const un = M => new Set(M.map(r => norm(r.title))).size === 1 ? M[0] : null;   // V4.70 : deux titres pour le même numéro (cycles) : on ne choisit pas au hasard
+    const M = L.filter(r => r.ser.some(s => (norm(s.name).includes(nb) || nb.includes(norm(s.name))) && s.vol === vol));
+    hit = M.length ? un(M) : un(L.filter(r => (norm(r.title).includes(nb)) && num319(r.part) === vol));
   } else {
     const M = L.filter(r => sim(r.title, base) >= .8 || norm(r.title) === nb);
     if (M.length === 1) hit = M[0];
