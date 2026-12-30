@@ -247,10 +247,10 @@ function openWishShare27(kind) {
 }
 
 /* ---------- 4. Valeur de la collection et assurance ---------- */
-const src366 = b => b.paid366 > 0 ? 'Prix payé' : !valOf366(b) ? '' : b.priceSource === 'Estimation IA' ? 'Estimation' : b.priceSource === 'Manuel' ? 'Prix indiqué' : 'Prix public';
+const src366 = b => b.paid366 > 0 ? 'Prix payé' : !valOf366(b) ? '' : estime467(b) ? 'Estimation' : b.priceSource === 'Manuel' ? 'Prix indiqué' : 'Prix public';
 function value366() {
   const own = books.filter(b => !b.wish && !b.lib338), L = own.filter(b => b.format323 !== 'numerique'), r = {L, num: own.length - L.length, total: 0, paid: 0, nPaid: 0, pub: 0, nPub: 0, est: 0, nEst: 0, none: 0};
-  L.forEach(b => { const v = valOf366(b); r.total += v; if (b.paid366 > 0) { r.paid += v; r.nPaid++; } else if (!v) r.none++; else if (b.priceSource === 'Estimation IA') { r.est += v; r.nEst++; } else { r.pub += v; r.nPub++; } });
+  L.forEach(b => { const v = valOf366(b); r.total += v; if (b.paid366 > 0) { r.paid += v; r.nPaid++; } else if (!v) r.none++; else if (estime467(b)) { r.est += v; r.nEst++; } else { r.pub += v; r.nPub++; } });
   return r;
 }
 function sums366(L, f) { const m = {}; L.forEach(b => { const v = valOf366(b), k = f(b); if (v) m[k] = (m[k] || 0) + v; }); return Object.entries(m).map(([l, v]) => ({l, v: Math.round(v)})).filter(o => o.v).sort((a, b) => b.v - a.v); }

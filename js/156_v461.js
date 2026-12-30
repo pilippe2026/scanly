@@ -22,7 +22,7 @@ function partage461() {
   const now = Date.now(), ids = new Set(books.map(b => b.id));
   const garde = (o, ttl) => Object.fromEntries(Object.keys(o).filter(k => ids.has(k) && now - o[k] < ttl).sort().map(k => [k, o[k]]));
   const T = lire461('scanly_tomes328', {});
-  return {dos: garde(cfg.key ? fails300() : lire461('scanly_dos461', {}), RECH461.DOS), isbn: garde(fails319(), RECH461.ISBN),
+  return {dos: garde(cfg.key ? fails300() : lire461('scanly_dos461', {}), RECH461.DOS), isbn: garde(fails319(), RECH461.ISBN), prix: garde(lire461(PRIX467.FAIL, {}), PRIX467.RETRY),
     tomes: Object.fromEntries(Object.keys(T).filter(k => T[k] && now - T[k].t < RECH461.TOMES).sort().map(k => [k, T[k]])),
     parus: {t: +localStorage.getItem('scanly_release_last27') || 0, L: releases27().map(({seen, ...r}) => r)}};   // « vu » reste propre à chaque appareil
 }
@@ -32,15 +32,15 @@ function parus461(a, b) {   // deux listes de parutions : le tome le plus récen
 }
 function union461(a, b) {
   if (!a || !b) return a || b; const o = {};
-  for (const k of ['dos', 'isbn']) { o[k] = {...(a[k] || {})}; for (const [i, t] of Object.entries(b[k] || {})) if (!(o[k][i] >= t)) o[k][i] = t; }
+  for (const k of ['dos', 'isbn', 'prix']) { o[k] = {...(a[k] || {})}; for (const [i, t] of Object.entries(b[k] || {})) if (!(o[k][i] >= t)) o[k][i] = t; }
   o.tomes = {...(a.tomes || {})}; for (const [i, x] of Object.entries(b.tomes || {})) if (x && !(o.tomes[i] && o.tomes[i].t >= x.t)) o.tomes[i] = x;
   const p = a.parus || {}, q = b.parus || {}; o.parus = {t: Math.max(+p.t || 0, +q.t || 0), L: parus461(p.L, q.L)};
   return o;
 }
 function recevoir461(r) {
   if (!r || typeof r !== 'object') return; const max = Date.now() + 864e5, vrai = o => Object.fromEntries(Object.entries(o || {}).filter(([, t]) => Number.isFinite(+t) && +t < max));   // horloge déréglée d'un autre appareil : ignorée
-  const u = union461({dos: fails300(), isbn: fails319(), tomes: lire461('scanly_tomes328', {})}, {dos: vrai(r.dos), isbn: vrai(r.isbn), tomes: Object.fromEntries(Object.entries(r.tomes || {}).filter(([, x]) => x && +x.t < max))});
-  ecrire461('scanly_dos461', vrai(r.dos)); ecrire461(DOS300.FAILKEY, u.dos); ecrire461(ISBN319.FAIL, u.isbn); ecrire461('scanly_tomes328', u.tomes);
+  const u = union461({dos: fails300(), isbn: fails319(), prix: lire461(PRIX467.FAIL, {}), tomes: lire461('scanly_tomes328', {})}, {dos: vrai(r.dos), isbn: vrai(r.isbn), prix: vrai(r.prix), tomes: Object.fromEntries(Object.entries(r.tomes || {}).filter(([, x]) => x && +x.t < max))});
+  ecrire461('scanly_dos461', vrai(r.dos)); ecrire461(DOS300.FAILKEY, u.dos); ecrire461(ISBN319.FAIL, u.isbn); ecrire461(PRIX467.FAIL, u.prix); ecrire461('scanly_tomes328', u.tomes);
   const p = r.parus || {}; if (+p.t < max && +p.t > (+localStorage.getItem('scanly_release_last27') || 0)) localStorage.setItem('scanly_release_last27', String(+p.t));
   if (Array.isArray(p.L) && p.L.length) ecrire461('scanly_releases27', parus461(releases27(), p.L.map(x => ({...x, seen: false}))));   // déjà ici : garde son « vu »
   RECH461.sig = JSON.stringify(partage461());
@@ -62,6 +62,7 @@ function miens461(L) {   // appelé par DB.putMany (js/01_base.js) : livres ajou
   const now = Date.now(), n = L.filter(b => b && now - (+b.addedAt || 0) < 120000); if (!n.length) return;
   const m = lire461(RECH461.MIENS, {}); let neuf = false; n.forEach(b => { if (!m[b.id]) { m[b.id] = +b.addedAt; neuf = true; } }); if (!neuf) return;
   for (const k of Object.keys(m)) if (now - m[k] > RECH461.JOUR) delete m[k]; ecrire461(RECH461.MIENS, m);
+  PRIX467.schedule(20000);   // V4.67 : prix des nouveaux livres
 }
 function pasAutre461(L) {   // retire les livres laissés à l'appareil qui vient de les ajouter
   if (!synchro461()) return L; const m = lire461(RECH461.MIENS, {}), now = Date.now();

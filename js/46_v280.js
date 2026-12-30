@@ -19,7 +19,7 @@
    ===================================================================== */
 'use strict';
 const t80 = s => (typeof T28 === 'function' ? T28(s) : s);
-const RANK80 = {'Estimation IA': 1, 'Google Books': 2, 'Prix éditeur (web)': 3, 'Prix imprimé': 4, 'Manuel': 5};
+const RANK80 = {'Estimation IA': 1, 'Google Books': 2, 'BnF (prix à la parution)': 2, 'Prix éditeur (web)': 3, 'Prix imprimé': 4, 'Manuel': 5};
 function rank80(b) { if (b.price == null || b.price === '') return 0; return RANK80[b.priceSource] || 2; }
 function setPrice80(b, v, src) {   // vrai si le prix a changé
   const n = Number(v); if (!isFinite(n) || n <= 0 || n >= 1000) return false;
@@ -109,7 +109,8 @@ function hero80(b, priceVal, src) {
   const top = $('#dBody .det-top'); if (!top) return;
   const box = top.querySelector('div[style*="flex:1"]') || top.lastElementChild;
   let pr = top.querySelector('.price');
-  const v = priceVal === undefined ? b.price : priceVal, s = src === undefined ? b.priceSource : src;
+  let v = priceVal === undefined ? b.price : priceVal, s = src === undefined ? b.priceSource : src;
+  if (v == null || v === '' || isNaN(v)) ({v, s} = prix467({...b, price: null}));   // V4.67 : estimation
   if (v == null || v === '' || isNaN(v)) { if (pr && pr.parentElement) pr.parentElement.style.display = 'none'; }
   else {
     if (!pr) { const d = document.createElement('div'); d.style.marginTop = '8px'; d.innerHTML = '<span class="price"></span> <span class="hint"></span>'; const a = box && box.querySelector('h2'); const after = a && a.nextElementSibling && a.nextElementSibling.nextElementSibling; if (after) after.after(d); else if (box) box.appendChild(d); pr = d.querySelector('.price'); }
@@ -189,7 +190,7 @@ document.addEventListener('click', e => {
 
 /* ---------- 4. Tous les livres : prix réels et couvertures ---------- */
 const Q80 = {running: false, stop: false};
-function webTodo80() { return books.filter(b => !b.wish && (b.isbn || (b.title && b.author)) && !b.web80 && (b.priceSource === 'Estimation IA' || (!hasImg360(b, 'cover') && !b.coverManual))); }
+function webTodo80() { return books.filter(b => !b.wish && (b.isbn || (b.title && b.author)) && !b.web80 && (rank80(b) < 2 || (!hasImg360(b, 'cover') && !b.coverManual))); }
 async function queue80(L, quiet) {
   if (Q80.running || !L.length) return; Q80.running = true; Q80.stop = false; let k = 0, n = 0;
   const pill = t => { try { bgPill(t); } catch (e) {} };

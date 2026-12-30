@@ -1,0 +1,8 @@
+LibraID V4.67 – Un prix pour chaque livre
+
+- Prix manquants : LibraID les cherche seul à la Bibliothèque nationale (BnF), en arrière-plan, gratuitement et sans IA. C'est le prix à la parution.
+- Anciens prix en francs (à partir de 1990) : convertis en euros. Ouvrage en plusieurs volumes vendu en coffret : prix partagé entre les volumes.
+- Toujours pas de prix ? Une estimation, marquée « ≈ » : même série, puis vos livres semblables, sinon le prix courant du type de livre.
+- Tableau de bord, Liste, fiche et inventaire d'assurance : plus aucun livre sans valeur. Les estimations restent comptées à part.
+- Livres parus avant 2007 : la BnF les classe sous leur ancien ISBN à 10 chiffres. LibraID les y retrouve enfin (auteur, éditeur, année, pages).
+- Un prix saisi, payé, imprimé ou déjà trouvé n'est jamais remplacé.
