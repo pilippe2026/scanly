@@ -88,7 +88,7 @@ function face92(ctx, img, P, proj, n) {
 function poly92(ctx, pts, fill) { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); }
 async function render92(b, opt = {}) {
   const S = opt.size || 1080, cv = document.createElement('canvas'); cv.width = S; cv.height = S; const ctx = cv.getContext('2d');
-  const vrai = partage379();   // V3.79 : sinon couverture et tranche dessinées
+  const vrai = envoi472();   // V4.72 (V3.79 : partage379) : sinon couverture et tranche dessinées
   let cov = vrai && b.cover && !/^§img:/.test(b.cover) ? await loadImg92(b.cover) : null;
   const spSrc = vrai && b.spineImg && !/^§img:/.test(b.spineImg) ? (typeof spineURL === 'function' ? spineURL(b) || b.spineImg : b.spineImg) : '';
   let sp = spSrc ? await loadImg92(spSrc) : null;
@@ -131,9 +131,9 @@ async function render92(b, opt = {}) {
   if (bl === 'taint' || !bl) { cov = /^https?:/.test(b.cover || '') ? null : cov; sp = /^https?:/.test(spSrc) ? null : sp; draw(covI(), spI()); bl = await out(); }   // image Internet sans CORS : couverture dessinée
   if (!bl || bl === 'taint') return null;
   const name = (dispTitle(b) || 'livre').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'livre';
-  return new File([bl], name + '-3d.jpg', {type: 'image/jpeg'});
+  const f = new File([bl], name + '-3d.jpg', {type: 'image/jpeg'}); f.vrai472 = !!cov; return f;   // V4.72 : la vraie couverture est-elle dans l'image ?
 }
-const key92 = b => [partage379(), b.id, b.updatedAt || '', imgKey360(b, 'cover') || '', imgKey360(b, 'spineImg') || '', b.title, b.author].join('|');
+const key92 = b => [envoi472(), b.id, b.updatedAt || '', imgKey360(b, 'cover') || '', imgKey360(b, 'spineImg') || '', b.title, b.author].join('|');
 function image92(b) {
   if (!b) return Promise.resolve(null);
   const k = key92(b), c = R92.cache.get(b.id); if (c && c.key === k) return c.p;
@@ -162,22 +162,25 @@ function confirm92(b, data) {
   openModal(`<div class="dhead"><h3>${esc(t85('Conseiller ce livre'))}</h3><button class="x" data-close>×</button></div><div class="mbody r92c">
     ${data.files ? `<img class="pv92" alt="" src="${URL.createObjectURL(data.files[0])}">` : ''}<p class="hint">${esc(t85('L’image du livre est prête.'))}</p>
     <div class="btns"><button type="button" class="btn p" id="go92">${esc(t85('Envoyer…'))}</button></div></div>`, 'sm');
-  $('#mbox #go92').addEventListener('click', async () => { try { await navigator.share(data); closeModal(); hist92(b, 'share'); } catch (e) { if (e && e.name === 'AbortError') return; closeModal(); fallback92(b, data.text); } });
+  $('#mbox #go92').addEventListener('click', async () => { try { await navigator.share(data); closeModal(); hist92(b, 'share'); } catch (e) { if (e && e.name === 'AbortError') return; closeModal(); fallback92(b, text92(b, {cover: envoi472() && srcOk379(coverUrl85(b))})); } });
 }
 async function quick92(b) {
   if (!b) return;
-  const text = text92(b), vous = !!R92.o.vous, data = {title: subj92(b, vous), text};
-  if (!navigator.share) return fallback92(b, text);
+  /* V4.72 : la vraie couverture n'est pas dans l'image (envoi sans image, site qui refuse la copie) : le message en donne le lien */
+  const lien = () => text92(b, {cover: envoi472() && srcOk379(coverUrl85(b))});
+  let text = text92(b); const vous = !!R92.o.vous, data = {title: subj92(b, vous), text};
+  if (!navigator.share) return fallback92(b, lien());
   let f = null;
   if (R92.img && canFiles92()) { const c = R92.cache.get(b.id), fresh = c && c.key === key92(b);
     if (!fresh) toast(t85('Préparation de l’image 3D…'), 1500);
     f = await image92(b); if (f && navigator.canShare({files: [f]})) data.files = [f]; }
+  if (!data.files || !f.vrai472) text = data.text = lien();
   R92.last = {via: 'share', files: data.files ? data.files.length : 0, text};
   try { await navigator.share(data); hist92(b, 'share'); }
   catch (e) {
     if (e && e.name === 'AbortError') return;
     if (e && e.name === 'NotAllowedError') return confirm92(b, data);
-    if (data.files) { try { delete data.files; await navigator.share(data); hist92(b, 'share'); return; } catch (e2) { if (e2 && e2.name === 'AbortError') return; } }
+    if (data.files) { try { delete data.files; text = data.text = lien(); await navigator.share(data); hist92(b, 'share'); return; } catch (e2) { if (e2 && e2.name === 'AbortError') return; } }
     fallback92(b, text);
   }
 }
@@ -198,11 +201,11 @@ function extendWin92(b) {
   const h = box.querySelector('.h85'); if (h) { const L = (b.reco85 || []).filter(r => r.to).slice(-3).reverse(), nd = (b.reco85 || []).filter(r => !r.to).length;
     h.innerHTML = (L.length ? `${esc(t85('Déjà conseillé à'))} ${L.map(r => `<b data-no-i18n>${esc(r.to)}</b> (${fmtD(r.d)})`).join(', ')}` : '') + (nd ? `${L.length ? ' · ' : ''}${esc(t85('Envois directs'))} : ${nd}` : ''); }
   if (note && P.note && !note.value) { note.value = P.note; note.dispatchEvent(new Event('input')); }
-  if (o85) o85.insertAdjacentHTML('beforeend', `<label><input type="checkbox" id="img92" ${R92.img ? 'checked' : ''}> ${esc(t85('Image 3D du livre'))}</label><label><input type="checkbox" id="vrai379" ${partage379() ? 'checked' : ''}> ${esc(t85('Vraie couverture (usage privé)'))}</label><label><input type="checkbox" id="dir92" ${R92.direct ? 'checked' : ''}> ${esc(t85('Envoi direct au prochain appui'))}</label>`);
+  if (o85) o85.insertAdjacentHTML('beforeend', `<label><input type="checkbox" id="img92" ${R92.img ? 'checked' : ''}> ${esc(t85('Image 3D du livre'))}</label><label><input type="checkbox" id="vrai379" ${envoi472() ? 'checked' : ''}> ${esc(t85('Vraie couverture (usage privé)'))}</label><label><input type="checkbox" id="dir92" ${R92.direct ? 'checked' : ''}> ${esc(t85('Envoi direct au prochain appui'))}</label>`);
   const pv = document.createElement('div'); pv.className = 'pvw92'; pv.innerHTML = `<img class="pv92" id="pv92" alt=""><p class="s92">${esc(t85('Appui sur « Conseiller » : la feuille de partage s’ouvre directement (Messages, Mail…) avec le petit mot, le résumé et cette image. Appui long : cette fenêtre.'))}</p>`;
   const lab = [...box.querySelectorAll('label')].find(l => /Message/.test(l.textContent) && !l.querySelector('input')); (lab || box.querySelector('#txt85')).before(pv);
   const voir = () => image92(b).then(f => { const im = $('#mbox #pv92'); if (im && f) im.src = URL.createObjectURL(f); else if (im) im.remove(); }); voir();
-  box.addEventListener('change', e => { if (e.target && e.target.id === 'vrai379') { regle379('scanly_partage379', e.target.checked); voir(); } });
+  box.addEventListener('change', e => { if (e.target && e.target.id === 'vrai379') { regle379('scanly_envoi472', e.target.checked); voir(); } });
   const save = () => { const n = $('#mbox #note85'), v = $('#mbox #vous85'), i = $('#mbox #img92'), d = $('#mbox #dir92');
     if (n) R92.set('note', n.value.trim()); if (v) R92.set('vous', v.checked); if (i) R92.set('img', i.checked); if (d) R92.set('direct', d.checked); };
   box.addEventListener('change', save); box.addEventListener('input', e => { if (e.target && e.target.id === 'note85') save(); });
@@ -254,6 +257,7 @@ if (typeof themes51 === 'function') {
       p.kw += ' image 3d photo perspective partage direct appui long';
       p.steps.splice(1, 0,
         {x: 'Un appui sur « Conseiller » ouvre directement la feuille de partage de votre appareil : choisissez Messages ou Mail, puis le destinataire. Le message contient votre petit mot, un résumé du livre et une image du livre en 3D (couverture et tranche en perspective).'},
+        {x: 'La personne reçoit la vraie couverture de votre livre. Pour envoyer une couverture dessinée, décochez « Vraie couverture (usage privé) » dans la fenêtre de l’appui long.'},
         {x: 'Appui long sur « Conseiller » : la fenêtre s’ouvre pour choisir la personne, écrire le petit mot (il est retenu pour les envois directs), vouvoyer, voir l’aperçu de l’image 3D, ou décocher « Envoi direct ».', prep: () => fiche51('#reco85'), sel: ['#reco85', '#b3v']});
     }
     return T;

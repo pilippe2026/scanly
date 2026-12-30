@@ -8,7 +8,7 @@
       sur l'image partagée (le résumé est souvent le texte de l'éditeur).
    2. Image à partager (carrée 1080 × 1080 ou story 1080 × 1920), dessinée sur l'appareil. Jamais dessus : prêt, provenance,
       nom d'une personne, texte de la dédicace. L'avis (note, humeur, une citation) se retire d'une case. Couverture dessinée
-      sauf réglage « vraies couvertures » (partage379). Coupée comme les autres partages : mode enfant, moins de 15 ans sans accord.
+      sauf case « Vraie couverture » (vrai472, V4.72). Coupée comme les autres partages : mode enfant, moins de 15 ans sans accord.
    3. Textes de la marque : dit433 (enregistrement), deja433 (doublon), but433 (objectif atteint).
    Stockage : carte433 = {h: humeur, q: [début des citations choisies]}, propre à chaque lecteur (PK419, js/98_v339.js).
    ===================================================================== */
@@ -79,9 +79,11 @@ function openCarte433(id) {
 }
 
 /* ---------- 3. L'image à partager ---------- */
-async function dessin433(livre, {story, avis}) {
+/* V4.72 : vraie couverture. Carrée = envoi à un proche (envoi472) ; story = publication, dessinée sauf demande, le temps de la session */
+const vrai472 = (story = C433.story) => story ? (C433.pub == null ? partage379() : C433.pub) : envoi472();
+async function dessin433(livre, {story, avis, vrai = vrai472(story)}) {
   const d = lire433(livre), b = d.b, W = 1080, H = story ? 1920 : 1080, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
-  let im = partage379() && b.cover && !/^§img:/.test(b.cover) ? await loadImg92(b.cover) : null;
+  let im = vrai && b.cover && !/^§img:/.test(b.cover) ? await loadImg92(b.cover) : null;
   const S = 'Georgia, serif', F = 'system-ui, sans-serif';
   /* écrit t sur n lignes au plus (la dernière finit par …) et rend l'ordonnée suivante */
   const texte = (t, X, Y, larg, n, font, lh, col) => { x.font = font; x.fillStyle = col; let L = wrap92(x, t, larg);
@@ -139,6 +141,7 @@ function openPartage433() {
   const seg = (k, l) => `<button type="button" class="btn ${C433.story === k ? 'p' : 's'} sm" role="radio" aria-checked="${C433.story === k}" data-f433="${k ? 1 : 0}">${e433(l)}</button>`, livre = books.find(x => x.id === C433.id); if (!livre) return;
   openModal(`${tete433('Partager la carte')}<div class="mbody" id="pcarte433"><div class="btns" role="radiogroup" aria-label="${e433('Format de l’image')}">${seg(false, 'Carrée')}${seg(true, 'Story')}</div>
     ${livre.wish ? '' : `<label class="chk"><input type="checkbox" id="avis433" ${C433.avis ? 'checked' : ''}> ${e433('Montrer mon avis (note, humeur, une citation)')}</label>`}
+    ${hasImg360(livre, 'cover') ? `<label class="chk"><input type="checkbox" id="vrai472" ${vrai472() ? 'checked' : ''}> ${e433('Vraie couverture (usage privé)')}</label>` : ''}
     <div class="img304w" aria-live="polite"><span class="spin"></span></div><p class="hint">${e433('Ni prêt, ni provenance, ni nom de personne sur l’image. Vérifiez-la avant de l’envoyer.')}</p>
     <div class="btns"><button type="button" class="btn s" id="ret433">${e433('Retour')}</button><button type="button" class="btn g" id="go433" disabled>${e433('Enregistrer')}</button></div></div>`, 'sm');
   apercu433();
@@ -156,7 +159,7 @@ document.addEventListener('click', async e => {
   if (t.closest('#part433')) return openPartage433();
   if (t.closest('#ret433')) return openCarte433(C433.id);
   if (t.closest('#go433')) return envoie433();
-  const f = t.closest('[data-f433]'); if (f) { C433.story = f.dataset.f433 === '1'; $$('[data-f433]').forEach(x => { const on = x === f; x.className = `btn ${on ? 'p' : 's'} sm`; x.setAttribute('aria-checked', on); }); return apercu433(); }
+  const f = t.closest('[data-f433]'); if (f) { C433.story = f.dataset.f433 === '1'; $$('[data-f433]').forEach(x => { const on = x === f; x.className = `btn ${on ? 'p' : 's'} sm`; x.setAttribute('aria-checked', on); }); const v = $('#vrai472'); if (v) v.checked = vrai472(); return apercu433(); }
   const q = t.closest('#carte433 [data-q433]'); if (q) { const livre = books.find(x => x.id === C433.id); if (!livre) return; const d = lire433(livre), k = cleQ433(d.Q[+q.dataset.q433]), L = d.choix.includes(k) ? d.choix.filter(x => x !== k) : [...d.choix, k];
     if (L.length > 3) return toast(t433('Trois citations au plus : retirez-en une d’abord.'), 3000);
     const i = q.dataset.q433; await ecrire433(livre, {q: L}); dessine433(); const n = $(`#carte433 [data-q433="${i}"]`); if (n) n.focus(); }
@@ -164,6 +167,7 @@ document.addEventListener('click', async e => {
 document.addEventListener('change', e => {
   const t = e.target; if (!t) return;
   if (t.id === 'avis433') { C433.avis = t.checked; apercu433(); }
+  else if (t.id === 'vrai472') { if (C433.story) C433.pub = t.checked; else regle379('scanly_envoi472', t.checked); apercu433(); }
   else if (t.id === 'hum433') { const livre = books.find(x => x.id === C433.id); if (livre) ecrire433(livre, {h: t.value.trim().slice(0, 24)}); }
 });
 

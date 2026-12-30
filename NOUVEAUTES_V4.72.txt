@@ -1,0 +1,6 @@
+LibraID V4.72 – La couverture arrive avec le livre conseillé
+
+- « Conseiller » : la personne reçoit la vraie couverture de votre livre (et la photo de sa tranche), au lieu d'une couverture dessinée.
+- Si la couverture ne peut pas être mise dans l'image, ou si l'appareil n'envoie que du texte, le message contient le lien vers la couverture quand elle vient d'Internet.
+- Carte d'identité du livre : case « Vraie couverture (usage privé) » au moment de partager. Cochée pour l'image carrée, décochée pour la story, faite pour être publiée.
+- Paramètres › Confidentialité et sécurité : « Envoyer la vraie couverture à un proche ». Les listes, l'étagère et la carte de lecture gardent leur propre réglage.
