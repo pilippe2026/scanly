@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '4.87';
+const VERSION = '4.88';
 /* V3.61 : journal des erreurs, gardé sur cet appareil seulement (jamais envoyé ni synchronisé), lu dans Paramètres › Aide et à propos
    (js/112_v361.js). Placé ici pour noter aussi les erreurs du démarrage. Les clés et jetons sont masqués avant d'être écrits. */
 const LOG361 = {KEY: 'scanly_journal361', MAX: 60, list: null, busy: false,
@@ -45,6 +45,9 @@ const shopOn325 = () => { try { return !src379() && localStorage.getItem('scanly
    par client (js/125_v400.js) ; ni Gemini, ni clé personnelle, ni Google Books, ni sites marchands. */
 const EDITION400 = {vente: false};
 const VENTE379 = EDITION400.vente === true;
+/* V4.88 : IA par le serveur de LibraID, avec un code d'accès (édition vendue). Le site d'essai (gemini: true, posé par outils/edition_vendue.js tant que la
+   vente n'est pas prête) garde l'IA de la bêta : la clé de la personne, sur son appareil. */
+const VENTEIA488 = VENTE379 && EDITION400.gemini !== true;
 function src379() { try { return VENTE379 || localStorage.getItem('scanly_sources379') === '1'; } catch (e) { return VENTE379; } }
 const HOTES379 = ['covers.openlibrary.org', 'openlibrary.org', 'archive.org', 'bnf.fr', 'wikimedia.org', 'loc.gov', 'dnb.de', 'europeana.eu'];
 const srcOk379 = u => !src379() || libre379(u);
@@ -506,7 +509,7 @@ const CAM = {view: localStorage.getItem('scanly_cam') || 'front', dusk: localSto
 /* V3.28 : cfg.key = « l'IA est utilisable » (clé Gemini, clé Claude ou relais) ; cfg.gkey = la clé Google seule ;
    cfg.model = modèle principal, figé (jamais de montée en silence, voir js/01_ia.js). */
 const cfg = { get key() { return typeof IA !== 'undefined' && IA.ready() ? (IA.provider() === 'claude' ? IA.ckey() || 'relais' : localStorage.getItem('scanly_key') || 'relais') : ''; },
-  get gkey() { return VENTE379 ? '' : (localStorage.getItem('scanly_key') || '').trim(); },
+  get gkey() { return VENTEIA488 ? '' : (localStorage.getItem('scanly_key') || '').trim(); },
   get model() { return typeof IA !== 'undefined' ? IA.mainModel() : localStorage.getItem('scanly_model') || MODELS[0]; } };
 async function load() {
   books = await DB.all('books'); cases = (await DB.all('cases')).sort((a, b) => a.createdAt - b.createdAt); imports = await DB.all('imports');

@@ -15,6 +15,8 @@ Dans Cloudflare : **Workers & Pages › Create application › GitHub**, puis ch
 | Build command | `npm install --prefix outils && node outils/edition_vendue.js` |
 | Deploy command | `npx wrangler@4 deploy -c vente/wrangler.essai.jsonc` |
 
+**IA sur le site d'essai (V4.88)** : tant que `vente/edition.json` n'est pas rempli, l'application fabriquée par cette commande demande à chacun sa clé Gemini ou Claude, comme la bêta. La clé reste sur l'appareil : ni dans le dépôt, ni sur le serveur, ni dans la bibliothèque familiale. Dès que tous les renseignements de vente sont remplis, l'IA repasse par le serveur, avec un code d'accès. L'application iPhone n'a jamais ce réglage.
+
 L'adresse obtenue ressemble à `https://libraid-essai.votre-nom.workers.dev`. Les autres serveurs du compte ne sont pas touchés. Toute personne qui connaît l'adresse peut y créer une bibliothèque : ne la publiez pas, et supprimez ce serveur une fois l'essai terminé.
 
 ## Avant de commencer
