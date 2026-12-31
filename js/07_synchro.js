@@ -12,7 +12,7 @@
    ===================================================================== */
 /* V4.64 : dans l'édition vendue, la copie en ligne est sur le serveur de LibraID, sans GitHub : {i: numéro de la bibliothèque, s: mot de passe},
    tirés du code familial (js/159_v464.js). Le serveur répond aux mêmes demandes que GitHub (vente/familles.mjs). */
-const NU464 = {KEY: 'scanly_nuage464', get v() { if (!VENTE379) return null; try { const o = JSON.parse(localStorage.getItem(this.KEY) || 'null'); return o && o.i && o.s ? o : null; } catch (e) { return null; } },
+const NU464 = {KEY: 'scanly_nuage464', perdue: false, /* V4.87 : le serveur a répondu que la copie en ligne n'existe plus */ get v() { if (!VENTE379) return null; try { const o = JSON.parse(localStorage.getItem(this.KEY) || 'null'); return o && o.i && o.s ? o : null; } catch (e) { return null; } },
   url: i => (EDITION400.serveur || location.origin) + EDITION400.relais + '/famille/' + i,
   get appareil() { let a = localStorage.getItem('scanly_app464'); if (!/^[0-9a-f]{16}$/.test(a || '')) { a = [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join(''); try { localStorage.setItem('scanly_app464', a); } catch (e) {} } return a; }};
 const SY = {
@@ -132,6 +132,7 @@ async function syncPush(force = false) {
     if (typeof menage419 === 'function') entries.push(...menage419(tree, core, force, C)); // V4.19 : photos inutiles depuis 30 jours (js/133_v419.js)
     if (C) { const la = new Set(have), ill = new Set(env.illisibles); todo.forEach(k => { if (!ill.has(k)) la.add(C.chemin(k)); }); const vus = new Set(entries.map(x => x.path)), R = clairs462(tree, core, C, refs, la).filter(x => !vus.has(x.path)).map(retrait419);
       while (R.length > 300) { const p = R.splice(0, 300); env.tree = (await tenace439(() => gh('/git/trees', 'POST', {base_tree: env.tree, tree: p}))).sha; } entries.push(...R); }
+    while (entries.length > ENV439.LOT) { const p = entries.splice(0, ENV439.LOT); env.tree = (await tenace439(() => gh('/git/trees', 'POST', {base_tree: env.tree, tree: p}))).sha; }   // V4.87
     const nt = await tenace439(() => gh('/git/trees', 'POST', {base_tree: env.tree, tree: entries}));
     const date = new Date().toISOString(), cm = await tenace439(() => gh('/git/commits', 'POST', {message: C ? `SCANLY · LibraID · ${date} · chiffré` : `SCANLY · ${SY.device} · ${date} · ${books.filter(b => !b.wish).length} livres`, tree: nt.sha, parents: [h.sha]}));
     await tenace439(() => gh('/git/refs/heads/' + SY.branch, 'PATCH', {sha: cm.sha, force: false}));
@@ -139,7 +140,7 @@ async function syncPush(force = false) {
     SY.last = {sha: cm.sha, date, device: SY.device}; SY.vu461 = cm.sha; done359(rev); // V3.59 : une modification faite après l'instantané reste à envoyer
     syncMsg(`Envoyé : ${books.filter(b => !b.wish).length} livres, ${todo.length - env.illisibles.length} nouvelle(s) image(s)`); toast('☁︎ Bibliothèque envoyée', 2500); envoiFini439(core, env.illisibles);
   } catch (e) { fail417(e); reprise439(e); }
-  SHA359.clear(); SY.busy = false; syncPill(); renderSyncInfo();
+  SHA359.clear(); avance487(''); SY.busy = false; syncPill(); renderSyncInfo();
 }
 async function syncPull(h) {
   if (!syncOn() || SY.busy || (LOST417.q.size && !await ready417()) || SY.busy) return; SY.busy = true; SY.err = ''; syncPill(); syncMsg('<span class="spin"></span> Récupération…');
@@ -152,12 +153,13 @@ async function syncPull(h) {
     const ou = await ou462(need, map), todo = [...need].filter(k => !local.has(k) && ou(k));
     await recevoir439(todo, map, local, ou);
     const res = await applyKeep359(core, local, before, rev, 'Avant récupération depuis un autre appareil');
-    if (!res.ok) { SHA359.clear(); SY.busy = false; syncPill(); return; }
+    if (!res.ok) { SHA359.clear(); avance487(''); SY.busy = false; syncPill(); return; }
+    localStorage.removeItem(ENV439.RECU);
     SY.last = {sha: h.sha, date: h.date, device: h.device};
     if (res.edited) { SY.dirty = true; pushLater359(); } else done359(res.rev);
     syncMsg(`Récupéré : ${books.filter(b => !b.wish).length} livres (envoyés depuis ${esc(h.device)})`); toast(`☁︎ Bibliothèque récupérée depuis ${h.device}`, 3500);
   } catch (e) { fail417(e); reprise439(e); }
-  SHA359.clear(); SY.busy = false; syncPill(); renderSyncInfo();
+  SHA359.clear(); avance487(''); SY.busy = false; syncPill(); renderSyncInfo();
 }
 /* V3.11 : écrit une bibliothèque complète (déjà « internée ») sur cet appareil, après un point de restauration */
 /* V3.59 : guard() = « rien n'a été modifié ici entre-temps », vérifié juste avant l'écriture ; sinon rien n'est écrit et on renvoie
@@ -274,7 +276,8 @@ async function syncMerge(h) {
     const need = new Set(); JSON.stringify(merged, (k, v) => { if (typeof v === 'string' && v.startsWith(TAG)) need.add(v.slice(TAG.length)); return v; });
     const ou = await ou462(need, remote.map), todo = [...need].filter(k => !imgs.has(k) && ou(k));
     await recevoir439(todo, remote.map, imgs, ou);
-    if (!(await applyKeep359(merged, imgs, local, rev, 'Avant fusion avec ' + h.device)).ok) { SHA359.clear(); SY.busy = false; syncPill(); return; }
+    if (!(await applyKeep359(merged, imgs, local, rev, 'Avant fusion avec ' + h.device)).ok) { SHA359.clear(); avance487(''); SY.busy = false; syncPill(); return; }
+    localStorage.removeItem(ENV439.RECU);
     SY.last = {sha: h.sha, date: h.date, device: h.device}; SY.merge311 = {date: new Date().toISOString(), device: h.device, ...st};
     try { localStorage.setItem('scanly_merge311', JSON.stringify(SY.merge311)); } catch (e) {}
     ok = true;
@@ -285,7 +288,7 @@ async function syncMerge(h) {
     if (st.conflicts) parts.push(T28(`${st.conflicts} champ(s) changé(s) des deux côtés : valeur de cet appareil gardée`));
     toast('☁︎ ' + T28('Versions fusionnées') + (parts.length ? ' : ' + parts.join(' · ') : ''), 6000);
   } catch (e) { code = !!e.code462; fail417(e); repris = reprise439(e); }
-  SHA359.clear(); SY.busy = false; syncPill(); renderSyncInfo();
+  SHA359.clear(); avance487(''); SY.busy = false; syncPill(); renderSyncInfo();
   if (ok) { SY.dirty = true; await syncPush(); } // la fusion part tout de suite ; si un autre appareil a encore envoyé entre-temps, on fusionne de nouveau (V3.59)
   else if (h && h.sha && !RS417.auto && !repris && !code) syncConflictChoice(h); // en cas d'échec, l'ancien choix manuel reste possible
 }

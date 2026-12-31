@@ -7,11 +7,13 @@
      chiffré avec ce secret que le serveur ne reçoit jamais, et disparaît au bout de 10 minutes (vente/familles.mjs) : une photo du QR code ne sert
      plus à rien ensuite. L'ancien QR code (6 chiffres) contenait le code familial ; il reste pour la bêta (js/105_v346.js).
    - V4.87 : « Rejoindre » est proposé partout, aussi sur un appareil déjà relié (à un ancien essai, par exemple) ou encore vide : l'utilisateur y restait bloqué.
+   - V4.87 : le QR code n'apparaît que lorsque tous les livres sont en ligne (attendre487) : avant, l'autre téléphone rejoignait une copie
+     ancienne ou vide pendant qu'un gros envoi était en cours. Un QR code encore valable est repris au lieu d'en demander un autre.
    - Le code familial devient un « code de secours » : montré après le partage, rappelé dans les Paramètres tant qu'il n'est pas noté.
    ===================================================================== */
 'use strict';
 const t484 = s => (typeof T28 === 'function' ? T28(s) : s);
-const INV484 = {DUREE: 10 * 60 * 1000, recu: '', timer: 0, NOTE: 'scanly_secours484'};
+const INV484 = {DUREE: 10 * 60 * 1000, recu: '', timer: 0, occupe: false, garde: null, NOTE: 'scanly_secours484'};
 const hex484 = u => [...u].map(x => x.toString(16).padStart(2, '0')).join('');
 const lien484 = p => (EDITION400.serveur ? EDITION400.serveur + '/' : location.origin + location.pathname) + '#j484=' + p;
 const invit484 = s => { const m = String(s || '').trim().match(/[#&?]j484=([A-Za-z0-9_-]{43})(?![A-Za-z0-9_-])/); return VENTE379 && m ? m[1] : ''; };
@@ -24,7 +26,9 @@ async function cles484(secret) {
 async function deposer484() {
   const n = NU464.v, secret = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), C = await cles484(secret);
   const ct = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, C.k, new TextEncoder().encode(JSON.stringify({k: CH462.fam.c, f: SY.device})))), tout = new Uint8Array(12 + ct.length); tout.set(iv); tout.set(ct, 12);
-  await joindre464(n, '/invitation', 'POST', '', {i: C.n, c: btoa(String.fromCharCode(...tout))});
+  INV484.occupe = true;   // les images en cours d'envoi laissent passer l'invitation (js/145_v439.js)
+  try { for (let i = 0; ; i++) try { await joindre464(n, '/invitation', 'POST', '', {i: C.n, c: btoa(String.fromCharCode(...tout))}, 45000); break; } catch (e) { if (i > 1 || (e.status && e.status < 500)) throw e; await sleep(1500); } }
+  finally { INV484.occupe = false; }
   const id = new Uint8Array(32); id.set(n.i.match(/../g).map(x => parseInt(x, 16))); id.set(secret, 16); return b64u346(id);
 }
 /* lit une invitation : {k: code familial, f: appareil qui invite} */
@@ -38,27 +42,49 @@ async function lire484(p) {
 
 /* ---------- 1. Partager ---------- */
 function partager484() { if (interdit464()) return; if (!syncOn()) return creer464(); if (!CH462.fam) return demander462(true); inviter484(); }
+/* V4.87 : envoie d'abord ce qui ne l'est pas encore, en montrant l'avancement ; false : fenêtre fermée. L'utilisateur peut demander le QR code sans attendre */
+async function attendre487(boite) {
+  let vite = false, fini = !SY.busy && !SY.dirty; if (fini) return true;
+  const la = () => boite.isConnected && !vite, nb = n => n.toLocaleString(typeof LANG !== 'undefined' ? LANG : 'fr'), plus = () => `<button type="button" class="btn s" id="qrVite484">${esc(t484('Afficher le QR code sans attendre'))}</button>`;
+  const pose = h => { boite.innerHTML = `<div class="env487">${h}</div>`; boite.querySelector('#qrVite484').onclick = () => { vite = true; }; };
+  while (la() && !fini) {
+    pose(`<p><b>${esc(t484('Vos livres partent d’abord en ligne.'))}</b></p><progress id="pg487"></progress><p id="tx487" role="status"></p><p class="hint">${esc(t484('Gardez LibraID ouvert et l’écran allumé. Le QR code s’affichera tout seul.'))}</p>${plus()}`);
+    const dit = () => { const p = $('#pg487'), x = $('#tx487'), E = ENV439; if (!p) return; if (!E.sens || !E.total) { p.removeAttribute('value'); x.textContent = ''; return; }
+      p.max = E.total; p.value = E.fait; x.textContent = t484(E.sens === 'envoi' ? 'Images envoyées : {0} sur {1}' : 'Images reçues : {0} sur {1}').replace('{0}', nb(E.fait)).replace('{1}', nb(E.total)); };
+    const tm = setInterval(dit, 400); let ok = false; dit();
+    const envoi = (async () => { while (SY.busy) await sleep(200); if (SY.dirty) await syncNow(); while (SY.busy) await sleep(200); ok = !SY.err; })().catch(e => { SY.err = SY.err || e.message; });
+    let la1 = true; envoi.then(() => { la1 = false; }); while (la() && la1) await sleep(150); clearInterval(tm);
+    if (!la() || la1) break; if (ok) { fini = true; break; }
+    if (NU464.perdue) { perdue487(boite); return false; }
+    let encore = false; pose(`<p><b>${esc(t484('L’envoi s’est arrêté. Il reprendra là où il en était.'))}</b></p><p class="hint">${esc(SY.err)}</p><button type="button" class="btn p" id="re487">${esc(t484('Reprendre l’envoi'))}</button>${plus()}`);
+    $('#re487').onclick = () => { encore = true; }; while (la() && !encore) await sleep(150);
+  }
+  return boite.isConnected && {vite};
+}
+const perdue487 = boite => { $('#vis484').hidden = true; boite.innerHTML = `<div class="env487"><p><b>${esc(t484('La copie en ligne a été supprimée. Vos livres sont toujours sur cet appareil.'))}</b></p><button type="button" class="btn g" data-remettre487>${esc(t484('Remettre ma bibliothèque en ligne'))}</button></div>`; };
 async function inviter484(debut) {
   if (interdit464()) return; if (!syncOn() || !CH462.fam) return partager484();
   clearInterval(INV484.timer);
-  fen462('Partager avec ma famille', `${debut ? `<p class="ok346">✔ ${esc(t484(debut))}</p>` : ''}
-    <p class="gr484">${esc(t484('Avec l’appareil photo de l’autre téléphone, visez ce carré, puis touchez le lien.'))}</p>
+  fen462('Partager avec ma famille', `<p class="ok346" id="deb484" hidden>✔ ${esc(t484(debut || ''))}</p>
+    <p class="gr484" id="vis484" hidden>${esc(t484('Avec l’appareil photo de l’autre téléphone, visez ce carré, puis touchez le lien.'))}</p>
     <div class="qrw346"><div id="qrBox346" class="qrb346"><span class="spin"></span></div></div><p class="hint ce484" id="reste484" role="status"></p>
     <p class="hint">${esc(t484('LibraID est déjà sur l’autre appareil ? Ouvrez-le et touchez « Rejoindre ma famille », puis visez le carré.'))}</p>
     <p class="hint">${esc(t484('La bibliothèque à ouvrir est sur l’autre appareil ?'))} <button type="button" class="btn s sm" id="jn346">${esc(t484('Viser son QR code'))}</button></p>
     <div class="btns"><button type="button" class="btn p" id="fin484">${esc(t462('Terminé'))}</button><button type="button" class="btn s" id="qrCopy346" disabled>${esc(t484('Copier le lien'))}</button></div>`);
   $('#fin484').onclick = () => { if (localStorage.getItem(INV484.NOTE) === '0') secours484(); else closeModal(); };
   modalExtraCleanup = () => clearInterval(INV484.timer);
-  const boite = $('#qrBox346'), renouveler = t => { boite.innerHTML = `<div class="exp346"><p>${esc(t)}</p><button type="button" class="btn p" id="qrNew346">${esc(t484('Nouveau QR code'))}</button></div>`; $('#qrNew346').onclick = () => inviter484(); };
-  let lien = '', src = '';
-  try { for (let k = 0; k < 4; k++) { lien = lien484(await deposer484()); src = await qrImg346(lien); if (await lisible346(src, lien)) break; } }
-  catch (e) { if (boite.isConnected) renouveler(e.message); return; }
-  if (!boite.isConnected) return; const fin = Date.now() + INV484.DUREE;
+  const boite = $('#qrBox346'), renouveler = t => { boite.innerHTML = `<div class="exp346"><p>${esc(t)}</p><button type="button" class="btn p" id="qrNew346">${esc(t484('Nouveau QR code'))}</button></div>`; $('#qrNew346').onclick = () => { INV484.garde = null; inviter484(); }; };
+  const pret = await attendre487(boite); if (!pret) return; boite.innerHTML = '<span class="spin"></span>';
+  $('#vis484').hidden = false; if (debut && !pret.vite) $('#deb484').hidden = false;
+  const g = INV484.garde, repris = g && g.i === NU464.v.i && g.fin - Date.now() > 3 * 60000; let lien = repris ? g.lien : '', src = repris ? g.src : '';
+  try { if (!repris) for (let k = 0; k < 4; k++) { lien = lien484(await deposer484()); src = await qrImg346(lien); if (await lisible346(src, lien)) break; } }
+  catch (e) { if (boite.isConnected) NU464.perdue ? perdue487(boite) : renouveler(e.message); return; }
+  const fin = repris ? g.fin : Date.now() + INV484.DUREE; if (!repris) INV484.garde = {i: NU464.v.i, lien, src, fin}; if (!boite.isConnected) return;
   boite.innerHTML = `<img id="qrImg346" src="${src}" alt="${esc(t484('QR code pour rejoindre la bibliothèque'))}">`;
   const cp = $('#qrCopy346'); cp.disabled = false; cp.onclick = async () => { try { await navigator.clipboard.writeText(lien); toast(t484('Lien copié. Il ouvre votre bibliothèque pendant 10 minutes : ne le donnez qu’à votre famille.'), 6000); } catch (e) { toast(t346('Copie impossible sur cet appareil.')); } };
   const tic = () => { const r = $('#reste484'), min = Math.ceil((fin - Date.now()) / 60000); if (!r || !boite.isConnected) return clearInterval(INV484.timer);
     if (min > 0) { const s = t484(min > 1 ? 'Valable encore {0} minutes.' : 'Valable encore une minute.').replace('{0}', min); if (r.textContent !== s) r.textContent = s; return; }
-    clearInterval(INV484.timer); r.textContent = ''; cp.disabled = true; lien = ''; renouveler(t484('QR code expiré.')); };
+    clearInterval(INV484.timer); r.textContent = ''; cp.disabled = true; lien = ''; INV484.garde = null; renouveler(t484('QR code expiré.')); };
   tic(); INV484.timer = setInterval(tic, 1000);
 }
 /* le code de 25 caractères : utile seulement si tous les appareils sont perdus */
@@ -107,5 +133,6 @@ function famille484() {
 }
 document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('[data-partager484],[data-secours484]'); if (b) b.dataset.partager484 !== undefined ? partager484() : secours484(); });
 { const s = document.createElement('style'); s.id = 'css484'; s.textContent = `.gr484{font-size:1.0625rem;line-height:1.45}.ce484{text-align:center;min-height:1.3em}
+.env487{display:grid;gap:10px;justify-items:center;text-align:center;padding:14px 6px;color:#14213d}.env487 .hint{color:#4a5266}.env487 .btn.s{background:#fff;color:#14213d;border:1px solid #8a93a8}.env487 p{margin:0}.env487 progress{width:min(100%,280px);height:12px;accent-color:var(--gold2)}.env487 .btn{min-height:44px}
 .ch484{display:grid;gap:6px}.ch484 .btn{min-height:52px;justify-content:center}.ch484 .hint{margin:0 0 12px;text-align:center}
 #pJoin346 .sec484{flex:1 1 100%;margin:0;padding:10px 12px;border:1px solid var(--gold2);border-radius:10px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}`; document.head.appendChild(s); }

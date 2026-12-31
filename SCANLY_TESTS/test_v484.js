@@ -43,7 +43,7 @@ async function cote(){
   await B.page.click('#ok484');await B.page.waitForFunction(()=>books.length===3&&!SY.busy,null,{timeout:20000}).catch(()=>{});await B.page.waitForTimeout(500);await shot(B,'neuf_3');check(await B.page.evaluate(()=>books.length===3&&!SY.err&&!!CH462.fam&&!document.querySelector('#modal.on')),'la bibliothèque est là',await B.page.evaluate(()=>books.length+' '+SY.err));
   await B.page.evaluate(l=>join346(l),lien.L);await B.page.waitForTimeout(200);check(!await B.page.$('#modal.on')&&/déjà partie/.test(await B.page.textContent('body')),'déjà membre : simplement dit');
   // invitation expirée, appareil avec des livres
-  for(const F of S.FAM.values())for(const [k,v] of F.D)if(k.startsWith('i:'))v.t-=11*60000;
+  for(const F of S.FAM.values())for(const [k,v] of F.D)if(k.startsWith('i:'))v.t-=11*60000;await A.page.evaluate(()=>{INV484.garde=null;});
   await D.page.evaluate(async l=>{await DB.putMany('books',[newBook({id:'d1',title:'Livre du PC',author:'X'})]);await load();join346(l);},lien.L);check(/Rien n’est effacé/.test(await D.page.textContent('#mbox')),'appareil avec des livres : la réunion est annoncée');
   await D.page.click('#ok484');await D.page.waitForFunction(()=>/plus valable/.test(document.querySelector('#m462').textContent),null,{timeout:8000}).catch(()=>{});await shot(D,'expiree');check(await D.page.evaluate(()=>/plus valable/.test(document.querySelector('#m462').textContent)&&!NU464.v&&books.length===1),'invitation expirée : expliqué, rien de changé');
   // QR code lu depuis LibraID (lien collé) sur un appareil relié ailleurs : nouveau QR code

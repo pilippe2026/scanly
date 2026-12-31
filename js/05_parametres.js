@@ -81,6 +81,7 @@ async function migrateImgs26() {
 }
 async function gcImgs26() {
   try { const db = await safetyDB18(), points = await new Promise((res, rej) => { const r = db.transaction('points').objectStore('points').getAll(); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    if (Date.now() - (+localStorage.getItem(ENV439.RECU) || 0) < 3 * 864e5) return setTimeout(gcImgs26, 60000); // V4.87 : réception en cours ou coupée, ses images serviront à la reprise
     if (SY.busy) return setTimeout(gcImgs26, 15000); // V3.60 : une récupération compte sur les images déjà rangées
     const n = await DB.gcImgs(collectRefs(points, new Set())); if (n) console.info('LibraID : ' + n + ' image(s) inutilisée(s) effacée(s)'); }
   catch (e) { console.warn('LibraID : ménage des images reporté', e); } // en cas de doute on ne supprime rien

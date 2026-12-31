@@ -27,7 +27,7 @@ const HELP_SKIP61 = {
   '3.10': 'Socle : carte du code et tests pour les prochaines versions ; traductions anglaises, espagnoles, coréennes et allemandes complétées (rien de nouveau à expliquer)',
   '3.30': 'Socle : aide, visite guidée et fiche rangées sans surcouches, tests lancés automatiquement sur GitHub (aucun changement visible)',
   '4.00': 'Préparation de l’édition vendue (serveur, codes d’accès) : rien de visible dans la bêta',
-  '4.87': 'Édition vendue : « Rejoindre ma famille » toujours proposé, aussi sur un appareil déjà relié ou encore vide (expliqué dans l’aide de l’édition vendue)',
+  '4.87': 'Édition vendue : « Rejoindre ma famille » toujours proposé, avancement montré avant le QR code, reprise d’un gros envoi coupé (expliqué dans l’aide de l’édition vendue)',
   '4.84': 'Édition vendue : partager la bibliothèque en famille avec un QR code à viser, sans code à retaper (expliqué dans l’aide de l’édition vendue)',
   '4.85': 'Fond Zen Japonais : la table basse et ses décorations sont plus bas, la bibliothèque ne passe plus devant (image seulement)',
   '4.83': 'Application iPhone : les textes propres au navigateur (écran d’accueil, protection du stockage) n’y apparaissent plus',
