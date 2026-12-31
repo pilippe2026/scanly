@@ -1,0 +1,6 @@
+LibraID V4.82 – Code familial plus facile à saisir
+
+- Le code familial accepte les lettres copiées depuis un autre clavier, les espaces et tous les tirets.
+- Un code incomplet : LibraID dit combien de caractères ont été lus. Le message disparaît dès que vous corrigez.
+- Les textes indiquent la bonne rubrique : Paramètres › Sauvegarde et synchronisation.
+- Édition vendue : quand deux appareils envoient en même temps, le message explique que les changements seront réunis.
