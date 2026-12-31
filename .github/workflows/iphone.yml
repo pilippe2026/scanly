@@ -30,4 +30,5 @@ jobs:
           xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > /tmp/xcode.log 2>&1 || { grep -E "error:|BUILD FAILED" /tmp/xcode.log | sort -u | head -40; tail -40 /tmp/xcode.log; exit 1; }
           tail -3 /tmp/xcode.log; du -sh build/Build/Products/Debug-iphonesimulator/App.app
       - name: Ouvrir dans l'iPhone simulé
+        timeout-minutes: 15
         run: bash mobile/essai/simulateur.sh
