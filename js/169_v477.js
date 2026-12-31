@@ -37,6 +37,11 @@ async function prend477(b, u) {
 }
 /* 'bon', 'neuve', 'retiree', 'rien'. force : le titre vient de changer, une couverture de livre inconnu n'est plus crue */
 async function couverture477(b, {force = false, redo = []} = {}) {
+  if (bloquee487(b) && b.title && !b.unknown) {   // V4.87 : invisible ici : une couverture d'une source autorisée la remplace ; sinon l'adresse reste
+    const c = b.cover, u = await coverFor(b, null); if (b.cover !== c) return 'bon';
+    if (!u || !srcOk379(u) || sibling365(b, u)) return 'rien';
+    b.cover = u; delete b.coverUrl75; delete b.coverSrc86; return 'neuve';
+  }
   if (!auto476(b) || !b.title || b.unknown) return 'bon';
   const a = hasImg360(b, 'cover'), commune = sameCoverOthers308(b).length > 0, r = a ? await couv476(b, '', '') : '';
   if (a && !commune && (r === 'bon' || r !== 'faux' && !(force && urlCov476(b)))) return 'bon';
@@ -93,7 +98,7 @@ async function corrigeTout477(btn) {
     const av = new Map(books.map(b => [b.id, b.av476 && b.av476.at])); V476.pris.clear(); await run476(); books.forEach(b => { if (b.av476 && b.av476.c && b.av476.at !== av.get(b.id)) change.add(b.id); });
     /* 2. sans IA : absentes ou en double, cherchées comme « Identifier avec l'IA » */
     const passe = async L => { let k = 0; const redo = []; await pool(L, 2, async b => { try { const r = await couverture477(b, {redo}); note(b, r); if (r !== 'bon' && r !== 'rien') await garde477(b); } catch (e) { console.warn('LibraID V4.77', e); } etat(t477('Couvertures : {0} / {1}', ++k, L.length)); }); return redo; };
-    const redo = await passe(suivi().filter(b => auto476(b) && (!hasImg360(b, 'cover') || sameCoverOthers308(b).length))); if (redo.length) await passe([...new Set(redo)]);
+    const redo = await passe(suivi().filter(b => bloquee487(b) || auto476(b) && (!hasImg360(b, 'cover') || sameCoverOthers308(b).length))); if (redo.length) await passe([...new Set(redo)]);
     renderAll();
     /* 3. avec l'IA, seulement pour ce qui reste, et après accord */
     const ia = cfg.key && !IA.over('tranche.auto'), L = ia ? suivi().concat(books.filter(b => !b.wish && !b.lib338 && (b.unknown || !b.title))).filter(relire477) : [], W = ia && !src379() ? suivi().filter(web477).length : 0;
@@ -109,7 +114,7 @@ async function corrigeTout477(btn) {
         } catch (e) { arret = e.message; } }
     }
   } finally { C477.on = false; if (btn) { btn.disabled = false; btn.innerHTML = lbl; } try { bgPill(''); } catch (e) {} }
-  renderAll(); const reste = suivi().filter(b => !hasImg360(b, 'cover') && auto476(b)).length;
+  renderAll(); const reste = suivi().filter(b => bloquee487(b) || !hasImg360(b, 'cover') && auto476(b)).length;
   toast((change.size ? t477('{0} couverture(s) corrigée(s).', change.size) : t477('Aucune couverture à corriger.')) + (reste ? ' ' + t477('{0} livre(s) sans couverture : voir « À vérifier ».', reste) : '') + (arret ? ' ' + T28(arret) : ''), 9000);
   return {n: change.size, reste};
 }
@@ -119,4 +124,5 @@ if (typeof sujet51 === 'function') sujet51('add', {k477: true, v: ['4.77'], t: '
   kw: 'corriger couverture fausse mauvaise manquante parametres identifier ia tranche valider', steps: [
     {x: 'Tous les outils cherchent maintenant la couverture par le titre du livre, dans toutes les bases, comme « Identifier avec l’IA ». L’ISBN d’un autre livre n’est plus utilisé.'},
     {x: '« Corriger les couvertures » passe en revue toute la bibliothèque : couvertures absentes, fausses ou en double, y compris sur les fiches validées avec « C’est bon ». L’IA n’est utilisée que pour ce qui reste, après votre accord.', prep: () => settings51('#pCov'), sel: '#pCov'},
-    {x: 'Après « Identifier avec l’IA », la couverture affichée remplace celle d’un autre livre à l’enregistrement. Une couverture choisie ou photographiée par vous n’est jamais remplacée.'}]});
+    {x: 'Après « Identifier avec l’IA », la couverture affichée remplace celle d’un autre livre à l’enregistrement. Une couverture choisie ou photographiée par vous n’est jamais remplacée.'},
+    ...(VENTE379 ? [{x: 'Une couverture qui venait d’un site que cette version n’a pas le droit d’afficher laisse place à une couverture dessinée : « Corriger les couvertures » en cherche une sur les sites autorisés. Si rien n’est trouvé, photographiez-la.', prep: () => settings51('#pCov75'), sel: '#pCov75'}] : [])]});

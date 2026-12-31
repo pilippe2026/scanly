@@ -170,10 +170,13 @@ const W342 = {step: 'kind', kind: '', rows: [], first: true, consent: false, rec
 const minor342 = a => a === 'teen' || a === 'preteen' || a === 'child';
 const under15_342 = a => a === 'preteen' || a === 'child';
 
+/* V4.87, édition vendue, premier lancement : d'abord « Créer ma bibliothèque » ou « Rejoindre ma famille » ; l'âge est demandé ensuite dans les deux cas
+   (accord d'un parent avant 15 ans), puis « Rejoindre » ouvre tout de suite l'appareil photo (finish342b). Pas pour un invité (lien du QR code déjà ouvert) */
+const debut487 = reglages => VENTE379 && !reglages && !INV484.recu;
 function wizard342(fromSettings) {
   const old = document.getElementById('who342'); if (old) old.remove();
   const age340el = document.getElementById('age340'); if (age340el) age340el.remove();
-  Object.assign(W342, {step: 'kind', kind: '', rows: [], first: !fromSettings, consent: false, rec: '', who: ''});
+  Object.assign(W342, {step: debut487(fromSettings) ? 'debut' : 'kind', join: false, kind: '', rows: [], first: !fromSettings, consent: false, rec: '', who: ''});
   const el = document.createElement('div'); el.id = 'who342'; el.className = 'a312';
   el.innerHTML = `<div class="a312-box age340 w342" role="dialog" aria-modal="true" aria-labelledby="wT342"></div>`;
   el.addEventListener('click', wClick342); el.addEventListener('change', wChange342);
@@ -185,13 +188,18 @@ const ageBtns342 = (cur, only) => `<div class="ag340 ag342" role="radiogroup" ar
   `<button type="button" class="btn ${k === cur ? 'p' : 's'}" role="radio" aria-checked="${k === cur}" data-wa342="${k}"><b>${esc(t342(l))}</b><small>${esc(t342(s))}</small></button>`).join('')}</div>`;
 const ageSelect342 = (cur, i) => `<select class="fld" data-wage342="${i}" aria-label="${esc(t342('Âge'))}"><option value="">${esc(t342('Âge…'))}</option>${AGES342.map(([k, l]) => `<option value="${k}" ${k === cur ? 'selected' : ''}>${esc(t342(l))}</option>`).join('')}</select>`;
 function wDraw342() {
-  const box = wBox342(); if (!box) return; const W = W342;
-  const dots = `<p class="dots342" aria-hidden="true">${['kind', 'people', 'code', 'modes'].map(s => `<i class="${s === W.step || (s === 'code' && W.step === 'rescue') ? 'on' : ''}"></i>`).join('')}</p>`;
-  const back = W.step !== 'kind' && W.step !== 'rescue' ? `<button type="button" class="btn s" data-wb342="1">${esc(t342('Retour'))}</button>` : (W.first ? '' : `<button type="button" class="btn s" data-wx342="1">${esc(t342('Annuler'))}</button>`);
+  const box = wBox342(); if (!box) return; const W = W342; if (W.step === 'debut' && INV484.recu) W.step = 'kind';
+  const dots = `<p class="dots342" aria-hidden="true">${[...(debut487(!W.first) ? ['debut'] : []), 'kind', 'people', 'code', 'modes'].map(s => `<i class="${s === W.step || (s === 'code' && W.step === 'rescue') ? 'on' : ''}"></i>`).join('')}</p>`;
+  const back = W.step === 'debut' ? '' : (W.step !== 'kind' || debut487(!W.first)) && W.step !== 'rescue' ? `<button type="button" class="btn s" data-wb342="1">${esc(t342('Retour'))}</button>` : (W.first ? '' : `<button type="button" class="btn s" data-wx342="1">${esc(t342('Annuler'))}</button>`);
   let h = '';
-  if (W.step === 'kind') {
+  if (W.step === 'debut') {
+    h = `<p class="a312-t" id="wT342">${esc(t342('Bienvenue dans LibraID'))}</p><p>${esc(t342('Où est votre bibliothèque ?'))}</p>
+      <div class="kd342">${[['creer', 'book', 'Créer ma bibliothèque', 'C’est mon premier appareil avec LibraID'], ['rejoindre', 'cam', 'Rejoindre ma famille', 'Elle est déjà sur un autre téléphone, une tablette ou un ordinateur']].map(([k, i, t, s]) =>
+        `<button type="button" class="kb342" data-wd487="${k}"><span class="i342" aria-hidden="true">${I424(i)}</span><span><b>${esc(t342(t))}</b><small>${esc(t342(s))}</small></span></button>`).join('')}</div>
+      ${lien444()}${lien377()}`;
+  } else if (W.step === 'kind') {
     h = `<p class="a312-t" id="wT342">${esc(t342(W.first ? 'Bienvenue ! Qui utilise cet appareil ?' : 'Qui utilise cet appareil ?'))}</p>
-      ${W.first ? `<p>${esc(t342(typeof INV484 !== 'undefined' && INV484.recu ? 'Vous êtes invité dans une bibliothèque familiale : elle s’ouvrira juste après cette question.' : 'Votre bibliothèque va prendre une identité.'))}</p>` : ''}<p class="hint">${esc(t342('Une seule question pour régler l’âge, le mode et les profils. Seule la tranche d’âge est gardée, jamais la date de naissance.'))}</p>
+      ${W.first ? `<p>${esc(t342(typeof INV484 !== 'undefined' && INV484.recu ? 'Vous êtes invité dans une bibliothèque familiale : elle s’ouvrira juste après cette question.' : W.join ? 'Juste après, vous viserez le QR code affiché sur l’autre appareil.' : 'Votre bibliothèque va prendre une identité.'))}</p>` : ''}<p class="hint">${esc(t342('Une seule question pour régler l’âge, le mode et les profils. Seule la tranche d’âge est gardée, jamais la date de naissance.'))}</p>
       <div class="kd342">${[['me', 'Moi seulement', 'Un adulte, un ado ou un senior seul sur cet appareil'], ['family', 'Plusieurs personnes', 'L’appareil est partagé : chacun aura son profil'], ['kid', 'Un enfant', 'Je suis le parent et je règle l’appareil pour lui']].map(([k, t, s]) =>
         `<button type="button" class="kb342" data-wk342="${k}"><span class="i342" aria-hidden="true">${picto422(k)}</span><span><b>${esc(t342(t))}</b><small>${esc(t342(s))}</small></span></button>`).join('')}</div>
       ${W.first ? lien444() : ''}${lien377()}${back ? `<div class="a312-b">${back}</div>` : ''}`;
@@ -232,7 +240,7 @@ function wDraw342() {
       <div class="a312-b">${back}<button type="button" class="btn p" data-wn342="1">${esc(t342('Terminer'))}</button></div>`;
   }
   box.innerHTML = dots + h;
-  setTimeout(() => { const f = box.querySelector('#wName342,[data-wk342],#wPin342,#pnA342,[data-wn342]'); if (f && !(W.step === 'people' && W.kind === 'family')) f.focus(); }, 30);
+  setTimeout(() => { const f = box.querySelector('#wName342,[data-wd487],[data-wk342],#wPin342,#pnA342,[data-wn342]'); if (f && !(W.step === 'people' && W.kind === 'family')) f.focus(); }, 30);
 }
 /* lignes de départ : profils existants (relance) ou un « Vous » vide */
 function startRows342(kind) {
@@ -252,7 +260,8 @@ function toModes342() {
 async function wClick342(e) {
   const t = e.target.closest('button'); if (!t) return; const W = W342;
   if (t.dataset.wx342) { document.getElementById('who342')?.remove(); return; }
-  if (t.dataset.wb342) { if (W.step === 'people') { readNames342(); W.step = 'kind'; } else if (W.step === 'code') W.step = 'people'; else if (W.step === 'modes') W.step = needCode342() ? 'code' : 'people'; wDraw342(); return; }
+  if (t.dataset.wb342) { if (W.step === 'kind') W.step = 'debut'; else if (W.step === 'people') { readNames342(); W.step = 'kind'; } else if (W.step === 'code') W.step = 'people'; else if (W.step === 'modes') W.step = needCode342() ? 'code' : 'people'; wDraw342(); return; }
+  if (t.dataset.wd487) { W.join = t.dataset.wd487 === 'rejoindre'; W.step = 'kind'; wDraw342(); return; }
   if (t.dataset.wk342) { W.kind = t.dataset.wk342; W.rows = startRows342(W.kind); W.step = 'people'; wDraw342(); return; }
   if (t.dataset.wa342) {   // « Moi seulement » / « Un enfant » : choisir l'âge passe à la suite
     const n = ($('#wName342')?.value || '').trim().replace(/\s+/g, ' ').slice(0, 40);
@@ -323,6 +332,8 @@ async function finish342b() {
   const a = prof342(who).age;
   if (a === 'teen' || a === 'preteen') tip342('L’intelligence artificielle est réservée aux 18 ans et plus : ajoutez vos livres par code-barres, par ISBN ou à la main.');
   else if (rows.length > 1) toast(`${t342('Lecteur actif')} : ${who}`, 2500);
+  if (W.first && (W.join || INV484.recu)) INV484.parent = Date.now() + INV484.DUREE;   // le parent vient de régler l'appareil : le mode enfant n'empêche pas de rejoindre
+  if (W.first && W.join) { W.join = false; join346(); return; }
   if (W.first && typeof close340 === 'function') close340(null);
 }
 
