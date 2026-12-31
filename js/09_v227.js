@@ -138,6 +138,7 @@ async function checkLoans27() {
     if (ok) { b.loanNotified = t; await saveBook(b); } }
 }
 async function askNotif27() {
+  if (natif463() && RP490.x) { const ok = await activer490(), c = $('#pNotif27'); if (c) c.checked = ok; return ok; }   // V4.90 : application iPhone
   if (!('Notification' in window)) return toast(IS_IOS ? 'Sur iPhone / iPad, ajoutez d\'abord LibraID à l\'écran d\'accueil, puis ouvrez-le depuis l\'icône.' : 'Ce navigateur ne gère pas les notifications.', 7000);
   const p = await Notification.requestPermission(); toast(p === 'granted' ? '✔ Rappels de prêt activés' : 'Notifications refusées (réglages du navigateur)', 5000); if (p === 'granted') { localStorage.setItem('scanly_loan_notif27', '1'); checkLoans27(); }
 }
@@ -288,7 +289,7 @@ renderDash = function () {
         <p class="hint" style="margin:6px 0 0">Auteur le plus lu : <b data-no-i18n>${top(b => (b.author || '').split(',')[0].trim() || null)}</b><br>Genre favori : <b data-no-i18n>${top(b => b.genre || b.type)}</b><br>Coup de cœur : <b data-no-i18n>${best ? esc(dispTitle(best)) + ' ' + '★'.repeat(best.rating) : '—'}</b></p></div>
     </div></div>
     ${soon.length ? `<div class="dcard wide"><h3>Prêts à relancer (${soon.length})</h3>${soon.map(b => `<div class="cur27"><b data-no-i18n>${esc(dispTitle(b))}</b> <span class="hint" data-no-i18n>${esc(b.loanTo || '?')} · ${isLate(b) ? '<b style="color:var(--ko)">en retard depuis le ' + fmtD(b.loanDue) + '</b>' : 'à rendre le ' + fmtD(b.loanDue)}${b.loanReminded ? ' · relancé le ' + fmtD(b.loanReminded) : ''}</span> <button type="button" class="btn s sm" data-remind27="${b.id}">Relancer</button></div>`).join('')}
-      ${'Notification' in window && Notification.permission !== 'granted' ? '<p class="hint">Recevez une notification à l\'échéance : <button type="button" class="linkbtn20" id="notif27">activer les rappels</button> (l\'application doit être ouverte de temps en temps).</p>' : ''}</div>` : ''}
+      ${natif463() ? (RP490.x && !RP490.oui ? '<p class="hint">Recevez une notification à l\'échéance : <button type="button" class="linkbtn20" id="notif27">activer les rappels</button></p>' : '') : 'Notification' in window && Notification.permission !== 'granted' ? '<p class="hint">Recevez une notification à l\'échéance : <button type="button" class="linkbtn20" id="notif27">activer les rappels</button> (l\'application doit être ouverte de temps en temps).</p>' : ''}</div>` : ''}
     ${rel.length ? `<div class="dcard wide"><h3>Nouveautés dans vos séries (${rel.length})</h3>${rel.map(r => `<div class="cur27"><b data-no-i18n>${esc(r.name)}</b> <span class="hint">tome${r.to - r.from > 1 ? 's' : ''} ${r.from + 1}${r.to - r.from > 1 ? ' à ' + r.to : ''} paru${r.to - r.from > 1 ? 's' : ''} (estimation IA, à vérifier)</span> <button type="button" class="btn g sm" data-relwish27="${esc(r.key)}">→ souhaits</button> <button type="button" class="btn s sm" data-relseen27="${esc(r.key)}">Vu</button></div>`).join('')}</div>` : ''}
     <div class="dcard wide"><h3>Mes listes (étiquettes)</h3>${tags.length ? `<div class="tags27">${tags.map(t => `<button type="button" class="tag27" data-taglist27="${esc(t)}" data-no-i18n>${esc(t)} <small>${books.filter(b => tagsOf27(b).includes(t)).length}</small></button>`).join('')}</div><p class="hint">Touchez une liste pour afficher ses livres dans le catalogue.</p>` : '<p class="hint">Ajoutez des étiquettes dans la fiche d\'un livre (section « Suivi de lecture et étiquettes ») : « À offrir », « Dédicacé »… Elles deviennent des listes ici.</p>'}</div>`;
   grid.insertAdjacentHTML('afterbegin', html);
@@ -364,13 +365,13 @@ openSettings = function () {
     <p class="hint">Le premier nom est le lecteur principal (statut, « Lu le » et page habituels de la fiche). Ajoutez les autres lecteurs : chacun aura son statut de lecture, son objectif et son bilan.</p>
     <input class="fld" id="pReaders27" value="${esc(V27.readers.join(', '))}" placeholder="ex. Philippe, Marie, Léo" data-no-i18n>
     <div class="step" style="margin-top:22px">Rappels et alertes</div>
-    <label class="hint" style="display:${natif463() ? 'none' : 'flex'};gap:6px;align-items:center"><input type="checkbox" id="pNotif27" ${'Notification' in window && Notification.permission === 'granted' && localStorage.getItem('scanly_loan_notif27') !== '0' ? 'checked' : ''}> Notification quand un prêt arrive à échéance</label>
+    <label class="hint" style="display:${natif463() && !RP490.x ? 'none' : 'flex'};gap:6px;align-items:center"><input type="checkbox" id="pNotif27" ${(natif463() ? RP490.oui : 'Notification' in window && Notification.permission === 'granted' && localStorage.getItem('scanly_loan_notif27') !== '0') ? 'checked' : ''}> Notification quand un prêt arrive à échéance</label>
     <label class="hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="pRel27" ${localStorage.getItem('scanly_release_auto27') !== '0' ? 'checked' : ''}> Vérifier chaque semaine les nouveaux tomes de mes séries (IA)</label>
-    <p class="hint">Les rappels apparaissent quand LibraID est ouvert (ou à son ouverture).${natif463() ? '' : ' Sur iPhone / iPad, les notifications demandent que LibraID soit ajouté à l\'écran d\'accueil.'}</p>`;
+    <p class="hint">${natif463() && RP490.x ? 'Deux jours avant le retour prévu, puis le lendemain de la date si le livre n’est pas rendu, même quand LibraID est fermé.' : 'Les rappels apparaissent quand LibraID est ouvert (ou à son ouverture).'}${natif463() ? '' : ' Sur iPhone / iPad, les notifications demandent que LibraID soit ajouté à l\'écran d\'accueil.'}</p>`;
   anchor.after(d);
   $('#pImport27').onclick = () => { closeModal(); openImport27(); };
   $('#pReaders27').onchange = e => { const L = parseTags27(e.target.value); V27.readers = L.length ? L : ['Moi']; e.target.value = V27.readers.join(', '); toast('Lecteurs enregistrés'); };
-  $('#pNotif27').onchange = e => { if (e.target.checked) askNotif27(); else localStorage.setItem('scanly_loan_notif27', '0'); };
+  $('#pNotif27').onchange = e => { if (e.target.checked) askNotif27(); else { localStorage.setItem('scanly_loan_notif27', '0'); bientot490(0); } };
   $('#pRel27').onchange = e => localStorage.setItem('scanly_release_auto27', e.target.checked ? '1' : '0');
   if (typeof settings339 === 'function') try { settings339(); } catch (e) { console.warn('LibraID 3.39', e); }
 };
