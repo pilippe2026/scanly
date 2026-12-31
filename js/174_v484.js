@@ -9,11 +9,12 @@
    - V4.87 : « Rejoindre » est proposé partout, aussi sur un appareil déjà relié (à un ancien essai, par exemple) ou encore vide : l'utilisateur y restait bloqué.
    - V4.87 : le QR code n'apparaît que lorsque tous les livres sont en ligne (attendre487) : avant, l'autre téléphone rejoignait une copie
      ancienne ou vide pendant qu'un gros envoi était en cours. Un QR code encore valable est repris au lieu d'en demander un autre.
+   - V4.87 : premier lancement : « Créer ma bibliothèque » ou « Rejoindre ma famille » (js/101_v342.js, debut487).
    - Le code familial devient un « code de secours » : montré après le partage, rappelé dans les Paramètres tant qu'il n'est pas noté.
    ===================================================================== */
 'use strict';
 const t484 = s => (typeof T28 === 'function' ? T28(s) : s);
-const INV484 = {DUREE: 10 * 60 * 1000, recu: '', timer: 0, occupe: false, garde: null, NOTE: 'scanly_secours484'};
+const INV484 = {DUREE: 10 * 60 * 1000, recu: '', timer: 0, occupe: false, garde: null, parent: 0, NOTE: 'scanly_secours484'};
 const hex484 = u => [...u].map(x => x.toString(16).padStart(2, '0')).join('');
 const lien484 = p => (EDITION400.serveur ? EDITION400.serveur + '/' : location.origin + location.pathname) + '#j484=' + p;
 const invit484 = s => { const m = String(s || '').trim().match(/[#&?]j484=([A-Za-z0-9_-]{43})(?![A-Za-z0-9_-])/); return VENTE379 && m ? m[1] : ''; };

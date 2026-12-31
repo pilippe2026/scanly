@@ -31,7 +31,7 @@ const joindre464 = async (n, path, method, code, body, ms = 20000) => { const ab
 
 /* ---------- 2. Relier, quitter, supprimer ---------- */
 function interdit464() {
-  if (typeof kid337 === 'function' && kid337()) return true;
+  if (typeof kid337 === 'function' && kid337() && !(INV484.parent > Date.now())) return true;
   if (typeof noc340 === 'function' && noc340()) { toast(t464('Synchronisation coupée : il faut d’abord l’accord d’un parent (Paramètres › Confidentialité et sécurité).'), 5000); return true; }
   return typeof exemple444 === 'function' && exemple444();
 }
@@ -42,7 +42,7 @@ async function relier464(c, appareil, de) {
   if (interdit464()) return; if (SY.busy) throw new Error(t464('Une synchronisation est déjà en cours. Réessayez dans un moment.'));
   const n = await (await coffreDe462(c)).nuage();
   try { await joindre464(n, ''); } catch (e) { throw e.status === 410 ? new Error(t464('Aucune bibliothèque familiale ne correspond à ce code. Vérifiez-le sur l’autre appareil.')) : e; }
-  poser464(c, n); if (appareil) localStorage.setItem('scanly_device', appareil); localStorage.setItem('scanly_join346', JSON.stringify({date: Date.now(), from: de || ''}));
+  poser464(c, n); if (appareil) localStorage.setItem('scanly_device', appareil); localStorage.setItem('scanly_join346', JSON.stringify({date: Date.now(), from: de || ''})); INV484.parent = 0;
   closeModal(); toast(t464('Appareil relié à la bibliothèque familiale') + '. ' + t464('Récupération en cours…'), 6000); await syncNow();
 }
 async function quitter464() {
@@ -125,6 +125,7 @@ if (VENTE379 && typeof aide51 === 'function') aide51(function (T) {
     kw: 'famille secours invitation inviter synchronisation synchroniser appareil telephone tablette ordinateur partager code familial qr rejoindre creer chiffrement confidentialite supprimer copie en ligne detacher', steps: [
       {x: 'Touchez « Partager avec ma famille » (menu Plus, ou Paramètres › Sauvegarde et synchronisation) : un QR code s’affiche.', prep, sel},
       {x: 'Sur l’autre téléphone, visez ce QR code avec l’appareil photo, touchez le lien, puis « Rejoindre ». Si LibraID y est déjà, ouvrez-le et touchez « Rejoindre ma famille ». Le QR code sert pendant 10 minutes.', prep, sel},
+      {x: 'Sur un nouvel appareil, « Rejoindre ma famille » est proposé dès la première ouverture de LibraID.', prep, sel},
       {x: 'Avec une grande bibliothèque, le premier envoi peut être long : le QR code s’affiche quand tous vos livres sont en ligne. Gardez LibraID ouvert ; un envoi coupé reprend là où il en était.', prep, sel},
       {x: 'Un appareil déjà relié peut changer de bibliothèque : « Rejoindre une autre bibliothèque ». Ses livres sont réunis avec ceux de la famille.', prep, sel},
       {x: 'Notez le code de secours, montré ensuite : il rouvre la bibliothèque si vous perdez tous vos appareils. LibraID ne peut pas le retrouver.', prep, sel},
