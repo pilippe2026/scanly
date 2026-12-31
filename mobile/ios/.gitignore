@@ -11,3 +11,6 @@ capacitor-cordova-ios-plugins
 # Generated Config files
 App/App/capacitor.config.json
 App/App/config.xml
+
+# Raccourci vers node_modules, recréé par « cap sync » : dans le dépôt, il pointe dans le vide et bloque la mise en ligne GitHub Pages
+App/CapApp-SPM/symlinks

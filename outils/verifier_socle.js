@@ -7,7 +7,8 @@
 //  3. un script de index.html manque dans la liste CODE de sw.js, ou CACHE ne contient pas la VERSION ;
 //  4. un fichier js/ ne se compile pas ;
 //  5. (V3.49) js/scanibook.js ne correspond plus aux sources (lancer node outils/regrouper.js), un fichier js/NN_*.js
-//     manque dans outils/regroupement.json, ou index.html charge encore une source au lieu du fichier regroupé.
+//     manque dans outils/regroupement.json, ou index.html charge encore une source au lieu du fichier regroupé ;
+//  6. (V4.85) un lien symbolique est dans le dépôt : GitHub Pages refuse alors de publier l'application.
 'use strict';
 const fs = require('fs'), path = require('path'), {execFileSync} = require('child_process');
 const ROOT = path.resolve(__dirname, '..'), {files, layers, src} = require('./carte_du_code.js');
@@ -41,4 +42,7 @@ oublies.length ? ko('fichiers absents de outils/regroupement.json (donc jamais c
 const directs = scripts.filter(s => liste.includes(s));
 directs.length ? ko('index.html charge une source au lieu de ' + RG.CONF.sortie + ' : ' + directs.join(', ')) : ok('index.html charge ' + RG.CONF.sortie);
 RG.aJour() ? ok(RG.CONF.sortie + ' à jour') : ko(RG.CONF.sortie + ' périmé : lancez node outils/regrouper.js (première fois : npm install --prefix outils)');
+// 6
+let liens = null; try { liens = execFileSync('git', ['ls-files', '-s'], {cwd: ROOT, stdio: 'pipe', maxBuffer: 1 << 26}).toString().split('\n').filter(l => l.startsWith('120000')).map(l => l.split('\t')[1]); } catch (e) { /* copie sans git : rien à vérifier */ }
+if (liens) liens.length ? ko('liens symboliques dans le dépôt (GitHub Pages ne publierait plus) : ' + liens.join(', ')) : ok('aucun lien symbolique dans le dépôt');
 process.exit(errs.length ? 1 : 0);
