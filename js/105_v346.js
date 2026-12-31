@@ -2,7 +2,7 @@
    SCANIBOOK V3.46 – REJOINDRE LA BIBLIOTHÈQUE FAMILIALE (QR code)
    But : relier un nouvel appareil à la synchronisation GitHub sans retaper le pseudo, le dépôt
    ni le jeton d'accès.
-   1. Appareil déjà relié : Paramètres › Sauvegarde et appareils › « 📱 Ajouter un appareil (QR code) »
+   1. Appareil déjà relié : Paramètres › Sauvegarde et synchronisation › « 📱 Ajouter un appareil (QR code) »
       (#qr346). La fenêtre montre un QR code et un code à 6 chiffres, valables 10 minutes.
       - Le QR code est un lien vers l'application : …/#j346=<données chiffrées>. La partie après « # »
         n'est jamais envoyée au serveur.
@@ -69,12 +69,12 @@ async function lisible346(src, text) {
 /* ---------- 1. Appareil déjà relié : montrer le QR code ---------- */
 async function share346() {
   if (typeof noc340 === 'function' && noc340()) return toast(t346('Synchronisation coupée : il faut d’abord l’accord d’un parent (Paramètres › Confidentialité et sécurité).'), 5000);
-  if (!syncOn()) return toast(t346(VENTE379 ? 'Créez d’abord votre bibliothèque familiale (Paramètres › Sauvegarde et appareils).' : 'Reliez d’abord cet appareil à GitHub (Paramètres › Synchronisation).'), 5000);
+  if (!syncOn()) return toast(t346(VENTE379 ? 'Créez d’abord votre bibliothèque familiale (Paramètres › Sauvegarde et synchronisation).' : 'Reliez d’abord cet appareil à GitHub (Paramètres › Synchronisation).'), 5000);
   clearInterval(J346.timer);
   const code = code346(), exp = Date.now() + J346.ttl;
   openModal(`<div class="dhead"><h3>${esc(t346('Ajouter un appareil à la bibliothèque'))}</h3><button class="x" data-close aria-label="${esc(t346('Fermer'))}">×</button></div><div class="mbody qr346">
     <p class="warn346" role="alert">⚠︎ ${esc(t346(VENTE379 ? 'Ce QR code et ce code donnent l’accès à votre bibliothèque familiale. Montrez-les seulement à un appareil de la famille : ne les photographiez pas, ne les envoyez pas.' : 'Ce QR code et ce code donnent l’accès à votre bibliothèque GitHub. Montrez-les seulement à un appareil de la famille : ne les photographiez pas, ne les envoyez pas.'))}</p>
-    <ol class="ol346"><li>${esc(t346('Sur l’autre appareil, ouvrez LibraID : à l’accueil « Déjà LibraID sur un autre appareil ? », ou Paramètres › Sauvegarde et appareils › « Rejoindre une bibliothèque ».'))}</li>
+    <ol class="ol346"><li>${esc(t346('Sur l’autre appareil, ouvrez LibraID : à l’accueil « Déjà LibraID sur un autre appareil ? », ou Paramètres › Sauvegarde et synchronisation › « Rejoindre une bibliothèque ».'))}</li>
       <li>${esc(t346('Visez ce QR code, puis tapez le code à 6 chiffres.'))}</li></ol>
     <div class="qrw346"><div id="qrBox346" class="qrb346"><span class="spin"></span></div>
       <div class="cd346"><span>${esc(t346('Code'))}</span><b id="qrCode346" data-no-i18n>${code.slice(0, 3)} ${code.slice(3)}</b><small id="qrLeft346"></small></div></div>
@@ -108,7 +108,7 @@ function join346(pre) {
   const P = {payload: payload346(pre), done: false};
   openModal(`<div class="dhead"><h3>${esc(t346('Rejoindre la bibliothèque familiale'))}</h3><button class="x" data-close aria-label="${esc(t346('Fermer'))}">×</button></div><div class="mbody jn346">
     <div id="jnScan346">
-      <p class="hint">${esc(t346('Sur l’appareil qui a déjà la bibliothèque : Paramètres › Sauvegarde et appareils › « Ajouter un appareil (QR code) ». Visez ensuite le QR code avec cet appareil.'))}</p>
+      <p class="hint">${esc(t346('Sur l’appareil qui a déjà la bibliothèque : Paramètres › Sauvegarde et synchronisation › « Ajouter un appareil (QR code) ». Visez ensuite le QR code avec cet appareil.'))}</p>
       <div class="cam346"><video id="jnVid346" playsinline muted autoplay></video><div id="jnOff346" class="off346"><span class="spin"></span></div><div class="aim346" aria-hidden="true"></div></div>
       <div class="btns"><label class="btn s" for="jnFile346">${esc(t346('Photo du QR code…'))}</label><input type="file" id="jnFile346" accept="image/*" hidden></div>
       <label class="l" for="jnLink346">${esc(t346('Ou collez le lien copié sur l’autre appareil'))}</label><input class="fld" id="jnLink346" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://…#j346=…">
@@ -203,7 +203,7 @@ html.noc340 #pJoin346,html.noc340 #wjoin346,html.kid337 #wjoin346{display:none!i
 if (typeof sujet51 === 'function') sujet51('save', {k346: true, v: ['3.46'], t: 'Ajouter un appareil par QR code', s: 'Rejoindre la bibliothèque familiale sans retaper le jeton',
   kw: 'qr code qrcode rejoindre famille appareil ajouter synchronisation jeton github telephone tablette ordinateur relier',
   steps: [
-    {x: 'Sur l’appareil déjà relié : Paramètres › Sauvegarde et appareils › « Ajouter un appareil (QR code) ». Un QR code et un code à 6 chiffres s’affichent pendant 10 minutes.',
+    {x: 'Sur l’appareil déjà relié : Paramètres › Sauvegarde et synchronisation › « Ajouter un appareil (QR code) ». Un QR code et un code à 6 chiffres s’affichent pendant 10 minutes.',
       prep: () => (typeof settings51 === 'function' ? settings51('#pJoin346') : null), sel: ['#pJoin346', '#mbox']},
     {x: 'Sur le nouvel appareil : à l’accueil « Déjà LibraID sur un autre appareil ? », ou Paramètres › « Rejoindre une bibliothèque ». Visez le QR code, tapez le code : la bibliothèque arrive toute seule.'},
     {x: 'Sécurité : le QR code contient l’accès à votre dépôt GitHub, protégé par le code à 6 chiffres. Ne le photographiez pas et ne l’envoyez pas. Si quelqu’un d’autre a pu voir les deux, créez un nouveau jeton sur GitHub.'}]}, true);

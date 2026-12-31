@@ -21,7 +21,10 @@ const err462 = m => Object.assign(new Error(t462(m)), {code462: true});
 
 /* ---------- Code ---------- */
 function nouveau462() { const u = crypto.getRandomValues(new Uint8Array(25)); return [...u].map(x => CH462.ABC[x & 31]).join(''); }
-const net462 = s => String(s || '').toUpperCase().replace(/O/g, '0').replace(/[IL]/g, '1').replace(/[^0-9A-Z]/g, '');
+/* V4.82 : lettres jumelles venues d'un autre clavier ou d'un texte copié (cyrillique, grec, pleine chasse, Ø) : lues comme les nôtres */
+const JUMELLES482 = {'А': 'A', 'В': 'B', 'С': 'C', 'Е': 'E', 'Н': 'H', 'К': 'K', 'М': 'M', 'О': '0', 'Р': 'P', 'Т': 'T', 'Х': 'X', 'У': 'Y', 'І': '1', 'Ј': 'J', 'Ѕ': 'S', 'Α': 'A', 'Β': 'B', 'Ε': 'E', 'Ζ': 'Z', 'Η': 'H', 'Ι': '1', 'Κ': 'K', 'Μ': 'M', 'Ν': 'N', 'Ο': '0', 'Ρ': 'P', 'Τ': 'T', 'Υ': 'Y', 'Χ': 'X', 'Ø': '0', '∅': '0'};
+const net462 = s => String(s || '').normalize('NFKD').toUpperCase().replace(/[^\x00-\x7f]/g, c => JUMELLES482[c] || '').replace(/O/g, '0').replace(/[IL]/g, '1').replace(/[^0-9A-Z]/g, '');
+const court482 = c => 'Le code compte 25 caractères : {0} lus. Vérifiez le code, ou lisez le QR code.'.replace('{0}', c.length);
 const joli462 = c => c.replace(/(.{5})(?=.)/g, '$1-');
 
 /* ---------- Chiffrement ---------- */
@@ -130,9 +133,10 @@ async function demander462(bouton) {
   fen462('Code familial', `<p>${esc(t462('Votre bibliothèque en ligne est chiffrée. Tapez le code familial, ou lisez le QR code sur un appareil déjà relié.'))}</p>
     <label class="l" for="in462">${esc(t462('Code familial (25 caractères)'))}</label><input class="fld in462" id="in462" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX">
     <div class="btns"><button type="button" class="btn p" id="go462">${esc(t462('Ouvrir la bibliothèque'))}</button><button type="button" class="btn s" id="jn346">${esc(t462('Lire le QR code'))}</button></div>
-    <p class="hint">${esc(t462('Où le trouver : sur un appareil relié, Paramètres › Sauvegarde et appareils › « Voir le code familial ».'))}</p>`);
+    <p class="hint">${esc(t462('Où le trouver : sur un appareil relié, Paramètres › Sauvegarde et synchronisation › « Voir le code familial ».'))}</p>`);
+  $('#in462').oninput = () => { dire462(''); };
   const go = async () => {
-    const c = net462($('#in462').value); if (c.length !== 25) return dire462('Le code compte 25 caractères.');
+    const c = net462($('#in462').value); if (c.length !== 25) return dire462(court482(c));
     dire462('Vérification…', true);
     try { const L = await enLigne462(), C = await coffreDe462(c); if (L && !L.includes(C.core)) return dire462('Ce n’est pas le code de cette bibliothèque.');
       if (!L) return dire462('La bibliothèque en ligne n’est pas chiffrée : aucun code n’est nécessaire.'); }
@@ -141,7 +145,7 @@ async function demander462(bouton) {
   };
   $('#go462').onclick = go; $('#in462').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
 }
-/* Paramètres › Sauvegarde et appareils (appelé par bindSyncSettings) */
+/* Paramètres › Sauvegarde et synchronisation (appelé par bindSyncSettings) */
 function pane462() {
   const a = $('#pJoin346'); let el = $('#ch462'); if (!a || VENTE379) return; if (!syncOn()) { if (el) el.remove(); return; }
   if (!el) { el = document.createElement('div'); el.id = 'ch462'; a.after(el); }
@@ -160,4 +164,4 @@ if (typeof sujet51 === 'function') { const prep = () => settings51('#ch462');
       {x: '« Chiffrer la copie en ligne » crée un code familial de 25 caractères. Notez-le : sans lui, personne ne peut lire votre bibliothèque en ligne, pas même GitHub.', prep, sel: ['#ch462', '#pJoin346', '#mbox']},
       {x: 'Chaque autre appareil demande le code une seule fois. Le QR code familial le transmet aussi : rien à taper.', prep, sel: ['#pJoin346', '#mbox']},
       {x: '« Voir le code familial » le montre à nouveau sur un appareil relié. Si le code et tous les appareils sont perdus, la copie en ligne reste illisible.', prep, sel: ['#ch462', '#pJoin346', '#mbox']}]}); }
-if (typeof visite41 === 'function') visite41(S => { const d = S.find(s => s.s439); if (d && !d.s462) { d.s462 = true; d.x = t462(d.x) + ' ' + t462('Un code familial peut chiffrer cette copie en ligne (Paramètres › Sauvegarde et appareils).'); } return S; });
+if (typeof visite41 === 'function') visite41(S => { const d = S.find(s => s.s439); if (d && !d.s462) { d.s462 = true; d.x = t462(d.x) + ' ' + t462('Un code familial peut chiffrer cette copie en ligne (Paramètres › Sauvegarde et synchronisation).'); } return S; });

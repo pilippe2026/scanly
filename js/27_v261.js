@@ -27,6 +27,7 @@ const HELP_SKIP61 = {
   '3.10': 'Socle : carte du code et tests pour les prochaines versions ; traductions anglaises, espagnoles, coréennes et allemandes complétées (rien de nouveau à expliquer)',
   '3.30': 'Socle : aide, visite guidée et fiche rangées sans surcouches, tests lancés automatiquement sur GitHub (aucun changement visible)',
   '4.00': 'Préparation de l’édition vendue (serveur, codes d’accès) : rien de visible dans la bêta',
+  '4.82': 'Saisie du code familial plus tolérante, et bon nom de la rubrique « Sauvegarde et synchronisation » dans les textes',
   '4.64': 'Synchronisation familiale sans GitHub : visible seulement dans l’édition vendue (sujet « Partager la bibliothèque en famille »)',
   '4.32': 'Page de vente illustrée : visible seulement dans l’édition vendue',
   '4.10': 'Pages de vente et paiement de l’édition vendue : rien de visible dans la bêta',
