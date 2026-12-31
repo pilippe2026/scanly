@@ -117,4 +117,4 @@ if (typeof sujet51 === 'function') sujet51('add', {k477: true, v: ['4.77'], t: '
   kw: 'corriger couverture fausse mauvaise manquante parametres identifier ia tranche valider', steps: [
     {x: 'Tous les outils cherchent maintenant la couverture par le titre du livre, dans toutes les bases, comme « Identifier avec l’IA ». L’ISBN d’un autre livre n’est plus utilisé.'},
     {x: '« Corriger les couvertures » passe en revue toute la bibliothèque : couvertures absentes, fausses ou en double, y compris sur les fiches validées avec « C’est bon ». L’IA n’est utilisée que pour ce qui reste, après votre accord.', prep: () => settings51('#pCov'), sel: '#pCov'},
-    {x: 'Après « Identifier avec l’IA », la couverture affichée remplace celle d’un autre livre quand vous enregistrez. Une couverture choisie ou photographiée par vous n’est jamais remplacée.'}]});
+    {x: 'Après « Identifier avec l’IA », la couverture affichée remplace celle d’un autre livre à l’enregistrement. Une couverture choisie ou photographiée par vous n’est jamais remplacée.'}]});
