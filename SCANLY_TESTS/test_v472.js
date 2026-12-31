@@ -5,8 +5,8 @@ async function run(name,opt){
   await T.ctx.addInitScript(()=>{for(const k of ['scanly_zoomtip29','scanly_cov69_offer','scanly_read327'])localStorage.setItem(k,'1');
     window.ENV=[];window.LIENS=[];navigator.canShare=()=>true;navigator.share=async d=>{ENV.push(d);};
     const ck=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(/^(sms|mailto):/.test(this.href)){LIENS.push(decodeURIComponent(this.href));return;}return ck.apply(this,arguments);};});
-  // site qui refuse la copie de l'image (pas de CORS)
-  T.st.mock={'img.test':r=>r.fulfill({status:200,contentType:'image/png',body:fs.readFileSync(APP+'/assets/icon-64.png')})};
+  // site qui refuse la copie de l'image (en-tête CORS pour un autre site : sans en-tête, Playwright 1.63 autorise la copie de lui-même)
+  T.st.mock={'img.test':r=>r.fulfill({status:200,headers:{'access-control-allow-origin':'https://autre.test'},contentType:'image/png',body:fs.readFileSync(APP+'/assets/icon-64.png')})};
   await T.open(APP,600);ok(await ev(()=>+VERSION>=4.72),'version ≥ 4.72');
   await ev(async()=>{const c=await newCase('Salon',2);const dess=(L,H)=>{const v=document.createElement('canvas');v.width=L;v.height=H;const x=v.getContext('2d');x.fillStyle='#00f';x.fillRect(0,0,L,H);return v.toDataURL('image/jpeg',.95);};
     COV75.paused=true;await DB.putMany('books',[newBook({id:'a',title:'Mon livre',author:'Une autrice',color:'#804020',cover:dess(300,440),caseId:c.id,row:1,position:1,rating:5}),
