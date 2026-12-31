@@ -6,7 +6,7 @@
   if (localStorage.getItem('essai')) return; const pause = ms => new Promise(r => setTimeout(r, ms)), F = () => window.Capacitor.Plugins.Filesystem;
   let n = 0; const etape = async (nom, ok, info) => { n++; await F().writeFile({path: `etape-${n}.json`, directory: 'DOCUMENTS', encoding: 'utf8', data: JSON.stringify({nom, ok: !!ok, info: info === undefined ? '' : info})});
     for (let i = 0; i < 40; i++) { await pause(500); try { await F().stat({path: `photo-${n}.jpg`, directory: 'DOCUMENTS'}); break; } catch (e) {} } };   // attend la photo de l'écran (AppDelegate.swift)
-  const essayer = async (nom, f) => { try { const r = await f(); await etape(nom, r.ok, r.info); } catch (e) { await etape(nom, false, String((e && e.message) || e).slice(0, 300)); } };
+  const essayer = async (nom, f) => { try { const r = await Promise.race([f(), pause(80000).then(() => { throw new Error('pas de réponse après 80 s'); })]); await etape(nom, r.ok, r.info); } catch (e) { await etape(nom, false, String((e && e.message) || e).slice(0, 300)); } };
   const attendre = async (f, ms = 30000) => { for (const t = Date.now(); Date.now() - t < ms; await pause(200)) if (f()) return true; return false; };
   window.addEventListener('error', e => { window.erreurs = (window.erreurs || []).concat(String(e.message).slice(0, 200)); });
   await attendre(() => typeof books !== 'undefined' && DB.db && window.Capacitor && F()); await pause(5000);
