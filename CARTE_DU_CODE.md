@@ -1,6 +1,6 @@
 # Carte du code LibraID
 
-Générée par `node outils/carte_du_code.js` (104 fichiers js/, 1869.1 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
+Générée par `node outils/carte_du_code.js` (104 fichiers js/, 1871.2 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
 
 ## Fonctions les plus modifiées
 
@@ -16,7 +16,7 @@ Pour changer l’une d’elles, lire TOUTES ses couches dans l’ordre.
 | `openModal` | 04_scan.js | 29_v263.js:50 → 33_v267.js:11 → 57_v291.js:36 |
 | `addManual` | 03_fiche.js | 09_v227.js:107 → 39_v273.js:40 |
 | `bindFiche20` | 08_tactile_et_v2.js | 09_v227.js:218 → 84_v324.js:219 |
-| `renderSeries` | 02_piece.js | 09_v227.js:351 → 60_v294.js:47 |
+| `renderSeries` | 02_piece.js | 09_v227.js:350 → 60_v294.js:47 |
 | `closeDrawer` | 03_fiche.js | 15_v243.js:19 → 55_v289.js:21 |
 | `room56` | 23_v256.js | 24_v258.js:31 (REMPLACE) → 29_v263.js:93 |
 | `toolsHTML58` | 24_v258.js | 26_v260.js:32 (REMPLACE) → 44_v278.js:33 (REMPLACE) |
@@ -38,15 +38,15 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 00_moderne.js | 0.3 Ko | V3.25 : test de syntaxe moderne (?. et ??). Un navigateur trop ancien ne sait pas lire ce fichier : SCANLY_MOD | – |
 | 00_splash.js | 1.5 Ko | V3.77 : « Tout effacer de cet appareil » (js/122_v377.js) pose la marque scanly_effacer377 puis recharge la pa | – |
 | 01_base.js | 95.9 Ko | SCANIBOOK – 01_base.js : Configuration, utilitaires, stockage IndexedDB, IA Gemini, images, reconnaissance, en | – |
-| 01_ia.js | 41.8 Ko | IA ÉCONOME : UN SEUL POINT D'ENTRÉE POUR TOUTE L'IA | – |
-| 02_piece.js | 105.3 Ko | SCANIBOOK – 02_piece.js : Rendu, univers, caméra, meubles, livres 3D, pièce, sélection, glisser-déposer, range | – |
+| 01_ia.js | 42.9 Ko | IA ÉCONOME : UN SEUL POINT D'ENTRÉE POUR TOUTE L'IA | – |
+| 02_piece.js | 106.0 Ko | SCANIBOOK – 02_piece.js : Rendu, univers, caméra, meubles, livres 3D, pièce, sélection, glisser-déposer, range | – |
 | 03_fiche.js | 147.2 Ko | SCANIBOOK – 03_fiche.js : Fiche livre, reprise sur la photo d'origine, ajout d'un livre. Les fichiers js/ sont | modalExtraCleanup (remplace) |
 | 04_scan.js | 54.6 Ko | SCANIBOOK – 04_scan.js : Scanner, historique des imports, voix, assistant IA. Les fichiers js/ sont chargés da | – |
 | 05_parametres.js | 28.7 Ko | SCANIBOOK – 05_parametres.js : Sauvegarde, paramètres, stockage protégé, conversion des images. Les fichiers j | – |
 | 06_demarrage.js | 115.4 Ko | SCANIBOOK – 06_demarrage.js : Boutons, raccourcis, démarrage, code-barres, corbeille, détourage, étagères, rec | parseJSON, recognize (remplace) |
 | 07_synchro.js | 34.2 Ko | SCANLY – 07_synchro.js : Synchronisation GitHub entre appareils. Les fichiers js/ sont chargés dans l'ordre pa | – |
 | 08_tactile_et_v2.js | 50.5 Ko | SCANIBOOK – 08_tactile_et_v2.js : Tactile iPhone/iPad, ajouts V2.20 et suivants (types, réglage fin, étagères) | – |
-| 09_v227.js | 47.9 Ko | SCANIBOOK – 09_v227.js : nouveautés V2.27. 1. Scan d'ISBN en rafale 5. Étiquettes libres et listes personnel | addManual, bindFiche20, passF, filterCount19, openFilters19, renderDash, renderWishlist18, renderSeries, openSettings |
+| 09_v227.js | 48.0 Ko | SCANIBOOK – 09_v227.js : nouveautés V2.27. 1. Scan d'ISBN en rafale 5. Étiquettes libres et listes personnel | addManual, bindFiche20, passF, filterCount19, openFilters19, renderDash, renderWishlist18, renderSeries, openSettings |
 | 10_v229.js | 12.3 Ko | design | – |
 | 11_v233.js | 21.1 Ko | IMPORT D'UNE LISTE DE LIVRES | – |
 | 12_v234.js | 22.5 Ko | METTRE À JOUR UNE ÉTAGÈRE PAR PHOTO | – |
@@ -104,7 +104,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 65_v299.js | 13.0 Ko | LE RÉSUMÉ SUIT LA LANGUE DE L'APPLICATION | – |
 | 66_v300.js | 24.8 Ko | LE DOS DES LIVRES (4e DE COUVERTURE) ENFIN AJOUTÉ | – |
 | 67_v301.js | 5.0 Ko | LE DOS SUIT LA COUVERTURE | – |
-| 68_v302.js | 5.1 Ko | ONGLET SÉRIES NETTOYÉ | seriesGroups |
+| 68_v302.js | 5.4 Ko | ONGLET SÉRIES NETTOYÉ | seriesGroups |
 | 69_v303.js | 1.5 Ko | TABLEAU DE BORD LISIBLE | – |
 | 70_v304.js | 2.8 Ko | MENU OUTILS (🔧) DE LA BARRE DU BAS : UN SEUL APPUI | fitDD (remplace) |
 | 71_v305.js | 9.4 Ko | COUVERTURE INTROUVABLE : RETROUVER D'ABORD L'ISBN SUR LE WEB | desc86 (remplace), coverWeb86 |

@@ -444,15 +444,21 @@ async function readBarcode328(src) {
 /* nombre de tomes parus : une seule consigne, réponses gardées 7 jours par série */
 async function seriesTotals328(S, task = 'tomes') {
   let C = {}; try { C = JSON.parse(localStorage.getItem('scanly_tomes328') || '{}') || {}; } catch (e) {}
-  const fresh = s => C[s.key] && Date.now() - C[s.key].t < 7 * 864e5, out = [], ask = [];
-  S.forEach((s, i) => fresh(s) ? out.push({i, total: C[s.key].total, statut: C[s.key].statut}) : ask.push([s, i]));
+  const fresh = s => C[s.key] && C[s.key].nature && Date.now() - C[s.key].t < 7 * 864e5, out = [], ask = [];
+  S.forEach((s, i) => fresh(s) ? out.push({...C[s.key], i}) : ask.push([s, i]));
   for (let j = 0; j < ask.length; j += 60) {
     const part = ask.slice(j, j + 60);
-    const r = await gemini([{text: `Pour chaque série (édition française), indique le nombre de tomes parus À CE JOUR et son statut. Si tu ne sais pas, mets null. N'invente pas de tome à paraître.
-JSON : [{"i":0,"total":nombre,"statut":"en cours|terminée"}]
-Séries : ${JSON.stringify(part.map(([s], k) => ({i: k, serie: s.name, auteur: s.author, type: s.items[0] && s.items[0].type, tomes_connus: (s.meta && s.meta.total) || s.max || undefined})))}`}], {task, json: true});
+    const r = await gemini([{text: `Pour chaque nom relevé dans le champ « Série » d'une bibliothèque (édition française), indique d'abord sa nature :
+- "serie" : des tomes ou des livres qui se suivent ou partagent les mêmes personnages ou le même univers (roman, BD, manga, comics, jeunesse) ;
+- "collection" : une collection d'éditeur ou scolaire qui réunit des œuvres sans lien (Classico Collège, Folio Junior, Que sais-je ?) ;
+- "ouvrage" : dictionnaire, encyclopédie, manuel, guide ou ouvrage de référence, même en plusieurs volumes. Dans le doute : "serie".
+Pour une "serie" seulement : total = nombre de tomes de la série PRINCIPALE parus À CE JOUR ; dernier = titre exact de ce dernier tome (ou « Tome N » si les tomes n'ont pas de titre propre) ; hors_serie = titres qui ne sont PAS des tomes (pièce de théâtre, scénario, préquelle, série dérivée, coffret, guide), 6 au plus.
+Si tu ne sais pas, mets null. N'invente pas de tome à paraître.
+JSON : [{"i":0,"nature":"serie|collection|ouvrage","total":nombre ou null,"dernier":"… ou null","statut":"en cours|terminée","hors_serie":["…"]}]
+Séries : ${JSON.stringify(part.map(([s], k) => ({i: k, serie: s.name, auteur: s.author, type: s.items[0] && s.items[0].type, exemples: s.items.filter(b => !b.wish && b.title).slice(0, 3).map(b => b.title), tomes_connus: (s.meta && s.meta.total) || s.max || undefined})))}`}], {task, json: true});
     (Array.isArray(r) ? r : (r && r.series) || []).forEach(o => { const p = part[+o.i]; if (!p) return; const [s, i] = p;
-      out.push({i, total: o.total, statut: o.statut}); if (parseInt(o.total)) C[s.key] = {t: Date.now(), total: parseInt(o.total), statut: o.statut || ''}; });
+      const x = {total: parseInt(o.total) || 0, statut: o.statut || '', nature: o.nature || '', dernier: String(o.dernier || '').slice(0, 120), hs: (Array.isArray(o.hors_serie) ? o.hors_serie : []).filter(Boolean).slice(0, 6).map(t => String(t).slice(0, 120))};
+      out.push({...x, i}); if (x.nature) C[s.key] = {...x, t: Date.now()}; });
   }
   try { const K = Object.keys(C); if (K.length > 400) K.sort((a, b) => C[a].t - C[b].t).slice(0, K.length - 400).forEach(k => delete C[k]); localStorage.setItem('scanly_tomes328', JSON.stringify(C)); } catch (e) {}
   return out;

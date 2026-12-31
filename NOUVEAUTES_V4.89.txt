@@ -1,0 +1,7 @@
+LibraID V4.89 – Séries : seulement de vraies séries
+
+- Les dictionnaires, les manuels et les collections d'éditeur (Classico Collège, Bescherelle…) quittent l'onglet Séries. Ils restent listés tout en bas, dans « Masquées », et « Remettre » les ramène.
+- Le nombre de tomes ne compte plus les hors-série : un tome n'est annoncé après votre dernier que si l'IA sait le nommer.
+- « Corriger », sous chaque série : indiquez un tome qui n'existe pas, ou que ce n'est pas une série. L'IA ne revient plus sur vos choix.
+- Les livres hors série ou sans numéro sont affichés à part, sans réclamer de tome 1.
+- Suggestions, « En librairie » et alertes de parution suivent le même tri. Vos fiches ne changent pas.

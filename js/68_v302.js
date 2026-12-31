@@ -27,7 +27,8 @@ function why302(g) {
   if (!owned.length) return g.items.length ? 'seulement dans vos souhaits' : 'aucun livre';
   const n = new Set(owned.map(b => b.volume > 0 ? 'v' + b.volume : 'i' + b.id)).size;
   if (n < SER302.MIN) return 'un seul livre possédé';
-  if (collection302(g)) return 'numéros de collection, pas des tomes';
+  const nat = nature489(g); if (nat) return nat;   // V4.89
+  if ((SMETA[g.key] || {}).natU !== 'oui' && collection302(g)) return 'numéros de collection, pas des tomes';
   return '';
 }
 const seriesGroupsAll302 = seriesGroups;
@@ -45,7 +46,7 @@ function hidden302() {
   const el = document.getElementById('v-series'); if (!el || el.querySelector('.hid302')) return;
   const H = SER302.hidden; if (!H.length) return;
   const li = H.map(g => { const b = g.items.find(x => !x.wish) || g.items[0];
-    return `<li><button type="button" class="lk302" data-open="${b.id}"><b data-no-i18n>${esc(g.name)}</b></button> <span class="hint" data-no-i18n>· ${g.items.length} ${g.items.length > 1 ? 'livres' : 'livre'} ·</span> <span class="hint">${g.why}</span></li>`; }).join('');
+    return `<li><button type="button" class="lk302" data-open="${b.id}"><b data-no-i18n>${esc(g.name)}</b></button> <span class="hint" data-no-i18n>· ${g.items.length} ${g.items.length > 1 ? 'livres' : 'livre'} ·</span> <span class="hint">${esc(T28(g.why))}</span>${/^(écartée|collection|ouvrage|numéros)/.test(g.why) ? ` <button type="button" class="lnk re489" data-remet489="${esc(g.key)}">${esc(T28('Remettre'))}</button>` : ''}</li>`; }).join('');
   el.insertAdjacentHTML('beforeend', `<details class="hid302"><summary>Masquées <span data-no-i18n>(${H.length})</span></summary><p class="hint">Une série n’apparaît qu’à partir de 2 livres possédés. Pour en réunir, ouvrez un livre et corrigez son champ « Série » (ou videz-le).</p><ul>${li}</ul></details>`);
 }
 { const el = document.getElementById('v-series');
