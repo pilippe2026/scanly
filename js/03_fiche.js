@@ -170,14 +170,6 @@ function openBookBase(idOrBook, isNew = false, nav = false) {
   if ($('#bRet')) $('#bRet').onclick = async () => { await read(); returnLoan(b); await saveBook(b); reopen(); toast('Retour enregistré'); };
   if ($('#bUnwish471')) $('#bUnwish471').onclick = async () => { if (await retirer471([b.id])) closeDrawer(); };
   if ($('#bGot')) $('#bGot').onclick = async () => {await read();await saveBook(b);openWishPurchase18(b);};
-  if ($('#bIdent')) $('#bIdent').onclick = async e => { const btn = e.currentTarget; btn.innerHTML = '<span class="spin"></span> Lecture…';
-    try { const img = await srcToImg(b.spineImg), c = document.createElement('canvas'), k = Math.min(4, 900 / Math.max(img.naturalWidth, img.naturalHeight));
-      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height);
-      const o = await gemini([{text: `Voici la tranche d'UN livre (photo agrandie, le texte est souvent vertical). Identifie l'ouvrage (édition française en priorité). Réponds en JSON {"titre":"… ou null","auteur":"…","serie":"… ou null","tome":nombre ou null,"editeur":"…","type":"un parmi ${TYPES.join(', ')}","confiance":0.0}. Si tu ne peux pas lire, titre = null.`}, {inlineData: {mimeType: 'image/jpeg', data: c.toDataURL('image/jpeg', .92).split(',')[1]}}], {task: 'tranche', json: true, think: 'low'});
-      if (!o.titre) { btn.textContent = 'Identifier avec l\'IA'; return toast('L\'IA ne parvient pas à lire cette tranche : complète le titre à la main', 4500); }
-      $('#eTitle').value = o.titre; if (o.auteur) $('#eAuthor').value = o.auteur; if (o.serie) $('#eSeries').value = o.serie; if (o.tome) $('#eVol').value = o.tome; if (o.editeur) $('#ePub').value = o.editeur; if (TYPES.includes(o.type)) $('#eType').value = o.type;
-      btn.textContent = `Proposé (confiance ${Math.round((o.confiance || 0) * 100)} %) – vérifiez puis enregistrez`; toast('Champs pré-remplis : vérifiez puis cliquez sur Enregistrer');
-    } catch (er) { btn.textContent = 'Identifier avec l\'IA'; toast(er.message, 4000); } };
   if ($('#bQuad')) $('#bQuad').onclick = async () => {if(await prepareToolBook())openBookTool(b,'quad');};
   if ($('#bLoupe')) $('#bLoupe').onclick = async () => {if(await prepareToolBook())openLoupe(b);};
   if ($('.spinebox img')) { $('.spinebox img').style.cursor = 'zoom-in'; $('.spinebox img').onclick = async () => {if(await prepareToolBook())openLoupe(b);}; }
@@ -454,7 +446,7 @@ function openCandidateSplit(anchor,result,context,records,i){
  const W=$('#candidateSp'),draw=()=>{W.querySelectorAll('span').forEach(n=>n.remove());cuts.forEach((v,k)=>{const l=document.createElement('span');l.dataset.cut=k;l.style.cssText=`position:absolute;top:0;bottom:0;left:${v*100}%;width:8px;margin-left:-4px;background:#ff00c8`;W.appendChild(l);});$('#candidateApply').disabled=!cuts.length;};
  W.onclick=e=>{if(e.target.dataset.cut!=null)cuts.splice(+e.target.dataset.cut,1);else{const box=W.getBoundingClientRect(),v=(e.clientX-box.left)/box.width;if(v>.03&&v<.97&&cuts.every(c=>Math.abs(c-v)>.03)){cuts.push(v);cuts.sort((a,b)=>a-b);}}draw();};
  modalLeaveGuard=()=>!busy&&(!cuts.length||confirm('Abandonner les coupures non appliquées ?'));$('#candidateCancel').onclick=()=>{if(!modalLeaveGuard())return;modalLeaveGuard=null;showZoneReview(anchor,result,context,records);};
- $('#candidateApply').onclick=async()=>{if(busy)return;busy=true;const im=await srcToImg(r.sp.crop),fr=[0,...cuts,1],lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];const parts=[];for(let j=0;j<fr.length-1;j++){const c=document.createElement('canvas');c.width=Math.max(2,Math.round((fr[j+1]-fr[j])*imgW(im)));c.height=imgH(im);c.getContext('2d').drawImage(im,fr[j]*imgW(im),0,(fr[j+1]-fr[j])*imgW(im),imgH(im),0,0,c.width,c.height);parts.push({...r,title:'',author:'',series:'',volume:null,action:'ignore',target:'',match:null,replaceInfo:false,quad:[lerp(r.quad[0],r.quad[1],fr[j]),lerp(r.quad[0],r.quad[1],fr[j+1]),lerp(r.quad[3],r.quad[2],fr[j+1]),lerp(r.quad[3],r.quad[2],fr[j])],sp:{...r.sp,crop:c.toDataURL('image/jpeg',.92),wpx:r.sp.wpx*(fr[j+1]-fr[j])}});}if($('#candidateRead').checked&&cfg.key){$('#candidateApply').disabled=true;const items=parts.map(p=>({read:p.sp.crop}));try{await readSpinesAI(items);items.forEach((item,k)=>{const d=item.res;if(d)Object.assign(parts[k],{title:d.titre||'',author:d.auteur||'',series:d.serie||'',volume:parseInt(d.tome)||null});});}catch(e){toast('Lecture IA : '+e.message);}}records.splice(i,1,...parts);modalLeaveGuard=null;showZoneReview(anchor,result,context,records);};
+ $('#candidateApply').onclick=async()=>{if(busy)return;busy=true;const im=await srcToImg(r.sp.crop),fr=[0,...cuts,1],lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];const parts=[];for(let j=0;j<fr.length-1;j++){const c=document.createElement('canvas');c.width=Math.max(2,Math.round((fr[j+1]-fr[j])*imgW(im)));c.height=imgH(im);c.getContext('2d').drawImage(im,fr[j]*imgW(im),0,(fr[j+1]-fr[j])*imgW(im),imgH(im),0,0,c.width,c.height);parts.push({...r,title:'',author:'',series:'',volume:null,d:{type:r.d&&r.d.type,couche:r.d&&r.d.couche},action:'ignore',target:'',match:null,replaceInfo:false,quad:[lerp(r.quad[0],r.quad[1],fr[j]),lerp(r.quad[0],r.quad[1],fr[j+1]),lerp(r.quad[3],r.quad[2],fr[j+1]),lerp(r.quad[3],r.quad[2],fr[j])],sp:{...r.sp,crop:c.toDataURL('image/jpeg',.92),wpx:r.sp.wpx*(fr[j+1]-fr[j])}});}if($('#candidateRead').checked&&cfg.key){$('#candidateApply').disabled=true;await candidats479(parts,anchor,result,context);}records.splice(i,1,...parts);modalLeaveGuard=null;showZoneReview(anchor,result,context,records);};
 }
 
 function openLoupe(b) {
@@ -491,14 +483,6 @@ function openLoupe(b) {
    - ajouter le(s) livre(s) manquant(s) / tronqué(s) à côté, lus par l'IA.
    ===================================================================== */
 const origImport = b => { const id = b.srcRef?.imp || b.importId; return id ? imports.find(i => i.id === id) : null; };
-async function readSpinesAI(list) {
-  if (!cfg.key || !list.length) return;
-  const parts = [{text: `Voici ${list.length} dos de livres (photos redressées et agrandies, texte souvent vertical, parfois à l'envers). Pour chaque image k, identifie l'ouvrage (édition française en priorité) ; tome LU sur l'image sinon null ; titre null si illisible.
-JSON : [{"k":1,"titre":"…","auteur":"…","serie":null,"tome":null,"editeur":"…","type":"un parmi ${TYPES.join(', ')}"}]`}];
-  list.forEach((m, k) => parts.push({text: 'Image k=' + (k + 1)}, {inlineData: {mimeType: 'image/jpeg', data: m.read.split(',')[1]}}));
-  const rr = await gemini(parts, {task: 'etagere', json: true, think: 'low', timeout: 120000});
-  (Array.isArray(rr) ? rr : (rr.livres || [])).forEach(o => { const m = list[(+o.k || 0) - 1]; if (m && o.titre) m.res = o; });
-}
 async function openOrigin(b, options = {}) {
   const integrated = true;
   const L=(NAV.list||navList()).filter(id=>books.some(o=>o.id===id&&hasImg360(o, 'spineImg')&&origImport(o)));
@@ -599,35 +583,33 @@ async function openOrigin(b, options = {}) {
     : {hU: b.hU || undefined, wU: b.hU ? Math.round(clamp(b.hU * sp.wpx / Math.max(1, sp.hpx), 6, 95)) : undefined};
   // --- Remplacer la tranche du livre courant
   $('#ogRep').onclick = async () => {if(!await safetyPoint18('Avant correction sur photo originale'))return; const Q = frames[sel >= 0 ? sel : 0]; if (!Q) return; $('#ogRep').innerHTML = '<span class="spin"></span>';
-    const prev = {spineImg: b.spineImg, quad: b.quad, color: b.color, wU: b.wU, hU: b.hU, srcRef: b.srcRef ? {...b.srcRef} : null};
-    const sp = extractQuad(img, Q), rd = extractQuad(img, Q, 600), qn = quadNorm(Q, img);
+    const prev = {...b, srcRef: b.srcRef ? {...b.srcRef} : null}, sp = extractQuad(img, Q), qn = quadNorm(Q, img); $('#ogRep').disabled = true; modalLeaveGuard = () => false;
     b.spineImg = sp.crop; b.color = sp.color; b.quad = qn; b.srcRef = {imp: imp.id, pi}; Object.assign(b, sizeOf(sp));
-    try { const L = [{read: rd.crop}]; await readSpinesAI(L); const o = L[0].res;
-      if (o && o.titre && norm(o.titre) !== norm(b.title || '')) { if (!b.title || b.unknown || await ask312(`L'IA lit sur ce cadre : « ${o.titre} »${o.tome ? ' – tome ' + o.tome : ''}${o.auteur ? ' (' + o.auteur + ')' : ''}.\nRemplacer le titre actuel « ${b.title} » ?`))
-        Object.assign(b, {title: o.titre, author: o.auteur || b.author, series: o.serie || '', volume: parseInt(o.tome) || null, publisher: o.editeur || b.publisher, unknown: false}); } } catch (e) { toast('Lecture IA : ' + e.message, 4000); }
+    const fini = await relit479(b);   // V4.79 : la même lecture que « Identifier avec l'IA »
     await saveBook(b); frames=[]; modalLeaveGuard=null; cleanup(); closeModal(); renderAll(); openBook(b.id, false, true); if(integrated)openLoupe(b);
-    showUndo('Tranche reprise sur la photo d\'origine', async () => { Object.assign(b, prev); await saveBook(b); renderAll(); toast('Tranche précédente rétablie'); }); };
+    const remet = async () => { Object.keys(b).forEach(k => { if (!(k in prev)) delete b[k]; }); Object.assign(b, prev); await saveBook(b); renderAll(); };
+    let annule = false; const suite = fini && fini();
+    showUndo('Tranche reprise sur la photo d\'origine', async () => { annule = true; await remet(); toast('Tranche précédente rétablie'); });
+    if (suite) suite.then(() => annule && remet()); };
   // --- Ajouter comme nouveau(x) livre(s)
   $('#ogAdd').onclick = async () => {if(!await safetyPoint18('Avant ajout depuis photo originale'))return; if (!frames.length) return; $('#ogAdd').innerHTML = '<span class="spin"></span> Découpe et lecture…';
     const bc = b.quad && (b.srcRef?.pi ?? 0) === pi ? (quadBox(quadPx(b.quad, img)).x0 + quadBox(quadPx(b.quad, img)).x1) / 2 : null;
-    const items = frames.map(Q => { const sp = extractQuad(img, Q), rd = extractQuad(img, Q, 600), bb = quadBox(Q); return {Q, sp, read: rd.crop, cx: (bb.x0 + bb.x1) / 2}; }).sort((p, q) => p.cx - q.cx);
-    try { await readSpinesAI(items); } catch (e) { toast('Lecture IA : ' + e.message, 4000); }
+    $('#ogAdd').disabled = true; const items = frames.map(Q => { const sp = extractQuad(img, Q), bb = quadBox(Q); return {Q, sp, cx: (bb.x0 + bb.x1) / 2}; }).sort((p, q) => p.cx - q.cx);
     const row = books.filter(o => o.caseId === b.caseId && (o.row || 1) === (b.row || 1)).sort((p, q) => (p.position || 0) - (q.position || 0));
     const before = [], after = [], made = [];
-    items.forEach(it => { const o = it.res || {}, nb = newBook({caseId: b.caseId, row: b.row || 1, type: TYPES.includes(o.type) ? o.type : (b.type || 'Autre'), importId: imp.id,
-        title: o.titre || '', unknown: !o.titre, scanConfidence: .6, author: o.auteur || '', series: o.serie || '', volume: parseInt(o.tome) || null, publisher: o.editeur || '',
+    items.forEach(it => { const nb = newBook({caseId: b.caseId, row: b.row || 1, type: b.type || 'Autre', importId: imp.id, title: '', unknown: true,
         spineImg: it.sp.crop, color: it.sp.color, quad: quadNorm(it.Q, img), srcRef: {imp: imp.id, pi}, pxMed: b.pxMed, ...sizeOf(it.sp)});
       made.push(nb); (bc != null && it.cx < bc ? before : after).push(nb); });
     const at = row.indexOf(b); row.splice(at, 1, ...before, b, ...after); row.forEach((o, i) => o.position = i + 1);
     if (b.orig) { const ob = b.orig; before.forEach((n, i) => n.orig = {caseId: ob.caseId, row: ob.row, position: ob.position - .5 + i * .01}); after.forEach((n, i) => n.orig = {caseId: ob.caseId, row: ob.row, position: ob.position + .5 + i * .01});
       const sib = books.concat(made).filter(o => o.orig && o.importId === imp.id && o.orig.caseId === ob.caseId && o.orig.row === ob.row).sort((p, q) => p.orig.position - q.orig.position); sib.forEach((o, i) => o.orig.position = i + 1); }
     made.forEach(m => books.push(m)); imp.count = (imp.count || 0) + made.length; await DB.put('imports', imp);
-    await DB.putMany('books', row.concat(made.filter(m => !row.includes(m))));
-    frames=[]; modalLeaveGuard=null; cleanup(); closeModal(); renderAll(); openBook(b.id, false, true); if(integrated){NAV.list=navList();openLoupe(b);}
+    modalLeaveGuard = () => false; const lu = await lire479(made, () => DB.putMany('books', row));   // V4.79 : à leur place d'abord, lus ensuite avec leurs voisins
+    await DB.putMany('books', row); frames=[]; modalLeaveGuard=null; cleanup(); closeModal(); renderAll(); openBook(b.id, false, true); if(integrated){NAV.list=navList();openLoupe(b);}
     toast(`${made.length} livre(s) ajouté(s) : ${made.map(dispTitle).join(', ')}`, 6000);
     showUndo(`${made.length} livre(s) ajouté(s) depuis la photo`, async () => { const ids = new Set(made.map(m => m.id)); await DB.delMany('books', [...ids]); books = books.filter(o => !ids.has(o.id));
       const L = renumber(b.caseId, b.row || 1); await DB.putMany('books', L); renderAll(); toast('Ajout annulé'); });
-    const known = made.filter(m => !m.unknown); if (known.length) bgComplete(known, true, true); };
+    suite479(made, lu, true); };
   await load(src);attachToolEnhance18(b,'origin');
 }
 /* V2.65 : l'image de l'outil « Séparer » garde le ratio réel de la photo (avant : largeur minimale
@@ -699,14 +681,11 @@ function openSplit(b) {
     made[0].title = ''; made[0].unknown = true; ['author', 'series', 'volume', 'publisher', 'isbn', 'cover', 'coverManual', 'coverOriginal', 'coverSource', 'description', 'price', 'priceSource', 'year', 'pages', 'genre', ...REPERES478].forEach(k => delete made[0][k]);
     row.splice(at, 1, ...made); row.forEach((x, i) => x.position = i + 1);
     made.forEach(m => { if (!books.includes(m)) books.push(m); });
-    if (cfg.key) { $('#spOk').innerHTML = '<span class="spin"></span> Lecture IA…';
-      try { const parts = [{text: `Voici ${made.length} dos de livres (photos agrandies, texte souvent vertical). Pour chaque image k, identifie l'ouvrage (édition française en priorité) ; tome LU sur l'image sinon null ; titre null si illisible. JSON : [{"k":1,"titre":"…","auteur":"…","serie":null,"tome":null,"editeur":"…","type":"un parmi ${TYPES.join(', ')}"}]`}];
-        made.forEach((m, k) => parts.push({text: 'Image k=' + (k + 1)}, {inlineData: {mimeType: 'image/jpeg', data: m.spineImg.split(',')[1]}}));
-        const rr = await gemini(parts, {task: 'etagere', json: true, think: 'low', timeout: 120000}); (Array.isArray(rr) ? rr : (rr.livres || [])).forEach(o => { const m = made[(+o.k || 0) - 1]; if (!m || !o.titre) return;
-          Object.assign(m, {title: o.titre, author: o.auteur || '', series: o.serie || '', volume: parseInt(o.tome) || null, publisher: o.editeur || '', type: TYPES.includes(o.type) ? o.type : m.type, unknown: false, scanConfidence: .6}); });   // V4.78 : lecture sans contrôle, à confirmer
-      } catch (e) { toast('Lecture IA : ' + e.message, 4000); } }
+    if (!originalQuad) b.coupe479 = true;   // V4.79 : une tranche rephotographiée est gardée entière à part (nette450) : elle ne montre plus ce livre seul
+    if (cfg.key) $('#spOk').innerHTML = '<span class="spin"></span> Lecture IA…';
+    const lu = await lire479(made, () => DB.putMany('books', row));
     await DB.putMany('books', row); cuts=[];splitBusy=false;modalLeaveGuard=null;closeModal();renderAll();openBook(b.id,false,true);openSplit(b);
-    showUndo(`« ${made.map(dispTitle).join(' », « ')} » séparés`); if (made.some(m => !m.unknown)) bgComplete(made.filter(m => !m.unknown), true, false);
+    showUndo(`« ${made.map(dispTitle).join(' », « ')} » séparés`); suite479(made, lu, false);
   };
   attachToolEnhance18(b,'split');
 }
