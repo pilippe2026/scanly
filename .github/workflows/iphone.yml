@@ -1,0 +1,33 @@
+# LibraID – fabrique l'application iPhone et l'ouvre dans un iPhone simulé (mobile/LISEZMOI_IPHONE.md).
+# Aucune signature ni clé Apple ici : rien n'est envoyé à l'App Store.
+name: iPhone
+on:
+  pull_request:
+    paths: ['mobile/**', '.github/workflows/iphone.yml']
+  workflow_dispatch:
+concurrency:
+  group: iphone-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  iphone:
+    runs-on: xcode-27
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm install --prefix outils --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
+        working-directory: mobile
+      - run: node preparer.js --essai && npx cap sync ios
+        working-directory: mobile
+      - name: Fabriquer
+        working-directory: mobile/ios/App
+        run: |
+          set -o pipefail
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > /tmp/xcode.log 2>&1 || { grep -E "error:|BUILD FAILED" /tmp/xcode.log | sort -u | head -40; tail -40 /tmp/xcode.log; exit 1; }
+          tail -3 /tmp/xcode.log; du -sh build/Build/Products/Debug-iphonesimulator/App.app
+      - name: Ouvrir dans l'iPhone simulé
+        run: bash mobile/essai/simulateur.sh
