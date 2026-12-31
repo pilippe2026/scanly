@@ -364,9 +364,9 @@ openSettings = function () {
     <p class="hint">Le premier nom est le lecteur principal (statut, « Lu le » et page habituels de la fiche). Ajoutez les autres lecteurs : chacun aura son statut de lecture, son objectif et son bilan.</p>
     <input class="fld" id="pReaders27" value="${esc(V27.readers.join(', '))}" placeholder="ex. Philippe, Marie, Léo" data-no-i18n>
     <div class="step" style="margin-top:22px">Rappels et alertes</div>
-    <label class="hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="pNotif27" ${'Notification' in window && Notification.permission === 'granted' && localStorage.getItem('scanly_loan_notif27') !== '0' ? 'checked' : ''}> Notification quand un prêt arrive à échéance</label>
+    <label class="hint" style="display:${natif463() ? 'none' : 'flex'};gap:6px;align-items:center"><input type="checkbox" id="pNotif27" ${'Notification' in window && Notification.permission === 'granted' && localStorage.getItem('scanly_loan_notif27') !== '0' ? 'checked' : ''}> Notification quand un prêt arrive à échéance</label>
     <label class="hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="pRel27" ${localStorage.getItem('scanly_release_auto27') !== '0' ? 'checked' : ''}> Vérifier chaque semaine les nouveaux tomes de mes séries (IA)</label>
-    <p class="hint">Les rappels apparaissent quand LibraID est ouvert (ou à son ouverture). Sur iPhone / iPad, les notifications demandent que LibraID soit ajouté à l'écran d'accueil.</p>`;
+    <p class="hint">Les rappels apparaissent quand LibraID est ouvert (ou à son ouverture).${natif463() ? '' : ' Sur iPhone / iPad, les notifications demandent que LibraID soit ajouté à l\'écran d\'accueil.'}</p>`;
   anchor.after(d);
   $('#pImport27').onclick = () => { closeModal(); openImport27(); };
   $('#pReaders27').onchange = e => { const L = parseTags27(e.target.value); V27.readers = L.length ? L : ['Moi']; e.target.value = V27.readers.join(', '); toast('Lecteurs enregistrés'); };

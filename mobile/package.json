@@ -1,0 +1,20 @@
+{
+  "name": "libraid-mobile",
+  "private": true,
+  "dependencies": {
+    "@capacitor/core": "9.2.1",
+    "@capacitor/ios": "9.2.1",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/share": "9.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1"
+  },
+  "description": "Application iPhone / iPad de LibraID (Capacitor). Mode d'emploi : mobile/LISEZMOI_IPHONE.md",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "preparer": "node preparer.js && cap sync ios"
+  }
+}

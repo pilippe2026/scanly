@@ -87,7 +87,7 @@
 function a2hs326() {
   if (a2hs326.done) return; a2hs326.done = true;
   const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-  if (IS_IOS && !standalone) tip326('Astuce : touchez Partager ⬆︎ puis « Sur l\'écran d\'accueil » pour installer LibraID comme une app', 8000, 'scanly_a2hs');
+  if (IS_IOS && !standalone && !natif463()) tip326('Astuce : touchez Partager ⬆︎ puis « Sur l\'écran d\'accueil » pour installer LibraID comme une app', 8000, 'scanly_a2hs');
 }
 
 
