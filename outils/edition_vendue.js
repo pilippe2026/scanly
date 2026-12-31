@@ -34,7 +34,9 @@ const TEXTES = [
   [/\(Google Books(?=\$|,|\))/g, '(Open Library'], [/· Google Books/g, '· Open Library'], [/Intelligence artificielle – Google Gemini/g, 'Intelligence artificielle'], [/Artificial intelligence – Google Gemini/g, 'Artificial intelligence'],
   [/Inteligencia artificial – Google Gemini/g, 'Inteligencia artificial'], [/인공지능 – Google Gemini/g, '인공지능'], [/Künstliche Intelligenz – Google Gemini/g, 'Künstliche Intelligenz']
 ];
+const IA_FIN = TEXTES.findIndex(([a]) => a.source.startsWith('Google Books et Open'));
 const retoucher = s => TEXTES.reduce((t, [a, b]) => t.replace(a, b), s);
+const retoucherEssai = s => [TEXTES[0], ...TEXTES.slice(IA_FIN)].reduce((t, [a, b]) => t.replace(a, b), s);   // V4.88 : le site d'essai garde les mots « clé Gemini »
 
 /* ---------- V4.1 : pages de vente (vente/pages/*.html), remplies avec vente/edition.json ---------- */
 const OBLIGATOIRES = {editeur: 'nom du vendeur (« Prénom Nom EI » pour une entreprise individuelle)', contact: 'e-mail des clients', telephone: 'téléphone', adresse: 'adresse', immatriculation: 'numéro RNE ou RCS',
@@ -77,8 +79,10 @@ Activer : ouvrez {site}, puis Paramètres › Intelligence artificielle, et sais
   return pret;
 }
 
-async function fabriquer(sortie = path.join(ROOT, 'dist'), reglages) {
-  const E = reglages || JSON.parse(fs.readFileSync(path.join(ROOT, 'vente', 'edition.json'), 'utf8'));
+async function fabriquer(sortie = path.join(ROOT, 'dist'), reglages, {essai = false} = {}) {
+  const E = {...(reglages || JSON.parse(fs.readFileSync(path.join(ROOT, 'vente', 'edition.json'), 'utf8')))};
+  // V4.88 : clé Gemini de la personne, sur le site d'essai seulement. S'éteint tout seul quand les renseignements de vente sont remplis ; jamais dans l'application iPhone (mobile/preparer.js ne demande pas « essai »)
+  E.gemini = essai && manques(E).length > 0; const mots = E.gemini ? retoucherEssai : retoucher;
   if (E.vente !== true || !/^\/[a-z]+$/.test(E.relais || '')) throw new Error('vente/edition.json : « vente » doit valoir true et « relais » ressembler à "/ia"');
   if (E.serveur && !/^https:\/\/[a-z0-9.-]+$/i.test(E.serveur)) throw new Error('vente/edition.json : « serveur » doit ressembler à "https://app.votre-domaine.fr", sans barre à la fin');   // V4.63 : application iPhone / Android
   sortie = path.resolve(sortie);
@@ -95,9 +99,9 @@ async function fabriquer(sortie = path.join(ROOT, 'dist'), reglages) {
   E.pret = pagesVente(E, sortie);
   copier('vente/gestion', 'gestion'); copier('vente/_headers', '_headers');
   fs.writeFileSync(path.join(sortie, '.assetsignore'), MARQUE + '\n.assetsignore\n');
-  fs.writeFileSync(path.join(sortie, 'i18n_extra.js'), retoucher(fs.readFileSync(path.join(ROOT, 'i18n_extra.js'), 'utf8')));
+  fs.writeFileSync(path.join(sortie, 'i18n_extra.js'), mots(fs.readFileSync(path.join(ROOT, 'i18n_extra.js'), 'utf8')));
   let n = 0;
-  await RG.construire({sortie: path.join(sortie, 'js', 'scanibook.js'), retouche: retoucher,
+  await RG.construire({sortie: path.join(sortie, 'js', 'scanibook.js'), retouche: mots,
     source: (f, c) => f !== 'js/01_base.js' ? c : c.replace(/^const EDITION400 = \{vente: false\};$/m, () => { n++; return `const EDITION400 = ${JSON.stringify(E)};`; })});
   if (n !== 1) throw new Error('ligne EDITION400 introuvable dans js/01_base.js');
   // le cache de l'application change aussi quand les réglages de vente changent
@@ -106,7 +110,7 @@ async function fabriquer(sortie = path.join(ROOT, 'dist'), reglages) {
   return {sortie, E};
 }
 module.exports = {fabriquer, retoucher, manques};
-if (require.main === module) fabriquer(process.argv[2]).then(({sortie, E}) => {
-  console.log('✔ édition vendue fabriquée : ' + sortie);
+if (require.main === module) fabriquer(process.argv[2], null, {essai: true}).then(({sortie, E}) => {
+  console.log('✔ édition vendue fabriquée : ' + sortie + (E.gemini ? ' (essai : IA avec la clé Gemini de chacun)' : ''));
   const m = manques(E).map(k => `${k} (${OBLIGATOIRES[k]})`); if (m.length) console.log('  → à compléter dans vente/edition.json avant la première vente :\n    ' + m.join('\n    ') + '\n    Tant que c’est vide, la vente reste fermée.');
 }).catch(e => { console.error('✘ ' + e.message); process.exit(1); });
