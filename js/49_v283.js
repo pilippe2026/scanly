@@ -40,6 +40,7 @@ sameEdition18 = function (a, b) {
   // même série : le tome décide, quel que soit l'ISBN
   if (a.series && b.series && a.volume && b.volume && tN83(a.series) === tN83(b.series)) return +a.volume === +b.volume && authOK83(a, b) && !autre470(a, b);   // V4.70 : tome 1 du cycle I et tome 1 du cycle II ne sont pas des doublons
   // deux titres lus : le titre (et le tome) décide, l'ISBN ne suffit plus
+  if (a.title && b.title && !a.unknown && !b.unknown && isbnKey52(a) && isbnKey52(a) === isbnKey52(b) && propre470(a.title, a.series).length && propre470(b.title, b.series).length && !oppose476(a, b) && authOK83(a, b)) return true;   // V4.76 : même ISBN, et deux écritures du même titre
   if (a.title && b.title && !a.unknown && !b.unknown) return tN83(a.title) === tN83(b.title) && (+a.volume || 0) === (+b.volume || 0) && authOK83(a, b);
   // titre manquant sur l'une des fiches : l'ISBN reste le seul indice
   const ia = String(a.isbn || '').replace(/[^0-9X]/gi, ''), ib = String(b.isbn || '').replace(/[^0-9X]/gi, '');
@@ -59,7 +60,7 @@ reviewLabels18.isbn83 = 'ISBN partagé à vérifier';
     if (!had && !b.wish && (r.length || !b.reviewValidated)) { // fiche validée sans alerte : rien n'est ajouté
       const k = isbnKey52(b);
       if (k && !r.includes('isbn83') && !r.includes('duplicate')) { const L = rvIndex52().get(k) || [];
-        if (L.some(o => o.id !== b.id && !o.wish && !sameEdition18(o, b))) { r.push('isbn83'); reviewCache18.set(b.id, r); } }
+        if (L.some(o => o.id !== b.id && !o.wish && !sameEdition18(o, b) && !encours476(o, b))) { r.push('isbn83'); reviewCache18.set(b.id, r); } }
     }
     return r;
   }; }

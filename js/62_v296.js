@@ -71,7 +71,7 @@ async function act96(k) {
     if (k === 'apply') (async () => { // complète ensuite (éditeur, ISBN, couverture…) sans faire attendre
       // V3.74 : la recherche travaille sur une copie ; si vous avez touché ↶ ou modifié la fiche entre-temps, rien n'est écrasé
       const S = x => JSON.stringify(x), t = {...b, ai84: {...b.ai84}}, av = {...t};
-      try { await enrich(t); } catch (e) {}
+      try { await suite477(t); } catch (e) {}
       if (!books.includes(b) || b.title !== av.title || !(b.ai84 && b.ai84.applied)) return;
       const neuf = Object.keys(t).filter(k => S(t[k]) !== S(av[k]) && S(b[k]) === S(av[k])); if (!neuf.length) return;
       const J = typeof J70 !== 'undefined' ? J70.J : null; if (J) J.tait(b.id); // automatique : pas une étape de ↶

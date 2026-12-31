@@ -35,7 +35,7 @@ function sameCoverOthers308(b) {
 { const before308 = reviewReasons18;
   reviewReasons18 = function (b) {
     const had = reviewCache18.has(b.id), r = before308(b);
-    if (!had && !b.wish && (r.length || !validated360(b)) && !r.includes('samecov308') && sameCoverOthers308(b).length) { r.push('samecov308'); reviewCache18.set(b.id, r); }
+    if (!had && !b.wish && (r.length || !validated360(b)) && !r.includes('samecov308') && sameCoverOthers308(b).length && !encours476(b, ...sameCoverOthers308(b))) { r.push('samecov308'); reviewCache18.set(b.id, r); }
     return r;
   }; }
 

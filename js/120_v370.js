@@ -75,10 +75,11 @@ async function better365(b, r, n) {
 /* ---------- Résultat trouvé en avance → livre ---------- */
 const KEYS365 = ['isbn', 'subtitle', 'author', 'series', 'volume', 'publisher', 'year', 'pages', 'genre', 'description', 'edition79', 'age79', 'dl79', 'prov84', 'bib84', 'authority84', 'lang84', 'gb379', 'bnf319', 'bnfRef'];
 const same365 = (b, t) => !!(b && t && b.title && (norm(b.title) === norm(t.title) || sim(b.title, t.title) >= .8) && !(b.volume && t.volume && +b.volume !== +t.volume)
-  && !(b.isbn && t.isbn && !sameIsbn313(b.isbn, t.isbn)));
+  && !(b.isbn && t.isbn && !sameIsbn313(b.isbn, t.isbn) && !refuse476(t, b.isbn)));
 const sibling365 = (b, u) => books.some(x => x !== b && x.id !== b.id && x.series && frere470(x, b) && hasImg360(x, 'cover') && ckey(imgKey360(x, 'cover')) === ckey(u));
 /* champs vides seulement ; renvoie ce qui a été ajouté */
 function merge365(b, t) {
+  if (refuse476(t, b.isbn) && autorite476(b) === 'titre') nettoie476(b);   // V4.76 : ISBN d'un autre titre
   const done = [], none = v => v == null || v === '';
   for (const k of KEYS365) if (none(b[k]) && !none(t[k])) { b[k] = t[k]; done.push(k); }
   if ((!b.type || b.type === 'Autre') && TYPES.includes(t.type)) b.type = t.type;
@@ -116,7 +117,7 @@ async function gather365(t, onStep, J = {}) {
 function complete365(b, o, box, r) {
   if (!o || !o.titre) return null;
   const v = id => { const e = $('#dBody ' + id); return e ? e.value.trim() : ''; }, isbn = cleanIsbn(v('#eIsbn') || b.isbn || '');
-  const t = {id: 't365_' + uid(), title: String(o.titre).trim(), author: o.auteur || '', series: o.serie || '', volume: parseInt(o.tome) || null, publisher: o.editeur || '', type: TYPES.includes(o.type) ? o.type : 'Autre', isbn: SCANLY_SOURCES.validISBN(isbn) ? isbn : ''};
+  const t = {id: 't365_' + uid(), title: String(o.titre).trim(), author: o.auteur || '', series: o.serie || '', volume: parseInt(o.tome) || null, publisher: o.editeur || '', type: TYPES.includes(o.type) ? o.type : 'Autre', isbn: SCANLY_SOURCES.validISBN(isbn) ? isbn : '', par476: $('#eIsbn')?.dataset.main476 ? 'isbn' : autorite476(b)};
   const J = {t, done: false, conf: r ? r.conf : null}; PEND365.set(b.id, J); if (PEND365.size > 30) PEND365.delete(PEND365.keys().next().value);
   $$('#dBody .res365').forEach(x => x.remove());
   if (box) box.insertAdjacentHTML('beforeend', '<div class="res365 top365" aria-live="polite"></div>');   // V4.49 : le cadre est en haut de la fiche, et repris dans la vue du livre 3D
@@ -125,14 +126,14 @@ function complete365(b, o, box, r) {
   const paint = () => { if (!shown() || J.saved) return; const cur = {title: v('#eTitle'), volume: parseInt(v('#eVol')) || null};
     $$('#dBody .res365').forEach(el => { el.innerHTML = html365(J); });
     if (!same365({...cur, isbn: v('#eIsbn')}, t)) return;   // titre changé à la main entre-temps : on ne touche à rien
-    const e = $('#dBody #eIsbn'); if (e && !e.value && t.isbn) { e.value = t.isbn; LK332.set(b, cleanIsbn(t.isbn)); }   // déjà cherché : pas de deuxième recherche à l'enregistrement
+    const e = $('#dBody #eIsbn'); if (e && (!e.value || refuse476(t, e.value)) && t.isbn) { e.value = t.isbn; LK332.set(b, cleanIsbn(t.isbn)); }   // déjà cherché : pas de deuxième recherche à l'enregistrement
     const g = $('#dBody #eGenre'); if (g && g.tagName === 'SELECT' && t.genre && ![...g.options].some(x => x.value === t.genre)) { const n = document.createElement('option'); n.value = n.textContent = t.genre; g.insertBefore(n, g.querySelector('option[value="__newGenre"]')); }
     for (const [k, id] of [['series', '#eSeries'], ['volume', '#eVol']]) { const f = $('#dBody ' + id); if (f && !f.value && t[k]) f.value = String(t[k]); }
     syncForm80(t); bookDirty = true; };
   const job = act332('Fiche, couverture et dos', {job: true, hint: 'Vous pouvez enregistrer sans attendre'}); paint();
   const give = async () => { const s = books.find(x => x.id === b.id); if (s && mine() && J.saved && same365(s, t)) await give365(s, J); };
   /* le bandeau s'arrête dès que la fiche et la couverture sont là (le dos continue sans bruit), et de toute façon après TIME365.all */
-  const G = gather365(t, () => { if (J.rec && t.cover) job.end(); paint(); give().catch(() => {}); }, J).catch(e => console.warn('LibraID V3.71 fiche', e))
+  const G = gather365(t, () => { if (t.cover && J.cov477 !== t.cover) { J.cov477 = t.cover; prend477({...b, title: t.title, series: t.series, volume: t.volume, isbn: t.isbn || b.isbn}, t.cover).then(v => { J.prend = v; paint(); }).catch(() => {}); } if (J.rec && t.cover) job.end(); paint(); give().catch(() => {}); }, J).catch(e => console.warn('LibraID V3.71 fiche', e))
     .then(async () => { J.end = J.done = true; job.end(); paint(); await give(); });
   J.p = Promise.race([G, sleep(TIME365.all).then(() => { if (!J.end) { J.done = true; job.end(); paint(); } })]);
   return J.p;
@@ -141,11 +142,12 @@ function html365(J) {
   const t = J.t, src = t.bib84 && t.bib84.n > 0 ? [...new Set(t.bib84.src)].map(name84).join(', ') : '', row = (ok, lab) => `<span class="${ok ? 'ok365' : 'no365'}">${ok ? '✓' : J.end ? '–' : '…'} ${esc(T28(lab))}</span>`;
   const im = (u, lab) => u ? `<img src="${esc(u)}" alt="${esc(T28(lab))}" referrerpolicy="no-referrer">` : '';
   return `<div class="im365">${im(t.cover, 'Couverture')}${im(t.backCover, 'Dos')}</div><div class="tx365">${row(t.bib84 && t.bib84.n > 0, 'Fiche')}${row(t.cover, 'Couverture')}${row(t.backCover, t.backCand300 ? 'Dos à confirmer' : 'Dos')}
-    ${src ? `<small>${esc(T28('Titre confirmé par'))} <span data-no-i18n>${esc(src)}</span></small>` : J.end ? `<small>${esc(T28('Aucune base ne connaît ce titre : vérifiez-le avant d’enregistrer.'))}</small>` : ''}</div>`;
+    ${J.prend ? `<small>${esc(T28('Cette couverture remplacera l’actuelle à l’enregistrement.'))}</small>` : ''}${src ? `<small>${esc(T28('Titre confirmé par'))} <span data-no-i18n>${esc(src)}</span></small>` : J.end ? `<small>${esc(T28('Aucune base ne connaît ce titre : vérifiez-le avant d’enregistrer.'))}</small>` : ''}</div>`;
 }
 /* donne la fiche préparée au livre enregistré (sans étape ↶ : suite de l'enregistrement) */
 async function give365(b, J) {
-  if (J.end) PEND365.delete(b.id); const first = !J.given, got = merge365(b, J.t); J.given = true;
+  if (J.end) PEND365.delete(b.id); const first = !J.given, prend = await prend477(b, J.t.cover), got = merge365(b, J.t); J.given = true;
+  if (prend) { b.cover = J.t.cover; delete b.coverUrl75; ['coverAlt347', 'coverSrc86'].forEach(k => { if (J.t[k]) b[k] = J.t[k]; else delete b[k]; }); got.push('cover'); }   // V4.77 : la couverture montrée remplace celle d'un autre livre
   const c0 = conf84(b) || 0, c1 = J.conf != null ? Math.max(c0, J.conf, J.t.bib84 && J.t.bib84.n > 0 ? .8 : 0) : c0;
   if (!first && !got.length && c1 <= c0) return;   // rien de nouveau depuis la dernière fois
   if (J.conf != null) { b.scanConfidence = c1; b.ai84 = b.ai84 || {at: Date.now(), conf: J.conf, trust: true, applied: true}; }   // déjà lue : la file de fond ne la relit pas
@@ -161,7 +163,7 @@ function saved365(L) {
 
 /* ---------- 3. Photo d'étagère : fiches préparées pendant la vérification du tableau ---------- */
 const AHEAD365 = new Map();
-const text365 = d => ({id: 't365_' + d.id, title: String(d.title || '').trim(), author: d.author || '', series: d.series || '', volume: d.volume || null, publisher: d.publisher || '', type: d.type, isbn: d.isbn || ''});
+const text365 = d => ({id: 't365_' + d.id, title: String(d.title || '').trim(), author: d.author || '', series: d.series || '', volume: d.volume || null, publisher: d.publisher || '', type: d.type, isbn: d.isbn || '', par476: 'titre'});
 const key365 = d => [d.title, d.author, d.series, d.volume || ''].map(x => norm(String(x || ''))).join('|');
 function reviewAhead365() {
   AHEAD365.clear(); if (!navigator.onLine) return;

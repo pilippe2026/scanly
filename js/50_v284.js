@@ -279,7 +279,9 @@ async function bib84(b, opt = {}) {
     if (full) { await pool(IS, 6, s => run(s, 'isbn', isbn)); IS.forEach(s => st[s.id] && (st[s.id].isbn = 1)); return; }
     for (let k = 0; k < IS.length; k += 3) { const batch = IS.slice(k, k + 3); await soon365(batch.map(s => run(s, 'isbn', isbn)), () => agree(exactOf()), () => exactOf().length >= 2); batch.forEach(s => st[s.id] && (st[s.id].isbn = 1)); if (agree(exactOf())) break; } };
   if (isbn) { if (opt.onIsbn) opt.onIsbn(isbn); await isbnPass(); }
-  let exact = exactOf(), matches = [];
+  let exact = exactOf(), matches = [], faux476 = '';
+  /* V4.76 : livre reconnu par son titre, et toutes les notices de cet ISBN portent un autre titre : l'ISBN est faux, on cherche par le titre */
+  if (opt.titre476 && isbn && exact.length && exact.every(r => notice476(b, r.title, r.subtitle, r.authors.join(' ')) === 'faux')) { faux476 = isbn; isbn = ''; b = {...b, isbn: '', non476: [...(b.non476 || []), faux476]}; exact = []; recs.length = 0; Object.values(st).forEach(s => { delete s.isbn; }); }
   if (!exact.length && (b.title || b.series)) {
     const T = S.filter(s => s.text), q = {title: b.title || '', author: b.author || '', series: b.series || '', volume: b.volume || null};
     const tm = r => typeof titleMatch21 === 'function' ? titleMatch21(b.title ? b : {...b, title: b.series}, r.title, r.subtitle, r.authors.join(' ')) : sim(b.title, r.title) >= .7;
@@ -287,7 +289,7 @@ async function bib84(b, opt = {}) {
     if (full) await pool(T, 3, s => run(s, 'text', q)); else await soon365(T.slice(0, 4).map(s => run(s, 'text', q)), () => false, () => good().some(r => r.isbns.length));   // V3.70 : une base lente ne retient plus les autres
     matches = good();
     // ISBN d'abord : l'ISBN le plus cité par les notices concordantes est revérifié dans toutes les bases
-    if (!isbn) { const cnt = new Map(); matches.forEach(r => r.isbns.slice(0, 6).forEach(i => cnt.set(i, (cnt.get(i) || 0) + (BIB84.W[r.src] || .5))));
+    if (!isbn) { const cnt = new Map(); matches.forEach(r => r.isbns.filter(i => !refuse476(b, i)).slice(0, 6).forEach(i => cnt.set(i, (cnt.get(i) || 0) + (BIB84.W[r.src] || .5))));
       const lang = zone84(b), pref = [...cnt].sort((a, c) => c[1] - a[1] || (zone84({isbn: c[0]}) === lang) - (zone84({isbn: a[0]}) === lang));
       if (pref.length && (pref[0][1] >= .9 || matches.length === 1)) { isbn = pref[0][0]; if (opt.onIsbn) opt.onIsbn(isbn); await isbnPass(); exact = exactOf(); } }
   }
@@ -305,10 +307,11 @@ async function bib84(b, opt = {}) {
   if (needAI && cfg.key && localStorage.getItem('scanly_bib84_ai') !== '0') { step('ai', {run: true});
     try { merged = await arbitrate84(b, poolR, merged, isbn); step('ai', {n: 1}); } catch (e) { step('ai', {err: e.message}); merged.aiErr = e.message; } }
   if (authority) merged.authority = authority;
-  return {isbn, exact: exact.length > 0, pool: poolR, recs, merged, st, order};
+  return {faux476, isbn, exact: exact.length > 0, pool: poolR, recs, merged, st, order};
 }
 /* applique le résultat : champs vides seulement (sauf liste « over » choisie par l'utilisateur) */
 function apply84(b, R, over = []) {
+  if (R.faux476 && i476(b) === R.faux476) nettoie476(b);   // V4.76
   const m = R.merged || {v: {}, prov: {}}, v = m.v, done = [];
   const put = (k, val, f, lab) => { if (val == null || val === '' || (Array.isArray(val) && !val.length)) return; const empty = b[k] == null || b[k] === '' || (k === 'title' && (b.unknown || !b.title));
     if (!empty && !over.includes(k)) return; if (!empty && String(b[k]) === String(val)) return; b[k] = val; done.push(lab || k); (b.prov84 = b.prov84 || {})[k] = (m.prov[f] || []).map(name84); };
@@ -328,7 +331,7 @@ function apply84(b, R, over = []) {
 const on84 = () => localStorage.getItem('scanly_bib84') !== '0';
 { const en0 = enrich;
   enrich = async function (b) {
-    if (b && on84() && (I84.ok(b.isbn) || b.title)) { try { const R = await bib84(b, {onIsbn: i => ahead365(b, i)}); apply84(b, R); } catch (e) { console.warn('LibraID V2.84 moteur', e); } }
+    if (b && on84() && (I84.ok(b.isbn) || b.title)) { try { const R = await bib84(b, {titre476: !!b.title && !b.unknown && autorite476(b) === 'titre', onIsbn: i => ahead365(b, i)}); apply84(b, R); } catch (e) { console.warn('LibraID V2.84 moteur', e); } }
     return b && b.title ? en0.apply(this, arguments) : b;
   }; }
 { const lk0 = isbnLookup;
@@ -446,7 +449,7 @@ function read84(b, r) {
 }
 /* la fiche d'un livre reconnu : bases de livres + couverture ; un titre lu ET connu des bases n'est plus « incertain » */
 async function fill84(b, r) {
-  try { await enrich(b); } catch (e) {}
+  try { await (b.prevScan84 && b.ai84.applied ? suite477(b) : enrich(b)); } catch (e) {}   // V4.77 : titre corrigé = couverture et ISBN de l'ancien titre revus
   if (known365(b, r)) { b.scanConfidence = Math.max(conf84(b) || 0, .8); b.ai84.known = b.bib84.src; }
 }
 async function take84(b, r) { const ok = read84(b, r); if (b.ai84.applied) await fill84(b, r); return ok; }

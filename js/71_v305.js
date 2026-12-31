@@ -81,6 +81,7 @@ function apply305(b, r) {
 
 { const cw0 = coverWeb86;
   coverWeb86 = async function (b, opt = {}) {
+    { const o = b; if (b && b.isbn) { try { b = await sansFaux477(b); } catch (e) {} if (b !== o) { const r = await coverWeb86(b, opt); if (b.id305) o.id305 = b.id305; return r; } } }   // V4.77 : ne cherche pas avec l'ISBN d'un autre titre
     const avoid = opt.avoid, ok = u => u && !(avoid && avoid.has && avoid.has(typeof ckey === 'function' ? ckey(u) : u));
     const hasIsbn = () => SCANLY_SOURCES.validISBN(String(b && b.isbn || '').replace(/[^0-9X]/gi, ''));
     // 1. la recherche V2.86 sans IA d'abord (bases, ISBN déjà connu, BnF)

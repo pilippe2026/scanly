@@ -132,6 +132,7 @@ renderReviewQueue18 = function () {
   root.innerHTML = `<div class="rv72">
     <div class="enhance-head"><h2>${tr72('À vérifier')} <span class="badge">${urg.length}</span></h2><button type="button" class="btn s sm" id="reviewReread">${tr72('Relire les éléments incertains')}</button></div>
     <div class="rv72-chips" role="toolbar">${chip('all', 'À traiter')}${chip('duplicate', 'Doublons')}${chip('unknown', 'Non reconnus')}${chip('uncertain', 'Incertains')}${chip('cover', 'Sans couverture')}</div>
+    ${etat476()}
     ${f === 'all' && cnt.cover ? `<p class="hint cv335">${cnt.cover} ${tr72(cnt.cover > 1 ? 'livres sans couverture : puce « Sans couverture ».' : 'livre sans couverture : puce « Sans couverture ».')}</p>` : ''}
     <input class="fld rv72-q" id="reviewSearch" type="search" value="${esc(REVIEW18.q)}" placeholder="${tr72('Rechercher')}">
     ${gShow.length ? `<h3 class="rv72-sec">⧉ ${tr72('Doublons possibles')} <span class="badge">${groups72.length}</span></h3>

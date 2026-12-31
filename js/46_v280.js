@@ -49,8 +49,12 @@ async function coverByIsbn80(isbn) {
 }
 { const cf0 = coverFor;
   coverFor = async function (b, avoid) {
-    let u = null; try { u = await cf0.apply(this, arguments); } catch (e) {}
-    if (!u && b && b.isbn) { try { u = await coverByIsbn80(b.isbn); if (u && avoid && avoid.has && avoid.has(u)) u = null; if (u) b._coverSrc21 = 'isbn80'; } catch (e) {} }
+    /* V4.77 : une seule façon de chercher, celle de « Identifier avec l'IA » : l'ISBN d'un autre titre ne compte pas, et le moteur bibliographique cherche par le titre */
+    const o = b; if (b && b.isbn) { try { b = await sansFaux477(b); } catch (e) {} }
+    let u = null; try { u = await cf0.call(this, b, avoid); } catch (e) {}
+    if (!u && b && b.isbn) { try { u = await coverByIsbn80(b.isbn); if (u && avoid && avoid.has && avoid.has(u)) u = null; if (u && badSet87(b).has(ckey(u))) u = null; if (u) b._coverSrc21 = 'isbn80'; } catch (e) {} }
+    if (!u && b) { try { u = await moteur477(b, avoid); if (u) b._coverSrc21 = 'moteur477'; } catch (e) {} }
+    if (o !== b) { o._coverSrc21 = b._coverSrc21; if (b.coverAlt347) o.coverAlt347 = b.coverAlt347; else delete o.coverAlt347; }
     return u;
   }; }
 { const lk0 = isbnLookup;

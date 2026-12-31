@@ -160,7 +160,7 @@ async function newFromIsbn(isbn) {
   const dup = books.find(x => x.isbn && cleanIsbn(x.isbn) === cleanIsbn(isbn) && !x.wish); if (dup) toast(deja433(dup), 6000);
   /* V3.32 : la fiche s'ouvre tout de suite ; la recherche (bases, BnF, couverture, IA) s'y déroule en montrant chaque étape,
      et « Ajouter à ma bibliothèque » répond immédiatement (la fiche se complète ensuite toute seule). */
-  const b = newBook({caseId: defaultCase()}); b.isbn = isbn;
+  const b = newBook({caseId: defaultCase()}); b.isbn = isbn; b.par476 = 'isbn';   // V4.76
   closeModal(); openBook(b, true);
 }
 

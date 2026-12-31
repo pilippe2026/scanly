@@ -1,0 +1,8 @@
+LibraID V4.76 – Le titre ou l'ISBN : la façon d'ajouter décide
+
+- Livre reconnu sur une photo de tranche : le titre lu fait foi. Un ISBN ou une couverture qui appartient à un autre livre est retiré, puis le bon est cherché par le titre.
+- Livre ajouté par son code-barres, ou ISBN tapé à la main : l'ISBN fait foi et n'est jamais remplacé.
+- Les livres déjà enregistrés sont vérifiés en arrière-plan à l'ouverture, les « ISBN partagés » d'abord.
+- « À vérifier » ne garde que les vrais doutes. « Livres corrigés par LibraID » montre ce qui a changé.
+- Un titre et un auteur confirmés par une notice ne sont plus « incertains ».
+- Une couverture choisie par vous n'est jamais remplacée. Sans réseau, rien n'est retiré.
