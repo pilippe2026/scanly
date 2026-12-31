@@ -419,39 +419,61 @@ function highlightIds(ids) {
 const ttsOn = () => localStorage.getItem('scanly_tts') === '1';
 function openAI() {
   if (exemple444()) return; // V4.47 : bibliothèque d'exemple
-  openDrawer('Assistant IA', `<div class="sugg">${SUGG.map(s => `<button class="chip">${s}</button>`).join('')}<button class="chip" id="aiTts" style="border-color:var(--gold)">${ttsOn() ? 'Lecture vocale : oui' : 'Lecture vocale : non'}</button></div><div class="chat" id="chat">${chatHTML}</div>`,
-    `<div class="compose"><button class="btn s" id="aiMic" title="Poser la question à voix haute">${I('mic')}</button><textarea class="fld" id="aiQ" placeholder="Posez votre question… (Entrée pour envoyer)"></textarea><button class="btn p" id="aiSend">Envoyer</button></div>`);
+  openDrawer('Assistant IA', `<div class="sugg">${SUGG.map(s => `<button class="chip">${s}</button>`).join('')}<button class="chip" id="aiTts" style="border-color:var(--gold)">${ttsOn() ? 'Lecture vocale : oui' : 'Lecture vocale : non'}</button></div><div class="chat" id="chat">${chatHTML}${RUN473 ? RUN473.html : ''}</div>`,
+    `<div class="compose"><button class="btn s" id="aiMic" title="Poser la question à voix haute">${I('mic')}</button><textarea class="fld" id="aiQ" placeholder="${touch43 ? 'Votre question…' : 'Posez votre question… (Entrée pour envoyer)'}"></textarea><button class="btn p" id="aiSend">Envoyer</button></div>`);
   $('.sugg').onclick = e => { if (e.target.id === 'aiTts') { const on = !ttsOn(); localStorage.setItem('scanly_tts', on ? '1' : '0'); e.target.textContent = on ? 'Lecture vocale : oui' : 'Lecture vocale : non'; if (!on && window.speechSynthesis) speechSynthesis.cancel(); return; }
-    const c = e.target.closest('.chip'); if (c) { $('#aiQ').value = c.textContent; ask(); } };
-  $('#aiMic').onclick = () => listen($('#aiMic'), t => { $('#aiQ').value = t; ask(true); });
+    const c = e.target.closest('.chip'); if (c && !RUN473) { $('#aiQ').value = c.textContent; ask(); } };
+  $('#aiMic').onclick = () => listen($('#aiMic'), t => { const z = $('#aiQ'); if (z) { z.value = t; ask(true); } });
   $('#dBody').onclick = e => { const h = e.target.closest('[data-hl]'); if (h) highlightIds(h.dataset.hl.split(','));
-    const rt = e.target.closest('[data-retry42]'); if (rt) { $('#aiQ').value = rt.dataset.retry42; rt.disabled = true; ask(); } };
-  $('#aiSend').onclick = () => ask(); $('#aiQ').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(); } };
+    const rt = e.target.closest('[data-retry42]'); if (rt && !RUN473) { $('#aiQ').value = rt.dataset.retry42; rt.disabled = true; ask(); } };
+  $('#aiSend').onclick = () => { if (RUN473) RUN473.ac.abort(); else ask(); }; envoi473(); $('#aiQ').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(); } };
   if (!matchMedia('(pointer:coarse)').matches) $('#aiQ').focus(); $('#dBody').scrollTop = 1e6; // V2.43 : pas de clavier automatique sur écran tactile
 }
+/* V4.73 : catalogue plus court à envoyer. Un petit numéro remplace l'identifiant (gardé toute la session : l'historique le cite) */
+const NUM473 = new Map();
+const num473 = b => { let n = NUM473.get(b.id); if (!n) NUM473.set(b.id, n = NUM473.size + 1); return n; };
 function catalog() {
-  return books.filter(b => b.title).map(b => `[${b.id}] ` + [b.title, b.author, b.type, b.genre, b.series ? b.series + (b.volume ? ' T' + b.volume : '') : '', b.year, b.publisher,
-    b.wish ? 'SOUHAIT (non possédé)' : isLoaned(b) ? `prêté à ${b.loanTo || '?'}` : (b.status || 'À lire'), note419(b) ? note419(b) + '/5' : '', b.price ? b.price + '€' : '', b.caseId ? locOf(b) : 'non rangé'].map(x => x ?? '').join(' | ')).join('\n');
+  return books.filter(b => b.title).map(b => `[${num473(b)}]` + [b.title, b.author, b.type, b.genre, b.series ? b.series + (b.volume ? ' T' + b.volume : '') : '', b.year, b.publisher,
+    b.wish ? 'SOUHAIT (non possédé)' : isLoaned(b) ? `prêté à ${b.loanTo || '?'}` : (b.status || 'À lire'), note419(b) ? note419(b) + '/5' : '', b.price ? b.price + '€' : '', b.caseId ? locOf(b) : 'non rangé'].map(x => x ?? '').join('|')).join('\n');
 }
+/* totaux calculés par LibraID : exacts, et l'IA n'a pas à additionner des centaines de lignes */
+function totaux473() { const L = books.filter(b => b.title && !b.wish && !b.lib338); return `${L.length} ouvrages possédés, ${books.filter(b => b.title && b.wish).length} souhaits, valeur totale estimée ${Math.round(L.reduce((t, b) => t + (Number(prix467(b).v) || 0), 0))} €`; }
+const REP473 = {relais: 4000, silence: 10000, lent: 8000, fin: 90000};   // ms : second modèle, réponse figée, message « plus lente », durée totale
+let RUN473 = null;   // question en cours {html, ac} : la fermer ou rouvrir l'assistant ne la perd pas
+function envoi473() { const b = $('#aiSend'); if (b) { b.textContent = T28(RUN473 ? 'Arrêter' : 'Envoyer'); b.classList.toggle('p', !RUN473); b.classList.toggle('s', !!RUN473); } }
+/* texte affiché pendant l'écriture : sans la ligne technique des identifiants, même incomplète */
+const visible473 = t => t.replace(/\n?[ \t*`]*SCANLY_IDS[\s\S]*$/i, '').replace(/\n[ \t*`]*S[CANLY_ID]*$/, '').trim();
 async function ask(voice = false) {
-  const q = $('#aiQ').value.trim(); if (!q) return; $('#aiQ').value = '';
-  $('#chat').insertAdjacentHTML('beforeend', `<div class="msg u">${esc(q)}</div><div class="msg a" id="pend"><span class="spin"></span> Réflexion…</div>`); $('#dBody').scrollTop = 1e6;
-  const system = `Tu es l'assistant de LibraID, bibliothécaire personnel passionné (livres, BD, mangas, comics). Ton : clair, calme, cultivé et utile. Réponds en français, de façon concise et structurée.
-Appuie-toi sur le catalogue ci-dessous ; chaque ligne commence par l'identifiant entre crochets puis : titre | auteur | type | genre | série tome | année | éditeur | statut | note | prix | emplacement. Quand tu cites un ouvrage possédé, donne son emplacement. Distingue clairement ce qu'il possède de tes suggestions d'achat. N'affiche jamais les identifiants dans le texte.
-Si ta réponse cite des ouvrages du catalogue, termine OBLIGATOIREMENT par une dernière ligne au format exact : SCANLY_IDS: id1,id2 (12 maximum, uniquement des identifiants du catalogue). Date : ${new Date().toLocaleDateString('fr-FR')}.
+  if (RUN473) return; const q = $('#aiQ').value.trim(); if (!q) return; $('#aiQ').value = '';
+  const run = RUN473 = {ac: new AbortController()}, moi = `<div class="msg u">${esc(q)}</div>`, pend = h => { run.html = moi + `<div class="msg a" id="pend">${h}</div>`; const p = $('#pend'); if (p) p.innerHTML = h; };
+  pend(`<span class="spin"></span> <span id="att473">Réflexion…</span>`); $('#chat').insertAdjacentHTML('beforeend', run.html); $('#dBody').scrollTop = 1e6; envoi473();
+  const lent = setTimeout(() => { if (!run.vu) pend(`<span class="spin"></span> ${esc(T28('L’IA est plus lente que d’habitude, encore un instant…'))}`); }, REP473.lent);
+  /* on suit l'écriture jusqu'à ce que la question arrive en haut ; ensuite, la page ne bouge plus sous les yeux */
+  const suivre = () => { const d = $('#dBody'), p = $('#pend'); if (!d || !p || run.lu) return; const u = p.previousElementSibling || p, h = d.scrollTop + u.getBoundingClientRect().top - d.getBoundingClientRect().top - 8, bas = d.scrollHeight - d.clientHeight; d.scrollTop = Math.min(h, bas); if (h <= bas) run.lu = true; };
+  const texte = t => { const v = visible473(t); if (!v || RUN473 !== run) return; run.vu = true; pend(md(v)); suivre(); };
+  const system = `Tu es l'assistant de LibraID, bibliothécaire personnel passionné (livres, BD, mangas, comics). Ton : clair, calme, cultivé et utile. Réponds en français. Va droit au but : 120 mots au plus, ou une liste de 10 lignes au plus, sauf si on te demande du détail ou une liste complète.
+Appuie-toi sur le catalogue ci-dessous ; chaque ligne commence par un numéro entre crochets puis : titre|auteur|type|genre|série tome|année|éditeur|statut|note|prix|emplacement. Quand tu cites un ouvrage possédé, donne son emplacement. Distingue clairement ce qu'il possède de tes suggestions d'achat. N'affiche jamais les numéros entre crochets dans le texte.
+Si ta réponse cite des ouvrages du catalogue, termine OBLIGATOIREMENT par une dernière ligne au format exact : SCANLY_IDS: 12,45 (12 numéros maximum, uniquement des numéros du catalogue). Date : ${new Date().toLocaleDateString('fr-FR')}.
+TOTAUX EXACTS : ${totaux473()}.
 CATALOGUE (${books.length} ouvrages) :
 ${catalog() || '(vide)'}`;
   let html, text = '', ids = [];
+  const encore = `<br><button type="button" class="btn s sm" data-retry42="${esc(q)}" style="margin-top:8px">↻ ${T28('Réessayer')}</button>`;
   try {
-    const a = await gemini([{text: q}], {task: 'assistant', system, history: chatHist.slice(-10), think: 'low'}); chatHist.push({role: 'user', parts: [{text: q}]}, {role: 'model', parts: [{text: a}]});
-    const m = a.match(/SCANLY_IDS\s*:\s*([^\n]*)\s*$/i);
-    ids = m ? [...new Set(m[1].split(/[\s,;]+/).map(s => s.replace(/[\[\]]/g, '')).filter(id => books.some(b => b.id === id)))] : [];
-    text = a.replace(/\n?\s*SCANLY_IDS\s*:[^\n]*\s*$/i, '').trim();
-    html = md(text) + (ids.length ? `<button class="btn g sm" data-hl="${ids.join(',')}" style="margin-top:8px">Voir dans la pièce (${ids.length})</button>` : '');
-  } catch (e) { html = `<b>${T28('L’assistant n’a pas pu répondre')}</b> : ${esc(e.message)}<br><button type="button" class="btn s sm" data-retry42="${esc(q)}" style="margin-top:8px">↻ ${T28('Réessayer')}</button>`; } // V2.42
-  const p = $('#pend'); if (p) { p.innerHTML = html; p.removeAttribute('id'); }
-  chatHTML = $('#chat') ? $('#chat').innerHTML : chatHTML; if ($('#dBody')) $('#dBody').scrollTop = 1e6;
-  if (text && (voice || ttsOn())) speak(text);
-  if (voice && ids.length) setTimeout(() => highlightIds(ids), 1500);
+    const r = await gemini([{text: q}], {task: 'assistant', system, history: chatHist.slice(-10), think: 'low', vite: {texte, signal: run.ac.signal, ...REP473}}), a = typeof r === 'string' ? r : r.txt;
+    const m = a.match(/SCANLY_IDS\s*:\s*([^\n]*)\s*$/i), parNum = new Map([...NUM473].map(([id, n]) => [String(n), id]));
+    ids = m ? [...new Set(m[1].split(/[\s,;]+/).map(s => s.replace(/[\[\]*`.]/g, '')).map(s => parNum.get(s) || s).filter(id => books.some(b => b.id === id)))] : [];
+    text = visible473(a); if (!text) throw new Error(T28('Réponse IA vide'));
+    chatHist.push({role: 'user', parts: [{text: q}]}, {role: 'model', parts: [{text: a}]});
+    html = md(text) + (ids.length ? `<button class="btn g sm" data-hl="${ids.join(',')}" style="margin-top:8px">Voir dans la pièce (${ids.length})</button>` : '')
+      + (r.part ? `<p class="hint">${esc(T28(run.ac.signal.aborted ? 'Réponse arrêtée.' : 'La réponse s’est interrompue avant la fin.'))}</p>${encore.slice(4)}` : '');
+  } catch (e) { html = run.ac.signal.aborted ? `${esc(T28('Question arrêtée.'))}${encore}` : `<b>${T28('L’assistant n’a pas pu répondre')}</b> : ${esc(e.message)}${encore}`; } // V2.42
+  clearTimeout(lent); RUN473 = null;
+  const p = $('#pend'); if (p) { p.innerHTML = html; suivre(); p.removeAttribute('id'); }
+  chatHTML += moi + `<div class="msg a">${html}</div>`; envoi473();
+  const ici = !!p && $('#drawer').classList.contains('on');   // assistant refermé pendant la réponse : elle l'attend, sans parler ni bouger la pièce
+  if (!ici && text) toast(T28('L’assistant a répondu : rouvrez-le pour lire la réponse.'), 5000);
+  if (ici && text && !run.ac.signal.aborted && (voice || ttsOn())) speak(text);
+  if (ici && voice && ids.length) setTimeout(() => highlightIds(ids), 1500);
 }
 
