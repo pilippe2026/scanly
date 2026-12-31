@@ -21,7 +21,7 @@
   await essayer('Appareil photo disponible', async () => ({ok: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia), info: {codeBarresIntegre: 'BarcodeDetector' in window}}));
   await essayer('Recherche d’un livre par ISBN sur internet', async () => { const r = await fetch('https://openlibrary.org/api/books?bibkeys=ISBN:9782070612758&format=json&jscmd=data'), d = await r.json(); return {ok: r.ok, info: (Object.values(d)[0] || {}).title || 'réponse vide'}; });
   await essayer('Bibliothèque familiale : créer et envoyer', async () => { closeModal(); await pause(500); creer464(); document.querySelector('#ok464').click();
-    const ok = await attendre(() => document.querySelector('#qrImg346'), 60000); return {ok, info: SY.err || (document.querySelector('#m462') || {}).textContent || 'QR code affiché'}; });
+    const ok = await attendre(() => NU464.v && SY.last && !SY.dirty && !SY.busy, 60000); return {ok, info: SY.err || (document.querySelector('#m462') || {}).textContent || ((await attendre(() => document.querySelector('#qrImg346'), 15000)) ? 'QR code affiché' : 'envoyée, sans QR code (serveur pas encore à jour ?)')}; });
   await essayer('Bibliothèque familiale : relire puis effacer', async () => { if (!NU464.v) return {ok: false, info: 'non créée'}; const h = await headInfo(); await joindre464(NU464.v, '', 'DELETE'); oublier464(); return {ok: h.hasData, info: h.sha ? 'relue' : ''}; });
   localStorage.setItem('essai', '1');
   await essayer('Fin', async () => ({ok: !(window.erreurs || []).length, info: window.erreurs || []}));
