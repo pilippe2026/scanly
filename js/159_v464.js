@@ -64,6 +64,7 @@ function creer464() {
   const c = nouveau462();   // V4.84 : rien à noter ni à retaper avant de partager ; le code est montré ensuite (secours484)
   fen462('Partager avec ma famille', `<p class="gr484">${esc(t464('Vos livres, photos, lectures et prêts seront les mêmes sur tous les appareils de la famille.'))}</p>
     <p class="hint">${esc(t464('Ils sont copiés en ligne, chiffrés sur cet appareil : même LibraID ne peut pas les lire. Ni compte, ni adresse e-mail.'))}</p>
+    ${books.length ? '' : `<p class="warn346">${esc(t464('Cet appareil n’a encore aucun livre. Si votre bibliothèque est sur un autre appareil, visez plutôt son QR code.'))}</p><div class="btns"><button type="button" class="btn g" id="jn346">${I424('cam')} ${esc(t464('Rejoindre ma famille'))}</button></div>`}
     <div id="acc464" hidden>${CODE464()}<p class="hint">${esc(t464('Il est demandé une seule fois, pour créer la bibliothèque. Les autres appareils n’en ont pas besoin.'))}</p></div>
     <div class="btns"><button type="button" class="btn p" id="ok464">${esc(t464('Continuer'))}</button><button type="button" class="btn s" data-close>${esc(t464('Annuler'))}</button></div>`);
   const go = async () => {
@@ -95,7 +96,7 @@ const sync464 = () => `<p class="hint" style="margin-top:0">${esc(t464('Tous les
     <input type="hidden" id="syOwner"><input type="hidden" id="syRepo"><input type="hidden" id="syToken">`;
 function pane464(on) {
   const b = (k, t, c, i) => `<button type="button" class="btn ${c}" ${k}>${i ? I424(i) + ' ' : ''}${esc(t464(t))}</button>`;
-  return on ? `${localStorage.getItem(INV484.NOTE) === '0' ? `<p class="sec484">${esc(t464('Votre code de secours n’est pas encore noté.'))} ${b('data-secours484', 'Voir le code', 's')}</p>` : ''}${b('data-partager484', 'Partager avec ma famille', 'g', 'family')}${b('data-voir462', 'Voir le code de secours', 's')}${b('data-sync464', 'Synchroniser maintenant', 's')}<span class="hint">✔ ${esc(t464('Chiffrée avec votre code de secours : personne d’autre ne peut la lire, pas même LibraID.'))}</span>
+  return on ? `${localStorage.getItem(INV484.NOTE) === '0' ? `<p class="sec484">${esc(t464('Votre code de secours n’est pas encore noté.'))} ${b('data-secours484', 'Voir le code', 's')}</p>` : ''}${b('data-partager484', 'Partager avec ma famille', 'g', 'family')}${b('id="jn346"', 'Rejoindre une autre bibliothèque', 's', 'cam')}${b('data-voir462', 'Voir le code de secours', 's')}${b('data-sync464', 'Synchroniser maintenant', 's')}<span class="hint">✔ ${esc(t464('Chiffrée avec votre code de secours : personne d’autre ne peut la lire, pas même LibraID.'))}</span>
       <details class="man362 fin464"><summary>${esc(t464('Détacher cet appareil ou supprimer la copie en ligne'))}</summary><div class="btns">${b('data-quitter464', 'Détacher cet appareil', 's')}${b('data-effacer464', 'Supprimer la copie en ligne', 'k')}</div></details>`
     : `${b('data-partager484', 'Partager avec ma famille', 'g', 'family')}${b('id="jn346"', 'Rejoindre ma famille', 'p', 'cam')}<span class="hint">${esc(t464('« Partager » : votre bibliothèque est sur cet appareil. « Rejoindre » : elle est déjà sur un autre.'))}</span>`;
 }
@@ -112,10 +113,11 @@ if (VENTE379 && typeof aide51 === 'function') aide51(function (T) {
   for (const th of T) { th.topics = (th.topics || []).filter(p => !p.k362 && !p.k462 && !p.k346 && !p.k464);
     for (const p of th.topics) { p.steps = (p.steps || []).filter(s => !non.test(s.x || '')); if (non.test(p.s || '')) p.s = 'Sur tous vos appareils'; }
     th.topics = th.topics.filter(p => p.steps.length && !non.test(p.t || '')); }
-  const th = T.find(t => t.k === 'save' || t.id === 'save'); if (th) th.topics.unshift({k464: true, v: ['4.64', '4.82', '4.84'], t: 'Partager la bibliothèque en famille', s: 'Un QR code à viser, sans compte ni e-mail',
+  const th = T.find(t => t.k === 'save' || t.id === 'save'); if (th) th.topics.unshift({k464: true, v: ['4.64', '4.82', '4.84', '4.87'], t: 'Partager la bibliothèque en famille', s: 'Un QR code à viser, sans compte ni e-mail',
     kw: 'famille secours invitation inviter synchronisation synchroniser appareil telephone tablette ordinateur partager code familial qr rejoindre creer chiffrement confidentialite supprimer copie en ligne detacher', steps: [
       {x: 'Touchez « Partager avec ma famille » (menu Plus, ou Paramètres › Sauvegarde et synchronisation) : un QR code s’affiche.', prep, sel},
       {x: 'Sur l’autre téléphone, visez ce QR code avec l’appareil photo, touchez le lien, puis « Rejoindre ». Si LibraID y est déjà, ouvrez-le et touchez « Rejoindre ma famille ». Le QR code sert pendant 10 minutes.', prep, sel},
+      {x: 'Un appareil déjà relié peut changer de bibliothèque : « Rejoindre une autre bibliothèque ». Ses livres sont réunis avec ceux de la famille.', prep, sel},
       {x: 'Notez le code de secours, montré ensuite : il rouvre la bibliothèque si vous perdez tous vos appareils. LibraID ne peut pas le retrouver.', prep, sel},
       {x: 'Ensuite, tout se synchronise tout seul. Si deux personnes changent des livres en même temps, les changements sont réunis.', sel: ['#hSync', '#hMenu']},
       {x: '« Détacher cet appareil » garde les livres ici et arrête la synchronisation. « Supprimer la copie en ligne » l’efface pour toute la famille ; chaque appareil garde ses livres.', prep, sel}]});

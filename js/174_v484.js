@@ -6,6 +6,7 @@
    - Le QR code est une invitation : …/#j484=<numéro de la bibliothèque + secret tiré au sort>. Le code familial n'y est pas. Il attend sur le serveur,
      chiffré avec ce secret que le serveur ne reçoit jamais, et disparaît au bout de 10 minutes (vente/familles.mjs) : une photo du QR code ne sert
      plus à rien ensuite. L'ancien QR code (6 chiffres) contenait le code familial ; il reste pour la bêta (js/105_v346.js).
+   - V4.87 : « Rejoindre » est proposé partout, aussi sur un appareil déjà relié (à un ancien essai, par exemple) ou encore vide : l'utilisateur y restait bloqué.
    - Le code familial devient un « code de secours » : montré après le partage, rappelé dans les Paramètres tant qu'il n'est pas noté.
    ===================================================================== */
 'use strict';
@@ -44,6 +45,7 @@ async function inviter484(debut) {
     <p class="gr484">${esc(t484('Avec l’appareil photo de l’autre téléphone, visez ce carré, puis touchez le lien.'))}</p>
     <div class="qrw346"><div id="qrBox346" class="qrb346"><span class="spin"></span></div></div><p class="hint ce484" id="reste484" role="status"></p>
     <p class="hint">${esc(t484('LibraID est déjà sur l’autre appareil ? Ouvrez-le et touchez « Rejoindre ma famille », puis visez le carré.'))}</p>
+    <p class="hint">${esc(t484('La bibliothèque à ouvrir est sur l’autre appareil ?'))} <button type="button" class="btn s sm" id="jn346">${esc(t484('Viser son QR code'))}</button></p>
     <div class="btns"><button type="button" class="btn p" id="fin484">${esc(t462('Terminé'))}</button><button type="button" class="btn s" id="qrCopy346" disabled>${esc(t484('Copier le lien'))}</button></div>`);
   $('#fin484').onclick = () => { if (localStorage.getItem(INV484.NOTE) === '0') secours484(); else closeModal(); };
   modalExtraCleanup = () => clearInterval(INV484.timer);
@@ -92,15 +94,16 @@ if (VENTE379) { if (document.readyState === 'loading') document.addEventListener
 /* ---------- 3. Où le trouver : menu « Plus » ---------- */
 if (VENTE379) { const o = openMore325; openMore325 = function () { const r = o.apply(this, arguments), s = $('#mo325Save');
   if (s && !kid337() && !noc340() && !document.documentElement.classList.contains('ex444')) {
-    s.insertAdjacentHTML('beforebegin', sheetBtn29('mo484Fam', '', t484(syncOn() ? 'Partager avec ma famille' : 'Ma famille'), t484(syncOn() ? 'Ajouter un téléphone, une tablette, un ordinateur' : 'La même bibliothèque sur tous vos appareils')));
-    const b = $('#mo484Fam'); b.querySelector('.si').innerHTML = I424('family'); b.onclick = () => { closeModal(); if (syncOn()) partager484(); else famille484(); }; }
+    s.insertAdjacentHTML('beforebegin', sheetBtn29('mo484Fam', '', t484('Ma famille'), t484('La même bibliothèque sur tous vos appareils')));
+    const b = $('#mo484Fam'); b.querySelector('.si').innerHTML = I424('family'); b.onclick = () => { closeModal(); famille484(); }; }
   return r; }; }
-/* pas encore relié : partager ses livres, ou rejoindre ceux de la famille */
+/* partager ses livres, ou rejoindre ceux de la famille ; appareil encore vide : rejoindre d'abord */
 function famille484() {
-  if (interdit464()) return;
-  fen462('Ma famille', `<p class="gr484">${esc(t484('Vos livres, photos, lectures et prêts seront les mêmes sur tous les appareils de la famille.'))}</p>
-    <div class="ch484"><button type="button" class="btn g" data-partager484>${I424('family')} ${esc(t484('Partager avec ma famille'))}</button><span class="hint">${esc(t484('Votre bibliothèque est sur cet appareil.'))}</span>
-    <button type="button" class="btn p" id="jn346">${I424('cam')} ${esc(t484('Rejoindre ma famille'))}</button><span class="hint">${esc(t484('La bibliothèque est déjà sur un autre appareil.'))}</span></div>`);
+  if (interdit464()) return; const on = syncOn(), vide = !on && !books.length;
+  const P = `<button type="button" class="btn ${vide ? 's' : 'g'}" data-partager484>${I424('family')} ${esc(t484('Partager avec ma famille'))}</button><span class="hint">${esc(t484(on ? 'Affiche le QR code à viser avec l’autre appareil.' : vide ? 'Cet appareil n’a encore aucun livre.' : 'Votre bibliothèque est sur cet appareil.'))}</span>`,
+    R = `<button type="button" class="btn ${on ? 's' : vide ? 'g' : 'p'}" id="jn346">${I424('cam')} ${esc(t484(on ? 'Rejoindre une autre bibliothèque' : 'Rejoindre ma famille'))}</button><span class="hint">${esc(t484(on ? 'Pour viser le QR code d’un autre appareil.' : 'La bibliothèque est déjà sur un autre appareil.'))}</span>`;
+  fen462('Ma famille', `${on ? `<p class="ok346">✔ ${esc(t484('Cet appareil est relié à une bibliothèque familiale.'))}</p>` : ''}<p class="gr484">${esc(t484('Vos livres, photos, lectures et prêts seront les mêmes sur tous les appareils de la famille.'))}</p>
+    <div class="ch484">${vide ? R + P : P + R}</div>`);
 }
 document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('[data-partager484],[data-secours484]'); if (b) b.dataset.partager484 !== undefined ? partager484() : secours484(); });
 { const s = document.createElement('style'); s.id = 'css484'; s.textContent = `.gr484{font-size:1.0625rem;line-height:1.45}.ce484{text-align:center;min-height:1.3em}
