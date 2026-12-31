@@ -255,6 +255,7 @@ function mergeCore311(B, L, R) {
   for (const k of ['books', 'cases', 'imports', 'trash']) M[k] = mergeList311(B[k], L[k], R[k], st, k);
   M.seriesMeta = merge3v311(B.seriesMeta, L.seriesMeta, R.seriesMeta, st);
   M.settings = settings417(B.settings, L.settings, R.settings, st);
+  M.books.forEach(accorde478);
   return {core: M, st};
 }
 async function readCore311(sha) { // core.json d'un envoi (commit) donné

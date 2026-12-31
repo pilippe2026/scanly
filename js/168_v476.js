@@ -33,20 +33,20 @@ const cle476 = b => i476(b) + '|' + norm(b.title || '') + '|' + (+b.volume || 0)
 function notice476(b, title, subtitle, authors) {
   const full = [title, subtitle].filter(Boolean).join(' '), A = propre470(b.title, b.series), R = propre470(full, b.series), v = +b.volume || 0;
   const cb = cycle470((b.series || '') + ' ' + b.title), cr = cycle470(full); if (cb && cr && cb !== cr) return 'faux';
-  if (A.length && R.length) { if (differe470(A, R)) return 'faux';
+  if (A.length && R.length) { if (differe470(A, R) || parties478(b, full)) return 'faux';
     const last = norm(String(b.author || '').split(',')[0]).split(' ').pop(), au = String(authors || '').trim(); return last && last.length > 2 && au && !norm(au).includes(last) && sim(b.author, au) < .5 ? 'muet' : 'bon'; }
   if (!A.length && !R.length && v) { const T = tomes470(full); if (T.length) return T.includes(v) ? 'bon' : 'faux'; }
   return 'muet';
 }
 /* deux livres qui ne peuvent pas avoir le même ISBN */
 const oppose476 = (a, b) => { if (!a.title || !b.title || a.unknown || b.unknown) return false; const A = propre470(a.title, a.series), B = propre470(b.title, b.series);
-  return A.length && B.length ? differe470(A, B) : !!(+a.volume && +b.volume && +a.volume !== +b.volume); };
+  return A.length && B.length && (differe470(A, B) || parties478(a, b.title, b.volume)) || !!(+a.volume && +b.volume && +a.volume !== +b.volume); };
 
 /* ---------- Retirer un ISBN faux, avec ce qu'il avait apporté ---------- */
 const auto476 = b => !b.coverManual && !b.coverPick87;
 function nettoie476(b, garde) {
   const i = i476(b); b.isbnOld313 = b.isbn; b.isbn = ''; if (i) b.non476 = [...new Set([...(b.non476 || []), i])].slice(-6);
-  const P = b.prov84 || {}; if (P.volume) b.volume = null; if (P.series) b.series = '';
+  const P = b.prov84 || {}; if (P.volume && !b.sur478) b.volume = null; if (P.series && !b.sur478) b.series = '';   // V4.78 : pas ce que l'utilisateur a confirmé
   if (/BnF|Google/i.test(b.priceSource || '')) { b.price = null; b.priceSource = null; }
   ['year', 'pages'].forEach(k => { b[k] = null; }); ['description', 'subtitle'].forEach(k => { b[k] = ''; });
   ['gb379', 'bib84', 'prov84', 'bnf319', 'isbn305', 'bnfRef', 'vu476', 'isbnVerified19', 'isbnSources19', 'par476'].forEach(k => { delete b[k]; });
@@ -69,7 +69,8 @@ const cleCov476 = b => { const u = ckey(urlCov476(b) || imgKey360(b, 'cover')); 
 const gbId476 = u => { const m = /books\.google\.[^/]+\/books\/(?:content|publisher\/content)\b.*?[?&/]id=([\w-]{6,})/.exec(u) || /books\/(?:publisher\/)?content\/images\/frontcover\/([\w-]{6,})/.exec(u); return m ? m[1] : ''; };
 const isbnUrl476 = u => { const m = /(?:^|[^\d])(97[89]\d{10}|\d{9}[\dX])(?![\d])/.exec(u); return m && SCANLY_SOURCES.validISBN(m[1]) ? SCANLY_SOURCES.isbn13(m[1]) : ''; };
 async function couv476(b, fauxIsbn, fauxGb) {
-  const u = urlCov476(b); if (!u) return 'muet'; const id = gbId476(u);
+  const u = urlCov476(b); if (!u) return 'muet'; if (b.cov478 && b.cov478 === ckey(u)) return 'bon';   // V4.78 : montrée, puis enregistrée par l'utilisateur
+  const id = gbId476(u);
   if (id) { if (id === fauxGb) return 'faux'; if (GB69.down) return 'panne'; const key = gbKey69();
     try { const v = (await SCANLY_SOURCES.request('https://www.googleapis.com/books/v1/volumes/' + id, 'json', {extra: key ? '?key=' + encodeURIComponent(key.k) : ''})).volumeInfo || {}; return notice476(b, v.title, v.subtitle, (v.authors || []).join(' ')); } catch (e) { return 'panne'; } }
   const i = isbnUrl476(u); if (!i) return 'muet'; if (i === fauxIsbn) return 'faux'; if (i === i476(b)) return 'bon';

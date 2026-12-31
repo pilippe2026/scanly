@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '4.77';
+const VERSION = '4.78';
 /* V3.61 : journal des erreurs, gardé sur cet appareil seulement (jamais envoyé ni synchronisé), lu dans Paramètres › Aide et à propos
    (js/112_v361.js). Placé ici pour noter aussi les erreurs du démarrage. Les clés et jetons sont masqués avant d'être écrits. */
 const LOG361 = {KEY: 'scanly_journal361', MAX: 60, list: null, busy: false,
@@ -453,7 +453,7 @@ const DB = {
         const bl = IMG74.blob.get(r.h), b = !bl && r.lazy74 ? dataURLToBlob(r.lazy74) : null; // effacée par le ménage mais encore en mémoire : réécrite
         if (bl) add({h: r.h, head: IMG74.head.get(r.h), blob: bl}); else if (b) add({h: r.h, head: b.head, blob: b.blob}); else if (r.lazy74 || IMGCACHE.has(r.h)) add({h: r.h, data: r.lazy74 || IMGCACHE.get(r.h)}); }; }); },
   /* V4.17 : une écriture refusée (plus de place…) n'est plus muette : lost417 prévient et garde de quoi réessayer (js/131_v417.js) */
-  async putMany(st, a) { if (!a.length) return; if (st === 'books') miens461(a);
+  async putMany(st, a) { if (!a.length) return; if (st === 'books') { miens461(a); a.forEach(fidele478); }   // V4.78 : toute écriture, d'où qu'elle vienne
     try { const {rows, imgs} = await this.prep(st, a), r = await this.tx(imgs.size ? [st, 'imgs'] : st, 'readwrite', t => { this.writeImgs(t, imgs); const s = t.objectStore(st); rows.forEach(o => s.put(o)); }); kept417(st, a.map(o => o.id)); return r; }
     catch (e) { lost417(e, st, a); throw e; } },
   put(st, o) { return this.putMany(st, [o]); },
@@ -523,7 +523,7 @@ async function migrateImports() {
   }
   if (ch.length) await DB.putMany('books', ch);
 }
-async function saveBook(b) { b.updatedAt = Date.now(); await DB.put('books', b); const i = books.findIndex(x => x.id === b.id); i >= 0 ? books[i] = b : books.push(b); }
+async function saveBook(b) { if (b.sur478) sur478(b); b.updatedAt = Date.now(); await DB.put('books', b); const i = books.findIndex(x => x.id === b.id); i >= 0 ? books[i] = b : books.push(b); }
 function nextPos(caseId, row, excl) { return Math.max(0, ...books.filter(b => b.caseId === caseId && (b.row || 1) === (row || 1) && !(excl && excl.has(b.id))).map(b => b.position || 0)) + 1; }
 function renumber(caseId, row) { const L = books.filter(b => b.caseId === caseId && (b.row || 1) === row).sort((a, b) => (a.position ?? 999) - (b.position ?? 999)); L.forEach((b, i) => b.position = i + 1); return L; }
 function newBook(o) { return Object.assign({id: uid(), title: '', author: '', type: 'Roman', status: 'À lire', row: 1, addedAt: Date.now()}, o); }

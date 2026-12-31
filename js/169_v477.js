@@ -66,11 +66,13 @@ const C477 = {on: false};
 const cle477 = b => norm(b.title || '') + '|' + (+b.volume || 0) + '|' + norm(b.author || '');
 const web477 = b => !hasImg360(b, 'cover') && auto476(b) && b.title && !b.unknown && !(b.web477 && b.web477.k === cle477(b) && Date.now() - b.web477.at < 30 * 864e5);
 /* à relire : tranche photographiée, titre inconnu ou incertain, pas encore relue pour ce titre */
-const relire477 = b => !!((b.spineImg || b.quad) && !validated360(b) && (b.unknown || !b.title || (conf84(b) ?? 1) < .75) && !(b.ai84 && b.ai84.trust && (b.ai84.applied || b.ai84.confirmed)) && b.lu477 !== cle477(b));
+const relire477 = b => !!(!b.sur478 && (b.spineImg || b.quad) && !validated360(b) && (b.unknown || !b.title || (conf84(b) ?? 1) < .75) && !(b.ai84 && b.ai84.trust && (b.ai84.applied || b.ai84.confirmed)) && b.lu477 !== cle477(b));
 async function applique477(b, r) {
-  if (!r || weak365(r)) return false; const o = r.o, t = {id: 't477_' + uid(), title: String(o.titre).trim(), author: o.auteur || '', series: o.serie || '', volume: parseInt(o.tome) || null, publisher: o.editeur || '', type: TYPES.includes(o.type) ? o.type : 'Autre', isbn: '', par476: 'titre', non476: b.non476};
+  if (!r || weak365(r) || !relire477(b)) return false; const o = r.o,   // V4.78 : enregistré ou relu entre-temps : on n'y touche plus
+    t = {id: 't477_' + uid(), title: String(o.titre).trim(), author: o.auteur || '', series: o.serie || '', volume: parseInt(o.tome) || null, publisher: o.editeur || '', type: TYPES.includes(o.type) ? o.type : 'Autre', isbn: '', par476: 'titre', non476: b.non476};
   const meme = b.title && !b.unknown && (sim(b.title, t.title) >= .8 || norm(b.title) === norm(t.title)) && !(+b.volume && t.volume && +b.volume !== t.volume);
-  if (!meme) { await enrich(t); if (!(t.bib84 && t.bib84.n > 0) && r.conf < .8) { read84(b, {...r, trust: false}); return false; }   // aucune base ne le connaît : simple proposition
+  if (!meme && pris478(b, o)) { read84(b, r); return false; }
+  if (!meme) { await enrich(t); if (!relire477(b)) return false; if (!(t.bib84 && t.bib84.n > 0) && r.conf < .8) { read84(b, {...r, trust: false}); return false; }   // aucune base ne le connaît : simple proposition
     if (b.title && !b.unknown) b.prevScan84 = {title: b.title, author: b.author, series: b.series, volume: b.volume};
     if (i476(b) && autorite476(b) === 'titre') nettoie476(b, true);
     Object.assign(b, {title: t.title, author: t.author || b.author, series: t.series, volume: t.volume, unknown: false}); merge365(b, t); if (await prend477(b, t.cover)) { b.cover = t.cover; delete b.coverUrl75; }
@@ -96,9 +98,9 @@ async function corrigeTout477(btn) {
     /* 3. avec l'IA, seulement pour ce qui reste, et après accord */
     const ia = cfg.key && !IA.over('tranche.auto'), L = ia ? suivi().concat(books.filter(b => !b.wish && !b.lib338 && (b.unknown || !b.title))).filter(relire477) : [], W = ia && !src379() ? suivi().filter(web477).length : 0;
     if (L.length + W && await ask312(t477('Les bases de livres ne suffisent pas pour {0} livre(s). L’IA peut relire les tranches incertaines et chercher les couvertures manquantes, comme « Identifier avec l’IA » : environ {1} demande(s) à l’IA.', new Set([...L, ...suivi().filter(web477)].map(b => b.id)).size, Math.ceil(L.length / 4) + W))) {
-      for (let i = 0; i < L.length && !arret; i += 4) { const lot = L.slice(i, i + 4); etat(t477('Tranches relues : {0} / {1}', i, L.length));
+      for (let i = 0; i < L.length && !arret; i += 4) { const lot = L.slice(i, i + 4).filter(b => books.includes(b) && relire477(b)); if (!lot.length) continue; etat(t477('Tranches relues : {0} / {1}', i, L.length));
         try { const R = await identifyMany49(lot, 'tranche.auto');
-          for (const b of lot) { const r = R.get(b.id); if (!books.includes(b)) continue; if (await applique477(b, r)) note(b, await couverture477(b)); b.lu477 = cle477(b); await garde477(b); }
+          for (const b of lot) { const r = R.get(b.id); if (!books.includes(b) || !relire477(b)) continue; if (await applique477(b, r)) note(b, await couverture477(b)); b.lu477 = cle477(b); await garde477(b); }
         } catch (e) { arret = e.message; } }
       const M = ia && !src379() ? suivi().filter(web477) : []; let k = 0;
       for (const b of M) { if (arret || (arret = IA.over('web.auto') || '')) break; etat(t477('Couvertures sur le web : {0} / {1}', k++, M.length));

@@ -439,6 +439,8 @@ async function run84() {
 function read84(b, r) {
   const o = r.o || {}; b.ai84 = {at: Date.now(), lu: r.lu || '', conf: Math.round((r.conf || 0) * 100) / 100, trust: !!r.trust, titre: o.titre || null, auteur: o.auteur || null, serie: o.serie || null, tome: parseInt(o.tome) || null, why: r.contra ? 'voisins' : r.noRead ? 'illisible' : ''};
   if (!r.trust || !o.titre) return false;
+  if (b.sur478) { b.ai84.applied = true; return false; }   // V4.78 : identité confirmée par l'utilisateur
+  if (pris478(b, o)) { b.ai84.why = 'double'; return false; }   // un autre livre confirmé porte déjà ce tome : simple proposition
   const set = () => { b.title = String(o.titre).trim(); if (o.auteur) b.author = o.auteur; if (o.serie) b.series = o.serie; if (parseInt(o.tome)) b.volume = parseInt(o.tome); if (o.editeur && !b.publisher) b.publisher = o.editeur;
     if ((!b.type || b.type === 'Autre') && TYPES.includes(o.type)) b.type = o.type; b.unknown = false; b.scanConfidence = r.conf; b.ai84.applied = true; };
   if (b.unknown || !b.title) set();

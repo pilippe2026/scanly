@@ -1,0 +1,6 @@
+LibraID V4.78 – Une fiche enregistrée ne change plus toute seule
+
+- Après « Identifier avec l'IA », la couverture affichée est toujours celle qui est enregistrée, même si un autre tome portait la même image.
+- « (1) » et « (2) », « I » et « II » sont reconnus comme deux livres différents : chacun a son ISBN et sa couverture.
+- Un livre enregistré par vous n'est plus modifié par les recherches automatiques : titre, auteur, série et tome restent les vôtres.
+- Enregistrer un tome ne change jamais la fiche d'un autre tome.
