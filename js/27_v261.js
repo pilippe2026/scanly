@@ -29,6 +29,7 @@ const HELP_SKIP61 = {
   '4.00': 'Préparation de l’édition vendue (serveur, codes d’accès) : rien de visible dans la bêta',
   '4.84': 'Édition vendue : partager la bibliothèque en famille avec un QR code à viser, sans code à retaper (expliqué dans l’aide de l’édition vendue)',
   '4.85': 'Fond Zen Japonais : la table basse et ses décorations sont plus bas, la bibliothèque ne passe plus devant (image seulement)',
+  '4.86': 'Fond Cabinet des Mystères : le grimoire et sa lumière sont plus bas, la bibliothèque ne passe plus devant (image seulement)',
   '4.83': 'Application iPhone : les textes propres au navigateur (écran d’accueil, protection du stockage) n’y apparaissent plus',
   '4.82': 'Saisie du code familial plus tolérante, et bon nom de la rubrique « Sauvegarde et synchronisation » dans les textes',
   '4.64': 'Synchronisation familiale sans GitHub : visible seulement dans l’édition vendue (sujet « Partager la bibliothèque en famille »)',
