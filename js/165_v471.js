@@ -30,4 +30,4 @@ if (typeof sujet51 === 'function') sujet51('read', {k471: true, v: ['4.71'], t: 
   kw: 'souhait annuler enlever retirer supprimer deselectionner liste envie serie tome', steps: [
     {x: 'Onglet Séries : touchez un tome doré, puis « Retirer des souhaits ». Le tome redevient gris, « manquant », et le livre fantôme quitte l’étagère.', prep: () => view51('series'), sel: ['#v-series .vol.wish', '#v-series']},
     {x: 'Dans la fiche d’un souhait, le bouton « Retirer des souhaits » fait la même chose. Un geste de trop ? ↶ le remet, et il reste 30 jours dans la corbeille.', prep: () => view51('wish'), sel: ['#v-wish']}]});
-if (typeof visite41 === 'function') visite41(S => { const v = S.find(s => s && s.s365); if (v && !v.s471) { v.s471 = true; v.x = T28(v.x) + ' ' + T28('Un souhait se retire en touchant le tome doré.'); } return S; });
+if (typeof visite41 === 'function') visite41(S => { const v = S.find(s => s && s.s366); if (v && !v.s471) { v.s471 = true; v.x = T28(v.x) + ' ' + T28('Un souhait se retire en touchant son tome doré.'); } return S; });
