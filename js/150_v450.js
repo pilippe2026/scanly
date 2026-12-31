@@ -65,7 +65,7 @@ async function nette450(b) {
   await Promise.race([TR450.wait, sleep(6000)]);
   const e = await tr450('readonly', st => st.get(b.id)); if (!e || !e.v) return null; let u = '';
   try { u = URL.createObjectURL(e.v);
-    if (e.photo) return e.photo === sig449(b) ? {im: await srcToImg(u), Q: null} : null;   // cadre refait depuis sur la photo d'étagère : c'est lui qui compte
+    if (e.photo) return e.photo === sig449(b) && !b.coupe479 ? {im: await srcToImg(u), Q: null} : null;   // cadre refait depuis sur la photo d'étagère : c'est lui qui compte
     if (!b.srcRef || e.imp !== b.srcRef.imp || e.pi !== (b.srcRef.pi || 0) || !Array.isArray(b.quad)) return null;
     const [x0, y0, x1, y1] = e.r, m = .003; if (b.quad.some(p => p[0] < x0 - m || p[0] > x1 + m || p[1] < y0 - m || p[1] > y1 + m)) return null;   // cadre déplacé hors de la zone gardée
     const im = await srcToImg(u); return {im, Q: b.quad.map(p => [(p[0] - x0) / (x1 - x0) * imgW(im), (p[1] - y0) / (y1 - y0) * imgH(im)])};
@@ -75,7 +75,7 @@ async function nette450(b) {
 async function photo450(b, im) {
   const k = Math.min(1, 3000 / Math.max(imgW(im), imgH(im))), [c, x] = canvasOf49(im, imgW(im) * k, imgH(im) * k); x.drawImage(im, 0, 0, c.width, c.height);
   const v = await blob450(c, .92); if (v) await tr450('readwrite', st => st.put({v, photo: sig449(b)}, b.id)); PREP365.delete(b.id);
-  b.spineQ450 = sig449(b);   // sur un autre appareil : la tranche enregistrée passe aussi avant l'ancienne photo d'étagère
+  delete b.coupe479; b.spineQ450 = sig449(b);   // sur un autre appareil : la tranche enregistrée passe aussi avant l'ancienne photo d'étagère
 }
 /* ménage : livre supprimé ou identifié */
 async function menage450() { const K = await tr450('readonly', st => st.getAllKeys()); if (!K || !K.length || !books.length) return 0;

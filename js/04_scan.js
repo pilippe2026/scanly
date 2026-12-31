@@ -139,7 +139,7 @@ async function analyze() {
         b._shot = batch[ii]; b._box = box;
         if (sp && sp.quad) { b.quad = sp.quad; const xs = sp.quad.map(p => p[0] * 1000), ys = sp.quad.map(p => p[1] * 1000); b._box = [Math.min(...ys), Math.min(...xs), Math.max(...ys), Math.max(...xs)]; }
         b._alts = (Array.isArray(d.alternatives) ? d.alternatives : []).filter(a => a && a.titre && norm(a.titre) !== norm(title)).slice(0, 2);
-        b._dup = !!title && (books.some(x => !x.wish && keyOf(x) === keyOf(b)) || detected.some(x => x.title && keyOf(x) === keyOf(b))); b._sel = !b._dup; detected.push(b);
+        b._dup = !!title && (!!deja480(b) || detected.some(x => x.title && keyOf(x) === keyOf(b))); b._sel = !b._dup; detected.push(b);
       }
       Object.values(SZ).forEach(sizes363);
       if (!merge) rowOff = 0; // chaque photo garde ses propres étagères (modifiable dans le tableau)
@@ -215,7 +215,7 @@ function renderReview(scroll = false) {
     if (k === '_sel') $(`#review .bbox[data-bi="${tr.dataset.i}"]`)?.classList.toggle('off', !e.target.checked); };
   $('#review').onclick = e => {
     const al = e.target.closest('[data-alt]'); if (al) { const i = +al.closest('tr').dataset.i, d = detected[i], k = +al.dataset.alt, a = d._alts[k];
-      d._alts[k] = {titre: d.title, auteur: d.author}; d.title = a.titre; d.author = a.auteur || ''; d.unknown = false; d._dup = books.some(x => !x.wish && keyOf(x) === keyOf(d)); d._sel = !d._dup; return renderReview(); }
+      d._alts[k] = {titre: d.title, auteur: d.author}; d.title = a.titre; d.author = a.auteur || ''; d.unknown = false; d._dup = !!deja480(d); d._sel = !d._dup; return renderReview(); }
     const qe = e.target.closest('[data-qe]'); if (qe) return editFrame48(+qe.dataset.qe);
     const ad = e.target.closest('[data-add48]'); if (ad) return addFrame48(+ad.dataset.add48);
     const bb = e.target.closest('.bbox'); if (bb) return editFrame48(+bb.dataset.bi);   // V2.48 : un cadre de la photo se recadre directement
@@ -280,7 +280,7 @@ async function addDetected() {
     if (!await ask312(msg)) return; }
   let dest = $('#rCase').value; if (dest === '__new') dest = (await newCase($('#rNew').value || 'Nouveau meuble', maxRow)).id;
   const kc = cases.find(c => c.id === dest); if (kc && (kc.rows || 3) < maxRow) { kc.rows = maxRow; await DB.put('cases', kc); }
-  for (const d of sel.filter(d => d.title)) { const w = books.find(x => x.wish && keyOf(x) === keyOf(d)) || books.find(x => x.wish && x.series && d.series && norm(x.series) === norm(d.series) && x.volume === d.volume && !autre470(x, d));
+  for (const d of sel.filter(d => d.title)) { const w = books.find(x => x.wish && meme480(x, d)) || books.find(x => x.wish && x.series && d.series && norm(x.series) === norm(d.series) && x.volume === d.volume && !autre470(x, d));
     if (w) { await DB.del('books', w.id); books = books.filter(x => x.id !== w.id); } }
   const imp = {id: 'imp_' + uid(), date: new Date().toISOString(), caseId: dest, count: sel.length, photos: [], hd: []}, piOf = {};
   for (const si of [...new Set(sel.map(d => d._shot))].filter(v => shots[v])) { const im = await srcToImg(shots[si]); piOf[si] = imp.hd.length; imp.photos.push(resize(im, 900, .6)); imp.hd.push(resize(im, 2200, .85)); }

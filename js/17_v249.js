@@ -90,7 +90,7 @@ JSON : ${SPINE_JSON49}`;
   return judge49(o, guess, nb);
 }
 /* plusieurs tranches en une demande : renvoie une Map id -> résultat (même forme qu'identifySpine49) */
-async function identifyMany49(list, task = 'tranche.auto') {
+async function identifyMany49(list, task = 'tranche.auto', borne = VITE449.lot) {
   const items = [];
   for (const b of list) { try { const nb = neighbors49(b), guess = seriesGuess49(b, nb), {imgs, ctx} = await spineImages49(b); if (imgs.length) items.push({b, nb, guess, imgs, ctx}); } catch (e) {} }
   const out = new Map(); if (!items.length) return out;
@@ -102,7 +102,7 @@ JSON : {"livres":[{"k":1,"lu":"…","titre":"… ou null","auteur":"…","serie"
   items.forEach((it, k) => { const v = vois49(it.nb);
     parts.push({text: `Livre k=${k + 1} : ${it.imgs.length} image(s).${v ? ' Voisins déjà identifiés : ' + v + '.' : ''}${plat466(it.b) ? ' ' + NOTE466 : ''}`});
     it.imgs.forEach(u => parts.push({inlineData: {mimeType: 'image/jpeg', data: u.split(',')[1]}})); });
-  const r = await gemini(parts, {task, json: true, think: 'low', vite: {...VITE449.lot, bon: 1, note: r => { const L = Array.isArray(r) ? r : r && r.livres || []; const z = L.some(x => x && x.k != null && +x.k === 0) ? 0 : 1; return L.length >= items.length && items.every((it, k) => !weak365(judge49(L.find(x => +x.k === k + z), it.guess, it.nb))) ? 1 : 0; }}}) || {};
+  const r = await gemini(parts, {task, json: true, think: 'low', vite: {...borne, bon: 1, note: r => { const L = Array.isArray(r) ? r : r && r.livres || []; const z = L.some(x => x && x.k != null && +x.k === 0) ? 0 : 1; return L.length >= items.length && items.every((it, k) => !weak365(judge49(L.find(x => +x.k === k + z), it.guess, it.nb))) ? 1 : 0; }}}) || {};
   const L = Array.isArray(r) ? r : (r.livres || []); if (L.some(x => x && x.k != null && +x.k === 0)) L.forEach(x => { if (x) x.k = +x.k + 1; });   // V4.78 : numérotés à partir de 0, deux voisins recevaient le même livre
   for (const [k, it] of items.entries()) await envers466(it.b, L.find(x => +x.k === k + 1));
   items.forEach((it, k) => { const o = L.find(x => +x.k === k + 1) || (L.length === items.length ? L[k] : null); if (o) out.set(it.b.id, judge49(o, it.guess, it.nb)); });

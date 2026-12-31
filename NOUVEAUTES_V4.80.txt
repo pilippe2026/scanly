@@ -1,0 +1,6 @@
+LibraID V4.80 – « Ai-je déjà ce livre ? » : la même réponse partout
+
+- Une seule vérification avant chaque ajout : liste importée, code-barres, plusieurs codes à la suite, ISBN tapé, titre cherché, saisie à la main, photo d'étagère, zone rescannée.
+- Un livre déjà présent est reconnu même si l'ISBN manque d'un côté, s'il est écrit en 10 ou 13 chiffres, ou si le tome n'est écrit que dans le titre.
+- Ajout d'un seul livre : LibraID dit où se trouve votre exemplaire et demande avant d'en ajouter un deuxième.
+- Un deuxième exemplaire accepté n'est plus signalé comme doublon.

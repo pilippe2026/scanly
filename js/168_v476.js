@@ -16,10 +16,12 @@ const t476 = (s, ...a) => a.reduce((r, v, i) => r.split('{' + i + '}').join(v), 
 const i476 = b => { const i = SCANLY_SOURCES.isbn13(b && b.isbn || ''); return i.length === 13 && SCANLY_SOURCES.validISBN(i) ? i : ''; };
 
 /* ---------- Qui fait foi ? ---------- */
+/* V4.80 : le regroupement automatique des anciens ajouts (migrateImports, legacy) donne aussi un importId à des livres scannés ou saisis : il ne prouve pas une photo */
+const tranche476 = b => !!(b.quad || b.srcRef || b.spineImg && !isGen321(b) || b.importId && !imports.find(i => i.id === b.importId)?.legacy);
 function autorite476(b) {
   if (!b || !i476(b)) return 'titre'; if (b.par476) return b.par476;
   const verifie = b.isbnVerified19 && SCANLY_SOURCES.isbn13(b.isbnVerified19) === i476(b);
-  if (b.importId || b.srcRef || b.quad) return verifie && b.isbnOld313 ? 'isbn' : 'titre';   // photo, sauf code-barres scanné ensuite dans la fiche
+  if (tranche476(b)) return verifie && b.isbnOld313 ? 'isbn' : 'titre';   // photo, sauf code-barres scanné ensuite dans la fiche
   if (verifie) return 'isbn';
   return b.isbn305 || b.bnf319 || b.prov84 && b.prov84.isbn ? 'titre' : 'isbn';   // ISBN trouvé par LibraID d'après le titre
 }

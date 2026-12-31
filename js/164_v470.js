@@ -90,7 +90,7 @@ function legende470(i, src) {
 
 /* ---------- Séries : tous les tomes, et « Vérifier cette série » ---------- */
 const tuiles470 = L => L.filter((b, i) => !L.slice(0, i).some(o => !autre470(o, b)));
-const livres470 = key => books.filter(b => b.series && !b.wish && norm(b.series) === key).sort((a, b) => (a.volume || 999) - (b.volume || 999) || String(a.title).localeCompare(b.title, 'fr'));
+const livres470 = key => books.filter(b => b.series && !b.wish && cycle481(b).k === key).sort((a, b) => (a.volume || 999) - (b.volume || 999) || String(a.title).localeCompare(b.title, 'fr'));
 const RP470 = {busy: false};
 function verifier470(key) {
   const L = livres470(key); if (!L.length) return;

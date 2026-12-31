@@ -129,12 +129,12 @@ async function aiList33(src, msg) {
     const lines = text.split(/\n/).filter(l => l.trim()); let cur = '';
     for (const l of lines) { if (cur.length + l.length > 12000) { calls.push(cur); cur = ''; } cur += l + '\n'; } if (cur.trim()) calls.push(cur);
     for (let i = 0; i < calls.length; i++) calls[i] = [{text: LIST33_PROMPT + '\n\nDOCUMENT :\n' + calls[i]}]; }
-  const res = new Array(calls.length); let done = 0, err = null;
-  await pool(calls, 2, async (parts, i) => { let out = null;
-    for (let a = 0; a < 2 && !out; a++) { try { out = await gemini(parts, {task: 'import', json: true, think: 'low', timeout: 180000}); } catch (e) { if (a) { err = e; return; } } }
+  const res = new Array(calls.length); let done = 0, err = null, manque = 0;
+  await pool(calls, 2, async (parts, i) => { let out = null; const fin = Date.now() + 180000;   // V4.79 : 3 minutes au plus par partie, second essai compris
+    for (let a = 0; a < 2 && !out; a++) { try { out = await gemini(parts, {task: 'import', json: true, think: 'low', timeout: 180000, limit: Math.max(1000, fin - Date.now())}); } catch (e) { if (a || Date.now() > fin - 15000) { err = e; manque++; msg && msg(++done, calls.length); return; } } }
     res[i] = (Array.isArray(out) ? out : out?.livres || []).map(aiBook33).filter(b => b.title); done++; msg && msg(done, calls.length); });
   if (err && !res.some(Boolean)) throw err;
-  return res.filter(Boolean).flat();
+  const L = res.filter(Boolean).flat(); L.manque479 = [manque, calls.length]; return L;
 }
 
 /* ---------- fenêtre d'import ---------- */
@@ -158,19 +158,19 @@ async function analyseList33(files) {
           const got = s.rows.slice(h0 + 1).map(r => { r.__head = head; return rowToBook27(r, m, sr); }).filter(b => b.title); L.push(...got); direct += got.length; if (files.length === 1) src = sr; continue; } }
       if (s.kind === 'text' && !s.text.trim()) { notes.push(`« ${f.name} » est vide.`); continue; }
       if (s.preview) notes.push(`« ${f.name} » : seul l'aperçu de la 1re page a pu être lu. Pour tout importer, exportez le document en PDF.`);
-      L.push(...await aiList33(s, (d, n) => say(`L'IA lit « ${esc(f.name)} »${n > 1 ? ` (partie ${d}/${n})` : ''}…`)));
+      const lus = await aiList33(s, (d, n) => say(`L'IA lit « ${esc(f.name)} »${n > 1 ? ` (partie ${d}/${n})` : ''}…`)); L.push(...lus);
+      if (lus.manque479 && lus.manque479[0]) notes.push(T28('« {0} » : {1} partie(s) sur {2} non lue(s), l’IA n’a pas répondu à temps. Importez ces livres, puis relancez le même fichier : les livres déjà là seront décochés.').replace('{0}', f.name).replace('{1}', lus.manque479[0]).replace('{2}', lus.manque479[1]));
     } catch (e) {
       if (e.message === 'nokey') { notes.push(`« ${f.name} » : l'analyse par l'IA demande une clé Gemini (gratuite, Paramètres). Les tableaux avec une colonne « Titre » s'importent sans IA.`); continue; }
       notes.push(e.message.startsWith('«') || /navigateur|format|PDF|Pages|enregistrez/i.test(e.message) ? e.message : `« ${f.name} » : ${e.message}`); }
   }
   showList33(L, notes, files.length === 1 ? src : 'Liste', direct);
 }
-function key33(b) { return b.isbn ? 'i' + SCANLY_SOURCES.isbn13(b.isbn) : 't' + norm(b.title) + '|' + (b.volume || '') + '|' + norm((b.author || '').split(',')[0]); }
 function showList33(L0, notes, src, direct) {
   const box = $('#li33Prev'); if (!box) return;
-  const seen = new Set(), L = L0.filter(b => { const k = key33(b); if (seen.has(k)) return false; seen.add(k); return true; });
-  const have = new Set(books.filter(b => !b.wish).map(key33));
-  L.forEach(b => { b.dup33 = have.has(key33(b)); });
+  /* V4.80 : une seule règle (deja480). Deux lignes avec deux ISBN différents restent deux livres */
+  const vus = index480([]), L = L0.filter(b => { const k = vus.trouve(b); if (k && !(isbnKey52(k) && isbnKey52(b) && isbnKey52(k) !== isbnKey52(b))) return false; vus.met(b); return true; });
+  const I = index480(possede480()); L.forEach(b => { b.dup33 = !!I.trouve(b); });
   const noteH = notes.length ? `<div class="li33-notes">${notes.map(n => `<p class="hint">⚠︎ ${esc(n)}</p>`).join('')}</div>` : '';
   if (!L.length) { box.innerHTML = noteH + '<p class="hint">Aucun livre trouvé dans ce document.</p>'; return; }
   const fresh = L.filter(b => !b.dup33).length, wishN = L.filter(b => b.toRead && !b.dup33).length;

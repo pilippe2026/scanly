@@ -325,7 +325,9 @@ function pump326() {
   const need = Q.tips.length || Q.nudges.length;
   if (need && !Q.iv) Q.iv = setInterval(pump326, 700); else if (!need && Q.iv) { clearInterval(Q.iv); Q.iv = 0; }
 }
-function txtCol(hex) { if (!isHex(hex)) return '#F8F6F0'; const n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) > 150 ? '#1a1410' : '#F8F6F0'; }
+/* V4.81 : 4,5 pour 1 sur toutes les couleurs de tranche */
+function txtCol(hex) { if (!isHex(hex)) return '#F8F6F0'; const L = lum481(parseInt(hex.slice(1), 16)); return L <= .165 ? '#F8F6F0' : L <= .183 ? '#fff' : L < .207 ? '#000' : '#1a1410'; }
+function lum481(n) { const f = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; return .2126 * f(n >> 16) + .7152 * f((n >> 8) & 255) + .0722 * f(n & 255); }
 function shade(hex, f) { const n = parseInt(hex.slice(1), 16); return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(v => clamp(Math.round(v * f), 0, 255).toString(16).padStart(2, '0')).join(''); }
 function fbColor(b) { const p = ['#7d2a33','#1d3a73','#2c5d4a','#8a6a35','#4f3769','#1f5f6b','#9a4e2a','#3b3e46','#a5823f','#5e2430','#2d4f86','#6b7b3a','#c9c2b0','#e8e2d4']; return p[hash((b.title || b.id) + (b.author || '')) % p.length]; }
 const colOf = b => isHex(b.color) ? b.color : fbColor(b);
