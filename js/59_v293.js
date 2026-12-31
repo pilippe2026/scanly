@@ -29,8 +29,7 @@ const tr93 = s => (typeof T28 === 'function' ? T28(s) : s);
 /* même livre ? (détection de la photo d ; livre de la bibliothèque b) */
 function same93(d, b) {
   if (!d.title && !d.isbn) return false;
-  try { if (sameEdition18(d, b)) return true; } catch (e) {}
-  return !!d.title && keyOf(d) === keyOf(b);
+  try { return meme480(d, b); } catch (e) { return false; }   // V4.80
 }
 const xOf93 = d => d._box ? (d._box[1] + d._box[3]) / 2 : 0;
 /* plan : pour chaque livre repéré, le livre de la bibliothèque qui lui correspond */

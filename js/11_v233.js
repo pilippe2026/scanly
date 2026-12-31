@@ -166,12 +166,11 @@ async function analyseList33(files) {
   }
   showList33(L, notes, files.length === 1 ? src : 'Liste', direct);
 }
-function key33(b) { return b.isbn ? 'i' + SCANLY_SOURCES.isbn13(b.isbn) : 't' + norm(b.title) + '|' + (b.volume || '') + '|' + norm((b.author || '').split(',')[0]); }
 function showList33(L0, notes, src, direct) {
   const box = $('#li33Prev'); if (!box) return;
-  const seen = new Set(), L = L0.filter(b => { const k = key33(b); if (seen.has(k)) return false; seen.add(k); return true; });
-  const have = new Set(books.filter(b => !b.wish).map(key33));
-  L.forEach(b => { b.dup33 = have.has(key33(b)); });
+  /* V4.80 : une seule règle (deja480). Deux lignes avec deux ISBN différents restent deux livres */
+  const vus = index480([]), L = L0.filter(b => { const k = vus.trouve(b); if (k && !(isbnKey52(k) && isbnKey52(b) && isbnKey52(k) !== isbnKey52(b))) return false; vus.met(b); return true; });
+  const I = index480(possede480()); L.forEach(b => { b.dup33 = !!I.trouve(b); });
   const noteH = notes.length ? `<div class="li33-notes">${notes.map(n => `<p class="hint">⚠︎ ${esc(n)}</p>`).join('')}</div>` : '';
   if (!L.length) { box.innerHTML = noteH + '<p class="hint">Aucun livre trouvé dans ce document.</p>'; return; }
   const fresh = L.filter(b => !b.dup33).length, wishN = L.filter(b => b.toRead && !b.dup33).length;

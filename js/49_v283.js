@@ -35,7 +35,7 @@ function hideSplash83() {
 
 /* ---------- 2. Doublons : la tranche d'abord ---------- */
 const tN83 = s => textNorm18(String(s || '')).replace(/[^a-z0-9]+/g, ' ').trim();
-const authOK83 = (a, b) => !a.author || !b.author || tN83(a.author) === tN83(b.author) || sim(a.author, b.author) > .7;
+const authOK83 = (a, b) => !a.author || !b.author || tN83(a.author) === tN83(b.author) || sim(a.author, b.author) > .7 || auteurs480(a.author, b.author);
 sameEdition18 = function (a, b) {
   // même série : le tome décide, quel que soit l'ISBN
   if (a.series && b.series && a.volume && b.volume && tN83(a.series) === tN83(b.series)) return +a.volume === +b.volume && authOK83(a, b) && !autre470(a, b);   // V4.70 : tome 1 du cycle I et tome 1 du cycle II ne sont pas des doublons

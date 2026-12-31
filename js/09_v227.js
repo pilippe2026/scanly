@@ -68,8 +68,8 @@ function openRafale27(opt = {}) {
   const add = code => { const c = cleanIsbn(code); if (c.length !== 10 && c.length !== 13) { msg('Code incomplet : réessayez.'); return; }
     if (!isbnValid(c)) { beep27(false); msg(`Code ${c} incorrect (clé de contrôle).`); return; }
     if (R.seen.has(c)) { msg(T28('Déjà dans la pile.')); hit343(false); return; } R.seen.add(c); beep27(true); hit343(true);
-    const it = {isbn: c, state: 'wait', dup: books.some(x => !x.wish && x.isbn && cleanIsbn(x.isbn) === c)}; R.items.push(it); msg(`✓ ${R.items.length} livre${R.items.length > 1 ? 's' : ''} · ${T28('présentez le suivant')}`); draw();
-    it.p = queue = queue.then(async () => { if (it.gone) return null; try { it.r = await isbnLookup(c, s => { it.step = s; draw(); }); it.state = it.r.found ? 'ok' : 'ko'; } catch (e) { it.state = 'ko'; } draw(); return it.r || null; }); };
+    const it = {isbn: c, state: 'wait', dup: !!deja480({isbn: c})}; R.items.push(it); msg(`✓ ${R.items.length} livre${R.items.length > 1 ? 's' : ''} · ${T28('présentez le suivant')}`); draw();
+    it.p = queue = queue.then(async () => { if (it.gone) return null; try { it.r = await isbnLookup(c, s => { it.step = s; draw(); }); it.state = it.r.found ? 'ok' : 'ko'; if (it.r.title) it.dup = !!deja480({isbn: c, title: it.r.title, author: it.r.author, series: it.r.series, volume: it.r.volume}); } catch (e) { it.state = 'ko'; } draw(); return it.r || null; }); };
   $('#rfAdd').onclick = () => { add($('#rfIn').value); $('#rfIn').value = ''; $('#rfIn').focus(); };
   $('#rfIn').onkeydown = e => { if (e.key === 'Enter') $('#rfAdd').onclick(); };
   $('#rfList').onclick = e => { const x = e.target.closest('[data-rm]'); if (!x) return; const [it] = R.items.splice(+x.dataset.rm, 1); it.gone = true; R.seen.delete(it.isbn); draw(); };

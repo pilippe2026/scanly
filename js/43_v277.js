@@ -311,7 +311,7 @@ async function fuse77(meta) {
   detected.forEach(d => delete d._g77);
   // « déjà présent » : seulement face à la bibliothèque ou à un autre livre de ce scan
   detected.sort((a, b) => a.row - b.row || a.position - b.position);
-  detected.forEach((d, i) => { const dup = !!d.title && (books.some(x => !x.wish && keyOf(x) === keyOf(d)) || detected.slice(0, i).some(x => x.title && keyOf(x) === keyOf(d))); if (dup !== d._dup) { d._dup = dup; d._sel = !dup; } });
+  const I480 = index480(possede480()); detected.forEach((d, i) => { const dup = !!d.title && (!!I480.trouve(d) || detected.slice(0, i).some(x => x.title && keyOf(x) === keyOf(d))); if (dup !== d._dup) { d._dup = dup; d._sel = !dup; } });
   REV38.merge = true; prows38(); REV38.base = 1; rows38(); res.ms = Math.round(performance.now() - t0);
   return res;
 }
