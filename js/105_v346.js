@@ -68,6 +68,7 @@ async function lisible346(src, text) {
 
 /* ---------- 1. Appareil déjà relié : montrer le QR code ---------- */
 async function share346() {
+  if (VENTE379) return syncOn() ? inviter484() : partager484();   // V4.84 : invitation sans code à taper
   if (typeof noc340 === 'function' && noc340()) return toast(t346('Synchronisation coupée : il faut d’abord l’accord d’un parent (Paramètres › Confidentialité et sécurité).'), 5000);
   if (!syncOn()) return toast(t346(VENTE379 ? 'Créez d’abord votre bibliothèque familiale (Paramètres › Sauvegarde et synchronisation).' : 'Reliez d’abord cet appareil à GitHub (Paramètres › Synchronisation).'), 5000);
   clearInterval(J346.timer);
@@ -105,14 +106,15 @@ async function share346() {
 function join346(pre) {
   if (exemple444()) return; // V4.47 : bibliothèque d'exemple
   if (typeof noc340 === 'function' && noc340()) return toast(t346('Synchronisation coupée : il faut d’abord l’accord d’un parent (Paramètres › Confidentialité et sécurité).'), 5000);
+  if (invit484(pre)) return rejoindre484(invit484(pre));   // V4.84
   const P = {payload: payload346(pre), done: false};
-  openModal(`<div class="dhead"><h3>${esc(t346('Rejoindre la bibliothèque familiale'))}</h3><button class="x" data-close aria-label="${esc(t346('Fermer'))}">×</button></div><div class="mbody jn346">
+  openModal(`<div class="dhead"><h3>${esc(t346(VENTE379 ? 'Rejoindre ma famille' : 'Rejoindre la bibliothèque familiale'))}</h3><button class="x" data-close aria-label="${esc(t346('Fermer'))}">×</button></div><div class="mbody jn346">
     <div id="jnScan346">
-      <p class="hint">${esc(t346('Sur l’appareil qui a déjà la bibliothèque : Paramètres › Sauvegarde et synchronisation › « Ajouter un appareil (QR code) ». Visez ensuite le QR code avec cet appareil.'))}</p>
+      <p class="hint">${esc(t346(VENTE379 ? 'Sur l’appareil qui a déjà la bibliothèque, touchez Plus › « Partager avec ma famille ». Visez ensuite le QR code avec cet appareil.' : 'Sur l’appareil qui a déjà la bibliothèque : Paramètres › Sauvegarde et synchronisation › « Ajouter un appareil (QR code) ». Visez ensuite le QR code avec cet appareil.'))}</p>
       <div class="cam346"><video id="jnVid346" playsinline muted autoplay></video><div id="jnOff346" class="off346"><span class="spin"></span></div><div class="aim346" aria-hidden="true"></div></div>
       <div class="btns"><label class="btn s" for="jnFile346">${esc(t346('Photo du QR code…'))}</label><input type="file" id="jnFile346" accept="image/*" hidden></div>
       <label class="l" for="jnLink346">${esc(t346('Ou collez le lien copié sur l’autre appareil'))}</label><input class="fld" id="jnLink346" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://…#j346=…">
-      ${VENTE379 ? `<div class="btns"><button type="button" class="btn s" data-saisir464>${esc(t346('Taper le code familial'))}</button></div>` : ''}
+      ${VENTE379 ? `<div class="btns"><button type="button" class="btn s" data-saisir464>${esc(t346('Taper le code de secours'))}</button></div>` : ''}
     </div>
     <div id="jnCode346" hidden>
       <p class="ok346">✔ ${esc(t346('QR code lu.'))}</p>
@@ -123,18 +125,18 @@ function join346(pre) {
     </div>
     <p class="msg346" id="jnMsg346" role="status" aria-live="polite"></p></div>`, 'sm');
   const msg = t => { const m = document.getElementById('jnMsg346'); if (m) m.textContent = t; };
-  const got = text => { const p = payload346(text); if (!p) { msg(t346('Ce n’est pas un QR code LibraID pour rejoindre une bibliothèque.')); return false; }
+  const lu = x => invit484(x) || payload346(x), got = text => { const i = invit484(text); if (i) { stopCam(); P.payload = i; rejoindre484(i, true); return true; } const p = payload346(text); if (!p) { msg(t346('Ce n’est pas un QR code LibraID pour rejoindre une bibliothèque.')); return false; }
     P.payload = p; stopCam(); const a = document.getElementById('jnScan346'), b = document.getElementById('jnCode346'); if (a) a.hidden = true; if (b) b.hidden = false; msg('');
     setTimeout(() => { const i = document.getElementById('jnPin346'); if (i) i.focus(); }, 50); return true; };
   if (P.payload) got(P.payload);
-  else live79('jnVid346', 'jnOff346', () => !P.payload && !!document.getElementById('jnVid346'), codes => { const c = codes.find(x => payload346(x.rawValue)); if (c) got(c.rawValue); }, ['qr_code']);
+  else live79('jnVid346', 'jnOff346', () => !P.payload && !!document.getElementById('jnVid346'), codes => { const c = codes.find(x => lu(x.rawValue)); if (c) got(c.rawValue); }, ['qr_code']);
   const f = document.getElementById('jnFile346');
   if (f) f.addEventListener('change', async () => { const file = f.files && f.files[0]; if (!file) return; msg(t346('Lecture…'));
     try { const img = new Image(), u = URL.createObjectURL(file); img.src = u; await img.decode();
       const r = await detect79(img, {photo: true, formats: ['qr_code']}); URL.revokeObjectURL(u);
-      const c = r.find(x => payload346(x.rawValue)); if (!c || !got(c.rawValue)) msg(t346('Aucun QR code LibraID trouvé sur cette photo.')); }
+      const c = r.find(x => lu(x.rawValue)); if (!c || !got(c.rawValue)) msg(t346('Aucun QR code LibraID trouvé sur cette photo.')); }
     catch (e) { msg(t346('Aucun QR code LibraID trouvé sur cette photo.')); } });
-  const ln = document.getElementById('jnLink346'); if (ln) ln.addEventListener('input', () => { if (payload346(ln.value)) got(ln.value); });
+  const ln = document.getElementById('jnLink346'); if (ln) ln.addEventListener('input', () => { if (lu(ln.value)) got(ln.value); });
   const go = async () => {
     if (P.done) return; const pin = (document.getElementById('jnPin346')?.value || '').replace(/\D/g, '');
     if (pin.length !== 6) return msg(t346('Tapez les 6 chiffres du code.'));

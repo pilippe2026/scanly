@@ -73,9 +73,9 @@ L'adresse étant différente, l'application s'ouvre vide. Pour y retrouver vos l
 
 ## Les bibliothèques familiales
 
-Les clients synchronisent leurs appareils sans GitHub : **Paramètres › Sauvegarde et synchronisation › Créer la bibliothèque familiale**. Rien à régler ici, le rangement est créé à la première mise en ligne.
+Les clients synchronisent leurs appareils sans GitHub : **Plus › Ma famille › Partager avec ma famille**. Rien à régler ici, le rangement est créé à la première mise en ligne.
 
-- Tout est chiffré sur l'appareil. Vous ne pouvez ni lire une bibliothèque, ni retrouver un code familial perdu.
+- Tout est chiffré sur l'appareil. Vous ne pouvez ni lire une bibliothèque, ni retrouver un code de secours perdu.
 - L'offre gratuite de Cloudflare range 5 Go en tout, pour toutes les familles réunies. Au-delà, l'offre payante compte environ 0,20 $ par Go et par mois (tarif lu le 28 décembre 2026).
 - Une bibliothèque déjà créée continue de se synchroniser après la fin d'un abonnement.
 - Pour faire effacer sa copie, le client touche « Supprimer la copie en ligne ». Vous ne pouvez pas savoir laquelle est la sienne.

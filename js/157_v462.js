@@ -13,7 +13,7 @@
    L'historique GitHub garde les anciens envois en clair : l'écran le dit et explique comment s'en débarrasser.
    ===================================================================== */
 'use strict';
-const t462 = s => (typeof T28 === 'function' ? T28(s) : s);
+const t462 = s => { s = VENTE379 ? String(s).replace(/ode familial/g, 'ode de secours') : s; return typeof T28 === 'function' ? T28(s) : s; };   // V4.84 : dans l'édition vendue, ce code ne sert plus qu'en secours
 const CH462 = {KEY: 'scanly_fam462', ENC: DIR + '/enc/', RE: new RegExp('^' + DIR + '/core-([0-9a-f]{8})\\.enc$'), ABC: '0123456789ABCDEFGHJKMNPQRSTVWXYZ', memo: null, demande: false,
   get fam() { return lire461(this.KEY, null); }, set fam(v) { if (v) localStorage.setItem(this.KEY, JSON.stringify(v)); else localStorage.removeItem(this.KEY); this.memo = null; },
   get repo() { return SY.owner + '/' + SY.repo; }};
