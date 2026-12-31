@@ -1,0 +1,6 @@
+LibraID V4.74 – La tranche, sans la couverture d'à côté
+
+- Livre mince photographié de côté : sa couverture se voit à côté de la tranche et restait dans le cadre dès qu'elle en occupait plus de 40 %. Elle est maintenant retirée, jusqu'à 60 % environ.
+- Petit vide au-dessus d'un livre : le cadre descend au ras de la tranche.
+- Livre noir ou blanc devant un mur, à côté d'un livre plus haut : le cadre ne monte plus jusqu'en haut du voisin.
+- Livres déjà enregistrés : ouvrez « Ajuster le détourage », le cadre plus juste est proposé. Pour tous d'un coup : Paramètres › Couvertures et tranches › « Redresser toutes les tranches photo ». Les cadres validés à la main ne changent pas.

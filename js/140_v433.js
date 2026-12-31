@@ -8,7 +8,7 @@
       sur l'image partagée (le résumé est souvent le texte de l'éditeur).
    2. Image à partager (carrée 1080 × 1080 ou story 1080 × 1920), dessinée sur l'appareil. Jamais dessus : prêt, provenance,
       nom d'une personne, texte de la dédicace. L'avis (note, humeur, une citation) se retire d'une case. Couverture dessinée
-      sauf case « Vraie couverture » (vrai472, V4.72). Coupée comme les autres partages : mode enfant, moins de 15 ans sans accord.
+      sauf case « Vraie couverture » (vrai472, V4.75). Coupée comme les autres partages : mode enfant, moins de 15 ans sans accord.
    3. Textes de la marque : dit433 (enregistrement), deja433 (doublon), but433 (objectif atteint).
    Stockage : carte433 = {h: humeur, q: [début des citations choisies]}, propre à chaque lecteur (PK419, js/98_v339.js).
    ===================================================================== */
@@ -79,7 +79,7 @@ function openCarte433(id) {
 }
 
 /* ---------- 3. L'image à partager ---------- */
-/* V4.72 : vraie couverture. Carrée = envoi à un proche (envoi472) ; story = publication, dessinée sauf demande, le temps de la session */
+/* V4.75 : vraie couverture. Carrée = envoi à un proche (envoi472) ; story = publication, dessinée sauf demande, le temps de la session */
 const vrai472 = (story = C433.story) => story ? (C433.pub == null ? partage379() : C433.pub) : envoi472();
 async function dessin433(livre, {story, avis, vrai = vrai472(story)}) {
   const d = lire433(livre), b = d.b, W = 1080, H = story ? 1920 : 1080, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');

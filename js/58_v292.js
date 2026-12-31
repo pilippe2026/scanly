@@ -88,7 +88,7 @@ function face92(ctx, img, P, proj, n) {
 function poly92(ctx, pts, fill) { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); }
 async function render92(b, opt = {}) {
   const S = opt.size || 1080, cv = document.createElement('canvas'); cv.width = S; cv.height = S; const ctx = cv.getContext('2d');
-  const vrai = envoi472();   // V4.72 (V3.79 : partage379) : sinon couverture et tranche dessinées
+  const vrai = envoi472();   // V4.75 (V3.79 : partage379) : sinon couverture et tranche dessinées
   let cov = vrai && b.cover && !/^§img:/.test(b.cover) ? await loadImg92(b.cover) : null;
   const spSrc = vrai && b.spineImg && !/^§img:/.test(b.spineImg) ? (typeof spineURL === 'function' ? spineURL(b) || b.spineImg : b.spineImg) : '';
   let sp = spSrc ? await loadImg92(spSrc) : null;
@@ -131,7 +131,7 @@ async function render92(b, opt = {}) {
   if (bl === 'taint' || !bl) { cov = /^https?:/.test(b.cover || '') ? null : cov; sp = /^https?:/.test(spSrc) ? null : sp; draw(covI(), spI()); bl = await out(); }   // image Internet sans CORS : couverture dessinée
   if (!bl || bl === 'taint') return null;
   const name = (dispTitle(b) || 'livre').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'livre';
-  const f = new File([bl], name + '-3d.jpg', {type: 'image/jpeg'}); f.vrai472 = !!cov; return f;   // V4.72 : la vraie couverture est-elle dans l'image ?
+  const f = new File([bl], name + '-3d.jpg', {type: 'image/jpeg'}); f.vrai472 = !!cov; return f;   // V4.75 : la vraie couverture est-elle dans l'image ?
 }
 const key92 = b => [envoi472(), b.id, b.updatedAt || '', imgKey360(b, 'cover') || '', imgKey360(b, 'spineImg') || '', b.title, b.author].join('|');
 function image92(b) {
@@ -166,7 +166,7 @@ function confirm92(b, data) {
 }
 async function quick92(b) {
   if (!b) return;
-  /* V4.72 : la vraie couverture n'est pas dans l'image (envoi sans image, site qui refuse la copie) : le message en donne le lien */
+  /* V4.75 : la vraie couverture n'est pas dans l'image (envoi sans image, site qui refuse la copie) : le message en donne le lien */
   const lien = () => text92(b, {cover: envoi472() && srcOk379(coverUrl85(b))});
   let text = text92(b); const vous = !!R92.o.vous, data = {title: subj92(b, vous), text};
   if (!navigator.share) return fallback92(b, lien());

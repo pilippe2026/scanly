@@ -1,4 +1,4 @@
-LibraID V4.72 – La couverture arrive avec le livre conseillé
+LibraID V4.75 – La couverture arrive avec le livre conseillé
 
 - « Conseiller » : la personne reçoit la vraie couverture de votre livre (et la photo de sa tranche), au lieu d'une couverture dessinée.
 - Si la couverture ne peut pas être mise dans l'image, ou si l'appareil n'envoie que du texte, le message contient le lien vers la couverture quand elle vient d'Internet.

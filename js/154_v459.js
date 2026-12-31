@@ -52,7 +52,7 @@ const vus459 = L => { LU451.ici = L.map(o => ({t: o.titre ? titre451(o.titre, o.
 /* titres d'un lot de tranches, au fur et à mesure (rangés pour de bon quand le lot est complet) */
 const lecteur459 = (ch, S) => L => { L.forEach(o => { const s = ch[(+o.k || 0) - 1]; if (s && o.titre && o.livre !== false) s.vu459 = titre451(o.titre, o.tome); }); lus451(S); };
 /* lot dont la lecture d'ensemble connaît déjà les titres : inutile d'attendre au-delà de « limite » */
-function lecture459(ch) { const V = vite451('lecture', ch.length); if (ch.filter(s => s.g && s.g.t).length >= ch.length * .8) V.fin = 0; return V; }
+function lecture459(ch) { const V = vite451('lecture', ch.length); if (!ch.some(s => s.serie470) && ch.filter(s => s.g && s.g.t).length >= ch.length * .8) V.fin = 0; return V; }
 /* l'IA tarde : on le dit, et on continue */
 function lent459(on = true) {
   let z = $('#sLent'); if (!on) { if (z) z.remove(); return; } const m = $('#sMsg'); if (z || !m) return;

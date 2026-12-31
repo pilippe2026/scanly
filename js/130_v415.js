@@ -10,7 +10,7 @@
    ===================================================================== */
 'use strict';
 
-const G415 = {H: 420, side: .9, cap: .22, tc: .13, tl: .3, fine: 1};
+const G415 = {H: 420, side: .9, cap: .22, tc: .13, tl: .3, fine: 1, biais: .64};
 /* Vue redressée du cadre Q avec une marge : {w, h, x0, x1, y0, y1, l (clarté, log), a, b (teinte, log), inv (vue -> photo)} */
 function view415(img, Q) {
   const IW = imgW(img), IH = imgH(img), {hr, wr} = size363(Q); if (!(hr > 30 && wr > 3)) return null;
@@ -70,6 +70,21 @@ function inner415(V, Z, dir) {
   let u = t; while (u < P.length && P[u] < top * .75) u++; if (u - t > Math.max(3, W * .07)) return null;   // la limite doit être franche, pas un bord d'illustration
   const x = Math.round((t + u) / 2); return dir > 0 ? e0 - x : e0 + x;
 }
+/* V4.74 : couverture du livre lui-même, vue de biais à côté d'une tranche mince. Elle peut occuper plus de la moitié du cadre : la couleur
+   la plus présente n'est alors plus celle de la tranche. On part donc du bord opposé. Rend la nouvelle abscisse, seulement si la partie
+   gardée est unie sur toute la hauteur et si la partie enlevée est une image (plusieurs couleurs de haut en bas) : un dos fait de deux
+   bandes unies reste entier. */
+function biais474(V, dir) {
+  const e0 = dir > 0 ? V.x1 : V.x0, W = V.x1 - V.x0, H = V.y1 - V.y0, nz = 14, X = k => dir > 0 ? e0 - k : e0 + k - 1, zone = (p, q) => Array.from({length: nz}, (_, i) => bg415(V, Math.min(X(p), X(q)), Math.max(X(p), X(q)) + 1, V.y0 + H * i / nz, V.y0 + H * (i + 1) / nz));
+  if (W < 10) return null; const z = zone(Math.round(W * .7), Math.round(W * .95)).map(c => c && c.part > .4 ? c : null); if (z.filter(Boolean).length < nz * .8) return null;
+  const Z = {at: y => z[clamp(Math.floor((y - V.y0) / H * nz), 0, nz - 1)]}, P = []; for (let k = 1; k < W * .94; k++) P.push(share415(V, Z, X(k), .75));
+  const mean = (p, q) => { const L = P.slice(p, q).filter(v => v >= 0); return L.length ? L.reduce((m, v) => m + v, 0) / L.length : -1; };
+  let t = 0; while (t < P.length && P[t] < .35) t++; if (t < W * .3 || t > W * G415.biais) return null;
+  let u = t; while (u < P.length && P[u] < .75) u++; if (u - t > Math.max(3, W * .07) || mean(u + 1) < .8 || mean(0, t - 1) > .25) return null;
+  const C = zone(2, Math.max(3, t - 1)).filter(Boolean); if (C.length < nz * .7) return null;
+  if (Math.max(...C.map(c => C.filter(o => Math.abs(o.l - c.l) < .6 && Math.hypot(o.a - c.a, o.b - c.b) < G415.tc).length)) >= C.length * .75) return null;
+  const x = Math.round((t + u) / 2); return dir > 0 ? e0 - x : e0 + x;
+}
 /* V4.38 : sillon entre deux livres. Un dos bombé (cuir, reliure) change de clarté ET de teinte du bord au milieu : il n'a pas UNE
    couleur de fond. Mais là où deux livres se touchent, il reste un creux sombre, au même endroit sur presque toute la hauteur.
    Rend, pour chaque colonne, la part des zones où elle est au fond d'un tel creux, et le profil {l, a, b} de chaque zone. */
@@ -117,12 +132,17 @@ function cross415(V, xa, xb, y, g) {
   return n ? k / n : 0;
 }
 /* Côtés du livre visibles à la ligne y : autre couleur, ou ligne, de part et d'autre (0, 1 ou 2 côtés) */
-function flank415(V, xa, xb, y) {
+function flank415(V, xa, xb, y, only) {
   const g = Math.max(2, Math.round((xb - xa) * .07)), o = y * V.w, side = (x, d) => { const p = [0, 0, 0], q = [0, 0, 0]; let n = 0;
     for (let t = 1; t <= g; t++) { const i = o + x - d * t, j = o + x + d * (t + 1); if (x + d * (t + 1) < 0 || x + d * (t + 1) >= V.w || !V.ok[i] || !V.ok[j]) continue; n++; p[0] += V.l[i]; p[1] += V.a[i]; p[2] += V.b[i]; q[0] += V.l[j]; q[1] += V.a[j]; q[2] += V.b[j]; }
     if (!n) return 0; if (Math.abs(p[0] - q[0]) / n > .2 || Math.hypot(p[1] - q[1], p[2] - q[2]) / n > .12) return 1;
     let lo = 9; for (let t = -2; t <= 2; t++) lo = Math.min(lo, V.l[o + x + t]); return Math.min(p[0], q[0]) / n - lo > .15 ? 1 : 0; };
-  return side(xa, -1) + side(xb - 1, 1);
+  return only ? side(only < 0 ? xa : xb - 1, only) : side(xa, -1) + side(xb - 1, 1);
+}
+/* V4.74 : au-delà de y0 (n lignes dans le sens d), un côté du livre a-t-il disparu ? Le fond passe alors sans rupture au-dessus de lui.
+   Un voisin plus haut garde l'autre côté visible : il ne prouve pas que le livre continue. */
+function perdu474(V, xa, xb, y0, d, n, H) {
+  return [-1, 1].some(s => { let r = 0, m = 0, f = 0, k = 0; for (let t = Math.round(H * .05); t < H * .2; t++, m++) r += flank415(V, xa, xb, y0 - d * t, s); for (let t = 0; t < n; t++) { const y = y0 + d * t; if (y < 0 || y >= V.h) break; f += flank415(V, xa, xb, y, s); k++; } return k > 2 && r / m > .8 && f / k < .35; });
 }
 /* Haut (dir = −1) ou bas (dir = 1) : les deux côtés du livre et sa couleur continuent-ils au-delà du cadre ? */
 function end415(V, Z, dir, xa, xb) {
@@ -143,7 +163,18 @@ function end415(V, Z, dir, xa, xb) {
   if (by == null || bv < .55 || (by - e0) * dir < H * .012) return null;
   // le bord actuel est une vraie fin : on ne le quitte que si la couleur de la tranche reprend au-delà (étiquette)
   if (here > .7 && mc < .5) return null;
+  if (dir < 0 && c && Math.hypot(c.a, c.b) < .1 && perdu474(V, xa, xb, e0 - 3, dir, e0 - by - 5, H)) return null;   // V4.74 : sur toute la rallonge, un côté d'un livre blanc, gris ou noir n'existe plus : c'est le mur
   return by;
+}
+/* V4.74 : petit vide au-dessus (ou au-dessous) d'une tranche unie : le cadre est ramené au ras du livre (4 % de la hauteur au plus).
+   Une bande décorative au bout du dos garde les deux côtés du livre visibles : elle n'est pas enlevée. */
+function ras474(V, Z, dir, xa, xb) {
+  const e0 = dir > 0 ? V.y1 - 1 : V.y0, H = V.y1 - V.y0, m = Math.max(1, Math.round((xb - xa) * .15)), c = Z.end(dir); if (!c) return null;
+  const col = t => { const y = e0 - dir * t; let k = 0, n = 0; for (let x = xa + m; x < xb - m; x++) { const j = y * V.w + x; if (!V.ok[j]) continue; n++; if (Math.hypot(V.a[j] - c.a, V.b[j] - c.b) < G415.tc && V.l[j] - c.l > -.2 && V.l[j] - c.l < .55) k++; } return n ? k / n : 0; };
+  const lim = Math.round(H * .04), P = []; for (let t = 0; t < lim + 8; t++) P.push(col(t));
+  let t = 0; while (t <= lim && P[t] < .35) t++; if (t < 3 || t > lim) return null;
+  let u = t; while (u < P.length && P[u] < .75) u++; if (u - t > 4 || u + 3 > P.length || P[u + 1] < .7 || P[u + 2] < .7) return null;
+  return perdu474(V, xa, xb, e0 - dir * (t - 1), dir, t, H) ? (dir > 0 ? V.y1 - t : V.y0 + t) : null;
 }
 /* Cadre contrôlé : {quad, moved: {l, r, t, b}, score} ; quad = Q si rien n'est à corriger. score = netteté des 4 côtés (0 à 4) */
 function grow415(img, Q, opt = {}) {
@@ -158,10 +189,10 @@ function grow415(img, Q, opt = {}) {
     score = side(-1) + side(1) + sharp(V.y0) * (1 - .6 * past(V.y0, -1)) + sharp(V.y1) * (1 - .6 * past(V.y1, 1));
     if (!pass) score0 = score; if (pass === 2) break;
     let l = V.x0, r = V.x1, t = V.y0, b = V.y1, v;
-    for (const dir of [-1, 1]) { const k = dir > 0 ? 'r' : 'l'; if (pass && !moved[k]) continue; v = side415(V, Z, dir); if (v == null && !pass) v = groove415(V, dir) ?? inner415(V, Z, dir); if (v == null) continue;
+    for (const dir of [-1, 1]) { const k = dir > 0 ? 'r' : 'l'; if (pass && !moved[k]) continue; v = side415(V, Z, dir); if (v == null && !pass) v = groove415(V, dir) ?? inner415(V, Z, dir) ?? biais474(V, dir); if (v == null) continue;
       moved[k] = (moved[k] || 0) + (dir > 0 ? v - V.x1 : V.x0 - v) / W; if (dir > 0) r = v; else l = v; }
     if (r - l < W * .35) { l = V.x0; r = V.x1; }
-    if (!pass && opt.ends !== false) { if ((v = end415(V, Z, -1, l, r)) != null) { t = v; moved.t = (V.y0 - v) / H; } if ((v = end415(V, Z, 1, l, r)) != null) { b = v; moved.b = (v - V.y1) / H; } }
+    if (opt.ends !== false) for (const dir of [-1, 1]) { const k = dir < 0 ? 't' : 'b'; v = (pass ? null : end415(V, Z, dir, l, r)) ?? (moved[k] ? null : ras474(V, Z, dir, l, r)); if (v == null) continue; if (dir < 0) { t = v; moved.t = (moved.t || 0) + (V.y0 - v) / H; } else { b = v; moved.b = (moved.b || 0) + (v - V.y1) / H; } }
     if (l === V.x0 && r === V.x1 && t === V.y0 && b === V.y1) break;
     const IW = imgW(img), IH = imgH(img); q = [[l, t], [r, t], [r, b], [l, b]].map(p => { const o = ap363(V.inv, p); return [clamp(o[0], 0, IW), clamp(o[1], 0, IH)]; });
   }
@@ -198,3 +229,11 @@ if (typeof visite41 === 'function') visite41(function (S) {
     x: 'Chaque tranche est suivie jusqu’au bout de sa couleur, même dans l’ombre : le titre et les étiquettes ne sont plus coupés.'});
   return S;
 });
+/* V4.74 : couverture vue de biais */
+if (typeof sujet51 === 'function') sujet51('add', {k474: true, v: ['4.74'], t: 'Couverture visible à côté de la tranche', s: 'Livre mince photographié de côté',
+  kw: 'detourage cadre large couverture biais cote mince fin photo inclinee vide haut tranche', steps: [
+    {x: 'Quand la photo est prise de côté, la couverture d’un livre mince se voit à côté de sa tranche. LibraID ne garde que la tranche, et retire le petit vide au-dessus du livre.'},
+    {x: 'Pour un livre déjà enregistré, ouvrez « Ajuster le détourage » : le cadre plus juste est proposé, « Appliquer » le garde.'},
+    {x: 'Pour tous vos livres d’un coup : Paramètres › Couvertures et tranches › « Redresser toutes les tranches photo ».', prep: () => settings51('#pStraight'), sel: '#pStraight'}]});
+if (typeof visite41 === 'function') visite41(S => { const v = S.find(s => s && s.s415); if (v && !v.s474) { v.s474 = true; v.x = 'Chaque tranche est suivie jusqu’au bout de sa couleur, même dans l’ombre : le titre et les étiquettes ne sont plus coupés. Une couverture vue de biais n’est plus prise pour la tranche.';   // un seul texte : il est traduit d'un bloc
+  } return S; });

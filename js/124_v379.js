@@ -9,7 +9,7 @@
         Une politique ajoutée ne se retire pas : la page se recharge quand on quitte ce mode, une fois les fenêtres fermées.
       VENTE379 = true (js/01_base.js) impose ce mode sans réglage.
    2. Partages (listes, étagère, carte de lecture, stories) : couverture dessinée, sauf scanly_partage379 = '1' (partage379).
-      Un livre envoyé à un proche (Conseiller, carte carrée) : vraie couverture, sauf scanly_envoi472 = '0' (envoi472, V4.72).
+      Un livre envoyé à un proche (Conseiller, carte carrée) : vraie couverture, sauf scanly_envoi472 = '0' (envoi472, V4.75).
       L'inventaire pour l'assurance, document personnel, garde les vraies couvertures.
    3. Tant que la bêta utilise Google Books : logo « Powered by Google » à côté des résultats (logo379), lien vers la page de
       chaque livre (lien379) et mention dans la fiche (b.gb379 = identifiant Google Books de la notice).
@@ -104,7 +104,7 @@ ficheApres(function (idOrBook, isNew) {
 if (typeof sujet51 === 'function') {
   const prep = async () => { if (typeof openSettings !== 'function') return; openSettings(); await new Promise(r => setTimeout(r, 400));
     const d = document.querySelector('#pPart379')?.closest('details'); if (d) d.open = true; document.querySelector('#pPart379')?.scrollIntoView?.({block: 'center'}); await new Promise(r => setTimeout(r, 200)); };
-  sujet51('set', {k379: true, v: ['3.79', '4.72'], t: 'Sources autorisées et images partagées', s: 'Sans Google Books ni sites marchands ; vraie couverture ou dessin',
+  sujet51('set', {k379: true, v: ['3.79', '4.75'], t: 'Sources autorisées et images partagées', s: 'Sans Google Books ni sites marchands ; vraie couverture ou dessin',
     kw: 'source sources autorisees google books logo marchand amazon droit auteur couverture dessinee partage partager image vraie bnf open library',
     steps: [
       {x: 'Paramètres › Confidentialité et sécurité › « Sources autorisées seulement » : LibraID n’utilise plus ni Google Books ni site marchand. Les bibliothèques, Open Library et vos photos prennent le relais. Vos fiches ne sont pas modifiées.', prep, sel: ['#pSrc379', '#mbox']},

@@ -1,4 +1,4 @@
-// V4.72 : un livre conseillé (ou sa carte) part avec sa vraie couverture ; réglage, lien de secours, story et édition vendue dessinées.
+// V4.75 : un livre conseillé (ou sa carte) part avec sa vraie couverture ; réglage, lien de secours, story et édition vendue dessinées.
 const {start,check,failures}=require('./harness');const fs=require('fs');const APP=process.argv[2],OUT=process.argv[3]||'';
 async function run(name,opt){
   const ok=(c,l,x)=>check(c,name+' · '+l,x),T=await start(opt),{page}=T,ev=(f,a)=>page.evaluate(f,a),w=ms=>page.waitForTimeout(ms),shot=async n=>{if(OUT)await page.screenshot({path:`${OUT}_${name}_${n}.png`});};
