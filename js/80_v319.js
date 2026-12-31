@@ -110,7 +110,7 @@ async function isbn319(b) {
 /* appliquer la notice : ISBN, éditeur, année, sous-titre (titre du tome) */
 function apply319(b, r) {
   const got = [];
-  const i = r.isbns[0]; if (i && !valid319(b) && !books.some(x => x.id !== b.id && x.isbn && String(x.isbn).replace(/[^0-9X]/gi, '') === i)) { b.isbn = i; b.isbn305 = i; got.push('ISBN'); } else return got;
+  const i = r.isbns[0]; if (i && !refuse476(b, i) && !valid319(b) && !books.some(x => x.id !== b.id && x.isbn && String(x.isbn).replace(/[^0-9X]/gi, '') === i)) { b.isbn = i; b.isbn305 = i; got.push('ISBN'); } else return got;
   const pub = String(r.publisher || '').replace(/^\[|\]$/g, '').trim();
   if (pub && norm(pub) !== norm(b.publisher || '')) { if (b.publisher) b.pubOld305 = b.publisher; b.publisher = pub.slice(0, 80); got.push('éditeur'); }
   if (r.year && r.year !== Number(b.year)) { b.year = r.year; got.push('année'); }

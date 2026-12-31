@@ -327,7 +327,7 @@ async function bgComplete(list, useGB, useAI) {
     bgPill(`${n} fiche(s) complétée(s) en ${fmtDur(tot)}`); toast(`${n} fiches complétées en ${fmtDur(tot)} – ${detail}`, 9000);
     setTimeout(() => { if (!BG.running) bgPill(''); }, 12000);
   }
-  BG.running = false;
+  BG.running = false; V476.schedule(4000);   // V4.76
 }
 let dragN = 0;
 window.addEventListener('dragenter', e => { if (![...e.dataTransfer.types].includes('Files') || $('#modal').classList.contains('on')) return; dragN++; $('#dropall').classList.add('on'); });

@@ -84,7 +84,7 @@ function openRafale27(opt = {}) {
     if (!await safetyPoint18('Avant ajout de livres scannés')) return;
     const made = []; let pos = caseId ? nextPos(caseId, row) : null;
     const late = [];
-    for (const it of R.items) { const b = newBook({caseId, row: caseId ? row : 1, position: caseId ? pos++ : null, wish, status}); if (it.r) applyIsbn(b, it.r); b.isbn = it.isbn; if (!b.title) b.unknown = true; b.addedAt = Date.now(); made.push(b); if (it.state === 'wait') late.push([b, it]); }
+    for (const it of R.items) { const b = newBook({caseId, row: caseId ? row : 1, position: caseId ? pos++ : null, wish, status}); if (it.r) applyIsbn(b, it.r); b.isbn = it.isbn; b.par476 = 'isbn'; if (!b.title) b.unknown = true; b.addedAt = Date.now(); made.push(b); if (it.state === 'wait') late.push([b, it]); }
     const c = cases.find(x => x.id === caseId); if (c && (c.rows || 3) < row) { c.rows = row; await DB.put('cases', c); }
     await DB.putMany('books', made); books.push(...made); await rangeMany351(made); R.done = true; closeModal(); renderAll();   // V3.51 : chaque tome à sa place dans la série
     /* V3.32 : les recherches pas encore finies continuent et complètent les livres rangés */

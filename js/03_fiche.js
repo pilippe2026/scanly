@@ -126,6 +126,7 @@ function openBookBase(idOrBook, isNew = false, nav = false) {
     const fmt = $('#eFmt').value; if (fmt !== 'photo') { const oldW = b.hU ? bookDims(b).w : null; if (b.hU && fmt) { delete b.hU; delete b.wU; } b.height = fmt || null;
       /* V2.24 : changer de format garde une épaisseur cohérente (série, sinon l'ancienne épaisseur limitée) */
       if (fmt) { const h = bookDims(b).h, ser = seriesSize24(b), w = ser ? ser.w : oldW; if (w) b.wU = Math.round(clamp(w, 6, Math.max(8, maxThick24(h, b)))); } }
+    if ($('#eIsbn').dataset.main476 && i476(b)) { b.par476 = 'isbn'; delete b.non476; }   // V4.76 : ISBN tapé par l'utilisateur
     const isbnResult19=$('#eIsbn')._isbnResult19;if(isbnResult19&&cleanIsbn(b.isbn)===isbnResult19.isbn){if(!b.coverManual&&isbnResult19.cover)b.cover=isbnResult19.cover;if(isbnResult19.description)b.description=isbnResult19.description;if(isbnResult19.bnfRef)b.bnfRef=isbnResult19.bnfRef;if(isbnResult19.gb379)b.gb379=isbnResult19.gb379;b.isbnSources19=isbnResult19.sources;b.isbnVerified19=isbnResult19.isbn;if(typeof applyX322==='function')applyX322(b,isbnResult19);if(isbnResult19.priceApplied&&Number(b.price)===Number(isbnResult19.price))b.priceSource=isbnResult19.priceSource;if(b.briefSummaryIdentity19!==summaryIdentity19(b)){delete b.briefSummary19;delete b.briefSummaryIdentity19;delete b.briefSummaryLang19;}}
     if (b.title) b.unknown = false;
     if (b.loanTo) { if (!b.loanDate) b.loanDate = today(); if (!b.loanDue) b.loanDue = addDays(b.loanDate, 30); if (b.status !== 'Prêté') { b.prevStatus = b.status; b.status = 'Prêté'; } }
@@ -303,7 +304,7 @@ function dimTxt313(v){return v?String(v).replace('.',','):'';}
 /* V3.13 : un ISBN déjà présent (saisi, scanné ou mis automatiquement) peut être remplacé par un code scanné, après confirmation */
 function sameIsbn313(a,b){const x=cleanIsbn(a||''),y=cleanIsbn(b||'');if(!x||!y)return x===y;try{if(SCANLY_SOURCES.validISBN(x)&&SCANLY_SOURCES.validISBN(y))return SCANLY_SOURCES.isbn13(x)===SCANLY_SOURCES.isbn13(y);}catch(e){}return x===y;}
 async function askIsbnChange313(oldIsbn,newIsbn){if(!cleanIsbn(oldIsbn||'')||sameIsbn313(oldIsbn,newIsbn))return true;return await ask312(T28('Êtes-vous sûr de vouloir changer ce numéro ?')+'\n'+String(oldIsbn).trim()+' → '+cleanIsbn(newIsbn),{ok:'Changer le numéro',danger:false});}
-function isbnChange313(b,nw){if(sameIsbn313(b.isbn,nw))return;if(b.isbn)b.isbnOld313=b.isbn;b.isbn=nw;delete b.isbnVerified19;const el=$('#dBody #eIsbn');if(el&&$('#drawer').classList.contains('on')&&$('#dBody').dataset.bid79===b.id){el.value=nw;bookDirty=true;}}
+function isbnChange313(b,nw){b.par476='isbn';delete b.non476;if(sameIsbn313(b.isbn,nw))return;if(b.isbn)b.isbnOld313=b.isbn;b.isbn=nw;delete b.isbnVerified19;const el=$('#dBody #eIsbn');if(el&&$('#drawer').classList.contains('on')&&$('#dBody').dataset.bid79===b.id){el.value=nw;bookDirty=true;}}
 function summaryIdentity19(b){return [cleanIsbn(b.isbn||''),textNorm18(b.title),textNorm18(b.author),b.volume||''].join('|');}
 function plainDescription19(s){const doc=new DOMParser().parseFromString(String(s||''),'text/html');return (doc.body.textContent||'').replace(/\s+/g,' ').trim();}
 function briefExcerpt19(s){const words=plainDescription19(s).split(/\s+/).filter(Boolean);return words.slice(0,45).join(' ')+(words.length>45?'…':'');}

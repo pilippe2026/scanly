@@ -75,10 +75,11 @@ async function better365(b, r, n) {
 /* ---------- Résultat trouvé en avance → livre ---------- */
 const KEYS365 = ['isbn', 'subtitle', 'author', 'series', 'volume', 'publisher', 'year', 'pages', 'genre', 'description', 'edition79', 'age79', 'dl79', 'prov84', 'bib84', 'authority84', 'lang84', 'gb379', 'bnf319', 'bnfRef'];
 const same365 = (b, t) => !!(b && t && b.title && (norm(b.title) === norm(t.title) || sim(b.title, t.title) >= .8) && !(b.volume && t.volume && +b.volume !== +t.volume)
-  && !(b.isbn && t.isbn && !sameIsbn313(b.isbn, t.isbn)));
+  && !(b.isbn && t.isbn && !sameIsbn313(b.isbn, t.isbn) && !refuse476(t, b.isbn)));
 const sibling365 = (b, u) => books.some(x => x !== b && x.id !== b.id && x.series && frere470(x, b) && hasImg360(x, 'cover') && ckey(imgKey360(x, 'cover')) === ckey(u));
 /* champs vides seulement ; renvoie ce qui a été ajouté */
 function merge365(b, t) {
+  if (refuse476(t, b.isbn) && autorite476(b) === 'titre') nettoie476(b);   // V4.76 : ISBN d'un autre titre
   const done = [], none = v => v == null || v === '';
   for (const k of KEYS365) if (none(b[k]) && !none(t[k])) { b[k] = t[k]; done.push(k); }
   if ((!b.type || b.type === 'Autre') && TYPES.includes(t.type)) b.type = t.type;
@@ -116,7 +117,7 @@ async function gather365(t, onStep, J = {}) {
 function complete365(b, o, box, r) {
   if (!o || !o.titre) return null;
   const v = id => { const e = $('#dBody ' + id); return e ? e.value.trim() : ''; }, isbn = cleanIsbn(v('#eIsbn') || b.isbn || '');
-  const t = {id: 't365_' + uid(), title: String(o.titre).trim(), author: o.auteur || '', series: o.serie || '', volume: parseInt(o.tome) || null, publisher: o.editeur || '', type: TYPES.includes(o.type) ? o.type : 'Autre', isbn: SCANLY_SOURCES.validISBN(isbn) ? isbn : ''};
+  const t = {id: 't365_' + uid(), title: String(o.titre).trim(), author: o.auteur || '', series: o.serie || '', volume: parseInt(o.tome) || null, publisher: o.editeur || '', type: TYPES.includes(o.type) ? o.type : 'Autre', isbn: SCANLY_SOURCES.validISBN(isbn) ? isbn : '', par476: $('#eIsbn')?.dataset.main476 ? 'isbn' : autorite476(b)};
   const J = {t, done: false, conf: r ? r.conf : null}; PEND365.set(b.id, J); if (PEND365.size > 30) PEND365.delete(PEND365.keys().next().value);
   $$('#dBody .res365').forEach(x => x.remove());
   if (box) box.insertAdjacentHTML('beforeend', '<div class="res365 top365" aria-live="polite"></div>');   // V4.49 : le cadre est en haut de la fiche, et repris dans la vue du livre 3D
@@ -125,7 +126,7 @@ function complete365(b, o, box, r) {
   const paint = () => { if (!shown() || J.saved) return; const cur = {title: v('#eTitle'), volume: parseInt(v('#eVol')) || null};
     $$('#dBody .res365').forEach(el => { el.innerHTML = html365(J); });
     if (!same365({...cur, isbn: v('#eIsbn')}, t)) return;   // titre changé à la main entre-temps : on ne touche à rien
-    const e = $('#dBody #eIsbn'); if (e && !e.value && t.isbn) { e.value = t.isbn; LK332.set(b, cleanIsbn(t.isbn)); }   // déjà cherché : pas de deuxième recherche à l'enregistrement
+    const e = $('#dBody #eIsbn'); if (e && (!e.value || refuse476(t, e.value)) && t.isbn) { e.value = t.isbn; LK332.set(b, cleanIsbn(t.isbn)); }   // déjà cherché : pas de deuxième recherche à l'enregistrement
     const g = $('#dBody #eGenre'); if (g && g.tagName === 'SELECT' && t.genre && ![...g.options].some(x => x.value === t.genre)) { const n = document.createElement('option'); n.value = n.textContent = t.genre; g.insertBefore(n, g.querySelector('option[value="__newGenre"]')); }
     for (const [k, id] of [['series', '#eSeries'], ['volume', '#eVol']]) { const f = $('#dBody ' + id); if (f && !f.value && t[k]) f.value = String(t[k]); }
     syncForm80(t); bookDirty = true; };
@@ -161,7 +162,7 @@ function saved365(L) {
 
 /* ---------- 3. Photo d'étagère : fiches préparées pendant la vérification du tableau ---------- */
 const AHEAD365 = new Map();
-const text365 = d => ({id: 't365_' + d.id, title: String(d.title || '').trim(), author: d.author || '', series: d.series || '', volume: d.volume || null, publisher: d.publisher || '', type: d.type, isbn: d.isbn || ''});
+const text365 = d => ({id: 't365_' + d.id, title: String(d.title || '').trim(), author: d.author || '', series: d.series || '', volume: d.volume || null, publisher: d.publisher || '', type: d.type, isbn: d.isbn || '', par476: 'titre'});
 const key365 = d => [d.title, d.author, d.series, d.volume || ''].map(x => norm(String(x || ''))).join('|');
 function reviewAhead365() {
   AHEAD365.clear(); if (!navigator.onLine) return;

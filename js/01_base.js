@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '4.75';
+const VERSION = '4.76';
 /* V3.61 : journal des erreurs, gardé sur cet appareil seulement (jamais envoyé ni synchronisé), lu dans Paramètres › Aide et à propos
    (js/112_v361.js). Placé ici pour noter aussi les erreurs du démarrage. Les clés et jetons sont masqués avant d'être écrits. */
 const LOG361 = {KEY: 'scanly_journal361', MAX: 60, list: null, busy: false,
@@ -650,7 +650,7 @@ function applyGB(b, it, force) {
   const set = (k, val) => { if (val != null && val !== '' && (force || b[k] == null || b[k] === '')) b[k] = val; };
   if (it.id) b.gb379 = it.id;   // V3.79 : d'où vient la notice (lien « Voir sur Google Books »)
   set('author', (v.authors || []).join(', ')); set('publisher', v.publisher); set('year', v.publishedDate ? parseInt(v.publishedDate) : null);
-  const ids = v.industryIdentifiers || []; set('isbn', (ids.find(x => x.type === 'ISBN_13') || ids[0])?.identifier);
+  const ids = v.industryIdentifiers || []; { const i = (ids.find(x => x.type === 'ISBN_13') || ids[0])?.identifier; if (!refuse476(b, i)) set('isbn', i); }   // V4.76
   set('pages', v.pageCount); set('description', v.description); set('genre', (v.categories || [])[0]);
   const img = v.imageLinks?.thumbnail || v.imageLinks?.smallThumbnail; if (img && !b.coverManual) set('cover', img.replace('http://', 'https://').replace('&edge=curl', ''));
   const p = s.listPrice || s.retailPrice;
@@ -681,7 +681,7 @@ async function openLib(b) {
     if (!b.year && doc.first_publish_year) b.year = doc.first_publish_year;
     if (!b.publisher && m && m.publisher) b.publisher = m.publisher;
     if (!b.publisher && doc.publisher) b.publisher = doc.publisher[0];
-    if (!b.isbn && m && m.isbn) b.isbn = m.isbn;
+    if (!b.isbn && m && m.isbn && !refuse476(b, m.isbn)) b.isbn = m.isbn;
     if (!b.pages && doc.number_of_pages_median) b.pages = doc.number_of_pages_median;
     if (!b.cover && !b.coverManual && m && m.u) b.cover = m.u;
   } catch (e) {}

@@ -108,11 +108,9 @@ async function repare470(key) {
     const pris = new Set(), auto = b => !b.coverManual && !b.coverPick87, cle = b => hasImg360(b, 'cover') ? ckey(imgKey360(b, 'cover')) : '', partage = new Set(L.filter(b => cle(b) && L.some(x => x !== b && frere470(x, b) && cle(x) === cle(b))));
     let n = 0; const pas = () => dit(`${Math.floor(++n / 2)} / ${L.length}`); dit(`0 / ${L.length}`);
     await pool(L, 3, async b => { try {
-      const i = String(b.isbn || '').replace(/[^0-9X]/gi, ''), nom = b.importId && !b.isbnVerified19 && SCANLY_SOURCES.validISBN(i) ? await nom470.isbn(i) : null;
+      const i = String(b.isbn || '').replace(/[^0-9X]/gi, ''), nom = autorite476(b) === 'titre' && SCANLY_SOURCES.validISBN(i) ? await nom470.isbn(i) : null;
       if (nom && contredit470(b, nom.t + (nom.v && !tomes470(nom.t).length ? ' tome ' + nom.v : ''), '')) {
-        b.isbnOld313 = b.isbn; b.isbn = ''; ['year', 'pages'].forEach(k => { b[k] = null; }); ['description', 'subtitle'].forEach(k => { b[k] = ''; }); ['gb379', 'bib84', 'prov84', 'bnf319', 'isbn305', 'bnfRef'].forEach(k => { delete b[k]; });
-        if (auto(b)) { b.cover = null; delete b.coverUrl75; delete b.coverAlt347; }
-        if (b.backSrc89 || b.backUrl300) { b.backCover = null; delete b.backSrc89; delete b.backUrl300; } delete b.backCand300; pris.add(b); R.isbn++; }
+        nettoie476(b); pris.add(b); R.isbn++; }
     } catch (e) { R.err++; console.warn('LibraID V4.70', e); } pas(); });
     /* puis la couverture de chaque titre (la notice doit porter CE titre) */
     await pool(L, 2, async b => { try {
