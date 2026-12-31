@@ -1,0 +1,6 @@
+LibraID V4.71 – Annuler un souhait
+
+- Onglet Séries : touchez un tome souhaité (doré), puis « Retirer des souhaits ». Le tome redevient « manquant ».
+- La même fenêtre ouvre la fiche, range le livre acheté, ou retire d'un coup tous les souhaits de la série.
+- Fiche d'un souhait : bouton « Retirer des souhaits » en haut, à côté de « Je l'ai acheté ». Il remplace « Supprimer ».
+- Une erreur ? ↶ remet le souhait, qui reste aussi 30 jours dans la corbeille.

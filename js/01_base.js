@@ -673,25 +673,25 @@ function olPick69(b, docs, used) { let first = null; const v = b.volume;
   return first; }
 async function openLib(b) {
   try { const docs = await olSearch69(b), m = olPick69(b, docs);
-    const doc = m ? m.doc : docs.find(x => sim(x.title, b.title) >= .5); if (!doc) return;
+    const doc = m && m.doc; if (!doc) return;   // V4.70 : plus d'ISBN ni d'éditeur pris sur un livre qui lui ressemble seulement
     if (!b.author && doc.author_name) b.author = doc.author_name.join(', ');
     if (!b.year && doc.first_publish_year) b.year = doc.first_publish_year;
     if (!b.publisher && m && m.publisher) b.publisher = m.publisher;
     if (!b.publisher && doc.publisher) b.publisher = doc.publisher[0];
     if (!b.isbn && m && m.isbn) b.isbn = m.isbn;
-    if (!b.isbn && !m && doc.isbn) b.isbn = doc.isbn.find(i => i.length === 13) || doc.isbn[0];
     if (!b.pages && doc.number_of_pages_median) b.pages = doc.number_of_pages_median;
     if (!b.cover && !b.coverManual && m && m.u) b.cover = m.u;
   } catch (e) {}
 }
 /* V1.9.8 : couverture propre à chaque tome */
 const volRe = v => new RegExp('(^|[^0-9])(t(ome)?\\.?\\s*|vol(ume)?\\.?\\s*|n[°o]\\s*|#\\s*)?0*' + v + '(?![0-9])', 'i');
-const volMatch = (txt, v) => !v || volRe(v).test(String(txt || ''));
+/* V4.70 : « Cycle 2, tome 3 » est le tome 3, pas le 2 : le numéro de cycle est ignoré, et un tome écrit en toutes lettres décide seul */
+const volMatch = (txt, v) => { if (!v) return true; const T = tomes470(txt); return T.length ? T.includes(+v) : volRe(v).test(sansCycle470(txt)); };
 const gbCover = it => { const l = it?.volumeInfo?.imageLinks; const u = l && (l.thumbnail || l.smallThumbnail); return u ? u.replace('http://', 'https://').replace('&edge=curl', '') : null; };
 /* V2.0 : une couverture est « en double » seulement si elle sert à plusieurs tomes DIFFÉRENTS d'une même série */
 function sharedCovers() {
-  const m = new Map(); books.forEach(b => { if (!hasImg360(b, 'cover') || !b.series || !b.volume) return; const k = String(imgKey360(b, 'cover')).replace(/&zoom=\d/, ''); if (!m.has(k)) m.set(k, new Set()); m.get(k).add(norm(b.series) + '#' + b.volume); });
-  const bad = new Set(); m.forEach((v, k) => { if (v.size > 1) bad.add(k); }); return bad;
+  const m = new Map(); books.forEach(b => { if (!hasImg360(b, 'cover') || !b.series || !b.volume) return; const k = String(imgKey360(b, 'cover')).replace(/&zoom=\d/, ''); if (!m.has(k)) m.set(k, []); const L = m.get(k); if (!L.some(o => norm(o.series) === norm(b.series) && !frere470(o, b))) L.push(b); });
+  const bad = new Set(); m.forEach((L, k) => { if (L.length > 1) bad.add(k); }); return bad;
 }
 let ckey = u => String(u || '').replace(/&zoom=\d/, ''); // V2.75 : « let » pour que js/41_v275.js compare les couvertures enregistrées par leur adresse d'origine
 async function olIsbnCover(isbn) { // Open Library : couverture directe par ISBN (vérifiée)
@@ -714,10 +714,10 @@ function other371(mine, title, more) {
 /* V2.21 : une couverture n'est retenue que si la notice correspond VRAIMENT au livre (titre, sinon série + tome ; auteur si connu). */
 function titleMatch21(b, title, subtitle, authors) {
   const full = (title || '') + ' ' + (subtitle || ''), ts = Math.max(sim(b.title, full), sim(b.title, title)), nb = norm(b.title), nt = norm(title);
-  if (other371(b.title, title, subtitle) && !(b.series && b.volume && sim(b.series, full) >= .7 && volMatch(full, b.volume))) return false;
+  const s470 = tome470(b, title, subtitle); if (s470 === 'non') return false;   // V4.70 : un autre tome, même s'il porte le même numéro dans un autre cycle
+  if (s470 !== 'oui' && other371(b.title, title, subtitle)) return false;
   const short = nb.split(' ').filter(w => w.length > 1).length <= 2;
-  let ok = short ? (nt === nb || nt.startsWith(nb + ' ') || nb.startsWith(nt + ' ') && nt.length > 3 || ts >= 1 && norm(full).includes(nb)) : ts >= .7;
-  if (!ok && b.series && b.volume) ok = sim(b.series, full) >= .7 && volMatch(full, b.volume);
+  let ok = s470 === 'oui' || (short ? (nt === nb || nt.startsWith(nb + ' ') || nb.startsWith(nt + ' ') && nt.length > 3 || ts >= 1 && norm(full).includes(nb)) : ts >= .7);
   if (ok && b.author && authors && String(authors).trim()) { const last = norm(b.author.split(',')[0]).split(' ').pop(); if (last && last.length > 2 && !norm(authors).includes(last) && sim(b.author, authors) < .5) ok = false; }
   return ok;
 }
@@ -735,7 +735,8 @@ async function coverFor21(b, avoid) {
     const t = x => (window.SCANLY_SOURCES && SCANLY_SOURCES.isbn13 ? SCANLY_SOURCES.isbn13(x) : x) || x; return t(c) === t(isbn0); };
   const alt347 = (u, isbn) => { if (u && isbn0 && (isbn === 'oeuvre' || !same347(isbn))) b.coverAlt347 = {k: ckey(u), isbn: isbn === 'oeuvre' ? '' : String(isbn || '').replace(/[^0-9X]/gi, '')}; else if (u) delete b.coverAlt347; return u; };
   const tryIsbn = async (isbn, verify = true) => { const c = String(isbn || '').replace(/[^0-9X]/gi, ''); if (c.length < 10) return null;
-    const it = (await gBooks('isbn:' + c, 3))[0], u = gbCover(it); if (it && verify && !gbMatch21(b, it) && window.CV21 && c === String(b.isbn || '').replace(/[^0-9X]/gi, '')) window.CV21.wrongIsbn = it.volumeInfo?.title || '?'; if (u && !used(u) && (!verify || gbMatch21(b, it))) return u;
+    const bon470 = (t, st, ok) => ok || same347(c) && tome470(b, t, st) === 'muet';   // V4.70 : l'ISBN de la fiche, et une notice qui ne donne que le nom de la série
+    const it = (await gBooks('isbn:' + c, 3))[0], u = gbCover(it); if (it && verify && !bon470(it.volumeInfo?.title, it.volumeInfo?.subtitle, gbMatch21(b, it)) && window.CV21 && c === String(b.isbn || '').replace(/[^0-9X]/gi, '')) window.CV21.wrongIsbn = it.volumeInfo?.title || '?'; if (u && !used(u) && (!verify || bon470(it.volumeInfo?.title, it.volumeInfo?.subtitle, gbMatch21(b, it)))) return u;
     const rec = await olIsbnRecord21(c), o = rec?.cover && (rec.cover.medium || rec.cover.large || rec.cover.small); if (rec?.title && verify && window.CV21 && c === String(b.isbn || '').replace(/[^0-9X]/gi, '') && !titleMatch21(b, rec.title, rec.subtitle, (rec.authors || []).map(a => a.name).join(' '))) window.CV21.wrongIsbn = rec.title;
     return o && !used(o) && (!verify || titleMatch21(b, rec.title, rec.subtitle, (rec.authors || []).map(a => a.name).join(' '))) ? o : null; };
   // 1. ISBN connu
@@ -804,7 +805,7 @@ async function auditCovers21(btn) {
   if (!await ask312(`Revérifier ${todo.length} couverture(s) trouvée(s) automatiquement ?\nUne couverture dont la notice ne correspond pas au titre (ou à la série + tome) est remplacée par la bonne, sinon retirée (la tranche/la carte s'affiche à la place).\nLes couvertures personnelles ne sont pas modifiées. Durée : plusieurs minutes pour une grande bibliothèque.`)) return;
   if (!await safetyPoint18('Avant revérification des couvertures')) return;
   const lbl = btn ? btn.innerHTML : '', R = {kept: 0, changed: 0, removed: 0, unchecked: 0}; let k = 0;
-  await pool(todo, 3, async b => { const avoid = new Set(books.filter(x => x !== b && hasImg360(x, 'cover') && x.series && norm(x.series) === norm(b.series || '') && x.volume !== b.volume).map(x => ckey(x.cover)));
+  await pool(todo, 3, async b => { const avoid = new Set(books.filter(x => x !== b && hasImg360(x, 'cover') && x.series && frere470(x, b)).map(x => ckey(x.cover)));
     const r = await recheckCover21(b, avoid); delete b._cv21; R[r]++; if (r === 'changed' || r === 'removed') await DB.put('books', b);
     k++; if (btn) btn.innerHTML = `<span class="spin"></span> ${k}/${todo.length}`; });
   if (btn) btn.innerHTML = lbl; renderAll();
@@ -818,7 +819,7 @@ async function fixCovers(btn) {
   todo.sort((a, b) => (a.series || a.title).localeCompare(b.series || b.title) || (a.volume || 0) - (b.volume || 0));
   // la 1re occurrence d'une couverture partagée la garde (souvent le tome 1), les autres en cherchent une propre
   const keep = new Set(); todo.forEach(b => { const c = ckey(imgKey360(b, 'cover')); if (c && bad.has(c) && !keep.has(c)) { keep.add(c); b._keep = true; } });
-  await pool(todo.filter(b => !b._keep), 3, async b => { const avoid = new Set([...bad, ...books.filter(x => x !== b && hasImg360(x, 'cover') && x.series && norm(x.series) === norm(b.series || '') && x.volume !== b.volume).map(x => ckey(imgKey360(x, 'cover')))]);
+  await pool(todo.filter(b => !b._keep), 3, async b => { const avoid = new Set([...bad, ...books.filter(x => x !== b && hasImg360(x, 'cover') && x.series && frere470(x, b)).map(x => ckey(imgKey360(x, 'cover')))]);
     const u = await coverFor(b, avoid); if (u) { b.cover = u; n++; } else if (b.cover && bad.has(ckey(b.cover))) b.cover = null;
     await DB.put('books', b); k++; if (btn) btn.innerHTML = `<span class="spin"></span> ${k}/${todo.length}`; });
   todo.forEach(b => delete b._keep);
@@ -829,18 +830,18 @@ async function enrich(b, force = false) {
   let items = [];
   if (b.isbn) items = await gBooks('isbn:' + String(b.isbn).replace(/[^0-9X]/gi, ''));
   if (!items.length) items = await gBooks('intitle:' + b.title + (b.author ? ' inauthor:' + b.author.split(',')[0].trim().split(' ').pop() : ''));
-  if (!items.length && b.series) items = await gBooks(b.series + ' ' + (b.volume || '') + ' ' + (b.author || ''));
+  if (b.series && !items.some(it => gbMatch21(b, it))) items = await gBooks(b.series + ' ' + (b.volume || '') + ' ' + (b.author || ''));
   let best = null, bs = 0;
-  for (const it of items) { const v = it.volumeInfo || {}, full = (v.title || '') + ' ' + (v.subtitle || '');
+  for (const it of items) { if (!gbMatch21(b, it)) continue;   // V2.21 : notice d'un autre livre -> ni infos ni couverture ; V4.70 : écartée AVANT de choisir la meilleure
+    const v = it.volumeInfo || {}, full = (v.title || '') + ' ' + (v.subtitle || '');
     let sc = Math.max(sim(b.title, full), sim(v.title, b.title));
     if (b.author && v.authors) sc += .4 * sim(b.author, v.authors.join(' '));
     if (b.volume && new RegExp('\\b' + b.volume + '\\b').test(full)) sc += .2;
     if (v.language === 'fr') sc += .1; if (v.imageLinks) sc += .05;
     if (sc > bs) { bs = sc; best = it; } }
   const prevCover = b.cover;
-  if (best && !gbMatch21(b, best)) best = null; // V2.21 : notice d'un autre livre -> ni infos ni couverture
   if (best && bs >= .6) applyGB(b, best, force);
-  if (b.volume && b.series && hasImg360(b, 'cover') && b.cover !== prevCover && books.some(x => x !== b && x.series && norm(x.series) === norm(b.series) && x.volume !== b.volume && ckey(x.cover) === ckey(b.cover))) b.cover = prevCover || null;   // V2.0 : pas la couverture d'un autre tome de la série
+  if (b.volume && b.series && hasImg360(b, 'cover') && b.cover !== prevCover && books.some(x => x !== b && x.series && frere470(x, b) && ckey(x.cover) === ckey(b.cover))) b.cover = prevCover || null;   // V2.0 : pas la couverture d'un autre tome de la série
   /* V3.70 : couverture par ISBN d'abord (déjà demandée pendant la lecture des notices) : évite la file lente d'Open Library */
   if (!b.cover && !b.coverManual) { const u = await coverAhead365(b); if (u && !sharedCovers().has(ckey(u))) b.cover = u; }
   if (!best || bs < .6 || !b.cover) await openLib(b);

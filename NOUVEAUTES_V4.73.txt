@@ -1,0 +1,9 @@
+LibraID V4.73 – Assistant IA : la réponse s'écrit sous vos yeux
+
+- Le texte s'affiche dès les premiers mots, au lieu d'attendre la réponse entière.
+- Si une IA tarde plus de 4 secondes ou refuse, une autre répond à sa place.
+- Formule gratuite de Google : le modèle léger, bien plus rapide, répond en premier.
+- Bouton « Arrêter » : ce qui est déjà écrit reste affiché.
+- Assistant refermé pendant la réponse : elle vous attend à la réouverture (avant, elle était perdue).
+- Réponses plus courtes ; demandez du détail ou une liste complète si besoin.
+- Nombre de livres et valeur totale : calculés par LibraID, plus par l'IA.

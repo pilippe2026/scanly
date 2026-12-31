@@ -171,11 +171,12 @@ async function deleteBooks(ids, label, ask = true) {
   const set = new Set(ids), L = books.filter(b => set.has(b.id)); if (!L.length) return false;
   if (typeof parent337 === 'function' && !(await parent337('Supprimer des livres'))) return false; // V3.37 : code parent en mode enfant
   if (ask && !await ask312(L.length === 1 ? `Supprimer « ${dispTitle(L[0])} » ?\nIl ira dans la corbeille (restaurable).` : `Supprimer ${L.length} livres ?\nIls iront dans la corbeille (restaurables depuis Paramètres › Corbeille).`)) return false;
-  if(!await safetyPoint18('Avant suppression de livres'))return false;
+  const souhaits = L.every(b => b.wish);   // V4.71 : un souhait retiré n'use pas un point de restauration (corbeille et ↶ suffisent)
+  if(!souhaits && !await safetyPoint18('Avant suppression de livres'))return false;
   const batch = 'del_' + uid(), now = Date.now();
   await DB.putMany('trash', L.map(b => ({...b, trashBatch: batch, deletedAt: now, trashLabel: label || `${L.length} livre(s)`})));
   await DB.delMany('books', [...set]); books = books.filter(b => !set.has(b.id)); L.forEach(b => SEL.delete(b.id));
-  renderAll(); showUndo(`${L.length} livre${L.length > 1 ? 's' : ''} supprimé${L.length > 1 ? 's' : ''}`, () => restoreTrash(batch));
+  renderAll(); showUndo(souhaits ? (L.length > 1 ? `${L.length} souhaits retirés` : 'Souhait retiré') : `${L.length} livre${L.length > 1 ? 's' : ''} supprimé${L.length > 1 ? 's' : ''}`, () => restoreTrash(batch));
   return true;
 }
 async function restoreTrash(batch) {
@@ -806,13 +807,15 @@ Pour chaque tranche k, lis le titre, l'auteur, l'éditeur et le tome (édition f
 Indique "livre": false si l'image n'est pas la tranche d'un livre (mur, planche, objet, ou couverture d'un livre vue de biais), et "suite": true si l'image est un morceau du MÊME livre que la tranche précédente (k-1).
 Regarde bien les bords : une ligne verticale nette, un changement de couleur, de typographie ou deux titres différents signalent DEUX livres. Si l'image contient PLUSIEURS livres côte à côte (souvent des poches très fins), indique "nb" (nombre de livres) et décris le 1er dans les champs normaux, les suivants (de gauche à droite) dans "autres".
 N'invente rien : pas de "titre" si illisible. Le numéro de "tome" doit être LU sur l'image (chiffre ou mention imprimée) : ne le déduis JAMAIS des voisins ; s'il n'est pas visible, pas de "tome".
+Série : "serie" = nom de la série, "titre" = titre propre du tome s'il est imprimé. Certaines séries ont plusieurs cycles, chacun avec son tome 1 : le titre et le numéro d'une tranche se lisent toujours sur la MÊME image.
 Réponds en JSON compact (sans retours à la ligne ni espaces) et omets les champs vides ou habituels : null, "livre":true, "suite":false, "nb":1, "autres" vide.
 JSON : [{"k":1,"livre":true,"suite":false,"titre":"…","auteur":"…","serie":"… ou null","tome":nombre ou null,"editeur":"…","type":"un parmi ${TYPES.join(', ')}","confiance":0-1,"nb":1,"autres":[{"titre":"…","auteur":"…","serie":null,"tome":null,"editeur":"…"}]}]`}];
-      ch.forEach((s, k) => { parts.push({text: `Tranche k=${k + 1}${s.gap46 ? ' – zone entre deux livres : peut-être un livre oublié, ou seulement une couverture vue de biais ou le fond' : ''}${s.plat ? ' – livre posé à plat : le texte se lit à l’horizontale ; s’il est tête en bas, ajoute "envers":true' : ''}${s.hint ? ` – titre probable : « ${s.hint} »` : ''}${s.prev ? ` – voisin de gauche : « ${s.prev} »` : ''}`},
+      ch.forEach((s, k) => { parts.push({text: `Tranche k=${k + 1}${s.gap46 ? ' – zone entre deux livres : peut-être un livre oublié, ou seulement une couverture vue de biais ou le fond' : ''}${s.plat ? ' – livre posé à plat : le texte se lit à l’horizontale ; s’il est tête en bas, ajoute "envers":true' : ''}${s.serie470 ? ` – tome d'une série${s.serie470 === true ? '' : ` (« ${s.serie470} »)`}, à côté d'autres tomes qui se ressemblent : lis TOI-MÊME son titre et son numéro sur CETTE image` : s.hint ? ` – titre probable : « ${s.hint} »` : ''}${s.prev && !s.serie470 ? ` – voisin de gauche : « ${s.prev} »` : ''}`},
         {inlineData: {mimeType: 'image/jpeg', data: (s.hd450 || s.read).split(',')[1]}}); });   // V4.50 : tranche prise sur la photo d'origine
       for (let a = 0; a < (FAST ? 1 : 2); a++) { try {   // V4.51 : la durée bornée comprend déjà le second modèle
-        const rep = asList(await gemini(parts, {task: 'etagere', json: true, think: FAST ? 'off' : 'low', timeout: 180000, vite: lecture459(ch), flux: flux459(lecteur459(ch, S))})); if (rep.length) ch.forEach((s, k) => { if (!rep.part459 || rep.some(o => +o.k === k + 1)) s.vu452 = true; });   // V4.52 : le lot a reçu une réponse ; V4.59 : ou une partie
-        rep.forEach(o => { const s = ch[(+o.k || 0) - 1]; if (!s) return;
+        const rep = asList(await gemini(parts, {task: 'etagere', json: true, think: FAST ? 'off' : 'low', timeout: 180000, vite: lecture459(ch), flux: flux459(lecteur459(ch, S))})); if (rep.length) ch.forEach((s, k) => { if (!rep.part459 || rep.some(o => +o.k + (rep.some(x => x && x.k === 0) ? 1 : 0) === k + 1)) s.vu452 = true; });   // V4.52 : le lot a reçu une réponse ; V4.59 : ou une partie
+        const k0 = rep.some(o => o && +o.k === 0 && o.k != null && o.k !== '') ? 1 : 0;   // V4.70 : réponse comptée à partir de 0 : sinon chaque titre passe au livre voisin
+        rep.forEach(o => { const s = ch[(+o.k || 0) - 1 + k0]; if (!s) return;
           s.ok = true; s.envers = !!s.plat && o.envers === true; s.notBook = o.livre === false; s.cont = !!o.suite; s.nb = CL(parseInt(o.nb) || 1, 1, 6); s.more = Array.isArray(o.autres) ? o.autres : [];
           if (o.titre && (+o.confiance || 0) >= .35) Object.assign(s, {t: o.titre, a: o.auteur, se: o.serie, v: o.tome, e: o.editeur, ty: o.type, c: +o.confiance || .6}); });
         break; } catch (e) { console.warn('LibraID lecture tranches', e); } }
@@ -1041,6 +1044,7 @@ JSON : {"regroupements":[{"bandes":[8,9,10],"tranche":10}],"vides":[]}  (listes 
         const sp = warp(img, s.Q), rd = warp(img, s.Qr, scanMode() === 'fast' ? Math.min(460, Math.max(300, sp.hpx * 1.2)) : Math.min(700, Math.max(380, sp.hpx * 1.6)));
         S.push({...s, row: r + 1, sp, read: rd.crop, hint: gm ? gm.d.t + (gm.d.v ? ' (tome ' + gm.d.v + ')' : '') : '', g: gm && gm.d});
       }));
+      series470(S);   // V4.70 : tomes d'une même série côte à côte : pas de titre soufflé, il peut être celui du voisin
       S.forEach((s, i) => { if (i && S[i - 1].row === s.row && S[i - 1].hint) s.prev = S[i - 1].hint; });
       if (typeof nettes450 === 'function') { const vp = R63 ? p => ap363(R63.Hi, p) : null; if (PL.length) await nettes450(urls[ii], PL, W0, H0, vp); await nettes450(urls[ii], S, W0, H0, vp); }
       const apres = urls[ii + 1] || suivante; if (apres && scanMode() === 'fast') AV451.set(apres, sleep(50).then(() => ensemble451(apres, 0)).catch(() => null));
@@ -1049,7 +1053,8 @@ JSON : {"regroupements":[{"bandes":[8,9,10],"tranche":10}],"vides":[]}  (listes 
       setMsg(`Photo ${ii + 1}/${urls.length} : lecture des tranches 0/${S.length}…`);
       { const LS = PL.length ? [...S, ...PL] : S; await readSlices(LS, n => setMsg(`Photo ${ii + 1}/${urls.length} : lecture des tranches ${n}/${LS.length}…`)); }
       S.forEach(s => { delete s.hd450; if (s.gap46 && s.ok && !s.t) s.notBook = true; });   // lue sans titre : côté de couverture ou fond (si la lecture a échoué, on garde le cadre)   // V2.47
-      S.forEach(s => { if (!s.ok && s.g && s.g.t) Object.assign(s, {t: s.g.t, a: s.g.a, se: s.g.s, v: s.g.v, e: s.g.e, ty: s.g.ty, c: Math.min(.6, s.g.c || .6)}); });
+      S.forEach(s => { if (!s.ok && s.g && s.g.t) Object.assign(s, {t: s.g.t, a: s.g.a, se: s.g.s, v: s.g.v, e: s.g.e, ty: s.g.ty, c: Math.min(s.serie470 ? .5 : .6, s.g.c || .6)}); });
+      doute470(S);
       for (const s of S) if (s.nb > 1 && !s.notBook && s.read) s.nbCuts = await snapCuts(s.read, Array.from({length: s.nb - 1}, (_, j) => (j + 1) / s.nb));   // V2.33
       setMsg(`Photo ${ii + 1}/${urls.length} : contrôle des tranches larges…`);
       if (larges) { await larges; S.forEach(s => { if (s.cuts && (s.notBook || s.nb > 1)) s.cuts = null; }); }   // la lecture a déjà tranché
