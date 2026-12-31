@@ -1,0 +1,8 @@
+LibraID V4.77 – La même qualité partout pour les couvertures
+
+- Tous les outils cherchent la couverture comme « Identifier avec l'IA » : par le titre, dans toutes les bases. L'ISBN d'un autre livre n'est plus utilisé.
+- Paramètres › « Corriger les couvertures » passe en revue toute la bibliothèque : couvertures absentes, fausses ou en double. L'IA ne sert que pour ce qui reste, après accord.
+- Les fiches validées avec « C'est bon » sont aussi corrigées si leur couverture est celle d'un autre livre.
+- Après « Identifier avec l'IA », la couverture affichée remplace celle d'un autre livre à l'enregistrement.
+- « Relire les tranches » utilise la même lecture que « Identifier avec l'IA », et revoit l'ISBN et la couverture si le titre change.
+- Une couverture choisie ou photographiée par vous n'est jamais remplacée.

@@ -52,8 +52,8 @@ async function cands87(b, add, opt = {}) {
         if (!c.cover_i || !c.title || !titleMatch21(b, c.title, c.subtitle, an) || v && !volMatch(c.title + ' ' + (c.subtitle || ''), v)) continue;
         await add(`https://covers.openlibrary.org/b/id/${c.cover_i}-L.jpg`, 'Open Library', {t: [c.title, c.subtitle].filter(Boolean).join(' – '), v: v && volMatch(c.title + ' ' + (c.subtitle || ''), v) ? v : null, d: [].concat(c.publisher || d.publisher || [])[0] || ''}); } } } catch (e) {} })());
   jobs.push((async () => { if (typeof bib84 !== 'function' || typeof on84 === 'function' && !on84()) return;
-    try { const R = await bib84(b, {}); if (!live() || !R) return;
-      if (R.isbn && !isbn) { try { await add(await coverByIsbn80(R.isbn), 'ISBN', nom470.rec((R.recs || []).find(r => r.isbns.includes(R.isbn))) || await nom470.isbn(R.isbn)); } catch (e) {} }
+    try { const R = await bib84(b, {titre476: autorite476(b) === 'titre'}); if (!live() || !R) return;
+      if (R.isbn && !(isbn && sameIsbn313(R.isbn, isbn))) { try { await add(await coverByIsbn80(R.isbn), 'ISBN', nom470.rec((R.recs || []).find(r => r.isbns.includes(R.isbn))) || await nom470.isbn(R.isbn)); } catch (e) {} }
       for (const r of R.pool || []) if (r.cover) await add(r.cover, typeof name84 === 'function' ? name84(r.src) : r.src, nom470.rec(r));
       const arks = [...new Set((R.recs || []).map(r => /ark:\/12148\/cb\w+/.exec(r.url || '')).filter(Boolean).map(m => m[0]))].slice(0, 3);
       for (const a of arks) await add(`https://catalogue.bnf.fr/couverture?&appName=NE&idArk=${a}&couverture=1`, 'BnF', nom470.rec((R.recs || []).find(r => (r.url || '').includes(a))));

@@ -449,7 +449,7 @@ function read84(b, r) {
 }
 /* la fiche d'un livre reconnu : bases de livres + couverture ; un titre lu ET connu des bases n'est plus « incertain » */
 async function fill84(b, r) {
-  try { await enrich(b); } catch (e) {}
+  try { await (b.prevScan84 && b.ai84.applied ? suite477(b) : enrich(b)); } catch (e) {}   // V4.77 : titre corrigé = couverture et ISBN de l'ancien titre revus
   if (known365(b, r)) { b.scanConfidence = Math.max(conf84(b) || 0, .8); b.ai84.known = b.bib84.src; }
 }
 async function take84(b, r) { const ok = read84(b, r); if (b.ai84.applied) await fill84(b, r); return ok; }

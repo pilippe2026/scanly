@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '4.76';
+const VERSION = '4.77';
 /* V3.61 : journal des erreurs, gardé sur cet appareil seulement (jamais envoyé ni synchronisé), lu dans Paramètres › Aide et à propos
    (js/112_v361.js). Placé ici pour noter aussi les erreurs du démarrage. Les clés et jetons sont masqués avant d'être écrits. */
 const LOG361 = {KEY: 'scanly_journal361', MAX: 60, list: null, busy: false,
@@ -796,14 +796,14 @@ async function otherEdition347(b, isbn0, used, opt, tryIsbn) {
    livre suffit à prouver que la couverture issue de cet ISBN est fausse. */
 async function recheckCover21(b, avoid, force = false) {
   const C = window.CV21 = {ok: 0, err: 0, msgs: new Set(), force, wrongIsbn: null}; let u = null;
-  try { u = await coverFor21(b, avoid); } finally { window.CV21 = null; }
+  try { u = await coverFor(b, avoid); } finally { window.CV21 = null; }
   b._cv21 = {wrongIsbn: C.wrongIsbn, msgs: [...C.msgs]};
   if (u) { if (ckey(u) === ckey(b.cover)) return 'kept'; b.cover = u; return 'changed'; }
   if (!C.ok && C.err && !C.wrongIsbn) return 'unchecked';
   b.cover = null; return 'removed';
 }
 async function auditCovers21(btn) {
-  const todo = books.filter(b => hasImg360(b, 'cover') && !b.coverManual && b.title && !b.unknown);
+  const todo = books.filter(b => hasImg360(b, 'cover') && !b.coverManual && !b.coverPick87 && b.title && !b.unknown);
   if (!todo.length) return toast('Aucune couverture automatique à revérifier');
   if (!await ask312(`Revérifier ${todo.length} couverture(s) trouvée(s) automatiquement ?\nUne couverture dont la notice ne correspond pas au titre (ou à la série + tome) est remplacée par la bonne, sinon retirée (la tranche/la carte s'affiche à la place).\nLes couvertures personnelles ne sont pas modifiées. Durée : plusieurs minutes pour une grande bibliothèque.`)) return;
   if (!await safetyPoint18('Avant revérification des couvertures')) return;
@@ -814,20 +814,7 @@ async function auditCovers21(btn) {
   if (btn) btn.innerHTML = lbl; renderAll();
   toast(`Couvertures : ${R.kept} confirmée(s), ${R.changed} remplacée(s), ${R.removed} retirée(s)${R.unchecked ? `, ${R.unchecked} non vérifiée(s) (réseau)` : ''}.`, 9000);
 }
-async function fixCovers(btn) {
-  if(!await safetyPoint18('Avant correction groupée des couvertures'))return;
-  const bad = sharedCovers(), todo = books.filter(b => !b.wish && !b.coverManual && b.title && (!hasImg360(b, 'cover') || bad.has(ckey(imgKey360(b, 'cover')))));
-  if (!todo.length) return toast('Toutes les couvertures sont déjà en place');
-  let n = 0, k = 0; const lbl = btn ? btn.innerHTML : '';
-  todo.sort((a, b) => (a.series || a.title).localeCompare(b.series || b.title) || (a.volume || 0) - (b.volume || 0));
-  // la 1re occurrence d'une couverture partagée la garde (souvent le tome 1), les autres en cherchent une propre
-  const keep = new Set(); todo.forEach(b => { const c = ckey(imgKey360(b, 'cover')); if (c && bad.has(c) && !keep.has(c)) { keep.add(c); b._keep = true; } });
-  await pool(todo.filter(b => !b._keep), 3, async b => { const avoid = new Set([...bad, ...books.filter(x => x !== b && hasImg360(x, 'cover') && x.series && frere470(x, b)).map(x => ckey(imgKey360(x, 'cover')))]);
-    const u = await coverFor(b, avoid); if (u) { b.cover = u; n++; } else if (b.cover && bad.has(ckey(b.cover))) b.cover = null;
-    await DB.put('books', b); k++; if (btn) btn.innerHTML = `<span class="spin"></span> ${k}/${todo.length}`; });
-  todo.forEach(b => delete b._keep);
-  if (btn) btn.innerHTML = lbl; renderAll(); toast(`${n} couverture(s) trouvée(s) sur ${todo.length} vérifiée(s).`, 7000);
-}
+const fixCovers = btn => corrigeTout477(btn);   // V4.77 : js/169_v477.js
 async function enrich(b, force = false) {
   if (!b.title) return b;
   let items = [];

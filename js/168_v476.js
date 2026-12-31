@@ -67,12 +67,13 @@ async function notices476(b, isbn) {
 const urlCov476 = b => { const u = String(b.coverUrl75 || ckey(imgKey360(b, 'cover')) || ''); return /^https?:/.test(u) ? u : ''; };
 const cleCov476 = b => { const u = ckey(urlCov476(b) || imgKey360(b, 'cover')); return (u.length > 400 ? 'img:' + u.length : u) + '|' + norm(b.title || ''); };
 const gbId476 = u => { const m = /books\.google\.[^/]+\/books\/(?:content|publisher\/content)\b.*?[?&/]id=([\w-]{6,})/.exec(u) || /books\/(?:publisher\/)?content\/images\/frontcover\/([\w-]{6,})/.exec(u); return m ? m[1] : ''; };
+const isbnUrl476 = u => { const m = /(?:^|[^\d])(97[89]\d{10}|\d{9}[\dX])(?![\d])/.exec(u); return m && SCANLY_SOURCES.validISBN(m[1]) ? SCANLY_SOURCES.isbn13(m[1]) : ''; };
 async function couv476(b, fauxIsbn, fauxGb) {
   const u = urlCov476(b); if (!u) return 'muet'; const id = gbId476(u);
-  if (id) { if (id === fauxGb) return 'faux'; if (GB69.down) return 'muet'; const key = gbKey69();
-    try { const v = (await SCANLY_SOURCES.request('https://www.googleapis.com/books/v1/volumes/' + id, 'json', {extra: key ? '?key=' + encodeURIComponent(key.k) : ''})).volumeInfo || {}; return notice476(b, v.title, v.subtitle, (v.authors || []).join(' ')); } catch (e) { return 'muet'; } }
-  const m = /(?:^|[^\d])(97[89]\d{10}|\d{9}[\dX])(?![\d])/.exec(u); if (!m || !SCANLY_SOURCES.validISBN(m[1])) return 'muet';
-  const i = SCANLY_SOURCES.isbn13(m[1]); return i === fauxIsbn ? 'faux' : i === i476(b) ? 'bon' : 'muet';
+  if (id) { if (id === fauxGb) return 'faux'; if (GB69.down) return 'panne'; const key = gbKey69();
+    try { const v = (await SCANLY_SOURCES.request('https://www.googleapis.com/books/v1/volumes/' + id, 'json', {extra: key ? '?key=' + encodeURIComponent(key.k) : ''})).volumeInfo || {}; return notice476(b, v.title, v.subtitle, (v.authors || []).join(' ')); } catch (e) { return 'panne'; } }
+  const i = isbnUrl476(u); if (!i) return 'muet'; if (i === fauxIsbn) return 'faux'; if (i === i476(b)) return 'bon';
+  const N = await notices476(b, i); return N.etat === 'faux' || N.etat === 'bon' ? N.etat : N.err ? 'panne' : 'muet';   // V4.77 : l'image d'un autre ISBN : de quel livre ?
 }
 
 /* ---------- Vérification en arrière-plan ---------- */
@@ -81,7 +82,8 @@ const tient476 = i => books.filter(o => !o.wish && i476(o) === i);
 const candidat476 = b => !b.wish && !b.lib338 && b.title && !b.unknown;
 const isbnAVoir476 = b => !!(i476(b) && b.vu476 !== cle476(b) && autorite476(b) === 'titre' && (b.non476 || []).length < 5);
 const partage476 = b => { const i = i476(b); return !!i && tient476(i).some(o => o !== b && oppose476(o, b)); };
-const covAVoir476 = b => !!(b.series && hasImg360(b, 'cover') && auto476(b) && autorite476(b) === 'titre' && !validated360(b) && b.cov476 !== cleCov476(b) && (gbId476(urlCov476(b)) || sameCoverOthers308(b).length));
+/* V4.77 : « C'est bon » valide la fiche, pas une image fausse : seule une couverture choisie à la main est à l'abri */
+const covAVoir476 = b => !!(hasImg360(b, 'cover') && auto476(b) && autorite476(b) === 'titre' && b.cov476 !== cleCov476(b) && (gbId476(urlCov476(b)) || isbnUrl476(urlCov476(b)) || sameCoverOthers308(b).length));
 function todo476() {
   const L = pasAutre461(books).filter(b => candidat476(b) && !V476.pris.has(b.id) && (isbnAVoir476(b) || partage476(b) && autorite476(b) === 'titre' || covAVoir476(b)));
   const par = new Map(); books.forEach(b => { const i = !b.wish && i476(b); if (i) par.set(i, (par.get(i) || 0) + 1); });
@@ -94,10 +96,11 @@ function sur476(b) {
   if (!propre470(b.title, b.series).length) return false; b.scanConfidence = .8; return true;
 }
 async function corrige476(b, i, gb, valide) {
-  const garde = valide || auto476(b) && hasImg360(b, 'cover') && await couv476(b, i, gb) === 'bon', c0 = cleCov476(b);
+  const etat = auto476(b) && hasImg360(b, 'cover') ? await couv476(b, i, gb) : '', garde = etat === 'bon' || valide && etat !== 'faux', c0 = cleCov476(b);
   nettoie476(b, garde); try { await enrich(b); } catch (e) {}
   if (refuse476(b, b.isbn)) nettoie476(b, garde);
   if (!hasImg360(b, 'cover') && auto476(b)) { try { const u = await coverFor(b, null); if (u && !sibling365(b, u)) b.cover = u; } catch (e) {} if (refuse476(b, b.isbn)) b.isbn = ''; }
+  else if (valide && etat && etat !== 'bon' && etat !== 'faux') { try { const u = await coverFor(b, null); if (u && ckey(u) !== ckey(urlCov476(b)) && !sibling365(b, u)) { b.cover = u; delete b.coverUrl75; } } catch (e) {} }   // fiche validée : remplacée seulement si la bonne est trouvée
   b.av476 = {at: Date.now(), i, c: cleCov476(b) !== c0 ? 1 : 0};
 }
 async function verifie476(b) {
@@ -119,18 +122,19 @@ async function verifie476(b) {
   }
   if (!fait && covAVoir476(b)) {
     let r = await couv476(b, '', ''); const commune = sameCoverOthers308(b).length > 0;
-    if (r === 'faux' || commune && r === 'muet') { let u = null, err = false; const k0 = cleCov476(b); try { u = await coverFor(b, null); } catch (e) { err = true; }
+    if (r === 'faux' || commune && (r === 'muet' || r === 'panne')) { let u = null, err = false; const k0 = cleCov476(b); try { u = await coverFor(b, null); } catch (e) { err = true; }
       if (cleCov476(b) !== k0 || ouvert() && bookDirty) return 'attente';
       const neuf = u && ckey(u) !== ckey(urlCov476(b) || imgKey360(b, 'cover')) && !sibling365(b, u);
       if (neuf || r === 'faux' && !err && navigator.onLine !== false) { b.cover = neuf ? u : null; delete b.coverUrl75; b.av476 = {at: Date.now(), i: '', c: 1}; fait = 'cover'; } }
-    b.cov476 = cleCov476(b); change = true;
+    if (r !== 'panne' || fait) { b.cov476 = cleCov476(b); change = true; }
   }
   if (change && books.includes(b)) { if (valide) { reviewCache18.delete(b.id); b.reviewValidated = fp52(b, true); } await save84(b); if (fait && ouvert() && !bookDirty) openBook(b.id, false, true); }
   return fait || 'ok';
 }
-const repos476 = () => document.visibilityState !== 'hidden' && navigator.onLine !== false && !BG.running && !AUTO84.running;
+/* V4.77 : une fiche ouverte passe d'abord (sauf correction demandée dans Paramètres) */
+const repos476 = () => (C477.on || !$('#drawer').classList.contains('on')) && document.visibilityState !== 'hidden' && navigator.onLine !== false && !BG.running && !AUTO84.running;
 async function run476() {
-  if (V476.busy || typeof books === 'undefined' || !DB.db || exemple444()) { V476.prevu = V476.busy; return; }
+  if (V476.busy || typeof books === 'undefined' || !DB.db || EXEMPLE444.on) { V476.prevu = V476.busy; return; }
   V476.busy = true; let corr = 0;
   try { await pret461(); const L = todo476(); V476.n = 0; V476.tot = L.length; peint476(); let panne = 0;
     const un = async b => { V476.pris.add(b.id); if (books.includes(b)) { let r = ''; try { r = await verifie476(b); } catch (e) { console.warn('LibraID V4.76', e); }
