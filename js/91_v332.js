@@ -44,6 +44,7 @@ async function bgApply332(b0, r, snap, code, cov0, desc0) {
     const cur = b[k] == null ? '' : String(b[k]), was = s[k] == null ? '' : String(s[k]);
     if (cur !== was || cur === String(v)) continue;
     if (k === 'type' && typeof TYPES !== 'undefined' && !TYPES.includes(v)) continue;
+    if (b.sur478 && ID478.includes(k)) continue;   // V4.78
     if (k === 'series' || k === 'volume') ser351 = 1;
     b[k] = NUM332.has(k) ? (Number(v) || null) : v; changed.push((typeof META_FIELDS === 'object' && META_FIELDS[k]) || k);
     if (k === 'price') b.priceSource = r.priceSource || null;

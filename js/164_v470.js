@@ -35,7 +35,15 @@ function propre470(title, series) {
 }
 /* deux titres propres connus, et qui n'ont pas plus de la moitié de leurs mots en commun */
 const differe470 = (A, B) => !!A.length && !!B.length && A.filter(w => B.some(x => near371(w, x))).length / Math.min(A.length, B.length) <= .5;
-const autre470 = (a, b) => !!(a.title && b.title && !a.unknown && !b.unknown) && differe470(propre470(a.title, a.series), propre470(b.title, b.series));
+/* V4.78 : « Le Waltras (1) » et « (2) », « Le Cycle du feu I » et « II » : même titre, deux parties, deux livres. null = pas de partie écrite */
+const ORD478 = {premiere: 1, '1re': 1, '1ere': 1, deuxieme: 2, seconde: 2, '2e': 2, '2eme': 2, '2nde': 2, troisieme: 3, '3e': 3, '3eme': 3};
+function partie478(title, series, vol) {
+  const lit = s => { const t = norm(sansCycle470(s)).replace(/\b(?:tomes?|t|vol|volumes?|n)\s?0*\d{1,3}\b/g, ' ').replace(/\s+/g, ' ').trim(), o = /\b(\S+) partie\b/.exec(t), p = /\bpartie (\d{1,2}|[ivx]+)\b/.exec(t); if (o && ORD478[o[1]]) return ORD478[o[1]]; if (p) return rom470(p[1]);
+    const m = /(\S+) (\d{1,2}|[ivx]+)(?: \d{1,2})?$/.exec(t); return m && !/^\d+$/.test(m[1]) && propre470(m[1], series).length ? rom470(m[2]) : null; };
+  const n = lit(title); return n && n <= 20 && n !== +vol ? n : null;
+}
+const parties478 = (b, full, vol) => { const p = partie478(b.title, b.series, b.volume), q = partie478(full, b.series, vol || b.volume); return !!(p && q && p !== q); };
+const autre470 = (a, b) => !!(a.title && b.title && !a.unknown && !b.unknown) && (differe470(propre470(a.title, a.series), propre470(b.title, b.series)) || propre470(a.title, a.series).length > 0 && parties478(a, b.title, b.volume));
 /* deux livres d'une même série : est-ce un autre tome ? */
 const frere470 = (a, b) => +(a.volume || 0) !== +(b.volume || 0) || autre470(a, b);
 /* un autre livre de la bibliothèque porte le même numéro avec un autre titre : le numéro seul ne suffit plus */
@@ -44,7 +52,7 @@ const ambigu470 = b => books.some(x => x.id !== b.id && x.series && +x.volume ==
 function tome470(b, title, subtitle) {
   const full = (title || '') + ' ' + (subtitle || ''); if (!b.series || sim(b.series, full) < .7) return '';
   const cb = cycle470(b.series + ' ' + b.title), cr = cycle470(full); if (cb && cr && cb !== cr) return 'non';
-  const A = propre470(b.title, b.series), R = propre470(full, b.series), v = +b.volume || 0; if (A.length && R.length) return differe470(A, R) ? 'non' : 'oui';
+  const A = propre470(b.title, b.series), R = propre470(full, b.series), v = +b.volume || 0; if (A.length && R.length) return differe470(A, R) || parties478(b, full) ? 'non' : 'oui';
   if (!v) return A.length ? 'muet' : '';
   const T = tomes470(full), num = T.length || /\d/.test(sansCycle470(full)); if (!num) return R.length ? 'non' : 'muet';
   return volMatch(full, v) && !(cr && !cb) && !ambigu470(b) ? 'oui' : 'non';

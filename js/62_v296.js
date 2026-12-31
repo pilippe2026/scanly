@@ -65,7 +65,7 @@ async function act96(k) {
     const p = prop96(b); if (!p) return;
     if (k === 'nope') p.dismissed = true;
     else { b.title = String(p.titre).trim(); if (p.auteur) b.author = p.auteur; if (p.serie) b.series = p.serie; if (p.tome) b.volume = p.tome;
-      b.unknown = false; b.scanConfidence = Math.max(+(b.scanConfidence ?? 0) || 0, .9); p.applied = true; p.byUser96 = true; }
+      b.unknown = false; b.scanConfidence = Math.max(+(b.scanConfidence ?? 0) || 0, .9); p.applied = true; p.byUser96 = true; sur478(b); }
     await saveBook(b);
     renderAll(); NAV.list = L; openBook(id, false, true);
     if (k === 'apply') (async () => { // complète ensuite (éditeur, ISBN, couverture…) sans faire attendre

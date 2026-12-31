@@ -69,6 +69,7 @@ async function saveAI91() {
     const bk = books.find(x => x.id === id) || b; let fix = false;
     if (f) for (const [k, field] of Object.entries(MAP91)) { let v = f[k]; if (v == null || v === '') continue; if (k === 'type' && !TYPES.includes(v)) continue;
       if (k === 'tome') v = parseInt(v) || v; if (String(bk[field] ?? '') !== String(v)) { bk[field] = v; fix = true; } }
+    if (f && bk.title) { fix = fix || !bk.sur478; sur478(bk); }
     if (fix) { if (bk.title) delete bk.unknown; await saveBook(bk); }
     bookDirty = false; AI91.id = null; AI91.f = null;
     try { renderAll(); } catch (e) {}
