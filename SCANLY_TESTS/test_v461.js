@@ -11,7 +11,7 @@ const {start,check,failures}=require('./harness');const fakeGH=require('./fakegi
   await T.page.evaluate(d=>{localStorage.setItem('scanly_gh_owner','moi');localStorage.setItem('scanly_gh_token','t');localStorage.setItem('scanly_sync_auto','0');localStorage.setItem('scanly_device',d);localStorage.setItem('scanly_shop325','1');SY.branch=null;
    localStorage.setItem('scanly_key','k');cfg.key='k';window.R={dos:[],isbn:[],ia:[]};
    find300=async b=>{R.dos.push(b.id);return null;};isbn319=async b=>{R.isbn.push(b.id);return null;};descFree324=async()=>null;webFill80=async b=>{R.ia.push('resume '+b.id);return [];};
-   gemini=async(p,o={})=>{R.ia.push(o.task||'?');const L=JSON.parse(p[0].text.split('Séries : ')[1]);return L.map(s=>({i:s.i,total:5,statut:'en cours'}));};
+   gemini=async(p,o={})=>{R.ia.push(o.task||'?');const L=JSON.parse(p[0].text.split('Séries : ')[1]);return L.map(s=>({i:s.i,nature:'serie',total:5,dernier:'Tome 5',statut:'en cours'}));};
    document.querySelectorAll('#welcome.on').forEach(e=>e.classList.remove('on'));COV75.lastInput=0;COV75.paused=true;},d);}
  const fait=T=>T.page.evaluate(()=>{const r=R;window.R={dos:[],isbn:[],ia:[]};return r;}),sync=(T,f)=>T.page.evaluate(async f=>{await window[f]();return SY.err;},f);
  const VIEUX=Date.now()-5*864e5;

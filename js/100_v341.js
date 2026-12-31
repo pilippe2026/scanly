@@ -114,8 +114,8 @@ function plan341() {
   if (!lib.length) return defaut378(rows);
   /* séries : tome manquant (trou) ou tome suivant */
   let S = []; try { S = seriesGroups(); } catch (e) {}
-  const ser = S.filter(s => s.own && s.own.size && (tr378() === 'adult' || s.items.some(b => lib.includes(b)))).map(s => {
-    const total = s.meta && s.meta.total, top = Math.floor(Math.max(...s.own)), pris = v => s.wish.has(v);   // V4.58 : 9.5 possédé → tome 10 (jamais 10.5) ; un tome déjà souhaité n'est plus proposé
+  const ser = S.filter(s => s.own && s.own.size && !s.flou && (tr378() === 'adult' || s.items.some(b => lib.includes(b)))).map(s => {
+    const total = s.tot, top = Math.floor(Math.max(...s.own)), pris = v => s.wish.has(v) || s.non.includes(v);   // V4.58 : 9.5 possédé → tome 10 (jamais 10.5) ; un tome déjà souhaité n'est plus proposé
     const gap = s.miss.find(v => v < top && !pris(v));
     const v = gap || ((!total || top < total) && !pris(top + 1) ? top + 1 : 0); if (!v) return null;
     const last = Math.max(...s.items.map(b => b.readAt || b.updatedAt || b.addedAt || 0));
