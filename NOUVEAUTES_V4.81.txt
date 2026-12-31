@@ -1,0 +1,5 @@
+LibraID V4.81 – Séries par cycle, textes lisibles partout
+
+- Séries : chaque cycle a sa ligne et ses tomes manquants quand « Cycle 2 » est écrit dans la série ou le titre.
+- Si deux livres différents portent le même numéro, LibraID le signale et ne dit plus que la série est complète.
+- Textes trop pâles corrigés sur tous les écrans, en clair et en sombre : souhaits de la liste, boutons rouges, chiffres sur fond doré, raccourcis clavier, alertes.
