@@ -42,7 +42,7 @@ const INTERDIT=/google|amazon|leclerc|fnac|decitre|babelio|cultura|img\.test/i;
   await page.evaluate(()=>closeDrawer());
   // 2. Partages : couverture dessinée, puis vraie sur demande ; inventaire inchangé
   const S={conseil:'()=>image92(books[0])',fichier:'()=>coverFile85(books[0])',carte:'()=>draw340(String(new Date().getFullYear()))',liste:'async()=>(await pages366({title:"L",blocks:[{h:300,b:books.find(b=>b.wish),paint(x,X,Y,w,im){cover366(x,im,X,Y,200,300);}}],fixed:false}))[0].blob'};
-  for(const [k,f] of Object.entries(S)){const n=await vrais(f);ok(n===0,'partage « '+k+' » : couverture dessinée',n);}
+  for(const [k,f] of Object.entries(S)){const n=await vrais(f),un=k==='conseil'||k==='fichier';ok(un?n>50:n===0,'partage « '+k+' » : '+(un?'vraie couverture (V4.75)':'couverture dessinée'),n);}
   await page.evaluate(()=>localStorage.setItem('scanly_partage379','1'));
   for(const [k,f] of Object.entries(S)){const n=await vrais(f);ok(n>50,'partage « '+k+' » : vraie couverture sur demande',n);}
   await page.evaluate(()=>localStorage.removeItem('scanly_partage379'));

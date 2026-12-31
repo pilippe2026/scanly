@@ -8,7 +8,8 @@
         restée chez Google Books ou un marchand laisse donc la place à la couverture dessinée ; elle n'est pas effacée de la fiche.
         Une politique ajoutée ne se retire pas : la page se recharge quand on quitte ce mode, une fois les fenêtres fermées.
       VENTE379 = true (js/01_base.js) impose ce mode sans réglage.
-   2. Partages (Conseiller, listes, carte de lecture) : couverture dessinée, sauf scanly_partage379 = '1' (partage379).
+   2. Partages (listes, étagère, carte de lecture, stories) : couverture dessinée, sauf scanly_partage379 = '1' (partage379).
+      Un livre envoyé à un proche (Conseiller, carte carrée) : vraie couverture, sauf scanly_envoi472 = '0' (envoi472, V4.75).
       L'inventaire pour l'assurance, document personnel, garde les vraies couvertures.
    3. Tant que la bêta utilise Google Books : logo « Powered by Google » à côté des résultats (logo379), lien vers la page de
       chaque livre (lien379) et mention dans la fiche (b.gb379 = identifiant Google Books de la notice).
@@ -44,8 +45,10 @@ function reglages379() {
     ${VENTE379 ? '' : `<label class="chk"><input type="checkbox" id="pSrc379" ${src379() ? 'checked' : ''}> ${t379('Sources autorisées seulement')}</label>`}
     <p class="hint">${VENTE379 ? t379('Fiches, couvertures et suggestions viennent des bibliothèques (BnF, Sudoc…), d’Open Library et de vos photos.') : t379('Sans Google Books ni sites marchands : fiches, couvertures et suggestions viennent des bibliothèques (BnF, Sudoc…), d’Open Library et de vos photos. Certains résumés et couvertures ne seront plus trouvés.')}${n ? ` <b data-no-i18n>${n}</b> ${t379('couverture(s) restée(s) sur un autre site seront remplacées par un dessin ; vos fiches ne sont pas modifiées.')}` : ''}</p>
     <div class="sub97">${t379('Images partagées')}</div>
+    <label class="chk"><input type="checkbox" id="pEnv472" ${envoi472() ? 'checked' : ''}> ${t379('Envoyer la vraie couverture à un proche')}</label>
+    <p class="hint">${t379('Pour « Conseiller » et la carte d’identité d’un livre. Un envoi privé seulement : acheter un livre ne donne pas le droit de publier sa couverture.')}</p>
     <label class="chk"><input type="checkbox" id="pPart379" ${partage379() ? 'checked' : ''}> ${t379('Montrer les vraies couvertures')}</label>
-    <p class="hint">${t379('Par défaut, « Conseiller », les listes et la carte de lecture montrent une couverture dessinée : les vraies sont protégées par le droit d’auteur. Cochez seulement pour un envoi privé.')}</p>`;
+    <p class="hint">${t379('Listes, étagère, carte de lecture et stories : la couverture est dessinée par défaut, car les vraies sont protégées par le droit d’auteur. Cochez seulement pour un envoi privé.')}</p>`;
 }
 function brancher379(w, msg) {
   const s = w.querySelector('#pSrc379'), p = w.querySelector('#pPart379');
@@ -55,6 +58,7 @@ function brancher379(w, msg) {
     msg(s.checked ? t379('Google Books et les sites marchands sont coupés.') : t379('Google Books est de nouveau utilisé. L’application se recharge à la fermeture de cette fenêtre.'));
     try { renderAll(); if (document.querySelector('#v-sug.on')) renderSug341(); } catch (e) {}
   });
+  const n = w.querySelector('#pEnv472'); n.addEventListener('change', () => { regle379('scanly_envoi472', n.checked); msg(n.checked ? t379('Le livre conseillé part avec sa vraie couverture.') : t379('Le livre conseillé part avec une couverture dessinée.')); });
   p.addEventListener('change', () => { regle379('scanly_partage379', p.checked); msg(p.checked ? t379('Vraies couvertures dans les images partagées.') : t379('Couvertures dessinées dans les images partagées.')); });
 }
 
@@ -100,10 +104,10 @@ ficheApres(function (idOrBook, isNew) {
 if (typeof sujet51 === 'function') {
   const prep = async () => { if (typeof openSettings !== 'function') return; openSettings(); await new Promise(r => setTimeout(r, 400));
     const d = document.querySelector('#pPart379')?.closest('details'); if (d) d.open = true; document.querySelector('#pPart379')?.scrollIntoView?.({block: 'center'}); await new Promise(r => setTimeout(r, 200)); };
-  sujet51('set', {k379: true, v: ['3.79'], t: 'Sources autorisées et images partagées', s: 'Sans Google Books ni sites marchands, couvertures dessinées',
+  sujet51('set', {k379: true, v: ['3.79', '4.75'], t: 'Sources autorisées et images partagées', s: 'Sans Google Books ni sites marchands ; vraie couverture ou dessin',
     kw: 'source sources autorisees google books logo marchand amazon droit auteur couverture dessinee partage partager image vraie bnf open library',
     steps: [
       {x: 'Paramètres › Confidentialité et sécurité › « Sources autorisées seulement » : LibraID n’utilise plus ni Google Books ni site marchand. Les bibliothèques, Open Library et vos photos prennent le relais. Vos fiches ne sont pas modifiées.', prep, sel: ['#pSrc379', '#mbox']},
-      {x: 'Dans les images que vous partagez (« Conseiller », listes, carte de lecture), la couverture est dessinée. Pour un envoi privé, « Montrer les vraies couvertures » les remet.', prep, sel: ['#pPart379', '#mbox']},
+      {x: 'Un livre conseillé à un proche part avec sa vraie couverture si « Envoyer la vraie couverture à un proche » est coché. Dans les listes et les images à publier, elle est dessinée ; « Montrer les vraies couvertures » la remet pour un envoi privé.', prep, sel: ['#pPart379', '#mbox']},
       {x: 'Quand un résultat vient de Google Books, son logo et un lien « Voir sur Google Books » l’indiquent.', sel: ['#mbox']}]});
 }

@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '4.74';
+const VERSION = '4.75';
 /* V3.61 : journal des erreurs, gardé sur cet appareil seulement (jamais envoyé ni synchronisé), lu dans Paramètres › Aide et à propos
    (js/112_v361.js). Placé ici pour noter aussi les erreurs du démarrage. Les clés et jetons sont masqués avant d'être écrits. */
 const LOG361 = {KEY: 'scanly_journal361', MAX: 60, list: null, busy: false,
@@ -52,6 +52,9 @@ function libre379(u) { if (!/^https?:/i.test(String(u || ''))) return true;
   try { const h = new URL(u).hostname; return h === location.hostname || HOTES379.some(x => h === x || h.endsWith('.' + x)); } catch (e) { return false; } }
 /* V3.79 : couvertures dessinées dans tout ce qui est partagé, sauf si l'utilisateur demande les vraies */
 const partage379 = () => { try { return localStorage.getItem('scanly_partage379') === '1'; } catch (e) { return false; } };
+/* V4.75 : UN livre envoyé à un proche (« Conseiller », carte d'identité carrée) montre sa vraie couverture, sauf si la case est décochée.
+   Édition vendue : dessinée au départ, la case reste au choix du client. Les listes, l'étagère et les stories suivent partage379. */
+const envoi472 = () => { try { const v = localStorage.getItem('scanly_envoi472'); return v === null ? !VENTE379 || partage379() : v === '1'; } catch (e) { return false; } };
 var ZMAX81 = 8;   /* V2.81 : zoom de la bibliothèque jusqu'à 800 % */
 const TYPES = ['Roman','BD','Manga','Comics','Essai','Jeunesse','Beau livre','Pratique','Revue','Autre'];
 function loadTypes20() { try { const saved = JSON.parse(localStorage.getItem('scanly_types') || 'null'); if (Array.isArray(saved) && saved.length) TYPES.splice(0, TYPES.length, ...[...new Set(saved.filter(s => typeof s === 'string' && s.trim()).map(s => s.trim()))]); } catch (e) {} if (!TYPES.includes('Autre')) TYPES.push('Autre'); }

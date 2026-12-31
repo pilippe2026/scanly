@@ -65,7 +65,7 @@ function text85(b, o) {
   return L.join('\n');
 }
 async function coverFile85(b) {
-  if (!partage379()) { try { const c = fakeCover92(b, 480, 700), bl = await new Promise(r => c.toBlob(r, 'image/jpeg', .88)); return bl && new File([bl], 'couverture.jpg', {type: 'image/jpeg'}); } catch (e) { return null; } }   // V3.79 : couverture dessinée
+  if (!envoi472()) { try { const c = fakeCover92(b, 480, 700), bl = await new Promise(r => c.toBlob(r, 'image/jpeg', .88)); return bl && new File([bl], 'couverture.jpg', {type: 'image/jpeg'}); } catch (e) { return null; } }   // V3.79 : couverture dessinée
   try { const u = b.cover || ''; if (!u) return null;
     if (/^§img:/.test(u)) return null; const bl = isBlobImg(u) ? IMG74.blob.get(HASHOF.get(u)) : await (await fetch(u)).blob(); if (!/^image\//.test(bl.type)) return null;
     return new File([bl], 'couverture.' + (bl.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg'), {type: bl.type}); } catch (e) { return null; }
