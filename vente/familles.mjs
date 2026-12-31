@@ -10,10 +10,12 @@
    - Historique : les 30 derniers envois, plus la dernière version vue par chaque appareil pendant un an (il en a besoin pour fusionner sans
      faire revenir un livre supprimé). Le reste est effacé, une fois par jour au plus, au moment d'un envoi.
    Rangement : m → état ; o:<n°> → sorte, taille, date (et l'envoi lui-même) ; d:<n°>:<i> → contenu, par morceaux ; a:<appareil> → versions vues.
+   Invitation (V4.84) : i:<numéro> → le code familial, chiffré avec un secret que seul le QR code contient, gardé 10 minutes. La lire ne demande
+   que son numéro (128 bits tirés au sort) : le nouvel appareil n'a encore ni code ni mot de passe.
    Réglages facultatifs dans Cloudflare : FAMILLE_MO (place par famille, 1000 par défaut), FAMILLES_MAX (nombre de familles, 200 par défaut),
    FAMILLE_OUVERTE = 1 (créer une bibliothèque sans code d'accès ; sinon il faut un code valable, à la création seulement).
    ===================================================================== */
-const MORCEAU = 1500000, JOUR = 864e5, GARDES = 30, ATTENTE = 3 * JOUR, ABSENT = 365 * JOUR, APPAREILS = 50, MINUTE = 3000;
+const MORCEAU = 1500000, JOUR = 864e5, GARDES = 30, ATTENTE = 3 * JOUR, ABSENT = 365 * JOUR, APPAREILS = 50, MINUTE = 3000, INVITATION = 10 * 60000, INVITATIONS = 20;
 const SHA = /^[0-9a-f]{40}$/, NOM = /^scanly-data\/(core-[0-9a-f]{8}\.enc|enc\/[0-9a-f]{40}\.txt)$/, MESSAGE = /^SCANLY · LibraID · [0-9TZ:.-]{20,30} · [^\n]{1,60}$/;
 const scelle = s => typeof s === 'string' && s.length >= 40 && !/[^A-Za-z0-9+/=]/.test(s);   // pas de « ^…{40,}$ » : dépasse la pile de Cloudflare sur une grande photo
 const rep = (o, status = 200, plus) => new Response(JSON.stringify(o), {status, headers: {'content-type': 'application/json', 'cache-control': 'no-store', ...(plus || {})}});
@@ -57,9 +59,11 @@ export class Famille {
       await this.s.put('m', {acces, cree: t, octets: 2, tete: envoi, menage: t}); return rep({cree: true}, 201);
     }
     if (!m) return non(410, 'Cette bibliothèque familiale n’existe plus en ligne');
-    if (m.acces !== acces) return non(403, 'Accès refusé');
+    const inv = M === 'GET' ? (/^\/invitation\/([0-9a-f]{32})$/.exec(p) || [])[1] : '';
+    if (!inv && m.acces !== acces) return non(403, 'Accès refusé');
     { const t = Date.now(), P = this.passages; while (P.length && P[0] < t - 60000) P.shift(); if (P.length >= MINUTE) return non(429, 'Trop de demandes', {'retry-after': '15'}); P.push(t); }
     if (M === 'DELETE' && p === '') { await this.s.deleteAll(); return rep({supprimee: true}); }
+    if (inv) { await this.invitations(); const x = await this.s.get('i:' + inv); return x ? rep({c: x.c}) : non(404, 'Invitation expirée'); }
     if (M === 'GET') {
       if (p === '') return rep({default_branch: 'main', private: true, octets: m.octets, max});
       if (p === '/git/ref/heads/main') { await this.vu(h, m.tete); return rep({object: {sha: m.tete}}); }
@@ -67,6 +71,11 @@ export class Famille {
       if (sorte === 'commits') { const o = await this.objet(k, 'c'); return o ? rep({sha: k, tree: {sha: o.c.tree}, message: o.c.message, committer: {date: o.c.date}}) : non(404, 'Version introuvable'); }
       if (sorte === 'trees') { const a = await this.arbre(k); return a ? rep({sha: k, truncated: false, tree: Object.entries(a).map(([path, sha]) => ({path, type: 'blob', sha}))}) : non(404, 'Version introuvable'); }
       const o = await this.objet(k, 'b'); return o ? rep({texte: await this.contenu(k, o)}) : non(404, 'Fichier introuvable');
+    }
+    if (M === 'POST' && p === '/invitation') {
+      if (!/^[0-9a-f]{32}$/.test(String(b.i)) || !scelle(b.c) || b.c.length > 1000) return non(400, 'Demande refusée');
+      if (await this.invitations() >= INVITATIONS) return non(429, 'Trop d’invitations. Réessayez dans dix minutes.', {'retry-after': '600'});
+      await this.s.put('i:' + b.i, {c: b.c, t: Date.now()}); return rep({valable: INVITATION}, 201);
     }
     const plein = () => non(409, 'Plus de place en ligne pour cette bibliothèque');
     if (M === 'POST' && p === '/git/blobs') {
@@ -93,7 +102,10 @@ export class Famille {
     }
     return non(404, 'Introuvable');
   }
+  /* efface les invitations expirées ; renvoie le nombre de celles qui restent */
+  async invitations(t = Date.now()) { let n = 0; for (const [cle, x] of await this.s.list({prefix: 'i:'})) if (x.t < t - INVITATION) await this.s.delete(cle); else n++; return n; }
   async menage(t = Date.now()) {
+    await this.invitations(t);
     const m = await this.s.get('m'), garder = new Set(), envois = new Set(); let k = m.tete;
     for (let i = 0; i < GARDES && k; i++) { const o = await this.objet(k, 'c'); if (!o) break; envois.add(k); k = o.c.parent; }
     for (const [cle, a] of await this.s.list({prefix: 'a:'})) { if (a.t < t - ABSENT) { await this.s.delete(cle); continue; } if (a.b) envois.add(a.b); envois.add(a.v); }
@@ -121,9 +133,9 @@ const REFUS_FAMILLE = {complet: [503, 'Les bibliothèques familiales sont compl�
   code_inconnu: [401, 'Pour créer une bibliothèque familiale, il faut un code d’accès LibraID valable.'], code_suspendu: [401, 'Ce code d’accès est suspendu.'], code_expire: [401, 'Ce code d’accès est arrivé à sa fin.']};
 /* /ia/famille/<numéro>[/git/…] ; POST sur le numéro seul = créer ; DELETE = supprimer toute la copie en ligne */
 export async function famille(req, env, chemin, {demander, empreinte, normaliser, nombre}) {
-  const [, id, reste = ''] = /^([0-9a-f]{32})(\/.*)?$/.exec(chemin) || [], passe = /^Bearer ([0-9a-f]{64})$/.exec(req.headers.get('authorization') || ''); if (!id || !passe) return non(401, 'Accès refusé');
+  const [, id, reste = ''] = /^([0-9a-f]{32})(\/.*)?$/.exec(chemin) || [], passe = /^Bearer ([0-9a-f]{64})$/.exec(req.headers.get('authorization') || ''); const lecture = req.method === 'GET' && /^\/invitation\/[0-9a-f]{32}$/.test(reste); if (!id || (!passe && !lecture)) return non(401, 'Accès refusé');
   if (+(req.headers.get('content-length') || 0) > 24e6) return non(413, 'Envoi trop lourd');
-  const acces = await empreinte(passe[1]), obj = env.FAMILLES.get(env.FAMILLES.idFromName(id)), max = nombre(env.FAMILLE_MO, 1000) * 1e6;
+  const acces = passe ? await empreinte(passe[1]) : '', obj = env.FAMILLES.get(env.FAMILLES.idFromName(id)), max = nombre(env.FAMILLE_MO, 1000) * 1e6;
   const vers = (p, o = {}) => obj.fetch('https://famille' + p, {method: o.method || 'GET', body: o.body, headers: {'x-acces': acces, 'x-max': String(max), 'x-libraid-appareil': req.headers.get('x-libraid-appareil') || '', 'x-libraid-base': req.headers.get('x-libraid-base') || ''}});
   if (!reste && req.method === 'POST') {
     const E = await (await vers('/existe')).json(); if (E.existe) return E.bon ? rep({deja: true}) : non(403, 'Accès refusé');
@@ -132,7 +144,7 @@ export async function famille(req, env, chemin, {demander, empreinte, normaliser
     if (R.refus) { const [s, t] = REFUS_FAMILLE[R.refus] || [400, 'Demande refusée']; return non(s, t); }
     return vers('/creer', {method: 'POST'});
   }
-  if (reste && !reste.startsWith('/git/')) return non(404, 'Introuvable');
+  if (reste && !reste.startsWith('/git/') && !lecture && !(reste === '/invitation' && req.method === 'POST')) return non(404, 'Introuvable');
   if (!['GET', 'POST', 'PATCH', 'DELETE'].includes(req.method)) return non(405, 'Demande refusée');
   const r = await vers(reste || '/', {method: req.method, body: req.method === 'POST' || req.method === 'PATCH' ? await req.text() : undefined});
   if (req.method === 'DELETE' && !reste && r.ok) await demander(env, 'famille_fin', {});

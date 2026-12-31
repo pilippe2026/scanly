@@ -13,7 +13,7 @@
 const t464 = s => (typeof T28 === 'function' ? T28(s) : s);
 
 /* ---------- 1. Demandes au serveur (appelé par gh, js/07_synchro.js) ---------- */
-const DIT464 = {410: 'Cette bibliothèque familiale n’existe plus en ligne. Vos livres restent sur cet appareil.', 403: 'Le code familial n’ouvre pas cette bibliothèque.',
+const DIT464 = {410: 'Cette bibliothèque familiale n’existe plus en ligne. Vos livres restent sur cet appareil.', 403: 'Le code de secours n’ouvre pas cette bibliothèque.',
   409: 'Plus de place en ligne pour votre bibliothèque. Vos livres restent sur cet appareil.', 413: 'Une photo est trop lourde pour être envoyée.'};
 async function nuage464(n, path, method = 'GET', body, signal, code) {
   if (!n) throw new Error(t464('Cet appareil n’est relié à aucune bibliothèque familiale.'));
@@ -25,8 +25,8 @@ async function nuage464(n, path, method = 'GET', body, signal, code) {
   if (typeof d.texte === 'string') { const s = d.texte; return {get content() { return b64utf8(s); }}; }   // la synchronisation attend le format de GitHub
   return d;
 }
-const joindre464 = async (n, path, method, code) => { const ab = new AbortController(), tm = setTimeout(() => ab.abort(), 20000);
-  try { return await nuage464(n, path, method, undefined, ab.signal, code); } catch (e) { if (e.status) throw e; throw new Error(t464('Le serveur de LibraID ne répond pas : vérifiez la connexion internet, puis réessayez.')); } finally { clearTimeout(tm); } };
+const joindre464 = async (n, path, method, code, body) => { const ab = new AbortController(), tm = setTimeout(() => ab.abort(), 20000);
+  try { return await nuage464(n, path, method, body, ab.signal, code); } catch (e) { if (e.status) throw e; throw new Error(t464('Le serveur de LibraID ne répond pas : vérifiez la connexion internet, puis réessayez.')); } finally { clearTimeout(tm); } };
 
 /* ---------- 2. Relier, quitter, supprimer ---------- */
 function interdit464() {
@@ -45,7 +45,7 @@ async function relier464(c, appareil, de) {
   closeModal(); toast(t464('Appareil relié à la bibliothèque familiale') + '. ' + t464('Récupération en cours…'), 6000); await syncNow();
 }
 async function quitter464() {
-  if (!await ask312(t464('Détacher cet appareil de la bibliothèque familiale ? Vos livres restent ici, mais ne seront plus synchronisés. Pour revenir, il faudra le code familial : vérifiez que vous l’avez noté.'), {ok: t464('Détacher')})) return;
+  if (!await ask312(t464('Détacher cet appareil de la bibliothèque familiale ? Vos livres restent ici, mais ne seront plus synchronisés. Pour revenir, il faudra un QR code ou le code de secours : vérifiez que vous l’avez noté.'), {ok: t464('Détacher')})) return;
   oublier464(); syncPill(); if ($('#syOwner')) openSettings(); toast(t464('Cet appareil n’est plus relié.'), 4000);
 }
 async function effacer464() {
@@ -60,32 +60,27 @@ async function effacer464() {
 /* ---------- 3. Écrans ---------- */
 const CODE464 = () => `<label class="l" for="ac464">${esc(t464('Votre code d’accès LibraID (SB-…)'))}</label><input class="fld" id="ac464" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="SB-XXXX-XXXX-XXXX-XXXX" data-no-i18n>`;
 function creer464() {
-  if (interdit464()) return; if (syncOn()) return voir462();
-  const c = nouveau462();
-  fen462('Créer la bibliothèque familiale', `<p>${esc(t464('Ce code relie les appareils de la famille et protège vos livres : tout est chiffré ici avant de partir. Même LibraID ne peut pas les lire.'))}</p>${code462(c)}
-    <p class="warn346">⚠︎ ${esc(t464('Notez-le sur papier ou dans un gestionnaire de mots de passe. LibraID ne peut pas le retrouver si vous le perdez avec tous vos appareils.'))}</p>
-    <label class="l" for="fin462">${esc(t462('Pour vérifier que vous l’avez noté, tapez les 5 derniers caractères'))}</label><input class="fld pin346" id="fin462" maxlength="7" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
-    <div id="acc464" ${IA.code() ? 'hidden' : ''}>${CODE464()}<p class="hint">${esc(t464('Il est demandé une seule fois, pour créer la bibliothèque. Les autres appareils n’en ont pas besoin.'))}</p></div>
-    <div class="btns"><button type="button" class="btn p" id="ok464">${esc(t464('Créer'))}</button></div>`);
+  if (interdit464()) return; if (syncOn()) return partager484();
+  const c = nouveau462();   // V4.84 : rien à noter ni à retaper avant de partager ; le code est montré ensuite (secours484)
+  fen462('Partager avec ma famille', `<p class="gr484">${esc(t464('Vos livres, photos, lectures et prêts seront les mêmes sur tous les appareils de la famille.'))}</p>
+    <p class="hint">${esc(t464('Ils sont copiés en ligne, chiffrés sur cet appareil : même LibraID ne peut pas les lire. Ni compte, ni adresse e-mail.'))}</p>
+    <div id="acc464" hidden>${CODE464()}<p class="hint">${esc(t464('Il est demandé une seule fois, pour créer la bibliothèque. Les autres appareils n’en ont pas besoin.'))}</p></div>
+    <div class="btns"><button type="button" class="btn p" id="ok464">${esc(t464('Continuer'))}</button><button type="button" class="btn s" data-close>${esc(t464('Annuler'))}</button></div>`);
   const go = async () => {
-    if (net462($('#fin462').value) !== c.slice(-5)) return dire462('Ces 5 caractères ne correspondent pas à la fin du code.');
     const champ = $('#acc464'), tape = lire400($('#ac464').value), acces = !champ.hidden && tape ? tape : IA.code(); if (!champ.hidden && $('#ac464').value.trim() && !tape) return dire462('Ce code est incomplet : il a 16 lettres et chiffres après « SB ».');
-    const ok = $('#ok464'); ok.disabled = true; dire462('Création, puis premier envoi. Gardez l’application ouverte…', true);
-    try { const n = await (await coffreDe462(c)).nuage(); await joindre464(n, '', 'POST', acces); poser464(c, n); if (tape && !IA.code()) localStorage.setItem('scanly_ia_relay_token', tape); }
+    const ok = $('#ok464'); ok.disabled = true; dire462('Envoi de vos livres… Gardez l’application ouverte.', true);
+    try { const n = await (await coffreDe462(c)).nuage(); await joindre464(n, '', 'POST', acces); poser464(c, n); localStorage.setItem(INV484.NOTE, '0'); if (tape && !IA.code()) localStorage.setItem('scanly_ia_relay_token', tape); }
     catch (e) { if (ok.isConnected) ok.disabled = false; if (e.status === 401 && champ.isConnected) champ.hidden = false; return $('#m462') ? dire462(e.message) : toast(e.message, 7000); }
     SY.dirty = true; await syncPush();
-    const mal = SY.err || SY.dirty;
-    fen462('Bibliothèque familiale créée', `<p class="ok346">✔ ${esc(t464(mal ? 'Elle est créée. Vos livres partiront dès que la connexion le permettra.' : 'C’est fait. Vos livres se synchronisent tout seuls à partir de maintenant.'))}</p>
-      <p>${esc(t464('Sur chaque autre appareil : ouvrez LibraID, touchez « Rejoindre une bibliothèque », puis lisez le QR code ou tapez le code familial.'))}</p>
-      <div class="btns"><button type="button" class="btn p" id="qr346">${I424('phone')} ${esc(t462('Ajouter un appareil (QR code)'))}</button><button type="button" class="btn s" data-close>${esc(t462('Terminé'))}</button></div>`);
+    if ($('#ok464') || !$('#modal.on')) inviter484(SY.err || SY.dirty ? 'Vos livres partiront dès que la connexion le permettra.' : 'Vos livres sont prêts à être partagés.');   // fenêtre fermée entre-temps : le QR code s'ouvre quand même
   };
   $('#ok464').onclick = go;
 }
 /* taper le code familial : nouvel appareil, ou code oublié par cet appareil (demander462) */
 function saisir464() {
   if (interdit464()) return;
-  fen462('Code familial', `<p>${esc(t464('Tapez le code familial. Il est affiché sur un appareil déjà relié : Paramètres › Sauvegarde et synchronisation › « Voir le code familial ».'))}</p>
-    <label class="l" for="in462">${esc(t462('Code familial (25 caractères)'))}</label><input class="fld in462" id="in462" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX">
+  fen462('Code de secours', `<p>${esc(t464('Tapez votre code de secours. Il est affiché sur un appareil déjà relié : Paramètres › Sauvegarde et synchronisation › « Voir le code de secours ».'))}</p>
+    <label class="l" for="in462">${esc(t462('Code de secours (25 caractères)'))}</label><input class="fld in462" id="in462" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX">
     <div class="btns"><button type="button" class="btn p" id="go462">${esc(t462('Ouvrir la bibliothèque'))}</button><button type="button" class="btn s" id="jn346">${esc(t462('Lire le QR code'))}</button></div>
     ${books.length ? `<p class="hint">${esc(t464('Les livres de cet appareil seront réunis avec ceux de la famille. Rien n’est effacé.'))}</p>` : ''}`);
   $('#in462').oninput = () => { dire462(''); };   // V4.82 : un ancien message ne reste pas sous un code corrigé
@@ -93,21 +88,21 @@ function saisir464() {
     const b = $('#go462'); b.disabled = true; dire462('Vérification…', true); try { await relier464(c); } catch (e) { if (b.isConnected) { b.disabled = false; dire462(e.message); } } };
   $('#go462').onclick = go; $('#in462').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
 }
-document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('[data-sync464],[data-creer464],[data-saisir464],[data-quitter464],[data-effacer464]'); if (!b) return; const d = b.dataset;
-  if (d.sync464 !== undefined) syncNow(); else if (d.creer464 !== undefined) creer464(); else if (d.saisir464 !== undefined) saisir464(); else if (d.quitter464 !== undefined) quitter464(); else effacer464(); });
+document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('[data-sync464],[data-saisir464],[data-quitter464],[data-effacer464]'); if (!b) return; const d = b.dataset;
+  if (d.sync464 !== undefined) syncNow(); else if (d.saisir464 !== undefined) saisir464(); else if (d.quitter464 !== undefined) quitter464(); else effacer464(); });
 /* Paramètres › Sauvegarde et synchronisation : remplace les champs GitHub (js/05_parametres.js). Champs cachés : lus par bindSyncSettings */
-const sync464 = () => `<p class="hint" style="margin-top:0">${esc(t464('Tous les appareils de la famille partagent les mêmes livres, photos, lectures et prêts. Ni compte ni adresse e-mail : un code familial suffit.'))}</p>
+const sync464 = () => `<p class="hint" style="margin-top:0">${esc(t464('Tous les appareils de la famille partagent les mêmes livres, photos, lectures et prêts. Ni compte ni adresse e-mail : un QR code suffit.'))}</p>
     <input type="hidden" id="syOwner"><input type="hidden" id="syRepo"><input type="hidden" id="syToken">`;
 function pane464(on) {
   const b = (k, t, c, i) => `<button type="button" class="btn ${c}" ${k}>${i ? I424(i) + ' ' : ''}${esc(t464(t))}</button>`;
-  return on ? `${b('id="qr346"', 'Ajouter un appareil (QR code)', 'g', 'phone')}${b('data-voir462', 'Voir le code familial', 's')}${b('data-sync464', 'Synchroniser maintenant', 's')}<span class="hint">✔ ${esc(t464('Chiffrée avec votre code familial : personne d’autre ne peut la lire, pas même LibraID.'))}</span>
+  return on ? `${localStorage.getItem(INV484.NOTE) === '0' ? `<p class="sec484">${esc(t464('Votre code de secours n’est pas encore noté.'))} ${b('data-secours484', 'Voir le code', 's')}</p>` : ''}${b('data-partager484', 'Partager avec ma famille', 'g', 'family')}${b('data-voir462', 'Voir le code de secours', 's')}${b('data-sync464', 'Synchroniser maintenant', 's')}<span class="hint">✔ ${esc(t464('Chiffrée avec votre code de secours : personne d’autre ne peut la lire, pas même LibraID.'))}</span>
       <details class="man362 fin464"><summary>${esc(t464('Détacher cet appareil ou supprimer la copie en ligne'))}</summary><div class="btns">${b('data-quitter464', 'Détacher cet appareil', 's')}${b('data-effacer464', 'Supprimer la copie en ligne', 'k')}</div></details>`
-    : `${b('data-creer464', 'Créer la bibliothèque familiale', 'g', 'family')}<span class="hint">${esc(t464('Sur le premier appareil de la famille, une seule fois.'))}</span>${b('id="jn346"', 'Rejoindre une bibliothèque (QR code)', 'p', 'cam')}${b('data-saisir464', 'Taper le code familial', 's')}<span class="hint">${esc(t464('Un autre appareil a déjà la bibliothèque ? Lisez son QR code ou tapez son code.'))}</span>`;
+    : `${b('data-partager484', 'Partager avec ma famille', 'g', 'family')}${b('id="jn346"', 'Rejoindre ma famille', 'p', 'cam')}<span class="hint">${esc(t464('« Partager » : votre bibliothèque est sur cet appareil. « Rejoindre » : elle est déjà sur un autre.'))}</span>`;
 }
 
 /* ---------- 4. Page « Confidentialité » (js/85_v325.js) ---------- */
-const sync464Priv = L => L('Si vous créez une bibliothèque familiale, vos livres, photos, lectures, prêts, contacts (nom, téléphone, e-mail) et profils des lecteurs, enfants compris, sont copiés sur le serveur de LibraID, hébergé par Cloudflare. Tout est chiffré sur l’appareil avant l’envoi, avec un code familial que LibraID ne reçoit jamais : nous ne pouvons rien lire. Le serveur voit seulement le nombre et la taille des fichiers, la date des envois et un numéro tiré au sort par appareil. Ni compte ni e-mail ne sont demandés. La création utilise votre code d’accès, mais le serveur ne note pas quelle bibliothèque il a créée. Toute personne qui a le code familial voit l’ensemble. Les clés et le code d’accès IA ne sont jamais copiés. Le QR code qui relie un appareil contient le code familial, chiffré et valable 10 minutes.',
-  'If you create a family library, your books, photos, reading, loans, contacts (name, phone, e-mail) and reader profiles, children included, are copied to the LibraID server, hosted by Cloudflare. Everything is encrypted on the device before it is sent, with a family code that LibraID never receives: we cannot read any of it. The server only sees the number and size of the files, the date of each upload and a random number per device. No account or e-mail is requested. Creating the library uses your access code, but the server does not record which library it created. Anyone who has the family code sees everything. Keys and the AI access code are never copied. The QR code that links a device contains the family code, encrypted and valid for 10 minutes.');
+const sync464Priv = L => L('Si vous créez une bibliothèque familiale, vos livres, photos, lectures, prêts, contacts (nom, téléphone, e-mail) et profils des lecteurs, enfants compris, sont copiés sur le serveur de LibraID, hébergé par Cloudflare. Tout est chiffré sur l’appareil avant l’envoi, avec un code de secours que LibraID ne reçoit jamais : nous ne pouvons rien lire. Le serveur voit seulement le nombre et la taille des fichiers, la date des envois et un numéro tiré au sort par appareil. Ni compte ni e-mail ne sont demandés. La création utilise votre code d’accès, mais le serveur ne note pas quelle bibliothèque il a créée. Toute personne qui a ce code voit l’ensemble. Les clés et le code d’accès IA ne sont jamais copiés. Quand vous invitez un appareil, ce code attend 10 minutes sur le serveur, chiffré avec une clé que seul le QR code contient.',
+  'If you create a family library, your books, photos, reading, loans, contacts (name, phone, e-mail) and reader profiles, children included, are copied to the LibraID server, hosted by Cloudflare. Everything is encrypted on the device before it is sent, with a recovery code that LibraID never receives: we cannot read any of it. The server only sees the number and size of the files, the date of each upload and a random number per device. No account or e-mail is requested. Creating the library uses your access code, but the server does not record which library it created. Anyone who has this code sees everything. Keys and the AI access code are never copied. When you invite a device, this code waits on the server for 10 minutes, encrypted with a key that only the QR code contains.');
 const droits464 = L => L('Copie en ligne : le bouton « Supprimer la copie en ligne », dans Paramètres › Sauvegarde et synchronisation, l’efface tout de suite pour toute la famille. Chaque appareil garde ses livres. Les anciennes versions servent à réunir les changements : elles sont effacées au fil des envois ; celle dont un appareil absent a besoin est gardée un an au plus. Les photos qui ne servent plus à aucun livre partent après 30 jours, puis avec ces versions.',
   'Online copy: the “Delete the online copy” button, in Settings › Backup and devices, erases it at once for the whole family. Each device keeps its books. Older versions are used to merge changes: they are erased as new uploads arrive; the one an absent device needs is kept for one year at most. Photos no longer used by any book leave after 30 days, then with those versions.');
 
@@ -117,10 +112,11 @@ if (VENTE379 && typeof aide51 === 'function') aide51(function (T) {
   for (const th of T) { th.topics = (th.topics || []).filter(p => !p.k362 && !p.k462 && !p.k346 && !p.k464);
     for (const p of th.topics) { p.steps = (p.steps || []).filter(s => !non.test(s.x || '')); if (non.test(p.s || '')) p.s = 'Sur tous vos appareils'; }
     th.topics = th.topics.filter(p => p.steps.length && !non.test(p.t || '')); }
-  const th = T.find(t => t.k === 'save' || t.id === 'save'); if (th) th.topics.unshift({k464: true, v: ['4.64', '4.82'], t: 'Partager la bibliothèque en famille', s: 'Un code familial, sans compte ni e-mail',
-    kw: 'famille synchronisation synchroniser appareil telephone tablette ordinateur partager code familial qr rejoindre creer chiffrement confidentialite supprimer copie en ligne detacher', steps: [
-      {x: 'Premier appareil : Paramètres › Sauvegarde et synchronisation › « Créer la bibliothèque familiale ». Notez le code de 25 caractères : il protège vos livres, et LibraID ne peut pas le retrouver.', prep, sel},
-      {x: 'Autres appareils : « Rejoindre une bibliothèque », puis lisez le QR code affiché par le premier appareil, ou tapez le code familial.', prep, sel},
+  const th = T.find(t => t.k === 'save' || t.id === 'save'); if (th) th.topics.unshift({k464: true, v: ['4.64', '4.82', '4.84'], t: 'Partager la bibliothèque en famille', s: 'Un QR code à viser, sans compte ni e-mail',
+    kw: 'famille secours invitation inviter synchronisation synchroniser appareil telephone tablette ordinateur partager code familial qr rejoindre creer chiffrement confidentialite supprimer copie en ligne detacher', steps: [
+      {x: 'Touchez « Partager avec ma famille » (menu Plus, ou Paramètres › Sauvegarde et synchronisation) : un QR code s’affiche.', prep, sel},
+      {x: 'Sur l’autre téléphone, visez ce QR code avec l’appareil photo, touchez le lien, puis « Rejoindre ». Si LibraID y est déjà, ouvrez-le et touchez « Rejoindre ma famille ». Le QR code sert pendant 10 minutes.', prep, sel},
+      {x: 'Notez le code de secours, montré ensuite : il rouvre la bibliothèque si vous perdez tous vos appareils. LibraID ne peut pas le retrouver.', prep, sel},
       {x: 'Ensuite, tout se synchronise tout seul. Si deux personnes changent des livres en même temps, les changements sont réunis.', sel: ['#hSync', '#hMenu']},
       {x: '« Détacher cet appareil » garde les livres ici et arrête la synchronisation. « Supprimer la copie en ligne » l’efface pour toute la famille ; chaque appareil garde ses livres.', prep, sel}]});
   return T;
