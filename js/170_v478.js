@@ -42,5 +42,5 @@ async function rends478(b) {
 /* ---------- Aide « ? » ---------- */
 if (typeof sujet51 === 'function') sujet51('add', {k478: true, v: ['4.78'], t: 'Une fiche enregistrée ne change plus toute seule', s: 'Titre, tome et couverture après « Identifier avec l’IA »',
   kw: 'enregistrer identifier ia couverture disparait tome change doublon partie confirme', steps: [
-    {x: 'Après « Identifier avec l’IA », touchez Enregistrer : le titre, la série, le tome et la couverture affichés sont ceux de la fiche. Aucune recherche automatique ne les change ensuite.'},
+    {x: 'Après « Identifier avec l’IA », touchez Enregistrer : le titre, la série, le tome et la couverture affichés sont ceux de la fiche. Aucune recherche automatique ne les change ensuite.', prep: () => fiche51('#bSave'), sel: ['#bSave', '#drawer']},
     {x: 'Deux parties d’une même histoire, « (1) » et « (2) » ou « I » et « II », sont deux livres différents : chacun a son ISBN et sa couverture.'}]});
