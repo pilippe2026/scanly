@@ -101,7 +101,7 @@ async function fabriquer(sortie = path.join(ROOT, 'dist'), reglages) {
     source: (f, c) => f !== 'js/01_base.js' ? c : c.replace(/^const EDITION400 = \{vente: false\};$/m, () => { n++; return `const EDITION400 = ${JSON.stringify(E)};`; })});
   if (n !== 1) throw new Error('ligne EDITION400 introuvable dans js/01_base.js');
   // le cache de l'application change aussi quand les réglages de vente changent
-  const sw = path.join(sortie, 'sw.js'), id = require('crypto').createHash('sha1').update(JSON.stringify(E) + fs.readFileSync(path.join(sortie, 'js', 'scanibook.js'))).digest('hex').slice(0, 8);
+  const sw = path.join(sortie, 'sw.js'), id = require('crypto').createHash('sha1').update(JSON.stringify(E) + fs.readFileSync(sw) + fs.readFileSync(path.join(sortie, 'js', 'scanibook.js'))).digest('hex').slice(0, 8);
   fs.writeFileSync(sw, fs.readFileSync(sw, 'utf8').replace(/const CACHE='([^']+)'/, `const CACHE='$1-${id}'`));
   return {sortie, E};
 }
