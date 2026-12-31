@@ -214,6 +214,8 @@ const J70 = (() => {
     f.style.bottom = ''; const b0 = parseFloat(getComputedStyle(f).bottom) || 20; f.style.pointerEvents = 'none';
     try { for (let k = 0, b = b0; k < 9; k++, b += 52) { f.style.bottom = b + 'px'; const r = f.getBoundingClientRect(); if (r.top < 60) break;
         const pts = []; for (const fx of [.04, .27, .5, .73, .96]) for (const fy of [.1, .5, .9]) pts.push([r.left + r.width * fx, r.top + r.height * fy]); // V3.34 : 15 points
+        const t = $('#toast'), m = t && t.classList.contains('on') ? t.getBoundingClientRect() : null;   // V4.71 : ne couvre pas non plus le message affiché
+        if (m && r.left < m.right && r.right > m.left && r.top < m.bottom && r.bottom > m.top) continue;
         if (!pts.some(([x, y]) => { const el = document.elementFromPoint(x, y); return el && el.closest(HIT); })) return; }
       f.style.bottom = ''; } finally { f.style.pointerEvents = ''; }
   }

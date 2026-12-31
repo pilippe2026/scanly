@@ -820,7 +820,7 @@ function renderSeries() {
   const totalMiss = S.reduce((a, s) => a + s.miss.filter(v => !s.wish.has(v)).length, 0);
   el.innerHTML = bar333 + `<div class="stats"><div class="stat"><b>${S.length}</b><span>séries</span></div><div class="stat"><b>${S.filter(complete378).length}</b><span>complètes</span></div><div class="stat g"><b>${S.reduce((a, s) => a + s.miss.length, 0)}</b><span>tomes manquants</span></div><div class="stat"><b>${books.filter(b => b.wish).length}</b><span>souhaits</span></div>
     <div style="display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap"><button class="btn s" id="srAI">Nombre de tomes parus (IA)</button><button class="btn s" type="button" data-shop366>En librairie</button><button class="btn g" id="srAllWish" ${totalMiss ? '' : 'disabled'}>Tous les manquants → souhaits (${totalMiss})</button></div></div>
-    <p class="hint" style="margin-top:-6px">Clic sur un tome manquant (gris) : ajout à la liste de souhaits. Il apparaît alors en « livre fantôme » à sa place sur l'étagère.</p>${S.some(s => !s.meta.total) ? `<p class="hint" id="inc378" style="margin-top:-6px">${esc(T28('Une série est dite complète quand son nombre de tomes parus est connu : touchez « ✎ Indiquer » sous son nom.'))}</p>` : ''}
+    <p class="hint" style="margin-top:-6px">Clic sur un tome manquant (gris) : ajout à la liste de souhaits. Il apparaît alors en « livre fantôme » à sa place sur l'étagère. Touchez un souhait (doré) pour le retirer.</p>${S.some(s => !s.meta.total) ? `<p class="hint" id="inc378" style="margin-top:-6px">${esc(T28('Une série est dite complète quand son nombre de tomes parus est connu : touchez « ✎ Indiquer » sous son nom.'))}</p>` : ''}
     <div class="sgrid">${S.map(s => { const pct = Math.round(s.own.size / s.max * 100);
       return `<div class="scard"><div class="sh"><div><b>${esc(s.name)}</b><div class="hint">${esc(s.author)} · ${s.meta.total ? `${s.meta.total} tomes parus${s.meta.status ? ' · ' + esc(s.meta.status) : ''}${s.meta.m378 ? ` <button type="button" class="lnk tot378" data-tot378="${esc(s.key)}" aria-label="${esc(T28('Modifier le nombre de tomes parus'))}">✎</button>` : ' <i>(IA)</i>'}` : `<span>nombre de tomes parus inconnu</span> <button type="button" class="lnk tot378" data-tot378="${esc(s.key)}">${esc(T28('✎ Indiquer'))}</button>`}</div></div><span class="pc">${s.meta.total ? `${s.own.size}/${s.max}` : `${s.own.size} tome${s.own.size > 1 ? 's' : ''}`}</span></div>
         ${s.meta.total ? `<div class="pbar"><i style="width:${pct}%"></i></div>` : ''}
@@ -838,7 +838,8 @@ async function addWish(key, v, batch = false) {
     color: ref.color, thickness: ref.thickness, height: ref.height, hU: ref.hU, wU: ref.wU, caseId: ref.caseId || null, row: ref.row || 1, position: (ref.position || 0) + (lower ? .5 : -.5)});
   books.push(b); renumber(b.caseId, b.row);
   await DB.putMany('books', books.filter(x => x.caseId === b.caseId && (x.row || 1) === b.row));
-  if (!batch) { if (!CAM.ghost) { CAM.ghost = true; localStorage.setItem('scanly_ghost', '1'); } renderAll(); toast(`Tome ${v} ajouté à votre liste de souhaits`); }
+  pushUndo(batch ? 'Souhaits ajoutés' : 'Souhait ajouté');   // V4.71 : la pastille ↶ disait « 4 livres » (les voisins renumérotés)
+  if (!batch) { if (!CAM.ghost) { CAM.ghost = true; localStorage.setItem('scanly_ghost', '1'); } renderAll(); toast(`Tome ${v} ajouté à vos souhaits. Touchez-le de nouveau pour le retirer.`, 4000); }
 }
 async function seriesAI() {
   const S = seriesGroups(); if (!S.length) return; const btn = $('#srAI'); btn.innerHTML = '<span class="spin"></span> Interrogation de l\'IA…';
@@ -849,7 +850,7 @@ async function seriesAI() {
   } catch (e) { toast(e.message, 4000); btn.textContent = 'Nombre de tomes parus (IA)'; }
 }
 $('#v-series').onclick = async e => {
-  const o = e.target.closest('[data-open]'); if (o) return openBook(o.dataset.open);
+  const o = e.target.closest('[data-open]'); if (o) return o.classList.contains('wish') ? souhait471(o.dataset.open) : openBook(o.dataset.open);   // V4.71 : retirer le souhait, ou voir sa fiche
   const w = e.target.closest('[data-addwish]'); if (w) { const i = w.dataset.addwish.lastIndexOf('|'); return addWish(w.dataset.addwish.slice(0, i), +w.dataset.addwish.slice(i + 1)); }
   if (e.target.closest('[data-freset333]')) return $('#fReset').click();
   if (e.target.closest('#srAI')) return seriesAI();
