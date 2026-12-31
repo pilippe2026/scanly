@@ -7,7 +7,7 @@
    Ce fichier ne contient que l'aide.
    ===================================================================== */
 'use strict';
-if (typeof sujet51 === 'function' && !VENTE379) {
+if (typeof sujet51 === 'function' && !VENTEIA488) {
   const prep = id => async () => { openSettings(); if (typeof H51 !== 'undefined') H51.modal = true; await new Promise(r => setTimeout(r, 300));
     const d = document.querySelector(id)?.closest('details'); if (d) d.open = true; document.querySelector(id)?.scrollIntoView({block: 'center'}); await new Promise(r => setTimeout(r, 200)); };
   sujet51('set', {k414: true, v: ['4.14'], t: 'L’IA ne répond pas ?', s: 'Âge du lecteur, clé Gemini',

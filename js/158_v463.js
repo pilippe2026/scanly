@@ -12,7 +12,7 @@ const t463 = s => (typeof T28 === 'function' ? T28(s) : s);
 
 /* ---------- 1. Accord pour l'IA ---------- */
 const AC463 = {p: null, ouvrir: null};
-const chez463 = () => VENTE379 ? t463('Claude, d’Anthropic (États-Unis), par le serveur de LibraID')
+const chez463 = () => VENTEIA488 ? t463('Claude, d’Anthropic (États-Unis), par le serveur de LibraID')
   : (IA.provider() === 'claude' ? t463('Claude, d’Anthropic (États-Unis)') : t463('Gemini, de Google (États-Unis)')) + (IA.relay() ? ' ' + t463('par votre serveur relais') : '');
 function noter463(ok, prov = IA.provider()) { const A = IA.accords(); A[prov] = ok ? new Date().toISOString().slice(0, 10) : 'non'; try { localStorage.setItem('scanly_accord463', JSON.stringify(A)); } catch (e) {} }
 function fenetre463() {

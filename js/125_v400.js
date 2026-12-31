@@ -93,13 +93,13 @@ const contact400 = L => { const c = String(EDITION400.contact || ''), mail = /^[
 
 /* ---------- 3. Aide de l'édition vendue ---------- */
 if (VENTE379 && typeof aide51 === 'function') aide51(function (T) {
-  const non = /Gemini|Google Books|console\.cloud|Amazon|Leclerc|Fournisseur d’IA|serveur relais|Plafonds? :/i, ia = async () => { if (typeof settings51 === 'function') await settings51('#ia400'); };
+  const non = VENTEIA488 ? /Gemini|Google Books|console\.cloud|Amazon|Leclerc|Fournisseur d’IA|serveur relais|Plafonds? :/i : /Google Books|console\.cloud|Amazon|Leclerc/i, ia = async () => { if (typeof settings51 === 'function') await settings51('#ia400'); };
   for (const th of T) { th.topics = (th.topics || []).filter(p => !p.k379);
-    for (const p of th.topics) if (p.k328) { p.t = 'Code d’accès à l’IA'; p.s = 'Activer la reconnaissance et l’assistant'; p.kw = 'code acces ia intelligence artificielle claude activer forfait';
+    for (const p of th.topics) if (p.k328 && VENTEIA488) { p.t = 'Code d’accès à l’IA'; p.s = 'Activer la reconnaissance et l’assistant'; p.kw = 'code acces ia intelligence artificielle claude activer forfait';
         p.steps = [{x: 'Paramètres › Intelligence artificielle : saisissez le code reçu avec LibraID, puis « Activer l’IA ». Le même code sert sur tous vos appareils. Les 18 ans et plus seulement.', prep: ia, sel: ['#ia400', '#mbox']},
           {x: 'Le forfait IA est mensuel : la barre montre la part déjà utilisée. Une fois épuisé, l’IA revient le mois suivant ; tout le reste de l’application continue de fonctionner.', prep: ia, sel: ['#ia400', '#mbox']},
           {x: 'S’abonner, relire les conditions, résilier à tout moment ou se rétracter dans les 14 jours : Paramètres › Confidentialité et sécurité › « Achat et droits du client ». Gardez le numéro de commande, il est sur la facture.', prep: async () => { if (typeof settings51 === 'function') await settings51('.droits410'); }, sel: ['.droits410', '#mbox']}]; }
       else p.steps = (p.steps || []).filter(s => !non.test(s.x || ''));
-    th.topics = th.topics.filter(p => p.steps.length && !p.k328c); }
+    th.topics = th.topics.filter(p => p.steps.length && !(p.k328c && VENTEIA488)); }
   return T;
 });
