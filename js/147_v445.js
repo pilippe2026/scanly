@@ -186,7 +186,7 @@ document.addEventListener('change', e => {
 
 /* ---------- 4. Style, aide, visite ---------- */
 { const s = document.createElement('style'); s.id = 'css445'; s.textContent = `
-#camBar #bMontrer445{background:var(--gold);color:var(--navy);font-weight:700;margin-left:4px}#camBar #bMontrer445:hover{background:#e0bf90;color:var(--navy)}
+#camBar #bMontrer445{background:var(--gold);color:#0B1F44;font-weight:700;margin-left:4px}#camBar #bMontrer445:hover{background:#e0bf90;color:var(--navy)}
 #bMontrer445 .ico{width:18px;height:18px}#bMontrer445 .c445{display:none}
 @media (max-width:900px) and (min-height:501px){#camBar #bMontrer445{flex-direction:column;justify-content:center;gap:1px;min-width:54px;padding:3px 6px!important}#bMontrer445 .ico{width:20px;height:20px}#bMontrer445 .l445{display:none}#bMontrer445 .c445{display:block;font:700 .625rem/1.1 var(--fB)}}
 @media (max-width:480px) and (min-height:501px){#camBar{gap:1px;padding:3px 4px}#camBar>.sep,#camBar #bRedo + .sep{display:none!important}#camBar #bUndo,#camBar #bRedo,#camBar .ddt,#zoomLbl,#camBar #bMontrer445{min-width:44px;padding:3px 4px!important}#camBar #bMontrer445{padding:3px 7px!important}}

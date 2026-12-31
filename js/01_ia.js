@@ -368,6 +368,12 @@ IA.parle = async function (task, req) {
 };
 const user460 = t => !IA.isBg(t);
 IA.presse = 0;   // lectures demandées par l'utilisateur en cours : le fond attend (même quota par minute)
+/* V4.79 : durée de chaque sorte de demande, en ms : [totale, un essai]. Vaut pour toute demande qui ne fixe pas la sienne (req.limit, req.vite). Avant, une
+   demande sans limite pouvait refaire 4 essais par modèle, plusieurs minutes, et un corps de réponse interrompu en route n'était jamais abandonné. */
+const DUREE479 = {test: [30000, 30000], codebarre: [40000, 25000], 'photo.livre': [60000, 40000], 'couv.lue': [45000, 30000], 'isbn.ia': [60000, 40000], traduction: [45000, 30000], resume: [60000, 40000],
+  etagere: [180000, 150000], import: [180000, 180000], enrichir: [150000, 90000], autre: [90000, 60000]};
+/* l'appel lui-même est borné : fetchT ne surveille que l'arrivée des en-têtes, pas la lecture de la réponse */
+function borne479(p, ms) { let t; return Promise.race([p, new Promise(ok => { t = setTimeout(() => ok({retry: true, err: 'L\'IA met trop de temps à répondre'}), ms); })]).finally(() => clearTimeout(t)); }
 IA.run = async function (task, req) {
   if (!req.garde) await IA.gate(task);
   for (let i = 0; i < 100 && IA.presse > 0 && IA.isBg(task); i++) await sleep(250);
@@ -387,15 +393,16 @@ IA.run = async function (task, req) {
   const vite = !!req.vite, tour = chain.length; if (vite) chain = [...chain, ...chain];   // V4.49 : un modèle saturé n'est pas redemandé 4 fois, on passe au suivant ; deux tours au plus
   let pause = 0;
   let last = '', quota = 0, autre = 0;
-  const end = req.limit ? Date.now() + req.limit : Infinity, slow = () => new Error(last || T28('L\'IA met trop de temps à répondre'));   // V3.71 : durée totale, essais et pauses compris
+  const D = DUREE479[task] || DUREE479.autre, duree = req.limit || D[0], tour1 = req.limit ? req.timeout || 150000 : Math.min(req.timeout || 150000, D[1]);   // V4.79 : aucune demande sans durée totale
+  const end = Date.now() + duree, slow = () => new Error(last || T28('L\'IA met trop de temps à répondre'));   // V3.71 : durée totale, essais et pauses compris
   for (let mi = 0; mi < chain.length; mi++) {
     const model = chain[mi]; if ((vite && mi >= tour && dead328(model)) || (mi && vide(model))) continue;
     if (vite && mi === tour) { if (Date.now() + pause >= end) throw slow(); await sleep(Math.max(1000, pause)); }
     for (let a = 0; a < 4; a++) {
       if (Date.now() >= end - 500 || (req.mort && req.mort())) throw slow();   // mort : l'autre modèle a déjà répondu
-      if (req.limit) R.timeout = Math.min(req.timeout || 150000, end - Date.now());   // même objet R : l'appel y note l'outil web refusé (R.tools)
+      R.timeout = Math.min(tour1, end - Date.now());   // même objet R : l'appel y note l'outil web refusé (R.tools)
       const tr = {m: model, t: Date.now(), task}; if (user460(task)) { IA.trace.push(tr); if (IA.trace.length > 30) IA.trace.shift(); }
-      const res = await call(model, R, task); tr.ms = Date.now() - tr.t; tr.s = res.txt ? 'ok' : res.err || (res.again ? 'réglage refusé' : 'vide');
+      const res = await borne479(call(model, R, task), R.timeout + 1000); tr.ms = Date.now() - tr.t; tr.s = res.txt ? 'ok' : res.err || (res.again ? 'réglage refusé' : 'vide');
       if (res.again) { a--; continue; }
       if (res.epuise) quota++; else if (!res.txt) autre++;
       if (res.retry) { last = res.err; if (req.lent) req.lent(); if (vite) break; continue; }

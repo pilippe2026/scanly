@@ -1,0 +1,7 @@
+LibraID V4.79 – La même lecture des tranches partout, des attentes limitées
+
+- « Séparer en plusieurs livres », l'ajout d'un livre oublié et le remplacement d'une tranche lisent les titres comme « Identifier avec l'IA » : photo d'origine et livres voisins compris.
+- Une lecture incertaine n'est plus enregistrée comme sûre : LibraID relit le livre seul et, si le doute reste, le place dans « À vérifier » avec une proposition.
+- Remplacer une tranche : si le titre change, l'ISBN et la couverture sont cherchés de nouveau ; « Annuler » rétablit toute la fiche.
+- Chaque demande à l'IA a une durée maximale : import d'une liste, photo d'un livre, ISBN, couverture, séparation.
+- Import d'une liste : si une partie n'a pas pu être lue, LibraID le dit au lieu de l'ignorer.
