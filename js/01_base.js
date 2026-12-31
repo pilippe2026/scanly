@@ -48,6 +48,8 @@ const VENTE379 = EDITION400.vente === true;
 function src379() { try { return VENTE379 || localStorage.getItem('scanly_sources379') === '1'; } catch (e) { return VENTE379; } }
 const HOTES379 = ['covers.openlibrary.org', 'openlibrary.org', 'archive.org', 'bnf.fr', 'wikimedia.org', 'loc.gov', 'dnb.de', 'europeana.eu'];
 const srcOk379 = u => !src379() || libre379(u);
+/* V4.87 : couverture à une adresse que ce mode n'affiche pas (Google Books, site marchand ; bibliothèque venue de la bêta) : on voit la couverture dessinée */
+const bloquee487 = b => !refOf360(b, 'cover') && !srcOk379(b.cover);
 function libre379(u) { if (!/^https?:/i.test(String(u || ''))) return true;
   try { const h = new URL(u).hostname; return h === location.hostname || HOTES379.some(x => h === x || h.endsWith('.' + x)); } catch (e) { return false; } }
 /* V3.79 : couvertures dessinées dans tout ce qui est partagé, sauf si l'utilisateur demande les vraies */
