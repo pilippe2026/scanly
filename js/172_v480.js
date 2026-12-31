@@ -49,4 +49,4 @@ if (typeof sujet51 === 'function') sujet51('add', {k480: true, v: ['4.80'], t: '
   kw: 'doublon double deja present exemplaire import liste code-barres isbn photo', steps: [
     {x: 'Avant chaque ajout, LibraID cherche si vous avez déjà le livre : par l’ISBN, par le titre et l’auteur, ou par la série et le tome. Il le reconnaît même si l’ISBN manque d’un côté.'},
     {x: 'Dans une liste importée, les livres que vous avez déjà sont décochés. Vous pouvez les cocher pour ajouter un deuxième exemplaire.'},
-    {x: 'Avec le code-barres, l’ISBN, la recherche ou la saisie à la main, LibraID indique où se trouve votre exemplaire et pose la question avant d’en ajouter un autre.'}]});
+    {x: 'Avec le code-barres, l’ISBN, la recherche ou la saisie à la main, LibraID indique où se trouve l’exemplaire déjà présent et demande confirmation avant d’en ajouter un autre.'}]});
