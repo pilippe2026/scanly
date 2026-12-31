@@ -303,7 +303,7 @@ $('#v-dash').addEventListener('click', async e => {
   const rm = e.target.closest('[data-remind27]'); if (rm) return openLoanRemind27(books.find(b => b.id === rm.dataset.remind27));
   if (e.target.closest('#notif27')) return askNotif27();
   const t = e.target.closest('[data-taglist27]'); if (t) { Object.assign(F, {tag27: t.dataset.taglist27}); setView('cat'); return renderAll(); }
-  const rw = e.target.closest('[data-relwish27]'); if (rw) { const r = releases27().find(x => x.key === rw.dataset.relwish27); if (r) { for (let v = r.from + 1; v <= r.to; v++) await addWish(r.key, v, true); seenRelease27(r.key); renderAll(); toast('Ajouté(s) à votre liste de souhaits'); } return; }
+  const rw = e.target.closest('[data-relwish27]'); if (rw) { const r = releases27().find(x => x.key === rw.dataset.relwish27); if (r) { for (let v = r.from + 1; v <= r.to; v++) if (!(SMETA[r.key]?.non || []).includes(v)) await addWish(r.key, v, true); seenRelease27(r.key); renderAll(); toast('Ajouté(s) à votre liste de souhaits'); } return; }
   const rs = e.target.closest('[data-relseen27]'); if (rs) { seenRelease27(rs.dataset.relseen27); return renderDash(); }
 });
 
@@ -335,14 +335,13 @@ function releases27() { try { return JSON.parse(localStorage.getItem('scanly_rel
 function seenRelease27(key) { localStorage.setItem('scanly_releases27', JSON.stringify(releases27().map(r => r.key === key ? {...r, seen: true} : r))); }
 async function checkReleases27(force = false) {
   if (!cfg.key || localStorage.getItem('scanly_release_auto27') === '0' && !force) return 0; if (!force) await pret461();   // V4.61
-  const last = +localStorage.getItem('scanly_release_last27') || 0; if (!force && Date.now() - last < 7 * 864e5) return 0;
-  const S = seriesGroups().filter(s => s.items.some(b => !b.wish) && s.meta.status !== 'terminée').slice(0, 80); if (!S.length) return 0;
+  const last = +localStorage.getItem('scanly_release_last27') || 0; const G = seriesGroups(), neuf = s => !s.meta.nat && !s.meta.natU;   // V4.89 : jamais classée (vraie série ou collection ?) : dès le lendemain
+  if (!force && Date.now() - last < (G.some(neuf) ? 1 : 7) * 864e5) return 0;
+  const S = G.filter(s => s.items.some(b => !b.wish) && (s.meta.status !== 'terminée' || neuf(s))).slice(0, 80); if (!S.length) return 0;
   localStorage.setItem('scanly_release_last27', String(Date.now()));
   const out = await seriesTotals328(S, 'tomes.auto');   // V3.28 : même consigne que l'onglet Séries, réponses gardées 7 jours
-  const R = releases27(); let n = 0;
-  (Array.isArray(out) ? out : out.series || []).forEach(o => { const s = S[o.i], t = parseInt(o.total); if (!s || !t) return; const known = s.meta.total || s.max;
-    if (t > known && t - known <= 5) { const i = R.findIndex(r => r.key === s.key); const rec = {key: s.key, name: s.name, from: known, to: t, at: today(), seen: false}; if (i >= 0) R[i] = {...rec, from: Math.min(R[i].seen ? known : R[i].from, known)}; else R.push(rec); n++; }
-    SMETA[s.key] = {...(SMETA[s.key] || {}), total: Math.max(t, s.meta.total || 0), status: o.statut || s.meta.status || ''}; });
+  const P = (Array.isArray(out) ? out : out.series || []).map(o => [S[o.i], S[o.i] && apprendre489(S[o.i], o)]), R = releases27(); let n = 0;
+  P.forEach(([s, p]) => { if (p) { const known = p.de, t = p.a, i = R.findIndex(r => r.key === s.key); const rec = {key: s.key, name: s.name, from: known, to: t, at: today(), seen: false}; if (i >= 0) R[i] = {...rec, from: Math.min(R[i].seen ? known : R[i].from, known)}; else R.push(rec); n++; } });
   localStorage.setItem('scanly_series', JSON.stringify(SMETA)); localStorage.setItem('scanly_releases27', JSON.stringify(R.slice(-60))); noter461();
   if (n) { tip326(`${n} série(s) avec un nouveau tome – voir le Tableau de bord`, 7000); notify27('Nouveaux tomes', `${n} de vos séries ont un nouveau tome (estimation IA)`, 'releases'); }
   return n;

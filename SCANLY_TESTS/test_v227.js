@@ -73,7 +73,7 @@ const GB={'9782070612758':{title:'Le Petit Prince',authors:['Antoine de Saint-Ex
  const ws=await page.evaluate(()=>({t:wishText27(),h:wishPage27()}));check(/Souhait <b>gras<\/b>/.test(ws.t)&&/Fondation/.test(ws.t)&&/12 €/.test(ws.t),'texte de la liste (titres, prix cible)');
  check(/Souhait &lt;b&gt;gras&lt;\/b&gt;/.test(ws.h)&&!/<b>gras<\/b>/.test(ws.h)&&!/Salon/.test(ws.h),'page web : texte échappé, sans emplacement des livres');
  console.log(' 7. Alertes de parution (IA simulée)');
- const rel=await page.evaluate(async()=>{localStorage.setItem('scanly_key','test');SMETA[norm('Astro')]={total:3,status:'en cours'};gemini=async()=>[{i:0,total:5,statut:'en cours'}];const n=await checkReleases27(true);renderDash();return {n,r:releases27()};});
+ const rel=await page.evaluate(async()=>{localStorage.setItem('scanly_key','test');SMETA[norm('Astro')]={total:3,status:'en cours'};gemini=async()=>[{i:0,nature:'serie',total:5,dernier:'Tome 5',statut:'en cours'}];const n=await checkReleases27(true);renderDash();return {n,r:releases27()};});
  check(rel.n===1&&rel.r[0].from===3&&rel.r[0].to===5,'nouveaux tomes 4 et 5 détectés',JSON.stringify(rel.r));
  await page.evaluate(()=>setView('dash'));await page.evaluate(()=>document.querySelector('[data-relwish27]').click());await page.waitForTimeout(600);
  const w=await page.evaluate(()=>books.filter(b=>b.wish&&b.series==='Astro').map(b=>b.volume).sort());check(JSON.stringify(w)==='[4,5]','tomes 4 et 5 ajoutés aux souhaits',JSON.stringify(w));
