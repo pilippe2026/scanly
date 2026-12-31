@@ -69,5 +69,5 @@ async function candidats479(parts, anchor, result, context) {
 if (typeof sujet51 === 'function') sujet51('add', {k479: true, v: ['4.79'], t: 'Tranches séparées, ajoutées ou remplacées', s: 'La même lecture que « Identifier avec l’IA »',
   kw: 'separer ajouter livre oublie remplacer tranche lecture ia doute verifier attente duree import liste', steps: [
     {x: '« Séparer en plusieurs livres », l’ajout d’un livre oublié et le remplacement d’une tranche lisent maintenant les titres comme « Identifier avec l’IA » : sur la photo d’origine, avec l’aide des livres voisins.'},
-    {x: 'Une lecture incertaine n’est plus enregistrée comme sûre : le livre est relu en arrière-plan et, si le doute reste, vous le trouvez dans « À vérifier » avec une proposition.'},
+    {x: 'Une lecture incertaine n’est plus enregistrée comme sûre : le livre est relu en arrière-plan et, si le doute reste, vous le trouvez dans « À vérifier » avec une proposition.', prep: () => view51('review'), sel: ['#v-review .rv72-chips', '#v-review']},
     {x: 'Chaque demande à l’IA a une durée maximale. Si l’IA ne répond pas à temps, LibraID vous le dit et garde ce qui est déjà lu.'}]});
