@@ -19,7 +19,7 @@ const cles480 = (o, f = forme480(o)) => [isbnKey52(o), o.title && 't:' + tN83(o.
 function meme480(a, b) {
   if (sameEdition18(a, b)) return true;
   const ka = isbnKey52(a), kb = isbnKey52(b), nomme = a.title && b.title && !a.unknown && !b.unknown;
-  if (ka && ka === kb && !(nomme && oppose476(a, b))) return true;
+  if (ka && ka === kb && (!(nomme && oppose476(a, b)) || a.par476 === 'isbn' && autorite476(b) === 'isbn')) return true;   // code-barres : l'ISBN décide, sauf face à un livre lu sur sa tranche
   if (!nomme) return false;
   if (keyOf(a) === keyOf(b) && !autre470(a, b)) return true;
   const A = forme480(a), B = forme480(b); if (!auteurs480(a.author, b.author) || cycle470(a.series + ' ' + a.title) !== cycle470(b.series + ' ' + b.title)) return false;

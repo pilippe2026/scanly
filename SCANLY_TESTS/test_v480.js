@@ -9,7 +9,8 @@ const {start,check,failures}=require('./harness');const APP=process.argv[2];
   sansIsbn:d({title:'Dune',author:'Frank Herbert'}),autreEcriture:d({title:'Dune',author:'Herbert, Frank'}),avecIsbn:d({title:'Le cycle de l’air I',series:'Okko',volume:7,author:'Hub',isbn:'9782756001234'}),
   i10:d({isbn:'9782070360024'}),tomeTitre:d({title:'One Piece',series:'One Piece',volume:5,author:'Oda'}),auteurs:d({title:'Astérix le Gaulois',author:'Goscinny'}),isbnSeul:d({isbn:'978-2-266-32048-1'}),
   non_tome6:d({title:'One Piece',series:'One Piece',volume:6,author:'Oda'}),non_auteur:d({title:'Dune',author:'Jean Martin'}),non_serie:d({title:'One Piece',author:'Eiichiro Oda'}),non_souhait:d({title:'Souhait',author:'Y'}),non_emprunt:d({title:'Emprunté',author:'X'}),
-  non_partie:d({title:'Le Waltras (2)',author:'Z'}),non_okko8:d({title:'Le cycle de l’air II',series:'Okko',volume:8,author:'Hub'}),non_vide:d({})};});
+  non_partie:d({title:'Le Waltras (2)',author:'Z'}),non_okko8:d({title:'Le cycle de l’air II',series:'Okko',volume:8,author:'Hub'}),non_vide:d({}),codeBarres:d({title:'Tout autre chose',author:'Jean Martin',isbn:'9782266320481',par476:'isbn'}),non_isbnListe:d({title:'Autre livre',author:'Jean Martin',isbn:'9782266320481'}),
+  non_tranche:(()=>{const x=books.find(b=>b.title==='Dune');x.importId='i';const r=d({title:'Tout autre chose',author:'Jean Martin',isbn:'9782266320481',par476:'isbn'});delete x.importId;return r;})()};});
  for(const [k,v] of Object.entries(cas))check(k.startsWith('non_')?!v:!!v,(k.startsWith('non_')?'pas un doublon : ':'reconnu : ')+k,v);
  /* liste */
  const li=await page.evaluate(()=>{openListImport33();showList33([{title:'Dune',author:'Frank Herbert'},{title:'Le cycle de l’air I',series:'Okko',volume:7,author:'Hub',isbn:'9782756001234'},{title:'Neuf',author:'N'},{title:'Neuf',author:'N',isbn:'9782070360017'},{title:'Souhait',author:'Y'}],[],'Liste',0);return $$('#li33Prev [data-li33]').map(c=>c.checked);});
