@@ -61,6 +61,7 @@ async function askPersist25(force = false) {
 const mo25 = n => n >= 1e9 ? (n / 1e9).toLocaleString('fr-FR', {maximumFractionDigits: 1}) + ' Go' : Math.max(1, Math.round(n / 1e6)) + ' Mo';
 async function renderStore25() {
   const el = $('#pStore25'); if (!el) return; const st = navigator.storage;
+  if (natif463()) { el.textContent = T28('Vos livres restent dans l’application. La supprimer du téléphone les efface : gardez une sauvegarde récente, ou partagez la bibliothèque en famille.'); return; }   // V4.83
   if (!st?.persist) { el.innerHTML = 'Stockage : ce navigateur ne permet pas de le protéger. Enregistrez des sauvegardes régulièrement.'; return; }
   if (STORE25.persisted == null) await askPersist25();
   let used = ''; try { const e = await st.estimate(); if (e?.usage != null) used = `<span> · Espace utilisé : ${mo25(e.usage)}${e.quota ? ' sur ' + mo25(e.quota) + ' disponibles' : ''}</span>`; } catch (e) {}
@@ -142,11 +143,11 @@ function openSettings() {
     ${VENTE379 ? '' : `<div class="btns"><button class="btn s" id="syTest">Tester</button><button class="btn g" id="syPush">⬆︎ Envoyer cette bibliothèque</button><button class="btn p" id="syPull">⬇︎ Récupérer depuis GitHub</button><button class="btn s" id="syOff">Déconnecter</button></div>`}
     <p class="hint" id="syInfo"></p><p class="hint" id="syMsg"></p>
     <div class="step" style="margin-top:22px">Sauvegarde et exports</div>
-    <p class="hint">Les données sont stockées dans ce navigateur. Vous choisissez à chaque fois où enregistrer, dans l'explorateur Windows (PC, clé USB, OneDrive…). Dernière sauvegarde : <b>${last ? new Date(last).toLocaleString('fr-FR') : 'jamais'}</b></p>
+    <p class="hint">${natif463() ? 'Vos livres sont gardés dans l’application. Vous choisissez à chaque fois où ranger la sauvegarde : Fichiers, iCloud Drive, e-mail…' : `Les données sont stockées dans ce navigateur. Vous choisissez à chaque fois où enregistrer, dans l'explorateur Windows (PC, clé USB, OneDrive…).`} Dernière sauvegarde : <b>${last ? new Date(last).toLocaleString('fr-FR') : 'jamais'}</b></p>
     <p class="hint" id="pStore25"><span class="spin"></span></p>
     <div class="btns"><button class="btn g" id="pExp">Enregistrer une sauvegarde… (Ctrl+S)</button><button class="btn s" id="pImp">Ouvrir une sauvegarde…</button></div>
     <div class="btns"><button class="btn s" id="pCsv">Exporter pour Excel (CSV)…</button><button class="btn s" id="pImg">Montrer mon étagère…</button><button class="btn s" id="pPdf">Inventaire PDF (assurance)…</button></div>
-    <p class="hint">iPhone : le fichier de sauvegarde est compatible avec BiblioScan, dans les deux sens.</p>
+    ${VENTE379 ? '' : '<p class="hint">iPhone : le fichier de sauvegarde est compatible avec BiblioScan, dans les deux sens.</p>'}
     <div class="step" style="margin-top:22px">Corbeille</div><div id="pTrash"><p class="hint"><span class="spin"></span></p></div>
     <div class="btns"><button class="btn s" id="pStraight" title="Re-détourage précis et redressement vertical de toutes les tranches photographiées">Redresser toutes les tranches photo</button><button class="btn s" id="pSize363" title="Remet à la même hauteur les livres d’un même format, même pris sur des photos différentes">Harmoniser les tailles</button><button class="btn s" id="pCov" title="Cherche les couvertures manquantes, fausses ou en double, comme « Identifier avec l’IA »">Corriger les couvertures</button><button class="btn s" id="pCov21" title="Revérifie toutes les couvertures trouvées automatiquement : une couverture qui ne correspond pas au titre est remplacée ou retirée. Les couvertures personnelles ne sont pas touchées.">Revérifier les couvertures automatiques</button><button class="btn s" id="pEnr">Compléter les fiches incomplètes</button><button class="btn k" id="pWipe">Vider la bibliothèque</button></div>
     <p class="hint" id="pInfo"></p></div>`, 'sm');

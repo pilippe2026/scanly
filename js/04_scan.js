@@ -378,7 +378,7 @@ function openImports() {
    ===================================================================== */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 function listen(btn, onText) {
-  if (!SR) return toast('Reconnaissance vocale indisponible dans ce navigateur (utilisez Microsoft Edge ou Chrome)', 4500);
+  if (!SR) return toast(natif463() ? T28('La dictée n’est pas disponible ici : utilisez le micro du clavier.') : 'Reconnaissance vocale indisponible dans ce navigateur (utilisez Microsoft Edge ou Chrome)', 4500);
   const r = new SR(); r.lang = 'fr-FR'; r.interimResults = false; r.maxAlternatives = 1;
   btn.classList.add('rec'); toast('Je vous écoute…', 2000);
   r.onresult = e => onText(e.results[0][0].transcript);

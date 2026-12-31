@@ -183,8 +183,8 @@ function themesBase51() {
     {k: 'set', ic: 'gear', t: 'Réglages', topics: [
       {t: 'Clé IA Gemini', s: 'Activer la reconnaissance et l’assistant', kw: 'cle api gemini google ia intelligence artificielle',
         steps: [{x: 'La reconnaissance des tranches et l’assistant utilisent votre clé Google Gemini. Collez-la ici puis « Tester la connexion ».', prep: () => settings51('#pKey'), sel: '#pKey'}]},
-      {t: 'Installer sur l’écran d’accueil', s: 'Comme une vraie application', kw: 'installer application ecran accueil iphone ipad safari mac pc raccourci',
-        steps: [{x: 'Sur iPhone / iPad : dans Safari, touchez Partager puis « Sur l’écran d’accueil ». Sur Mac / PC : utilisez l’icône « Installer » de la barre d’adresse.'}]}
+      ...(natif463() ? [] : [{t: 'Installer sur l’écran d’accueil', s: 'Comme une vraie application', kw: 'installer application ecran accueil iphone ipad safari mac pc raccourci',
+        steps: [{x: 'Sur iPhone / iPad : dans Safari, touchez Partager puis « Sur l’écran d’accueil ». Sur Mac / PC : utilisez l’icône « Installer » de la barre d’adresse.'}]}])
     ]}
   ];
 }
