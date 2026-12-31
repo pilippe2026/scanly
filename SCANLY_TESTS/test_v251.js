@@ -10,8 +10,9 @@ const ecran=async([nom,vp,touch])=>{const dit=[],check=(ok,t,d)=>dit.push([ok,t,
  const T=await start({viewport:vp,ctxOpts:touch?{hasTouch:true,isMobile:true}:{}});try{await sujets(T,nom,vp,touch,check);}catch(e){check(false,`${nom} : le test va jusqu'au bout`,String(e).slice(0,300));}
  console.log(` Écran ${nom} ${vp.width}×${vp.height}`);dit.forEach(d=>checkVrai(...d));await T.close();};
 (async()=>{const ECRANS=[['iPhone',{width:390,height:844},true],['iPhone SE',{width:320,height:568},true],['iPhone paysage',{width:844,height:390},true],['iPad',{width:820,height:1180},true],['Mac',{width:1440,height:900},false],['PC',{width:1280,height:800},false]];
- const file=ECRANS.filter(e=>!process.env.ECRAN||e[0]===process.env.ECRAN);await Promise.all([0,1,2].map(async()=>{while(file.length)await ecran(file.shift());}));
- await vide();
+ /* Trop de sujets pour les 15 minutes de GitHub : ce fichier prend trois écrans, test_v251b.js les trois autres, test_v251c.js la bibliothèque vide. */
+ const part=process.env.AIDE_PART||'1',file=ECRANS.filter((e,i)=>process.env.ECRAN?e[0]===process.env.ECRAN:part===String(1+i%2));await Promise.all([0,1,2].map(async()=>{while(file.length)await ecran(file.shift());}));
+ if(part==='3')await vide();
  console.log(failures()?`\n${failures()} échec(s)`:'\nTout est vert');process.exit(failures()?1:0);})();
 async function sujets(T,nom,vp,touch,check){const {page}=T;await T.open(APP,300);await seed(page);await reload(page);
  await page.click('#hHelp41');await page.waitForTimeout(300);
