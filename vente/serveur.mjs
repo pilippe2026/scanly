@@ -21,6 +21,7 @@
 
 import {vendre, OPS_VENTE} from './commandes.mjs';
 import {Famille, famille, OPS_FAMILLE} from './familles.mjs';
+import {apple, OPS_APPLE} from './apple.mjs';
 export {Famille};   // V4.64 : la copie en ligne des familles
 
 /* dollars par million de jetons : entrée, sortie, lecture du cache ; au-delà de « seuil » jetons d'entrée : tarif « long » */
@@ -87,6 +88,8 @@ export class Comptes {
     if (!Object.hasOwn(Comptes.OPS, op)) return json({refus: 'op'}, 400);
     return json(await this[op](a));
   }
+  nouveau() { return nouveauCode(); }
+  empreinte(code) { return empreinte(normaliser(code)); }
   async client(h) { const id = await this.s.get('h:' + h); return id ? this.s.get('c:' + id) : null; }
   refus(c, a) {
     if (!c) return 'code_inconnu';
@@ -96,7 +99,9 @@ export class Comptes {
   }
   async compter(id, eur, t) {   // ajoute un coût réel au client et au total du mois où la demande est partie
     const m = mois(t), c = await this.s.get('c:' + id), T = await this.s.get('t:' + m) || {n: 0, eur: 0};
-    if (c) { const x = c.mois[m] || (c.mois[m] = {n: 0, eur: 0}); x.n++; x.eur += eur; Object.keys(c.mois).sort().slice(0, -13).forEach(k => delete c.mois[k]); await this.s.put('c:' + id, c); }
+    if (c) { const x = c.mois[m] || (c.mois[m] = {n: 0, eur: 0}); x.n++; x.eur += eur;
+      const plus = c.credit > 0 ? Math.min(c.credit, Math.max(0, x.eur - (x.sup || 0) - c.plafond)) : 0; if (plus) { c.credit -= plus; x.sup = (x.sup || 0) + plus; }   // V4.97 : au-delà du forfait, la réserve de départ
+      Object.keys(c.mois).sort().slice(0, -13).forEach(k => delete c.mois[k]); await this.s.put('c:' + id, c); }
     T.n++; T.eur += eur; await this.s.put('t:' + m, T);
   }
   async reserver(a) {
@@ -110,7 +115,9 @@ export class Comptes {
     }
     if (enCours >= EN_COURS) return {refus: 'trop_vite'};
     const m = mois(a.t), x = (await this.s.get('c:' + c.id)).mois[m] || {eur: 0}, T = await this.s.get('t:' + m) || {eur: 0};
-    if (x.eur + siens >= c.plafond) return {refus: 'forfait_epuise'};
+    const droit = c.plafond + (x.sup || 0) + (c.credit || 0);
+    if (c.essai && a.web) return {refus: 'web_abonnes'};
+    if (x.eur + siens >= droit) return {refus: !c.essai ? 'forfait_epuise' : x.eur < droit ? 'trop_vite' : 'essai_fini'};
     if (T.eur + tous >= a.total) return {refus: 'service_en_pause'};
     M.push(a.t); this.minute.set(c.id, M);
     const r = crypto.randomUUID(); await this.s.put('p:' + r, {id: c.id, eur: a.eur, t: a.t});
@@ -124,7 +131,8 @@ export class Comptes {
   async compte(a) {
     const c = await this.client(a.h), non = this.refus(c, a); if (non) return {refus: non};
     const m = mois(a.t), x = c.mois[m] || {n: 0, eur: 0};
-    return {utilise: c.plafond > 0 ? Math.min(100, Math.round(x.eur / c.plafond * 100)) : 100, demandes: x.n, fin: c.jusqu || c.fin || '', abo: c.abo || '', mois: m};
+    const droit = c.plafond + (x.sup || 0) + (c.credit || 0);
+    return {utilise: droit > 0 ? Math.min(100, Math.round(x.eur / droit * 100)) : 100, demandes: x.n, fin: c.jusqu || c.fin || '', abo: c.abo || '', mois: m, ...(c.essai ? {essai: true} : {}), ...(c.formule ? {formule: c.formule} : {})};
   }
   /* page de gestion */
   async essai(a) {   // 10 mots de passe faux par adresse et par quart d'heure
@@ -149,8 +157,8 @@ export class Comptes {
     await this.s.delete('h:' + c.h); c.h = a.h; c.bout = a.bout; await this.s.put('c:' + c.id, c); await this.s.put('h:' + a.h, c.id); return {id: c.id}; }
   async supprimer(a) { const c = await this.s.get('c:' + a.id); if (!c) return {refus: 'introuvable'}; await this.s.delete('h:' + c.h); await this.s.delete('c:' + c.id); return {id: c.id}; }
 }
-Comptes.OPS = {reserver: 1, solder: 1, compte: 1, essai: 1, liste: 1, creer: 1, modifier: 1, renouveler: 1, supprimer: 1, frein: 1, vendue: 1, livrer: 1, suivre: 1, retracter: 1, rembourse: 1, resilier: 1, resilie: 1, classer: 1, famille: 1, famille_fin: 1};
-Object.assign(Comptes.prototype, OPS_VENTE, OPS_FAMILLE);
+Comptes.OPS = {reserver: 1, solder: 1, compte: 1, essai: 1, liste: 1, creer: 1, modifier: 1, renouveler: 1, supprimer: 1, frein: 1, vendue: 1, livrer: 1, suivre: 1, retracter: 1, rembourse: 1, resilier: 1, resilie: 1, classer: 1, famille: 1, famille_fin: 1, apple_suivre: 1, apple_essai: 1};
+Object.assign(Comptes.prototype, OPS_VENTE, OPS_FAMILLE, OPS_APPLE);
 const demander = async (env, op, a) => (await env.COMPTES.get(env.COMPTES.idFromName('comptes')).fetch('https://comptes/', {method: 'POST', body: JSON.stringify({op, t: Date.now(), ...a})})).json();
 
 const REFUS = {
@@ -158,6 +166,8 @@ const REFUS = {
   code_suspendu: [403, 'Ce code d’accès IA est suspendu.'],
   code_expire: [403, 'Ce code d’accès IA est arrivé à sa fin.'],
   forfait_epuise: [402, 'Forfait IA du mois épuisé : l’IA reviendra le 1er du mois prochain.'],
+  essai_fini: [402, 'Votre essai gratuit de l’IA est terminé. L’abonnement la remet en route : Paramètres › Intelligence artificielle.'],
+  web_abonnes: [400, 'La recherche sur le web par l’IA fait partie de l’abonnement.'],
   service_en_pause: [402, 'L’IA de LibraID est en pause pour le moment. Tout le reste fonctionne.'],
   trop_vite: [429, 'Trop de demandes à la fois, réessayez dans une minute.']
 };
@@ -172,7 +182,7 @@ async function relayer(req, env, ctx) {
   let d = null; try { d = construire(JSON.parse(brut)); } catch (e) {}
   if (!d) return erreur(400, 'demande', 'Demande IA refusée par le serveur.');
   const taux = nombre(env.EUR_PAR_USD, .92), eur = estimer(d, taux);
-  const R = await demander(env, 'reserver', {h: await empreinte(code), eur, total: nombre(env.PLAFOND_TOTAL, 50)});
+  const R = await demander(env, 'reserver', {h: await empreinte(code), eur, web: !!d.tools, total: nombre(env.PLAFOND_TOTAL, 50)});
   if (R.refus) return refuser(R.refus);
   const travail = (async () => {   // va au bout même si l'application se ferme entre-temps : le coût est bien compté
     let r, t;
@@ -207,7 +217,7 @@ async function gerer(req, env, op) {
 
 /* V4.63 : les applications iPhone (capacitor://localhost) et Android (https://localhost) appellent ce serveur depuis une autre adresse.
    Seules l'IA, la lecture du forfait et la copie en ligne des familles leur sont ouvertes ; ni la gestion ni la vente. */
-const APPS = ['capacitor://localhost', 'https://localhost'], ROUTES_APP = ['/ia/anthropic/v1/messages', '/ia/compte'];
+const APPS = ['capacitor://localhost', 'https://localhost'], ROUTES_APP = ['/ia/anthropic/v1/messages', '/ia/compte', '/ia/apple/achat', '/ia/apple/essai'];
 const permettre = (r, o) => { const h = new Headers(r.headers); h.set('access-control-allow-origin', o); h.append('vary', 'Origin'); h.set('access-control-expose-headers', 'retry-after'); return new Response(r.body, {status: r.status, headers: h}); };
 
 const serveur = {
@@ -225,6 +235,7 @@ const serveur = {
     try {
       if (p === '/ia/anthropic/v1/messages') return await relayer(req, env, ctx);
       if (p === '/ia/compte') { const c = normaliser(req.headers.get('x-scanibook-relais')); if (!c) return refuser('code_inconnu'); const R = await demander(env, 'compte', {h: await empreinte(c)}); return R.refus ? refuser(R.refus) : json(R); }
+      if (p.startsWith('/ia/apple/')) return await apple(req, env, p.slice(10), {demander, erreur, json, nombre});
       if (p.startsWith('/ia/gestion/')) return await gerer(req, env, p.slice(12));
       if (p.startsWith('/ia/vente/')) return await vendre(req, env, p.slice(10), u, {demander, erreur, json, empreinte, normaliser, nombre});
     } catch (e) { console.error('LibraID relais', e && e.name); return erreur(503, 'interne', p.startsWith('/ia/vente/') ? 'Service momentanément indisponible. Réessayez dans quelques minutes.' : INDISPO); }

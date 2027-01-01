@@ -122,7 +122,7 @@ export class Famille {
 export const OPS_FAMILLE = {
   async famille(a) {
     const N = await this.s.get('fam') || 0; if (N >= a.max) return {refus: 'complet'}; if (a.ouverte && !a.h) { await this.s.put('fam', N + 1); return {}; }
-    const c = await this.client(a.h), r = this.refus(c, a); if (r) { if (!a.ouverte) return {refus: r}; }
+    const c = await this.client(a.h), r = this.refus(c, a) || (c.essai ? 'essai' : ''); if (r) { if (!a.ouverte) return {refus: r}; }
     else { const L = (c.familles || []).filter(t => t > a.t - 30 * JOUR); if (L.length >= 3) return {refus: 'trop_familles'}; c.familles = [...L, a.t]; await this.s.put('c:' + c.id, c); }
     await this.s.put('fam', N + 1); return {};
   },
@@ -130,7 +130,7 @@ export const OPS_FAMILLE = {
 };
 
 const REFUS_FAMILLE = {complet: [503, 'Les bibliothèques familiales sont complètes pour le moment. Réessayez plus tard.'], trop_familles: [429, 'Ce code d’accès a déjà créé trois bibliothèques ce mois-ci.'],
-  code_inconnu: [401, 'Pour créer une bibliothèque familiale, il faut un code d’accès LibraID valable.'], code_suspendu: [401, 'Ce code d’accès est suspendu.'], code_expire: [401, 'Ce code d’accès est arrivé à sa fin.']};
+  code_inconnu: [401, 'Pour créer une bibliothèque familiale, il faut un code d’accès LibraID valable.'], code_suspendu: [401, 'Ce code d’accès est suspendu.'], code_expire: [401, 'Ce code d’accès est arrivé à sa fin.'], essai: [401, 'L’essai gratuit ne comprend pas la bibliothèque familiale en ligne : elle fait partie de l’abonnement.']};
 /* /ia/famille/<numéro>[/git/…] ; POST sur le numéro seul = créer ; DELETE = supprimer toute la copie en ligne */
 export async function famille(req, env, chemin, {demander, empreinte, normaliser, nombre}) {
   const [, id, reste = ''] = /^([0-9a-f]{32})(\/.*)?$/.exec(chemin) || [], passe = /^Bearer ([0-9a-f]{64})$/.exec(req.headers.get('authorization') || ''); const lecture = req.method === 'GET' && /^\/invitation\/[0-9a-f]{32}$/.test(reste); if (!id || (!passe && !lecture)) return non(401, 'Accès refusé');

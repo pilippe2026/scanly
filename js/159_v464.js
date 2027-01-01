@@ -78,7 +78,8 @@ function creer464() {
     const champ = $('#acc464'), tape = lire400($('#ac464').value), acces = !champ.hidden && tape ? tape : IA.code(); if (!champ.hidden && $('#ac464').value.trim() && !tape) return dire462('Ce code est incomplet : il a 16 lettres et chiffres après « SB ».');
     const ok = $('#ok464'); ok.disabled = true; dire462('Vérification…', true);
     try { const n = await (await coffreDe462(c)).nuage(); await joindre464(n, '', 'POST', acces); poser464(c, n); localStorage.setItem(INV484.NOTE, '0'); if (tape && !IA.code()) localStorage.setItem('scanly_ia_relay_token', tape); }
-    catch (e) { if (ok.isConnected) ok.disabled = false; if (e.status === 401 && champ.isConnected) champ.hidden = false; return $('#m462') ? dire462(e.message) : toast(e.message, 7000); }
+    catch (e) { if (ok.isConnected) ok.disabled = false; if (e.status === 401 && natif463()) return offre497(creer464, 'Partager avec ma famille');   // V4.97 : application iPhone, l'abonnement à la place du code
+      if (e.status === 401 && champ.isConnected) champ.hidden = false; return $('#m462') ? dire462(e.message) : toast(e.message, 7000); }
     SY.dirty = true; if ($('#ok464') || !$('#modal.on')) inviter484('Vos livres sont prêts à être partagés.'); else syncPush();   // V4.87 : l'envoi et son avancement sont montrés avant le QR code
   };
   $('#ok464').onclick = go;
