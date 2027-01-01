@@ -14,6 +14,7 @@
    ===================================================================== */
 'use strict';
 const ICO352 = {
+  fam: '<circle cx="8" cy="8" r="3"/><circle cx="17" cy="10.5" r="2.3"/><path d="M2.5 20c.4-4 2.5-6 5.5-6s5.1 2 5.5 6"/><path d="M15.5 15.7c3-.8 5.5.8 6 4.3"/>',
   undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
   redo: '<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>',
   trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
@@ -69,12 +70,12 @@ function origin352(body) {
   });
 }
 { const o = openSettings; openSettings = function () { const r = o.apply(this, arguments);
-  try { const body = document.querySelector('#mbox .mbody'); if (body) origin352(body); } catch (e) { console.warn('LibraID 3.52 paramètres', e); } return r; }; }
+  try { const body = document.querySelector('#mbox .mbody'); if (body) { origin352(body); range493(body); } } catch (e) { console.warn('LibraID 3.52 paramètres', e); } return r; }; }
 
 /* ---------- 4. Menu « Plus » : icônes dorées au trait ---------- */
-const MORE352 = {mo341Sug: 'sug', mo325Wish: 'wish', mo325Dash: 'dash', mo325Rev: 'rev', mo325AI: 'ai', mo325Save: 'save', mo325Sync: 'sync', mo325Set: 'set', mo325Help: 'help'};
+const MORE352 = {mo341Sug: 'sug', mo325Wish: 'wish', mo325Dash: 'dash', mo325Rev: 'rev', mo325AI: 'ai', mo484Fam: 'fam', mo325Save: 'save', mo325Sync: 'sync', mo325Set: 'set', mo325Help: 'help'};
 function more352() { for (const [id, k] of Object.entries(MORE352)) { const si = document.querySelector(`#${id} .si`); if (si && !si.querySelector('.i352')) si.innerHTML = svg352(k); } }
-{ const o = openMore325; openMore325 = function () { const r = o.apply(this, arguments); try { more352(); } catch (e) { console.warn('LibraID 3.52 Plus', e); } return r; }; }
+/* appelée par openMore325 (js/89_v329.js) */
 
 /* ---------- Styles ---------- */
 (function () {

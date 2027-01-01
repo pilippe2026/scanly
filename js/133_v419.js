@@ -3,7 +3,7 @@
    1. Note, citations et relectures propres à chaque lecteur. Le stockage (b.perso419) et la lecture/écriture sont dans
       js/98_v339.js (note419, setPerso419, vue419, view339, back339) ; le lecteur principal garde les champs habituels du livre.
       Ce fichier : bloc « De la famille » dans la fiche (ce que les autres ont noté ou recopié, avec « C'est à moi »)
-      et, dans Paramètres › Famille et âge, la reprise groupée de ce qui avait été saisi avant la V4.19 (tout était
+      et, dans Plus › Ma famille, la reprise groupée de ce qui avait été saisi avant la V4.19 (tout était
       commun et reste au lecteur principal tant que personne ne le reprend : rien n'est effacé).
    2. Ménage des photos en ligne : les images que plus rien n'utilise (livres, meubles, imports, corbeille) sont retirées du
       dépôt de synchronisation. Automatique lors d'un envoi, 30 jours après que cet appareil les a vues inutiles

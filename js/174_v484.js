@@ -1,7 +1,7 @@
 /* =====================================================================
    LibraID V4.84 – PARTAGER AVEC MA FAMILLE, SANS CODE À RETAPER (édition vendue seulement)
    Avant : créer, noter 25 caractères, en retaper 5, trouver le QR code dans les Paramètres, ouvrir LibraID sur l'autre appareil, viser, taper 6 chiffres.
-   Maintenant : « Partager avec ma famille » (menu Plus et Paramètres) → le QR code s'affiche. L'autre téléphone le vise avec son appareil photo,
+   Maintenant : « Partager avec ma famille » (Plus › Ma famille) → le QR code s'affiche. L'autre téléphone le vise avec son appareil photo,
    touche le lien, puis « Rejoindre ».
    - Le QR code est une invitation : …/#j484=<numéro de la bibliothèque + secret tiré au sort>. Le code familial n'y est pas. Il attend sur le serveur,
      chiffré avec ce secret que le serveur ne reçoit jamais, et disparaît au bout de 10 minutes (vente/familles.mjs) : une photo du QR code ne sert
@@ -118,22 +118,8 @@ function boot484() {
 }
 if (VENTE379) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot484); else boot484(); window.addEventListener('hashchange', boot484); }
 
-/* ---------- 3. Où le trouver : menu « Plus » ---------- */
-if (VENTE379) { const o = openMore325; openMore325 = function () { const r = o.apply(this, arguments), s = $('#mo325Save');
-  if (s && !kid337() && !noc340() && !document.documentElement.classList.contains('ex444')) {
-    s.insertAdjacentHTML('beforebegin', sheetBtn29('mo484Fam', '', t484('Ma famille'), t484('La même bibliothèque sur tous vos appareils')));
-    const b = $('#mo484Fam'); b.querySelector('.si').innerHTML = I424('family'); b.onclick = () => { closeModal(); famille484(); }; }
-  return r; }; }
-/* partager ses livres, ou rejoindre ceux de la famille ; appareil encore vide : rejoindre d'abord */
-function famille484() {
-  if (interdit464()) return; const on = syncOn(), vide = !on && !books.length;
-  const P = `<button type="button" class="btn ${vide ? 's' : 'g'}" data-partager484>${I424('family')} ${esc(t484('Partager avec ma famille'))}</button><span class="hint">${esc(t484(on ? 'Affiche le QR code à viser avec l’autre appareil.' : vide ? 'Cet appareil n’a encore aucun livre.' : 'Votre bibliothèque est sur cet appareil.'))}</span>`,
-    R = `<button type="button" class="btn ${on ? 's' : vide ? 'g' : 'p'}" id="jn346">${I424('cam')} ${esc(t484(on ? 'Rejoindre une autre bibliothèque' : 'Rejoindre ma famille'))}</button><span class="hint">${esc(t484(on ? 'Pour viser le QR code d’un autre appareil.' : 'La bibliothèque est déjà sur un autre appareil.'))}</span>`;
-  fen462('Ma famille', `${on ? `<p class="ok346">✔ ${esc(t484('Cet appareil est relié à une bibliothèque familiale.'))}</p>` : ''}<p class="gr484">${esc(t484('Vos livres, photos, lectures et prêts seront les mêmes sur tous les appareils de la famille.'))}</p>
-    <div class="ch484">${vide ? R + P : P + R}</div>`);
-}
+/* ---------- 3. Où le trouver : Plus › Ma famille › « Partager entre appareils » (V4.93, pane464 dans js/159_v464.js) ---------- */
 document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('[data-partager484],[data-secours484]'); if (b) b.dataset.partager484 !== undefined ? partager484() : secours484(); });
 { const s = document.createElement('style'); s.id = 'css484'; s.textContent = `.gr484{font-size:1.0625rem;line-height:1.45}.ce484{text-align:center;min-height:1.3em}
 .env487{display:grid;gap:10px;justify-items:center;text-align:center;padding:14px 6px;color:#14213d}.env487 .hint{color:#4a5266}.env487 .btn.s{background:#fff;color:#14213d;border:1px solid #8a93a8}.env487 p{margin:0}.env487 progress{width:min(100%,280px);height:12px;accent-color:var(--gold2)}.env487 .btn{min-height:44px}
-.ch484{display:grid;gap:6px}.ch484 .btn{min-height:52px;justify-content:center}.ch484 .hint{margin:0 0 12px;text-align:center}
 #pJoin346 .sec484{flex:1 1 100%;margin:0;padding:10px 12px;border:1px solid var(--gold2);border-radius:10px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}`; document.head.appendChild(s); }

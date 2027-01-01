@@ -91,7 +91,7 @@ document.addEventListener('click', async e => {
 });
 function interdit462() {
   if (typeof kid337 === 'function' && kid337()) return true;
-  if (typeof noc340 === 'function' && noc340()) { toast(t462('Synchronisation coupée : il faut d’abord l’accord d’un parent (Paramètres › Confidentialité et sécurité).'), 5000); return true; }
+  if (typeof noc340 === 'function' && noc340()) { toast(t462('Synchronisation coupée : il faut d’abord l’accord d’un parent (Plus › Ma famille).'), 5000); return true; }
   return !syncOn();
 }
 async function activer462() {
@@ -133,7 +133,7 @@ async function demander462(bouton) {
   fen462('Code familial', `<p>${esc(t462('Votre bibliothèque en ligne est chiffrée. Tapez le code familial, ou lisez le QR code sur un appareil déjà relié.'))}</p>
     <label class="l" for="in462">${esc(t462('Code familial (25 caractères)'))}</label><input class="fld in462" id="in462" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX">
     <div class="btns"><button type="button" class="btn p" id="go462">${esc(t462('Ouvrir la bibliothèque'))}</button><button type="button" class="btn s" id="jn346">${esc(t462('Lire le QR code'))}</button></div>
-    <p class="hint">${esc(t462('Où le trouver : sur un appareil relié, Paramètres › Sauvegarde et synchronisation › « Voir le code familial ».'))}</p>`);
+    <p class="hint">${esc(t462('Où le trouver : sur un appareil relié, Plus › Ma famille › « Voir le code familial ».'))}</p>`);
   $('#in462').oninput = () => { dire462(''); };
   const go = async () => {
     const c = net462($('#in462').value); if (c.length !== 25) return dire462(court482(c));
@@ -145,7 +145,7 @@ async function demander462(bouton) {
   };
   $('#go462').onclick = go; $('#in462').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
 }
-/* Paramètres › Sauvegarde et synchronisation (appelé par bindSyncSettings) */
+/* Plus › Ma famille (appelé par bindSyncSettings) */
 function pane462() {
   const a = $('#pJoin346'); let el = $('#ch462'); if (!a || VENTE379) return; if (!syncOn()) { if (el) el.remove(); return; }
   if (!el) { el = document.createElement('div'); el.id = 'ch462'; a.after(el); }
@@ -164,4 +164,4 @@ if (typeof sujet51 === 'function') { const prep = () => settings51('#ch462');
       {x: '« Chiffrer la copie en ligne » crée un code familial de 25 caractères. Notez-le : sans lui, personne ne peut lire votre bibliothèque en ligne, pas même GitHub.', prep, sel: ['#ch462', '#pJoin346', '#mbox']},
       {x: 'Chaque autre appareil demande le code une seule fois. Le QR code familial le transmet aussi : rien à taper.', prep, sel: ['#pJoin346', '#mbox']},
       {x: '« Voir le code familial » le montre à nouveau sur un appareil relié. Si le code et tous les appareils sont perdus, la copie en ligne reste illisible.', prep, sel: ['#ch462', '#pJoin346', '#mbox']}]}); }
-if (typeof visite41 === 'function') visite41(S => { const d = S.find(s => s.s439); if (d && !d.s462) { d.s462 = true; d.x = t462(d.x) + ' ' + t462('Un code familial peut chiffrer cette copie en ligne (Paramètres › Sauvegarde et synchronisation).'); } return S; });
+if (typeof visite41 === 'function') visite41(S => { const d = S.find(s => s.s439); if (d && !d.s462) { d.s462 = true; d.x = t462(d.x) + ' ' + t462('Un code familial peut chiffrer cette copie en ligne (Plus › Ma famille).'); } return S; });

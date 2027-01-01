@@ -208,7 +208,7 @@ function renderSug341(force) {
   if (force) { SUG341.mem = {}; try { localStorage.removeItem(SUGK341); } catch (e) {} SUG341.offline = false; try { localStorage.setItem('scanly_sug376_page', (page376() + 1) % 3); } catch (e) {} }
   SUG341.f = ''; SUG341.hero = 0; SUG341.gen++; SUG341.queue = []; SUG341.offline = false; if (SUG341.io) { SUG341.io.disconnect(); SUG341.io = null; }
   if (typeof noc340 === 'function' && noc340()) {   // V3.77 : rien n'est cherché en ligne avant l'accord d'un parent
-    SUG341.rows = []; v.innerHTML = '<div class="sug341"><div class="hd341"><h2>Suggestions</h2></div><p class="hint emp341" id="noc377">Les suggestions se cherchent en ligne : il faut d’abord l’accord d’un parent (Paramètres › Famille et âge).</p></div>'; return; }
+    SUG341.rows = []; v.innerHTML = '<div class="sug341"><div class="hd341"><h2>Suggestions</h2></div><p class="hint emp341" id="noc377">Les suggestions se cherchent en ligne : il faut d’abord l’accord d’un parent (Plus › Ma famille).</p></div>'; return; }
   const rows = SUG341.rows = plan341(), n = sources378(books.filter(b => !b.wish && !b.lib338)).length;
   if (!rows.length && !books.length) { v.innerHTML = debut425('sug'); return; }
   if (!rows.length) { v.innerHTML = `<div class="sug341"><div class="hd341"><h2>Suggestions</h2></div><p class="hint emp341">${n ? 'Indiquez le genre (ou le type) de quelques livres dans leur fiche : les suggestions se font par genre.' : 'Ajoutez quelques livres : LibraID vous proposera ensuite des lectures qui leur ressemblent.'}</p></div>`; return; }

@@ -6,7 +6,7 @@
       « Plusieurs personnes » ou « Un enfant ». Il crée les profils (prénom + âge), demande l'accord parental
       et le code parent si quelqu'un a moins de 15 ans, remet le code de secours, propose le mode simple aux
       11–14 ans et le mode enfant aux moins de 11 ans, puis demande qui utilise l'appareil maintenant.
-      Relançable : Paramètres › « Famille et âge » › « Relancer l'assistant » (code parent s'il existe).
+      Relançable : Plus › « Ma famille » › « Relancer l'assistant » (code parent s'il existe).
    2. L'âge appartient au profil : scanly_prof339[nom] = {av, kid, age: adult|teen|preteen|child, mode?: simple|full,
       consent?: date} (synchronisé avec les profils). Le profil actif recopie sa tranche dans les clés de l'appareil
       de la V3.40 (scanly_age340 : preteen et child → 'child' ; scanly_consent340), si bien que le reste de
@@ -16,7 +16,7 @@
    4. Code de secours : 8 caractères (sans 0/O ni 1/I), haché dans scanly_rec342 (appareil seulement), montré une
       fois à chaque nouveau code parent choisi à l'écran (setPin337(code, true), js/96_v337.js). « Code oublié ? » le demande à la place de la
       multiplication (gardée seulement pour un ancien code créé avant la V3.42, sans code de secours).
-   5. Paramètres › « Famille et âge » (thème 'mode' de SEC97, js/63_v297.js) : assistant, profils (âge par profil),
+   5. Plus › « Ma famille » (thème 'mode' de SEC97, js/63_v297.js) : assistant, profils (âge par profil),
       âge et accord parental, mode d'utilisation, code parent.
    Aucune nouvelle surcouche : les fonctions existantes appellent celles-ci (typeof … === 'function').
    ===================================================================== */
@@ -212,7 +212,7 @@ function wDraw342() {
       <label for="wName342">${esc(t342('Prénom de l’enfant'))}</label><input class="fld" id="wName342" maxlength="40" value="${esc(r0.n || '')}" autocomplete="off" data-no-i18n>
       ${ageBtns342(r0.age, ['child', 'preteen', 'teen'])}<p class="msg340" role="alert"></p><div class="a312-b">${back}</div>`;
     else h = `<p class="a312-t" id="wT342">${esc(t342('Qui utilise cet appareil ?'))}</p>
-      <p class="hint">${esc(t342('Un prénom et une tranche d’âge par personne. Les avatars se choisissent ensuite dans Paramètres › Famille et âge.'))}</p>
+      <p class="hint">${esc(t342('Un prénom et une tranche d’âge par personne. Les avatars se choisissent ensuite dans Plus › Ma famille.'))}</p>
       <div class="rows342">${W.rows.map((r, i) => `<div class="row342"><input class="fld" data-wnm342="${i}" maxlength="40" value="${esc(r.n || '')}" placeholder="${esc(t342(i ? 'Prénom' : 'Votre prénom'))}" aria-label="${esc(t342(i ? 'Prénom' : 'Votre prénom'))}" data-no-i18n>${ageSelect342(r.age, i)}${i ? `<button type="button" class="btn s sm" data-wrm342="${i}" aria-label="${esc(t342('Retirer'))}">✕</button>` : ''}</div>`).join('')}</div>
       <div class="btns"><button type="button" class="btn s" data-wadd342="1">＋ ${esc(t342('Ajouter une personne'))}</button></div>
       <p class="msg340" role="alert"></p><div class="a312-b">${back}<button type="button" class="btn p" data-wn342="1">${esc(t342('Continuer'))}</button></div>`;
@@ -337,12 +337,12 @@ async function finish342b() {
   if (W.first && typeof close340 === 'function') close340(null);
 }
 
-/* ---------- Paramètres › Famille et âge ---------- */
-/* en tête du thème : relancer l'assistant */
+/* ---------- Plus › Ma famille ---------- */
+/* à la fin du thème « Lecteurs et âges » (V4.93) : relancer l'assistant */
 function wiz342() {
   const w = document.createElement('div'); w.id = 'pWiz342'; w.className = 'p342';
-  w.innerHTML = `<p class="hint">${esc(t342('Un seul endroit pour savoir qui utilise l’appareil : profils et âges, accord parental, mode d’utilisation et code parent.'))}</p>
-    <div class="btns"><button type="button" class="btn g" id="pWizGo342">${I424('family')} ${esc(t342('Relancer l’assistant « Qui utilise cet appareil ? »'))}</button></div>`;
+  w.innerHTML = `<p class="hint">${esc(t342('Une question à la fois, comme au premier lancement : qui utilise l’appareil, les âges, le code parent et le mode.'))}</p>
+    <div class="btns"><button type="button" class="btn s" id="pWizGo342">${I424('family')} ${esc(t342('Relancer l’assistant « Qui utilise cet appareil ? »'))}</button></div>`;
   return w;
 }
 /* code parent : créer, changer, nouveau code de secours */
@@ -422,15 +422,15 @@ if (typeof sujet51 === 'function') sujet51('set', {k342: true, v: ['3.42'], t: '
     {x: 'Au premier lancement, l’assistant « Qui utilise cet appareil ? » propose : Moi seulement, Plusieurs personnes ou Un enfant. Il crée les profils avec un prénom et une tranche d’âge.'},
     {x: 'L’âge appartient au profil : avant 18 ans, pas d’IA ; 11 à 14 ans, mode simple proposé ; moins de 11 ans, mode enfant. Choisir le profil en haut de l’écran applique son âge et son mode, même sans code parent pour l’IA.', sel: ['#who339', '#hHelp41']},
     {x: 'Avant 15 ans, un parent donne son accord et choisit un code parent. Un code de secours de 8 caractères est alors affiché une seule fois : notez-le. « Code oublié ? » le demande.'},
-    {x: 'Tout se règle dans Paramètres › « Famille et âge » : relancer l’assistant, âge de chaque profil, accord parental, mode d’utilisation, code parent et code de secours.',
+    {x: 'Tout se règle dans Plus › « Ma famille » : relancer l’assistant, âge de chaque profil, accord parental, mode d’utilisation, code parent et code de secours.',
       prep: async () => { if (typeof openSettings !== 'function' || (typeof kid337 === 'function' && kid337())) return; openSettings(); if (typeof H51 !== 'undefined') H51.modal = true; await wait342(400);
-        const d = document.querySelector('#mbox details[data-k=v97mode]'); if (d) d.open = true; await wait342(200); }, sel: ['#pWiz342', '#mbox']}]});
+        page493($('#pWiz342'), true); await wait342(200); }, sel: ['#pWiz342', '#mbox']}]});
 if (typeof visite41 === 'function') visite41(function (S) {
   if (S.some(x => x && x.s342)) return S;
   /* une seule étape « Famille et âge » remplace celles du mode (V3.37) et des profils (V3.39) */
   const i = S.findIndex(x => x && (x.s337 || x.s339));
-  const st = {s342: true, t: 'Famille et âge', sel: ['#who339', '#hSet', '#tabs29 [data-tab="more"]'],
-    x: 'Chacun son profil : l’avatar en haut choisit qui lit, et son âge règle l’IA et le mode (simple, enfant). Tout est dans Paramètres › « Famille et âge ».'};
+  const st = {s342: true, t: 'Ma famille', sel: ['#who339', '#tabs29 [data-tab="more"]', '#viewSeg .b355[data-n355="more"]', '#hMenu'],
+    x: 'Chacun son profil : l’avatar en haut choisit qui lit, et son âge règle l’IA et le mode (simple, enfant). Tout est dans Plus › « Ma famille ».'};
   S = S.filter(x => !(x && (x.s337 || x.s339)));
   S.splice(i >= 0 ? Math.min(i, S.length) : Math.max(0, S.length - 1), 0, st);
   return S;

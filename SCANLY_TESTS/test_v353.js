@@ -11,7 +11,7 @@ const {start,check,failures}=require('./harness');const APP=process.argv[2],OUT=
   await page.evaluate(()=>{const s=$('#hSync');s.style.display='';s.innerHTML='<span data-i="cloud">'+I('cloud')+'</span>';});
   await page.tap('#tabs29 [data-tab="more"]');await w(400);
   const M=await page.evaluate(()=>[...document.querySelectorAll('#mbox .more325 .sheet29-b')].map(b=>b.id).join());
-  check(M==='mo341Sug,mo325Wish,mo325Dash,mo325Rev,mo325Save,mo325Set','« Plus » sans IA, synchro ni aide',M);
+  check(M==='mo341Sug,mo325Wish,mo325Dash,mo325Rev,mo484Fam,mo325Save,mo325Set','« Plus » sans IA, synchro ni aide',M);
   check(await page.evaluate(()=>!/Assistant IA|Synchroniser|Aide et visite/.test($('#mbox').innerText)),'aucun libellé en double');
   if(OUT)await page.screenshot({path:OUT+'_'+name.replace(/ /g,'')+'_plus.png'});
   await page.evaluate(()=>closeModal());await w(200);

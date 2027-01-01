@@ -1,0 +1,9 @@
+LibraID V4.93 – Des menus rangés : « Ma famille » réunie, Paramètres plus clairs, recherche d'un réglage
+
+- Plus › « Ma famille » réunit tout ce qui touche à la famille : lecteurs et âges, mode simple ou enfant, code parent, étagères masquées aux enfants, et partage entre appareils. Avant, c'était réparti entre « Famille et âge », « Bibliothèque » et « Sauvegarde et synchronisation ».
+- Le menu Plus a deux groupes : « Mes livres », puis « Ma famille et mes réglages ».
+- Paramètres : 9 thèmes au lieu de 12, rangés par groupes. « Confort et performance » est dans « Apparence et langue », « Vider la bibliothèque » dans « Corbeille ».
+- « Chercher un réglage », en haut des Paramètres : tapez un mot, touchez le résultat, le réglage s'affiche.
+- « Couvertures et fiches » : les boutons sont rangés par sujet, et toutes les sources (BnF, Google Books, sites marchands) sont au même endroit au lieu de trois.
+- Menu Outils de la pièce : noms plus clairs (« Ranger les livres », « Historique des imports », « Mettre à jour une étagère »).
+- Aucun réglage n'a été supprimé, et vos choix sont conservés.

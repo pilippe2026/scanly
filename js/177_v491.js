@@ -1,8 +1,8 @@
 /* =====================================================================
    LibraID V4.91 – MEUBLES MASQUÉS AUX ENFANTS, ET LE BON PROFIL À L'OUVERTURE
-   1. Paramètres › Bibliothèque › « Masquer aux enfants » (#pCache491) : une case par meuble, et une par étagère.
+   1. Plus › Ma famille › « Masquer aux enfants » (#pCache491) : une case par meuble, et une par étagère.
       Le masquage lui-même est dans js/01_base.js (trie491) : les livres masqués quittent les listes de l'application.
-   2. Paramètres › Famille et âge › « À l'ouverture » (#ouvR491), propre à l'appareil (localStorage scanly_ouv491) :
+   2. Plus › Ma famille › « À l'ouverture » (#ouvR491), propre à l'appareil (localStorage scanly_ouv491) :
       absent = reprendre avec le dernier lecteur ; 'ask' = « Qui lit ? » à chaque ouverture ; '=Léa' = toujours Léa.
       Une « ouverture » = lancement, ou retour dans l'application après 5 minutes (sur iPhone elle se recharge rarement).
       Un profil d'adulte demande le code parent ; un enfant entre sans code.
@@ -27,7 +27,7 @@ function remplit491(w) {
       return `<div class="m491"><label class="l491"><input type="checkbox" data-m491="${esc(c.id)}" ${c.cache491 ? 'checked' : ''}><span><b data-no-i18n>${esc(c.name)}</b>${nb(L.length)}</span></label>
         ${c.cache491 ? '' : `<details data-c491="${esc(c.id)}" ${ouverts.has(c.id) ? 'open' : ''}><summary>${esc(t491('Seulement certaines étagères'))}${r.size ? ` (${r.size})` : ''}</summary><div class="e491">${Array.from({length: n}, (_, i) =>
           `<label class="l491"><input type="checkbox" data-m491="${esc(c.id)}" data-r491="${i + 1}" ${r.has(i + 1) ? 'checked' : ''}><span>${esc(t491('Étagère'))} ${i + 1}${nb(L.filter(b => (b.row || 1) === i + 1).length)}</span></label>`).join('')}</div></details>`}</div>`; }).join('') || `<p class="hint">${esc(t491('Aucun meuble pour l’instant.'))}</p>`}
-    ${!enfants.length && !kid337() ? `<p class="hint">${esc(t491('Aucun profil d’enfant sur cet appareil : ajoutez-le dans « Famille et âge », avec son âge.'))}</p>` : ''}
+    ${!enfants.length && !kid337() ? `<p class="hint">${esc(t491('Aucun profil d’enfant sur cet appareil : ajoutez-le dans « Lecteurs et âges », avec son âge.'))}</p>` : ''}
     ${sansCode ? `<p class="hint av491">${esc(t491('Sans code parent sur cet appareil, un enfant peut choisir votre profil et tout revoir.'))}</p><div class="btns"><button type="button" class="btn s" id="creer491">${I424('lock')} ${esc(t491('Créer un code parent'))}</button></div>` : ''}`;
 }
 async function coche491(t) {
@@ -47,7 +47,7 @@ document.addEventListener('click', async e => {
 async function demande491() {
   if (!HID491.demande || $('#pin337') || $('#ouv491')) return;
   const ok = await parent337('Des étagères sont masquées aux enfants. Saisissez le code pour les revoir.', true);
-  if (ok) renderAll(); else toast(t491('Étagères toujours masquées. Pour les revoir : Paramètres › Bibliothèque › « Masquer aux enfants ».'), 6000);
+  if (ok) renderAll(); else toast(t491('Étagères toujours masquées. Pour les revoir : Plus › Ma famille › « Masquer aux enfants ».'), 6000);
 }
 
 /* ---------- 2. Le bon profil à l'ouverture ---------- */
@@ -110,9 +110,9 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   document.head.appendChild(s); }
 
 /* ---------- Aide « ? » et visite guidée ---------- */
-const voir491 = (sec, id) => async () => { if (brut491()) return; openSettings(); if (typeof H51 !== 'undefined') H51.modal = true; await sleep(400); const d = document.querySelector(`#mbox details[data-k=v97${sec}]`); if (d) d.open = true; $(id)?.scrollIntoView({block: 'center'}); await sleep(250); };
+const voir491 = id => async () => { if (brut491()) return; openSettings(); if (typeof H51 !== 'undefined') H51.modal = true; await sleep(400); page493($(id), true); $(id)?.scrollIntoView({block: 'center'}); await sleep(250); };
 if (typeof sujet51 === 'function') sujet51('set', {k491: true, v: ['4.91'], t: 'Masquer un meuble aux enfants', s: 'Un meuble entier ou quelques étagères, et le bon profil à l’ouverture',
   kw: 'cacher masquer meuble etagere enfant enfants code parent profil automatique ouverture qui lit adulte interdit reserve tablette partagee', steps: [
-    {x: 'Paramètres › « Bibliothèque » › « Masquer aux enfants » : cochez un meuble, ou seulement certaines de ses étagères.', prep: voir491('lib', '#pCache491'), sel: ['#pCache491', '#mbox']},
+    {x: 'Plus › Ma famille › « Masquer aux enfants » : cochez un meuble, ou seulement certaines de ses étagères.', prep: voir491('#pCache491'), sel: ['#pCache491', '#mbox']},
     {x: 'Ces livres disparaissent partout quand un profil de moins de 18 ans ou le mode enfant est actif. Ils reviennent avec le profil d’un adulte, protégé par le code parent. Rien n’est supprimé, et le choix suit sur vos autres appareils.', sel: ['#who339', '#hHelp41']},
-    {x: 'Paramètres › « Famille et âge » › « À l’ouverture, sur cet appareil » : reprendre avec le dernier lecteur, toujours ouvrir pour la même personne, ou demander « Qui lit ? ».', prep: voir491('mode', '#ouvR491'), sel: ['#ouvR491', '#pFam339', '#mbox']}]});
+    {x: 'Plus › « Ma famille » › « À l’ouverture, sur cet appareil » : reprendre avec le dernier lecteur, toujours ouvrir pour la même personne, ou demander « Qui lit ? ».', prep: voir491('#ouvR491'), sel: ['#ouvR491', '#pFam339', '#mbox']}]});

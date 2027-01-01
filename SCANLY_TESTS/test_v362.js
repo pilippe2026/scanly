@@ -16,7 +16,7 @@ const GOOD='github_pat_BONNECLE0123456789abcdef';
   await T.ctx.addInitScript(()=>{localStorage.setItem('scanly_zoomtip29','1');localStorage.setItem('scanly_cov69_offer','x');});
   await T.open(APP,600);const ok=(c,l,d)=>check(c,W+' : '+l,d),w=ms=>page.waitForTimeout(ms);
   const vis=s=>page.evaluate(s=>{const e=document.querySelector(s);return !!e&&e.getClientRects().length>0;},s);
-  const settings=async()=>{await page.evaluate(()=>openSettings());await w(500);await page.evaluate(()=>{const d=document.querySelector('#mbox details[data-k=v97save]');if(d)d.open=true;});await w(200);};
+  const settings=async()=>{await page.evaluate(()=>openSettings());await w(500);await page.evaluate(()=>{const d=document.querySelector('#mbox details[data-k=v97share]');if(d)d.open=true;});await w(200);};
   await page.evaluate(async()=>{const c=await newCase('Salon',3);await DB.putMany('books',['b1','b2'].map((id,i)=>newBook({id,title:'Livre '+i,author:'Auteur',caseId:c.id,row:1,position:i+1})));await load();renderAll();});
   await settings();
   ok(await vis('#su362')&&await vis('#jn346'),'Paramètres : « pas à pas » et « QR code » proposés');

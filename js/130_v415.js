@@ -222,7 +222,7 @@ if (typeof sujet51 === 'function') sujet51('add', {k415: true, v: ['4.15'], t: '
   kw: 'detourage cadre bord coupe rogne titre etiquette couleur ombre lettres ecriture tranche detection automatique',
   steps: [{x: 'Le bord d’un livre est cherché là où la couleur de la tranche s’arrête vraiment, même dans l’ombre. Les lettres du titre et les étiquettes ne sont plus prises pour un bord.'},
     {x: 'Pour un livre déjà mal découpé : dans « Ajuster le détourage », touchez « Détection automatique », vérifiez l’aperçu, puis « Appliquer ». Un cadre déjà bon n’est pas déplacé.'},
-    {x: 'Pour corriger toute la bibliothèque : Paramètres › Couvertures et tranches › « Redresser toutes les tranches photo ». Un point de restauration est créé avant.', prep: () => settings51('#pStraight'), sel: '#pStraight'}]});
+    {x: 'Pour corriger toute la bibliothèque : Paramètres › Couvertures et fiches › « Redresser toutes les tranches photo ». Un point de restauration est créé avant.', prep: () => settings51('#pStraight'), sel: '#pStraight'}]});
 if (typeof visite41 === 'function') visite41(function (S) {
   if (S.some(x => x && x.s415)) return S; const i = S.findIndex(x => x && x.s363);
   S.splice(i >= 0 ? i + 1 : S.length, 0, {s415: true, t: 'Bords d’après la couleur', sel: ['#tabs29 [data-tab="add"]', '#hScan', '#hMenu'],
@@ -234,6 +234,6 @@ if (typeof sujet51 === 'function') sujet51('add', {k474: true, v: ['4.74'], t: '
   kw: 'detourage cadre large couverture biais cote mince fin photo inclinee vide haut tranche', steps: [
     {x: 'Quand la photo est prise de côté, la couverture d’un livre mince se voit à côté de sa tranche. LibraID ne garde que la tranche, et retire le petit vide au-dessus du livre.'},
     {x: 'Pour un livre déjà enregistré, ouvrez « Ajuster le détourage » : le cadre plus juste est proposé, « Appliquer » le garde.'},
-    {x: 'Pour tous vos livres d’un coup : Paramètres › Couvertures et tranches › « Redresser toutes les tranches photo ».', prep: () => settings51('#pStraight'), sel: '#pStraight'}]});
+    {x: 'Pour tous vos livres d’un coup : Paramètres › Couvertures et fiches › « Redresser toutes les tranches photo ».', prep: () => settings51('#pStraight'), sel: '#pStraight'}]});
 if (typeof visite41 === 'function') visite41(S => { const v = S.find(s => s && s.s415); if (v && !v.s474) { v.s474 = true; v.x = 'Chaque tranche est suivie jusqu’au bout de sa couleur, même dans l’ombre : le titre et les étiquettes ne sont plus coupés. Une couverture vue de biais n’est plus prise pour la tranche.';   // un seul texte : il est traduit d'un bloc
   } return S; });

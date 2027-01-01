@@ -11,10 +11,10 @@ const {start,check,failures}=require('./harness');const APP=process.argv[2],OUT=
    for(let i=0;i<4;i++)L.push(newBook({title:'Livre '+i,author:'Auteur '+i,caseId:c.id,row:1,position:i+1}));
    books.push(...L);await DB.putMany('books',L);renderAll();});
   const vis=sel=>page.evaluate(s=>{const e=document.querySelector(s);return !!e&&getComputedStyle(e).display!=='none'&&e.getClientRects().length>0;},sel);
-  const openMode=async()=>{await page.evaluate(()=>{openSettings();});await w(500);await page.evaluate(()=>{const d=document.querySelector('#mbox details[data-k=v97mode]');if(d)d.open=true;});await w(200);};
+  const openMode=async()=>{await page.evaluate(()=>{openSettings();});await w(500);await page.evaluate(()=>{const d=document.querySelector('#mbox details[data-k=v97kids]');if(d)d.open=true;});await w(200);};
   // 1. Paramètres
   await openMode();
-  const s=await page.evaluate(()=>({sec:!!document.querySelector('#mbox details[data-k=v97mode] #pMode337'),n:$$('#pMode337 [data-m337]').length,on:$('#pMode337 .m337b.on')?.dataset.m337}));
+  const s=await page.evaluate(()=>({sec:!!document.querySelector('#mbox details[data-k=v97kids] #pMode337'),n:$$('#pMode337 [data-m337]').length,on:$('#pMode337 .m337b.on')?.dataset.m337}));
   check(s.sec&&s.n===3&&s.on==='full','Paramètres › Mode d’utilisation : 3 modes, Complet par défaut',JSON.stringify(s));
   if(OUT)await page.screenshot({path:OUT+'_'+name+'_modes.png'});
   // 2. Simple

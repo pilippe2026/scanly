@@ -51,7 +51,7 @@ async function check362(token, owner) {
 
 /* ---------- assistant ---------- */
 function setup362(step) {
-  if (typeof noc340 === 'function' && noc340()) return toast(t362('Synchronisation coupée : il faut d’abord l’accord d’un parent (Paramètres › Confidentialité et sécurité).'), 5000);
+  if (typeof noc340 === 'function' && noc340()) return toast(t362('Synchronisation coupée : il faut d’abord l’accord d’un parent (Plus › Ma famille).'), 5000);
   const renew = step === 'renew'; let n = renew ? 3 : +step || +localStorage.getItem(S362.KEY) || 1; n = Math.min(3, Math.max(1, n));
   if (!renew) try { localStorage.setItem(S362.KEY, String(n)); } catch (e) {}
   const link = (k, txt) => `<a class="btn p" href="${esc(url362[k]())}" target="_blank" rel="noopener noreferrer" data-lk362="${k}">${esc(t362(txt))} ↗</a>`;
@@ -140,6 +140,6 @@ html[data-mode29=dark] .exp362{background:#13244b;color:#ECE7DA}html.noc340 #su3
 /* ---------- Aide « ? » ---------- */
 if (typeof sujet51 === 'function') sujet51('save', {k362: true, v: ['3.62'], t: 'Relier le premier appareil, pas à pas', s: 'Trois étapes, pages GitHub déjà remplies',
   kw: 'github relier premier appareil assistant depot prive jeton cle acces compte famille synchronisation expiration renouveler',
-  steps: [{x: 'Paramètres › Sauvegarde et synchronisation › « Relier cet appareil (pas à pas) ». L’assistant ouvre les pages GitHub déjà remplies : compte, rangement privé, clé d’accès. Vous collez la clé, il vérifie tout.', prep: () => settings51('#pJoin346'), sel: ['#pJoin346', '#mbox']},
+  steps: [{x: 'Plus › Ma famille › « Relier cet appareil (pas à pas) ». L’assistant ouvre les pages GitHub déjà remplies : compte, rangement privé, clé d’accès. Vous collez la clé, il vérifie tout.', prep: () => settings51('#pJoin346'), sel: ['#pJoin346', '#mbox']},
     {x: 'À faire une seule fois pour la famille : les autres appareils lisent ensuite un QR code, sans compte ni clé à saisir.'},
     {x: 'La clé dure un an. LibraID vous prévient trois semaines avant la fin : « Renouveler » refait seulement la dernière étape.', prep: () => settings51('#syInfo'), sel: '#syInfo'}]});

@@ -21,7 +21,7 @@ function bouton377(host) {
 async function effacer377() {
   if (hasPin340() && !(await pinAsk340('Pour tout effacer, un parent saisit son code.'))) return;
   if (!await ask312(t377('Tout effacer de cet appareil ? Livres, photos, contacts, profils, clés, réglages, corbeille et points de sécurité seront supprimés. Enregistrez une sauvegarde avant si vous voulez garder vos livres.'))) return;
-  const sync = typeof SY !== 'undefined' && SY.token ? ' ' + t377(VENTE379 ? 'La copie en ligne de la famille n’est pas supprimée : pour l’effacer aussi, passez d’abord par Paramètres › Sauvegarde et synchronisation.' : 'La copie en ligne sur GitHub n’est pas supprimée : effacez aussi le dépôt sur GitHub.') : '';
+  const sync = typeof SY !== 'undefined' && SY.token ? ' ' + t377(VENTE379 ? 'La copie en ligne de la famille n’est pas supprimée : pour l’effacer aussi, passez d’abord par Plus › Ma famille.' : 'La copie en ligne sur GitHub n’est pas supprimée : effacez aussi le dépôt sur GitHub.') : '';
   if (!await ask312(t377('Confirmer ? Cette action est définitive.') + sync, {ok: t377('Tout effacer')})) return;
   try { localStorage.setItem('scanly_effacer377', '1'); } catch (e) {}
   location.reload();
@@ -52,7 +52,7 @@ if (noc340()) verrou377();
 document.addEventListener('click', () => { clic377 = Date.now(); }, true);
 document.addEventListener('securitypolicyviolation', () => {
   const t = Date.now(); if (!noc340() || t - clic377 > 8000 || t - dit377 < 60000) return; dit377 = t;
-  toast(t377('Recherche en ligne coupée : il faut d’abord l’accord d’un parent (Paramètres › Famille et âge).'), 6000);
+  toast(t377('Recherche en ligne coupée : il faut d’abord l’accord d’un parent (Plus › Ma famille).'), 6000);
 });
 
 /* ---------- 3. La page Confidentialité dès le premier écran ---------- */
