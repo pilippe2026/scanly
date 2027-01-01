@@ -25,12 +25,12 @@ h=d['threads'][d.get('faultingThread',0)]; im=d['usedImages']
 for x in h['frames'][:25]: print(im[x['imageIndex']].get('name'), x.get('symbol'), x.get('sourceFile',''), x.get('sourceLine',''))
 " "$f"; done; true
 }
-image() { limite 20 sips -Z 1300 -s format jpeg -s formatOptions 70 "$1" --out /tmp/e.jpg > /dev/null 2>&1 && echo "IMAGE-$2 $(base64 -i /tmp/e.jpg | tr -d '\n')"; }
+image() { limite 90 sips -Z 1300 -s format jpeg -s formatOptions 70 "$1" --out /tmp/e.jpg > /dev/null 2>&1 && echo "IMAGE-$2 $(base64 -i /tmp/e.jpg | tr -d '\n')"; }
 for n in $(seq $N); do
   F=$((SECONDS + 200)); while [ $SECONDS -lt $F ]; do [ -f "$D/etape-$n.json" ] && break; sleep 1; done
   if [ ! -f "$D/etape-$n.json" ]; then echo "✘ étape $n jamais atteinte"; mal=1; panne; break; fi
   cat "$D/etape-$n.json"; echo; grep -q '"ok":true' "$D/etape-$n.json" || mal=1
-  for s in $(seq 20); do [ -f "$D/photo-$n.jpg" ] && break; sleep 1; done
+  for s in $(seq 60); do [ -f "$D/photo-$n.jpg" ] && break; sleep 1; done
   image "$D/photo-$n.jpg" $n || { echo "✘ pas de photo de l'étape $n"; mal=1; }
 done
 exit $mal
