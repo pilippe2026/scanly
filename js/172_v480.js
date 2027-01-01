@@ -29,7 +29,7 @@ function meme480(a, b) {
   if (parties478({title: a.title, series: a.series, volume: A.v}, b.title, B.v)) return false;
   if (A.v && B.v) return A.v === B.v && !autre470(a, b) && (A.nu === B.nu || A.F.some(x => B.F.includes(x)));
   if (A.nu !== B.nu || !A.nu) return false;
-  const v = A.v || B.v, s = A.s || B.s; return !v || v === 1 || !!s && A.nu !== s;   // tome écrit d'un seul côté : « One Piece » seul n'est pas « One Piece 7 »
+  const v = A.v || B.v, s = A.v ? A.s : B.s; return !v || v === 1 || !!s && A.nu !== s;   // tome écrit d'un seul côté : « One Piece » seul n'est pas « One Piece 7 »
 }
 /* index de la bibliothèque (ou de la liste donnée) : une longue liste se compare sans attendre */
 function index480(L) {
