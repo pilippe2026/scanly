@@ -49,7 +49,8 @@ const COV75 = {src: new Map(), busy: false, done: 0, fail: 0, timer: 0, lastInpu
         return await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => rej(fr.error); fr.readAsDataURL(blob); }); }
       const s = Math.min(1, COV75.MAXH / h), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * s)); c.height = Math.max(1, Math.round(h * s));
       const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height);
-      const d = c.toDataURL('image/jpeg', .86); return d.length > 600 ? d : null;
+      /* V4.96 : compression hors du fil principal (toBlob) : l'écran ne se fige plus */
+      const jpg = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .86)); const d = jpg ? await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => rej(fr.error); fr.readAsDataURL(jpg); }) : ''; return d.length > 600 ? d : null;
     } finally { URL.revokeObjectURL(ou); }
   }
   COV75.grab = grab;
