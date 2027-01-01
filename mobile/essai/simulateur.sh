@@ -5,7 +5,7 @@ dire() { echo "$(date +%T) $*"; }
 limite() { local t=$1; shift; perl -e 'alarm shift; exec @ARGV' "$t" "$@"; }   # une commande du simulateur ne bloque jamais tout l'essai
 charge() { echo "--- occupation du Mac : $(uptime | sed 's/.*load/load/')"; ps -Aro %cpu,%mem,etime,comm 2>/dev/null | sed 's|/.*/||' | head -12 || true; }
 # Un simulateur bloqué occupe tout le Mac : il est toujours arrêté à la fin, sinon le journal lui-même n'est pas envoyé.
-arreter() { kill $GARDE 2>/dev/null; pkill -9 -f launchd_sim; pkill -9 -x Simulator; true; }
+arreter() { local s=$?; set +e; kill $GARDE 2>/dev/null; pkill -9 -f launchd_sim; pkill -9 -x Simulator; exit $s; }
 garde() { sleep 1080 > /dev/null 2>&1; echo "✘ plus de 18 minutes : arrêt"; charge; pkill -9 -f launchd_sim; kill -9 $$; }
 garde & GARDE=$!; trap arreter EXIT
 APP=mobile/ios/App/build/Build/Products/Debug-iphonesimulator/App.app; ID=fr.libraid.app; N=11
