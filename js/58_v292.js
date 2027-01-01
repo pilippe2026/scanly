@@ -53,7 +53,7 @@ function fakeSpine92(b, w, h) {
   const g = x.createLinearGradient(0, 0, c.width, 0); g.addColorStop(0, shade(col, .7)); g.addColorStop(.5, shade(col, 1.08)); g.addColorStop(1, shade(col, .72));
   x.fillStyle = g; x.fillRect(0, 0, c.width, h);
   const fs = Math.max(8, Math.min(c.width * .5, 40)); x.save(); x.translate(c.width / 2, h / 2); x.rotate(Math.PI / 2); x.fillStyle = tc; x.textAlign = 'center'; x.textBaseline = 'middle';
-  x.font = `700 ${fs}px Georgia, serif`; let t = b.series && b.volume ? b.series + ' ' + b.volume : dispTitle(b); while (t.length > 3 && x.measureText(t).width > h * .9) t = t.slice(0, -2);
+  x.font = `700 ${fs}px Georgia, serif`; let t = b.series && tome499(b) ? b.series + ' ' + b.volume : dispTitle(b); while (t.length > 3 && x.measureText(t).width > h * .9) t = t.slice(0, -2);
   x.fillText(t, 0, 0); x.restore(); return c;
 }
 function pagesTex92(w, h, vertical) {

@@ -29,7 +29,7 @@ function nature489(g) {
   if (m.nat === 'serie') return '';   // l'IA a tranché : un titre comme « Le Dictionnaire du mage » peut être une vraie série
   if (m.nat === 'collection') return 'collection d’éditeur'; if (m.nat === 'ouvrage') return 'ouvrage de référence';
   const L = possedes489(g); if (L.some(b => DESSINE489.test(b.type))) return '';
-  const n = norm(g.name), ed = L.map(b => norm(b.publisher)).filter(Boolean);
+  const n = norm(String(g.name || '').replace(/&/g, ' et ')), ed = L.map(b => norm(b.publisher)).filter(Boolean);
   if (COLL489.has(n) || DEBUT489.some(x => n === x || n.startsWith(x + ' ')) || / pour les nuls$|^pour les nuls$/.test(n) || ed.length > 1 && ed.every(e => e === n)) return 'collection d’éditeur';
   return REF489.test(n) ? 'ouvrage de référence' : '';
 }

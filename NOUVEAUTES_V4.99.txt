@@ -1,0 +1,6 @@
+LibraID V4.99 – Le titre du livre, pas sa collection
+
+- Un livre d'une collection d'éditeur (« Classiques & Cie Collège » 25, « Aventure Secrète » 9190) est nommé par son titre dans le Catalogue, la pièce 3D, les dos dessinés, la fiche et les partages. Avant, la collection et son numéro remplaçaient le titre.
+- Dans la liste, la collection est écrite avec « n° » au lieu de « T ».
+- Les vraies séries ne changent pas. Votre choix dans l'onglet Séries passe toujours avant.
+- Aucune fiche n'est modifiée.

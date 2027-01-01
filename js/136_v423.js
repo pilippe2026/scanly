@@ -26,7 +26,7 @@ function ailleurs421() {
     return {b, o, autres: L.length - 1, fmt: !same.length, proche: !meme480(b, o)}; }).filter(Boolean);
 }
 const pairs421 = () => { rvIndex52(true); return ailleurs421(); };
-const titre421 = b => esc(dispTitle(b)) + (b.volume && !norm(b.title).includes(String(b.volume)) ? ' – T' + esc(String(b.volume)) : '');
+const titre421 = b => esc(dispTitle(b)) + (tome499(b) && !norm(b.title).includes(String(b.volume)) ? ' – T' + esc(String(b.volume)) : '');
 function dupBody421() {
   const L = pairs421(), k = L.filter(p => !p.fmt && !p.proche).length;
   if (!L.length) return `<p class="hint">✓ ${t421('Aucun de vos livres non rangés n’est déjà dans un autre meuble.')}</p>

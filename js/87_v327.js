@@ -50,7 +50,7 @@ function cardBase327(b) {
   const tags = typeof tagsOf27 === 'function' ? tagsOf27(b) : [];
   const fmtF = b.format323 && typeof FORMATS323 !== 'undefined' ? (FORMATS323.find(f => f[0] === b.format323) || [])[1] : '';
   const info = [
-    row('Série', b.series ? esc(b.series) + (b.volume ? ' · ' + t327('tome') + ' ' + esc(b.volume) : '') : ''),
+    row('Série', b.series ? esc(b.series) + (collection499(b) ? esc(num499(b)) : b.volume ? ' · ' + t327('tome') + ' ' + esc(b.volume) : '') : ''),
     row('Éditeur', esc(b.publisher || '') + (b.year ? (b.publisher ? ', ' : '') + esc(b.year) : '')),
     row('Pages', b.pages ? esc(b.pages) : ''),
     row('Format', fmtF ? esc(fmtF) : ''),

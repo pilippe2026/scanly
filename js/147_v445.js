@@ -47,11 +47,11 @@ function tranche445(x, b, w, h) {
   [[0, .85], [.25, 1], [.5, 1.1], [.75, 1], [1, .8]].forEach(([p, s]) => g.addColorStop(p, shade(col, s))); x.fillStyle = g; x.fillRect(0, 0, w, h);
   x.fillStyle = tc; x.globalAlpha = .55; if (deco) x.fillRect(0, 6, w, 1.4); if (deco === 2) x.fillRect(0, h - 7, w, 1.4); x.globalAlpha = 1;
   const F = '"Inter","Segoe UI",Arial,sans-serif'; let bas = h - 12;
-  if (b.volume) { const f = clamp(w * .5, 5, 12); x.font = `700 ${f}px ${F}`; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillText(cut366(x, b.volume, w - 2), w / 2, h - 12); bas -= f + 6; }
+  if (tome499(b)) { const f = clamp(w * .5, 5, 12); x.font = `700 ${f}px ${F}`; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillText(cut366(x, b.volume, w - 2), w / 2, h - 12); bas -= f + 6; }
   x.save(); x.translate(w / 2, bas); x.rotate(-Math.PI / 2); x.textBaseline = 'middle'; x.textAlign = 'left';
   const au = lastName(b), fa = clamp(w * .32, 4.5, 9), ft = clamp(w * .46, 5.5, 14); x.font = `500 ${fa}px ${F}`; const la = Math.min(x.measureText(au).width, h * .3), L = bas - 14;
   x.globalAlpha = .85; x.fillText(cut366(x, au, la + 1), L - la, 0); x.globalAlpha = 1;
-  const ti = String(b.unknown ? '?' : b.series && b.volume ? b.series : b.title || ''), lt = L - la - 7; x.font = `600 ${ft}px ${F}`; x.font = `600 ${Math.max(Math.min(ft, 5.5), ft * Math.min(1, lt / (x.measureText(ti).width || 1)))}px ${F}`;   // titre long : lettres plus petites avant de couper
+  const ti = String(b.unknown ? '?' : b.series && tome499(b) ? b.series : b.title || ''), lt = L - la - 7; x.font = `600 ${ft}px ${F}`; x.font = `600 ${Math.max(Math.min(ft, 5.5), ft * Math.min(1, lt / (x.measureText(ti).width || 1)))}px ${F}`;   // titre long : lettres plus petites avant de couper
   x.fillText(cut366(x, ti, lt + .5), 0, 0); x.restore();
 }
 /* image d'un livre, ou null s'il faut le dessiner */

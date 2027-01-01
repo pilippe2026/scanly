@@ -97,7 +97,7 @@ function setMode76(m) {
     head.insertAdjacentHTML('afterend', `<span class="tip76">${T28(tip)}</span>`);
     if (SEL.size) {
       const L = [...SEL].map(id => books.find(b => b.id === id)).filter(Boolean), max = 40;
-      const chips = L.slice(0, max).map(b => `<button type="button" data-un76="${b.id}" title="${T28('Retirer de la sélection')}"><span data-no-i18n>${esc(dispTitle(b))}${b.volume && !norm(b.title).includes(String(b.volume)) ? ' T' + esc(String(b.volume)) : ''}</span></button>`).join('')
+      const chips = L.slice(0, max).map(b => `<button type="button" data-un76="${b.id}" title="${T28('Retirer de la sélection')}"><span data-no-i18n>${esc(dispTitle(b))}${tome499(b) && !norm(b.title).includes(String(b.volume)) ? ' T' + esc(String(b.volume)) : ''}</span></button>`).join('')
         + (L.length > max ? `<button type="button" class="more76" disabled>+ ${L.length - max}</button>` : '');
       const cnt = bar.querySelector('.m76 ~ b'); (cnt || bar.querySelector('.tip76')).insertAdjacentHTML('afterend', `<div class="ch76" aria-label="${T28('Livres choisis')}">${chips}</div>`);
     }

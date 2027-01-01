@@ -72,7 +72,7 @@ function drawShop366() {
       <small>${e366('Vous avez :')} <span data-no-i18n>${esc(ranges366(s.own)) || '—'}</span>${s.meta.total ? ` · ${s.meta.total + ' ' + e366('tomes parus')}` : ''}</small>
       <div class="ch366" role="group" aria-label="${esc(s.name)}">${L.map(v => `<button type="button" class="${s.wish.has(v) ? 'w366' : ''}" data-tick366="${esc(keyS366(s, v))}" aria-pressed="${!!T[keyS366(s, v)]}" aria-label="${e366('Tome')} ${v}${s.wish.has(v) ? ', ' + e366('souhaité') : ''}">${v}</button>`).join('')}
       ${all ? '' : `<button type="button" class="more366" data-more366="${esc(s.key)}">+${s.miss.length - L.length}</button>`}</div></section>`; }).join('');
-  const wi = wL.map(b => `<button type="button" class="wr366" data-tick366="w|${esc(b.id)}" aria-pressed="${!!T['w|' + b.id]}"><i aria-hidden="true"></i><span><b data-no-i18n>${esc(dispTitle(b))}${b.volume && !norm(b.title).includes(String(b.volume)) ? ' – T' + esc(b.volume) : ''}</b>
+  const wi = wL.map(b => `<button type="button" class="wr366" data-tick366="w|${esc(b.id)}" aria-pressed="${!!T['w|' + b.id]}"><i aria-hidden="true"></i><span><b data-no-i18n>${esc(dispTitle(b))}${tome499(b) && !norm(b.title).includes(String(b.volume)) ? ' – T' + esc(b.volume) : ''}</b>
       <small><span data-no-i18n>${esc([b.author, b.isbn].filter(Boolean).join(' · '))}</span>${b.wishTarget ? ` · ${e366('budget')} ${eur(b.wishTarget)}` : ''}${wishPriority18(b) === 'high' ? ` · ★ ${e366('prioritaire')}` : ''}</small></span></button>`).join('');
   el.innerHTML = (sL.length ? `<h4>${e366('Tomes manquants')}</h4><p class="hint">${e366('Entouré de doré : déjà dans vos souhaits. Sans le nombre de tomes parus, la liste s’arrête à votre dernier tome.')}</p>${ser}` : '')
     + (wL.length ? `<h4>${e366('Souhaits')}</h4>${wi}` : '') || `<p class="hint">${e366('Aucun résultat')}</p>`;
@@ -211,7 +211,7 @@ function listBlocks366(k, max = Infinity) {
   if (L.length) { if (k === 'both') sec(t366('Souhaits'));
     L.slice(0, max).forEach(b => { n++; out.push({h: 170, b, paint: (x, X, Y, w, im) => {
       cover366(x, im, X, Y + 8, 100, 150); const tx = X + 126, tw = w - 126 - (b.wishTarget ? 190 : 0);
-      text366(x, dispTitle(b), tx, Y + 46, tw, `700 30px ${F366}`); text366(x, [b.author, b.series && b.series + (b.volume ? ' T' + b.volume : '')].filter(Boolean).join(' · '), tx, Y + 84, w - 126, `400 24px ${F366}`, '#33405a');
+      text366(x, dispTitle(b), tx, Y + 46, tw, `700 30px ${F366}`); text366(x, [b.author, b.series && b.series + num499(b)].filter(Boolean).join(' · '), tx, Y + 84, w - 126, `400 24px ${F366}`, '#33405a');
       text366(x, [b.isbn && 'ISBN ' + b.isbn, wishPriority18(b) === 'high' && '★ ' + t366('prioritaire')].filter(Boolean).join(' · '), tx, Y + 120, w - 126, `400 22px ${F366}`, '#56637a');
       if (b.wishTarget) text366(x, '≈ ' + eur(b.wishTarget), X + w, Y + 46, 180, `700 26px ${F366}`, '#8a6a35', 'right');
       x.fillStyle = '#e4dfd3'; x.fillRect(X, Y + 167, w, 1); }}); });
@@ -293,7 +293,7 @@ async function insurance366(owner) {
   const r = value366(), L = insBooks366(), f = (n, w = 400) => `${w} ${n}px ${F366}`, C = [[70, 430], [510, 190], [710, 170], [890, 80]];   // colonnes : titre, éditeur, lieu, achat ; prix à droite
   const thead = {h: 40, paint: (x, X, Y, w) => { x.fillStyle = '#0B1F44'; x.fillRect(X, Y, w, 34); ['Titre et auteur', 'Éditeur, année, ISBN', 'Emplacement', 'Acheté le'].forEach((s, i) => text366(x, t366(s), X + (i ? C[i][0] : 8), Y + 23, C[i][1] + (i === 3 ? 20 : 0), f(17, 700), '#fff')); text366(x, t366('Valeur'), X + w - 8, Y + 23, 90, f(17, 700), '#fff', 'right'); }};
   const blocks = L.map(b => ({h: 78, b, paint: (x, X, Y, w, im) => { cover366(x, im, X + 6, Y + 5, 45, 68); const c = cases.find(k => k.id === b.caseId), g = '#56637a';
-    text366(x, dispTitle(b), X + C[0][0], Y + 32, C[0][1], f(20, 700)); text366(x, [b.author, b.series && b.series + (b.volume ? ' T' + b.volume : '')].filter(Boolean).join(' · '), X + C[0][0], Y + 58, C[0][1], f(17), g);
+    text366(x, dispTitle(b), X + C[0][0], Y + 32, C[0][1], f(20, 700)); text366(x, [b.author, b.series && b.series + num499(b)].filter(Boolean).join(' · '), X + C[0][0], Y + 58, C[0][1], f(17), g);
     text366(x, [b.publisher, b.year].filter(Boolean).join(', '), X + C[1][0], Y + 32, C[1][1], f(17)); text366(x, b.isbn, X + C[1][0], Y + 58, C[1][1], f(16), g);
     text366(x, c ? c.name : t366('Non rangé'), X + C[2][0], Y + 32, C[2][1], f(17)); text366(x, c ? `${t366('Étagère')} ${b.row || 1}` : '', X + C[2][0], Y + 58, C[2][1], f(16), g);
     text366(x, b.bought366 ? fmtD(b.bought366) : '', X + C[3][0], Y + 32, 100, f(17)); const v = valOf366(b);

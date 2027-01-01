@@ -35,8 +35,8 @@ function info498(b) {
   const bouts = brut.split(/\s*:\s+|\s+[–—-]\s+|\s*\.\s+(?=\p{Lu}\p{L}{3})/u).filter(x => plat498(x));
   if (bouts.length > 1 && serie && plat498(bouts[0]) === serie) bouts.shift();   // « Okko – Le cycle de la terre »
   const plein = plat498(bouts.join(' ')), tete = plat498(bouts[0]), sous = plat498([...bouts.slice(1), b.subtitle].filter(Boolean).join(' '));
-  const T = tomes470(b.title), v = +b.volume || (T.length === 1 ? T[0] : 0), n = norm(b.series);
-  const coll = !!n && (COLL489.has(n) || DEBUT489.some(x => n === x || n.startsWith(x + ' ')) || DEBUT489.some(x => x === n.replace(/ cie\b/, ' et cie')) || n.startsWith('classiques cie') || v > 999);
+  const T = tomes470(b.title), v = +b.volume || (T.length === 1 ? T[0] : 0), n = norm(String(b.series || '').replace(/&/g, ' et '));
+  const coll = !!n && (COLL489.has(n) || DEBUT489.some(x => n === x || n.startsWith(x + ' ')) || v > 999);
   r = {plein, tete, sous, serie, coll, tome: coll ? 0 : v, muet: !tete || tete === serie, mots: plein.split(' ')};
   if (INFO498.size > 2e4) INFO498.clear(); INFO498.set(k, r); return r;
 }

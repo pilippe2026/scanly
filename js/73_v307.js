@@ -47,7 +47,7 @@ match305 = function (b, o) {
     // 2e question, courte : l'ISBN tel qu'Amazon / Babelio / Fnac l'affichent
     let o = null;
     try {
-      const q = [b.series || b.title, b.volume ? 'tome ' + b.volume : '', b.author].filter(Boolean).join(' ');
+      const q = [!collection499(b) && b.series || b.title, tome499(b) ? 'tome ' + b.volume : '', b.author].filter(Boolean).join(' ');
       ({o} = await geminiWeb80(`Cherche avec Google « ${q} ISBN » (amazon.fr, babelio.com, fnac.com, decitre.fr, booknode.com, site de l'auteur). Titre et auteur sûrs : ${JSON.stringify({titre: b.title, auteur: b.author, serie: b.series || null, tome: b.volume || null})} ; l'éditeur et l'année de la fiche sont peut-être faux.
 Donne l'ISBN de l'édition papier de CE tome tel qu'il est écrit dans les résultats (sur Amazon : « ISBN-10 » et « ISBN-13 »). N'invente rien.
 JSON seulement : {"titre":"…","sous_titre":"… ou null","auteur":"…","serie":"… ou null","tome":nombre ou null,"editeur":"… ou null","annee":nombre ou null,"isbn13_papier":"… ou null","isbn10_papier":"… ou null","page_isbn":"adresse ou null"}`));
