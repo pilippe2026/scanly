@@ -8,14 +8,15 @@ charge() { echo "--- occupation du Mac : $(uptime | sed 's/.*load/load/')"; ps -
 arreter() { kill $GARDE 2>/dev/null; pkill -9 -f launchd_sim; pkill -9 -x Simulator; true; }
 garde() { sleep 840 > /dev/null 2>&1; echo "✘ plus de 14 minutes : arrêt"; charge; echo "--- journal"; tail -c 4000 /tmp/app.txt /tmp/app.err | cut -c1-400; pkill -9 -f launchd_sim; kill -9 $$; }
 garde & GARDE=$!; trap arreter EXIT
-APP=mobile/ios/App/build/Build/Products/Debug-iphonesimulator/App.app; ID=fr.libraid.app; N=11
+APP=mobile/ios/App/build/Build/Products/Debug-iphonesimulator/App.app; ID=fr.libraid.app; N=13
 T=$(limite 90 xcrun simctl list devices available | grep -E "iPhone (18|17) ?(Pro)? \(" | head -1); echo "Simulateur : $T"
 U=$(echo "$T" | grep -oE '[0-9A-F]{8}-[0-9A-F-]{27}'); dire démarrage; limite 60 xcrun simctl boot "$U" || true; limite 300 xcrun simctl bootstatus "$U" || dire "démarrage incomplet"; dire démarré; charge
 limite 60 xcrun simctl privacy "$U" grant camera $ID || true
 limite 180 xcrun simctl install "$U" "$APP"; dire installée; limite 120 xcrun simctl launch --stdout=/tmp/app.txt --stderr=/tmp/app.err "$U" $ID -essai; dire ouverte; charge; D=$(limite 60 xcrun simctl get_app_container "$U" $ID data)/Documents
 mal=0
 panne() {   # ce que l'application a écrit en dernier, et son rapport d'arrêt s'il y en a un
-  charge; pgrep -fl "App.app/App" | head -2 || echo "l'application s'est arrêtée"; echo "--- journal"; tail -c 5000 /tmp/app.txt /tmp/app.err 2>/dev/null | cut -c1-400
+  echo "--- journal"; tail -c 6000 /tmp/app.txt /tmp/app.err 2>/dev/null | cut -c1-400; P=$(pgrep -f "App.app/App" | head -1)
+  if [ -n "$P" ]; then limite 90 sample "$P" 2 -file /tmp/pile.txt > /dev/null 2>&1; echo "--- où en est l'application"; head -70 /tmp/pile.txt | cut -c1-170; else echo "l'application s'est arrêtée"; fi; charge
   for s in $(seq 30); do ls ~/Library/Logs/DiagnosticReports/App*.ips > /dev/null 2>&1 && break; sleep 1; done
   for f in ~/Library/Logs/DiagnosticReports/App*.ips; do [ -f "$f" ] && python3 -c "
 import json,sys

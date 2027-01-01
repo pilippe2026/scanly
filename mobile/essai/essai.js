@@ -18,12 +18,14 @@
   await essayer('Fiche d’un livre', async () => { openBook('e3'); await pause(1200); return {ok: !!document.querySelector('#drawer.on')}; });
   await essayer('Paramètres : sauvegarde et synchronisation', async () => { document.querySelector('#drawer [data-close],#drawer .x')?.click(); await settings51('#pJoin346'); await pause(800); return {ok: !!document.querySelector('[data-partager484]')}; });
   await essayer('Fichier de sauvegarde écrit par le téléphone', async () => { const b = new Blob([JSON.stringify(books).repeat(20)], {type: 'application/json'}), uri = await deposer463(new File([b], 'essai.json')), s = await F().stat({path: 'partage/essai.json', directory: 'CACHE'}); return {ok: /^file:/.test(uri) && s.size === b.size, info: [b.size, s.size]}; });
-  await essayer('Rappels de prêt : le téléphone répond', async () => { const X = RP490.x, p = await X.checkPermissions(), l = await X.getPending(); await settings51('#pNotif27'); await pause(800); return {ok: !!p.display && Array.isArray(l.notifications) && !!document.querySelector('#pNotif27').offsetParent, info: p}; });
   await essayer('Appareil photo disponible', async () => ({ok: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia), info: {codeBarresIntegre: 'BarcodeDetector' in window}}));
   await essayer('Recherche d’un livre par ISBN sur internet', async () => { const r = await fetch('https://openlibrary.org/api/books?bibkeys=ISBN:9782070612758&format=json&jscmd=data'), d = await r.json(); return {ok: r.ok, info: (Object.values(d)[0] || {}).title || 'réponse vide'}; });
   await essayer('Bibliothèque familiale : créer et envoyer', async () => { closeModal(); await pause(500); creer464(); document.querySelector('#ok464').click();
     const ok = await attendre(() => NU464.v && SY.last && !SY.dirty && !SY.busy, 60000); return {ok, info: SY.err || (document.querySelector('#m462') || {}).textContent || ((await attendre(() => document.querySelector('#qrImg346'), 15000)) ? 'QR code affiché' : 'envoyée, sans QR code (serveur pas encore à jour ?)')}; });
   await essayer('Bibliothèque familiale : relire puis effacer', async () => { if (!NU464.v) return {ok: false, info: 'non créée'}; const h = await headInfo(); await joindre464(NU464.v, '', 'DELETE'); oublier464(); return {ok: h.hasData, info: h.sha ? 'relue' : ''}; });
+  await essayer('Rappels de prêt : liste du téléphone', async () => { const l = await RP490.x.getPending(); return {ok: Array.isArray(l.notifications)}; });
+  await essayer('Rappels de prêt : autorisation', async () => { const p = await RP490.x.checkPermissions(); return {ok: !!p.display, info: p}; });
+  await essayer('Rappels de prêt : case dans les Paramètres', async () => { await settings51('#pNotif27'); await pause(800); return {ok: !!document.querySelector('#pNotif27').offsetParent}; });
   localStorage.setItem('essai', '1');
   await essayer('Fin', async () => ({ok: !(window.erreurs || []).length, info: window.erreurs || []}));
 })();
