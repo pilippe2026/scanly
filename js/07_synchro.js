@@ -123,7 +123,7 @@ async function syncPush(force = false) {
     if (SY.private === false) throw new Error(T28('Envoi arrêté : ce dépôt GitHub est public, tout le monde pourrait lire votre bibliothèque. Rendez-le privé (sur GitHub : Settings › General › Change visibility).')); // V4.61
     if (h.empty) { await gh(`/contents/${DIR}/LISEZMOI.md`, 'PUT', {message: 'SCANLY : création du stockage', content: b64utf8('Stockage des données SCANLY (ne pas modifier à la main).\n')}); h = await headInfo(); }
     if (!force && h.hasData && SY.last && h.sha !== SY.last.sha) { SY.busy = false; syncPill(); return syncConflict(h); }
-    if (!force && h.hasData && !SY.last && (books.length || cases.length)) { SY.busy = false; syncPill(); return syncConflict(h); }
+    if (!force && h.hasData && !SY.last && (tous491('books').length || tous491('cases').length)) { SY.busy = false; syncPill(); return syncConflict(h); }
     const {core, imgs, rev} = await snapshot(), tree = await gh(`/git/trees/${h.tree}?recursive=1`), have = new Set(tree.tree.map(t => t.path));
     const refs = collectRefs(core, new Set()), C = await pourEnvoi462(have); if (C) await C.prevoir(refs); // V4.62 : C = coffre du code familial, null = en clair ; copie chiffrée sans le bon code : erreur, rien n'est écrit
     const todo = [...refs].filter(k => imgs.has(k) && !have.has(chemin462(k, C))), entries = [];
@@ -303,15 +303,15 @@ function syncConflictChoice(h) {
 async function syncNow() { // bouton ☁ : récupère si une version plus récente existe, sinon envoie
   if (!syncOn()) return openSettings(); if (SY.busy) return;
   try { const h = await headInfo(); const remoteNew = h.hasData && (!SY.last || h.sha !== SY.last.sha);
-    if (remoteNew && (SY.dirty || (!SY.last && books.length))) return syncConflict(h);
+    if (remoteNew && (SY.dirty || (!SY.last && tous491('books').length))) return syncConflict(h);
     if (remoteNew) return syncPull(h); return syncPush(); }
   catch (e) { SY.err = e.message; syncPill(); toast('Synchronisation : ' + e.message, 6000); }
 }
 async function syncBoot() {
   syncPill(); if (!syncOn() || !SY.auto) return;
-  try { const h = await headInfo(); if (!h.hasData) return SY.dirty || books.length ? syncPush() : null;
+  try { const h = await headInfo(); if (!h.hasData) return SY.dirty || tous491('books').length ? syncPush() : null;
     if (SY.last && h.sha === SY.last.sha) { if (SY.dirty) syncPush(); return; }
-    if (!SY.dirty && (SY.last || !books.length)) return syncPull(h);
+    if (!SY.dirty && (SY.last || !tous491('books').length)) return syncPull(h);
     syncConflict(h);
   } catch (e) { SY.err = e.message; syncPill(); }
 }

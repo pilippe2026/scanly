@@ -279,7 +279,7 @@ function paint332() {
 const MSG326 = {tips: [], nudges: [], gap: 0, iv: 0};
 function busy326() {
   const a = document.activeElement, typing = !!a && a !== document.body && (a.isContentEditable || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || (a.tagName === 'INPUT' && !/^(checkbox|radio|range|button|submit|file|color|reset)$/i.test(a.type || '')));
-  return typing || document.hidden || !!document.querySelector('#drawer.on,#modal.on,#help51.on,#tuto41.on,#zoom55.on,#raf77,#ask312,#ac463,#pin337,#age340,#pinAsk340,#who342,#rec342,#pinNew342,#welcome.on,#w314.on,.ddw.open') || /\bz63on\b/.test(document.documentElement.className) || document.body.classList.contains('dnd');
+  return typing || document.hidden || !!document.querySelector('#drawer.on,#modal.on,#help51.on,#tuto41.on,#zoom55.on,#raf77,#ask312,#ac463,#pin337,#age340,#pinAsk340,#who342,#ouv491,#rec342,#pinNew342,#welcome.on,#w314.on,.ddw.open') || /\bz63on\b/.test(document.documentElement.className) || document.body.classList.contains('dnd');
 }
 function msgOn326() { return !!document.querySelector('#toast.on,#undo.on'); }
 /* V4.48 : si() = l'astuce a-t-elle encore un sens ? (sinon elle n'est pas montrée, ni comptée comme vue) ; act = [libellé, action] : un bouton dans le message ; vu() = appelé quand elle s'affiche */
@@ -511,10 +511,60 @@ const CAM = {view: localStorage.getItem('scanly_cam') || 'front', dusk: localSto
 const cfg = { get key() { return typeof IA !== 'undefined' && IA.ready() ? (IA.provider() === 'claude' ? IA.ckey() || 'relais' : localStorage.getItem('scanly_key') || 'relais') : ''; },
   get gkey() { return VENTEIA488 ? '' : (localStorage.getItem('scanly_key') || '').trim(); },
   get model() { return typeof IA !== 'undefined' ? IA.mainModel() : localStorage.getItem('scanly_model') || MODELS[0]; } };
+/* ---------- V4.91 : meubles et étagères masqués aux enfants ----------
+   Réglage du meuble, synchronisé avec lui : c.cache491 = true (tout le meuble), c.etag491 = [2, 3] (ces étagères). Quand un enfant utilise
+   l'appareil, ces meubles, leurs livres et leurs photos quittent books / cases / imports pour HID491 : aucun écran (pièce, recherche,
+   catalogue, séries, suggestions, lectures, tableau de bord…) ne peut donc les montrer, même un écran ajouté plus tard.
+   La base de l'appareil n'est pas touchée : synchronisation, points de restauration et sauvegarde gardent tout (tous491).
+   RÈGLE : un code qui efface ou annule quelque chose parce qu'un livre ou un meuble est ABSENT de books / cases doit regarder tous491(). */
+const HID491 = {books: [], cases: [], imports: [], pret: false, avant: null};
+const tous491 = k => { const L = {books, cases, imports}[k]; return HID491[k].length ? L.concat(HID491[k]) : L; };
+const min491 = n => { const p = prof342(n); return !!(p.kid || (p.age && p.age !== 'adult')); };   // profil d'un enfant ou d'un mineur
+const brut491 = () => kid337() || minor340() || kidProf342();
+/* Sans code parent, quitter un profil enfant par n'importe quel chemin (âge, assistant, lecteur retiré…) ne rend pas les meubles : ils
+   restent masqués jusqu'au code (marque scanly_cache491). Sans code parent sur l'appareil, le profil actif décide seul. */
+function masque491() {
+  if (brut491()) { localStorage.setItem('scanly_cache491', '1'); return true; }
+  if (!localStorage.getItem('scanly_cache491')) return false;
+  if (pin342() && Date.now() >= MODE337.until) { HID491.demande = true; return true; }
+  localStorage.removeItem('scanly_cache491'); return false;
+}
+const rangs491 = c => new Set(c && Array.isArray(c.etag491) ? c.etag491 : []);
+/* range les listes selon la personne ; appelée après chaque lecture de la base, à chaque changement de profil ou de mode, et avant chaque affichage */
+function trie491() {
+  if (!HID491.pret || (typeof FAM339 !== 'undefined' && FAM339.real)) return;
+  const H = HID491, avait = H.books.length + H.cases.length + H.imports.length;
+  if (!avait && !cases.some(c => c.cache491 || (c.etag491 || []).length)) { H.avant = false; H.demande = false; if (localStorage.getItem('scanly_cache491')) localStorage.removeItem('scanly_cache491'); return; }
+  if (avait) for (const k of ['books', 'cases', 'imports']) { const L = {books, cases, imports}[k], vus = new Set(L.map(x => x.id)), R = H[k].filter(x => !vus.has(x.id)); H[k] = [];
+    if (!R.length) continue; if (k === 'books') books = L.concat(R); else if (k === 'imports') imports = L.concat(R); else cases = L.concat(R).sort((a, b) => a.createdAt - b.createdAt); }
+  const dem = H.demande; H.demande = false; const deja = !!localStorage.getItem('scanly_cache491'), on = masque491();
+  if (on) {
+    const tout = new Set(), rangs = new Map();
+    for (const c of cases) { const r = rangs491(c), n = Math.max(c.rows || 3, ...books.filter(b => b.caseId === c.id).map(b => b.row || 1));
+      if (c.cache491 || (r.size && Array.from({length: n}, (_, i) => i + 1).every(i => r.has(i)))) tout.add(c.id); else if (r.size) rangs.set(c.id, r); }
+    const cache = b => !!b.caseId && (tout.has(b.caseId) || !!rangs.get(b.caseId)?.has(b.row || 1));
+    H.books = books.filter(cache); const ids = new Set(H.books.map(b => b.id)), photos = new Set(H.books.flatMap(b => [b.importId, b.srcRef && b.srcRef.imp]));
+    H.cases = cases.filter(c => tout.has(c.id)); H.imports = imports.filter(i => tout.has(i.caseId) || photos.has(i.id));
+    books = books.filter(b => !ids.has(b.id)); cases = cases.filter(c => !tout.has(c.id)); imports = imports.filter(i => !H.imports.includes(i));
+    if (tout.has(curCase)) curCase = '';
+    ids.forEach(id => SEL.delete(id)); if (aiHits && [...aiHits].some(id => ids.has(id))) aiHits = null;
+    if (NAV.cur && ids.has(NAV.cur) && $('#drawer').classList.contains('on')) { closeDrawer(); closeModal(); }
+    if (!deja) { UNDO.stack = []; UNDO.redo = []; persistUndo(); J70.reset(); }   // ↶ rendrait à l'enfant ce que le parent vient de faire
+  }
+  H.avant = on; if (H.demande && !dem) setTimeout(demande491, 300);
+}
+/* un enfant ne réorganise pas un meuble dont une étagère est masquée : il déplacerait sans le voir ce qu'elle contient */
+function fige491(c, rang) {
+  if (!HID491.avant) return false; const r = rangs491(c); if (!r.size || (rang && !r.has(rang))) return false;
+  toast(T28(rang ? 'Cette étagère n’est pas disponible : choisissez-en une autre.' : 'Les étagères de ce meuble sont réglées par un parent.'), 4000); return true;
+}
+/* les étagères masquées suivent leur étagère quand un parent les déplace ou en supprime une : f(ancien n°) = nouveau n°, 0 = supprimée */
+async function suit491(c, f) { const r = [...rangs491(c)]; if (!r.length) return; const n = [...new Set(r.map(f).filter(Boolean))].sort((a, b) => a - b); if (n.length) c.etag491 = n; else delete c.etag491; await DB.put('cases', c); }
 async function load() {
+  Object.assign(HID491, {books: [], cases: [], imports: [], pret: true});
   books = await DB.all('books'); cases = (await DB.all('cases')).sort((a, b) => a.createdAt - b.createdAt); imports = await DB.all('imports');
   books.forEach(b => { if (b.loan && !b.loanTo) { b.loanTo = b.loan; delete b.loan; } });
-  await migrateImports();
+  await migrateImports(); trie491();
 }
 /* Imports réalisés avant la V1.5 : regroupés par meuble et heure d'ajout */
 async function migrateImports() {

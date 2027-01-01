@@ -65,7 +65,7 @@ const RV=/(?<!\p{L})(vous|votre|vos|(?!chez|assez|nez|thilliez)\p{L}{2,}ez|êtes
   await page.evaluate(()=>setView('sug'));await attend();L=await titres();
   ok(L.includes('Hunger Games')&&!L.some(t=>/torride|Interdit/.test(t))&&Q.some(q=>/young adult fiction/.test(q)),'15–17 ans : rayon « young adult », contenu érotique écarté',L.join(' | '));
   ok(/Pour toi/.test(await txt('#v-sug .fl376')),'15–17 ans : tutoiement');
-  await page.evaluate(()=>setWho339('Moi',true));await w(300);await page.evaluate(()=>setView('sug'));await w(200);ok(/Pour vous/.test(await txt('#v-sug .fl376')),'retour à l’adulte : vouvoiement');
+  await page.evaluate(()=>{MODE337.until=Date.now()+60000;return setWho339('Moi',true);});await w(300);await page.evaluate(()=>setView('sug'));await w(200);ok(/Pour vous/.test(await txt('#v-sug .fl376')),'retour à l’adulte : vouvoiement');
   ok(await page.evaluate(()=>{setView('series');const a=T28('Ajoutez votre photo');SCANLY_I18N.set('en');const e=/Pour toi|Touche /.test(document.body.innerText);SCANLY_I18N.set('fr');return !e&&a==='Ajoutez votre photo';}),'autres langues et T28 inchangés');
   // 5. Moteur de tutoiement
   const M=await page.evaluate(()=>[['Vous pouvez l’ajouter plus tard : touchez-en un.'],['Êtes-vous sûr ? Vous n’avez rien enregistré dans votre bibliothèque.'],['Créez-en un, puis placez-vous devant l’étagère que vous voulez.'],['LibraID vous rappelle vos prêts ; glissez pour vous déplacer.'],['Aimerez-vous ce livre ? Touchez-le.'],['Rendez-vous sur le site']].map(([s])=>tuTexte378(s)));

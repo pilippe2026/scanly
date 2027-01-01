@@ -30,7 +30,7 @@ const MODE337 = {
   apply() {
     const m = MODE337.get(), h = document.documentElement;
     h.classList.toggle('simple337', m !== 'full'); h.classList.toggle('kid337', m === 'kid'); if (typeof age378 === 'function') age378();
-    head337();
+    trie491(); head337();
   }
 };
 const kid337 = () => MODE337.get() === 'kid';
@@ -47,8 +47,9 @@ async function setPin337(s, show) { localStorage.setItem('scanly_pin337', await 
 async function checkPin337(s) { const h = localStorage.getItem('scanly_pin337'); return !!h && h === await hash337(String(s || '')); }
 
 /* parent337(raison) → Promise<boolean>. Hors mode enfant : true tout de suite. Un code juste vaut 60 s. */
-function parent337(why) {
-  if (!kid337() || Date.now() < MODE337.until) return Promise.resolve(true);
+/* V4.91 : force = demandé aussi hors du mode enfant (profil de 11 à 17 ans, appareil partagé) ; sans code parent sur l'appareil : true */
+function parent337(why, force) {
+  if ((force ? !pin342() : !kid337()) || Date.now() < MODE337.until) return Promise.resolve(true);
   return new Promise(res => {
     const old = document.getElementById('pin337'); if (old) old.remove();
     const el = document.createElement('div'); el.id = 'pin337'; el.className = 'a312';
@@ -109,7 +110,7 @@ async function parents337() {
     ${sheetBtn29('pa337Set', I424('gear'), esc(t337('Ouvrir les paramètres')), esc(t337('Le mode enfant reste actif')))}
   </div>`, 'sm');
   $('#pa337Quit').onclick = () => { let prev = 'full'; try { prev = localStorage.getItem('scanly_mode337prev') || 'full'; } catch (e) {}
-    closeModal(); MODE337.set(prev === 'simple' ? 'simple' : 'full'); toast(t337('Mode enfant désactivé'), 3000); };
+    MODE337.until = Date.now() + 60000; closeModal(); MODE337.set(prev === 'simple' ? 'simple' : 'full'); toast(t337('Mode enfant désactivé'), 3000); };
   $('#pa337Set').onclick = () => { closeModal(); openSettings(); };
 }
 

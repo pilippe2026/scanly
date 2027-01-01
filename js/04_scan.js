@@ -279,7 +279,7 @@ async function addDetected() {
       + (nb ? '\n' + T28($('#rGap71')?.checked ? 'Ils seront placés après les livres déjà présents, avec un espace (serre-livre) entre les deux' : 'Ils seront placés à la suite des livres déjà présents') + ` (${nb}).` : '') + '\n' + T28('Vous pourrez annuler avec ↶.');
     if (!await ask312(msg)) return; }
   let dest = $('#rCase').value; if (dest === '__new') dest = (await newCase($('#rNew').value || 'Nouveau meuble', maxRow)).id;
-  const kc = cases.find(c => c.id === dest); if (kc && (kc.rows || 3) < maxRow) { kc.rows = maxRow; await DB.put('cases', kc); }
+  const kc = cases.find(c => c.id === dest); if (sel.some(d => fige491(kc, d.row))) return; if (kc && (kc.rows || 3) < maxRow) { kc.rows = maxRow; await DB.put('cases', kc); }
   for (const d of sel.filter(d => d.title)) { const w = books.find(x => x.wish && meme480(x, d)) || books.find(x => x.wish && x.series && d.series && norm(x.series) === norm(d.series) && x.volume === d.volume && !autre470(x, d));
     if (w) { await DB.del('books', w.id); books = books.filter(x => x.id !== w.id); } }
   const imp = {id: 'imp_' + uid(), date: new Date().toISOString(), caseId: dest, count: sel.length, photos: [], hd: []}, piOf = {};

@@ -6,9 +6,9 @@
    ===================================================================== */
 async function backupNow() {
   if (exemple444()) return; // V4.47 : bibliothèque d'exemple
-  if (!books.length && !cases.length) return toast('Rien à sauvegarder pour l\'instant');
-  const data = async () => ({app: 'SCANLY', version: VERSION, date: new Date().toISOString(), cases: await full360(cases), imports: await full360(imports), books: (await full360(books)).map(b => ({...b, shelfId: b.caseId})),
-    shelves: cases.map(c => ({id: c.id, name: c.name, photos: [], createdAt: c.createdAt})), seriesMeta: SMETA, types: [...TYPES], genres323: [...GENRES], readers27: localStorage.getItem('scanly_readers27'), goal27: localStorage.getItem('scanly_goal27'), contacts85: localStorage.getItem('scanly_contacts85'), prof339: localStorage.getItem('scanly_prof339')});
+  if (!tous491('books').length && !tous491('cases').length) return toast('Rien à sauvegarder pour l\'instant');
+  const data = async () => ({app: 'SCANLY', version: VERSION, date: new Date().toISOString(), cases: await full360(tous491('cases')), imports: await full360(tous491('imports')), books: (await full360(tous491('books'))).map(b => ({...b, shelfId: b.caseId})),
+    shelves: tous491('cases').map(c => ({id: c.id, name: c.name, photos: [], createdAt: c.createdAt})), seriesMeta: SMETA, types: [...TYPES], genres323: [...GENRES], readers27: localStorage.getItem('scanly_readers27'), goal27: localStorage.getItem('scanly_goal27'), contacts85: localStorage.getItem('scanly_contacts85'), prof339: localStorage.getItem('scanly_prof339')});
   const n = await saveFile(`libraid_sauvegarde_${today()}.json`, async () => JSON.stringify(await data()), 'application/json', '.json', 'Sauvegarde LibraID');
   if (n) { localStorage.setItem('scanly_lastsave', new Date().toISOString()); toast('Sauvegarde enregistrée : ' + n); renderDash(); }
 }
@@ -178,12 +178,12 @@ function openSettings() {
     try { await gemini([{text: 'Réponds uniquement : OK'}], {task: 'test'}); $('#pMsg').innerHTML = T28('Connexion réussie') + ' (' + esc(IA.name() + ' · ' + IA.ecoModel()) + ')'; } catch (e) { $('#pMsg').innerHTML = esc(e.message); } };
   $('#pCases').onchange = async e => { const t = e.target, id = t.dataset.cid || t.dataset.crows || t.dataset.cth, c = cases.find(x => x.id === id); if (!c) return;
     if (t.dataset.cid) c.name = t.value.trim() || c.name;
-    else if (t.dataset.crows) { const used = Math.max(0, ...books.filter(b => b.caseId === c.id).map(b => b.row || 1)); c.rows = clamp(parseInt(t.value) || 3, Math.max(1, used), 15); t.value = c.rows; }
+    else if (t.dataset.crows) { if (fige491(c)) { t.value = c.rows || 3; return; } const used = Math.max(0, ...books.filter(b => b.caseId === c.id).map(b => b.row || 1)); c.rows = clamp(parseInt(t.value) || 3, Math.max(1, used), 15); t.value = c.rows; }
     else c.theme = t.value || null;
     await DB.put('cases', c); renderAll(); };
   $('#pCases').onclick = async e => {
     const up = e.target.closest('[data-cup]'); if (up) { const i = cases.findIndex(c => c.id === up.dataset.cup); if (i > 0) { const a = cases[i - 1], b = cases[i]; [a.createdAt, b.createdAt] = [b.createdAt, a.createdAt]; if (a.createdAt === b.createdAt) b.createdAt -= 1; await DB.putMany('cases', [a, b]); cases.sort((x, y) => x.createdAt - y.createdAt); renderAll(); reopen455(); } return; }
-    const id = e.target.dataset.cdel; if (!id) return; const c = cases.find(x => x.id === id);
+    const id = e.target.dataset.cdel; if (!id) return; const c = cases.find(x => x.id === id); if (fige491(c)) return;
     if (!await ask312(`Supprimer le meuble « ${c.name} » ? Ses ouvrages seront conservés en « Non rangés ».`)) return;
     const mv = books.filter(b => b.caseId === id);
     if (mv.length && await ask312(`Supprimer aussi ses ${mv.length} livre(s) (corbeille) ?\nOK = supprimer les livres · Annuler = les garder en « Non rangés »`)) await deleteBooks(mv.map(b => b.id), 'Meuble « ' + c.name + ' »', false);
@@ -198,7 +198,7 @@ function openSettings() {
     closeModal(); bgComplete(todo, true, true); };
   $('#pWipe').onclick = async () => { if (!await ask312('Effacer tous les livres et les meubles ? Vos contacts, vos profils, vos réglages et les points de sécurité sont gardés. Pensez à enregistrer une sauvegarde avant.') || !await ask312('Confirmer la suppression définitive ?')) return;
     if(!await safetyPoint18('Avant effacement de bibliothèque'))return;
-    await DB.clear('books'); await DB.clear('cases'); await DB.clear('imports'); books = []; cases = []; imports = []; UNDO.stack = []; UNDO.redo = []; persistUndo(); renderAll(); closeModal(); toast('Bibliothèque vidée'); };
+    await DB.clear('books'); await DB.clear('cases'); await DB.clear('imports'); books = []; cases = []; imports = []; Object.assign(HID491, {books: [], cases: [], imports: []}); UNDO.stack = []; UNDO.redo = []; persistUndo(); renderAll(); closeModal(); toast('Bibliothèque vidée'); };
   const loadTrash = async () => { if (!$('#pTrash')) return; $('#pTrash').innerHTML = await trashHTML(); };
   loadTrash();
   $('#pTrash').onclick = async e => { const r = e.target.closest('[data-rest]'); if (r) { await restoreTrash(r.dataset.rest === '__all' ? null : r.dataset.rest); return loadTrash(); }

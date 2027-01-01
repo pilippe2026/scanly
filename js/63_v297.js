@@ -73,7 +73,7 @@ function regroup97() {
   if (typeof lisible336 === 'function') { sub('look', 'Lisibilité'); put('look', lisible336()); }   // V3.36
   sub('look', 'Langue'); put('look', kids(dLang)); sub('look', 'Univers général'); put('look', kids(dTheme));
   // Bibliothèque : meubles, lecteurs, rappels
-  const dCases = mark(secOf('#pCases')); sub('lib', 'Meubles (ordre des zones de la vue d’ensemble)'); put('lib', kids(dCases));
+  const dCases = mark(secOf('#pCases')); sub('lib', 'Meubles (ordre des zones de la vue d’ensemble)'); put('lib', kids(dCases)); sub('lib', 'Masquer aux enfants'); put('lib', [cache491()]);
   const rd = body.querySelector('#pReaders27'), host27 = rd && rd.parentElement;
   /* V3.42 : « Lecteurs de la famille » (jusqu'à « Rappels ») va dans le thème « Famille et âge » */
   if (host27) { let fam = false; [...host27.children].forEach(c => { if (c.querySelector('#pImport27')) return;

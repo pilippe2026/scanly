@@ -309,7 +309,7 @@ function locateBook20(id) {
 function openShelves21() {
   const c = cases.find(x => x.id === curCase); if (!c) return toast('Choisissez d’abord un meuble');
   const n = rowsCount({...c, bs: books.filter(b => b.caseId === c.id)});
-  openModal(`<div class="dhead"><h3 data-no-i18n>Étagères – ${esc(c.name)}</h3><button class="x" data-close>×</button></div><div class="mbody"><p class="hint">Choisissez l’étagère (1 = en haut).</p><div class="shelfmenu20">${Array.from({length: n}, (_, i) => { const k = books.filter(b => b.caseId === c.id && (b.row || 1) === i + 1 && !b.wish).length; return `<button type="button" class="btn s" data-sh21="${i + 1}">Étagère ${i + 1} · ${k} livre${k > 1 ? 's' : ''}</button>`; }).join('')}</div></div>`, 'sm');
+  openModal(`<div class="dhead"><h3 data-no-i18n>Étagères – ${esc(c.name)}</h3><button class="x" data-close>×</button></div><div class="mbody"><p class="hint">Choisissez l’étagère (1 = en haut).</p><div class="shelfmenu20">${Array.from({length: n}, (_, i) => { if (HID491.avant && rangs491(c).has(i + 1)) return ''; const k = books.filter(b => b.caseId === c.id && (b.row || 1) === i + 1 && !b.wish).length; return `<button type="button" class="btn s" data-sh21="${i + 1}">Étagère ${i + 1} · ${k} livre${k > 1 ? 's' : ''}</button>`; }).join('')}</div></div>`, 'sm');
   $('#mbox').onclick = e => { const t = e.target.closest('[data-sh21]'); if (t) { closeModal(); openShelfMenu20(c.id + '|' + t.dataset.sh21); } };
 }
 function openShelfMenu20(key) {
@@ -326,7 +326,7 @@ function openShelfMenu20(key) {
   $('#shDel20').onclick = async () => { closeModal(); await deleteShelf20(cid, row); };
 }
 async function deleteShelf20(cid, row) {
-  const c = cases.find(x => x.id === cid); if (!c) return;
+  const c = cases.find(x => x.id === cid); if (!c || fige491(c)) return; const r491 = [...rangs491(c)];
   const L = books.filter(b => caseOf(b) === cid && (b.row || 1) === row && !b.wish), W = books.filter(b => caseOf(b) === cid && (b.row || 1) === row && b.wish);
   if (!await ask312(`Supprimer l’étagère ${row} de « ${c.name} » ?${L.length ? `\n${L.length} livre(s) iront dans la corbeille (restaurables).` : ''}\nLes étagères du dessous remonteront d’un cran.`)) return;
   if (!await safetyPoint18('Avant suppression d’étagère')) return;
@@ -334,11 +334,11 @@ async function deleteShelf20(cid, row) {
   if (L.length) { await DB.putMany('trash', L.map(b => ({...b, trashBatch: batch, deletedAt: now, trashLabel: `Étagère ${row} – ${c.name}`}))); await DB.delMany('books', [...ids]); books = books.filter(b => !ids.has(b.id)); L.forEach(b => SEL.delete(b.id)); }
   const below = books.filter(b => caseOf(b) === cid && (b.row || 1) > row); below.forEach(b => b.row = (b.row || 1) - 1);
   W.forEach(b => { b.row = Math.max(1, row - (row > 1 ? 1 : 0)); }); const moved = [...below, ...W]; if (moved.length) await DB.putMany('books', moved);
-  const oldRows = c.rows || 3; c.rows = Math.max(1, oldRows - 1); await DB.put('cases', c);
+  const oldRows = c.rows || 3; c.rows = Math.max(1, oldRows - 1); await suit491(c, r => r === row ? 0 : r > row ? r - 1 : r); await DB.put('cases', c);
   renderAll();
   showUndo(`Étagère ${row} supprimée${L.length ? ` (${L.length} livre(s) en corbeille)` : ''}`, async () => {
     books.filter(b => caseOf(b) === cid && (b.row || 1) >= row && !W.includes(b)).forEach(b => b.row = (b.row || 1) + 1); W.forEach(b => b.row = row);
-    await DB.putMany('books', books.filter(b => caseOf(b) === cid)); c.rows = oldRows; await DB.put('cases', c); if (L.length) await restoreTrash(batch); else renderAll(); });
+    await DB.putMany('books', books.filter(b => caseOf(b) === cid)); c.rows = oldRows; if (r491.length) c.etag491 = r491; await DB.put('cases', c); if (L.length) await restoreTrash(batch); else renderAll(); });
 }
 
 /* ---------- Réglage fin partagé : détourage, couverture, zone ---------- */

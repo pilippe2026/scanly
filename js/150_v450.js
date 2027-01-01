@@ -79,7 +79,7 @@ async function photo450(b, im) {
 }
 /* ménage : livre supprimé ou identifié */
 async function menage450() { const K = await tr450('readonly', st => st.getAllKeys()); if (!K || !K.length || !books.length) return 0;
-  const D = K.filter(id => !douteux450(books.find(b => b.id === id))); if (D.length) await tr450('readwrite', st => { D.forEach(id => st.delete(id)); return null; }); return D.length; }
+  const D = K.filter(id => !douteux450(tous491('books').find(b => b.id === id))); if (D.length) await tr450('readwrite', st => { D.forEach(id => st.delete(id)); return null; }); return D.length; }
 if (!navigator.webdriver) setTimeout(() => menage450().catch(() => {}), 45000);
 
 /* ---------- « Photographier la tranche » pour tout livre à identifier ---------- */

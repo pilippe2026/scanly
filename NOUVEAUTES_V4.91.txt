@@ -1,0 +1,6 @@
+LibraID V4.91 – Masquer des meubles aux enfants, et le bon profil à l'ouverture
+
+- Paramètres › Bibliothèque › « Masquer aux enfants » : cochez un meuble, ou seulement certaines de ses étagères.
+- Ces livres disparaissent partout (pièce, recherche, catalogue, séries, suggestions, lectures) dès qu'un profil de moins de 18 ans ou le mode enfant est actif. Rien n'est supprimé, et le choix suit sur vos autres appareils.
+- Quitter le profil d'un enfant ou d'un adolescent pour celui d'un adulte demande maintenant toujours le code parent, s'il existe. Passer d'un enfant à un autre est libre.
+- Paramètres › Famille et âge › « À l'ouverture » : reprendre avec le dernier lecteur, toujours ouvrir pour la même personne, ou demander « Qui lit ? » (appareil partagé).
