@@ -36,6 +36,7 @@ const AGE340 = {
     h.classList.toggle('min340', a === 'teen' || a === 'child' || (typeof kidProf342 === 'function' && kidProf342()));
     h.classList.toggle('noc340', noc340());
     if (typeof age378 === 'function') age378();   // V3.78 : tutoiement avant 18 ans
+    trie491();   // V4.91
     if (typeof verrou377 === 'function') verrou377();   // V3.77 : sans accord, le navigateur bloque toute recherche en ligne
   }
 };
@@ -88,7 +89,7 @@ function pinAsk340(why) {
       <p class="hint">${esc(t340(why))}</p><input class="fld pin340" id="pinAIn340" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" aria-label="${esc(t340('Code parent'))}">
       <p class="msg340" role="alert"></p><div class="a312-b"><button type="button" class="btn s" data-pa340="0">${esc(t340('Annuler'))}</button><button type="button" class="btn p" data-pa340="1">${esc(t340('Valider'))}</button></div></div>`;
     const inp = el.querySelector('input'), msg = el.querySelector('.msg340'); let fails = 0;
-    const done = v => { el.remove(); res(v); };
+    const done = v => { el.remove(); if (v) MODE337.until = Date.now() + 60000; res(v); };   // V4.91 : un code juste vaut 60 s partout
     const go = async () => { if (await checkPin337(inp.value.trim())) return done(true); inp.value = ''; fails++;
       msg.textContent = t340(fails >= 3 ? 'Trop d’essais : attendez 30 secondes.' : 'Code incorrect'); if (fails >= 3) setTimeout(() => done(false), 1500); };
     el.addEventListener('click', e => { const b = e.target.closest('[data-pa340]'); if (b) { if (b.dataset.pa340 === '1') go(); else done(false); } });

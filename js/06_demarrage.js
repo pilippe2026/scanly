@@ -181,13 +181,13 @@ async function deleteBooks(ids, label, ask = true) {
 }
 async function restoreTrash(batch) {
   const T = (await DB.all('trash')).filter(t => !batch || t.trashBatch === batch); if (!T.length) return toast('Rien à restaurer');
-  const back = T.map(t => { const b = {...t}; ['trashBatch', 'deletedAt', 'trashLabel'].forEach(k => delete b[k]); if (b.caseId && !cases.some(c => c.id === b.caseId)) b.caseId = null; return b; });
+  const back = T.map(t => { const b = {...t}; ['trashBatch', 'deletedAt', 'trashLabel'].forEach(k => delete b[k]); if (b.caseId && !tous491('cases').some(c => c.id === b.caseId)) b.caseId = null; return b; });
   await DB.putMany('books', back); await DB.delMany('trash', T.map(t => t.id));
   books = books.filter(b => !back.some(x => x.id === b.id)).concat(back); renderAll(); toast(`${back.length} livre(s) restauré(s)`);
 }
 async function purgeTrash() { const old = (await DB.all('trash')).filter(t => Date.now() - t.deletedAt > 30 * 864e5); if (old.length) await DB.delMany('trash', old.map(t => t.id)); }
 async function trashHTML() {
-  const T = await DB.all('trash'), g = new Map(); T.forEach(t => { if (!g.has(t.trashBatch)) g.set(t.trashBatch, []); g.get(t.trashBatch).push(t); });
+  const T = (await DB.all('trash')).filter(t => !HID491.cases.some(c => c.id === t.caseId) && !(HID491.avant && rangs491(cases.find(c => c.id === t.caseId)).has(t.row || 1))), g = new Map(); T.forEach(t => { if (!g.has(t.trashBatch)) g.set(t.trashBatch, []); g.get(t.trashBatch).push(t); });
   if (!T.length) return '<p class="hint">La corbeille est vide. Les livres supprimés y restent 30 jours.</p>';
   return `<table class="mini">${[...g.entries()].sort((a, b) => b[1][0].deletedAt - a[1][0].deletedAt).map(([k, L]) => `<tr><td>${new Date(L[0].deletedAt).toLocaleString('fr-FR', {dateStyle: 'short', timeStyle: 'short'})}</td><td><b>${L.length}</b> livre(s)</td><td class="hint">${esc(L.slice(0, 3).map(dispTitle).join(', '))}${L.length > 3 ? '…' : ''}</td><td style="text-align:right"><button class="btn s sm" data-rest="${k}">Restaurer</button></td></tr>`).join('')}</table>
     <div class="btns"><button class="btn s sm" data-rest="__all">Tout restaurer (${T.length})</button><button class="btn k sm" id="trEmpty">Vider la corbeille</button></div><p class="hint">Les livres supprimés restent 30 jours dans la corbeille.</p>`;
@@ -417,6 +417,7 @@ $('#unit').addEventListener('mousedown', e => {
   const g = e.target.closest('.shgrip'); if (!g || e.button !== 0) return;
   e.preventDefault(); e.stopPropagation();
   const i = g.dataset.grip.lastIndexOf('|'), cid = g.dataset.grip.slice(0, i), r = +g.dataset.grip.slice(i + 1);
+  if (HID491.avant && rangs491(cases.find(c => c.id === cid)).size) return;   // V4.91
   const grps = $$('#unit .rowgrp');
   // V2.47 : le menu des meubles (dépôt vers un autre meuble) ne s'ouvre qu'une fois le glisser commencé
   sdrag = {cid, r, n: grps.length, y0: e.clientY, rowH: +$('#unit').dataset.rowh || 200, target: r, toCase: null, moved: false, grps};
@@ -447,6 +448,7 @@ window.addEventListener('mouseup', async () => {
     const c = cases.find(x => x.id === S.toCase); if (!c) return;
     const row = Math.max(0, ...books.filter(b => b.caseId === c.id).map(b => b.row || 1)) + 1;
     pushUndo(`Étagère ${S.r} déplacée vers « ${c.name} »`);
+    const de = cases.find(x => x.id === S.cid); if (rangs491(de).has(S.r)) { await suit491(de, r => r === S.r ? 0 : r); c.etag491 = [...rangs491(c), row]; await DB.put('cases', c); }   // V4.91
     inRow.forEach(b => { b.caseId = c.id; b.row = row; }); if ((c.rows || 3) < row) { c.rows = row; await DB.put('cases', c); }
     await DB.putMany('books', inRow); renderAll(); return showUndo(`Étagère déplacée vers « ${c.name} » (étagère ${row})`);
   }
@@ -455,11 +457,12 @@ window.addEventListener('mouseup', async () => {
   const map = {}; order.forEach((old, k) => map[old] = k + 1);
   pushUndo(`Étagère ${S.r} déplacée en position ${S.target}`);
   const ch = books.filter(b => caseOf(b) === S.cid); ch.forEach(b => b.row = map[b.row || 1] || b.row);
+  await suit491(cases.find(x => x.id === S.cid), r => map[r] || r);
   await DB.putMany('books', ch); renderAll(); showUndo(`Étagère ${S.r} → position ${S.target}`);
 });
 
 async function restoreOrigin() {
-  const ids = curCase === ALL ? cases.map(c => c.id) : [curCase];
+  const ids = curCase === ALL ? cases.map(c => c.id) : [curCase]; if (cases.some(c => ids.includes(c.id) && fige491(c))) return;
   const L = books.filter(b => b.orig && (ids.includes(b.orig.caseId) || ids.includes(b.caseId)));
   if (!L.length) return toast('Aucun livre importé par photo ici : rien à remettre');
   const n = L.filter(b => b.orig.caseId !== (b.caseId || null) || b.orig.row !== (b.row || 1) || b.orig.position !== b.position).length;

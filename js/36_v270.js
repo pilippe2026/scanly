@@ -287,7 +287,10 @@ const J70 = (() => {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(observe, 0)); else setTimeout(observe, 0);
 
-  return {J, undo: undo70, redo: redo70, hint, reset, ready, paint, gesture, flash, can: () => J.undo.length > 0,
+  return {J, undo: undo70, redo: redo70, hint, reset, ready, paint, gesture, flash,
+    /* V4.91 : une étape d'avant ne doit pas défaire en silence « masquer aux enfants » */
+    garde491(c) { J.undo.concat(J.redo).forEach(g => g.ops.forEach(o => { if (o.st !== 'cases' || o.id !== c.id || !o.b) return; for (const k of ['cache491', 'etag491']) if (c[k]) o.b[k] = c[k]; else delete o.b[k]; mark(g); })); },
+    can: () => J.undo.length > 0,
     refs() { const s = new Set(); J.undo.concat(J.redo).forEach(g => g.ops.forEach(o => { if (o.st !== 'ls') collectRefs(o.b, s); })); return s; }};
 })();
 

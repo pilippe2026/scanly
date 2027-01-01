@@ -28,7 +28,7 @@ const M={isMobile:true,hasTouch:true,deviceScaleFactor:2},AQ='AQ.Ab8RN6'+'x'.rep
   check(await page.evaluate(()=>!IA.kid()&&FAM339.prof.Moi.age==='adult'&&FAM339.prof['Léo'].age==='teen'),'IA rétablie, Léo reste mineur');
   await page.evaluate(()=>setWho339('Léo'));await w(200);await page.evaluate(()=>setWho339('Ana'));await w(400);
   check(await page.evaluate(()=>!$('#age340')&&!IA.kid()),'profil adulte déjà renseigné : aucune question');
-  await page.evaluate(()=>{setWho339('Léo');return setPin337('1234');});await w(300);await page.evaluate(()=>{const P=FAM339.prof;delete P.Moi.age;FAM339.prof=P;return setWho339('Moi');});await w(400);
+  await page.evaluate(()=>{setWho339('Léo');return setPin337('1234');});await w(300);await page.evaluate(()=>{const P=FAM339.prof;delete P.Moi.age;FAM339.prof=P;MODE337.until=Date.now()+60000;/* V4.91 : code parent pour quitter un profil mineur */return setWho339('Moi');});await w(400);
   await page.click('#age340 [data-age340="adult"]');await w(300);check(await page.evaluate(()=>!!$('#pinAsk340')&&IA.kid()),'avec un code parent : code exigé');
   await page.fill('#pinAIn340','1234');await page.click('[data-pa340="1"]');await w(500);check(await page.evaluate(()=>!IA.kid()),'bon code : IA rétablie');
   await page.evaluate(()=>{localStorage.setItem('scanly_mode337','kid');});check(await page.evaluate(()=>/mode enfant/.test(IA.noKey().message)),'mode enfant : motif du mode enfant');

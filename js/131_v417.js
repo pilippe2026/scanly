@@ -96,7 +96,7 @@ async function check417(again = 0) {
   try {
     const h = await headInfo(); SY.err = '';
     if (!h.hasData || (SY.last && h.sha === SY.last.sha)) { if (SY.dirty) await syncPush(); }
-    else if (!SY.dirty && (SY.last || !books.length)) await syncPull(h); else await syncMerge(h);
+    else if (!SY.dirty && (SY.last || !tous491('books').length)) await syncPull(h); else await syncMerge(h);
   } catch (e) { if (again < 2) { clearTimeout(RS417.t); RS417.t = setTimeout(() => check417(again + 1), 4000); } else SY.err = e.message; } // le réseau met parfois quelques secondes à revenir
   finally { RS417.auto = false; syncPill(); }
 }

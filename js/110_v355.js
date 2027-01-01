@@ -38,7 +38,7 @@ function nav355(v) {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initNav355); else initNav355();
 
 /* ---------- 3. Raccourcis clavier ---------- */
-const OCC355 = '#modal.on,#drawer.on,#help51.on,#tuto41.on,#zoom55.on,#welcome.on,#who342,#age340,#raf77,#editor.on';
+const OCC355 = '#modal.on,#drawer.on,#help51.on,#tuto41.on,#zoom55.on,#welcome.on,#who342,#ouv491,#age340,#raf77,#editor.on';
 function libre355(e) {
   if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return false;
   const a = document.activeElement; if (a && (/INPUT|TEXTAREA|SELECT/.test(a.tagName) || a.isContentEditable)) return false;

@@ -139,7 +139,7 @@ function openBookBase(idOrBook, isNew = false, nav = false) {
     const case351 = b.caseId, snapBefore = snapPos(), old = await read();
     if (!b.title && !b.unknown) return toast('Le titre est obligatoire');
     if (isNew && !await accepte480(b)) return;   // V4.80
-    const c = cases.find(x => x.id === b.caseId); if (c && (c.rows || 3) < b.row) { c.rows = b.row; await DB.put('cases', c); }
+    const c = cases.find(x => x.id === b.caseId); if (fige491(c, b.row)) { [b.caseId, b.row, b.position] = old; return; } if (c && (c.rows || 3) < b.row) { c.rows = b.row; await DB.put('cases', c); }
     const moved = !isNew && (old[0] !== b.caseId || old[1] !== b.row || old[2] !== b.position);
     if (moved) { UNDO.stack.push({label: `Déplacement de « ${dispTitle(b)} »`, at: Date.now(), s: snapBefore}); UNDO.redo = []; persistUndo(); }
     if (isNew && !b.position) { const p351 = place351(b, b.caseId !== case351 ? {caseId: b.caseId} : {}); if (p351) { b.caseId = p351.caseId; b.row = p351.row; b.position = p351.index + 1; } }   // V3.51 : nouveau tome à sa place dans la série

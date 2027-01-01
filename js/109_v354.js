@@ -12,7 +12,7 @@
    4. #t41F[hidden] vraiment caché (un bouton blanc vide s'affichait à l'étape « Bienvenue »). */
 const t354 = s => (typeof T28 === 'function' ? T28(s) : s);
 const PREM354 = {timer: 0};
-const BLOQUE354 = '#welcome.on,#drawer.on,#modal.on,#help51.on,#zoom55.on,#who342,#age340,#rec342,#pinNew342,#pin337,#pinAsk340,#raf77,#ask312,#k344,.a312';
+const BLOQUE354 = '#welcome.on,#drawer.on,#modal.on,#help51.on,#zoom55.on,#who342,#ouv491,#age340,#rec342,#pinNew342,#pin337,#pinAsk340,#raf77,#ask312,#k344,.a312';
 function attente354() {
   try { return [...document.querySelectorAll(BLOQUE354)].some(e => e.getClientRects().length); } catch (e) { return false; }
 }
