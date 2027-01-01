@@ -1,6 +1,6 @@
 # Carte du code LibraID
 
-Générée par `node outils/carte_du_code.js` (104 fichiers js/, 1872.6 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
+Générée par `node outils/carte_du_code.js` (104 fichiers js/, 1880.2 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
 
 ## Fonctions les plus modifiées
 
@@ -37,15 +37,15 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 00_langue.js | 0.2 Ko | V3.09 (fichier depuis la V3.25) : traductions supplémentaires seulement hors français | – |
 | 00_moderne.js | 0.3 Ko | V3.25 : test de syntaxe moderne (?. et ??). Un navigateur trop ancien ne sait pas lire ce fichier : SCANLY_MOD | – |
 | 00_splash.js | 1.5 Ko | V3.77 : « Tout effacer de cet appareil » (js/122_v377.js) pose la marque scanly_effacer377 puis recharge la pa | – |
-| 01_base.js | 96.2 Ko | SCANIBOOK – 01_base.js : Configuration, utilitaires, stockage IndexedDB, IA Gemini, images, reconnaissance, en | – |
+| 01_base.js | 101.2 Ko | SCANIBOOK – 01_base.js : Configuration, utilitaires, stockage IndexedDB, IA Gemini, images, reconnaissance, en | – |
 | 01_ia.js | 42.9 Ko | IA ÉCONOME : UN SEUL POINT D'ENTRÉE POUR TOUTE L'IA | – |
-| 02_piece.js | 106.0 Ko | SCANIBOOK – 02_piece.js : Rendu, univers, caméra, meubles, livres 3D, pièce, sélection, glisser-déposer, range | – |
+| 02_piece.js | 106.6 Ko | SCANIBOOK – 02_piece.js : Rendu, univers, caméra, meubles, livres 3D, pièce, sélection, glisser-déposer, range | – |
 | 03_fiche.js | 147.2 Ko | SCANIBOOK – 03_fiche.js : Fiche livre, reprise sur la photo d'origine, ajout d'un livre. Les fichiers js/ sont | modalExtraCleanup (remplace) |
 | 04_scan.js | 54.6 Ko | SCANIBOOK – 04_scan.js : Scanner, historique des imports, voix, assistant IA. Les fichiers js/ sont chargés da | – |
-| 05_parametres.js | 28.7 Ko | SCANIBOOK – 05_parametres.js : Sauvegarde, paramètres, stockage protégé, conversion des images. Les fichiers j | – |
-| 06_demarrage.js | 115.4 Ko | SCANIBOOK – 06_demarrage.js : Boutons, raccourcis, démarrage, code-barres, corbeille, détourage, étagères, rec | parseJSON, recognize (remplace) |
-| 07_synchro.js | 34.2 Ko | SCANLY – 07_synchro.js : Synchronisation GitHub entre appareils. Les fichiers js/ sont chargés dans l'ordre pa | – |
-| 08_tactile_et_v2.js | 50.5 Ko | SCANIBOOK – 08_tactile_et_v2.js : Tactile iPhone/iPad, ajouts V2.20 et suivants (types, réglage fin, étagères) | – |
+| 05_parametres.js | 28.9 Ko | SCANIBOOK – 05_parametres.js : Sauvegarde, paramètres, stockage protégé, conversion des images. Les fichiers j | – |
+| 06_demarrage.js | 115.9 Ko | SCANIBOOK – 06_demarrage.js : Boutons, raccourcis, démarrage, code-barres, corbeille, détourage, étagères, rec | parseJSON, recognize (remplace) |
+| 07_synchro.js | 34.3 Ko | SCANLY – 07_synchro.js : Synchronisation GitHub entre appareils. Les fichiers js/ sont chargés dans l'ordre pa | – |
+| 08_tactile_et_v2.js | 50.7 Ko | SCANIBOOK – 08_tactile_et_v2.js : Tactile iPhone/iPad, ajouts V2.20 et suivants (types, réglage fin, étagères) | – |
 | 09_v227.js | 48.5 Ko | SCANIBOOK – 09_v227.js : nouveautés V2.27. 1. Scan d'ISBN en rafale 5. Étiquettes libres et listes personnel | addManual, bindFiche20, passF, filterCount19, openFilters19, renderDash, renderWishlist18, renderSeries, openSettings |
 | 10_v229.js | 12.3 Ko | design | – |
 | 11_v233.js | 21.1 Ko | IMPORT D'UNE LISTE DE LIVRES | – |
@@ -73,7 +73,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 33_v267.js | 4.7 Ko | « Ajuster le détourage » (et recadrage de couverture) tient dans l'écran. | openModal |
 | 34_v268.js | 4.0 Ko | Une ambiance par meuble, enregistrée automatiquement. | renderRoom |
 | 35_v269.js | 12.7 Ko | Les couvertures reviennent automatiquement. | – |
-| 36_v270.js | 29.3 Ko | La flèche ↶ annule TOUT, depuis n'importe quelle page. | undo (remplace), redo (remplace), pushUndo (remplace), updUndoBtns (remplace), persistUndo (remplace), showUndo |
+| 36_v270.js | 29.6 Ko | La flèche ↶ annule TOUT, depuis n'importe quelle page. | undo (remplace), redo (remplace), pushUndo (remplace), updUndoBtns (remplace), persistUndo (remplace), showUndo |
 | 37_v271.js | 14.7 Ko | Laisser un espace (serre-livre) entre des livres d'une étagère. | openShelfMenu20 |
 | 38_v272.js | 26.9 Ko | « À vérifier » simplifié et doublons côte à côte. | reviewReasons18, renderReviewQueue18 (remplace) |
 | 39_v273.js | 6.3 Ko | Saisie manuelle de l'ISBN réparée. | addManual, openBarcode |
@@ -99,7 +99,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 60_v294.js | 5.6 Ko | ===================================================================== SCANIBOOK V2.94 — Onglet Séries : les lo | renderSeries |
 | 61_v295.js | 10.5 Ko | « À vérifier » › « Sans couverture » : relancer la recherche en masse. | renderReviewQueue18 |
 | 62_v296.js | 14.5 Ko | ===================================================================== SCANIBOOK V2.96 1. « À vérifier » › fich | openReviewBook18, locateBook20, locateMany72 |
-| 63_v297.js | 15.8 Ko | PROFIL → PARAMÈTRES, RANGÉS PAR THÈMES | – |
+| 63_v297.js | 15.9 Ko | PROFIL → PARAMÈTRES, RANGÉS PAR THÈMES | – |
 | 64_v298.js | 12.6 Ko | Vue d'ensemble sur iPhone : plus d'écran blanc ni de redémarrage (avec ou sans filtre). | renderRoom, spineURL, book3D |
 | 65_v299.js | 13.0 Ko | LE RÉSUMÉ SUIT LA LANGUE DE L'APPLICATION | – |
 | 66_v300.js | 24.8 Ko | LE DOS DES LIVRES (4e DE COUVERTURE) ENFIN AJOUTÉ | – |
@@ -132,9 +132,9 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 93_v334.js | 2.8 Ko | Corrections issues de la critique de la V3.33 | – |
 | 94_v335.js | 2.0 Ko | Suite de la critique de la V3.33 (démarrage et clé Gemini inchangés, choix de l'utilisateur) | – |
 | 95_v336.js | 7.8 Ko | « Lisible par tous » (critique par âges de la V3.35, version 1) | – |
-| 96_v337.js | 19.3 Ko | MODE SIMPLE ET MODE ENFANT (code parent) | – |
+| 96_v337.js | 19.5 Ko | MODE SIMPLE ET MODE ENFANT (code parent) | – |
 | 97_v338.js | 23.8 Ko | CARNET DU LECTEUR | – |
-| 98_v339.js | 41.7 Ko | FAMILLE (profils lecteurs) | – |
-| 99_v340.js | 31.6 Ko | ADOS ET PARTAGE | – |
+| 98_v339.js | 42.0 Ko | FAMILLE (profils lecteurs) | – |
+| 99_v340.js | 31.7 Ko | ADOS ET PARTAGE | – |
 
 Total : 108 surcouches sur 80 fonctions, dont 25 remplacements complets.

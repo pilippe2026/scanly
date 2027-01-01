@@ -93,7 +93,7 @@ function sien378(s) {
 /* appelée par i18n.js (translate) quand la langue est le français et que le lecteur a moins de 18 ans */
 const tuAffiche378 = s => { const r = tuTexte378(s); return r !== s && sien378(s) ? s : r; };
 /* écrans pour les parents : toujours au vouvoiement */
-const VOUS378 = '#who342,#rec342,#pinNew342,#pin337,#pin340,#age340,#con340,#priv377,#shMsg85,#pa337Quit,#pa337Set,#pAge340,#pMode337,#pCode342,#pFam339,#pWizGo342,html.kid337 #mbox .set97';
+const VOUS378 = '#pCache491,#ouvR491,#who342,#rec342,#pinNew342,#pin337,#pin340,#age340,#con340,#priv377,#shMsg85,#pa337Quit,#pa337Set,#pAge340,#pMode337,#pCode342,#pFam339,#pWizGo342,html.kid337 #mbox .set97';
 /* à chaque changement d'âge, de mode ou de lecteur (AGE340.apply, MODE337.apply) */
 function age378() {
   let on = false; try { on = tu345(); } catch (e) {}

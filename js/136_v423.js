@@ -85,7 +85,7 @@ function fill421(L, caseId, rows) {
 }
 function plan421() {
   const L = list421(), side = side421(L), S = new Set(side), rest = L.filter(b => !S.has(b)), c = cases.find(x => x.id === R421.dest);
-  const nb = c ? rowsCount({...c, bs: books.filter(b => b.caseId === c.id)}) + R421.add : newRows421(rest.length), all = Array.from({length: nb}, (_, i) => i + 1);
+  const nb = c ? rowsCount({...c, bs: books.filter(b => b.caseId === c.id)}) + R421.add : newRows421(rest.length), all = Array.from({length: nb}, (_, i) => i + 1).filter(r => !(HID491.avant && rangs491(c).has(r)));
   const rows = c ? all.filter(r => !R421.rows || R421.rows.has(r)) : all;
   return {L, side, rest, c, nb, rows, fill: rest.length && rows.length ? fill421(rest, c && c.id, rows) : new Map()};
 }

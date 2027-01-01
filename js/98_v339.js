@@ -165,7 +165,9 @@ document.addEventListener('change', async e => {
 async function setWho339(n, quiet) {
   if (!V27.readers.includes(n) || n === who339()) return false;
   const kidNow = typeof kid337 === 'function' && kid337();
-  if (kidNow && !(await parent337('Changer de lecteur'))) return false;
+  /* V4.91 : passer d'un enfant à un autre est libre ; quitter un profil enfant ou mineur demande le code parent (avant : seulement en mode enfant) */
+  if ((kidNow ? modeOf342(n) !== 'kid' : brut491() && !min491(n)) && !(await parent337('Changer de lecteur', true))) return false;
+  if (min491(n)) MODE337.until = 0;
   FAM339.who = n;
   /* V3.42 : âge et mode suivent le profil choisi (js/101_v342.js : enfant → mode enfant, code créé s'il manque ; 11–14 ans → simple) */
   if (typeof mode342 === 'function') await mode342(n, {sw: true});
@@ -241,7 +243,7 @@ function fam339() {
       ${i === 0 ? `<span class="hint main339">${esc(t339('principal'))}</span>` : `<label class="kid339"><input type="checkbox" data-kid339="${i}" ${FAM339.kid(n) ? 'checked' : ''}> ${esc(t339('enfant'))}</label><button type="button" class="btn s sm" data-rm339="${i}" aria-label="${esc(t339('Retirer'))} ${esc(n)}">✕</button>`}
       <div class="avg339" hidden>${AV339.map(a => `<button type="button" data-av339="${a}" aria-pressed="${a === FAM339.av(n)}" aria-label="${esc(t339(FIG422[a][0]))}">${fig422(a)}</button>`).join('')}</div></div>`).join('')}</div>
     <div class="add339"><input class="fld" id="famNew339" maxlength="40" placeholder="${esc(t339('Prénom du nouveau lecteur'))}" aria-label="${esc(t339('Prénom du nouveau lecteur'))}" data-no-i18n><button type="button" class="btn p" id="famAdd339">＋ ${esc(t339('Ajouter'))}</button></div>
-    <p class="hint" id="famMsg339" role="status"></p>${typeof reprise419 === 'function' ? reprise419() : ''}`;
+    <p class="hint" id="famMsg339" role="status"></p>${typeof reprise419 === 'function' ? reprise419() : ''}${ouvReglage491()}`;
   return w;
 }
 function refam339() { const o = $('#pFam339'); if (!o) return; const n = fam339(); o.replaceWith(n); const i = $('#pReaders27'); if (i) i.value = V27.readers.join(', '); head339(); }
@@ -252,8 +254,9 @@ async function rename339(oldN, newN) {
   const G = V27.goals, G2 = {}; Object.keys(G).forEach(k => { const [y, r] = k.split('|'); G2[r === oldN ? y + '|' + newN : k] = G[k]; }); V27.goals = G2;
   try { if (localStorage.getItem('scanly_who339') === oldN) localStorage.setItem('scanly_who339', newN); } catch (e) {}
   if (F.who339 === oldN) F.who339 = newN; if (F.reader27 === oldN) F.reader27 = newN;
+  ouvRenomme491(oldN, newN);
   const L = [];
-  books.forEach(b => { let ch = false;
+  tous491('books').forEach(b => { let ch = false;
     if (b.readers27 && b.readers27[oldN]) { const r = Object.assign({}, b.readers27); r[newN] = r[oldN]; delete r[oldN]; b.readers27 = r; ch = true; }
     if (b.perso419 && b.perso419[oldN]) { const r = Object.assign({}, b.perso419); r[newN] = r[oldN]; delete r[oldN]; b.perso419 = r; ch = true; }
     if (b.own339 === oldN) { b.own339 = newN; ch = true; }
