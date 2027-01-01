@@ -62,8 +62,8 @@ const pre=()=>{localStorage.setItem('scanly_zoomtip29','1');localStorage.setItem
   // Paramètres › Famille et âge
   await page.evaluate(()=>openSettings());await w(500);
   await page.evaluate(()=>{const d=document.querySelector('#mbox details[data-k=v97mode]');if(d)d.open=true;});await w(200);
-  const S=await page.evaluate(()=>{const d=document.querySelector('#mbox details[data-k=v97mode]');return {t:d&&d.querySelector('summary').textContent,ids:['#pWiz342','#pFam339','#pAge340','#pMode337','#pCode342'].filter(s=>d&&d.querySelector(s)),lib:!!document.querySelector('#mbox details[data-k=v97lib] #pFam339'),priv:!!document.querySelector('#mbox details[data-k=v97priv] #pAge340'),ages:$$('#pFam339 select.age342').length};});
-  check(/Famille et âge/.test(S.t)&&S.ids.length===5&&!S.lib&&!S.priv,'Paramètres › « Famille et âge » réunit assistant, profils, âge, mode et code',JSON.stringify(S));
+  const S=await page.evaluate(()=>{const d=document.querySelector('#mbox details[data-k=v97mode]');return {t:d&&d.querySelector('summary').textContent,ids:['#pWiz342','#pFam339','#pAge340','#pMode337','#pCode342'].filter(s=>document.querySelector(s)?.closest('.fam97')),lib:!!document.querySelector('#mbox details[data-k=v97lib] #pFam339'),priv:!!document.querySelector('#mbox details[data-k=v97priv] #pAge340'),ages:$$('#pFam339 select.age342').length};});
+  check(/Lecteurs et âges/.test(S.t)&&S.ids.length===5&&!S.lib&&!S.priv,'« Ma famille » réunit assistant, profils, âge, mode et code',JSON.stringify(S));
   check(S.ages===3,'un âge par profil dans la liste Famille');
   if(OUT)await page.screenshot({path:OUT+'_'+name+'_parametres.png'});
   // monter l'âge de Tom demande le code parent
@@ -75,7 +75,7 @@ const pre=()=>{localStorage.setItem('scanly_zoomtip29','1');localStorage.setItem
   if(name==='PC'){
    check(await page.evaluate(()=>themes51().some(t=>(t.topics||[]).some(p=>p.k342&&p.v.includes('3.42')))),'aide « ? » : sujet « Qui utilise cet appareil ? »');
    const V=await page.evaluate(()=>{const S=steps41();return {a:S.some(x=>x&&x.s342),b:S.some(x=>x&&(x.s337||x.s339))};});
-   check(V.a&&!V.b,'visite guidée : une seule étape « Famille et âge »',JSON.stringify(V));}
+   check(V.a&&!V.b,'visite guidée : une seule étape « Ma famille »',JSON.stringify(V));}
   check(T.errors.length===0,'aucune erreur JavaScript',T.errors.join(' | '));await T.close();}
 
  // ---------- B. Un enfant (PC) ----------

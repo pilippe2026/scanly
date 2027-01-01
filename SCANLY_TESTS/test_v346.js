@@ -11,7 +11,7 @@ const {start,check,failures}=require('./harness');const fakeGH=require('./fakegi
  await A.page.evaluate(async()=>{localStorage.setItem('scanly_gh_owner','famille');localStorage.setItem('scanly_gh_token','github_pat_SECRET123456789');localStorage.setItem('scanly_sync_auto','0');localStorage.setItem('scanly_device','PC du salon');SY.branch=null;
   const c=await newCase('Salon',3);await DB.putMany('books',['b1','b2','b3'].map((id,i)=>newBook({id,title:'Livre '+(i+1),author:'Auteur',caseId:c.id,row:1,position:i})));await load();await syncPush(true);});
  // 1. Paramètres de A : bouton « Ajouter un appareil »
- await A.page.evaluate(()=>openSettings());await w(A,500);await A.page.evaluate(()=>{const d=document.querySelector('#mbox details[data-k=v97save]');if(d)d.open=true;});await w(A,200);
+ await A.page.evaluate(()=>openSettings());await w(A,500);await A.page.evaluate(()=>{const d=document.querySelector('#mbox details[data-k=v97share]');if(d)d.open=true;});await w(A,200);
  check(await vis(A,'#qr346')&&!(await A.page.$('#jn346')),'appareil relié : « 📱 Ajouter un appareil (QR code) » dans Sauvegarde et appareils');
  await A.page.click('#qr346');await A.page.waitForSelector('#qrImg346',{timeout:15000}).catch(()=>{});await w(A,300);
  const q=await A.page.evaluate(async()=>{const img=document.querySelector('#qrImg346');const code=(document.querySelector('#qrCode346')||{}).textContent||'';

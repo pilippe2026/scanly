@@ -24,7 +24,7 @@ const {start,check,failures}=require('./harness');const APP=process.argv[2],OUT=
   // 3. Paramètres : passer à 18 ans (confirmation, pas de code parent)
   const openPriv=async()=>{await page.evaluate(()=>openSettings());await w(500);await page.evaluate(()=>{const d=document.querySelector('#mbox details[data-k=v97mode]');if(d)d.open=true;});await w(200);};
   await openPriv();
-  check(await page.evaluate(()=>!!document.querySelector('#mbox details[data-k=v97mode] #pAge340')&&/15 à 17/.test($('#pAge340').textContent)),'Paramètres › Famille et âge : « Âge et accord parental »');
+  check(await page.evaluate(()=>!!document.querySelector('#mbox details[data-k=v97mode] #pAge340')&&/15 à 17/.test($('#pAge340').textContent)),'Ma famille › Lecteurs et âges : « Âge et accord parental »');
   await page.click('#pAgeChg340');await w(300);
   await page.click('#age340 [data-age340=adult]');await w(400);
   check(await page.evaluate(()=>localStorage.getItem('scanly_age340')==='adult'&&!document.documentElement.classList.contains('min340')&&!IA.kid()),'18 ans ou plus après confirmation');

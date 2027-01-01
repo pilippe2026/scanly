@@ -9,8 +9,8 @@ async function run(nom,opt){const T=await start(opt),ok=(a,l,x)=>check(a,nom+' :
   localStorage.setItem('scanly_case',A.id);V27.readers=['Papa','Ado','Léa','Tom'];FAM339.prof={Papa:{age:'adult'},Ado:{age:'preteen',consent:'2026-01-01'},'Léa':{age:'child',kid:true,consent:'2026-01-01'},Tom:{age:'child',kid:true,consent:'2026-01-01'}};});
  await page.reload();await pret(5);
  // réglage par l'écran
- await ev(()=>{openSettings();document.querySelector('#mbox details[data-k=v97lib]').open=true;document.querySelector('#pCache491').scrollIntoView({block:'start'});});
- ok(await page.locator('#pCache491 .m491').count()===2,'une case par meuble dans Paramètres › Bibliothèque');
+ await ev(()=>{openSettings();page493(document.querySelector('#pCache491'),true);document.querySelector('#pCache491').scrollIntoView({block:'start'});});
+ ok(await page.locator('#pCache491 .m491').count()===2,'une case par meuble dans Ma famille › Enfants et code parent');
  await page.locator('#pCache491 .m491').nth(0).locator('summary').click();await page.locator('#pCache491 .m491').nth(0).locator('[data-r491="2"]').check();await page.waitForTimeout(200);
  await page.locator('#pCache491 .m491').nth(1).locator('input').first().check();await page.waitForTimeout(300);
  ok(await page.isVisible('#creer491'),'sans code parent : prévenu, et création proposée');

@@ -41,7 +41,7 @@ if (typeof sujet51 === 'function') {
   sujet51('start', {k354: true, v: ['3.54'], t: 'Premier lancement', s: 'Une question, l’accueil, votre premier livre, puis la visite',
     kw: 'premier lancement debut ouverture installation accueil visite guidee age qui utilise code barres annuler',
     steps: [
-      {x: 'À la première ouverture, une seule question : « Qui utilise cet appareil ? » (âge, profils). Votre réponse se change ensuite dans Paramètres › Famille et âge, pas avec « ↶ Annuler ».',
+      {x: 'À la première ouverture, une seule question : « Qui utilise cet appareil ? » (âge, profils). Votre réponse se change ensuite dans Plus › Ma famille, pas avec « ↶ Annuler ».',
         prep: async () => { if (typeof setView === 'function') setView('lib'); await new Promise(r => setTimeout(r, 250)); }, sel: ['#welcome [data-act=bar]', '#tabs29 [data-tab="add"]', '#hScan', '#hMenu']},
       {x: 'Ensuite l’accueil reste libre : « Scanner un code-barres » ajoute votre premier livre. La visite guidée est proposée une fois la fiche refermée, ou tout de suite avec « ▶ Visite guidée (1 min) ».',
         sel: ['#wtour354', '#hHelp41']},

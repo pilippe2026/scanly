@@ -11,7 +11,7 @@
         (html.noc340). L'application marche quand même, en local.
       - Monter de tranche (ex. 17 → 18 ans) demande le code parent s'il existe, sinon une confirmation.
       - En mode enfant (V3.37) la question n'est pas posée : c'est déjà le parent qui a réglé l'appareil.
-      Paramètres › Famille et âge (V3.42) › « Âge et accord parental » : changer, donner ou retirer l'accord.
+      Plus › Ma famille (V3.42) › « Âge et accord parental » : changer, donner ou retirer l'accord.
    2. Défis de lecture dans « Mes lectures » (#df340, appelé par reads327, js/87_v327.js) : 8 défis par
       année calculés à partir des livres lus (aucune saisie). Un défi réussi est fêté une fois (tip326),
       mémorisé dans scanly_defis340 {année: [ids]} ; à la première ouverture, les défis déjà réussis sont
@@ -143,7 +143,7 @@ function boot340() {
   setTimeout(() => { if (!AGE340.get() && !document.getElementById('age340') && !document.getElementById('who342')) { if (typeof wizard342 === 'function') wizard342(false); else ask340(false); } }, 600);
 }
 
-/* Paramètres › Famille et âge (V3.42) : « Âge et accord parental » */
+/* Plus › Ma famille (V3.42) : « Âge et accord parental » */
 function age340() {
   const a = AGE340.get(), w = document.createElement('div'); w.id = 'pAge340'; w.className = 'p340';
   const lab = (AGES340.find(x => x[0] === age4of340()) || [0, 'Non renseigné'])[1], c = AGE340.consent();
@@ -174,7 +174,7 @@ document.addEventListener('click', e => {
   const t = e.target && e.target.closest ? e.target : null; if (!t || !noc340()) return;
   if (!t.closest(GUARD340)) return;
   e.preventDefault(); e.stopImmediatePropagation();
-  toast(t340('Il faut d’abord l’accord d’un parent : Paramètres › Famille et âge.'), 4000);
+  toast(t340('Il faut d’abord l’accord d’un parent : Plus › Ma famille.'), 4000);
 }, true);
 
 /* ---------- 2. Défis de lecture ---------- */
@@ -336,9 +336,9 @@ if (typeof sujet51 === 'function') {
       {x: 'À la première ouverture, l’assistant « Qui utilise cet appareil ? » demande l’âge de chaque personne : 18 ans ou plus, 15 à 17 ans, 11 à 14 ans ou moins de 11 ans. Seule la tranche est gardée, dans le profil.'},
       {x: 'Avant 18 ans, l’intelligence artificielle est désactivée (ses conditions la réservent aux adultes) : on ajoute ses livres par code-barres, par ISBN ou à la main.'},
       {x: 'Avant 15 ans, un parent coche l’accord et saisit le code parent. Sans accord, tout marche sur l’appareil, mais ni recherche en ligne, ni synchronisation, ni partage.'},
-      {x: 'Paramètres › « Famille et âge » › « Âge et accord parental » : changer la tranche du lecteur actif (le code parent est demandé pour monter), donner ou retirer l’accord.',
+      {x: 'Plus › « Ma famille » › « Âge et accord parental » : changer la tranche du lecteur actif (le code parent est demandé pour monter), donner ou retirer l’accord.',
         prep: async () => { if (typeof openSettings !== 'function' || (typeof kid337 === 'function' && kid337())) return; openSettings(); if (typeof H51 !== 'undefined') H51.modal = true; await new Promise(r => setTimeout(r, 400));
-          const d = document.querySelector('#mbox details[data-k=v97mode]'); if (d) d.open = true; $('#pAge340')?.scrollIntoView({block: 'center'}); await new Promise(r => setTimeout(r, 200)); }, sel: ['#pAge340', '#mbox']}]});
+          page493($('#pAge340'), true); $('#pAge340')?.scrollIntoView({block: 'center'}); await new Promise(r => setTimeout(r, 200)); }, sel: ['#pAge340', '#mbox']}]});
   sujet51('read', {k340d: true, v: ['3.40'], t: 'Défis de lecture et carte à partager', s: '8 défis par année, une image de vos lectures',
     kw: 'defi defis badge medaille challenge objectif carte image partager amis instagram ado lectures annee',
     steps: [

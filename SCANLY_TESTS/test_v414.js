@@ -14,7 +14,7 @@ const M={isMobile:true,hasTouch:true,deviceScaleFactor:2},AQ='AQ.Ab8RN6'+'x'.rep
   await page.evaluate(()=>closeModal());calls=0;
   await page.evaluate(()=>setWho339('Léo'));await w(300);
   let m=await test();if(OUT)await page.screenshot({path:`${OUT}_${name}_msg.png`});
-  check(/réservée aux 18 ans/.test(m)&&/Famille et âge/.test(m)&&!/manquante/.test(m),'lecteur de 15-17 ans : le vrai motif',m);
+  check(/réservée aux 18 ans/.test(m)&&/Ma famille/.test(m)&&!/manquante/.test(m),'lecteur de 15-17 ans : le vrai motif',m);
   check(calls===0,'… et aucun appel à l’IA');
   check(await page.evaluate(()=>/18 ans/.test(IA.why('x'))&&/18 ans/.test(IA.noKey().message)),'même motif pour les autres boutons IA');
   await page.evaluate(()=>closeModal());

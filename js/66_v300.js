@@ -248,7 +248,7 @@ async function ficheFind300(b, btn) {
       try { renderAll(); } catch (e) {} openBook(b.id, false, true); toast(t300('Dos du livre ajouté') + ` (${w.src})`, 6000); return; }
   }
   btn.disabled = false; btn.textContent = old;
-  toast(t300('Aucun dos trouvé pour ce livre.') + ' ' + (shopOn325() ? '' : t300('Les images d’Amazon et d’E.Leclerc sont désactivées (Paramètres › Confidentialité et sécurité).') + ' ') + (i13of300(b) ? '' : t300('Ajoutez son ISBN (Notice › Scanner le code-barres) pour chercher sur les fiches produit.') + ' ') + t300('Vous pouvez aussi photographier le dos (« Ajouter le dos du livre »).'), 10000);
+  toast(t300('Aucun dos trouvé pour ce livre.') + ' ' + (shopOn325() ? '' : t300('Les images d’Amazon et d’E.Leclerc sont désactivées (Paramètres › Couvertures et fiches).') + ' ') + (i13of300(b) ? '' : t300('Ajoutez son ISBN (Notice › Scanner le code-barres) pour chercher sur les fiches produit.') + ' ') + t300('Vous pouvez aussi photographier le dos (« Ajouter le dos du livre »).'), 10000);
 }
 document.addEventListener('click', async e => {
   const btn = e.target.closest && e.target.closest('#bBackFind300'); if (!btn || btn.disabled) return;
@@ -264,7 +264,7 @@ function settingsHTML300() {
   const have = books.filter(b => hasImg360(b, 'backCover')).length, wait = pending300().length, miss = todo300(true).length;
   return `<div id="pBack300" class="p300"><p class="hint">${t300('Dos des livres (4e de couverture)')} : <b data-no-i18n>${have}</b>${wait ? ` · ${t300('à confirmer')} : <b data-no-i18n>${wait}</b>` : ''}${miss ? ` · ${t300('à chercher')} : <b data-no-i18n>${miss}</b>` : ''}</p>
     <label class="chk"><input type="checkbox" id="pBackAuto300" ${DOS300.on() ? 'checked' : ''}> ${t300('Chercher automatiquement le dos des livres qui ont un ISBN (en arrière-plan)')}</label>
-    ${shopOn325() || VENTE379 ? '' : `<p class="hint" id="pBackOff325">${t300('La recherche du dos utilise les photos des sites marchands (Amazon, E.Leclerc), désactivées par défaut. Pour l’activer : Paramètres › Confidentialité et sécurité. Sinon, photographiez le dos (fiche › Couverture).')}</p>`}
+    ${shopOn325() || VENTE379 ? '' : `<p class="hint" id="pBackOff325">${t300('La recherche du dos utilise les photos des sites marchands (Amazon, E.Leclerc), désactivées par défaut. Pour l’activer : Paramètres › Couvertures et fiches. Sinon, photographiez le dos (fiche › Couverture).')}</p>`}
     <div class="btns">${miss && shopOn325() ? `<button type="button" class="btn g" id="pBackRun300">${t300('Chercher les dos manquants')} (${miss})</button>` : ''}${wait ? `<button type="button" class="btn g" id="pBackOk300">${t300('Dos à confirmer')} (${wait})</button>` : ''}</div>
     <p class="hint" id="pBackMsg300"></p></div>`;
 }

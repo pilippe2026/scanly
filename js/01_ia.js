@@ -75,7 +75,7 @@ IA.refusWhy = () => T28('Vous avez refusé l’envoi à l’IA. Pour changer d�
 IA.ready = () => !IA.kid() && !IA.refus() && !!(VENTEIA488 ? IA.code() : IA.relay() || (IA.provider() === 'claude' ? IA.ckey() : (localStorage.getItem('scanly_key') || '').trim()));
 IA.name = () => IA.provider() === 'claude' ? 'Claude' : 'Gemini';
 /* V4.14 : l'IA coupée par l'âge ou le mode enfant le dit (avant : « Clé API manquante », même avec une clé enregistrée) */
-IA.kidWhy = () => T28(IA.minor() && localStorage.getItem('scanly_mode337') !== 'kid' ? 'L’intelligence artificielle est réservée aux 18 ans et plus. L’âge du lecteur se règle dans Paramètres › Famille et âge.' : 'Le mode enfant n’utilise pas l’intelligence artificielle.');
+IA.kidWhy = () => T28(IA.minor() && localStorage.getItem('scanly_mode337') !== 'kid' ? 'L’intelligence artificielle est réservée aux 18 ans et plus. L’âge du lecteur se règle dans Plus › Ma famille.' : 'Le mode enfant n’utilise pas l’intelligence artificielle.');
 IA.why = s => IA.kid() ? IA.kidWhy() : IA.refus() ? IA.refusWhy() : T28(s);
 IA.noKey = () => new Error(IA.kid() ? IA.kidWhy() : IA.refus() ? IA.refusWhy() : VENTEIA488 ? T28('Code d’accès à l’IA manquant (Paramètres)') : `Clé API ${IA.name()} manquante (Paramètres)`);
 

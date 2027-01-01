@@ -202,7 +202,7 @@ document.addEventListener('click', async e => {
   if (w) { e.preventDefault(); const inSheet = !!w.closest('.who339g'); const ok = await setWho339(w.dataset.who339, !inSheet);
     if (inSheet && (ok || w.dataset.who339 === who339())) closeModal(); return; }
   if (t.closest('#whoBooks339')) { const P = who339(); closeModal(); F.who339 = P; F.whoSt339 = ''; setView('cat'); try { renderAll(); } catch (er) {} return; }
-  if (t.closest('#whoSet339')) { closeModal(); if (typeof kid337 === 'function' && kid337() && !(await parent337('Gérer la famille'))) return; openSettings(); setTimeout(() => { const d = $('#pFam339')?.closest('details'); if (d) d.open = true; $('#pFam339')?.scrollIntoView({block: 'center'}); }, 300); }
+  if (t.closest('#whoSet339')) { closeModal(); if (typeof kid337 === 'function' && kid337() && !(await parent337('Gérer la famille'))) return; openFamille493('mode'); }
 });
 
 /* ---------- Filtre « Les livres de … » ---------- */
@@ -346,9 +346,9 @@ setInterval(() => { if (!document.hidden) { const c = $('#who339'); if (!!c !== 
 if (typeof sujet51 === 'function') sujet51('read', {k339: true, v: ['3.39', '4.22'], t: 'Profils de la famille', s: 'Un avatar, des lectures et un objectif par personne',
   kw: 'famille profil profils lecteur lecteurs avatar figurine dessin animal personnage enfant parent qui lit objectif personne livres de lea filtre appartient',
   steps: [
-    {x: 'Paramètres › « Famille et âge » : ajoutez chaque lecteur, choisissez son avatar et son âge, renommez-le (ses lectures et son objectif suivent). Un profil enfant passe l’appareil en mode enfant quand on le choisit.',
+    {x: 'Plus › « Ma famille » : ajoutez chaque lecteur, choisissez son avatar et son âge, renommez-le (ses lectures et son objectif suivent). Un profil enfant passe l’appareil en mode enfant quand on le choisit.',
       prep: async () => { if (typeof openSettings !== 'function' || (typeof kid337 === 'function' && kid337())) return; openSettings(); if (typeof H51 !== 'undefined') H51.modal = true; await new Promise(r => setTimeout(r, 400));
-        const d = $('#pFam339')?.closest('details'); if (d) d.open = true; $('#pFam339')?.scrollIntoView({block: 'center'}); await new Promise(r => setTimeout(r, 250)); }, sel: ['#pFam339', '#mbox']},
+        page493($('#pFam339'), true); $('#pFam339')?.scrollIntoView({block: 'center'}); await new Promise(r => setTimeout(r, 250)); }, sel: ['#pFam339', '#mbox']},
     {x: 'Touchez le médaillon à gauche d’un prénom pour changer de figurine : 24 dessins dorés, 16 animaux et 8 personnages d’histoires. Votre choix actuel est entouré.', sel: ['#pFam339 .avb339', '#pFam339', '#mbox']},
     {x: '« Qui lit ? » : touchez l’avatar en haut de l’écran, ou en tête de « Mes lectures ». La carte « Ma lecture » de la fiche, « Mes lectures », l’objectif de l’année et le bilan suivent alors ce lecteur.', sel: ['#who339', '#hHelp41']},
     {x: 'Dans la fiche d’un livre, la rangée « Famille » montre où en est chacun ; toucher un avatar lit pour cette personne. « Modifier la fiche » propose aussi « Appartient à ».', sel: ['#rd327', '#dBody']},
@@ -357,6 +357,6 @@ if (typeof visite41 === 'function') visite41(function (S) {
   if (S.some(x => x && x.s339)) return S;
   const i = S.findIndex(x => x && x.s327);
   S.splice(i >= 0 ? i + 1 : Math.max(0, S.length - 1), 0, {s339: true, t: 'Qui lit ?', sel: ['#who339', '#tabs29 [data-tab="reads"]', '#hHelp41'],
-    x: 'À plusieurs à la maison ? Paramètres › « Famille et âge » donne à chacun son avatar, ses lectures et son objectif. L’avatar en haut choisit qui lit.'});
+    x: 'À plusieurs à la maison ? Plus › « Ma famille » donne à chacun son avatar, ses lectures et son objectif. L’avatar en haut choisit qui lit.'});
   return S;
 });

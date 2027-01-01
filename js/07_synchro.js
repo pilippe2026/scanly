@@ -28,7 +28,7 @@ const SY = {
 const syncOn = () => !!(SY.owner && SY.repo && SY.token);
 const DIR = 'scanly-data', IMGP = DIR + '/img/', TAG = '§img:';
 async function gh(path, method = 'GET', body) {
-  if (typeof noc340 === 'function' && noc340()) throw new Error(T28('Synchronisation coupée : il faut d’abord l’accord d’un parent (Paramètres › Confidentialité et sécurité).')); // V3.40 : moins de 15 ans
+  if (typeof noc340 === 'function' && noc340()) throw new Error(T28('Synchronisation coupée : il faut d’abord l’accord d’un parent (Plus › Ma famille).')); // V3.40 : moins de 15 ans
   const ab = new AbortController(), tm = setTimeout(() => ab.abort(), 150000); // V4.39 : une connexion muette ne bloque plus la synchronisation
   try {
   if (VENTE379) return await nuage464(NU464.v, path, method, body, ab.signal);

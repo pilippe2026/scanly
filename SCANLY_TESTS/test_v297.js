@@ -16,7 +16,7 @@ async function run(name,opt,phone){
  } else await page.click('#hSet');
  await page.waitForTimeout(600);
  const r=await page.evaluate(IDS=>{const body=$('#mbox .mbody');const secs=[...body.children];
-  return {h:$('#mbox .dhead h3').textContent.trim(),all:secs.every(c=>c.tagName==='DETAILS'),n:$$('#mbox details.sec97').length,titles:$$('#mbox details.sec97 summary .step').map(s=>s.textContent),
+  return {h:$('#mbox .dhead h3').textContent.trim(),all:secs.every(c=>c.tagName==='DETAILS'||/^(rech493|pFam493|pRet493)$/.test(c.id)||c.className==='g493'),n:$$('#mbox details.sec97').length,titles:$$('#mbox details.sec97 summary .step').map(s=>s.textContent),
    open:$$('#mbox details[open]').length,miss:IDS.filter(i=>!$(i)||!$(i).closest('details.sec97')),
    dup:['#me29Dash','#me29Rev','#me29AI','#pReview','#pWish','.me29'].filter(s=>$(s)),
    save:$('#s97save').textContent,inv:/Invalid/.test(body.textContent),ver:$('#s97about').textContent.includes(VERSION)};},IDS);
@@ -33,11 +33,11 @@ async function run(name,opt,phone){
  const o=await page.evaluate(()=>$$('#mbox details[open]').map(d=>d.dataset.k));
  check(o.length===1&&o[0]==='v97ai','un seul thème ouvert à la fois',o.join());
  const vis=await page.evaluate(()=>{const r=$('#pKey').getBoundingClientRect();return r.width>100&&r.height>20;});
- check(vis,'le champ de la clé Gemini est visible dans « Intelligence artificielle et sources »');
+ check(vis,'le champ de la clé Gemini est visible dans « Intelligence artificielle »');
  if(OUT)await page.screenshot({path:OUT+'_'+slug(name)+'_ia.png'});
  await page.evaluate(()=>closeModal());await page.waitForTimeout(200);
  await page.evaluate(()=>settings51('#pPerf52'));await page.waitForTimeout(700);
- check(await page.evaluate(()=>$('#pPerf52').closest('details').open&&$('#pPerf52').closest('details').dataset.k==='v97comfort'),'l’aide ouvre « Confort et performance » pour l’affichage 3D');
+ check(await page.evaluate(()=>$('#pPerf52').closest('details').open&&$('#pPerf52').closest('details').dataset.k==='v97look'),'l’aide ouvre « Apparence et langue » pour l’affichage 3D');
  check(await page.evaluate(()=>themes51().some(t=>t.topics.some(p=>p.k97))),'rubrique d’aide « Les Paramètres »');
  check(await page.evaluate(()=>steps41().some(s=>s.t==='Paramètres')),'visite guidée : étape « Paramètres »');
  await page.evaluate(()=>closeModal());await page.waitForTimeout(200);

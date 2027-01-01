@@ -66,8 +66,8 @@ function parent337(why, force) {
     const valid = async () => {
       if (Date.now() < MODE337.lockTo) { msg.textContent = t337('Trop d’essais : attendez 30 secondes.'); return; }
       const v = inp.value.trim();
-      if (gate === 'rec') { if (await checkRec342(v)) { toast(t337('Code de secours accepté. Choisissez un nouveau code parent : Paramètres › Famille et âge.'), 6000); done(true); } else { msg.textContent = t337('Code de secours incorrect'); inp.value = ''; } return; }
-      if (gate) { if (Number(v) === gate) { toast(t337('Pensez à choisir un nouveau code : Paramètres › Famille et âge.'), 6000); done(true); } else { msg.textContent = t337('Réponse incorrecte'); inp.value = ''; } return; }
+      if (gate === 'rec') { if (await checkRec342(v)) { toast(t337('Code de secours accepté. Choisissez un nouveau code parent : Plus › Ma famille.'), 6000); done(true); } else { msg.textContent = t337('Code de secours incorrect'); inp.value = ''; } return; }
+      if (gate) { if (Number(v) === gate) { toast(t337('Pensez à choisir un nouveau code : Plus › Ma famille.'), 6000); done(true); } else { msg.textContent = t337('Réponse incorrecte'); inp.value = ''; } return; }
       if (await checkPin337(v)) return done(true);
       inp.value = ''; MODE337.fails++;
       if (MODE337.fails >= 3) { MODE337.fails = 0; MODE337.lockTo = Date.now() + 30000; msg.textContent = t337('Trop d’essais : attendez 30 secondes.'); }
@@ -126,7 +126,7 @@ function reward337() {
 }
 
 /* ---------- Garde : en mode enfant, ces boutons (masqués) demandent le code s'ils sont atteints ---------- */
-const GUARD337 = '#hSet,#mo325Set,#hSave,#mo325Save,#hSync,#mo325Sync,#hAI,#mo325AI,#reco85,#shDel20,#bEdit327,#tabs29 [data-tab=loan],[data-n355=loan]';
+const GUARD337 = '#hSet,#mo325Set,#mo484Fam,#hSave,#mo325Save,#hSync,#mo325Sync,#hAI,#mo325AI,#reco85,#shDel20,#bEdit327,#tabs29 [data-tab=loan],[data-n355=loan]';
 let pass337 = false;
 document.addEventListener('click', e => {
   const t = e.target && e.target.closest ? e.target : null; if (!t) return;
@@ -214,15 +214,15 @@ setInterval(() => { if (kid337() && !document.hidden) head337(); }, 5000);
 if (typeof sujet51 === 'function') sujet51('set', {k337: true, v: ['3.37'], t: 'Mode simple et mode enfant', s: 'Moins d’outils, ou un espace protégé par un code parent',
   kw: 'mode simple enfant parent code verrou controle parental cacher outils experts debutant senior famille etoile recompense',
   steps: [
-    {x: 'Paramètres › « Famille et âge » › « Mode d’utilisation » : Complet (toutes les fonctions), Simple (les outils experts sont cachés : détourage, tranches, rangement automatique, vues 3D avancées) ou Enfant.',
+    {x: 'Plus › « Ma famille » › « Mode d’utilisation » : Complet (toutes les fonctions), Simple (les outils experts sont cachés : détourage, tranches, rangement automatique, vues 3D avancées) ou Enfant.',
       prep: async () => { if (typeof openSettings !== 'function') return; if (kid337()) return; openSettings(); if (typeof H51 !== 'undefined') H51.modal = true; await new Promise(r => setTimeout(r, 400));
-        const d = document.querySelector('#mbox details[data-k=v97mode]'); if (d) d.open = true; $('#pMode337')?.scrollIntoView({block: 'center'}); await new Promise(r => setTimeout(r, 200)); }, sel: ['#pMode337', '#mbox']},
+        page493($('#pMode337'), true); $('#pMode337')?.scrollIntoView({block: 'center'}); await new Promise(r => setTimeout(r, 200)); }, sel: ['#pMode337', '#mbox']},
     {x: 'Mode enfant : choisissez un code parent de 4 à 6 chiffres. L’enfant garde sa bibliothèque, ses lectures et l’ajout par code-barres. L’IA, le partage, la sauvegarde et les paramètres disparaissent, et supprimer un livre demande le code.', sel: ['#pMode337 [data-m337="kid"]', '#pMode337']},
     {x: 'Chaque livre fini (« J’ai fini ») rapporte une étoile ; le compteur s’affiche en haut de l’écran.', sel: ['#star337', '#hHelp41']},
     {x: 'Pour sortir du mode enfant : bouton « Parents » en haut, puis le code. Code oublié : « Code oublié ? » demande le code de secours de 8 caractères remis à la création du code, puis choisissez un nouveau code.', sel: ['#kid337', '#hHelp41']}]});
 if (typeof visite41 === 'function') visite41(function (S) {
   if (S.some(x => x && x.s337)) return S;
   S.splice(Math.max(0, S.length - 1), 0, {s337: true, t: 'Mode simple ou enfant', sel: ['#hSet', '#tabs29 [data-tab="more"]'],
-    x: 'Trop d’outils ? Paramètres › « Famille et âge » propose un mode Simple, et un mode Enfant protégé par un code parent.'});
+    x: 'Trop d’outils ? Plus › « Ma famille » propose un mode Simple, et un mode Enfant protégé par un code parent.'});
   return S;
 });

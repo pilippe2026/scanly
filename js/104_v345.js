@@ -131,7 +131,7 @@ if (typeof sujet51 === 'function') {
       {x: 'Les défis de « Mes lectures » suivent l’âge de la personne qui lit : les enfants gagnent des étoiles (une étoile, trois, dix, une BD, deux tomes d’une série…), les 11–17 ans ont des défis de séries, de genres et de mangas, les adultes gardent les 8 défis habituels.',
         prep: async () => { if (typeof setView === 'function') setView('reads'); await new Promise(r => setTimeout(r, 300)); }, sel: ['#df340', '#v-reads']},
       {x: 'Dès deux lecteurs dans la famille, le « Défi familial » additionne les livres lus par chacun dans l’année (objectif : la somme des objectifs, 10 par personne sinon). « Lecture partagée » est réussie quand deux lecteurs ont lu le même livre.', sel: ['#fam345', '#df340']},
-      {x: 'Pour les moins de 18 ans, les défis et la carte de lecture tutoient. L’âge vient du profil (case « enfant ») ou de la tranche d’âge choisie dans Paramètres › Confidentialité et sécurité.', sel: ['#df340', '#v-reads']}]});
+      {x: 'Pour les moins de 18 ans, les défis et la carte de lecture tutoient. L’âge vient du profil (case « enfant ») ou de la tranche d’âge choisie dans Plus › Ma famille.', sel: ['#df340', '#v-reads']}]});
 }
 /* Visite guidée : l'étape « Mes lectures » (V3.27) mentionne les défis (pas d'étape de plus, la visite est déjà longue) */
 if (typeof visite41 === 'function') visite41(function (S) {

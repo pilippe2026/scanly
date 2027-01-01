@@ -196,7 +196,7 @@ async function apply34() {
     $('#ad34Upd').onclick = () => { closeModal(); openShelfUpdate34(); }; }; }
 function boot34() {
   const dd = [...$$('#camBar .dd')].find(d => d.querySelector('[data-act="sort"]'));
-  if (dd && !$('#upd34Btn')) { dd.insertAdjacentHTML('beforeend', '<button type="button" id="upd34Btn" title="Comparer une nouvelle photo du meuble avec la bibliothèque">⟳ Mettre à jour</button>');
+  if (dd && !$('#upd34Btn')) { dd.insertAdjacentHTML('beforeend', '<button type="button" id="upd34Btn" title="Comparer une nouvelle photo du meuble avec la bibliothèque">⟳ Mettre à jour une étagère</button>');
     $('#upd34Btn').onclick = e => { e.stopPropagation(); $$('#camBar .ddw.open').forEach(x => x.classList.remove('open')); openShelfUpdate34(curCase); }; }
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(boot34, 0)); else setTimeout(boot34, 0);

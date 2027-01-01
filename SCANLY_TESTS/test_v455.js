@@ -27,6 +27,7 @@ async function run(nom,opt,taille){const T=await start(opt),{page}=T,w=ms=>page.
  await ev(()=>openSettings());await w(400);
  const cles=await ev(()=>[...document.querySelectorAll('#mbox details.sec29')].map(d=>d.dataset.k)),mauvais=[],large=[];
  for(const k of [...cles,...[...cles].reverse().slice(1)]){ // du haut vers le bas puis l'inverse, chaque fois avec un autre thème déjà ouvert
+  await ev(k=>page493(document.querySelector(`#mbox details[data-k="${k}"]`)),k);   // V4.93 : Paramètres ou Ma famille
   await page.locator(`#mbox details[data-k="${k}"]>summary`).click();await w(120);
   const r=await ev(k=>{const d=document.querySelector(`#mbox details[data-k="${k}"]`),m=d.closest('.mbody'),M=m.getBoundingClientRect(),s=d.querySelector('summary').getBoundingClientRect(),fin=m.scrollTop+m.clientHeight>=m.scrollHeight-2;
    return {open:d.open,seul:document.querySelectorAll('#mbox details.sec29[open]').length,y:Math.round(s.top-M.top),vu:s.top>=M.top-1&&s.bottom<=M.bottom+1,fin,deb:[...d.querySelectorAll('*')].filter(e=>e.getClientRects().length&&e.getBoundingClientRect().right>d.getBoundingClientRect().right+1).map(e=>e.id||e.tagName).slice(0,4)};},k);
@@ -53,7 +54,7 @@ async function run(nom,opt,taille){const T=await start(opt),{page}=T,w=ms=>page.
  if(await page.locator('#hMenu').isVisible()){const b=await page.locator('#hMenu').boundingBox(),x=b.x+b.width/2,y=b.y+b.height/2,ouvert=()=>ev(()=>!!document.querySelector('#modal.on .more325')),V=opt.viewport;
   await ev(()=>document.documentElement.dataset.mode29='dark');
   await page.touchscreen.tap(x,y);await w(150);await page.touchscreen.tap(x,y);await w(300);ok(await ouvert(),'« Plus » : un double toucher ne referme pas la fenêtre');
-  const c6=await ev(()=>[...document.querySelectorAll('.more325 .sheet29-b')].filter(e=>{const r=e.getBoundingClientRect(),m=e.closest('.mbody').getBoundingClientRect();return r.bottom<=m.bottom+1&&r.right<=innerWidth;}).length);ok(c6===6,'« Plus » : les six choix visibles sans défiler',c6);
+  const c6=await ev(()=>[...document.querySelectorAll('.more325 .sheet29-b')].filter(e=>{const r=e.getBoundingClientRect(),m=e.closest('.mbody').getBoundingClientRect();return r.bottom<=m.bottom+1&&r.right<=innerWidth;}).length);ok(c6===7,'« Plus » : les sept choix visibles sans défiler',c6);
   if(OUT)await page.screenshot({path:OUT+'_plus.png'});
   await w(400);await page.touchscreen.tap(x,y);await w(300);ok(!(await ouvert()),'« Plus » : le ✕ referme ensuite');
   await page.touchscreen.tap(V.width-4,b.y+b.height+5);await w(300);ok(await ouvert(),'« Plus » : toucher au bord de l’écran l’ouvre aussi');await ev(()=>closeModal());}

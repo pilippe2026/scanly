@@ -20,7 +20,7 @@ const norm51 = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toL
 async function settings51(id) {
   if (!$('#modal.on') || !$(id)) { try { closeModal(); } catch (e) {} openSettings(); H51.modal = true; await wait51(60); }
   const el = $(id); if (!el) return; for (let d = el.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) if (!d.open) d.open = true;
-  el.scrollIntoView({block: 'center'}); await wait51(380);
+  page493(el); el.scrollIntoView({block: 'center'}); await wait51(380);
 }
 async function addSheet51() {
   if (typeof openAdd29 === 'function') { openAdd29(); H51.modal = true; await wait51(380); return; } // V3.74 : la même fenêtre « Ajouter » partout (iPhone à l'horizontale, iPad, Mac et PC aussi)

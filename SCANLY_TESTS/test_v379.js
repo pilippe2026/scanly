@@ -50,7 +50,7 @@ const INTERDIT=/google|amazon|leclerc|fnac|decitre|babelio|cultura|img\.test/i;
   // 3. Mode « Sources autorisées seulement »
   await page.evaluate(()=>{localStorage.setItem('scanly_shop325','1');openSettings();});await w(400);
   await page.evaluate(()=>{const e=document.querySelector('#pSrc379');e.closest('details').open=true;e.scrollIntoView({block:'center'});});
-  ok(await page.evaluate(()=>/1\s*couverture/.test(document.querySelector('#pPriv325').innerText)),'le réglage annonce la couverture concernée');
+  ok(await page.evaluate(()=>/1\s*couverture/.test([...document.querySelectorAll('.src493')].map(e=>e.innerText).join(' '))),'le réglage annonce la couverture concernée');
   if(OUT)await page.screenshot({path:`${OUT}_${name}_reglages.png`});
   await page.click('#pSrc379');await w(300);
   ok(await page.evaluate(()=>src379()&&!shopOn325()&&document.querySelector('#pShop325').disabled&&!!document.getElementById('verrou379')),'mode activé : marchands coupés avec lui');

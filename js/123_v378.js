@@ -173,7 +173,7 @@ if (typeof sujet51 === 'function') {
   sujet51('read', {k378: true, v: ['3.78'], t: 'L’application à votre âge', s: 'Tutoiement, idées de lecture et séries complètes',
     kw: 'age enfant ado adolescent tutoiement tu vous suggestion suggestions jeunesse serie complete nombre tomes parus indiquer',
     steps: [
-      {x: 'Avant 18 ans, l’application tutoie partout ; les écrans des parents gardent le « vous ». L’âge vient du profil du lecteur (Paramètres › Famille et âge).'},
+      {x: 'Avant 18 ans, l’application tutoie partout ; les écrans des parents gardent le « vous ». L’âge vient du profil du lecteur (Plus › Ma famille).'},
       {x: '« Suggestions » tient compte de l’âge du lecteur. Avant 15 ans : rayon jeunesse, auteurs et séries que l’enfant lit déjà. De 15 à 17 ans : rayon « jeunes adultes » d’abord. Quand la famille partage l’appareil, les idées partent des livres du lecteur, pas de ceux des autres.', prep: () => aller('sug'), sel: ['#v-sug .fl376', '#v-sug']},
       {x: 'Le tri par âge s’appuie sur le rayon indiqué par Google Books et Open Library : il écarte beaucoup, mais ne remplace pas le regard d’un parent.', sel: ['#v-sug']},
       {x: '« Séries » : une série n’est dite « complète » que si le nombre de tomes parus est connu. « ✎ Indiquer » permet de le saisir, sans IA.', prep: () => aller('series'), sel: ['#v-series .tot378', '#v-series .scard', '#v-series']}]});

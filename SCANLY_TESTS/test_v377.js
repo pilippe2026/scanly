@@ -56,8 +56,8 @@ const {start,check,failures}=require('./harness');const APP=process.argv[2],OUT=
   await page.evaluate(async()=>{localStorage.removeItem('scanly_consent340');localStorage.setItem('scanly_age340','adult');AGE340.apply();localStorage.setItem('scanly_contacts85','{"Marie":{"tel":"0600000000"}}');localStorage.setItem('scanly_prof339','{"Léo":{"age":"child"}}');localStorage.setItem('scanly_gkey_t','x');localStorage.setItem('autre_site','1');
     const db=await safetyDB18();window.pts377=db.objectStoreNames.length;});
   await page.evaluate(()=>openSettings());await w(500);
-  const B=await page.evaluate(()=>({v:document.querySelector('#pWipe').textContent.trim(),n:document.querySelectorAll('#mbox [data-effacer377]').length,p:!!document.querySelector('#adv29 [data-effacer377]')}));
-  check(/Vider la bibliothèque/.test(B.v)&&B.n===2&&B.p,'« Vider la bibliothèque » et « Tout effacer de cet appareil » séparés',JSON.stringify(B));
+  const B=await page.evaluate(()=>({v:document.querySelector('#pWipe').textContent.trim(),n:document.querySelectorAll('#mbox [data-effacer377]').length,p:!!document.querySelector('.p325 [data-effacer377]')}));
+  check(/Vider la bibliothèque/.test(B.v)&&B.n===1&&B.p,'« Vider la bibliothèque » et « Tout effacer de cet appareil » séparés',JSON.stringify(B));
   if(OUT){await page.evaluate(()=>{const d=document.querySelector('#adv29');for(let p=d;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;d.scrollIntoView({block:'center'});});await w(300);await page.screenshot({path:`${OUT}_${name}_5.png`});}
   await page.evaluate(()=>{window.avant377=1;effacer377();});
   await page.waitForFunction(()=>!window.avant377&&!!document.querySelector('#who342'),null,{timeout:15000});await w(500);
