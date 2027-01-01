@@ -55,6 +55,7 @@ async function act96(k) {
   if (!(await saveFirst96())) return;
   const b = books.find(x => x.id === id); if (!b) return;
   if (k === 'ok') {
+    if (reviewReasons18(b).includes('duplicate')) accepte498(b, openDups72(b));   // V4.98 : l'alerte « Doublon » était affichée : ces fiches-là sont acceptées, pas les suivantes
     b.reviewValidated = reviewFingerprint18(b); await saveBook(b); renderAll();
     const j = L.indexOf(id), next = L.slice(j + 1).find(x => books.some(o => o.id === x && reviewReasons18(o).length));
     toast(t96('Validé.') + ' ' + (next ? t96('Livre suivant') + ' ›' : t96('C’était le dernier livre à vérifier.')) + ' ↶ ' + t96('pour annuler'), 2500);

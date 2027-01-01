@@ -34,8 +34,8 @@ function hideSplash83() {
 })();
 
 /* ---------- 2. Doublons : la tranche d'abord ---------- */
-const tN83 = s => textNorm18(String(s || '')).replace(/[^a-z0-9]+/g, ' ').trim();
-const authOK83 = (a, b) => !a.author || !b.author || tN83(a.author) === tN83(b.author) || sim(a.author, b.author) > .7 || auteurs480(a.author, b.author);
+const tN83 = s => textNorm18(lig498(s)).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();   // V4.98 : toutes les écritures (deux titres coréens étaient égaux)
+const authOK83 = (a, b) => !a.author || !b.author || auteurs480(a.author, b.author) || tN83(a.author) === tN83(b.author) || sim(a.author, b.author) > .7;
 sameEdition18 = function (a, b) {
   // même série : le tome décide, quel que soit l'ISBN
   if (a.series && b.series && a.volume && b.volume && tN83(a.series) === tN83(b.series)) return +a.volume === +b.volume && authOK83(a, b) && !autre470(a, b);   // V4.70 : tome 1 du cycle I et tome 1 du cycle II ne sont pas des doublons
@@ -49,6 +49,7 @@ sameEdition18 = function (a, b) {
 dupWhy72 = function (g) {
   const a = g[0], b = g[1], same = (f) => f(a) && f(a) === f(b);
   const isbn = same(isbnKey52) ? ' · ' + tr72('même ISBN') : '';
+  const w498 = pourquoi498(a, b); if (w498) return w498 + isbn;   // V4.98
   if (a.series && b.series && tN83(a.series) === tN83(b.series) && a.volume && +a.volume === +b.volume) return tr72('Même série et même tome') + isbn;
   if (a.title && b.title && tN83(a.title) === tN83(b.title)) return tr72('Même titre et même auteur') + isbn;
   return tr72('Même ISBN');
@@ -57,10 +58,10 @@ reviewLabels18.isbn83 = 'ISBN partagé à vérifier';
 { const before83 = reviewReasons18;
   reviewReasons18 = function (b) {
     const had = reviewCache18.has(b.id), r = before83(b);
-    if (!had && !b.wish && (r.length || !b.reviewValidated)) { // fiche validée sans alerte : rien n'est ajouté
+    if (!had && !b.wish && (r.some(k => k !== 'duplicate') || !b.reviewValidated)) { // fiche validée sans alerte : rien n'est ajouté
       const k = isbnKey52(b);
       if (k && !r.includes('isbn83') && !r.includes('duplicate')) { const L = rvIndex52().get(k) || [];
-        if (L.some(o => o.id !== b.id && !o.wish && !sameEdition18(o, b) && !encours476(o, b))) { r.push('isbn83'); reviewCache18.set(b.id, r); } }
+        if (L.some(o => o.id !== b.id && !o.wish && !doublon498(o, b) && !encours476(o, b))) { r.push('isbn83'); reviewCache18.set(b.id, r); } }
     }
     return r;
   }; }

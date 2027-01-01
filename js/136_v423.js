@@ -23,12 +23,12 @@ const fmt421 = b => (typeof digital323 === 'function' && digital323(b) ? b.forma
 function ailleurs421() {
   return loose421().map(b => { const L = dupsOf72(b).filter(o => !o.wish && caseOf(o) !== NONE && !accepted72(b, o)); if (!L.length) return null;
     const same = L.filter(o => fmt421(o) === fmt421(b)), o = (same.length ? same : L).sort((x, y) => score72(y) - score72(x))[0];
-    return {b, o, autres: L.length - 1, fmt: !same.length}; }).filter(Boolean);
+    return {b, o, autres: L.length - 1, fmt: !same.length, proche: !meme480(b, o)}; }).filter(Boolean);
 }
 const pairs421 = () => { rvIndex52(true); return ailleurs421(); };
 const titre421 = b => esc(dispTitle(b)) + (b.volume && !norm(b.title).includes(String(b.volume)) ? ' – T' + esc(String(b.volume)) : '');
 function dupBody421() {
-  const L = pairs421(), k = L.filter(p => !p.fmt).length;
+  const L = pairs421(), k = L.filter(p => !p.fmt && !p.proche).length;
   if (!L.length) return `<p class="hint">✓ ${t421('Aucun de vos livres non rangés n’est déjà dans un autre meuble.')}</p>
     ${loose421().length ? `<div class="btns"><button type="button" class="btn g" data-a421="tidy">${t421('Ranger ces livres')}</button></div>` : ''}`;
   return `<p class="hint">${t421('« Fusionner » garde la fiche déjà rangée, à sa place, et la complète. « Garder les 2 » : vous avez deux exemplaires. ↶ annule.')}</p>
@@ -157,7 +157,7 @@ document.addEventListener('click', async e => {
   if (a === 'sel') return openTidy421([...SEL]);
   if (a === 'addrow') { const p = plan421(); R421.add++; if (R421.rows) R421.rows.add(p.nb + 1); return retidy421(); }
   const P = pairs421(), r = t.closest('.row421'), one = r && P.find(p => p.b.id === r.dataset.b421);
-  if (a === 'mergeall') { const M = P.filter(p => !p.fmt); if (await ask312(t421(`Fusionner ${M.length} livres avec leur fiche déjà rangée ? Les fiches non rangées iront dans la corbeille.`), {ok: 'Fusionner'})) await merge421(M); return; }
+  if (a === 'mergeall') { const M = P.filter(p => !p.fmt && !p.proche); if (await ask312(t421(`Fusionner ${M.length} livres avec leur fiche déjà rangée ? Les fiches non rangées iront dans la corbeille.`), {ok: 'Fusionner'})) await merge421(M); return; }
   if (a === 'bothall') { if (await ask312(t421(`Garder les ${P.length} livres comme deuxièmes exemplaires ?`), {ok: 'Tout garder'})) await both421(P); return; }
   if (!one) return;
   if (a === 'merge') return merge421([one]);

@@ -27,10 +27,11 @@ const RV72 = {filter: 'all'};
 const tr72 = s => T28(s);
 
 /* ---------- doublons : liste et groupes ---------- */
-function dupsOf72(b) { // fiches de la même édition que b (index V2.52), hors souhaits
-  const idx = rvIndex52(), seen = new Set(), out = [];
-  for (const k of [isbnKey52(b), serKey52(b), 't:' + tn52(b.title)]) { const L = k && idx.get(k); if (!L) continue;
-    for (const o of L) { if (o.id === b.id || seen.has(o)) continue; seen.add(o); if (sameEdition18(o, b)) out.push(o); } }
+function dupsOf72(b) { // fiches du même livre que b (index V2.52, règle doublon498), hors souhaits et emprunts
+  if (b.wish || b.lib338) return [];
+  const idx = rvIndex52(), seen = new Set(), out = []; let commun;
+  for (const k of cles498(b)) for (const o of idx.get(k) || []) { if (o.id === b.id || seen.has(o)) continue; seen.add(o);
+    const r = garde498(o, b); if (r && !(r === 'sous' && (commun ??= nomCommun498(b, idx)))) out.push(o); }
   return out;
 }
 const accepted72 = (a, o) => (Array.isArray(a.dupOK72) && a.dupOK72.includes(o.id)) || (Array.isArray(o.dupOK72) && o.dupOK72.includes(a.id));

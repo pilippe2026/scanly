@@ -1,0 +1,9 @@
+LibraID V4.98 – Les doublons sont vraiment listés
+
+- « À vérifier » › « Doublons » trouve maintenant le même livre écrit autrement : auteur orthographié différemment (Kalou Rinpotché, Kalou Rinpoché), sous-titre ou article absent, « œ » ou « oe », nombre en lettres, une lettre mal lue.
+- Un numéro de collection (« Classiques & Cie Collège » 25) n'est plus pris pour un tome quand il s'agit de comparer deux livres.
+- « C'est bon » sur une fiche ne cache plus ses doublons sans le dire. Des doublons masqués autrefois peuvent donc réapparaître une fois : « Garder les 2 » les fait disparaître pour de bon.
+- La raison du rapprochement est écrite au-dessus des fiches.
+- Rien n'est fusionné ni supprimé automatiquement. Dans « Non rangés », « Tout fusionner » laisse de côté les ressemblances.
+- À l'ajout d'un livre, l'auteur écrit autrement est reconnu. Deux livres aux titres coréens différents ne sont plus confondus.
+- Un livre emprunté à la bibliothèque n'est pas un doublon de votre exemplaire.

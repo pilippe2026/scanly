@@ -80,28 +80,24 @@ const RV52 = {cache: null, len: -1, idx: null, norm: new Map()};
 const tn52 = s => { s = String(s || ''); let v = RV52.norm.get(s); if (v === undefined) { v = textNorm18(s); RV52.norm.set(s, v); } return v; };
 const isbnKey52 = b => { const i = String(b.isbn || '').replace(/[^0-9X]/gi, ''); return i ? 'i:' + String(SCANLY_SOURCES.isbn13(i)) : ''; };
 const serKey52 = b => b.series && b.volume ? 's:' + tn52(b.series) + '|' + (+b.volume) : '';
-/* Un livre est rangé sous son ISBN, sa série+tome et son titre normalisé. sameEdition18 ne peut répondre « oui »
-   que si l'une de ces trois clés est identique : on ne compare donc qu'aux livres qui partagent une clé. */
+/* V4.98 : un livre est rangé sous toutes les clés de cles498 ; on ne compare qu'aux livres qui en partagent une. Ni souhait, ni livre emprunté */
 function rvIndex52(force) {
   if (!force && RV52.cache === reviewCache18 && RV52.len === books.length && RV52.idx) return RV52.idx;
-  RV52.norm = new Map(); const idx = new Map(), add = (k, b) => { if (!k) return; const L = idx.get(k); if (L) L.push(b); else idx.set(k, [b]); };
-  for (const b of books) { if (b.wish) continue; add(isbnKey52(b), b); add(serKey52(b), b); if (b.title) add('t:' + tn52(b.title), b); }
+  RV52.norm = new Map(); const idx = new Map();
+  RV52.num = new Map();
+  for (const b of books) { if (b.wish || b.lib338) continue; RV52.num.set(b, num498(b)); for (const k of cles498(b)) { const L = idx.get(k); if (L) L.push(b); else idx.set(k, [b]); } }
   RV52.cache = reviewCache18; RV52.len = books.length; RV52.idx = idx; return idx;
 }
-function dupCount52(b, force) {
-  const idx = rvIndex52(force), seen = new Set(); let n = 0;
-  for (const k of [isbnKey52(b), serKey52(b), 't:' + tn52(b.title)]) { const L = k && idx.get(k); if (!L) continue;
-    for (const o of L) { if (o.id === b.id || seen.has(o)) continue; seen.add(o); if (sameEdition18(o, b)) n++; } }
-  return n;
-}
+const dupCount52 = (b, force) => { rvIndex52(force); return dupsOf72(b).length; };
 // V3.60 : une couverture rangée sur l'appareil compte par sa taille (« img:12345 »), sans être lue ; les validations d'avant contenaient l'image entière
 const cov360 = b => refOf360(b, 'cover') || (typeof b.cover === 'string' && b.cover.startsWith('data:')) ? 'img:' + (imgLen360(b, 'cover') || 0) : b.cover;
 const fp52 = (b, force) => JSON.stringify([b.title, b.author, b.isbn, cov360(b), b.scanConfidence ?? b.confidence, b.series, b.volume, imgLen360(b, 'spineImg'), dupCount52(b, force)]);
 const OLDFP360 = new Map();
 function oldFp360(s) { if (typeof s !== 'string' || !s.includes('"data:')) return s; let r = OLDFP360.get(s);
   if (r === undefined) { r = s; try { const a = JSON.parse(s); if (typeof a[3] === 'string' && a[3].startsWith('data:')) { a[3] = 'img:' + a[3].length; r = JSON.stringify(a); } } catch (e) {} OLDFP360.set(s, r); } return r; }
+// V4.98 : le nombre de doublons (a[8]) ne compte plus, un doublon a sa propre alerte
 // V3.74 : une image enregistrée ou une tranche dessinée en arrière-plan ne fait plus revenir une alerte validée ; une couverture perdue, oui
-const sameBut374 = (s, t) => { if (s === t) return true; try { const a = JSON.parse(s), b = JSON.parse(t); if (a[3] && !b[3]) return false; a[3] = b[3] = a[7] = b[7] = 0; return JSON.stringify(a) === JSON.stringify(b); } catch (e) { return false; } };
+const sameBut374 = (s, t) => { if (s === t) return true; try { const a = JSON.parse(s), b = JSON.parse(t); if (a[3] && !b[3]) return false; a[3] = b[3] = a[7] = b[7] = a[8] = b[8] = 0; return JSON.stringify(a) === JSON.stringify(b); } catch (e) { return false; } };
 const validated360 = b => !!b.reviewValidated && sameBut374(oldFp360(b.reviewValidated), fp52(masquee494(b) ? {...b, cover: b.cov494.u} : b));
 const masquee494 = b => !!b.cov494 && !hasImg360(b, 'cover');
 /* V4.96 : fiche validée avec une couverture qui ne s'affiche plus : seule la couverture est à revoir */
@@ -112,7 +108,8 @@ reviewReasons18 = function (b) {
   const reasons = [], conf = b.scanConfidence ?? b.confidence;
   if (b.unknown || !b.title) reasons.push('unknown'); if (conf != null && +conf < .75) reasons.push('uncertain'); if (!hasImg360(b, 'cover')) reasons.push('cover');
   if (dupCount52(b)) reasons.push('duplicate');
-  if (validated360(b)) { const r = perdue494(b) ? ['cover'] : []; reviewCache18.set(b.id, r); return r; }
+  if (validated360(b)) { const r = perdue494(b) ? ['cover'] : []; if (reasons.includes('duplicate')) r.push('duplicate');   // V4.98 : « C'est bon » ne cache plus un doublon
+    reviewCache18.set(b.id, r); return r; }
   reviewCache18.set(b.id, reasons); return reasons;
 };
 
