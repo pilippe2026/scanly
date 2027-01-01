@@ -59,7 +59,7 @@ const COV75 = {src: new Map(), busy: false, done: 0, fail: 0, timer: 0, lastInpu
   async function one(b) {
     const url = b.cover; if (!isWeb(url)) return false;
     let d = null; try { d = await grab(url); } catch (e) { d = null; }
-    if (!d) { if (navigator.onLine !== false) { setFail(url, Date.now()); COV75.fail++; } return false; }
+    if (!d) { if (navigator.onLine !== false) { setFail(url, Date.now()); COV75.fail++; await sonde494(url); } return false; }
     if (b.cover !== url || !books.includes(b)) return false; // la fiche a changé entre-temps
     const validated = typeof fp52 === 'function' && validated360(b);
     b.coverUrl75 = url; b.cover = d; COV75.src.set(d, url);
@@ -97,8 +97,8 @@ const COV75 = {src: new Map(), busy: false, done: 0, fail: 0, timer: 0, lastInpu
 /* ---------- Paramètres : où en sont les couvertures ---------- */
 { const o = openSettings; openSettings = function () { const r = o.apply(this, arguments);
     try { const after = $('#pCov'); if (after && !$('#pCov75')) {
-      const non = books.filter(bloquee487).length, web = books.filter(b => !refOf360(b, 'cover') && /^https?:/i.test(b.cover || '')).length - non, loc = books.filter(b => b.coverUrl75 && (refOf360(b, 'cover') || isDataImg(b.cover))).length;
-      after.insertAdjacentHTML('afterend', `<p class="hint" id="pCov75">${T28('Couvertures enregistrées sur l’appareil')} : <b data-no-i18n>${loc}</b>${web ? ` · ${T28('encore sur Internet')} : <b data-no-i18n>${web}</b>` : ''}. ${T28('Elles restent visibles sans connexion.')}${web ? ' ' + T28('Pour les autres, l’adresse est partagée entre vos appareils : aucune recherche n’est refaite.') : ''}${non ? ` <b id="non487"><span data-no-i18n>${non}</span> ${T28('couverture(s) viennent de sites que cette version n’a pas le droit d’afficher. « Corriger les couvertures » en cherche sur les sites autorisés.')}</b>` : ''}</p>`); } } catch (e) {}
+      const non = books.filter(bloquee487).length, web = books.filter(b => !refOf360(b, 'cover') && !bloquee487(b) && /^https?:/i.test(b.cover || '')).length, loc = books.filter(b => b.coverUrl75 && (refOf360(b, 'cover') || isDataImg(b.cover))).length;
+      after.insertAdjacentHTML('afterend', `<p class="hint" id="pCov75">${T28('Couvertures enregistrées sur l’appareil')} : <b data-no-i18n>${loc}</b>${web ? ` · ${T28('encore sur Internet')} : <b data-no-i18n>${web}</b>` : ''}. ${T28('Elles restent visibles sans connexion.')}${web ? ' ' + T28('Pour les autres, l’adresse est partagée entre vos appareils : aucune recherche n’est refaite.') : ''}${non ? ` <b id="non487"><span data-no-i18n>${non}</span> ${T28('couverture(s) viennent de sites que cette version n’a pas le droit d’afficher. LibraID en cherche d’autres, seul, sur les sites autorisés.')}</b>` : ''}</p>`); } } catch (e) {}
     return r; }; }
 
 /* ---------- Aide (V2.61 : chaque version est expliquée) ---------- */

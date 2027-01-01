@@ -7,7 +7,7 @@
 async function backupNow() {
   if (exemple444()) return; // V4.47 : bibliothèque d'exemple
   if (!tous491('books').length && !tous491('cases').length) return toast('Rien à sauvegarder pour l\'instant');
-  const data = async () => ({app: 'SCANLY', version: VERSION, date: new Date().toISOString(), cases: await full360(tous491('cases')), imports: await full360(tous491('imports')), books: (await full360(tous491('books'))).map(b => ({...b, shelfId: b.caseId})),
+  const data = async () => ({app: 'SCANLY', version: VERSION, date: new Date().toISOString(), cases: await full360(tous491('cases')), imports: await full360(tous491('imports')), books: (await full360(tous491('books'))).map(rendre494).map(b => ({...b, shelfId: b.caseId})),
     shelves: tous491('cases').map(c => ({id: c.id, name: c.name, photos: [], createdAt: c.createdAt})), seriesMeta: SMETA, types: [...TYPES], genres323: [...GENRES], readers27: localStorage.getItem('scanly_readers27'), goal27: localStorage.getItem('scanly_goal27'), contacts85: localStorage.getItem('scanly_contacts85'), prof339: localStorage.getItem('scanly_prof339')});
   const n = await saveFile(`libraid_sauvegarde_${today()}.json`, async () => JSON.stringify(await data()), 'application/json', '.json', 'Sauvegarde LibraID');
   if (n) { localStorage.setItem('scanly_lastsave', new Date().toISOString()); toast('Sauvegarde enregistrée : ' + n); renderDash(); }

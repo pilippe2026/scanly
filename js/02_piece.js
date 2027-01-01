@@ -5,7 +5,7 @@
    RENDU GÉNÉRAL
    ===================================================================== */
 function renderAll() {
-  trie491();
+  trie491(); books.forEach(masque494);
   reviewCache18=new Map(); ensureTypes20();
   const own = books.filter(b => !b.wish && !b.lib338).length, w = books.filter(b => b.wish).length, u = books.filter(b => b.unknown).length;
   $('#hcount').textContent = own + ' ouvrage' + (own > 1 ? 's' : '') + (u ? ` · ${u} à identifier` : '') + (w ? ` · ${w} souhait${w > 1 ? 's' : ''}` : '');

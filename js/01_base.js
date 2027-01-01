@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '4.93';
+const VERSION = '4.94';
 /* V3.61 : journal des erreurs, gardé sur cet appareil seulement (jamais envoyé ni synchronisé), lu dans Paramètres › Aide et à propos
    (js/112_v361.js). Placé ici pour noter aussi les erreurs du démarrage. Les clés et jetons sont masqués avant d'être écrits. */
 const LOG361 = {KEY: 'scanly_journal361', MAX: 60, list: null, busy: false,
@@ -33,6 +33,7 @@ document.addEventListener('error', e => { const t = e.target; if (!t || t.tagNam
   // V3.60 : adresse « blob: » perdue (Safari après une longue mise en veille) : l'image est relue une fois sur l'appareil
   if (isBlobImg(t.src) && !t.dataset.relu360) { t.dataset.relu360 = '1'; e.stopImmediatePropagation(); const h = HASHOF.get(t.src), old = t.src;
     IMG74.blob.delete(h); if (IMGCACHE.get(h) === old) IMGCACHE.delete(h); DB.loadImgs([h]).then(() => { t.src = imgURL360(h) || old + '#'; }, () => { t.src = old + '#'; }); return; }
+  echec494(t.getAttribute('src'));
   if (!t.dataset.oe) return;
   if (t.dataset.oe === 'ph' && t.dataset.ph != null) t.outerHTML = t.dataset.ph; else t.remove(); }, true);
 /* V3.25 : images des sites marchands (Amazon, E.Leclerc) pour couvertures / dos : désactivées par défaut (conditions d'utilisation
@@ -52,7 +53,35 @@ function src379() { try { return VENTE379 || localStorage.getItem('scanly_source
 const HOTES379 = ['covers.openlibrary.org', 'openlibrary.org', 'archive.org', 'bnf.fr', 'wikimedia.org', 'loc.gov', 'dnb.de', 'europeana.eu'];
 const srcOk379 = u => !src379() || libre379(u);
 /* V4.87 : couverture à une adresse que ce mode n'affiche pas (Google Books, site marchand ; bibliothèque venue de la bêta) : on voit la couverture dessinée */
-const bloquee487 = b => !refOf360(b, 'cover') && !srcOk379(b.cover);
+const bloquee487 = b => b.cov494 ? !hasImg360(b, 'cover') : !refOf360(b, 'cover') && !srcOk379(b.cover);
+/* ---------- V4.94 : une couverture qu'on ne peut pas afficher n'est pas une couverture ----------
+   Cause des couvertures « disparues » : b.cover contenait une adresse que l'application n'affiche pas (site interdit dans l'édition vendue, ou
+   image supprimée du site). Tous les écrans et toutes les recherches voyaient « une couverture » et passaient leur chemin : livre absent de
+   « Sans couverture », « Identifier avec l'IA » qui ne la remplaçait pas…
+   Maintenant l'adresse quitte b.cover pour b.cov494 = {u, …} dans la fiche EN MÉMOIRE : tout le code voit un livre sans couverture.
+   La base de l'appareil, la synchronisation et la sauvegarde gardent l'adresse dans cover (rendre494, appelé par DB.prep) : rien n'est perdu,
+   et un appareil qui a le droit de l'afficher la montre toujours.
+   RÈGLE : ne jamais enregistrer cov494 ; une fiche qui entre en mémoire passe par masque494 (load et renderAll). */
+const AVEC494 = ['coverManual', 'coverPick87', 'coverUrl75', 'coverSrc86', 'coverAlt347'];
+const MORT494 = {K: 'scanly_mortes494', m: null, ECART: 6 * 36e5, DUREE: 30 * 864e5};
+function mortes494() { if (!MORT494.m) { try { MORT494.m = JSON.parse(localStorage.getItem(MORT494.K) || '{}') || {}; } catch (e) { MORT494.m = {}; } } return MORT494.m; }
+const morte494 = u => { const x = mortes494()[u]; return !!(x && x.b && Date.now() - x.b < MORT494.DUREE); };
+/* adresse morte = deux échecs à 6 h d'écart au moins, en ligne : une panne passagère du site ne compte pas */
+function echec494(u) {
+  if (!/^https?:/i.test(u || '') || navigator.onLine === false || !srcOk379(u)) return; const m = mortes494(), x = m[u], now = Date.now();
+  if (!x) m[u] = {a: now}; else if (now - x.a >= MORT494.ECART) x.b = now; else return;
+  const k = Object.keys(m); if (k.length > 1000) k.slice(0, k.length - 1000).forEach(i => delete m[i]); try { localStorage.setItem(MORT494.K, JSON.stringify(m)); } catch (e) {}
+}
+function vivante494(u) { const m = mortes494(); if (!m[u]) return; delete m[u]; try { localStorage.setItem(MORT494.K, JSON.stringify(m)); } catch (e) {} }
+const invisible494 = u => typeof u === 'string' && /^https?:/i.test(u) && (!srcOk379(u) || morte494(u));
+function masque494(b) {
+  const c = b.cov494; if (refOf360(b, 'cover')) { if (c) delete b.cov494; return; }
+  if (c) { if (b.cover) delete b.cov494; else if (!invisible494(c.u)) return rendre494(b); else return; }
+  if (!invisible494(b.cover)) return;
+  const n = {u: b.cover}; AVEC494.forEach(k => { if (b[k] !== undefined) { n[k] = b[k]; delete b[k]; } }); b.cover = null; b.cov494 = n;
+}
+/* remet l'adresse à sa place (fiche à enregistrer, à sauvegarder, ou redevenue visible) ; une nouvelle couverture l'emporte */
+function rendre494(r) { const c = r && r.cov494; if (!c) return r; if (!hasImg360(r, 'cover')) { r.cover = c.u; AVEC494.forEach(k => { if (c[k] !== undefined) r[k] = c[k]; }); } delete r.cov494; return r; }
 function libre379(u) { if (!/^https?:/i.test(String(u || ''))) return true;
   try { const h = new URL(u).hostname; return h === location.hostname || HOTES379.some(x => h === x || h.endsWith('.' + x)); } catch (e) { return false; } }
 /* V3.79 : couvertures dessinées dans tout ce qui est partagé, sauf si l'utilisateur demande les vraies */
@@ -452,7 +481,7 @@ const DB = {
   allRaw(st) { return this.run(st, 'readonly', s => s.getAll()); },
   async all(st) { const L = await this.allRaw(st); return IMG_STORES.includes(st) ? this.resolve(L) : L; },
   /* prépare les fiches (empreintes calculées AVANT d'ouvrir la transaction, sinon IndexedDB la ferme) */
-  async prep(st, a) { const imgs = new Map(); if (!IMG_STORES.includes(st)) return {rows: a, imgs}; const rows = []; for (const o of a) rows.push(await externImgs(o, imgs)); return {rows, imgs}; },
+  async prep(st, a) { const imgs = new Map(); if (!IMG_STORES.includes(st)) return {rows: a, imgs}; const rows = []; for (const o of a) rows.push(rendre494(await externImgs(o, imgs))); return {rows, imgs}; },
   writeImgs(t, imgs) { if (!imgs.size) return; const s = t.objectStore('imgs');
     const add = r => { s.put(r); IMG74.written++; IMG74.stored.add(r.h); if (r.blob) { IMG74.blob.set(r.h, r.blob); IMG74.head.set(r.h, r.head); } };
     imgs.forEach(r => { if (r.lazy74 === undefined) return add(r);
@@ -564,7 +593,7 @@ async function load() {
   Object.assign(HID491, {books: [], cases: [], imports: [], pret: true});
   books = await DB.all('books'); cases = (await DB.all('cases')).sort((a, b) => a.createdAt - b.createdAt); imports = await DB.all('imports');
   books.forEach(b => { if (b.loan && !b.loanTo) { b.loanTo = b.loan; delete b.loan; } });
-  await migrateImports(); trie491();
+  books.forEach(masque494); await migrateImports(); trie491();
 }
 /* Imports réalisés avant la V1.5 : regroupés par meuble et heure d'ajout */
 async function migrateImports() {

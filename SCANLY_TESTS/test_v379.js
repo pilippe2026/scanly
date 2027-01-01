@@ -75,7 +75,7 @@ const INTERDIT=/google|amazon|leclerc|fnac|decitre|babelio|cultura|img\.test/i;
   ok(await page.evaluate(()=>![...document.images].some(i=>/google/.test(i.src)&&i.naturalWidth>0)),'couverture restée chez Google : dessinée');
   await page.evaluate(()=>{setView('lib');openBook(books[1].id);});await w(900);await page.evaluate(()=>closeDrawer());await w(300);
   const bad=[...new Set(R.filter(u=>INTERDIT.test(new URL(u).host)))];ok(bad.length===0,'aucune demande vers Google Books ni un marchand ('+R.length+' demandes)',bad.join(' '));
-  ok(await page.evaluate(()=>books[1].cover.includes('id=old')),'la fiche garde son adresse de couverture');
+  ok(await page.evaluate(()=>(books[1].cover||(books[1].cov494||{}).u||'').includes('id=old')),'la fiche garde son adresse de couverture');
   ok(await page.evaluate(()=>/coupé \(sources autorisées/.test(privacyHTML325(false))&&!/>Google Books<\/a>/.test(privacyHTML325(false))),'page Confidentialité exacte');
   // 4. Retour en arrière : rechargement une fois la fenêtre fermée
   await page.evaluate(()=>openSettings());await w(400);await page.evaluate(()=>{window.__avant=1;const e=document.querySelector('#pSrc379');e.closest('details').open=true;e.scrollIntoView({block:'center'});});await page.click('#pSrc379');await w(900);
