@@ -1,5 +1,5 @@
 /* =====================================================================
-   LibraID V4.94 – LES COUVERTURES MANQUANTES REVIENNENT SEULES
+   LibraID V4.96 – LES COUVERTURES MANQUANTES REVIENNENT SEULES (développée sous le numéro 4.94, d’où les noms en 494)
    Constat (utilisateur, « Absolu » tome 1) : couverture dessinée à la place de la vraie, livre absent de « Sans couverture », et il fallait
    « Identifier avec l'IA » puis « Couverture incorrecte ? » livre par livre. Trois causes :
    1. une adresse impossible à afficher comptait comme une couverture (masque494, js/01_base.js) ;
@@ -29,7 +29,7 @@ async function run494() {
     for (const b of L) {
       while (!repos476() || C477.on || RC95.on || COV69.running) { await sleep(1500); if (document.visibilityState === 'hidden' || navigator.onLine === false) return C494.trouve; }
       if (books.includes(b) && !hasImg360(b, 'cover')) {
-        const val = validated360(b); let r = 'panne'; try { r = await couverture477(b); } catch (e) { console.warn('LibraID V4.94', e); }
+        const val = validated360(b); let r = 'panne'; try { r = await couverture477(b); } catch (e) { console.warn('LibraID V4.96', e); }
         if (r === 'neuve') { C494.trouve++; rate494(b.id, 0); await garde477(b, val); if (C494.trouve - vus >= 8 && !$('#drawer').classList.contains('on')) { vus = C494.trouve; renderAll(); } }
         else if (r === 'rien' && navigator.onLine !== false && SRC84.some(s => !s.web && !down84(s.id))) rate494(b.id, Date.now());
       }
@@ -42,7 +42,7 @@ C494.run = run494;
 C494.schedule = (ms = 15000) => { clearTimeout(C494.timer); if (!navigator.webdriver) C494.timer = setTimeout(() => IA.inBg(run494), ms); };
 
 /* ---------- Aide « ? » ---------- */
-if (typeof sujet51 === 'function') sujet51('add', {k494: true, v: ['4.94'], t: 'Couvertures manquantes', s: 'LibraID les cherche seul et vous dit ce qui reste',
+if (typeof sujet51 === 'function') sujet51('add', {k494: true, v: ['4.96'], t: 'Couvertures manquantes', s: 'LibraID les cherche seul et vous dit ce qui reste',
   kw: 'couverture manque disparue absente perdue sans image dessinee retrouver automatique site', steps: [
     {x: 'Une couverture peut ne plus s’afficher : son site l’interdit, ou a retiré l’image. LibraID en cherche une autre dans les bases de livres, quand vous ne touchez pas l’écran.'},
     {x: 'Ce qui reste est dans « À vérifier », puce « Sans couverture », même si la fiche était validée. Photographiez alors la couverture.', prep: async () => { await view51('review'); REVIEW18.filter = 'cover'; renderReviewQueue18(); }, sel: ['#v-review [data-f72="cover"]', '#v-review']}]});

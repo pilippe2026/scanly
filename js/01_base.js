@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '4.94';
+const VERSION = '4.96';
 /* V3.61 : journal des erreurs, gardé sur cet appareil seulement (jamais envoyé ni synchronisé), lu dans Paramètres › Aide et à propos
    (js/112_v361.js). Placé ici pour noter aussi les erreurs du démarrage. Les clés et jetons sont masqués avant d'être écrits. */
 const LOG361 = {KEY: 'scanly_journal361', MAX: 60, list: null, busy: false,
@@ -54,7 +54,7 @@ const HOTES379 = ['covers.openlibrary.org', 'openlibrary.org', 'archive.org', 'b
 const srcOk379 = u => !src379() || libre379(u);
 /* V4.87 : couverture à une adresse que ce mode n'affiche pas (Google Books, site marchand ; bibliothèque venue de la bêta) : on voit la couverture dessinée */
 const bloquee487 = b => b.cov494 ? !hasImg360(b, 'cover') : !refOf360(b, 'cover') && !srcOk379(b.cover);
-/* ---------- V4.94 : une couverture qu'on ne peut pas afficher n'est pas une couverture ----------
+/* ---------- V4.96 : une couverture qu'on ne peut pas afficher n'est pas une couverture ----------
    Cause des couvertures « disparues » : b.cover contenait une adresse que l'application n'affiche pas (site interdit dans l'édition vendue, ou
    image supprimée du site). Tous les écrans et toutes les recherches voyaient « une couverture » et passaient leur chemin : livre absent de
    « Sans couverture », « Identifier avec l'IA » qui ne la remplaçait pas…

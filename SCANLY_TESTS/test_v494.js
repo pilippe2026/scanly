@@ -1,4 +1,4 @@
-// V4.94 : couverture impossible à afficher = livre sans couverture (listé, cherché seul), adresse gardée ; couverture du catalogue BnF dans toutes les recherches. Édition vendue (iPhone) et bêta.
+// V4.96 : couverture impossible à afficher = livre sans couverture (listé, cherché seul), adresse gardée ; couverture du catalogue BnF dans toutes les recherches. Édition vendue (iPhone) et bêta.
 const {start,check,failures}=require('./harness');const fs=require('fs'),os=require('os'),path=require('path');
 const APP=path.resolve(process.argv[2]||'.'),OUT=process.argv[3]||'',H={'access-control-allow-origin':'*'};
 const G=n=>'https://books.google.com/books/content?id=idgoogle'+n+'&printsec=frontcover&zoom=1',ABS='9782362314827',ARK='ark:/12148/cb47000001z';
@@ -34,5 +34,5 @@ async function beta(){const T=await start({viewport:{width:1280,height:800}}),P=
   await P.evaluate(()=>{localStorage.removeItem(MORT494.K);MORT494.m=null;});const m1=await mort(),m2=await mort();await P.evaluate(()=>{for(const x of Object.values(mortes494()))x.a-=7*36e5;});const m3=await mort();ok(m1===''&&m2===''&&m3==='cover','image supprimée de son site : listée après deux échecs à 6 h d’écart, pas pour une panne passagère',[m1,m2,m3].join('|'));
   ok(!T.errors.length,'aucune erreur',T.errors.slice(0,3).join(' | '));await T.close();}
 (async()=>{await Promise.all([vendue(),beta()]);
-  check(+/VERSION = '([\d.]+)'/.exec(fs.readFileSync(APP+'/js/01_base.js','utf8'))[1]>=4.94,'version');
+  check(+/VERSION = '([\d.]+)'/.exec(fs.readFileSync(APP+'/js/01_base.js','utf8'))[1]>=4.96,'version');
   console.log(failures()?`\n${failures()} échec(s)`:'\nTout est vert');process.exit(failures()?1:0);})().catch(e=>{console.error(e);process.exit(1);});

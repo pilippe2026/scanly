@@ -127,7 +127,7 @@ async function choose87(b, u, src) {
   const keys = ['cover', 'coverUrl75', 'coverSrc86', 'coverManual', 'badCovers87', 'coverPick87', 'cov494', 'sans494'], old = {};
   keys.forEach(k => { old[k] = b[k] === undefined ? undefined : JSON.parse(JSON.stringify(b[k])); });
   reject87(b);
-  if (u) { b.cover = u; b.coverSrc86 = src || 'web'; b.coverPick87 = Date.now(); delete b.sans494; } else { b.cover = null; b.sans494 = Date.now(); }   // V4.94 : retirée exprès : pas de recherche automatique
+  if (u) { b.cover = u; b.coverSrc86 = src || 'web'; b.coverPick87 = Date.now(); delete b.sans494; } else { b.cover = null; b.sans494 = Date.now(); }   // V4.96 : retirée exprès : pas de recherche automatique
   delete b.coverUrl75; delete b.coverManual;
   await saveBook(b); closeModal(); renderAll(); openBook(b.id, false, true);
   CV87.last = {id: b.id, u, src};

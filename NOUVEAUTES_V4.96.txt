@@ -1,4 +1,4 @@
-LibraID V4.94 – Les couvertures manquantes reviennent seules
+LibraID V4.96 – Les couvertures manquantes reviennent seules
 
 - Une couverture dont l'image ne peut plus s'afficher (site non autorisé dans l'édition vendue, image supprimée du site) ne compte plus comme une couverture : le livre apparaît dans « À vérifier » › « Sans couverture », même si sa fiche était validée.
 - LibraID cherche seul, en arrière-plan, les couvertures manquantes de toute la bibliothèque. Un livre sans résultat est retenté une semaine plus tard, et la réponse est partagée entre les appareils de la famille.

@@ -26,7 +26,7 @@ async function moteur477(b, avoid) {
   const R = await bib84(b, {titre476: autorite476(b) === 'titre'}), non = badSet87(b), bon = u => u && !(avoid && avoid.has && avoid.has(ckey(u))) && !non.has(ckey(u));
   if (R.isbn && !(b.isbn && sameIsbn313(R.isbn, b.isbn))) { const u = await coverByIsbn80(R.isbn); if (bon(u)) return u; }
   for (const u of [...new Set(R.pool.map(r => r.cover).filter(bon))].slice(0, 4)) if (await imgOk80(u)) return u;
-  /* V4.94 : la couverture du catalogue de la BnF, jusqu'ici réservée à « Couverture incorrecte ? » (notices qui concordent seulement) */
+  /* V4.96 : la couverture du catalogue de la BnF, jusqu'ici réservée à « Couverture incorrecte ? » (notices qui concordent seulement) */
   for (const a of [...new Set(R.pool.filter(r => tome470(b, r.title, r.subtitle) !== 'non').map(r => (/ark:\/12148\/cb\w+/.exec(r.url || '') || [])[0]).filter(Boolean))].slice(0, 2)) {
     const u = `https://catalogue.bnf.fr/couverture?&appName=NE&idArk=${a}&couverture=1`; if (bon(u) && await imgOk86(u)) return u; }
   return null;
@@ -64,7 +64,7 @@ async function suite477(b) {
   const i = i476(b); if (i && autorite476(b) === 'titre' && (await notices476(b, i)).etat === 'faux') nettoie476(b, true);
   await enrich(b); await couverture477(b, {force: true}); return b;
 }
-/* V4.94 : val = fiche validée AVANT la couverture trouvée (après, l'empreinte a changé) : trouver une couverture ne la renvoie pas dans « À vérifier » */
+/* V4.96 : val = fiche validée AVANT la couverture trouvée (après, l'empreinte a changé) : trouver une couverture ne la renvoie pas dans « À vérifier » */
 async function garde477(b, val) { if (!books.includes(b)) return; if (val || validated360(b)) { reviewCache18.delete(b.id); b.reviewValidated = fp52(b, true); } await save84(b); }
 async function suites477(L) {
   await pool(L.slice(), 2, async b => { try { await IA.inBg(() => suite477(b)); if (books.includes(b)) await save84(b); } catch (e) { console.warn('LibraID V4.77', e); } });

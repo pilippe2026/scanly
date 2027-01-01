@@ -104,7 +104,7 @@ function oldFp360(s) { if (typeof s !== 'string' || !s.includes('"data:')) retur
 const sameBut374 = (s, t) => { if (s === t) return true; try { const a = JSON.parse(s), b = JSON.parse(t); if (a[3] && !b[3]) return false; a[3] = b[3] = a[7] = b[7] = 0; return JSON.stringify(a) === JSON.stringify(b); } catch (e) { return false; } };
 const validated360 = b => !!b.reviewValidated && sameBut374(oldFp360(b.reviewValidated), fp52(masquee494(b) ? {...b, cover: b.cov494.u} : b));
 const masquee494 = b => !!b.cov494 && !hasImg360(b, 'cover');
-/* V4.94 : fiche validée avec une couverture qui ne s'affiche plus : seule la couverture est à revoir */
+/* V4.96 : fiche validée avec une couverture qui ne s'affiche plus : seule la couverture est à revoir */
 const perdue494 = b => { if (!masquee494(b)) return false; try { return !!JSON.parse(oldFp360(b.reviewValidated))[3]; } catch (e) { return true; } };
 reviewFingerprint18 = function (b) { return fp52(b, true); }; // « Valider » : index reconstruit (la fiche vient peut-être d'être modifiée)
 reviewReasons18 = function (b) {
