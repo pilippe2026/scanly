@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '4.97';
+const VERSION = '4.98';
 /* V3.61 : journal des erreurs, gardé sur cet appareil seulement (jamais envoyé ni synchronisé), lu dans Paramètres › Aide et à propos
    (js/112_v361.js). Placé ici pour noter aussi les erreurs du démarrage. Les clés et jetons sont masqués avant d'être écrits. */
 const LOG361 = {KEY: 'scanly_journal361', MAX: 60, list: null, busy: false,
@@ -219,6 +219,7 @@ const themeGroups = () => THEME_CATS.map(c => ({...c, keys: Object.keys(THEMES).
 /* ---------- Utilitaires ---------- */
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LIG498 = {œ: 'oe', æ: 'ae', ø: 'o', ß: 'ss', ł: 'l', đ: 'd'}, lig498 = s => { s = String(s ?? '').toLowerCase(); return /[œæøßłđ]/.test(s) ? s.replace(/[œæøßłđ]/g, c => LIG498[c]) : s; };   // V4.98 : « cœur » = « coeur », pour comparer seulement (norm sert aussi de clé enregistrée : inchangé)
 const norm = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -368,7 +369,7 @@ const colOf = b => isHex(b.color) ? b.color : fbColor(b);
 function hueOf(hex) { const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
   if (d < .1) return 400 + (1 - mx) * 100; let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return (h * 60 + 360) % 360; }
 function sim(a, b) { const A = new Set(norm(a).split(' ').filter(w => w.length > 1)), B = new Set(norm(b).split(' ').filter(w => w.length > 1)); if (!A.size || !B.size) return 0; let i = 0; A.forEach(w => B.has(w) && i++); return i / Math.min(A.size, B.size); }
-const keyOf = b => norm(b.title) + '|' + norm((b.author || '').split(/[,&]/)[0]) + '|' + (b.volume || '');
+const keyOf = b => (norm(b.title) || tN83(b.title)) + '|' + norm((b.author || '').split(/[,&]/)[0]) + '|' + (b.volume || '');
 const lastName = b => (b.author || '').split(',')[0].trim().split(' ').pop();
 /* image de tranche : data URL -> URL objet (plus léger à afficher) */
 const SPURL = new Map();
@@ -792,7 +793,7 @@ async function olIsbnCover(isbn) { // Open Library : couverture directe par ISBN
    et « Mortelle Adèle et la galaxie des Bizarres » : la, des, bizarres = 3 mots sur 4). On compare les mots qui comptent :
    si CHAQUE titre garde un mot absent de l'autre, il en faut au moins 80 % en commun. */
 const STOP371 = new Set('le la les un une des du de et ou en au aux dans sur par pour avec sans son sa ses ce ces qui que the of and an in to tome tomes vol volume livre partie integrale edition der die das und el los las y'.split(' '));
-const sig371 = s => [...new Set(norm(s).split(' ').filter(w => w.length > 1 && !/^\d+$/.test(w) && !STOP371.has(w)))];
+const sig371 = s => [...new Set(norm(lig498(s)).split(' ').filter(w => w.length > 1 && !/^\d+$/.test(w) && !STOP371.has(w)))];
 const near371 = (a, b) => { if (a === b) return true; if (Math.min(a.length, b.length) < 4 || Math.abs(a.length - b.length) > 1) return false;   // pluriel, une lettre mal lue
   let i = 0; while (i < a.length && a[i] === b[i]) i++; return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i); };
 function other371(mine, title, more) {

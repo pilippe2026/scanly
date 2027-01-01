@@ -64,13 +64,15 @@ const layers=async page=>{const cdp=await page.context().newCDPSession(page);awa
    for(let i=0;i<1500;i++)L.push(newBook({title:T[R(8)]+(R(4)?' '+R(400):''),author:['Saint-Exupéry','Herbert','Hergé','',''][R(5)],isbn:R(3)?'':['9782070612758','2070612759','978207061275X','abc','9780441013593'][R(5)],series:R(2)?'':['Tintin','Astérix','tintin'][R(3)],volume:R(2)?'':String(R(4)),wish:!R(10),cover:R(2)?'x':'',caseId:c.id,row:1+R(4),position:i}));
    await DB.putMany('books',L);});
   await page.reload();await page.waitForFunction(()=>typeof books!=='undefined'&&books.length>0);await page.waitForTimeout(2000);
-  const r=await page.evaluate(()=>{const oldFP=b=>JSON.stringify([b.title,b.author,b.isbn,b.cover,b.scanConfidence??b.confidence,b.series,b.volume,b.spineImg?.length,books.filter(o=>o.id!==b.id&&!o.wish&&sameEdition18(o,b)).length]);
+  const r=await page.evaluate(()=>{/* V4.98 : la règle est doublon498 ; on vérifie que l'index ne manque rien (tout comparé à tout) et que tout ce que l'ancienne règle trouvait y est */
+   const I=rvIndex52(true),DM=new Map(),D=b=>{let n=DM.get(b.id);if(n===undefined){n=books.filter(o=>{if(o.id===b.id)return false;const q=doublon498(o,b);return q&&!(q==='sous'&&nomCommun498(b,I));}).length;DM.set(b.id,n);}return n;};let perdus=0;
+   const oldFP=b=>JSON.stringify([b.title,b.author,b.isbn,b.cover,b.scanConfidence??b.confidence,b.series,b.volume,b.spineImg?.length,D(b)]);
    books.slice(0,100).forEach(b=>b.reviewValidated=oldFP(b));
-   const oldR=b=>{if(b.wish)return[];const r=[];if(b.unknown||!b.title)r.push('unknown');if((b.scanConfidence??b.confidence)!=null&&+(b.scanConfidence??b.confidence)<.75)r.push('uncertain');if(!b.cover)r.push('cover');if(books.some(o=>o.id!==b.id&&!o.wish&&sameEdition18(o,b)))r.push('duplicate');if(b.reviewValidated===oldFP(b))return[];return r;};
+   const oldR=b=>{if(b.wish)return[];const r=[];if(b.unknown||!b.title)r.push('unknown');if((b.scanConfidence??b.confidence)!=null&&+(b.scanConfidence??b.confidence)<.75)r.push('uncertain');if(!b.cover)r.push('cover');if(books.some(o=>o.id!==b.id&&!o.wish&&sameEdition18(o,b))&&!D(b)&&!(isbnKey52(b)&&books.some(o=>o.id!==b.id&&isbnKey52(o)===isbnKey52(b)&&oppose476(o,b))))perdus++;if(D(b))r.push('duplicate');if(b.reviewValidated===oldFP(b))return r.filter(k=>k==='duplicate');return r;};
    reviewCache18=new Map();let diff=0,dups=0;for(const b of books){const a=JSON.stringify(oldR(b));if(a!==JSON.stringify(reviewReasons18(b).filter(k=>k!=='isbn83'&&k!=='samecov308')))diff++; /* V2.83 : alerte « ISBN partagé » en plus ; V3.08 : « même couverture » aussi */if(a.includes('dup'))dups++;}
    for(const b of books.slice(0,200))if(reviewFingerprint18(b)!==oldFP(b))diff++;
-   const t=performance.now();renderReviewQueue18();return {diff,dups,ms:Math.round(performance.now()-t)};});
-  check(r.diff===0&&r.dups>100,'« À vérifier » : exactement les mêmes alertes et doublons qu\'avant (1 500 livres)',JSON.stringify(r));
+   const t=performance.now();renderReviewQueue18();return {diff,dups,perdus,ms:Math.round(performance.now()-t)};});
+  check(r.diff===0&&!r.perdus&&r.dups>100,'« À vérifier » : exactement les mêmes alertes et doublons qu\'avant (1 500 livres)',JSON.stringify(r));
   check(r.ms<300,'« À vérifier » calculé en moins de 0,3 s pour 1 500 livres (avant : plus de 3 s)',r.ms+' ms');
   // décompression ZIP sans DecompressionStream (iPhone avant iOS 16.4)
   const z=await page.evaluate(async()=>{const txt=new TextEncoder().encode(JSON.stringify(books.slice(0,300).map(b=>[b.title,b.author,b.isbn])));
