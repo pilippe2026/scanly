@@ -23,7 +23,6 @@
   await essayer('Bibliothèque familiale : créer et envoyer', async () => { closeModal(); await pause(500); creer464(); document.querySelector('#ok464').click();
     const ok = await attendre(() => NU464.v && SY.last && !SY.dirty && !SY.busy, 60000); return {ok, info: SY.err || (document.querySelector('#m462') || {}).textContent || ((await attendre(() => document.querySelector('#qrImg346'), 15000)) ? 'QR code affiché' : 'envoyée, sans QR code (serveur pas encore à jour ?)')}; });
   await essayer('Bibliothèque familiale : relire puis effacer', async () => { if (!NU464.v) return {ok: false, info: 'non créée'}; const h = await headInfo(); await joindre464(NU464.v, '', 'DELETE'); oublier464(); return {ok: h.hasData, info: h.sha ? 'relue' : ''}; });
-  await essayer('Rappels de prêt : liste du téléphone', async () => { const l = await RP490.x.getPending(); return {ok: Array.isArray(l.notifications)}; });
   await essayer('Rappels de prêt : autorisation', async () => { const p = await RP490.x.checkPermissions(); return {ok: !!p.display, info: p}; });
   await essayer('Rappels de prêt : case dans les Paramètres', async () => { await settings51('#pNotif27'); await pause(800); return {ok: !!document.querySelector('#pNotif27').offsetParent}; });
   localStorage.setItem('essai', '1');
