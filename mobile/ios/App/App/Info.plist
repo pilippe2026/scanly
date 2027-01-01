@@ -35,6 +35,8 @@
 		<key>UIApplicationSupportsMultipleScenes</key>
 		<false/>
 	</dict>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>NSCameraUsageDescription</key>
 	<string>LibraID utilise l’appareil photo pour lire les codes-barres, photographier vos étagères et vos couvertures, et lire le QR code de la bibliothèque familiale.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>

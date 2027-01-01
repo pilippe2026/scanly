@@ -34,6 +34,8 @@ const TEXTES = [
   [/\(Google Books(?=\$|,|\))/g, '(Open Library'], [/· Google Books/g, '· Open Library'], [/Intelligence artificielle – Google Gemini/g, 'Intelligence artificielle'], [/Artificial intelligence – Google Gemini/g, 'Artificial intelligence'],
   [/Inteligencia artificial – Google Gemini/g, 'Inteligencia artificial'], [/인공지능 – Google Gemini/g, '인공지능'], [/Künstliche Intelligenz – Google Gemini/g, 'Künstliche Intelligenz']
 ];
+/* V4.90 : sur iPhone, ▶ ✔ ☑… deviennent des émojis en couleur ; U+FE0E demande le dessin noir. Même règle pour le code, les traductions et index.html : les textes restent reliés */
+const noir490 = s => s.replace(/[▶◀✔☑✖⬆⬇☎✉](?![\uFE0E\uFE0F])/g, '$&\uFE0E');
 const IA_FIN = TEXTES.findIndex(([a]) => a.source.startsWith('Google Books et Open'));
 const retoucher = s => TEXTES.reduce((t, [a, b]) => t.replace(a, b), s);
 const retoucherEssai = s => [TEXTES[0], ...TEXTES.slice(IA_FIN)].reduce((t, [a, b]) => t.replace(a, b), s);   // V4.88 : le site d'essai garde les mots « clé Gemini »
@@ -82,7 +84,7 @@ Activer : ouvrez {site}, puis Paramètres › Intelligence artificielle, et sais
 async function fabriquer(sortie = path.join(ROOT, 'dist'), reglages, {essai = false} = {}) {
   const E = {...(reglages || JSON.parse(fs.readFileSync(path.join(ROOT, 'vente', 'edition.json'), 'utf8')))};
   // V4.88 : clé Gemini de la personne, sur le site d'essai seulement. S'éteint tout seul quand les renseignements de vente sont remplis ; jamais dans l'application iPhone (mobile/preparer.js ne demande pas « essai »)
-  E.gemini = essai && manques(E).length > 0; const mots = E.gemini ? retoucherEssai : retoucher;
+  E.gemini = essai && manques(E).length > 0; const mots = s => noir490((E.gemini ? retoucherEssai : retoucher)(s));
   if (E.vente !== true || !/^\/[a-z]+$/.test(E.relais || '')) throw new Error('vente/edition.json : « vente » doit valoir true et « relais » ressembler à "/ia"');
   if (E.serveur && !/^https:\/\/[a-z0-9.-]+$/i.test(E.serveur)) throw new Error('vente/edition.json : « serveur » doit ressembler à "https://app.votre-domaine.fr", sans barre à la fin');   // V4.63 : application iPhone / Android
   sortie = path.resolve(sortie);
@@ -94,7 +96,7 @@ async function fabriquer(sortie = path.join(ROOT, 'dist'), reglages, {essai = fa
   ['index.html', 'scanly.css', 'manifest.webmanifest', 'sw.js', 'LICENSE', 'assets', 'js/vendor'].forEach(f => copier(f));
   // aperçu du lien partagé : l'adresse du site vendu (« site » dans vente/edition.json), sinon pas d'adresse de la bêta
   { const f = path.join(sortie, 'index.html'), site = /^https:\/\//.test(E.site || '') ? E.site.replace(/\/*$/, '/') : '/';
-    fs.writeFileSync(f, fs.readFileSync(f, 'utf8').split('https://pilippe2026.github.io/scanly/').join(site)); }
+    fs.writeFileSync(f, fs.readFileSync(f, 'utf8').split('https://pilippe2026.github.io/scanly/').join(site).replace(/[^]*/, noir490)); }
   fs.readdirSync(path.join(ROOT, 'js')).filter(f => /^00_.*\.js$/.test(f)).forEach(f => copier('js/' + f));
   E.pret = pagesVente(E, sortie);
   copier('vente/gestion', 'gestion'); copier('vente/_headers', '_headers');

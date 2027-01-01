@@ -6,7 +6,7 @@
   if (localStorage.getItem('essai')) return; const pause = ms => new Promise(r => setTimeout(r, ms)), F = () => window.Capacitor.Plugins.Filesystem;
   let n = 0; const etape = async (nom, ok, info) => { n++; await F().writeFile({path: `etape-${n}.json`, directory: 'DOCUMENTS', encoding: 'utf8', data: JSON.stringify({nom, ok: !!ok, info: info === undefined ? '' : info})});
     for (let i = 0; i < 40; i++) { await pause(500); try { await F().stat({path: `photo-${n}.jpg`, directory: 'DOCUMENTS'}); break; } catch (e) {} } };   // attend la photo de l'écran (AppDelegate.swift)
-  const essayer = async (nom, f) => { try { const r = await f(); await etape(nom, r.ok, r.info); } catch (e) { await etape(nom, false, String((e && e.message) || e).slice(0, 300)); } };
+  const essayer = async (nom, f) => { try { const r = await Promise.race([f(), pause(80000).then(() => { throw new Error('pas de réponse après 80 s'); })]); await etape(nom, r.ok, r.info); } catch (e) { await etape(nom, false, String((e && e.message) || e).slice(0, 300)); } };
   const attendre = async (f, ms = 30000) => { for (const t = Date.now(); Date.now() - t < ms; await pause(200)) if (f()) return true; return false; };
   window.addEventListener('error', e => { window.erreurs = (window.erreurs || []).concat(String(e.message).slice(0, 200)); });
   await attendre(() => typeof books !== 'undefined' && DB.db && window.Capacitor && F()); await pause(5000);
@@ -23,6 +23,8 @@
   await essayer('Bibliothèque familiale : créer et envoyer', async () => { closeModal(); await pause(500); creer464(); document.querySelector('#ok464').click();
     const ok = await attendre(() => NU464.v && SY.last && !SY.dirty && !SY.busy, 60000); return {ok, info: SY.err || (document.querySelector('#m462') || {}).textContent || ((await attendre(() => document.querySelector('#qrImg346'), 15000)) ? 'QR code affiché' : 'envoyée, sans QR code (serveur pas encore à jour ?)')}; });
   await essayer('Bibliothèque familiale : relire puis effacer', async () => { if (!NU464.v) return {ok: false, info: 'non créée'}; const h = await headInfo(); await joindre464(NU464.v, '', 'DELETE'); oublier464(); return {ok: h.hasData, info: h.sha ? 'relue' : ''}; });
+  // l'autorisation des notifications n'est pas demandée ici : sur le Mac de GitHub, le simulateur iOS 27 saturé n'y répond pas ; à essayer sur un vrai iPhone (LISEZMOI_IPHONE.md)
+  await essayer('Rappels de prêt : case dans les Paramètres', async () => { await settings51('#pNotif27'); await pause(800); return {ok: !!document.querySelector('#pNotif27').offsetParent}; });
   localStorage.setItem('essai', '1');
   await essayer('Fin', async () => ({ok: !(window.erreurs || []).length, info: window.erreurs || []}));
 })();
