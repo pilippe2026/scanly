@@ -30,3 +30,5 @@ Il faut Xcode 27 et Node 24.
 ## Rappels de prêt
 
 L'extension `@capacitor/local-notifications` les confie au téléphone (`js/176_v490.js`). Aucun serveur n'envoie de notification.
+
+À essayer sur un vrai iPhone avant la vente : accepter les rappels, recevoir un rappel LibraID fermé, le toucher pour ouvrir la fiche. Le simulateur ne le prouve pas : sur le Mac de GitHub (iOS 27), la première demande au service de notifications reste sans réponse et l'essai se bloque, 5 fois sur 6. LibraID n'attend jamais plus de 15 secondes et n'interroge ce service qu'une fois les rappels acceptés.

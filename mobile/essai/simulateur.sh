@@ -4,15 +4,13 @@ set -e
 dire() { echo "$(date +%T) $*"; }
 limite() { local t=$1; shift; perl -e 'alarm shift; exec @ARGV' "$t" "$@"; }   # une commande du simulateur ne bloque jamais tout l'essai
 charge() { echo "--- occupation du Mac : $(uptime | sed 's/.*load/load/')"; ps -Aro %cpu,%mem,etime,comm 2>/dev/null | sed 's|/.*/||' | head -12 || true; }
-# juste après son démarrage, l'iPhone simulé prépare son système et sature le Mac : sans cette pause (6 min au plus), le service de notifications ne répond pas
-calme() { local f=$((SECONDS + 360)); while [ $SECONDS -lt $f ]; do [ "$(sysctl -n vm.loadavg | awk '{print int($2)}')" -lt 20 ] && break; sleep 10; done; }
 # Un simulateur bloqué occupe tout le Mac : il est toujours arrêté à la fin, sinon le journal lui-même n'est pas envoyé.
 arreter() { kill $GARDE 2>/dev/null; pkill -9 -f launchd_sim; pkill -9 -x Simulator; true; }
-garde() { sleep 1440 > /dev/null 2>&1; echo "✘ plus de 24 minutes : arrêt"; charge; pkill -9 -f launchd_sim; kill -9 $$; }
+garde() { sleep 1080 > /dev/null 2>&1; echo "✘ plus de 18 minutes : arrêt"; charge; pkill -9 -f launchd_sim; kill -9 $$; }
 garde & GARDE=$!; trap arreter EXIT
-APP=mobile/ios/App/build/Build/Products/Debug-iphonesimulator/App.app; ID=fr.libraid.app; N=12
+APP=mobile/ios/App/build/Build/Products/Debug-iphonesimulator/App.app; ID=fr.libraid.app; N=11
 T=$(limite 90 xcrun simctl list devices available | grep -E "iPhone (18|17) ?(Pro)? \(" | head -1); echo "Simulateur : $T"
-U=$(echo "$T" | grep -oE '[0-9A-F]{8}-[0-9A-F-]{27}'); dire démarrage; limite 60 xcrun simctl boot "$U" || true; limite 300 xcrun simctl bootstatus "$U" || dire "démarrage incomplet"; dire démarré; charge; calme; dire calmé; charge
+U=$(echo "$T" | grep -oE '[0-9A-F]{8}-[0-9A-F-]{27}'); dire démarrage; limite 60 xcrun simctl boot "$U" || true; limite 300 xcrun simctl bootstatus "$U" > /dev/null || dire "démarrage incomplet"; dire démarré; charge
 limite 60 xcrun simctl privacy "$U" grant camera $ID || true
 limite 180 xcrun simctl install "$U" "$APP"; dire installée; limite 120 xcrun simctl launch "$U" $ID -essai; dire ouverte; charge; D=$(limite 60 xcrun simctl get_app_container "$U" $ID data)/Documents
 mal=0
