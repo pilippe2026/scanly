@@ -26,7 +26,7 @@ function ne433(b) {
 function signes433(b) {
   const E = b.ed338 || {}, n = timesRead338(b), L = [];
   if (E.ded) L.push(t433('Dédicacé')); if (E.first) L.push(t433('Première édition'));
-  if (b.series && b.volume) L.push(t433('tome {0} de {1}', b.volume, b.series));
+  if (b.series && tome499(b)) L.push(t433('tome {0} de {1}', b.volume, b.series));
   if (n > 1) L.push(t433('lu {0} fois', n)); if (+b.pages >= 600) L.push(t433('{0} pages, un pavé', b.pages));
   const de = /^de/.test(document.documentElement.lang || ''), s = L.map((x, i) => i && !de ? x[0].toLowerCase() + x.slice(1) : x).join(', '); return s ? s[0].toUpperCase() + s.slice(1) : '';
 }

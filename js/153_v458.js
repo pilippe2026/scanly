@@ -194,7 +194,7 @@ function pile458(lib, G) {
     const o = {b, s: (x ? x.w / max * 3 : 0) + Math.min(3, (A.get(String(b.author || '').split(',')[0].trim()) || 0) / 4) + (lu ? 4 : 0), nt: lu ? 'Après le tome ' + lu : ''};
     if (k) { if (ser.has(k)) continue; ser.set(k, 1); } L.push(o); }
   L.sort((a, b) => b.s - a.s || a.b.title.localeCompare(b.b.title, 'fr')); const n = L.length, d = n > 24 ? page376() * 12 % n : 0;
-  return {n, items: L.slice(d).concat(L.slice(0, d)).slice(0, 40).map(o => ({id: 'b:' + o.b.id, bk: o.b.id, t: o.b.title, a: o.b.author || '', sv: o.b.series && +o.b.volume || 0, nt: o.nt || o.b.genre || ''}))};
+  return {n, items: L.slice(d).concat(L.slice(0, d)).slice(0, 40).map(o => ({id: 'b:' + o.b.id, bk: o.b.id, t: o.b.title, a: o.b.author || '', sv: o.b.series && +tome499(o.b) || 0, nt: o.nt || o.b.genre || ''}))};
 }
 /* lignes ajoutées autour des genres */
 function lignes458(rows, lib, G) {

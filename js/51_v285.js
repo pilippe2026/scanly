@@ -53,7 +53,7 @@ function coverUrl85(b) { const u = b.coverUrl75 || b.cover || ''; return /^https
 /* le message, tutoiement ou vouvoiement */
 function text85(b, o) {
   const v = o.vous, first = String(o.to || '').trim().split(/\s+/)[0];
-  const ser = b.series ? ` (${b.series}${b.volume ? ', tome ' + b.volume : ''})` : '';
+  const ser = b.series ? ` (${b.series}${tome499(b) ? ', tome ' + b.volume : ''})` : '';
   const L = [`Bonjour${first ? ' ' + first : ''},`, '',
     `${v ? 'Je vous conseille' : 'Je te conseille'} « ${dispTitle(b)} »${b.author ? (/^[aeiouyéèêàâîïôûh]/i.test(b.author) ? ' d’' : ' de ') + b.author : ''}${ser}.`];
   if (o.note && o.note.trim()) L.push(o.note.trim());

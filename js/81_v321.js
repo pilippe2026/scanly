@@ -68,7 +68,7 @@ async function gen321(b) {
   const gr = x.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, 'rgba(0,0,0,.28)'); gr.addColorStop(.18, 'rgba(0,0,0,0)'); gr.addColorStop(.55, 'rgba(255,255,255,.07)'); gr.addColorStop(.85, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.3)');
   x.fillStyle = gr; x.fillRect(0, 0, W, H);
   const fam = 'Georgia, "Times New Roman", serif', sans = '-apple-system, "Segoe UI", Roboto, Arial, sans-serif';
-  const vol = b.series && b.volume ? String(b.volume) : '';
+  const vol = b.series && tome499(b) ? String(b.volume) : '';
   const title = String((b.series && b.volume && !norm(b.title || '').includes(norm(b.series)) ? b.title : '') || b.title || b.series || '').trim();
   const author = String(b.author || '').split(/[,;&/]| et | - /)[0].trim();
   x.fillStyle = ink; x.textBaseline = 'middle'; x.textAlign = 'center';

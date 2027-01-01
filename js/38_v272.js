@@ -67,7 +67,7 @@ function dupWhy72(g) {
 const stars72 = n => n ? '★'.repeat(n) : '';
 const FIELDS72 = [
   ['Titre', b => b.title], ['Auteur', b => b.author],
-  ['Série', b => b.series ? b.series + (b.volume ? ' · T' + b.volume : '') : (b.volume ? 'T' + b.volume : '')],
+  ['Série', b => b.series ? b.series + num499(b, ' · ') : (b.volume ? 'T' + b.volume : '')],
   ['ISBN', b => b.isbn], ['Éditeur', b => b.publisher], ['Année', b => b.year], ['Pages', b => b.pages],
   ['Type', b => b.type], ['Genre', b => b.genre], ['Statut', b => b.status],
   ['Note', b => stars72(+b.rating || 0)], ['Prix', b => b.price != null && b.price !== '' ? eur(b.price, b.priceSource) : ''],

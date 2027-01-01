@@ -1439,6 +1439,7 @@ html:not([data-mode29=dark]) .sheet29-b .si{color:#7d5a22}
 :is(.cv325,.rv327-cv,.loan29 .lc,.row421 .lc,.rest375) .cover.phc :is(.phs,.pha){display:none}
 :is(.cv325,.rv327-cv,.loan29 .lc,.row421 .lc,.rest375) .cover.phc .phv{font-size:16px!important;padding:1px 5px;margin:0 auto}
 .phc .pht{overflow-wrap:anywhere}
+#grid .phc .phv.l3{font-size:2.25rem;padding-inline:4px}
 .next367 .rv327-cv .cover.phc .pht{font-size:clamp(7px,calc(100px / var(--m424,8)),13px)!important}
 @media (max-width:599px){#grid .phc .pht{font-size:clamp(7px,calc(112px / var(--m424,8)),14px)}}
 #wjoin346 .ico{vertical-align:-.24em}#welcome h2{text-wrap:balance}
