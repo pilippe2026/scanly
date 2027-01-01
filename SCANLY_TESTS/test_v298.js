@@ -52,7 +52,10 @@ async function run(name,opt){
   check(!v.all98&&v.ph===600,'ordinateur : vue d’ensemble inchangée (photos pleine taille)',JSON.stringify(v));
  }
  const tap=await page.evaluate(()=>{renderRoom(true);const tb=document.querySelector('.tabbar29,#tabs29,nav');const L=[...document.querySelectorAll('#unit .book')].filter(e=>{const r=e.getBoundingClientRect();return r.top>120&&r.bottom<innerHeight-20&&r.left>0&&r.right<innerWidth&&r.width>=2;});
-  if(!L.length)return 'aucun';const ok=L.filter(e=>{const r=e.getBoundingClientRect();const h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return h&&h.closest('.book')===e;}).length;return ok>=Math.min(20,L.length*.5)?'ok':ok+'/'+L.length;});
+  if(!L.length)return 'aucun';
+  // on vise la tranche dessinée (.fr) : en perspective, le cadre du livre (.book) est décalé de plus d'une largeur, et l'ancien compte dépendait du hasard ; un livre sous un message ou un menu n'est pas compté
+  const R=L.map(e=>{const r=e.querySelector('.fr').getBoundingClientRect();const h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !h||!h.closest('#viewport')?null:h.closest('.book')===e;}).filter(x=>x!==null);
+  const ok=R.filter(Boolean).length;return R.length>=20&&ok>=R.length*.9?'ok':ok+'/'+R.length+'/'+L.length;});
  check(tap==='ok','les livres restent touchables',tap);
  await page.evaluate(()=>{curCase=cases[0].id;renderRoom(true);});await page.waitForTimeout(300);
  const back=await page.evaluate(()=>{const u=[...document.querySelectorAll('#unit .fr.ph')].map(e=>(e.style.backgroundImage).match(/url\(["']?([^"')]+)/)?.[1]);const th=new Set(THUMB98.map.values());
