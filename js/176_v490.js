@@ -9,7 +9,7 @@
    ===================================================================== */
 'use strict';
 const t490 = s => (typeof T28 === 'function' ? T28(s) : s);
-const RP490 = {KEY: 'scanly_loan_notif27', HEURE: 10, MAX: 60, t: 0, demande: false, get x() { return natif463() ? ext463('LocalNotifications') : null; }, get oui() { return localStorage.getItem(this.KEY) === '1'; }};
+const RP490 = {KEY: 'scanly_loan_notif27', HEURE: 10, MAX: 60, DELAI: 15000, t: 0, demande: false, get x() { return natif463() ? ext463('LocalNotifications') : null; }, get oui() { return localStorage.getItem(this.KEY) === '1'; }};
 /* numéro stable (32 bits) d'un rappel : le même livre et le même jour redonnent le même */
 const num490 = s => { let h = 7; for (const c of s) h = (h * 31 + c.codePointAt(0)) | 0; return h & 0x7fffffff; };
 function voulus490(now = Date.now()) {
@@ -22,17 +22,19 @@ function voulus490(now = Date.now()) {
       L.push({id: num490([b.id, n, b.loanDue, body].join('|')), title: t490(titre), body, schedule: {at}, extra: {livre: b.id}, threadIdentifier: 'prets'}); } }
   return L.sort((a, b) => a.schedule.at - b.schedule.at).slice(0, RP490.MAX);
 }
+/* si le service de notifications du téléphone ne répond pas, LibraID n'attend pas : la liste sera refaite au prochain changement */
+const repond490 = p => Promise.race([p, sleep(RP490.DELAI).then(() => { throw new Error('notifications : le téléphone ne répond pas'); })]);
 async function rappels490() {
-  const X = RP490.x; if (!X || !DB.db) return; const deja = (await X.getPending()).notifications || [];
-  const V = RP490.oui && (await X.checkPermissions()).display === 'granted' ? voulus490() : [], ids = new Set(V.map(n => n.id)), la = new Set(deja.map(n => n.id));
+  const X = RP490.x; if (!X || !DB.db) return; const deja = (await repond490(X.getPending())).notifications || [];
+  const V = RP490.oui && (await repond490(X.checkPermissions())).display === 'granted' ? voulus490() : [], ids = new Set(V.map(n => n.id)), la = new Set(deja.map(n => n.id));
   const trop = deja.filter(n => !ids.has(n.id)).map(n => ({id: n.id})), neufs = V.filter(n => !la.has(n.id));
-  if (trop.length) await X.cancel({notifications: trop}); if (neufs.length) await X.schedule({notifications: neufs});
+  if (trop.length) await repond490(X.cancel({notifications: trop})); if (neufs.length) await repond490(X.schedule({notifications: neufs}));
 }
 const bientot490 = (ms = 1500) => { if (!RP490.x) return; clearTimeout(RP490.t); RP490.t = setTimeout(() => { rappels490().then(proposer490).catch(e => console.warn('LibraID V4.90', e)); }, ms); };
 async function activer490() {
   const p = (await RP490.x.requestPermissions()).display, ok = p === 'granted'; localStorage.setItem(RP490.KEY, ok ? '1' : '0');
   toast(ok ? t490('Rappels de prêt activés') : t490('Notifications refusées. Pour les autoriser : Réglages du téléphone › LibraID › Notifications.'), 6000);
-  await rappels490(); return ok;
+  await rappels490().catch(e => console.warn('LibraID V4.90', e)); return ok;
 }
 /* une seule fois, au premier prêt qui a une date de retour */
 async function proposer490() {
