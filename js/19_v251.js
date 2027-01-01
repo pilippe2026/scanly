@@ -207,7 +207,10 @@ function ui51() {
   });
   const q = o.querySelector('#h51Q');
   q.addEventListener('input', () => { H51.q = q.value; filter51(); });
-  q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const f = o.querySelector('[data-t51]:not([hidden])'); if (f && f.closest('section:not([hidden])')) startTopic51(f.dataset.t51); } });
+  q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); 
+    // V4.93 : d'abord le sujet dont le titre porte les mots cherchés, puis le sous-titre, puis le texte des étapes (« langue » ouvrait un sujet qui cite seulement « Apparence et langue »)
+    const m = norm51(q.value).split(/\s+/).filter(Boolean), vus = [...o.querySelectorAll('section:not([hidden]) [data-t51]:not([hidden])')], dans = (b, s) => { const t = norm51(b.querySelector(s).textContent); return m.every(w => t.includes(w)); };
+    const f = vus.find(b => dans(b, 'b')) || vus.find(b => dans(b, 'small')) || vus[0]; if (f) startTopic51(f.dataset.t51); } });
   return o;
 }
 function render51() {
