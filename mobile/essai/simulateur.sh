@@ -8,7 +8,7 @@ charge() { echo "--- occupation du Mac : $(uptime | sed 's/.*load/load/')"; ps -
 arreter() { local s=$?; set +e; kill $GARDE 2>/dev/null; pkill -9 -f launchd_sim; pkill -9 -x Simulator; exit $s; }
 garde() { sleep 1080 > /dev/null 2>&1; echo "✘ plus de 18 minutes : arrêt"; charge; pkill -9 -f launchd_sim; kill -9 $$; }
 garde & GARDE=$!; trap arreter EXIT
-APP=mobile/ios/App/build/Build/Products/Debug-iphonesimulator/App.app; ID=fr.libraid.app; N=11
+APP=mobile/ios/App/build/Build/Products/Debug-iphonesimulator/App.app; ID=fr.libraid.app; N=12
 T=$(limite 90 xcrun simctl list devices available | grep -E "iPhone (18|17) ?(Pro)? \(" | head -1); echo "Simulateur : $T"
 U=$(echo "$T" | grep -oE '[0-9A-F]{8}-[0-9A-F-]{27}'); dire démarrage; limite 60 xcrun simctl boot "$U" || true; limite 300 xcrun simctl bootstatus "$U" > /dev/null || dire "démarrage incomplet"; dire démarré; charge
 limite 60 xcrun simctl privacy "$U" grant camera $ID || true

@@ -25,6 +25,8 @@
   await essayer('Bibliothèque familiale : relire puis effacer', async () => { if (!NU464.v) return {ok: false, info: 'non créée'}; const h = await headInfo(); await joindre464(NU464.v, '', 'DELETE'); oublier464(); return {ok: h.hasData, info: h.sha ? 'relue' : ''}; });
   // l'autorisation des notifications n'est pas demandée ici : sur le Mac de GitHub, le simulateur iOS 27 saturé n'y répond pas ; à essayer sur un vrai iPhone (LISEZMOI_IPHONE.md)
   await essayer('Rappels de prêt : case dans les Paramètres', async () => { await settings51('#pNotif27'); await pause(800); return {ok: !!document.querySelector('#pNotif27').offsetParent}; });
+  // l'App Store n'a pas encore ces abonnements : l'écran doit le dire sans se bloquer ; les achats s'essaient avec un compte « Sandbox » (LISEZMOI_IPHONE.md)
+  await essayer('Abonnement : écran et réponse de l’App Store', async () => { await settings51('#ia400'); const ok = await attendre(() => document.querySelector('[data-ach497],[data-lire497]'), 40000); document.querySelector('#of497')?.scrollIntoView({block: 'center'}); await pause(500); return {ok: ok && !!ext463('Abonnement') && !document.querySelector('#c400'), info: document.querySelector('#of497').innerText.slice(0, 120)}; });
   localStorage.setItem('essai', '1');
   await essayer('Fin', async () => ({ok: !(window.erreurs || []).length, info: window.erreurs || []}));
 })();
