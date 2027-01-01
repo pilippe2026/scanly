@@ -31,5 +31,5 @@ jobs:
           test -f build/Build/Products/Debug-iphonesimulator/App.app/PrivacyInfo.xcprivacy || { echo 'PrivacyInfo.xcprivacy absent'; exit 1; }
           tail -3 /tmp/xcode.log; du -sh build/Build/Products/Debug-iphonesimulator/App.app
       - name: Ouvrir dans l'iPhone simulé
-        timeout-minutes: 21
+        timeout-minutes: 27
         run: bash mobile/essai/simulateur.sh

@@ -24,8 +24,8 @@ function voulus490(now = Date.now()) {
 }
 /* si le service de notifications du téléphone ne répond pas, LibraID n'attend pas : la liste sera refaite au prochain changement */
 const repond490 = p => Promise.race([p, sleep(RP490.DELAI).then(() => { throw new Error('notifications : le téléphone ne répond pas'); })]);
-/* La liste des rappels posés est gardée ici : demander au téléphone la sienne (getPending) reste sans réponse tant que les
-   notifications ne sont pas autorisées (constaté sur l'iPhone simulé, iOS 27), et la question ne serait jamais posée. */
+/* La liste des rappels posés est gardée ici : sur l'iPhone simulé (iOS 27), demander au téléphone la sienne (getPending)
+   est resté sans réponse, et la question de l'autorisation n'aurait alors jamais été posée. */
 async function rappels490() {
   const X = RP490.x; if (!X || !DB.db) return; const deja = JSON.parse(localStorage.getItem(RP490.LISTE) || '[]'), garder = L => localStorage.setItem(RP490.LISTE, JSON.stringify(L));
   const V = RP490.oui && (await repond490(X.checkPermissions())).display === 'granted' ? voulus490() : [], ids = V.map(n => n.id);
