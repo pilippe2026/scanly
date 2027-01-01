@@ -34,6 +34,7 @@ const HELP_SKIP61 = {
   '4.85': 'Fond Zen Japonais : la table basse et ses décorations sont plus bas, la bibliothèque ne passe plus devant (image seulement)',
   '4.86': 'Fond Cabinet des Mystères : le grimoire et sa lumière sont plus bas, la bibliothèque ne passe plus devant (image seulement)',
   '4.92': 'Fonds Été, Automne et Noël : fauteuils, plantes, lampes et sapin écartés sur les côtés, la bibliothèque ne passe plus devant (image seulement)',
+  '4.95': 'Fond Émeraude : table plus basse et fauteuils écartés, la bibliothèque ne passe plus devant (image seulement)',
   '4.83': 'Application iPhone : les textes propres au navigateur (écran d’accueil, protection du stockage) n’y apparaissent plus',
   '4.82': 'Saisie du code familial plus tolérante, et bon nom de la rubrique « Sauvegarde et synchronisation » dans les textes',
   '4.64': 'Synchronisation familiale sans GitHub : visible seulement dans l’édition vendue (sujet « Partager la bibliothèque en famille »)',
