@@ -145,7 +145,7 @@ async function run476() {
     const attend = async () => { while (!repos476()) { await sleep(1500); if (document.visibilityState === 'hidden' || navigator.onLine === false) return false; } return panne < 8; };
     /* un par un : deux livres au même ISBN ne doivent pas être jugés en même temps */
     for (const {b, r} of L) { if (!await attend()) break; await un(b); if (r && !navigator.webdriver) await sleep(r > 1 ? 500 : 150); }
-  } finally { V476.busy = V476.prevu = false; }
+  } finally { V476.busy = V476.prevu = false; C494.schedule(4000); }
   if (corr) { try { renderAll(); } catch (e) {} ISBN319.schedule(5000); noter461(); } else reviewCache18 = new Map();
   { const z = $('#ver476'); if (z && z.offsetParent && document.activeElement?.id !== 'reviewSearch') renderReviewQueue18(); }
   return corr;
@@ -160,7 +160,7 @@ const encours476 = (...L) => (V476.busy || V476.prevu) && navigator.onLine !== f
 
 /* ---------- « À vérifier » : où en est LibraID, et ce qui a été corrigé ---------- */
 const corriges476 = () => books.filter(b => b.av476 && Date.now() - b.av476.at < 14 * 864e5).sort((a, b) => b.av476.at - a.av476.at);
-const ligne476 = () => V476.busy && V476.tot ? t476('LibraID vérifie seul les ISBN et les couvertures : {0} / {1}', V476.n, V476.tot) : '';
+const ligne476 = () => V476.busy && V476.tot ? t476('LibraID vérifie seul les ISBN et les couvertures : {0} / {1}', V476.n, V476.tot) : C494.busy && C494.tot ? t476('LibraID cherche seul les couvertures manquantes : {0} / {1}', C494.n, C494.tot) : '';
 function peint476() { const e = $('#ver476 [role=status]'); if (e) { e.textContent = ligne476(); e.hidden = !e.textContent; } }
 function etat476() {
   const L = corriges476(), l = ligne476();

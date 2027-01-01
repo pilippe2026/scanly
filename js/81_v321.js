@@ -40,7 +40,7 @@ async function img321(src) {
   try { if (/^data:|^blob:/.test(src)) return await srcToImg(src);
     if (!srcOk379(src)) return null;
     const r = await fetch(src, {mode: 'cors'}); if (!r.ok) return null; const u = URL.createObjectURL(await r.blob());
-    try { const im = await srcToImg(u); const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); return await srcToImg(c.toDataURL('image/jpeg', .9)); }
+    try { const im = await srcToImg(u); const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); return c; }   // V4.96 : l'image telle quelle ; la recompresser en JPEG figeait l'écran (jusqu'à 200 ms) pour rien
     finally { URL.revokeObjectURL(u); } } catch (e) { return null; }
 }
 const lum321 = ([r, g, b]) => .2126 * r + .7152 * g + .0722 * b;

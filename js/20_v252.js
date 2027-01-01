@@ -102,14 +102,17 @@ function oldFp360(s) { if (typeof s !== 'string' || !s.includes('"data:')) retur
   if (r === undefined) { r = s; try { const a = JSON.parse(s); if (typeof a[3] === 'string' && a[3].startsWith('data:')) { a[3] = 'img:' + a[3].length; r = JSON.stringify(a); } } catch (e) {} OLDFP360.set(s, r); } return r; }
 // V3.74 : une image enregistrée ou une tranche dessinée en arrière-plan ne fait plus revenir une alerte validée ; une couverture perdue, oui
 const sameBut374 = (s, t) => { if (s === t) return true; try { const a = JSON.parse(s), b = JSON.parse(t); if (a[3] && !b[3]) return false; a[3] = b[3] = a[7] = b[7] = 0; return JSON.stringify(a) === JSON.stringify(b); } catch (e) { return false; } };
-const validated360 = b => !!b.reviewValidated && sameBut374(oldFp360(b.reviewValidated), fp52(b));
+const validated360 = b => !!b.reviewValidated && sameBut374(oldFp360(b.reviewValidated), fp52(masquee494(b) ? {...b, cover: b.cov494.u} : b));
+const masquee494 = b => !!b.cov494 && !hasImg360(b, 'cover');
+/* V4.96 : fiche validée avec une couverture qui ne s'affiche plus : seule la couverture est à revoir */
+const perdue494 = b => { if (!masquee494(b)) return false; try { return !!JSON.parse(oldFp360(b.reviewValidated))[3]; } catch (e) { return true; } };
 reviewFingerprint18 = function (b) { return fp52(b, true); }; // « Valider » : index reconstruit (la fiche vient peut-être d'être modifiée)
 reviewReasons18 = function (b) {
   if (reviewCache18.has(b.id)) return reviewCache18.get(b.id); if (b.wish) return [];
   const reasons = [], conf = b.scanConfidence ?? b.confidence;
   if (b.unknown || !b.title) reasons.push('unknown'); if (conf != null && +conf < .75) reasons.push('uncertain'); if (!hasImg360(b, 'cover')) reasons.push('cover');
   if (dupCount52(b)) reasons.push('duplicate');
-  if (validated360(b)) { reviewCache18.set(b.id, []); return []; }
+  if (validated360(b)) { const r = perdue494(b) ? ['cover'] : []; reviewCache18.set(b.id, r); return r; }
   reviewCache18.set(b.id, reasons); return reasons;
 };
 

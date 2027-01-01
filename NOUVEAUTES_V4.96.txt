@@ -1,0 +1,8 @@
+LibraID V4.96 – Les couvertures manquantes reviennent seules
+
+- Une couverture dont l'image ne peut plus s'afficher (site non autorisé dans l'édition vendue, image supprimée du site) ne compte plus comme une couverture : le livre apparaît dans « À vérifier » › « Sans couverture », même si sa fiche était validée.
+- LibraID cherche seul, en arrière-plan, les couvertures manquantes de toute la bibliothèque. Un livre sans résultat est retenté une semaine plus tard, et la réponse est partagée entre les appareils de la famille.
+- « Identifier avec l'IA », « Corriger les couvertures » et « Relancer la recherche » remplacent maintenant ces couvertures invisibles, et utilisent aussi les couvertures du catalogue de la BnF, réservées jusqu'ici à « Couverture incorrecte ? ».
+- L'adresse d'origine est conservée : rien n'est perdu dans la synchronisation ni dans la sauvegarde.
+- Une couverture retirée exprès n'est pas remplacée.
+- Enregistrement des couvertures et tranches dessinées : l'image n'est plus recompressée pendant que l'écran est utilisé, ce qui évite de courts blocages. La qualité ne change pas.

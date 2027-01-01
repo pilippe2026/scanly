@@ -85,8 +85,8 @@ function html95() {
       <div class="rc95-bar"><i id="rc95i" style="width:${pc}%"></i></div>
       <button type="button" class="btn s sm" data-rc95="stop"${RC95.stop ? ' disabled' : ''}>${RC95.stop ? t95('Arrêt en cours…') : '■ ' + t95('Arrêter')}</button></div>`;
   }
-  const n = list95().length; if (!n) return '';
-  return `<div class="rc95" id="rc95">
+  const L95 = list95(), n = L95.length, m = L95.filter(bloquee487).length; if (!n) return '';
+  return `<div class="rc95" id="rc95">${m ? `<p class="hint" id="inv494"><b data-no-i18n>${m}</b> ${t95('couverture(s) ne peuvent plus s’afficher : leur site l’interdit ou a retiré l’image. LibraID en cherche d’autres, seul.')}</p>` : ''}
     <button type="button" class="btn g" id="rc95b" data-rc95="go">${I424('search')} ${t95('Relancer la recherche des couvertures')} (${n})</button>
     ${cfg.key ? `<label class="rc95-w"><input type="checkbox" id="rc95w"${RC95.web ? ' checked' : ''}> ${t95('Aussi sur les sites des éditeurs et libraires (Gemini, plus lent)')}</label>` : ''}
     <p class="hint">${t95('Cherche à nouveau sur toutes les sources, pour tous les livres listés. Une couverture déjà présente ou photographiée n’est jamais remplacée. ↶ annule tout en une fois.')}</p></div>`;
