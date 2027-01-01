@@ -140,6 +140,7 @@ IA.record = (task, model, i, o, w) => {
 IA.stop = () => { const v = localStorage.getItem('scanly_ia_stop400') || ''; return v === new Date().toISOString().slice(0, 7) || +v > Date.now(); };
 /* plafond : null = OK, sinon le texte de la raison */
 IA.over = task => {
+  if (VENTEIA488 && /^web/.test(task || '') && natif463() && AB497.v.etat === 'essai') return T28('La recherche sur le web par l’IA fait partie de l’abonnement.');   // V4.97
   if (VENTEIA488 && IA.stop() && IA.isBg(task)) return T28(+localStorage.getItem('scanly_ia_stop400') ? 'L’IA est en pause' : 'Forfait IA du mois épuisé');   // le serveur l'a dit : le fond n'insiste pas
   const T = IA.today(), M = IA.month(), cd = IA.capDay(), cm = IA.capMonth();
   if (cm > 0 && M.c >= cm) return `Plafond IA du mois atteint (≈ ${M.c.toFixed(2)} € sur ${cm} €)`;
@@ -249,7 +250,9 @@ async function claudeCall328(model, req, task) {
     const msg = (d.error && d.error.message) || '';
     if (VENTEIA488 && !r.ok) {   // V4.0 : messages du serveur de SCANIBOOK (vente/serveur.mjs)
       const ty = (d.error && d.error.type) || '';
+      if (ty === 'essai_fini' && natif463()) { finEssai497(); throw new Error(T28(msg)); }   // V4.97
       if (r.status === 402) { localStorage.setItem('scanly_ia_stop400', ty === 'forfait_epuise' ? new Date().toISOString().slice(0, 7) : String(Date.now() + 36e5)); throw new Error(T28(msg)); }
+      if ((r.status === 401 || r.status === 403) && natif463()) { fermer497('termine'); maj497(); suivre497(true).then(maj497, () => {}); throw new Error(T28('Votre abonnement est terminé.')); }   // un renouvellement pas encore connu rouvre l'accès
       if (r.status === 401 || r.status === 403) { localStorage.setItem('scanly_ia_stop400', String(Date.now() + 36e5)); throw new Error(T28(msg)); }
     }
     if (r.status === 429 || r.status === 529 || r.status >= 500) return {wait: Math.min(60000, (parseFloat(r.headers.get('retry-after')) || 3) * 1000), err: r.status === 429 && !VENTEIA488 ? 'Limite de débit Claude atteinte, réessayez dans une minute.' : 'Service IA momentanément indisponible.'};

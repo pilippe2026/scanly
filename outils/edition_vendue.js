@@ -34,6 +34,15 @@ const TEXTES = [
   [/\(Google Books(?=\$|,|\))/g, '(Open Library'], [/· Google Books/g, '· Open Library'], [/Intelligence artificielle – Google Gemini/g, 'Intelligence artificielle'], [/Artificial intelligence – Google Gemini/g, 'Artificial intelligence'],
   [/Inteligencia artificial – Google Gemini/g, 'Inteligencia artificial'], [/인공지능 – Google Gemini/g, '인공지능'], [/Künstliche Intelligenz – Google Gemini/g, 'Künstliche Intelligenz']
 ];
+/* V4.97 : dans l'application de l'App Store (« boutique » dans les réglages), pas de code d'accès : les mêmes phrases parlent de l'abonnement. Après TEXTES. */
+const BOUTIQUE = [
+  [/([Aa])joutez (?:d'abord )?(?:votre|le|un) code d’accès IA/g, (_, a) => (a === 'A' ? 'P' : 'p') + 'renez l’abonnement IA'], [/de le code d’accès IA/g, 'de l’abonnement IA'], [/une code d’accès IA/g, 'un abonnement IA'],
+  [/([Ll])e code d’accès IA/g, '$1’abonnement IA'], [/Code d’accès (?:à l’)?IA/g, 'Abonnement IA'], [/code d’accès (?:à l’)?IA/g, 'abonnement IA'], [/Vos données, code d’accès, images/g, 'Vos données, abonnement, images'],
+  [/votre code d’accès(?! IA| à l)/g, 'votre abonnement'], [/your access code/g, 'your subscription'],
+  [/an AI access code/g, 'an AI subscription'], [/AI access code/g, 'AI subscription'], [/un código de acceso (?:a la )?IA/g, 'una suscripción a la IA'], [/([Ee])l código de acceso (?:a la )?IA/g, (_, e) => (e === 'E' ? 'L' : 'l') + 'a suscripción a la IA'],
+  [/Código de acceso (?:a la )?IA/g, 'Suscripción a la IA'], [/código de acceso (?:a la )?IA/g, 'suscripción a la IA'], [/AI 이용 코드/g, 'AI 구독'],
+  [/([Ee])inen KI-Zugangscode/g, '$1in KI-Abo'], [/([Ii])hren KI-Zugangscode/g, '$1hr KI-Abo'], [/(?:den|der) KI-Zugangscode/g, 'das KI-Abo'], [/Der KI-Zugangscode/g, 'Das KI-Abo'], [/KI-Zugangscode/g, 'KI-Abo']
+];
 /* V4.90 : sur iPhone, ▶ ✔ ☑… deviennent des émojis en couleur ; U+FE0E demande le dessin noir. Même règle pour le code, les traductions et index.html : les textes restent reliés */
 const noir490 = s => s.replace(/[▶◀✔☑✖⬆⬇☎✉](?![\uFE0E\uFE0F])/g, '$&\uFE0E');
 const IA_FIN = TEXTES.findIndex(([a]) => a.source.startsWith('Google Books et Open'));
@@ -84,7 +93,7 @@ Activer : ouvrez {site}, puis Paramètres › Intelligence artificielle, et sais
 async function fabriquer(sortie = path.join(ROOT, 'dist'), reglages, {essai = false} = {}) {
   const E = {...(reglages || JSON.parse(fs.readFileSync(path.join(ROOT, 'vente', 'edition.json'), 'utf8')))};
   // V4.88 : clé Gemini de la personne, sur le site d'essai seulement. S'éteint tout seul quand les renseignements de vente sont remplis ; jamais dans l'application iPhone (mobile/preparer.js ne demande pas « essai »)
-  E.gemini = essai && manques(E).length > 0; const mots = s => noir490((E.gemini ? retoucherEssai : retoucher)(s));
+  E.gemini = essai && manques(E).length > 0; const mots = s => { const t = (E.gemini ? retoucherEssai : retoucher)(s); return noir490(E.boutique ? BOUTIQUE.reduce((u, [a, b]) => u.replace(a, b), t) : t); };
   if (E.vente !== true || !/^\/[a-z]+$/.test(E.relais || '')) throw new Error('vente/edition.json : « vente » doit valoir true et « relais » ressembler à "/ia"');
   if (E.serveur && !/^https:\/\/[a-z0-9.-]+$/i.test(E.serveur)) throw new Error('vente/edition.json : « serveur » doit ressembler à "https://app.votre-domaine.fr", sans barre à la fin');   // V4.63 : application iPhone / Android
   sortie = path.resolve(sortie);

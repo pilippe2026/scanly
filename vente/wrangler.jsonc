@@ -4,6 +4,7 @@
   "name": "scanibook",
   "main": "serveur.mjs",
   "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],   // V4.97 : lecture des certificats d'Apple (apple.mjs)
   "keep_vars": true,
   "assets": {
     "directory": "../dist",

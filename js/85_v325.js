@@ -44,7 +44,7 @@ function priv325() {
     if (e.target.checked && typeof DOS300 !== 'undefined' && DOS300.schedule) DOS300.schedule(20000);
   });
   w.querySelector('#pForget325').addEventListener('click', async e => {
-    if (!await ask312(t325(VENTEIA488 ? 'Effacer le code d’accès IA et le code familial de cet appareil ? Vos livres ne sont pas touchés. L’IA et la synchronisation seront arrêtées ici jusqu’à ce que vous les saisissiez à nouveau.' : VENTE379 ? 'Effacer les clés d’IA et le code familial de cet appareil ? Vos livres ne sont pas touchés. L’IA et la synchronisation seront arrêtées ici jusqu’à ce que vous les saisissiez à nouveau.' : 'Effacer les clés d’IA et le jeton GitHub de cet appareil ? Vos livres ne sont pas touchés. L’IA et la synchronisation seront arrêtées ici jusqu’à ce que vous les saisissiez à nouveau.') + (CH462.fam ? '\n' + t325('Le code familial sera effacé aussi : vérifiez d’abord que vous l’avez noté.') : ''))) return;
+    if (!await ask312(t325(natif463() ? 'Effacer les accès gardés sur cet appareil ? Vos livres ne sont pas touchés. Un abonnement en cours revient à la prochaine ouverture ; la synchronisation reste arrêtée ici jusqu’à ce que vous rejoigniez la famille.' : VENTEIA488 ? 'Effacer le code d’accès IA et le code familial de cet appareil ? Vos livres ne sont pas touchés. L’IA et la synchronisation seront arrêtées ici jusqu’à ce que vous les saisissiez à nouveau.' : VENTE379 ? 'Effacer les clés d’IA et le code familial de cet appareil ? Vos livres ne sont pas touchés. L’IA et la synchronisation seront arrêtées ici jusqu’à ce que vous les saisissiez à nouveau.' : 'Effacer les clés d’IA et le jeton GitHub de cet appareil ? Vos livres ne sont pas touchés. L’IA et la synchronisation seront arrêtées ici jusqu’à ce que vous les saisissiez à nouveau.') + (CH462.fam ? '\n' + t325('Le code familial sera effacé aussi : vérifiez d’abord que vous l’avez noté.') : ''))) return;
     forgetKeys325();
     e.target.disabled = true; const s = w.querySelector('#pKeys325');
     if (s) s.innerHTML = `${VENTEIA488 ? t325('Code d’accès IA') : t325('Clé Gemini')} : <b>${VENTEIA488 ? t325('aucun') : t325('aucune')}</b> · ${VENTE379 ? t325('Code familial') : t325('Jeton GitHub')} : <b>${t325('aucun')}</b>`;
@@ -54,7 +54,7 @@ function priv325() {
   return [w];
 }
 function forgetKeys325() {
-  ['scanly_key', 'scanly_claude_key', 'scanly_ia_relay_token', 'scanly_ia_stop400', 'scanly_gh_token', 'scanly_sync_last', 'scanly_fam462', 'scanly_nuage464'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+  ['scanly_key', 'scanly_claude_key', 'scanly_ia_relay_token', 'scanly_ia_stop400', 'scanly_abo497', 'scanly_gh_token', 'scanly_sync_last', 'scanly_fam462', 'scanly_nuage464'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
   CH462.memo = null; try { if (typeof syncPill === 'function') syncPill(); } catch (e) {}
 }
 
