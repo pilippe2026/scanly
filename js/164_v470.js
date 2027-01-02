@@ -19,9 +19,15 @@ const CYC470 = /\b(?:cycle|saison)\s*(\d+|[ivx]+)\b|\b(\d+)\s*(?:er|e|[èe]me)?\
 const sansCycle470 = s => String(s || '').replace(CYC470, ' ');
 const rom470 = s => /^\d+$/.test(s) ? +s : [...s.toLowerCase()].reduce((n, c, i, L) => { const V = {i: 1, v: 5, x: 10}, a = V[c], b = V[L[i + 1]] || 0; return n + (a < b ? -a : a); }, 0);
 function cycle470(s) { CYC470.lastIndex = 0; const m = CYC470.exec(String(s || '')); CYC470.lastIndex = 0; return m ? rom470(m[1] || m[2]) : null; }
+/* V5.00 : « Livre cinq La Nuit-la-plus-claire » = tome 5. Le mot doit annoncer un tome : rien devant ou pas d'article (« le livre deux »), et après lui
+   la fin, un signe ou une majuscule (« Livre deux fois perdu » reste un titre) */
+const L500 = ['un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze', 'treize', 'quatorze', 'quinze', 'seize', 'dix-sept', 'dix-huit', 'dix-neuf', 'vingt'];
+const MOT500 = new RegExp('(^|[^0-9A-Za-zÀ-ÿ])(livre|tome|volume)\\s+(' + L500.slice().reverse().join('|') + ')(?![0-9A-Za-zÀ-ÿ-])', 'gi'), ART500 = /(?:^|[^0-9a-zà-ÿ])(?:les?|un|une|du|des?|ce|cet|mon|ton|son|mes|tes|ses|au|chaque|l['’])\s*$/i;
+function chiffres500(s) { s = String(s || ''); return s.replace(MOT500, (m, av, mot, n, i) => { const ap = s.slice(i + m.length);
+  return ART500.test(s.slice(0, i) + av) || !/^\s*(?:$|[^\sa-zà-ÿ])/.test(ap) ? m : av + 'tome ' + (L500.indexOf(n.toLowerCase()) + 1); }); }
 /* numéros de tome écrits en toutes lettres : « tome 3 », « T.03 », « vol. 3 », « tomes 1 à 3 » */
 function tomes470(txt) {
-  const out = []; for (const m of norm(sansCycle470(txt)).matchAll(/\b(?:tomes?|t|vol|volumes?|n)\s?0*(\d{1,3})(?:\s(a|et)\s0*(\d{1,3}))?\b/g)) { const a = +m[1], b = m[3] ? +m[3] : a;
+  const out = []; for (const m of norm(sansCycle470(chiffres500(txt))).matchAll(/\b(?:tomes?|t|vol|volumes?|n)\s?0*(\d{1,3})(?:\s(a|et)\s0*(\d{1,3}))?\b/g)) { const a = +m[1], b = m[3] ? +m[3] : a;
     if (m[2] === 'a' && b > a && b - a < 40) for (let i = a; i <= b; i++) out.push(i); else out.push(...new Set([a, b])); }
   return out;
 }
@@ -29,7 +35,7 @@ const VIDE470 = new Set('poche collector roman romans broche grand format jeunes
 /* mots du titre qui n'appartiennent qu'à ce tome : ni la série, ni le numéro, ni le cycle */
 function propre470(title, series) {
   const k = (title || '') + '|' + (series || ''); let r = P470.get(k); if (r) return r;
-  const S = sig371(sansCycle470(series)), t = norm(sansCycle470(title)).replace(/\b(?:tomes?|temps|t|vol|volumes?|livre|episode|partie|n)\s?(?:\d+|[ivx]+)\b/g, ' ');
+  const S = sig371(sansCycle470(series)), t = norm(sansCycle470(chiffres500(title))).replace(/\b(?:tomes?|temps|t|vol|volumes?|livre|episode|partie|n)\s?(?:\d+|[ivx]+)\b/g, ' ');
   r = sig371(t).filter(w => !VIDE470.has(w) && !/^[ivx]+$/.test(w) && !S.some(x => near371(w, x)));
   if (P470.size > 5000) P470.clear(); P470.set(k, r); return r;
 }
