@@ -36,7 +36,7 @@ const {start,check,failures}=require('./harness');const APP=process.argv[2];
   return {bloque:e.defaultPrevented,modal:$('#modal').classList.contains('on'),voile:$('#dropall').classList.contains('on')};});
  check(!m.bloque&&!m.modal&&!m.voile,'image d’une fenêtre de partage : peut sortir, jamais importée',JSON.stringify(m));
  // une vraie photo venue de l'ordinateur : toujours importée
- const f=await page.evaluate(async()=>{const v=document.createElement('canvas');v.width=v.height=40;const b=await new Promise(r=>v.toBlob(r,'image/jpeg')),d=new DataTransfer();d.items.add(new File([b],'etagere.jpg',{type:'image/jpeg'}));
+ const f=await page.evaluate(async()=>{const v=document.createElement('canvas');v.width=v.height=40;const b=await new Promise(r=>v.toBlob(r,'image/jpeg')),d=new DataTransfer();d.items.add(new File([b],'photo.jpg',{type:'image/jpeg'}));
   const ev=t=>document.body.dispatchEvent(new DragEvent(t,{bubbles:true,cancelable:true,dataTransfer:d}));ev('dragenter');const voile=$('#dropall').classList.contains('on');ev('drop');await new Promise(r=>setTimeout(r,900));return {voile,modal:$('#modal').classList.contains('on'),n:shots.length};});
  check(f.voile&&f.modal&&f.n===1,'photo déposée depuis l’ordinateur : toujours importée',JSON.stringify(f));
  check(await page.evaluate(()=>helpCoverage61().every(x=>x.ok)&&+VERSION>=5.07),'version et aide');check(!T.errors.length,'aucune erreur JavaScript',T.errors.join(' | '));
