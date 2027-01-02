@@ -29,7 +29,7 @@ async function run(name,opt){
  const B=await page.evaluate(()=>{curCase=cases.find(c=>c.name==='Petit').id;renderRoom(true);return {eco:document.documentElement.classList.contains('eco52'),st:getComputedStyle($('#unit .plan504')).transformStyle,z:/matrix3d/.test(getComputedStyle($('#unit .sh-front')).transform)};});
  if(opt.ctxOpts)check(B.eco&&B.st==='flat','petit meuble sur iPhone : même plan plat');else check(!B.eco&&B.st==='preserve-3d'&&B.z,'petit meuble sur ordinateur : toujours en volume',JSON.stringify(B));
  const s2=await vus();check(s2.n>10&&s2.ok>=s2.n*.97,'petit meuble : les livres se voient',JSON.stringify(s2));
- await page.evaluate(()=>{curCase=ALL;renderRoom(true);});await w(3500);/* iPhone : vignettes préparées */const s3=await vus();check(s3.n>100&&s3.ok>=s3.n*.9,'vue d’ensemble : les livres se voient',JSON.stringify(s3));
+ await page.evaluate(()=>{curCase=ALL;renderRoom(true);});await page.waitForFunction(()=>[...document.querySelectorAll('#unit .book>.fr')].every(e=>/url/.test(e.style.backgroundImage)),null,{timeout:40000});/* iPhone : vignettes préparées */const s3=await vus();check(s3.n>100&&s3.ok>=s3.n*.9,'vue d’ensemble : les livres se voient',JSON.stringify(s3));
  check(await page.evaluate(()=>helpCoverage61().every(x=>x.ok)&&+VERSION>=5.04),'version et aide');check(!T.errors.length,'aucune erreur JavaScript',T.errors.join(' | '));await T.close();
 }
 (async()=>{await Promise.all([run('Mac',{viewport:{width:1440,height:860}}),run('iPhone',IP)]);console.log(failures()?`✘ ${failures()} échec(s)`:'✔ tout est bon');process.exit(failures()?1:0);})();
