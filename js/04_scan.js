@@ -41,7 +41,7 @@ function openScan(caseId = null, mode = '') {
   const dz = $('#drop');
   ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); dz.classList.add('over'); }));
   ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); dz.classList.remove('over'); }));
-  dz.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+  dz.addEventListener('drop', e => { if (!interne509(e)) addFiles(e.dataTransfer.files); });
   $('#sGo').onclick = analyze;
   if (mode === 'cam') { if (IS_TOUCH) $('#camIn').click(); else startCam(); }
   if (IS_TOUCH && $('#camOn')) { $('#camOn').textContent = 'Ouvrir l\'appareil photo'; $('#camOn').onclick = () => $('#camIn').click(); }
@@ -344,10 +344,19 @@ async function bgComplete(list, useGB, useAI) {
   BG.running = false; V476.schedule(4000);   // V4.76
 }
 let dragN = 0;
-window.addEventListener('dragenter', e => { if (![...e.dataTransfer.types].includes('Files') || $('#modal').classList.contains('on')) return; dragN++; $('#dropall').classList.add('on'); });
+/* V5.09 : à la souris (Mac, PC), le navigateur « emporte » l'image sur laquelle on glisse : la rotation du livre agrandi s'arrêtait net, puis l'image,
+   lâchée sur la page, était prise pour une photo d'étagère. RÈGLE : une image de LibraID ne s'emporte pas (sauf dans une fenêtre, où l'on peut garder
+   une image à partager), et tout ce qui part de LibraID est marqué : jamais importé comme photo. */
+const MARQUE509 = 'application/x-libraid';
+const interne509 = e => !!e.dataTransfer && [...e.dataTransfer.types].includes(MARQUE509);
+document.addEventListener('dragstart', e => {
+  const t = e.target; if (t && t.tagName === 'IMG' && !t.closest('#modal')) { e.preventDefault(); return; }
+  try { e.dataTransfer.setData(MARQUE509, '1'); } catch (err) {}
+});
+window.addEventListener('dragenter', e => { if (interne509(e) || ![...e.dataTransfer.types].includes('Files') || $('#modal').classList.contains('on')) return; dragN++; $('#dropall').classList.add('on'); });
 window.addEventListener('dragover', e => e.preventDefault());
 window.addEventListener('dragleave', () => { if (--dragN <= 0) { dragN = 0; $('#dropall').classList.remove('on'); } });
-window.addEventListener('drop', e => { e.preventDefault(); dragN = 0; $('#dropall').classList.remove('on'); if ($('#modal').classList.contains('on') || !e.dataTransfer.files.length || exemple444()) return; openScan(); addFiles(e.dataTransfer.files); });
+window.addEventListener('drop', e => { e.preventDefault(); dragN = 0; $('#dropall').classList.remove('on'); if (interne509(e) || $('#modal').classList.contains('on') || !e.dataTransfer.files.length || exemple444()) return; openScan(); addFiles(e.dataTransfer.files); });
 
 /* =====================================================================
    HISTORIQUE DES IMPORTS
