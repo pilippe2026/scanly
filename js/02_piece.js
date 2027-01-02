@@ -734,7 +734,8 @@ function fill361(el, list, card, head, empty) {
   PART361.run.set(el, job); job.timer = setTimeout(job.step, 60);
 }
 function finish361() { [...PART361.run.values()].forEach(j => { clearTimeout(j.timer); j.step(true); }); }
-addEventListener('beforeprint', () => { PART361.all = true; finish361(); }); addEventListener('afterprint', () => { PART361.all = false; });
+const etiquette501 = () => document.documentElement.classList.contains('imp501');   // V5.01 : une étiquette s'imprime seule, inutile de préparer toute la bibliothèque
+addEventListener('beforeprint', () => { if (etiquette501()) return; PART361.all = true; finish361(); }); addEventListener('afterprint', () => { PART361.all = false; });
 /* V3.72 : un seul calcul des livres lus pour le catalogue et le tableau de bord : lecteur actif, livres prêtés et emprunts de médiathèque compris */
 const lus372 = y => books.filter(b => !b.wish && (y ? readIn27(b, undefined, y) : readOf27(b).status === 'Lu'));
 const who372 = () => FAM339.on ? `<span data-no-i18n> · ${esc(who339())}</span>` : '';
@@ -755,7 +756,7 @@ function fillImgs360(root, only) { const L = only ? only.flatMap(x => [...x.quer
   const zone = scroller360(root); let io = IO360.get(zone);
   if (!io) IO360.set(zone, io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); setImg360(e.target); } }), {root: zone, rootMargin: '800px 0px'}));
   L.forEach(im => io.observe(im)); }
-addEventListener('beforeprint', () => document.querySelectorAll('img[data-h360]').forEach(setImg360));
+addEventListener('beforeprint', () => { if (!etiquette501()) document.querySelectorAll('img[data-h360]').forEach(setImg360); });
 function renderList() {
   const list = visible();
   // V3.29 : sous 600 px de large, la liste devient des cartes (couverture, titre, auteur, série, statut, note, emplacement)

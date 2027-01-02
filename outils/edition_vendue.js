@@ -102,7 +102,7 @@ async function fabriquer(sortie = path.join(ROOT, 'dist'), reglages, {essai = fa
   if (fs.existsSync(sortie) && fs.readdirSync(sortie).length && !fs.existsSync(path.join(sortie, MARQUE))) throw new Error(`le dossier ${sortie} contient autre chose : choisissez-en un autre`);
   fs.rmSync(sortie, {recursive: true, force: true}); fs.mkdirSync(path.join(sortie, 'js'), {recursive: true}); fs.writeFileSync(path.join(sortie, MARQUE), '');
   const copier = (de, vers = de) => fs.cpSync(path.join(ROOT, de), path.join(sortie, vers), {recursive: true});
-  ['index.html', 'scanly.css', 'manifest.webmanifest', 'sw.js', 'LICENSE', 'assets', 'js/vendor'].forEach(f => copier(f));
+  ['index.html', 'livre.html', 'js/livre.js', 'scanly.css', 'manifest.webmanifest', 'sw.js', 'LICENSE', 'assets', 'js/vendor'].forEach(f => copier(f));
   // aperçu du lien partagé : l'adresse du site vendu (« site » dans vente/edition.json), sinon pas d'adresse de la bêta
   { const f = path.join(sortie, 'index.html'), site = /^https:\/\//.test(E.site || '') ? E.site.replace(/\/*$/, '/') : '/';
     fs.writeFileSync(f, fs.readFileSync(f, 'utf8').split('https://pilippe2026.github.io/scanly/').join(site).replace(/[^]*/, noir490)); }
