@@ -10,7 +10,7 @@
       nom d'une personne, texte de la dédicace. L'avis (note, humeur, une citation) se retire d'une case. Couverture dessinée
       sauf case « Vraie couverture » (vrai472, V4.75). Coupée comme les autres partages : mode enfant, moins de 15 ans sans accord.
    3. Textes de la marque : dit433 (enregistrement), deja433 (doublon), but433 (objectif atteint).
-   Stockage : carte433 = {h: humeur, q: [début des citations choisies], m: mot de l'étiquette (js/184_v501.js)}, propre à chaque lecteur (PK419, js/98_v339.js).
+   Stockage : carte433 = {h: humeur, q: [début des citations choisies], m: mot de l'étiquette (js/185_v501.js)}, propre à chaque lecteur (PK419, js/98_v339.js).
    ===================================================================== */
 'use strict';
 const t433 = (s, ...a) => a.reduce((r, v, i) => r.split('{' + i + '}').join(v), typeof T28 === 'function' ? T28(s) : s);

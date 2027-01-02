@@ -1,6 +1,6 @@
 # Carte du code LibraID
 
-Générée par `node outils/carte_du_code.js` (104 fichiers js/, 1888.4 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
+Générée par `node outils/carte_du_code.js` (104 fichiers js/, 1889.1 Ko). À régénérer à chaque version. Une « surcouche » est un fichier plus récent qui redéfinit une fonction d’un autre fichier : « enveloppe » = elle appelle l’ancienne version, « REMPLACE » = l’ancienne n’est plus utilisée.
 
 ## Fonctions les plus modifiées
 
@@ -37,7 +37,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 00_langue.js | 0.2 Ko | V3.09 (fichier depuis la V3.25) : traductions supplémentaires seulement hors français | – |
 | 00_moderne.js | 0.3 Ko | V3.25 : test de syntaxe moderne (?. et ??). Un navigateur trop ancien ne sait pas lire ce fichier : SCANLY_MOD | – |
 | 00_splash.js | 1.5 Ko | V3.77 : « Tout effacer de cet appareil » (js/122_v377.js) pose la marque scanly_effacer377 puis recharge la pa | – |
-| 01_base.js | 104.4 Ko | SCANIBOOK – 01_base.js : Configuration, utilitaires, stockage IndexedDB, IA Gemini, images, reconnaissance, en | – |
+| 01_base.js | 105.0 Ko | SCANIBOOK – 01_base.js : Configuration, utilitaires, stockage IndexedDB, IA Gemini, images, reconnaissance, en | – |
 | 01_ia.js | 43.4 Ko | IA ÉCONOME : UN SEUL POINT D'ENTRÉE POUR TOUTE L'IA | – |
 | 02_piece.js | 106.9 Ko | SCANIBOOK – 02_piece.js : Rendu, univers, caméra, meubles, livres 3D, pièce, sélection, glisser-déposer, range | – |
 | 03_fiche.js | 147.3 Ko | SCANIBOOK – 03_fiche.js : Fiche livre, reprise sur la photo d'origine, ajout d'un livre. Les fichiers js/ sont | modalExtraCleanup (remplace) |
@@ -87,7 +87,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 47_v281.js | 8.3 Ko | MODÈLES GEMINI À JOUR, DOS DÉTOURÉ, ZOOM 800 % | fetchT |
 | 48_v282.js | 7.5 Ko | ===================================================================== SCANIBOOK V2.82 1. Déplacer un livre : l | renderRoom, activeTheme, applyCam, renderThemeBar |
 | 49_v283.js | 9.8 Ko | ===================================================================== SCANIBOOK V2.83 1. Écran d'ouverture ani | reviewReasons18, renderRoom, sameEdition18 (remplace), dupWhy72 (remplace) |
-| 50_v284.js | 64.3 Ko | RECONNAISSANCE IA AUTOMATIQUE DES TRANCHES + MOTEUR BIBLIOGRAPHIQUE MONDIAL | isbnLookup, enrich, web80, geminiWeb80 |
+| 50_v284.js | 64.4 Ko | RECONNAISSANCE IA AUTOMATIQUE DES TRANCHES + MOTEUR BIBLIOGRAPHIQUE MONDIAL | isbnLookup, enrich, web80, geminiWeb80 |
 | 51_v285.js | 16.9 Ko | CONSEILLER UN LIVRE À QUELQU'UN (SMS / E-MAIL) | – |
 | 52_v286.js | 11.3 Ko | COUVERTURE INTROUVABLE : RECHERCHE SUR TOUT LE WEB | coverFor, webFill80, webOne80 |
 | 54_v288.js | 2.6 Ko | « Vue d'ensemble » ne fait plus redémarrer l'application sur iPhone. | renderRoom |
@@ -116,7 +116,7 @@ L’aide, la visite guidée et la fiche ne se modifient plus par surcouche : cha
 | 77_v313.js | 3.8 Ko | CHANGER L'ISBN D'UN LIVRE EN LE SCANNANT, DIMENSIONS DU LIVRE | – |
 | 78_v314.js | 9.4 Ko | LARGEUR DES MEUBLES | – |
 | 79_v315.js | 3.8 Ko | NOUVEAUX UNIVERS DE BIBLIOTHÈQUE | – |
-| 80_v319.js | 16.1 Ko | ISBN RETROUVÉS À LA BnF (SANS IA) : COUVERTURES ET DOS | coverFor, settingsHTML300 |
+| 80_v319.js | 16.3 Ko | ISBN RETROUVÉS À LA BnF (SANS IA) : COUVERTURES ET DOS | coverFor, settingsHTML300 |
 | 81_v321.js | 15.9 Ko | TRANCHE DESSINÉE + PHOTOS PROPOSÉES APRÈS UN AJOUT PAR ISBN | settingsHTML300 |
 | 82_v322.js | 9.9 Ko | AJOUT PAR ISBN : TOUS LES CHAMPS REMPLIS | settingsHTML300 |
 | 83_v323.js | 12.1 Ko | ===================================================================== SCANIBOOK V3.23 1. Genre = liste de choi | – |

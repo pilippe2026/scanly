@@ -40,7 +40,7 @@ async function run(name,opt){
   ok(await ev(()=>base501())==='https://scanly.test/','adresse du site');
   ok(await ev(()=>{const a=books.find(x=>x.id==='a');return ecrire433(a,{m:''}).then(()=>!a.carte433);}),'mot effacé');
   ok(await ev(()=>helpCoverage61().every(x=>x.ok)&&+VERSION>=5.01),'version et aide');
-  const textes=[...fs.readFileSync(APP+'/js/184_v501.js','utf8').matchAll(/(?:t433|e433|tete433)\((?:[^()']*\? )?'([^']+)'(?: : '([^']+)')?/g)].flatMap(x=>[x[1],x[2]]).filter(Boolean);
+  const textes=[...fs.readFileSync(APP+'/js/185_v501.js','utf8').matchAll(/(?:t433|e433|tete433)\((?:[^()']*\? )?'([^']+)'(?: : '([^']+)')?/g)].flatMap(x=>[x[1],x[2]]).filter(Boolean);
   const tu=await ev(K=>K.map(tuTexte378).filter(s=>/\b(vous|votre|vos)\b|[^ ]ez\b/i.test(s)),textes);ok(!tu.length,'tutoiement',tu.join(' | '));
   if(name==='PC')for(const l of ['en','es','ko','de']){await ev(l=>localStorage.setItem('scanly_language',l),l);await page.reload();await page.waitForFunction(()=>typeof books!=='undefined'&&DB.db);await page.waitForTimeout(300);
     const ko=await ev(K=>[...K,...themes51().flatMap(x=>x.topics).filter(p=>p.k501).flatMap(p=>[p.t,p.s,...p.steps.map(s=>s.x)])].filter(s=>T28(s)===s),textes);ok(!ko.length,textes.length+' textes traduits ('+l+')',ko.join(' | '));}

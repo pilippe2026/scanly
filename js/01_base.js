@@ -749,14 +749,14 @@ function applyGB(b, it, force) {
 const OLF69 = 'key,title,subtitle,author_name,first_publish_year,publisher,isbn,number_of_pages_median,cover_i,editions,editions.key,editions.title,editions.subtitle,editions.isbn,editions.cover_i,editions.publisher,editions.language';
 function olQ69(b) { const au = b.author ? b.author.split(',')[0].trim() : '', parts = [];
   if (b.series && b.volume && !norm(b.title).includes(norm(b.series))) parts.push(b.series, b.volume);
-  parts.push(b.title); if (au) parts.push(au); return parts.join(' '); }
+  parts.push(cherche500(b)); if (au) parts.push(au); return parts.join(' '); }
 async function olSearch69(b, opt = {}) { const p = new URLSearchParams({q: olQ69(b), lang: 'fr', limit: '10', fields: OLF69});
   return (await SCANLY_SOURCES.request('https://openlibrary.org/search.json?' + p, 'json', opt)).docs || []; }
 function olPick69(b, docs, used) { let first = null; const v = b.volume;
   for (const d of docs || []) { const au = (d.author_name || []).join(' '), ed = d.editions?.docs?.[0];
     const cands = []; if (ed) cands.push({t: ed.title, st: ed.subtitle, cov: ed.cover_i, isbn: ed.isbn, pub: ed.publisher, ed: true});
     cands.push({t: d.title, st: d.subtitle, cov: d.cover_i, isbn: null, pub: null});
-    for (const c of cands) { if (!c.t || !titleMatch21(b, c.t, c.st, au) || v && !volMatch(c.t + ' ' + (c.st || ''), v)) continue;
+    for (const c of cands) { if (!c.t || !titleMatch21(b, c.t, c.st, au) || v && !volOk500(b, c.t, c.st, au)) continue;
       let u = c.cov ? `https://covers.openlibrary.org/b/id/${c.cov}-M.jpg` : null; if (u && used && used(u)) u = null;
       const m = {doc: d, ed: !!c.ed, u, isbn: (c.isbn || []).find(i => String(i).length === 13) || (c.isbn || [])[0] || null, publisher: (c.pub || [])[0] || ''};
       if (u) return first && first.isbn && !m.isbn ? {...m, isbn: first.isbn} : m; if (!first) first = m; } }
@@ -835,11 +835,13 @@ async function coverFor21(b, avoid) {
   const vtxt = vi => (vi.title || '') + ' ' + (vi.subtitle || '') + ' ' + (vi.seriesInfo?.bookDisplayNumber || '') + ' ' + (vi.seriesInfo?.volumeSeries?.[0]?.orderNumber || '');
   const qs = [];
   if (ser && v) { qs.push(`${ser} tome ${v}` + (au ? ' inauthor:' + au : '')); qs.push(`intitle:"${ser}" ${v}`); }
-  qs.push('intitle:' + b.title + (au ? ' inauthor:' + au : ''));
+  qs.push('intitle:' + cherche500(b) + (au ? ' inauthor:' + au : '')); const sans = [];   // V5.00 : notices au bon titre, sans numéro de tome
+  const garde = it => { const ids = it.volumeInfo.industryIdentifiers || []; return alt347(gbCover(it), ids.length ? (ids.find(x => x.type === 'ISBN_13') || ids[0]).identifier : ''); };
   for (const q of qs) for (const it of await gBooks(q, 10)) { const vi = it.volumeInfo || {}, t = vtxt(vi), u = gbCover(it);
     if (used(u) || !gbMatch21(b, it)) continue;
-    const okVol = !v || volMatch(t, v) || volMatch(b.title, v) && sim(b.title, t) >= .8;
-    if (okVol) { const ids = vi.industryIdentifiers || []; return alt347(u, ids.length ? (ids.find(x => x.type === 'ISBN_13') || ids[0]).identifier : ''); } }
+    if (!v || volMatch(t, v)) return garde(it);
+    if (volMatch(b.title, v) && !tomes470(t).length && sim(b.title, t) >= .8 || volOk500(b, vi.title, vi.subtitle, (vi.authors || []).join(' '))) sans.push(it); }
+  if (sans.length) return garde(sans.sort((x, y) => ((x.volumeInfo.authors || []).length - (y.volumeInfo.authors || []).length) * (estBd500(b) ? -1 : 1))[0]);   // un roman et sa bande dessinée ont le même titre : la BD a plus d'auteurs
   // 3. Open Library (recherche dans les œuvres ET leurs éditions, V2.69)
   const C69 = window.CV21, f69 = C69 && C69.force ? {force: true} : {};
   try { const m = olPick69(b, await olSearch69(b, f69), used); if (C69) C69.ok++;
@@ -847,8 +849,8 @@ async function coverFor21(b, avoid) {
     if (m && m.isbn && !b.isbn) { const u = await tryIsbn(m.isbn); if (u) { b.isbn = m.isbn; return u; } }
   } catch (e) { if (C69) { C69.err++; C69.msgs.add('Open Library : ' + e.message); } }
   // 3b. V2.69 : la BnF retrouve l'ISBN de l'édition française (titre + auteur), puis couverture par cet ISBN
-  if (!b.isbn && b.title) try { const rows = await SCANLY_SOURCES.lookup({title: b.title, author: b.author || ''}, f69); if (C69) C69.ok++;
-    const ok = rows.filter(r => r.isbn && titleMatch21(b, r.title, r.subtitle, r.author) && (volMatch(r.title + ' ' + (r.subtitle || ''), v) || norm(r.title) === norm(b.title)));
+  if (!b.isbn && b.title) try { const rows = await SCANLY_SOURCES.lookup({title: b.title, series: b.series || '', author: b.author || ''}, f69); if (C69) C69.ok++;
+    const ok = genre500(b, rows.filter(r => r.isbn && titleMatch21(b, r.title, r.subtitle, r.author) && (volOk500(b, r.title, r.subtitle, r.author, r.tome) || norm(r.title) === norm(b.title))));
     for (const r of ok.slice(0, 3)) { const u = await tryIsbn(r.isbn); if (u) { b.isbn = r.isbn; return u; } }
   } catch (e) { if (C69) { C69.err++; C69.msgs.add('BnF : ' + e.message); } }
   // 3c. V3.47 : autres éditions du même livre (comme les sites de lecteurs qui regroupent les éditions d'une œuvre)
@@ -870,9 +872,9 @@ async function otherEdition347(b, isbn0, used, opt, tryIsbn) {
       for (const e of L) { const u = `https://covers.openlibrary.org/b/id/${e.covers.find(c => c > 0)}-M.jpg`; if (used(u)) continue;
         const i = (e.isbn_13 || [])[0] || (e.isbn_10 || [])[0] || ''; if (i && String(i).replace(/[^0-9X]/gi, '') === isbn0) continue; return {u, isbn: i || 'oeuvre'}; } }
   } catch (e) { if (C) { C.err++; C.msgs.add('Open Library : ' + e.message); } }
-  if (b.title) try { const rows = await SCANLY_SOURCES.lookup({title: b.title, author: b.author || ''}, opt || {}); if (C) C.ok++;
+  if (b.title) try { const rows = await SCANLY_SOURCES.lookup({title: b.title, series: b.series || '', author: b.author || ''}, opt || {}); if (C) C.ok++;
     const t13 = x => SCANLY_SOURCES.isbn13 ? SCANLY_SOURCES.isbn13(String(x).replace(/[^0-9X]/gi, '')) : String(x);
-    const ok = rows.filter(r => r.isbn && t13(r.isbn) !== t13(isbn0) && titleMatch21(b, r.title, r.subtitle, r.author) && (volMatch(r.title + ' ' + (r.subtitle || ''), v) || norm(r.title) === norm(b.title)));
+    const ok = genre500(b, rows.filter(r => r.isbn && t13(r.isbn) !== t13(isbn0) && titleMatch21(b, r.title, r.subtitle, r.author) && (volOk500(b, r.title, r.subtitle, r.author, r.tome) || norm(r.title) === norm(b.title))));
     for (const r of ok.slice(0, 3)) { const u = await tryIsbn(r.isbn); if (u) return {u, isbn: r.isbn}; }
   } catch (e) { if (C) { C.err++; C.msgs.add('BnF : ' + e.message); } }
   return null;
@@ -906,7 +908,7 @@ async function enrich(b, force = false) {
   if (!b.title) return b;
   let items = [];
   if (b.isbn) items = await gBooks('isbn:' + String(b.isbn).replace(/[^0-9X]/gi, ''));
-  if (!items.length) items = await gBooks('intitle:' + b.title + (b.author ? ' inauthor:' + b.author.split(',')[0].trim().split(' ').pop() : ''));
+  if (!items.length) items = await gBooks('intitle:' + cherche500(b) + (b.author ? ' inauthor:' + b.author.split(',')[0].trim().split(' ').pop() : ''));
   if (b.series && !items.some(it => gbMatch21(b, it))) items = await gBooks(b.series + ' ' + (b.volume || '') + ' ' + (b.author || ''));
   let best = null, bs = 0;
   for (const it of items) { if (!gbMatch21(b, it)) continue;   // V2.21 : notice d'un autre livre -> ni infos ni couverture ; V4.70 : écartée AVANT de choisir la meilleure

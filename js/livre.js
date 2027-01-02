@@ -1,4 +1,4 @@
-/* LibraID V5.01 – page livre.html, ouverte par le QR code d'une étiquette (js/184_v501.js).
+/* LibraID V5.01 – page livre.html, ouverte par le QR code d'une étiquette (js/185_v501.js).
    Adresse : livre.html#<base64url de [1, titre, auteur, éditeur, année, ISBN, genre, mot]>. Format FIGÉ : des étiquettes imprimées
    l'utilisent ; pour le changer, ajouter un nouveau numéro en tête et continuer à lire le 1.
    N'importe qui peut fabriquer une telle adresse : tout est écrit en texte simple (textContent), jamais en HTML ni en lien, et coupé. */

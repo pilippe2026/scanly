@@ -1,0 +1,7 @@
+LibraID V5.00 – Le titre cherché est celui du livre
+
+- « Livre cinq La Nuit-la-plus-claire » : les mots « Livre cinq » ne sont plus envoyés aux bases de livres, qui ne trouvaient rien. Valable pour « Livre », « Tome » et « Volume », en chiffres ou en lettres.
+- Une notice au titre exact et au bon auteur est acceptée même si elle n'indique pas le numéro du tome.
+- Un roman et sa bande dessinée au même titre ne sont plus confondus à la BnF : LibraID suit le type de la fiche.
+- Les couvertures manquantes des livres concernés sont cherchées de nouveau, une fois.
+- Aucun titre n'est modifié. Une couverture absente des sources autorisées reste à photographier.

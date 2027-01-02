@@ -32,10 +32,10 @@ const ISBN319 = {on: () => localStorage.getItem('scanly_isbn319on') !== '0', FAI
 const num319 = v => { if (v == null || v === '') return null; if (typeof v === 'number') return v; const m = /(\d+)/.exec(String(v)); return m ? +m[1] : null; };
 const valid319 = b => SCANLY_SOURCES.validISBN(String(b && b.isbn || '').replace(/[^0-9X]/gi, ''));
 function base319(b) {
-  const t = String(b.series || b.title || '').replace(/[,;:.\-–—(]*\s*\b(tome|temps|t\.?|vol\.?|volume|livre|épisode|episode|partie|cycle)\s*(?:\d+|[ivx]+)\b.*$/i, '').replace(/\s+\d+\s*$/, '').trim();
+  const t = chiffres500(b.series || b.title).replace(/[,;:.\-–—(]*\s*\b(tome|temps|t\.?|vol\.?|volume|livre|épisode|episode|partie|cycle)\s*(?:\d+|[ivx]+)\b.*$/i, '').replace(/\s+\d+\s*$/, '').trim();
   return t || String(b.title || '').trim();
 }
-function vol319(b) { const v = num319(b.volume); if (v != null) return v; const m = /\b(?:tome|temps|t\.?|vol\.?|volume|livre)\s*(\d+)\b/i.exec(b.title || ''); return m ? +m[1] : null; }
+function vol319(b) { const v = num319(b.volume); if (v != null) return v; const m = /\b(?:tome|temps|t\.?|vol\.?|volume|livre)\s*(\d+)\b/i.exec(chiffres500(b.title)); return m ? +m[1] : null; }
 function last319(a) { const w = norm(String(a || '').split(/[,;&/]| et /)[0]).split(' ').filter(x => x.length > 1); return w.length ? w[w.length - 1] : ''; }
 
 /* notices UNIMARC de la BnF, avec la collection et le numéro de tome */
@@ -51,7 +51,7 @@ function parse319(text) {
     const names = ['700', '701', '702'].flatMap(t => F.filter(f => f.getAttribute('tag') === t).map(f => { const g = c => [...f.getElementsByTagNameNS('*', 'subfield')].filter(s => s.getAttribute('code') === c).map(s => s.textContent.trim()).join(' '); return [g('b'), g('a')].filter(Boolean).join(' '); }));
     const dates = get('210', 'd').concat(get('214', 'd')).join(' '), y = /\b(1[5-9]\d{2}|20\d{2})\b/.exec(dates);
     const id = (r.getAttribute('id') || '') + ' ' + [...r.getElementsByTagNameNS('*', 'controlfield')].map(c => c.textContent).join(' '), ark = /ark:\/12148\/cb\w+/.exec(id);
-    out.push({title: get('200', 'a').join(' '), sub: get('200', 'e').join(' '), part: [...get('200', 'h'), ...get('200', 'i')].join(' '), ser, isbns, author: names.join(', '),
+    out.push({bd: SCANLY_SOURCES.BD500.test(get('200', 'f').concat(get('200', 'g')).join(' ')), title: get('200', 'a').join(' '), sub: get('200', 'e').join(' '), part: [...get('200', 'h'), ...get('200', 'i')].join(' '), ser, isbns, author: names.join(', '),
       publisher: get('210', 'c').concat(get('214', 'c'))[0] || '', year: y ? +y[1] : null, ark: ark ? ark[0] : null});
   }
   return out;
@@ -62,7 +62,7 @@ async function sru319(q, n = 20) {
 }
 /* V3.20 : parties du titre propre (sans le nom de la série ni « tome N ») ; [] si le titre n'est que série + tome */
 function own320(b) {
-  let t = String(b.title || '');
+  let t = chiffres500(b.title);
   const ser = String(b.series || '').trim();
   if (ser) t = t.replace(new RegExp('^\\s*' + ser.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i'), ' ');
   t = t.replace(/\b(tome|temps|t\.?|vol\.?|volume|livre|épisode|episode|partie|cycle|n°)\s*(?:\d+|[ivx]+)\b/gi, ' ').replace(/^[\s,;:.\-–—#]+|[\s,;:.\-–—#]+$/g, '');
@@ -91,14 +91,14 @@ async function isbn319(b) {
     /* le livre a son propre titre : la notice doit porter CE titre (toutes ses parties pour un album double),
        le numéro de tome de la fiche peut être faux ou celui d'une autre édition */
     const serOk = r => !b.series || r.ser.some(s => norm(s.name).includes(nb) || nb.includes(norm(s.name))) || norm(r.title).includes(nb);
-    const M = L.filter(r => titleOk320(r, own) && serOk(r));
+    const M = genre500(b, L.filter(r => titleOk320(r, own) && serOk(r)));
     hit = M.find(r => vol != null && r.ser.some(s => s.vol === vol)) || M[0] || null;
     ISBN319.last = {base, own, vol, n: L.length, hit: hit && hit.isbns[0]};
     return hit;
   }
   if (vol != null) {
     const un = M => new Set(M.map(r => norm(r.title))).size === 1 ? M[0] : null;   // V4.70 : deux titres pour le même numéro (cycles) : on ne choisit pas au hasard
-    const M = L.filter(r => r.ser.some(s => (norm(s.name).includes(nb) || nb.includes(norm(s.name))) && s.vol === vol));
+    const M = genre500(b, L.filter(r => r.ser.some(s => (norm(s.name).includes(nb) || nb.includes(norm(s.name))) && s.vol === vol)));
     hit = M.length ? un(M) : un(L.filter(r => (norm(r.title).includes(nb)) && num319(r.part) === vol));
   } else {
     const M = L.filter(r => sim(r.title, base) >= .8 || norm(r.title) === nb);
