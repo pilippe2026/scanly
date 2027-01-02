@@ -1,0 +1,8 @@
+LibraID V5.02 – Une couverture retrouvée n'est plus perdue
+
+- Une couverture affichée depuis le site de la BnF disparaissait pour un mois si ce site refusait deux fois de répondre. Une panne passagère ne compte plus : l'image revient seule, avec votre choix.
+- Les couvertures masquées à tort reviennent à la première ouverture.
+- LibraID ne retire plus une couverture sans preuve qu'elle est celle d'un autre livre. « Rien trouvé » n'est pas une preuve.
+- Un livre enregistré au nom de la série (« Absolu », tome 1) n'est plus confondu avec un autre quand la BnF donne le titre du tome (« Les mobilisés »).
+- Deux appareils : la couverture choisie sur l'un n'est plus effacée ni mêlée à celle de l'autre.
+- Les images de la BnF ne peuvent pas être copiées sur l'appareil : sans connexion, une couverture dessinée les remplace.

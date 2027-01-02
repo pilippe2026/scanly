@@ -201,7 +201,7 @@ function merge3v311(b, l, r, st, key) { // key : nom du champ (V4.17 : listes fu
   if (key === 'perso419') return perso3v419(b, l, r, st); // V4.19
   if (MG311.isObj(l) && MG311.isObj(r)) { const o = {}, bb = MG311.isObj(b) ? b : {};
     for (const k of new Set([...Object.keys(l), ...Object.keys(r)])) { const v = k === 'updatedAt' ? Math.max(+l[k] || 0, +r[k] || 0) || undefined : merge3v311(bb[k], l[k], r[k], st, k); if (v !== undefined) o[k] = v; } // date de modification : la plus récente, jamais un conflit
-    return o; }
+    if (key === undefined) couv502(b, l, r, o); return o; }
   if (key === 'notes' && typeof l === 'string' && typeof r === 'string' && l && r) return l.includes(r) ? l : r.includes(l) ? r : l + '\n' + r; // V4.61 : deux personnes ont écrit un commentaire sur le même livre : les deux sont gardés
   st.conflicts++; return l;
 }
