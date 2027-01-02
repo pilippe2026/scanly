@@ -130,7 +130,7 @@ async function repare470(key) {
     await pool(L, 2, async b => { try {
       let fait = pris.has(b); if (fait) { await enrich(b); if (auto(b) && b.cover) R.cov++; }
       if (auto(b)) { const c0 = cle(b), u = await coverFor(b, null);
-        if (u && ckey(u) !== c0) { b.cover = u; delete b.coverUrl75; R.cov++; fait = true; } else if (!u && partage.has(b) && !pris.has(b)) { b.cover = null; delete b.coverUrl75; R.sans++; fait = true; } }   // pas trouvée : une couverture qui n'est pas celle d'un autre tome reste en place
+        if (u && ckey(u) !== c0) { b.cover = u; delete b.coverUrl75; R.cov++; fait = true; } else if (!u && partage.has(b) && !pris.has(b) && await couv476(b, '', '') !== 'bon') { b.cover = null; delete b.coverUrl75; R.sans++; fait = true; } }   // pas trouvée : une couverture qui n'est pas celle d'un autre tome reste en place
       if (fait && books.includes(b)) await DB.put('books', b);
     } catch (e) { R.err++; console.warn('LibraID V4.70', e); } pas(); });
   } finally { RP470.busy = false; }

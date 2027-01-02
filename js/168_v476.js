@@ -46,21 +46,25 @@ const oppose476 = (a, b) => { if (!a.title || !b.title || a.unknown || b.unknown
 
 /* ---------- Retirer un ISBN faux, avec ce qu'il avait apporté ---------- */
 const auto476 = b => !b.coverManual && !b.coverPick87;
+/* V5.02 : garde = true : couverture juste ; false : couverture d'un autre livre, prouvé ; absent : retirée seulement si son adresse est celle de l'ISBN faux ou si un autre livre la porte.
+   Renvoie true si une couverture non prouvée reste en place (à remplacer si une meilleure est trouvée) */
 function nettoie476(b, garde) {
+  const u0 = urlCov476(b), doute = garde === undefined && hasImg360(b, 'cover') && !(u0 && (isbnUrl476(u0) === i476(b) || b.gb379 && gbId476(u0) === b.gb379)) && !sameCoverOthers308(b).length;
   const i = i476(b); b.isbnOld313 = b.isbn; b.isbn = ''; if (i) b.non476 = [...new Set([...(b.non476 || []), i])].slice(-6);
   const P = b.prov84 || {}; if (P.volume && !b.sur478) b.volume = null; if (P.series && !b.sur478) b.series = '';   // V4.78 : pas ce que l'utilisateur a confirmé
   if (/BnF|Google/i.test(b.priceSource || '')) { b.price = null; b.priceSource = null; }
   ['year', 'pages'].forEach(k => { b[k] = null; }); ['description', 'subtitle'].forEach(k => { b[k] = ''; });
   ['gb379', 'bib84', 'prov84', 'bnf319', 'isbn305', 'bnfRef', 'vu476', 'isbnVerified19', 'isbnSources19', 'par476'].forEach(k => { delete b[k]; });
-  if (auto476(b) && !garde) { b.cover = null; ['coverUrl75', 'coverAlt347', 'cov476'].forEach(k => { delete b[k]; }); }
+  if (auto476(b) && !garde && !doute) { b.cover = null; ['coverUrl75', 'coverAlt347', 'cov476'].forEach(k => { delete b[k]; }); }
   if (b.backSrc89 || b.backUrl300) { b.backCover = null; delete b.backSrc89; delete b.backUrl300; } delete b.backCand300;
+  return doute && auto476(b);
 }
 const refuse476 = (b, i) => !!(b && b.non476 && i && b.non476.includes(SCANLY_SOURCES.isbn13(i)));
 
 /* ---------- Les notices d'un ISBN : BnF, Google Books, Open Library ; on s'arrête à la première qui confirme ---------- */
 async function notices476(b, isbn) {
-  let err = 0, ok = 0, faux = 0, vu = 0, gb = ''; const juge = (t, s, a) => { vu++; const r = notice476(b, t, s, a); if (r === 'faux') faux++; return r === 'bon'; };
-  try { if (localStorage.getItem('scanly_bnf_auto') !== '0' && (await SCANLY_SOURCES.lookup({isbn})).filter(r => SCANLY_SOURCES.exact({isbn}, r)).some(r => juge(r.title, r.subtitle, r.author))) return {etat: 'bon'}; ok++; } catch (e) { err++; }
+  let err = 0, ok = 0, faux = 0, vu = 0, gb = ''; const juge = (t, s, a, x) => { vu++; const r = serie502(b, x) || notice476(b, t, s, a); if (r === 'faux') faux++; return r === 'bon'; };
+  try { if (localStorage.getItem('scanly_bnf_auto') !== '0' && (await SCANLY_SOURCES.lookup({isbn})).filter(r => SCANLY_SOURCES.exact({isbn}, r)).some(r => juge(r.title, r.subtitle, r.author, r))) return {etat: 'bon'}; ok++; } catch (e) { err++; }
   const sur = faux > 0, it = GB69.down ? null : (await gBooks('isbn:' + isbn, 3, {onError: () => { err++; }}))[0], v = it && it.volumeInfo; if (v) { gb = it.id; if (juge(v.title, v.subtitle, (v.authors || []).join(' '))) return {etat: 'bon', gb}; }
   try { const r = (await SCANLY_SOURCES.request(`https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`))['ISBN:' + isbn]; if (r && r.title && juge(r.title, r.subtitle, (r.authors || []).map(a => a.name).join(' '))) return {etat: 'bon', gb}; ok++; } catch (e) { err++; }
   return {etat: faux ? (sur || !err ? 'faux' : 'doute') : vu ? 'muet' : 'rien', err, ok, gb};   // 'doute' : contredit par une seule base, les autres en panne
@@ -75,6 +79,7 @@ async function couv476(b, fauxIsbn, fauxGb) {
   const id = gbId476(u);
   if (id) { if (id === fauxGb) return 'faux'; if (GB69.down) return 'panne'; const key = gbKey69();
     try { const v = (await SCANLY_SOURCES.request('https://www.googleapis.com/books/v1/volumes/' + id, 'json', {extra: key ? '?key=' + encodeURIComponent(key.k) : ''})).volumeInfo || {}; return notice476(b, v.title, v.subtitle, (v.authors || []).join(' ')); } catch (e) { return 'panne'; } }
+  const src = await source502(b, u); if (src) return src;
   const i = isbnUrl476(u); if (!i) return 'muet'; if (i === fauxIsbn) return 'faux'; if (i === i476(b)) return 'bon';
   const N = await notices476(b, i); return N.etat === 'faux' || N.etat === 'bon' ? N.etat : N.err ? 'panne' : 'muet';   // V4.77 : l'image d'un autre ISBN : de quel livre ?
 }
@@ -99,11 +104,11 @@ function sur476(b) {
   if (!propre470(b.title, b.series).length) return false; b.scanConfidence = .8; return true;
 }
 async function corrige476(b, i, gb, valide) {
-  const etat = auto476(b) && hasImg360(b, 'cover') ? await couv476(b, i, gb) : '', garde = etat === 'bon' || valide && etat !== 'faux', c0 = cleCov476(b);
+  const etat = auto476(b) && hasImg360(b, 'cover') ? await couv476(b, i, gb) : '', garde = etat === 'bon' || (etat === 'faux' ? false : valide || undefined), c0 = cleCov476(b);
   nettoie476(b, garde); try { await enrich(b); } catch (e) {}
   if (refuse476(b, b.isbn)) nettoie476(b, garde);
   if (!hasImg360(b, 'cover') && auto476(b)) { try { const u = await coverFor(b, null); if (u && !sibling365(b, u)) b.cover = u; } catch (e) {} if (refuse476(b, b.isbn)) b.isbn = ''; }
-  else if (valide && etat && etat !== 'bon' && etat !== 'faux') { try { const u = await coverFor(b, null); if (u && ckey(u) !== ckey(urlCov476(b)) && !sibling365(b, u)) { b.cover = u; delete b.coverUrl75; } } catch (e) {} }   // fiche validée : remplacée seulement si la bonne est trouvée
+  else if (etat && etat !== 'bon' && etat !== 'faux') { try { const u = await coverFor(b, null); if (u && ckey(u) !== ckey(urlCov476(b)) && !sibling365(b, u)) { b.cover = u; delete b.coverUrl75; } } catch (e) {} }   // rien ne prouve qu'elle est fausse : remplacée seulement si la bonne est trouvée
   b.av476 = {at: Date.now(), i, c: cleCov476(b) !== c0 ? 1 : 0};
 }
 async function verifie476(b) {
