@@ -65,7 +65,7 @@ const refuse476 = (b, i) => !!(b && b.non476 && i && b.non476.includes(SCANLY_SO
 
 /* ---------- Les notices d'un ISBN : BnF, Google Books, Open Library ; on s'arrête à la première qui confirme ---------- */
 async function notices476(b, isbn) {
-  let err = 0, ok = 0, faux = 0, vu = 0, gb = ''; const juge = (t, s, a, x) => { vu++; const r = sonore505(b, x) && 'faux' || serie502(b, x) || notice476(b, t, s, a); if (r === 'faux') faux++; return r === 'bon'; };
+  let err = 0, ok = 0, faux = 0, vu = 0, gb = ''; const juge = (t, s, a, x) => { vu++; const r = sonore506(b, x) && 'faux' || serie502(b, x) || notice476(b, t, s, a); if (r === 'faux') faux++; return r === 'bon'; };
   try { if (localStorage.getItem('scanly_bnf_auto') !== '0' && (await SCANLY_SOURCES.lookup({isbn})).filter(r => SCANLY_SOURCES.exact({isbn}, r)).some(r => juge(r.title, r.subtitle, r.author, r))) return {etat: 'bon'}; ok++; } catch (e) { err++; }
   const sur = faux > 0, it = GB69.down ? null : (await gBooks('isbn:' + isbn, 3, {onError: () => { err++; }}))[0], v = it && it.volumeInfo; if (v) { gb = it.id; if (juge(v.title, v.subtitle, (v.authors || []).join(' '))) return {etat: 'bon', gb}; }
   try { const r = (await SCANLY_SOURCES.request(`https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`))['ISBN:' + isbn]; if (r && r.title && juge(r.title, r.subtitle, (r.authors || []).map(a => a.name).join(' '))) return {etat: 'bon', gb}; ok++; } catch (e) { err++; }

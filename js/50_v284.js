@@ -70,7 +70,7 @@ async function get84(url, kind = 'json', opt = {}) {
 function mark84(id, e) {
   const s = BIB84.st[id] = BIB84.st[id] || {};
   if (!e) { s.ok = Date.now(); delete s.until; delete s.why; saveSt84(); return; }
-  const m = String(e.message || e), now = Date.now(), http = e.http || +(/HTTP (\d{3})/.exec(m) || [])[1] || 0;   // V5.05 : un refus passager de la BnF l'écartait 6 h
+  const m = String(e.message || e), now = Date.now(), http = e.http || +(/HTTP (\d{3})/.exec(m) || [])[1] || 0;   // V5.06 : un refus passager de la BnF l'écartait 6 h
   s.err = now;
   if (e.passe || id === 'bnf' && (http === 429 || !http && e.name !== 'AbortError')) { s.until = now + 2 * 60000; s.why = 'occupée'; }
   else if (http === 429) { s.until = now + 15 * 60000; s.why = 'quota (HTTP 429)'; }

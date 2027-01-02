@@ -27,7 +27,7 @@ async function moteur477(b, avoid) {
   if (R.isbn && !(b.isbn && sameIsbn313(R.isbn, b.isbn))) { const u = await coverByIsbn80(R.isbn); if (bon(u)) return u; }
   for (const u of [...new Set(R.pool.map(r => r.cover).filter(bon))].slice(0, 4)) if (await imgOk80(u)) return u;
   /* V4.96 : la couverture du catalogue de la BnF, jusqu'ici réservée à « Couverture incorrecte ? » (notices qui concordent seulement) */
-  for (const a of [...new Set(R.pool.filter(r => tome470(b, r.title, r.subtitle) !== 'non').sort((x, y) => memeTitre503(b.title, y.title) - memeTitre503(b.title, x.title)).map(r => (/ark:\/12148\/cb\w+/.exec(r.url || '') || [])[0]).filter(Boolean))].slice(0, 3)) {   // V5.05 : le titre exact avant une édition illustrée ou une intégrale
+  for (const a of [...new Set(R.pool.filter(r => tome470(b, r.title, r.subtitle) !== 'non').sort((x, y) => memeTitre503(b.title, y.title) - memeTitre503(b.title, x.title)).map(r => (/ark:\/12148\/cb\w+/.exec(r.url || '') || [])[0]).filter(Boolean))].slice(0, 3)) {   // V5.06 : le titre exact avant une édition illustrée ou une intégrale
     const u = `https://catalogue.bnf.fr/couverture?&appName=NE&idArk=${a}&couverture=1`; if (bon(u) && await imgOk86(u)) return u; }
   return null;
 }

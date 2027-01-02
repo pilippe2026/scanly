@@ -8,7 +8,7 @@ const pending=new Map(),failures=new Map();let lastOL=0;
 const olWait=[];let olBusy=false;
 async function olNext(){if(olBusy)return;olBusy=true;try{while(olWait.length){const wait=Math.max(0,1100-(Date.now()-lastOL));if(wait)await new Promise(r=>setTimeout(r,wait));const j=olWait.pop();lastOL=Date.now();const p=j.run();p.then(j.ok,j.ko);await p.catch(()=>{});}}finally{olBusy=false;}}
 
-/* V5.05 : la BnF refuse (HTTP 429) qui demande trop vite. Vérifier une série entière partait en rafale : refus, et plus aucune couverture trouvée, alors qu'un livre seul
+/* V5.06 : la BnF refuse (HTTP 429) qui demande trop vite. Vérifier une série entière partait en rafale : refus, et plus aucune couverture trouvée, alors qu'un livre seul
    passait. Désormais un seul guichet pour ses notices et ses images : 2 demandes d'affilée, puis une toutes les 1,5 s ; après un refus, pause puis nouvel essai. */
 const debit={pas:1500,rafale:2,pause:8000,test:false,refus:0},BNF=/^https:\/\/catalogue\.bnf\.fr\//,libre=()=>navigator.webdriver&&!debit.test;let jetons=2,tJ=Date.now(),bloc=0,bnfBusy=false;const bnfWait=[];
 async function bnfNext(){if(bnfBusy)return;bnfBusy=true;try{while(bnfWait.length){const now=Date.now(),pas=now-debit.refus<120000?2*debit.pas:debit.pas;jetons=Math.min(debit.rafale,jetons+(now-tJ)/pas);tJ=now;const w=Math.max(bloc-now,jetons<1?(1-jetons)*pas:0);if(w>0){await new Promise(r=>setTimeout(r,Math.min(w,500)));continue;}jetons--;bnfWait.pop()();}}finally{bnfBusy=false;}}
@@ -43,7 +43,7 @@ function parseXML(text){const xml=new DOMParser().parseFromString(text,'applicat
 }
 /* V5.03 : ensembles (461) et collections (225) de la notice : nom, nom du cycle ($i), numéro tel qu'imprimé ($v) */
 function serV503(fields){return fields.filter(f=>['461','225'].includes(f.getAttribute('tag'))).map(f=>{const tag=f.getAttribute('tag'),g=c=>children(f,'subfield').filter(s=>s.getAttribute('code')===c).map(s=>s.textContent.trim()).join(' ');return {tag,name:g(tag==='225'?'a':'t')||g('a'),i:g('i'),v:g('v')};}).filter(s=>s.name);}
-/* V5.05 : la notice d'un enregistrement (livre audio, CD) : même titre, même auteur, même tome, mais une autre couverture */
+/* V5.06 : la notice d'un enregistrement (livre audio, CD) : même titre, même auteur, même tome, mais une autre couverture */
 const sonore=r=>/^.{6}[ij]/.test((children(r,'leader')[0]||{}).textContent||'')||children(r,'datafield').some(f=>f.getAttribute('tag')==='200'&&children(f,'subfield').some(s=>s.getAttribute('code')==='b'&&/sonore/i.test(s.textContent)));
 const BD500=/\b(dessins?|sc[ée]nario|mise en couleurs?)\b/i;   // V5.00 : mentions d'une bande dessinée dans une notice
 function queryURL(b){const q=s=>String(s||'').replace(/["\\]/g,' ').replace(/\s+/g,' ').trim().slice(0,180);const isbn=clean(b.isbn);let query;if(validISBN(isbn))query='bib.isbn any "'+formes(isbn).join(' ')+'"';else{query='bib.title all "'+q(typeof cherche500==='function'?cherche500(b):b.title)+'"';if(!b.author&&b.series&&typeof propre470==='function'&&propre470(b.title,b.series).length)query='bib.title all "'+q(b.title+' '+b.series)+'"';if(b.author)query+=' and bib.author all "'+q(b.author.split(',')[0])+'"';}return 'https://catalogue.bnf.fr/api/SRU?'+new URLSearchParams({version:'1.2',operation:'searchRetrieve',query,recordSchema:'unimarcXchange',maximumRecords:'5'});}

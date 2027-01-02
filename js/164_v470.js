@@ -98,7 +98,7 @@ function legende470(i, src) {
 const tuiles470 = L => L.filter((b, i) => !L.slice(0, i).some(o => !autre470(o, b)));
 const livres470 = key => books.filter(b => b.series && !b.wish && cycle481(b).k === key).sort((a, b) => (a.volume || 999) - (b.volume || 999) || String(a.title).localeCompare(b.title, 'fr'));
 const RP470 = {busy: false, tout: false, cours: new Set(), msg: ''};
-/* V5.05 : verifier470 et repare470 : js/189_v505.js (même recherche que la fiche) */
+/* V5.06 : verifier470 et repare470 : js/189_v506.js (même recherche que la fiche) */
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-ver470]'); if (b) verifier470(b.dataset.ver470); });
 
 { const s = document.createElement('style'); s.id = 'css470'; s.textContent = `

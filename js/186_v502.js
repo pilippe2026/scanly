@@ -22,7 +22,7 @@ function serie502(b, r) {
 async function source502(b, u) {
   const ark = (/^https:\/\/catalogue\.bnf\.fr\/couverture\b.*?(ark:\/12148\/cb\w+)/.exec(u) || [])[1], ol = (/covers\.openlibrary\.org\/b\/id\/(\d+)/.exec(u) || [])[1]; if (!ark && !ol) return '';
   try {
-    if (ark) { const r = (await SCANLY_SOURCES.parArk(ark))[0]; return r ? sonore505(b, r) && 'faux' || serie502(b, r) || notice476(b, r.title, r.subtitle, r.author) : 'muet'; }
+    if (ark) { const r = (await SCANLY_SOURCES.parArk(ark))[0]; return r ? sonore506(b, r) && 'faux' || serie502(b, r) || notice476(b, r.title, r.subtitle, r.author) : 'muet'; }
     const d = ((await SCANLY_SOURCES.request(`https://openlibrary.org/search.json?q=cover_i:${ol}&fields=title,subtitle,author_name&limit=1`)).docs || [])[0];
     return d ? notice476(b, d.title, d.subtitle, (d.author_name || []).join(' ')) : 'muet';
   } catch (e) { return 'panne'; }

@@ -35,7 +35,7 @@ const seriesGroupsAll302 = seriesGroups;
 seriesGroups = function () {
   const all = seriesGroupsAll302.apply(this, arguments), keep = [];
   SER302.hidden = [];
-  const racine = g => racine505(g.items[0]), N = new Map(); all.forEach(g => { const k = racine(g); if (g.items.some(b => !b.wish)) N.set(k, (N.get(k) || 0) + 1); });   // V5.03 : un seul tome d'un cycle, mais d'autres de la même série
+  const racine = g => racine506(g.items[0]), N = new Map(); all.forEach(g => { const k = racine(g); if (g.items.some(b => !b.wish)) N.set(k, (N.get(k) || 0) + 1); });   // V5.03 : un seul tome d'un cycle, mais d'autres de la même série
   all.forEach(g => { const r = why302(g, N.get(racine(g)) || 0); if (r) SER302.hidden.push({...g, why: r}); else keep.push(g); });
   return keep;
 };

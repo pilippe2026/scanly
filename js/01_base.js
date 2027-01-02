@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '5.05';
+const VERSION = '5.06';
 /* V3.61 : journal des erreurs, gardé sur cet appareil seulement (jamais envoyé ni synchronisé), lu dans Paramètres › Aide et à propos
    (js/112_v361.js). Placé ici pour noter aussi les erreurs du démarrage. Les clés et jetons sont masqués avant d'être écrits. */
 const LOG361 = {KEY: 'scanly_journal361', MAX: 60, list: null, busy: false,
@@ -755,12 +755,12 @@ function olQ69(b) { const au = b.author ? b.author.split(',')[0].trim() : '', pa
   parts.push(cherche500(b)); if (au) parts.push(au); return parts.join(' '); }
 async function olSearch69(b, opt = {}) { const p = new URLSearchParams({q: olQ69(b), lang: 'fr', limit: '10', fields: OLF69});
   return (await SCANLY_SOURCES.request('https://openlibrary.org/search.json?' + p, 'json', opt)).docs || []; }
-const AUDIO505 = /\b(?:audio\w*|audible|lizzie|mp3|cd)\b/i;   // V5.05 : éditeur ou support d'un livre audio
+const AUDIO506 = /\b(?:audio\w*|audible|lizzie|mp3|cd)\b/i;   // V5.06 : éditeur ou support d'un livre audio
 function olPick69(b, docs, used) { let first = null; const v = b.volume;
   for (const d of docs || []) { const au = (d.author_name || []).join(' '), ed = d.editions?.docs?.[0];
     const cands = []; if (ed) cands.push({t: ed.title, st: ed.subtitle, cov: ed.cover_i, isbn: ed.isbn, pub: ed.publisher, ed: true});
     cands.push({t: d.title, st: d.subtitle, cov: d.cover_i, isbn: null, pub: null});
-    for (const c of cands) { if (!c.t || b.format323 !== 'audio' && AUDIO505.test([].concat(c.pub || []).join(' ')) || !titleMatch21(b, c.t, c.st, au) || v && !volOk500(b, c.t, c.st, au)) continue;
+    for (const c of cands) { if (!c.t || b.format323 !== 'audio' && AUDIO506.test([].concat(c.pub || []).join(' ')) || !titleMatch21(b, c.t, c.st, au) || v && !volOk500(b, c.t, c.st, au)) continue;
       let u = c.cov ? `https://covers.openlibrary.org/b/id/${c.cov}-M.jpg` : null; if (u && used && used(u)) u = null;
       const m = {doc: d, ed: !!c.ed, u, isbn: (c.isbn || []).find(i => String(i).length === 13) || (c.isbn || [])[0] || null, publisher: (c.pub || [])[0] || ''};
       if (u) return first && first.isbn && !m.isbn ? {...m, isbn: first.isbn} : m; if (!first) first = m; } }
@@ -873,7 +873,7 @@ async function otherEdition347(b, isbn0, used, opt, tryIsbn) {
   try { const ed = await SCANLY_SOURCES.request(`https://openlibrary.org/isbn/${isbn0}.json`, 'json', opt || {}); if (C) C.ok++;
     const wk = ed && ed.works && ed.works[0] && ed.works[0].key;
     if (wk && /^\/works\/OL\d+W$/.test(wk)) { const r = await SCANLY_SOURCES.request(`https://openlibrary.org${wk}/editions.json?limit=50`, 'json', opt || {});
-      const L = (r && r.entries || []).filter(e => (e.covers || []).some(c => c > 0) && (b.format323 === 'audio' || !AUDIO505.test([e.physical_format, ...(e.publishers || [])].join(' '))) && (!v || volMatch((e.title || '') + ' ' + (e.subtitle || ''), v) || !/\d/.test((e.title || '') + (e.subtitle || ''))));
+      const L = (r && r.entries || []).filter(e => (e.covers || []).some(c => c > 0) && (b.format323 === 'audio' || !AUDIO506.test([e.physical_format, ...(e.publishers || [])].join(' '))) && (!v || volMatch((e.title || '') + ' ' + (e.subtitle || ''), v) || !/\d/.test((e.title || '') + (e.subtitle || ''))));
       const fr = e => (e.languages || []).some(l => /fre|fra/.test(l.key || '')) ? 0 : 1; L.sort((x, y) => fr(x) - fr(y));
       for (const e of L) { const u = `https://covers.openlibrary.org/b/id/${e.covers.find(c => c > 0)}-M.jpg`; if (used(u)) continue;
         const i = (e.isbn_13 || [])[0] || (e.isbn_10 || [])[0] || ''; if (i && String(i).replace(/[^0-9X]/gi, '') === isbn0) continue; return {u, isbn: i || 'oeuvre'}; } }
@@ -893,7 +893,7 @@ async function recheckCover21(b, avoid, force = false) {
   const C = window.CV21 = {ok: 0, err: 0, msgs: new Set(), force, wrongIsbn: null}; let u = null;
   try { u = await coverFor(b, avoid); } finally { window.CV21 = null; }
   b._cv21 = {wrongIsbn: C.wrongIsbn, msgs: [...C.msgs]};
-  /* V5.05 : vérification groupée : une couverture prouvée juste reste, et une nouvelle doit s'afficher avant de prendre la place */
+  /* V5.06 : vérification groupée : une couverture prouvée juste reste, et une nouvelle doit s'afficher avant de prendre la place */
   if (u && !force && ckey(u) !== ckey(b.cover) && hasImg360(b, 'cover') && (!sameCoverOthers308(b).length && await couv476(b, '', '') === 'bon' || !await imgOk80(u))) return 'kept';
   if (u) { if (ckey(u) === ckey(b.cover)) return 'kept'; b.cover = u; delete b.coverUrl75; return 'changed'; }
   if (!C.ok && C.err && !C.wrongIsbn) return 'unchecked';

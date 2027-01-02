@@ -9,10 +9,10 @@
 'use strict';
 /* cycle écrit dans la série, le titre ou le sous-titre ; le premier cycle garde le nom de la série */
 function cycle481(b) {
-  const {k, serie} = lire505(b), {n: c, nom} = cycle505(b); if (!c && nom) return {k: k + ' ' + norm(nom), nom: `${serie} – ${nom}`}; return c > 1 ? {k: k + ' cycle ' + c, nom: `${serie} – Cycle ${c}${nom ? ' · ' + nom : ''}`} : {k, nom: serie};
+  const {k, serie} = lire506(b), {n: c, nom} = cycle506(b); if (!c && nom) return {k: k + ' ' + norm(nom), nom: `${serie} – ${nom}`}; return c > 1 ? {k: k + ' cycle ' + c, nom: `${serie} – Cycle ${c}${nom ? ' · ' + nom : ''}`} : {k, nom: serie};
 }
-/* avant la V5.05, chaque écriture du cycle avait sa clé : le nombre de tomes parus et les corrections déjà saisis suivent la série */
-function reprend505(key, items, vues) {
+/* avant la V5.06, chaque écriture du cycle avait sa clé : le nombre de tomes parus et les corrections déjà saisis suivent la série */
+function reprend506(key, items, vues) {
   if (SMETA[key]) return; for (const b of items) { const k = norm(b.series), {n, nom} = b.cycle ? parse503(b.cycle) : {n: cycle470(b.title), nom: ''}; for (const v of [n > 1 ? k + ' cycle ' + n : nom ? k + ' ' + norm(nom) : k, k]) if (v !== key && SMETA[v] && !vues.has(v)) { SMETA[key] = SMETA[v]; delete SMETA[v]; return; } }
 }
 /* tomes différents possédés : deux tomes 1 de titres différents comptent pour deux */
