@@ -32,7 +32,7 @@ const ISBN319 = {on: () => localStorage.getItem('scanly_isbn319on') !== '0', FAI
 const num319 = v => { if (v == null || v === '') return null; if (typeof v === 'number') return v; const m = /(\d+)/.exec(String(v)); return m ? +m[1] : null; };
 const valid319 = b => SCANLY_SOURCES.validISBN(String(b && b.isbn || '').replace(/[^0-9X]/gi, ''));
 function base319(b) {
-  const t = chiffres500(b.series || b.title).replace(/[,;:.\-–—(]*\s*\b(tome|temps|t\.?|vol\.?|volume|livre|épisode|episode|partie|cycle)\s*(?:\d+|[ivx]+)\b.*$/i, '').replace(/\s+\d+\s*$/, '').trim();
+  const t = chiffres500(lire506(b).serie || b.title).replace(/[,;:.\-–—(]*\s*\b(tome|temps|t\.?|vol\.?|volume|livre|épisode|episode|partie|cycle)\s*(?:\d+|[ivx]+)\b.*$/i, '').replace(/\s+\d+\s*$/, '').trim();
   return t || String(b.title || '').trim();
 }
 function vol319(b) { const v = num319(b.volume); if (v != null) return v; const m = /\b(?:tome|temps|t\.?|vol\.?|volume|livre)\s*(\d+)\b/i.exec(chiffres500(b.title)); return m ? +m[1] : null; }
@@ -51,7 +51,7 @@ function parse319(text) {
     const names = ['700', '701', '702'].flatMap(t => F.filter(f => f.getAttribute('tag') === t).map(f => { const g = c => [...f.getElementsByTagNameNS('*', 'subfield')].filter(s => s.getAttribute('code') === c).map(s => s.textContent.trim()).join(' '); return [g('b'), g('a')].filter(Boolean).join(' '); }));
     const dates = get('210', 'd').concat(get('214', 'd')).join(' '), y = /\b(1[5-9]\d{2}|20\d{2})\b/.exec(dates);
     const id = (r.getAttribute('id') || '') + ' ' + [...r.getElementsByTagNameNS('*', 'controlfield')].map(c => c.textContent).join(' '), ark = /ark:\/12148\/cb\w+/.exec(id);
-    out.push({bd: SCANLY_SOURCES.BD500.test(get('200', 'f').concat(get('200', 'g')).join(' ')), title: get('200', 'a').join(' '), sub: get('200', 'e').join(' '), part: [...get('200', 'h'), ...get('200', 'i')].join(' '), ser, isbns, author: names.join(', '),
+    out.push({audio: SCANLY_SOURCES.sonore(r), bd: SCANLY_SOURCES.BD500.test(get('200', 'f').concat(get('200', 'g')).join(' ')), title: get('200', 'a').join(' '), sub: get('200', 'e').join(' '), part: [...get('200', 'h'), ...get('200', 'i')].join(' '), ser, isbns, author: names.join(', '),
       publisher: get('210', 'c').concat(get('214', 'c'))[0] || '', year: y ? +y[1] : null, ark: ark ? ark[0] : null});
   }
   return out;
@@ -63,7 +63,7 @@ async function sru319(q, n = 20) {
 /* V3.20 : parties du titre propre (sans le nom de la série ni « tome N ») ; [] si le titre n'est que série + tome */
 function own320(b) {
   let t = chiffres500(b.title);
-  const ser = String(b.series || '').trim();
+  const ser = lire506(b).serie;
   if (ser) t = t.replace(new RegExp('^\\s*' + ser.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i'), ' ');
   t = t.replace(/\b(tome|temps|t\.?|vol\.?|volume|livre|épisode|episode|partie|cycle|n°)\s*(?:\d+|[ivx]+)\b/gi, ' ').replace(/^[\s,;:.\-–—#]+|[\s,;:.\-–—#]+$/g, '');
   const parts = t.split(/\s+[—–\/]\s+|\s+-\s+|\s*\/\s*/).map(x => x.trim()).filter(x => norm(x).replace(/\s/g, '').length > 2);
@@ -85,7 +85,7 @@ async function isbn319(b, avecIsbn) {   // V5.03 : avecIsbn = la notice d'un liv
   const own = own320(b);   /* V3.20 : titre propre du tome (« Pour Maria — El Cascador » dans la série XIII) */
   /* V5.03 : « Minuit » + « Hunter » donne 28 notices, dont les 20 premières de C. C. Hunter : avec la série, puis avec le nom complet, il n'en reste que deux */
   const plein = q(b.author.split(/[,;&/]| et /)[0]), demandes = own.length ? [b.series && `bib.title all "${q(own[0] + ' ' + base)}" and bib.author all "${q(au)}"`, norm(plein) !== au && `bib.title all "${q(own[0])}" and bib.author all "${plein}"`, `bib.title all "${q(own[0])}" and bib.author all "${q(au)}"`] : [!b.series && norm(plein) !== au && `bib.title all "${q(base)}" and bib.author all "${plein}"`, `bib.title all "${q(base + ' ' + cyc503(b).nom)}" and bib.author all "${q(au)}"`];
-  try { for (const d of demandes.filter(Boolean)) { L = (await sru319(d, own.length || !b.series ? 20 : 50)).filter(r => !homonyme503(b, r.author)); if (L.some(r => r.isbns.length && (!own.length || titleOk320(r, own)))) break; } } catch (e) { ISBN319.last = {err: String(e.message || e)}; return null; }
+  try { for (const d of demandes.filter(Boolean)) { L = (await sru319(d, own.length || !b.series ? 20 : 50)).filter(r => !homonyme503(b, r.author) && !sonore506(b, r)); if (L.some(r => r.isbns.length && (!own.length || titleOk320(r, own)))) break; } } catch (e) { ISBN319.last = {err: String(e.message || e)}; return null; }
   const nb = norm(base), auOk = r => norm(r.author).includes(au);
   L = L.filter(r => r.isbns.length && auOk(r));
   let hit = null;

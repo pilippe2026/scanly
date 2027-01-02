@@ -31,8 +31,12 @@ META_FIELDS.subtitle = 'sous-titre';
 /* ---------- 1. Couverture directement par l'ISBN ---------- */
 function isbn10of80(i) { i = cleanIsbn(i); if (i.length === 10) return i; if (!/^978\d{10}$/.test(i)) return null;
   const c = i.slice(3, 12); let s = 0; for (let k = 0; k < 9; k++) s += (10 - k) * +c[k]; const d = (11 - s % 11) % 11; return c + (d === 10 ? 'X' : String(d)); }
-function imgOk80(url, ms = 7000) {
-  if (!srcOk379(url)) return Promise.resolve(false);
+async function imgOk80(url, ms = 7000) {
+  if (!srcOk379(url)) return false; const v = await essai80(url, ms);
+  return v || !refus506(url) ? v : essai80(url, ms);   // V5.06 : la BnF vient de refuser des demandes : ce n'est pas la preuve que l'image n'existe pas
+}
+async function essai80(url, ms) {
+  await SCANLY_SOURCES.place(url || '');
   return new Promise(res => { if (!url || !/^https:\/\//.test(url)) return res(false);
     const im = new Image(); let done = false; const end = v => { if (!done) { done = true; clearTimeout(t); im.onload = im.onerror = null; res(v); } };
     const t = setTimeout(() => end(false), ms);
