@@ -57,10 +57,11 @@ function apprendre489(s, o) {
   const m = {...(SMETA[s.key] || {})}, t = total489(s, o), avant = m.ia || (m.m378 ? 0 : m.total || (s.own.size ? s.max : 0));
   m.nat = ['collection', 'ouvrage'].includes(o.nature) ? o.nature : 'serie';
   if (o.hs && o.hs.length) m.hs = o.hs; else delete m.hs;
-  if (t) { m.ia = t; m.dernier = o.dernier; if (!m.m378) m.total = t; } else if (!m.m378 && !m.dernier) delete m.total;   // ancien nombre jamais vérifié
+  const e = parseInt(o.total) || 0; delete m.est;
+  if (t) { m.ia = t; m.dernier = o.dernier; if (!m.m378 && !m.bnf) m.total = t; } else if (!m.m378 && !m.bnf) { if (!m.dernier) delete m.total; if (!m.total && e > 0 && e <= 200 && e >= Math.max(0, ...s.own)) m.est = e; }   // V5.10 : la BnF passe avant ; un nombre non vérifié est dit, jamais compté
   if (o.statut) m.status = o.statut;
   SMETA[s.key] = m; if (nature489(s)) { seenRelease27(s.key); return null; }
-  return t && avant && t > avant && t - avant <= 5 ? {de: avant, a: t} : null;
+  return !m.bnf && t && avant && t > avant && t - avant <= 5 ? {de: avant, a: t} : null;
 }
 function garder489(key, patch) {
   const m = {...(SMETA[key] || {}), ...patch}; for (const k of Object.keys(m)) if (m[k] == null || Array.isArray(m[k]) && !m[k].length) delete m[k];
