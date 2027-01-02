@@ -48,7 +48,7 @@ async function fil459(r, req, fin) {
   return d.error ? {coupe: true, err: 'Service IA momentanément indisponible.'} : d;
 }
 /* titres de la lecture d'ensemble, au fur et à mesure */
-const vus459 = L => { LU451.ici = L.map(o => ({t: o.titre ? titre451(o.titre, o.tome) : '', sur: false})); peint451(); };
+const vus459 = L => { range505(true); LU451.ici = L.map(o => ({t: o.titre ? titre451(o.titre, o.tome) : '', sur: false})); peint451(); };
 /* titres d'un lot de tranches, au fur et à mesure (rangés pour de bon quand le lot est complet) */
 const lecteur459 = (ch, S) => L => { L.forEach(o => { const s = ch[(+o.k || 0) - 1]; if (s && o.titre && o.livre !== false) s.vu459 = titre451(o.titre, o.tome); }); lus451(S); };
 /* lot dont la lecture d'ensemble connaît déjà les titres : inutile d'attendre au-delà de « limite » */

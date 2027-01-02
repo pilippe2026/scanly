@@ -42,7 +42,10 @@ Règles :
 - Une tranche que tu ne peux pas lire DOIT quand même figurer dans la liste, avec sa boite et sans titre. N'invente jamais de titre.`;
 
 /* ---------- Titres affichés pendant la lecture ---------- */
-const LU451 = {avant: [], ici: []};
+const LU451 = {avant: [], ici: [], suivi: false};
+/* V5.08 : les titres suivis en direct sont ceux de CETTE photo ; ils étaient rangés avec ceux de la photo d'avant, puis comptés une seconde fois.
+   Une photo n'est rangée dans « avant » qu'au premier titre de la suivante. */
+const range505 = suivi => { if (!LU451.suivi) LU451.avant.push(...LU451.ici.filter(x => x.t)); LU451.suivi = suivi; };
 function zone451() { const m = $('#sMsg'); if (!m) return null; let z = $('#sLive'); if (!z) { z = document.createElement('div'); z.id = 'sLive'; const p = m.closest('.btns') || m; p.after(z); } return z; }
 function peint451() {
   const L = [...LU451.avant, ...LU451.ici], z = L.length ? zone451() : $('#sLive'); if (!z) return; if (!L.length) { z.remove(); return; }
@@ -51,10 +54,10 @@ function peint451() {
   if (neuf) z.scrollIntoView({block: 'nearest', behavior: 'smooth'});   // liste visible sans avoir à défiler
 }
 const titre451 = (t, v) => t ? t + (v && !String(t).includes(String(v)) ? ' · T' + v : '') : '';
-function debut451() { IA.trace.length = 0; lent459(false); LU451.avant = []; LU451.ici = []; peint451(); }
-function fin451() { lent459(false); LU451.avant = []; LU451.ici = []; peint451(); }
+function debut451() { IA.trace.length = 0; lent459(false); LU451.avant = []; LU451.ici = []; LU451.suivi = false; peint451(); }
+function fin451() { lent459(false); LU451.avant = []; LU451.ici = []; LU451.suivi = false; peint451(); }
 /* après la lecture d'ensemble : titres provisoires */
-function vus451(G) { LU451.avant.push(...LU451.ici.filter(x => x.t)); const mh = G.length ? median24(G.map(d => d.y1 - d.y0)) : 1;
+function vus451(G) { range505(false); const mh = G.length ? median24(G.map(d => d.y1 - d.y0)) : 1;
   LU451.ici = [...G].sort((a, b) => Math.abs(a.y0 + a.y1 - b.y0 - b.y1) > mh ? a.y0 - b.y0 : a.x0 - b.x0).map(d => ({t: titre451(d.t, d.v), sur: false})); peint451(); }
 /* après chaque lot de tranches : titres vérifiés de près */
 function lus451(S) { LU451.ici = S.filter(s => !s.notBook && !s.cont).map(s => ({t: titre451(s.t || s.vu459 || (s.g && s.g.t), s.t ? s.v : s.vu459 ? null : s.g && s.g.v), sur: !!(s.t || s.vu459)})); peint451(); }

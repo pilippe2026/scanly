@@ -31,6 +31,14 @@ function joint452(M, L) {   // L : morceaux voisins, de gauche à droite → un 
   if (lu && lu !== f) Object.assign(f, {t: lu.t, a: lu.a, se: lu.se, cy: lu.cy, v: lu.v, e: lu.e, ty: lu.ty, c: lu.c});
   L.slice(1).forEach(s => M.splice(M.indexOf(s), 1));
 }
+/* V5.08 : deux tomes voisins de la même série, lus avec le même titre et pris par l'IA pour un seul livre (cadre de la largeur de deux livres).
+   Chaque morceau a été lu pour lui-même, avec son titre, et a la largeur des livres d'à côté : ce sont des livres distincts, jamais recollés. */
+const mediane505 = (R, L) => { const i = R.indexOf(L[0]), A = R.map((o, k) => [Math.abs(k - i), o]).filter(([, o]) => !L.includes(o)).sort((p, q) => p[0] - q[0]).slice(0, 6).map(([, o]) => o.w); return A.length > 1 ? median24(A) : 0; };
+function distincts505(R, L) { const m = mediane505(R, L), w = L.map(o => o.w); return m > 0 && L.every(o => o.s.vu452 && o.s.t && !o.s.cont) && Math.min(...w) >= m * .4 && Math.max(...w) <= m * 1.6 && w.reduce((a, b) => a + b, 0) > m * 1.45; }
+/* la coupure entre deux tomes pris pour un seul est parfois tombée à côté (dessin de la tranche) : remise au milieu, le dernier contrôle la pose sur le vrai bord */
+function milieu505(L) { if (L.length !== 2) return; const [a, b] = L; if (Math.min(a.w, b.w) > Math.max(a.w, b.w) * .7) return;
+  for (const [k, n] of [[0, 1], [3, 2]]) { const l = a.s.Q[k], r = b.s.Q[n], x = (l[0] + r[0]) / 2, y = (l[1] + r[1]) / 2; for (const c of ['Q', 'Qr']) { a.s[c] = a.s[c].map((p, i) => i === n ? [x, c === 'Q' ? y : p[1]] : p); b.s[c] = b.s[c].map((p, i) => i === k ? [x, c === 'Q' ? y : p[1]] : p); } }
+  a.s.wImg = b.s.wImg = (a.w + b.w) / 2; a.s.merged = b.s.merged = true; }
 const cle452 = s => s.t ? norm(s.t) + '|' + (parseInt(s.v) || '') : '';
 function tri452(M, bands, W, ko) {
   const n0 = M.length;
@@ -39,14 +47,14 @@ function tri452(M, bands, W, ko) {
     const rang = () => M.filter(s => s.row === r + 1).map(s => ({s, ...larg452(s)})).sort((a, b) => a.c - b.c);
     // a. plusieurs cadres dans un seul livre vu par l'IA, sans deux titres différents : un seul livre
     for (const g of G) { if (g.w > gw * 2.2) continue;
-      const L = rang().filter(o => o.c > g.l && o.c < g.r && Math.min(o.r, g.r) - Math.max(o.l, g.l) >= o.w * .6); if (L.length < 2 || !L.some(o => o.s.vu452)) continue;
-      if (new Set(L.map(o => cle452(o.s)).filter(Boolean)).size < 2) joint452(M, L.map(o => o.s)); }
+      const R = rang(), L = R.filter(o => o.c > g.l && o.c < g.r && Math.min(o.r, g.r) - Math.max(o.l, g.l) >= o.w * .6); if (L.length < 2 || !L.some(o => o.s.vu452)) continue;
+      if (new Set(L.map(o => cle452(o.s)).filter(Boolean)).size < 2) { if (distincts505(R, L)) milieu505(L); else joint452(M, L.map(o => o.s)); } }
     // b. voisins de même titre et même tome, ou morceau signalé par la lecture (« suite »), dans la largeur d'un seul livre
     const lim = gw ? gw * 1.5 : bh * .3;
     for (let i = 1, L = rang(); i < L.length; i++) { const p = L[i - 1], q = L[i], w = q.r - p.l;
       if (w > lim || q.l - p.r > Math.min(p.w, q.w) * .35 || G.filter(g => g.c > p.l && g.c < q.r).length > 1) continue;
       const meme = p.s.t && cle452(p.s) === cle452(q.s) && G.length, suite = q.s.cont && (!q.s.t || !p.s.t || cle452(p.s) === cle452(q.s));
-      if (meme || suite) { joint452(M, [p.s, q.s]); L = rang(); i--; } }
+      if ((meme && !distincts505(L, [p, q])) || suite) { joint452(M, [p.s, q.s]); L = rang(); i--; } }
     // c. ni titre lu, ni livre vu par l'IA à cet endroit : morceau de meuble, fond, couverture vue de biais
     //    (tranche jamais lue, faute de réponse : gardée si elle est entre deux livres vus par l'IA)
     const g0 = Math.min(...G.map(g => g.l)), g1 = Math.max(...G.map(g => g.r));
@@ -94,8 +102,17 @@ function cale452(px, w, h, Qs) {
       for (let u = Math.round(f.w * .14); u <= f.w * .4; u++) for (const d of [-1, -.5, 0, .5, 1]) { const t = tn + d * .01745, v = cote(f[s] + dir * u, f.ym, t, ya, yb); if (!b || v > b.v) b = {v, u, t}; }
       if (!b || b.v < (joint ? 70 : 60) || b.v < cur * (joint ? P.jr : 1.6)) continue; const x = f[s] + dir * b.u, O = s === 'l' ? pal(f, f.l + 1, x - 1, b.t) : pal(f, x + 1, f.r - 1, b.t), I = s === 'l' ? pal(f, x + 2, f.r - 2, b.t) : pal(f, f.l + 2, x - 2, b.t); let k = 0; for (let i = 0; i < 512; i++) k += Math.min(O[i], I[i]);
       if (k < (joint ? P.pj : P.pal)) { f[s] = x; f['t' + s] = b.t; f.w = f.r - f.l; } } };
+  /* V5.08 : les livres voisins sont posés sur la même planche. Un bas ne descend pas bien plus loin qu'eux si une ligne marque déjà la fin du
+     livre à leur hauteur et si ses deux côtés ne continuent pas nettement : c'est un objet de la même couleur posé devant, ou son reflet. */
+  const B0 = F.map(f => ({f, x: (f.l + f.r) / 2, b: f.bot, h: f.bot - f.top}));
+  const planche505 = f => { const me = B0.find(o => o.f === f), L = B0.filter(o => o !== me && Math.abs(o.b - me.b) < me.h * .5).sort((p, q) => Math.abs(p.x - me.x) - Math.abs(q.x - me.x)).slice(0, 4).map(o => o.b).sort((p, q) => p - q); return L.length > 1 ? L[L.length >> 1] : null; };
+  /* V5.08 : l'intervalle entre deux livres est-il un creux sombre (plus sombre que les deux dos, ligne après ligne) ? */
+  const lum = i => px[i] * .3 + px[i + 1] * .59 + px[i + 2] * .11, creux505 = (A, B, ar, bl, ya, yb) => { let k = 0, n = 0, t = 0; const H1 = yb - ya;
+    for (let y = Math.round(ya + H1 * .05); y < yb - H1 * .05; y += 2) { t++; const m = (a, b) => { let v = 0, c = 0; for (let x = Math.round(a); x <= b; x++) { v += lum((y * w + CLz452(x, w)) * 4); c++; } return c ? v / c : 0; }, a = ar(y), b = bl(y), g = (b - a) * .2;
+      const u = Math.min(m(a - A.w * .12, a - 3), m(b + 3, b + B.w * .12)); if (u < 22) continue; n++; if (m(a + g, b - g) < u * .72) k++; }
+    return n > t * .3 && k / n > .6; };
   for (const f of F) {
-    const H0 = f.bot - f.top; lr(f, f.bot - H0 * .5, f.bot - H0 * .05); bande(f, .5);
+    f.bot0 = f.bot; const H0 = f.bot - f.top; lr(f, f.bot - H0 * .5, f.bot - H0 * .05); bande(f, .5);
     // haut et bas : au-dessous (au-dessus), la couleur du livre ou ses deux bords ; au-delà, ni l'une ni les autres
     const X = y => [f.l + (y - f.ym) * f.tl, f.r + (y - f.ym) * f.tr], HB = new Float64Array(512); let nb = 0;
     for (let y = Math.round(f.bot - H0 * .5); y < f.bot - H0 * .05; y += 2) { const [a, b] = X(y), m = (b - a) * .08; for (let x = Math.round(a + m); x < b - m; x += 1) { HB[bin((y * w + CLz452(x, w)) * 4)]++; nb++; } }
@@ -111,12 +128,13 @@ function cale452(px, w, h, Qs) {
         if (i1 - i0 > 4) { const q = plus ? Math.min(mean(PC, i0, i1), 9) : mean(PC, i0, i1); if (plus ? q < .55 || mean(PS, i0, i1) < .4 : q > .5) continue; }
         const v = J(y, s) - .25 * Math.abs(y - cur) / H0; if (!k || v > k.v) k = {v, y}; if (Math.abs(y - cur) <= 4) c = Math.max(c, J(y, s)); } return k && k.v > c + ((k.y < cur) === (s > 0) ? .12 : c < .7 ? .35 : 9) ? k.y : cur; };
     let ici = -9; for (let y = Math.max(y0 + 4, Math.round(f.top) - 4); y <= f.top + 4; y++) ici = Math.max(ici, J(y, 1));
-    f.top = pick(f.top, f.top - H0 * (ici < .4 ? .5 : .15), f.bot - H0 * .35, 1); f.bot = pick(f.bot, f.bot - H0 * .2, f.bot + H0 * .33, -1);
+    f.top = pick(f.top, f.top - H0 * (ici < .4 ? .5 : .15), f.bot - H0 * .35, 1); const bas = pick(f.bot, f.bot - H0 * .2, f.bot + H0 * .33, -1); const pl = planche505(f); f.bot = bas;
+    if (pl != null && bas - pl > H0 * .06 && pl > f.bot0 - H0 * .03) { const n0 = Math.round(pl) - y0; let y = null, v = .2; for (let k = Math.round(-H0 * .03); k <= H0 * .03; k++) if ((E[n0 + k] || 0) > v) { v = E[n0 + k]; y = y0 + n0 + k; } if (y != null && mean(PS, n0 + 3, Math.round(bas) - y0 - 3) < .7) f.bot = y; }
   }
   for (const f of F) bande(f, .06);
   // petit intervalle entre deux voisins, de la couleur de l'un d'eux (cadre arrêté sur un filet doré) : rendu à ce livre
   { const O = [...F].sort((p, q) => p.l + p.r - q.l - q.r); for (let i = 1; i < O.length; i++) { const A = O[i - 1], B = O[i], ya = Math.max(A.top, B.top), yb = Math.min(A.bot, B.bot), H1 = yb - ya, m = Math.min(A.w, B.w); if (m < 30 || H1 < .6 * Math.max(A.bot - A.top, B.bot - B.top)) continue;
-    const ar = y => A.r + (y - A.ym) * A.tr, bl = y => B.l + (y - B.ym) * B.tl, g = bl((ya + yb) / 2) - ar((ya + yb) / 2); if (g < m * .06 || g > m * .55) continue; const n = Math.max(3, Math.round(g)), a = pal2(A), b = pal2(B), dA = [], dB = [];
+    const ar = y => A.r + (y - A.ym) * A.tr, bl = y => B.l + (y - B.ym) * B.tl, g = bl((ya + yb) / 2) - ar((ya + yb) / 2); if (g < m * .06 || g > m * .55 || creux505(A, B, ar, bl, ya, yb)) continue; const n = Math.max(3, Math.round(g)), a = pal2(A), b = pal2(B), dA = [], dB = [];
     for (let u = 0; u < n; u++) { let p = 0, q = 0, k = 0; for (let y = Math.round(ya + H1 * .05); y < yb - H1 * .05; y += 2) { const j = bin((y * w + CLz452(Math.round(ar(y) + (bl(y) - ar(y)) * (u + .5) / n), w)) * 4); p += Math.min(1, a[j] / .025); q += Math.min(1, b[j] / .025); k++; } dA.push(p / k); dB.push(q / k); }
     let best = null, sum = dB.reduce((p, q) => p + q, 0); for (let z = 0; z <= n; z++) { if (!best || sum > best.v) best = {v: sum, z}; if (z < n) sum += dA[z] - dB[z]; }
     if (best.v / n < P.fil) continue; const f = Math.abs(dA.reduce((p, q) => p + q, 0) - dB.reduce((p, q) => p + q, 0)) < n * .1 ? .5 : best.z / n, X = y => ar(y) + (bl(y) - ar(y)) * f, t = (X(yb) - X(ya)) / H1, x = X(ya);
