@@ -140,7 +140,7 @@ async function cherche506(id0, L, tout) {
   const m = (R.att ? t506('{0} livre(s) rattaché(s) à la série.', R.att) + ' ' : '') + (tout ? t506('{0} couverture(s) trouvée(s) ou remplacée(s), {1} ISBN d’un autre livre retiré(s), {2} couverture(s) d’un autre livre enlevée(s).', R.cov, R.isbn, R.ote) : t506('{0} couverture(s) trouvée(s).', R.cov))
     + (reste ? ' ' + t506('{0} livre(s) encore sans couverture : touchez-les pour la photographier ou en choisir une.', reste) : '') + (R.err ? ' ' + t506('Réseau : certains livres n’ont pas pu être vérifiés.') : '') + (arret ? ' ' + T28(arret) : '');
   if ($('#msg470')) dit506(m); else if (tout || R.cov || R.att) toast(m, 8000);
-  if (!R.err) verifie510({age: 36e5, racine: racine506(books.find(x => x.id === id0) || {})}).catch(() => {});   // V5.10 : les cycles sont nommés, leur nombre de tomes peut être vérifié
+  if (!R.err) verifie511({age: 36e5, racine: racine506(books.find(x => x.id === id0) || {})}).catch(() => {});   // V5.11 : les cycles sont nommés, leur nombre de tomes peut être vérifié
   return R;
 }
 const cycles506 = id => serie505DuLivre(id).map(b => cycle481(b).nom).join('|');

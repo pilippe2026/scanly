@@ -1,4 +1,4 @@
-LibraID V5.10 – Tomes possédés sur tomes parus
+LibraID V5.11 – Tomes possédés sur tomes parus
 
 - Onglet Séries : « 9/12 » est de retour (vos tomes sur les tomes parus). Il avait disparu quand l'IA ne savait pas nommer le dernier tome : le nombre était alors effacé.
 - Le nombre de tomes parus est maintenant vérifié à la BnF, série par série et cycle par cycle, sans IA. La vérification se fait toute seule en arrière-plan, puis une fois par mois.

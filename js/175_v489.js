@@ -58,7 +58,7 @@ function apprendre489(s, o) {
   m.nat = ['collection', 'ouvrage'].includes(o.nature) ? o.nature : 'serie';
   if (o.hs && o.hs.length) m.hs = o.hs; else delete m.hs;
   const e = parseInt(o.total) || 0; delete m.est;
-  if (t) { m.ia = t; m.dernier = o.dernier; if (!m.m378 && !m.bnf) m.total = t; } else if (!m.m378 && !m.bnf) { if (!m.dernier) delete m.total; if (!m.total && e > 0 && e <= 200 && e >= Math.max(0, ...s.own)) m.est = e; }   // V5.10 : la BnF passe avant ; un nombre non vérifié est dit, jamais compté
+  if (t) { m.ia = t; m.dernier = o.dernier; if (!m.m378 && !m.bnf) m.total = t; } else if (!m.m378 && !m.bnf) { if (!m.dernier) delete m.total; if (!m.total && e > 0 && e <= 200 && e >= Math.max(0, ...s.own)) m.est = e; }   // V5.11 : la BnF passe avant ; un nombre non vérifié est dit, jamais compté
   if (o.statut) m.status = o.statut;
   SMETA[s.key] = m; if (nature489(s)) { seenRelease27(s.key); return null; }
   return !m.bnf && t && avant && t > avant && t - avant <= 5 ? {de: avant, a: t} : null;
