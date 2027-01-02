@@ -97,46 +97,8 @@ function legende470(i, src) {
 /* ---------- Séries : tous les tomes, et « Vérifier cette série » ---------- */
 const tuiles470 = L => L.filter((b, i) => !L.slice(0, i).some(o => !autre470(o, b)));
 const livres470 = key => books.filter(b => b.series && !b.wish && cycle481(b).k === key).sort((a, b) => (a.volume || 999) - (b.volume || 999) || String(a.title).localeCompare(b.title, 'fr'));
-const RP470 = {busy: false};
-function verifier470(key) {
-  const L = livres470(key); if (!L.length) return;
-  const im = (u, alt) => u ? `<img src="${esc(u)}" alt="${esc(alt)}" loading="lazy" referrerpolicy="no-referrer">` : `<i aria-hidden="true">?</i>`;
-  openModal(`<div class="dhead"><h3>${esc(t470('Vérifier cette série'))} · <span data-no-i18n>${esc(L[0].series)}</span></h3><button class="x" data-close>×</button></div><div class="mbody" id="ver470">
-    <p class="hint">${esc(t470('À gauche la tranche photographiée, à droite la couverture trouvée. Un livre ne correspond pas ? Touchez-le pour corriger sa fiche.'))}</p>
-    <div class="btns"><button type="button" class="btn p" id="rep470">${esc(t470('Rechercher les bonnes couvertures'))}</button>${cfg.key && L.some(b => hasImg360(b, 'spineImg')) ? `<button type="button" class="btn s" id="rel470">${esc(t470('Relire les tranches avec l’IA'))}</button>` : ''}</div>
-    <p id="msg470" class="hint" role="status" aria-live="polite"></p>
-    <div class="l470">${L.map(b => `<button type="button" class="b470" data-b470="${esc(b.id)}"><span class="i470">${im(spineURL(b), t470('Tranche'))}${im(b.cover, t470('Couverture'))}</span><span class="x470"><b data-no-i18n>${b.volume ? 'T' + esc(String(b.volume)) + ' · ' : ''}${esc(dispTitle(b))}</b><small data-no-i18n>${b.isbn ? 'ISBN ' + esc(b.isbn) : ''}</small></span></button>`).join('')}</div></div>`);
-  $('#ver470').addEventListener('click', async e => {
-    const b = e.target.closest('[data-b470]'); if (b) { if (RP470.busy) return; closeModal(); openBook(b.dataset.b470); return; }
-    if (e.target.closest('#rel470') && !RP470.busy) return rereadUncertain18(L.filter(b => hasImg360(b, 'spineImg')));
-    if (e.target.closest('#rep470')) await repare470(key); });
-}
-/* sans IA : l'ISBN d'un autre tome est retiré avec ce qu'il avait apporté, puis la fiche et la couverture sont cherchées de nouveau */
-async function repare470(key) {
-  if (RP470.busy) return; const L = livres470(key).filter(b => b.title && !b.unknown); if (!L.length) return;
-  RP470.busy = true; const dit = m => { const z = $('#msg470'); if (z) z.textContent = m; }, bt = $('#rep470'); if (bt) bt.disabled = true;
-  const R = {isbn: 0, cov: 0, sans: 0, err: 0};
-  try {
-    if (!await safetyPoint18('Avant vérification d’une série')) return;
-    /* d'abord les ISBN d'un autre tome, pour TOUTE la série : un livre mal rempli retient souvent la couverture d'un voisin */
-    const pris = new Set(), auto = b => !b.coverManual && !b.coverPick87, cle = b => hasImg360(b, 'cover') ? ckey(imgKey360(b, 'cover')) : '', partage = new Set(L.filter(b => cle(b) && L.some(x => x !== b && frere470(x, b) && cle(x) === cle(b))));
-    let n = 0; const pas = () => dit(`${Math.floor(++n / 2)} / ${L.length}`); dit(`0 / ${L.length}`);
-    await pool(L, 3, async b => { try {
-      const i = String(b.isbn || '').replace(/[^0-9X]/gi, ''), nom = autorite476(b) === 'titre' && SCANLY_SOURCES.validISBN(i) ? await nom470.isbn(i) : null;
-      if (nom && contredit470(b, nom.t + (nom.v && !tomes470(nom.t).length ? ' tome ' + nom.v : ''), '')) {
-        nettoie476(b); pris.add(b); R.isbn++; }
-    } catch (e) { R.err++; console.warn('LibraID V4.70', e); } pas(); });
-    /* puis la couverture de chaque titre (la notice doit porter CE titre) */
-    await pool(L, 2, async b => { try {
-      let fait = pris.has(b); if (fait) { await enrich(b); if (auto(b) && b.cover) R.cov++; }
-      if (auto(b)) { const c0 = cle(b), u = await coverFor(b, null);
-        if (u && ckey(u) !== c0) { b.cover = u; delete b.coverUrl75; R.cov++; fait = true; } else if (!u && partage.has(b) && !pris.has(b) && await couv476(b, '', '') !== 'bon') { b.cover = null; delete b.coverUrl75; R.sans++; fait = true; } }   // pas trouvée : une couverture qui n'est pas celle d'un autre tome reste en place
-      if (fait && books.includes(b)) await DB.put('books', b);
-    } catch (e) { R.err++; console.warn('LibraID V4.70', e); } pas(); });
-  } finally { RP470.busy = false; }
-  renderAll(); if ($('#ver470')) verifier470(key);
-  dit(t470('{0} couverture(s) remplacée(s), {1} ISBN d’un autre tome retiré(s), {2} couverture(s) en double enlevée(s).').replace('{0}', R.cov).replace('{1}', R.isbn).replace('{2}', R.sans) + (R.err ? ' ' + t470('Réseau : certains livres n’ont pas pu être vérifiés.') : ''));
-}
+const RP470 = {busy: false, tout: false, cours: new Set(), msg: ''};
+/* V5.06 : verifier470 et repare470 : js/189_v506.js (même recherche que la fiche) */
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-ver470]'); if (b) verifier470(b.dataset.ver470); });
 
 { const s = document.createElement('style'); s.id = 'css470'; s.textContent = `
@@ -153,6 +115,6 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 if (typeof sujet51 === 'function') sujet51('add', {k470: true, v: ['4.70'], t: 'Séries à plusieurs cycles : le bon tome', s: 'Titre, numéro et couverture vérifiés ensemble',
   kw: 'tome melange numero titre couverture serie cycle guerre des clans mauvais isbn verifier reparer', steps: [
     {x: 'Quand une série a plusieurs cycles, chacun a son tome 1. LibraID compare donc le titre propre du tome, pas seulement son numéro, avant d’accepter une fiche ou une couverture.'},
-    {x: 'Une série déjà mélangée ? Onglet Séries, « Vérifier cette série » : la tranche et la couverture de chaque livre sont côte à côte. « Rechercher les bonnes couvertures » corrige sans IA ; « Relire les tranches avec l’IA » vous propose les titres et les numéros relus.', prep: () => view51('series'), sel: ['#v-series .ver470', '#v-series']},
+    {x: 'Une série déjà mélangée ? Onglet Séries, « Vérifier cette série » : la tranche et la couverture de chaque livre sont côte à côte. « Vérifier toutes les couvertures » corrige sans IA ; « Relire les tranches avec l’IA » vous propose les titres et les numéros relus.', prep: () => view51('series'), sel: ['#v-series .ver470', '#v-series']},
     {x: '« Couverture incorrecte ? » : chaque proposition porte maintenant son titre, son éditeur et sa source.'}]});
 if (typeof visite41 === 'function') visite41(S => { const v = S.find(s => s && s.s365); if (v && !v.s470) { v.s470 = true; v.x = 'Photographiez une étagère entière : les livres debout, couchés ou en pile sont reconnus, et les titres s’affichent au fur et à mesure. La fiche, la couverture et le dos se cherchent ensuite en arrière-plan : vous pouvez enregistrer sans attendre. Une série mélangée peut être vérifiée dans l’onglet Séries.'; } return S; });

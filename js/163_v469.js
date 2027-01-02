@@ -72,7 +72,7 @@ const isbn467 = b => { const i = SCANLY_SOURCES.isbn13(b.isbn); return i.length 
 function todo467() { const f = lire461(PRIX467.FAIL, {}), now = Date.now(); return pasAutre461(books).filter(b => !b.lib338 && !b.format323 && rank80(b) < 2 && isbn467(b) && !(now - f[b.id] < PRIX467.RETRY)); }
 async function demande467(L) {   // sans le cache des recherches : ces réponses sont trop lourdes pour lui
   const q = L.map(isbn467).flatMap(i => SCANLY_SOURCES.formes(i)).join(' '), c = new AbortController(), t = setTimeout(() => c.abort(), 25000);
-  try { const r = await fetch('https://catalogue.bnf.fr/api/SRU?' + new URLSearchParams({version: '1.2', operation: 'searchRetrieve', query: `bib.isbn any "${q}"`, recordSchema: 'unimarcXchange', maximumRecords: '100'}), {signal: c.signal});
+  try { await SCANLY_SOURCES.place('https://catalogue.bnf.fr/'); const r = await fetch('https://catalogue.bnf.fr/api/SRU?' + new URLSearchParams({version: '1.2', operation: 'searchRetrieve', query: `bib.isbn any "${q}"`, recordSchema: 'unimarcXchange', maximumRecords: '100'}), {signal: c.signal});
     if (!r.ok) throw new Error('HTTP ' + r.status); return lire467(await r.text()); } finally { clearTimeout(t); }
 }
 async function run467() {
