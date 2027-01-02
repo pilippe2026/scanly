@@ -1,4 +1,4 @@
-// V5.07 : sur Mac et PC, glisser SUR le livre agrandi le fait tourner (le navigateur emportait l'image de couverture,
+// V5.09 : sur Mac et PC, glisser SUR le livre agrandi le fait tourner (le navigateur emportait l'image de couverture,
 // et la fenêtre « Scanner des tranches » s'ouvrait avec elle). Une image de LibraID n'est jamais prise pour une photo à importer.
 const {start,check,failures}=require('./harness');const APP=process.argv[2];
 (async()=>{
@@ -39,5 +39,5 @@ const {start,check,failures}=require('./harness');const APP=process.argv[2];
  const f=await page.evaluate(async()=>{const v=document.createElement('canvas');v.width=v.height=40;const b=await new Promise(r=>v.toBlob(r,'image/jpeg')),d=new DataTransfer();d.items.add(new File([b],'photo.jpg',{type:'image/jpeg'}));
   const ev=t=>document.body.dispatchEvent(new DragEvent(t,{bubbles:true,cancelable:true,dataTransfer:d}));ev('dragenter');const voile=$('#dropall').classList.contains('on');ev('drop');await new Promise(r=>setTimeout(r,900));return {voile,modal:$('#modal').classList.contains('on'),n:shots.length};});
  check(f.voile&&f.modal&&f.n===1,'photo déposée depuis l’ordinateur : toujours importée',JSON.stringify(f));
- check(await page.evaluate(()=>helpCoverage61().every(x=>x.ok)&&+VERSION>=5.07),'version et aide');check(!T.errors.length,'aucune erreur JavaScript',T.errors.join(' | '));
+ check(await page.evaluate(()=>helpCoverage61().every(x=>x.ok)&&+VERSION>=5.09),'version et aide');check(!T.errors.length,'aucune erreur JavaScript',T.errors.join(' | '));
  await T.close();console.log(failures()?`✘ ${failures()} échec(s)`:'✔ tout est bon');process.exit(failures()?1:0);})();
