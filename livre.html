@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<!-- V5.01 : page ouverte par le QR code d'une étiquette LibraID. Tout le contenu est dans l'adresse, après « # » (js/livre.js) : rien n'est envoyé ni enregistré. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B1F44">
+<title>LibraID – Carte d’identité d’un livre</title>
+<link rel="icon" href="assets/icon-64.png">
+<style>
+@font-face{font-family:Outfit;src:url(assets/fonts/outfit-600.woff2) format("woff2");font-weight:600;font-display:swap}
+*{box-sizing:border-box}body{margin:0;background:#0B1F44;color:#eef2f8;font:1rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:480px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+.marque{display:flex;align-items:center;gap:10px;font:600 1.375rem Outfit,sans-serif;margin-bottom:16px}.marque img{width:34px;height:34px}
+article{background:#f8f3e7;color:#13213f;border:2px solid #c9a24b;border-radius:16px;padding:18px}
+article header{border-bottom:2px solid #c9a24b;padding-bottom:6px;margin-bottom:16px;color:#7a5720;font-size:.875rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.haut{display:flex;gap:16px;align-items:flex-start}.haut>div{min-width:0;flex:1}
+.haut>.couv{flex:0 0 96px;min-height:142px;background:linear-gradient(90deg,#0a1a38 0 6px,#1c3464 7px);color:#f0dcb4;border-radius:3px 7px 7px 3px;padding:14px 8px 10px 14px;font:700 .8125rem/1.25 Georgia,serif;overflow:hidden;overflow-wrap:anywhere;box-shadow:0 5px 14px rgba(19,33,63,.35)}
+h1{font:700 1.5rem/1.2 Georgia,serif;margin:0 0 6px;overflow-wrap:anywhere}p{margin:0 0 8px;overflow-wrap:anywhere}.genre{color:#7a5720;font-weight:600}.ne{font:italic 500 1.0625rem Georgia,serif;margin:14px 0 0}
+.isbn{margin:10px 0 0;font-size:.9375rem;color:#3d4a66}
+.mot{margin-top:18px;border-top:1px solid #d9c48f;padding-top:14px}.mot h2{font-size:.875rem;color:#7a5720;margin:0 0 4px}.mot blockquote{margin:0;font:italic 500 1.25rem/1.4 Georgia,serif;overflow-wrap:anywhere}
+.suite{margin-top:26px}.suite h2{font:600 1.375rem/1.25 Outfit,sans-serif;margin:0 0 6px}
+.b{display:flex;flex-direction:column;gap:10px;margin:16px 0}.b a{display:flex;align-items:center;justify-content:center;min-height:48px;padding:10px 16px;border-radius:12px;font-weight:700;text-decoration:none;text-align:center}
+.or{background:linear-gradient(180deg,#e6c796,#d4af7c);color:#0b1f44}.clair{border:1px solid #d4af7c;color:#f0dcb4}a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.petit{font-size:.875rem;color:#c3cde0}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<div class="marque"><img src="assets/symbole_inverse.png" alt=""><span>LibraID</span></div>
+<article id="carte" hidden><header data-t="carte">Carte d’identité</header>
+<div class="haut"><div class="couv" id="couv" aria-hidden="true"></div><div><h1 id="titre"></h1><p id="auteur"></p><p class="genre" id="genre"></p></div></div>
+<p class="ne" id="ne"></p><p class="isbn" id="isbn"></p>
+<div class="mot" id="mot" hidden><h2 data-t="mot">Un mot laissé avec ce livre</h2><blockquote id="texte"></blockquote></div></article>
+<article id="vide" hidden><h1 data-t="vide">Cette étiquette est incomplète</h1><p data-t="vide2">Scannez de nouveau le QR code, bien à plat et en entier.</p></article>
+<noscript><p>Cette page a besoin de JavaScript pour lire l’étiquette.</p></noscript>
+<section class="suite"><h2 data-t="devise">Chaque livre a une identité.</h2><p data-t="invite">Et les vôtres ? LibraID les range dans une bibliothèque en 3D et donne à chacun sa carte. Rien à installer pour commencer.</p>
+<div class="b"><!-- adresses de l’application : à changer ICI le jour de l’App Store ; les étiquettes déjà imprimées suivront --><a class="or" href="./" data-t="creer">Créer ma bibliothèque</a><a class="clair" href="./?exemple" data-t="essai">Essayer avec des livres d’exemple</a></div>
+<p class="petit" data-t="prive">Tout ce que vous lisez ici est dans le QR code : cette page n’enregistre rien.</p></section>
+</main>
+<script src="js/livre.js"></script>
+</body>
+</html>

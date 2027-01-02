@@ -23,7 +23,7 @@ self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.a
  caches.open(ASSETS).then(c=>Promise.all(LATER.map(u=>c.match(u).then(m=>m||c.add(u).catch(()=>{}))))).catch(()=>{})));});
 const fromNet=(req,cache)=>fetch(req,{cache:'no-cache'}).then(r=>{if(r&&r.ok&&r.type==='basic'){const c=r.clone();caches.open(cache).then(x=>x.put(req,c));}return r;});
 self.addEventListener('fetch',e=>{const req=e.request,u=new URL(req.url);if(req.method!=='GET'||u.origin!==location.origin)return;
- if(u.pathname.endsWith('/sw.js')||/^\/(ia|gestion|vente)\//.test(u.pathname))return; /* V4.0 : serveur et page de gestion de l’édition vendue, jamais en cache */
+ if(u.pathname.endsWith('/sw.js')||/^\/(ia|gestion|vente)\//.test(u.pathname)||/\/(livre(\.html)?|js\/livre\.js)$/.test(u.pathname))return; /* V5.01 : page ouverte par le QR code d’un livre, toujours prise sur le site */ /* V4.0 : serveur et page de gestion de l’édition vendue, jamais en cache */
  if(isAsset(u)){e.respondWith(caches.open(ASSETS).then(c=>c.match(req,{ignoreSearch:true})).then(m=>m||fromNet(req,ASSETS)));return;}
  const nav=req.mode==='navigate'; /* page d’accueil gardée sous « ./ » : Cloudflare redirige index.html, et un navigateur refuse d’ouvrir une page redirigée venue du cache */
  e.respondWith(caches.open(CACHE).then(c=>c.match(nav?'./':req,{ignoreSearch:nav})).then(m=>m||fromNet(req,CACHE).catch(()=>caches.match(req).then(c=>c||Response.error()))));});

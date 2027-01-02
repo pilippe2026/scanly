@@ -1,0 +1,6 @@
+LibraID V5.01 – Le QR code du livre
+
+- La carte d'identité d'un livre porte un QR code. Un téléphone qui le scanne ouvre la carte du livre dans son navigateur, sans rien installer, et propose de découvrir LibraID.
+- Toucher le QR code prépare une étiquette de 85 × 54 mm à imprimer ou à enregistrer, à coller dans un livre prêté ou offert. Vous pouvez y joindre un mot pour le prochain lecteur.
+- Tout est dans le QR code : titre, auteur, éditeur, année, ISBN, genre et ce mot. Ni prêt, ni note, ni nom de personne. Rien n'est gardé sur un serveur.
+- Absent en mode enfant et pour les souhaits.
