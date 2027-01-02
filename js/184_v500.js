@@ -46,4 +46,4 @@ function relance500() {
 if (typeof sujet51 === 'function') sujet51('add', {k500: true, v: ['5.00'], t: 'Tomes et couvertures', s: 'Comment LibraID cherche le bon tome',
   kw: 'tome livre cinq numero lettres couverture introuvable serie roman bande dessinee bd isbn', steps: [
     {x: '« Livre cinq » ou « Tome 5 » au début d’un titre n’est plus cherché comme un mot du titre : LibraID cherche le titre du tome et garde votre fiche telle quelle.'},
-    {x: 'Un roman et sa bande dessinée ont parfois le même titre et le même tome. LibraID suit le type de la fiche : vérifiez-le si la couverture est celle de l’autre.'}]});
+    {x: 'Un roman et sa bande dessinée ont parfois le même titre et le même tome. LibraID suit le type de la fiche : vérifiez-le si la couverture est celle de l’autre.', prep: () => fiche51('#eType'), sel: ['#eType', '#dBody']}]});
