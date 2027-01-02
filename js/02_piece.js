@@ -457,7 +457,7 @@ function renderRoom(resetView) {
   });
   if (isAll) for (let i = 0; i < rowsN; i++) { const y = Math.round(TOP + (i + 1) * rowH - UT);
     html += shelf3D(y, 0, Wu, '', e) + rowTag37(i + 1, 10 * e, y, '', tagE); } // V3.64 : étiquette dessinée après la planche (pièce à plat sur iPhone : elle passait derrière)
-  if (!isAll && typeof meuble356 === 'function') html = meuble356(Wu, H, TOP, rowH, rowsN, UT) + html; // V3.56 : niches éclairées (js/111_v356.js)
+  if (!isAll && typeof meuble356 === 'function') { const M = meuble356(Wu, H, TOP, rowH, rowsN, UT); html = `<div class="plan504">${M.fonds}${aplat504(html)}</div>${M.parois}`; } // V3.56 : niches éclairées ; V5.04 : fonds et livres dans un même plan (js/111_v356.js)
   const u = $('#unit'); Object.assign(u.style, {left: T.x * R + Math.max(0, (W - Wu) / 2) + 'px', top: T.y * R + (H0R - H) / 2 + 'px', width: Wu + 'px', height: H + 'px'});
   u.dataset.rowh = rowH; if (typeof unit98 === 'function') unit98(u, html); else u.innerHTML = html; u.classList.toggle('m356', !isAll && typeof meuble356 === 'function'); $('#fx').style.transform = `scale(${R})`;
   const key = curCase + '|' + rt; const reset = resetView || VIEW.key !== key || Math.abs(VIEW.R - R) > .01; VIEW.R = R; VIEW.key = key;

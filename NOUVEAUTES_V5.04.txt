@@ -1,0 +1,4 @@
+LibraID V5.04 – Les livres toujours devant le fond des étagères
+
+- Sur Mac, un meuble de plus de 250 livres pouvait s'afficher vide : les livres étaient là (leur nom apparaissait au survol), mais cachés derrière le fond en bois des étagères. Le fond et les livres sont maintenant dessinés ensemble, dans un ordre fixe, sur Mac, PC, iPhone et iPad.
+- Ces grands meubles demandent aussi moins de travail à la carte graphique : environ cinq fois moins de calques. L'aspect et la netteté des livres ne changent pas.

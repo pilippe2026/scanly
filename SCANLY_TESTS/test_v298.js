@@ -19,7 +19,7 @@ async function run(name,opt){
  if(touch)await page.waitForFunction(()=>!THUMB98.busy&&!THUMB98.q.length&&THUMB98.map.size>=600,null,{timeout:90000}).catch(()=>{});
  await page.waitForTimeout(600);const allT=await meas();
  if(touch){
-  check(all.layers<=one.layers*2&&allT.layers<=one.layers*2,'vue d’ensemble : calques ≤ 2× un meuble seul',JSON.stringify({meuble:one,ensemble:all,vignettes:allT}));
+  check(all.layers<=Math.max(150,one.layers*2)&&allT.layers<=Math.max(150,one.layers*2),'vue d’ensemble : calques ≤ 150 ou 2× un meuble seul (V5.04 : un meuble seul n’en a plus que ≈ 24 au lieu de ≈ 73)',JSON.stringify({meuble:one,ensemble:all,vignettes:allT}));
   check(allT.area<=Math.max(30,one.area*1.25),'vue d’ensemble : surface graphique ≤ 30 Mpx (V2.97 : ≈ 180 Mpx avec 5 meubles ; un meuble seul de 500 livres ≈ 40 Mpx)',allT.area+' Mpx (meuble '+one.area+')');
   const v=await page.evaluate(()=>{const urls=new Set(THUMB98.map.values());const ph=[...document.querySelectorAll('#unit .fr.ph')];
    return {R:VIEW.R,ph:ph.length,thumbs:ph.every(e=>{const m=(e.getAttribute('style')||'').match(/url\('([^']+)'\)/);return m&&urls.has(m[1]);}),zone:getComputedStyle(document.querySelector('#unit .zonebg')||document.body).display,fx:getComputedStyle($('#fx')).display,zmax:ZMAX81};});
@@ -37,7 +37,7 @@ async function run(name,opt){
    return {same:document.querySelector('#unit .book').dataset.m98==='1',rebuilt:ALL98.built-b0,d1,d2,h2,d3,h3,tr};});
   check(f.same&&f.rebuilt===0,'filtre puis recherche : la pièce n’est pas reconstruite',JSON.stringify(f));
   check(f.d1===450&&f.d2===589&&f.h2===11&&f.d3===0&&f.h3===0&&/^0s/.test(f.tr),'livres estompés exacts (type BD, recherche), effacés ensuite, sans transition',JSON.stringify(f));
-  const fl=await meas();check(fl.layers<=one.layers*2&&fl.area<=Math.max(30,one.area*1.25),'avec filtre : budgets tenus',JSON.stringify(fl));
+  const fl=await meas();check(fl.layers<=Math.max(150,one.layers*2)&&fl.area<=Math.max(30,one.area*1.25),'avec filtre : budgets tenus',JSON.stringify(fl));
   // un changement réel (livre déplacé) reconstruit bien la pièce
   const ch=await page.evaluate(async()=>{const b0=ALL98.built;const b=books[0];b.title='Changé 98';await DB.put('books',b);renderAll();return {r:ALL98.built-b0,t:!!document.querySelector('#unit .book[data-id="'+b.id+'"] .st')&&document.querySelector('#unit .book[data-id="'+b.id+'"]').textContent.includes('Changé 98')};});
   check(ch.r===1,'modification d’un livre : la pièce est redessinée',JSON.stringify(ch));
