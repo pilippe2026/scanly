@@ -159,7 +159,7 @@ function total378(bt) {
   f.innerHTML = `<label>${esc(T28('Tomes parus'))} <input class="fld" type="number" inputmode="numeric" min="1" max="200" value="${esc(s.meta.total || '')}"></label><button class="btn s">OK</button>`;
   f.onsubmit = e => { e.preventDefault(); const n = parseInt(f.querySelector('input').value) || 0, m = Math.max(0, ...s.own);
     if (n && n < m) return void toast(T28('Vous avez déjà le tome {0} : indiquez au moins {0}, ou videz le numéro de ce livre dans sa fiche s’il est hors série.').replace(/\{0\}/g, m), 4000);
-    garder489(k, n ? {total: Math.min(200, n), m378: 1} : {total: null, m378: null}); };   // V4.89 : l'IA ne modifie plus ce nombre
+    garder489(k, n ? {total: Math.min(200, n), m378: 1} : {total: (SMETA[k] || {}).bnf || null, m378: null}); };   // V4.89 : l'IA ne modifie plus ce nombre
   h.after(f); bt.hidden = true; f.querySelector('input').focus();
 }
 { const s = document.createElement('style'); s.id = 'css378';

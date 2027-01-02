@@ -1,0 +1,7 @@
+LibraID V5.11 – Tomes possédés sur tomes parus
+
+- Onglet Séries : « 9/12 » est de retour (vos tomes sur les tomes parus). Il avait disparu quand l'IA ne savait pas nommer le dernier tome : le nombre était alors effacé.
+- Le nombre de tomes parus est maintenant vérifié à la BnF, série par série et cycle par cycle, sans IA. La vérification se fait toute seule en arrière-plan, puis une fois par mois.
+- Les séries reprises par d'autres auteurs (Thorgal, XIII) sont comptées jusqu'au dernier tome. Un hors-série numéroté après coup n'est pas compté.
+- Bouton « Vérifier le nombre de tomes parus » : la BnF d'abord, puis l'IA si elle est active pour les séries que la BnF ne connaît pas. Un nombre que l'IA ne peut pas confirmer est indiqué comme non vérifié et ne crée aucun tome manquant.
+- Votre saisie (« ✎ ») passe toujours avant.

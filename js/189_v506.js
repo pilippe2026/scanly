@@ -44,7 +44,7 @@ const famille506 = S => { const m = new Map(); for (const s of S) { const k = ra
 const nomCycle506 = L => { const c = cycle506(L[0]); return c.n > 1 || !c.n && c.nom ? [c.n ? T28('Cycle') + ' ' + c.n : '', c.nom].filter(Boolean).join(' · ') : tomes481(L).cycles > 1 ? t506('Premier cycle, ou cycle non renseigné') : T28('Cycle') + ' 1' + (c.nom ? ' · ' + c.nom : ''); };
 function carte506(L, une) {
   if (L.length < 2) return une(L[0], ''); const r = s => { const c = cycle506(s.items[0]); return c.n || (c.nom ? 98 : 1); }, b = L[0].items[0], n = L.reduce((a, s) => a + s.items.filter(x => !x.wish).length, 0), o = racines506().get(racine506(b)); L.sort((x, y) => r(x) - r(y));
-  return `<section class="fam506" aria-label="${esc(o ? o.s : lire506(b).serie)}"><div class="tf506"><div><h3 data-no-i18n>${esc(o ? o.s : lire506(b).serie)}</h3><div class="hint" data-no-i18n>${esc((L.find(s => s.author) || b).author || '')}</div></div><span class="pc">${esc(t506('{0} livres · {1} cycles', n, L.length))}</span></div>
+  return `<section class="fam506" aria-label="${esc(o ? o.s : lire506(b).serie)}"><div class="tf506"><div><h3 data-no-i18n>${esc(o ? o.s : lire506(b).serie)}</h3><div class="hint" data-no-i18n>${esc((L.find(s => s.author) || b).author || '')}</div></div><span class="pc">${esc(L.every(s => s.meta.total && s.cycles < 2) ? t506('{0}/{1} tomes · {2} cycles', L.reduce((a, s) => a + s.n, 0), L.reduce((a, s) => a + de489(s), 0), L.length) : t506('{0} livres · {1} cycles', n, L.length))}</span></div>
     <div class="cy506">${L.map(s => une(s, nomCycle506(s.items))).join('')}</div><div class="pied489"><button type="button" class="lnk ver470" data-ver470="${esc(L[0].key)}">${esc(T28('Vérifier cette série'))}</button></div></section>`;
 }
 
@@ -140,6 +140,7 @@ async function cherche506(id0, L, tout) {
   const m = (R.att ? t506('{0} livre(s) rattaché(s) à la série.', R.att) + ' ' : '') + (tout ? t506('{0} couverture(s) trouvée(s) ou remplacée(s), {1} ISBN d’un autre livre retiré(s), {2} couverture(s) d’un autre livre enlevée(s).', R.cov, R.isbn, R.ote) : t506('{0} couverture(s) trouvée(s).', R.cov))
     + (reste ? ' ' + t506('{0} livre(s) encore sans couverture : touchez-les pour la photographier ou en choisir une.', reste) : '') + (R.err ? ' ' + t506('Réseau : certains livres n’ont pas pu être vérifiés.') : '') + (arret ? ' ' + T28(arret) : '');
   if ($('#msg470')) dit506(m); else if (tout || R.cov || R.att) toast(m, 8000);
+  if (!R.err) verifie511({age: 36e5, racine: racine506(books.find(x => x.id === id0) || {})}).catch(() => {});   // V5.11 : les cycles sont nommés, leur nombre de tomes peut être vérifié
   return R;
 }
 const cycles506 = id => serie505DuLivre(id).map(b => cycle481(b).nom).join('|');

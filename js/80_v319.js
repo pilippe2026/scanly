@@ -46,7 +46,7 @@ function parse319(text) {
     const F = [...r.getElementsByTagNameNS('*', 'datafield')];
     const get = (tag, code) => F.filter(f => f.getAttribute('tag') === tag).flatMap(f => [...f.getElementsByTagNameNS('*', 'subfield')].filter(s => s.getAttribute('code') === code).map(s => s.textContent.trim()));
     const ser = [...F.filter(f => ['225', '461', '410'].includes(f.getAttribute('tag')))].map(f => { const g = c => [...f.getElementsByTagNameNS('*', 'subfield')].filter(s => s.getAttribute('code') === c).map(s => s.textContent.trim()).join(' ');
-      return {tag: f.getAttribute('tag'), name: g(f.getAttribute('tag') === '225' ? 'a' : 't') || g('a'), i: g('i'), v: g('v'), vol: tome503(g('v'))}; }).filter(s => s.name);
+      return {tag: f.getAttribute('tag'), name: (f.getAttribute('tag') === '225' ? g('a') : ([...f.getElementsByTagNameNS('*', 'subfield')].find(s => s.getAttribute('code') === 't' && s.textContent.trim()) || {textContent: ''}).textContent.trim()) || g('a'), i: g('i'), v: g('v'), vol: tome503(g('v'))}; }).filter(s => s.name);
     const isbns = get('010', 'a').map(s => s.replace(/[^0-9X]/gi, '')).filter(s => SCANLY_SOURCES.validISBN(s)).map(s => s.length === 10 ? SCANLY_SOURCES.isbn13(s) : s);
     const names = ['700', '701', '702'].flatMap(t => F.filter(f => f.getAttribute('tag') === t).map(f => { const g = c => [...f.getElementsByTagNameNS('*', 'subfield')].filter(s => s.getAttribute('code') === c).map(s => s.textContent.trim()).join(' '); return [g('b'), g('a')].filter(Boolean).join(' '); }));
     const dates = get('210', 'd').concat(get('214', 'd')).join(' '), y = /\b(1[5-9]\d{2}|20\d{2})\b/.exec(dates);
