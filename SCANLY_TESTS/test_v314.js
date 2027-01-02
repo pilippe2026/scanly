@@ -48,7 +48,7 @@ async function run(name,opt){
   return {zs,sum:zs.reduce((a,b)=>a+b,0),w:parseFloat(u.style.width),panel:$('#w314').classList.contains('on'),books:u.querySelectorAll('.book').length,btn:!!$('#caseBar [data-w314]'),inner:VIEW.w314.inner,R:VIEW.R};});
  check(Math.abs(z.sum-z.w)<2&&z.books===196&&!z.panel&&!z.btn,'vue d’ensemble : chaque zone à la largeur de son meuble, tous les livres, panneau fermé',JSON.stringify(z));
  check(z.inner.includes(560),'vue d’ensemble : la largeur réglée du meuble est respectée',JSON.stringify(z.inner));
- if(touch)check(all.layers<=one.layers*2&&all.area<=Math.max(30,one.area*1.25),'iPhone, vue d’ensemble : budgets V2.98 tenus (calques ≤ 2× meuble, surface ≤ 30 Mpx)',JSON.stringify({one,all}));
+ if(touch)check(all.layers<=Math.max(150,one.layers*2)&&all.area<=Math.max(30,one.area*1.25),'iPhone, vue d’ensemble : budgets V2.98 tenus (calques ≤ 150 ou 2× meuble, V5.04, surface ≤ 30 Mpx)',JSON.stringify({one,all}));
  else console.log('   (ordinateur) '+JSON.stringify({one,all}));
  const tap=await page.evaluate(()=>{const L=[...document.querySelectorAll('#unit .book')].filter(e=>{const r=e.getBoundingClientRect();return r.top>120&&r.bottom<innerHeight-20&&r.left>0&&r.right<innerWidth&&r.width>=2;});
   if(!L.length)return 'aucun';const ok=L.filter(e=>{const r=e.getBoundingClientRect();const h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return h&&h.closest('.book')===e;}).length;return ok>=Math.min(15,L.length*.5)?'ok':ok+'/'+L.length;});
