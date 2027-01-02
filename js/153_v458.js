@@ -188,8 +188,8 @@ function groupes458(lib) {
 function pile458(lib, G) {
   const W = new Map(), A = new Map(); let max = 1; for (const x of G) { max = Math.max(max, x.w); for (const b of x.L) W.set(b.id, x); for (const [a, o] of x.au) A.set(a, (A.get(a) || 0) + o.w); }
   const lus = new Map(), ser = new Map(), L = [];
-  for (const b of lib) if (b.series && +b.volume && st327(b) === 'Lu') { const k = norm(b.series); lus.set(k, Math.max(lus.get(k) || 0, +b.volume)); }
-  for (const b of lib) { if (b.unknown || st327(b) !== 'À lire' || refus458(b.author)) continue; const x = W.get(b.id), k = b.series ? norm(b.series) : '', v = +b.volume || 0, lu = lus.get(k) || 0;
+  for (const b of lib) if (b.series && +b.volume && st327(b) === 'Lu') { const k = cycle481(b).k; lus.set(k, Math.max(lus.get(k) || 0, +b.volume)); }
+  for (const b of lib) { if (b.unknown || st327(b) !== 'À lire' || refus458(b.author)) continue; const x = W.get(b.id), k = b.series ? cycle481(b).k : '', v = +b.volume || 0, lu = lus.get(k) || 0;
     if (k && v && !(lu ? v === Math.floor(lu) + 1 : v <= 1)) continue;   // le tome qui suit votre lecture, ou le premier
     const o = {b, s: (x ? x.w / max * 3 : 0) + Math.min(3, (A.get(String(b.author || '').split(',')[0].trim()) || 0) / 4) + (lu ? 4 : 0), nt: lu ? 'Après le tome ' + lu : ''};
     if (k) { if (ser.has(k)) continue; ser.set(k, 1); } L.push(o); }

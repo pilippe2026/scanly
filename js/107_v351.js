@@ -15,24 +15,26 @@
    Les livres rangés par une photo d'étagère gardent l'ordre de la photo (pas touchés ici).
    ===================================================================== */
 'use strict';
+/* V5.03 : rang dans la série : le cycle, puis le tome */
+const rang503 = b => { const v = vol351(b); return v ? (cyc503(b).n || 1) * 1000 + Math.min(999, v) : 0; };
 const vol351 = b => { const v = Number(b && b.volume); return v > 0 ? v : 0; };
 const byPos351 = (a, b) => (a.position ?? 999) - (b.position ?? 999);
 
 /* Où ranger b d'après sa série ? → {caseId, row, index} (index = place dans l'étagère, 0 = début, b exclu), ou null.
    opt.caseId : ne regarder que les tomes de ce meuble ; opt.owned : ignorer les souhaits (livres fantômes). */
 function place351(b, opt = {}) {
-  const v = vol351(b); if (!b || !b.series || !v || b.lib338) return null;
-  const k = norm(b.series), only = opt.caseId;
-  const sibs = books.filter(x => x !== b && x.id !== b.id && x.caseId && !x.lib338 && vol351(x) && x.series && norm(x.series) === k && (!only || x.caseId === only) && !(opt.owned && x.wish));
+  const v = rang503(b); if (!b || !b.series || !v || b.lib338) return null;
+  const k = norm(sansCycle503(b.series)), only = opt.caseId;
+  const sibs = books.filter(x => x !== b && x.id !== b.id && x.caseId && !x.lib338 && rang503(x) && x.series && norm(sansCycle503(x.series)) === k && (!only || x.caseId === only) && !(opt.owned && x.wish));
   if (!sibs.length) return null;
   // tome inférieur le plus proche (même tome = exemplaire en double : on se met après) ; à égalité, le plus à droite
-  const low = sibs.filter(x => vol351(x) <= v).sort((a, c) => vol351(c) - vol351(a) || byPos351(c, a))[0];
-  const up = low ? null : sibs.filter(x => vol351(x) > v).sort((a, c) => vol351(a) - vol351(c) || byPos351(a, c))[0];
+  const low = sibs.filter(x => rang503(x) <= v).sort((a, c) => rang503(c) - rang503(a) || byPos351(c, a))[0];
+  const up = low ? null : sibs.filter(x => rang503(x) > v).sort((a, c) => rang503(a) - rang503(c) || byPos351(a, c))[0];
   const ref = low || up, row = ref.row || 1;
   const L = books.filter(x => x !== b && x.id !== b.id && x.caseId === ref.caseId && (x.row || 1) === row && !(opt.owned && x.wish)).sort(byPos351);
   let i = L.indexOf(ref); if (i < 0) return null;
-  if (low) { i++; while (i < L.length && L[i].series && norm(L[i].series) === k && vol351(L[i]) && vol351(L[i]) <= v) i++; }   // après les tomes ≤ v qui suivent
-  else { while (i > 0 && L[i - 1].series && norm(L[i - 1].series) === k && vol351(L[i - 1]) > v) i--; }                       // avant les tomes > v qui précèdent
+  if (low) { i++; while (i < L.length && L[i].series && norm(sansCycle503(L[i].series)) === k && rang503(L[i]) && rang503(L[i]) <= v) i++; }   // après les tomes ≤ v qui suivent
+  else { while (i > 0 && L[i - 1].series && norm(sansCycle503(L[i - 1].series)) === k && rang503(L[i - 1]) > v) i--; }                       // avant les tomes > v qui précèdent
   return {caseId: ref.caseId, row, index: i};
 }
 
@@ -51,7 +53,7 @@ async function range351(b, opt = {}) {
 
 /* Plusieurs livres ajoutés d'un coup : du plus petit tome au plus grand, chacun à côté de sa série. */
 async function rangeMany351(list) {
-  const L = (list || []).filter(b => b && b.series && vol351(b) && !b.lib338).sort((a, c) => vol351(a) - vol351(c));
+  const L = (list || []).filter(b => b && b.series && vol351(b) && !b.lib338).sort((a, c) => rang503(a) - rang503(c));
   let n = 0; for (const b of L) { try { if (await range351(b, b.wish || !b.caseId ? {} : {caseId: b.caseId})) n++; } catch (e) { console.warn('LibraID 3.51 rangement', e); } }
   return n;
 }

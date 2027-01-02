@@ -132,7 +132,7 @@ async function analyze() {
       for (const {d, ii, box, sp} of items) {
         const row = (parseInt(d.rangee) || 1) + rowOff; maxRow = Math.max(maxRow, row);
         const title = d.titre && !d.illisible ? String(d.titre).trim() : '';
-        const b = newBook({title, unknown: !title, author: title ? d.auteur || '' : '', series: d.serie || '', volume: parseInt(d.tome) || null, publisher: d.editeur || '',
+        const b = newBook({title, unknown: !title, author: title ? d.auteur || '' : '', series: d.serie || '', ...avecCycle503(d), volume: parseInt(d.tome) || null, publisher: d.editeur || '',
           type: TYPES.includes(d.type) ? d.type : 'Autre', isbn: d.isbn || '', thickness: d.epaisseur, height: d.hauteur, confidence: title ? d.confiance : 0,scanConfidence:title&&Number.isFinite(+d.confiance)?clamp(+d.confiance,0,1):0, row, position: parseInt(d.position) || 999});
         if (sp) { b.color = sp.color; b.spineImg = sp.crop; (SZ[ii] = SZ[ii] || []).push({b, ...spSize363(sp), haut: d.haut_cm}); }
         if (d.couche) b.couche466 = d.couche;   // V4.66

@@ -52,7 +52,7 @@ async function relit479(b) {
   if (weak365(r)) { toast(`${T28('Lecture incertaine')} : ${dit}. ${T28('Le titre du livre n’a pas changé.')}`, 6000); return null; }
   if (!await ask312(`${T28('L’IA lit sur ce cadre')} : ${dit}.\n${T28('Remplacer le titre actuel')} « ${b.title} » ?`)) return null;
   const serie = !!(o.serie && b.series && norm(o.serie) === norm(b.series));
-  Object.assign(b, {title: String(o.titre).trim(), author: o.auteur || (serie ? b.author : ''), series: o.serie || '', volume: v, publisher: o.editeur || (serie ? b.publisher : ''), unknown: false, scanConfidence: r.conf});
+  Object.assign(b, {title: String(o.titre).trim(), author: o.auteur || (serie ? b.author : ''), series: o.serie || '', cycle: avecCycle503(o, r.lu).cycle || '', volume: v, publisher: o.editeur || (serie ? b.publisher : ''), unknown: false, scanConfidence: r.conf});
   delete b.reviewValidated; delete b.ai84; sur478(b); return () => suites477([b]);   // ISBN et couverture de l'ancien titre revus
 }
 /* « Vérifier la nouvelle analyse » : morceaux d'un candidat, pas encore dans la bibliothèque */

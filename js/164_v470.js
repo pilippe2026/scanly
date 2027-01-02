@@ -49,7 +49,7 @@ function partie478(title, series, vol) {
   const n = lit(title); return n && n <= 20 && n !== +vol ? n : null;
 }
 const parties478 = (b, full, vol) => { const p = partie478(b.title, b.series, b.volume), q = partie478(full, b.series, vol || b.volume); return !!(p && q && p !== q); };
-const autre470 = (a, b) => !!(a.title && b.title && !a.unknown && !b.unknown) && (differe470(propre470(a.title, a.series), propre470(b.title, b.series)) || propre470(a.title, a.series).length > 0 && parties478(a, b.title, b.volume));
+const autre470 = (a, b) => !!(a.title && b.title && !a.unknown && !b.unknown) && (differe470(propre470(a.title, a.series), propre470(b.title, b.series)) || propre470(a.title, a.series).length > 0 && parties478(a, b.title, b.volume) || cycles503(a, b));
 /* deux livres d'une même série : est-ce un autre tome ? */
 const frere470 = (a, b) => +(a.volume || 0) !== +(b.volume || 0) || autre470(a, b);
 /* un autre livre de la bibliothèque porte le même numéro avec un autre titre : le numéro seul ne suffit plus */
@@ -57,7 +57,7 @@ const ambigu470 = b => books.some(x => x.id !== b.id && x.series && +x.volume ==
 /* la notice décrit-elle ce tome ? 'oui', 'non', 'muet' (seulement le nom de la série), '' (pas de série : règle habituelle) */
 function tome470(b, title, subtitle) {
   const full = (title || '') + ' ' + (subtitle || ''); if (!b.series || sim(b.series, full) < .7) return '';
-  const cb = cycle470(b.series + ' ' + b.title), cr = cycle470(full); if (cb && cr && cb !== cr) return 'non';
+  const cb = cyc503(b).n, cr = cycle470(full); if (cb && cr && cb !== cr) return 'non';
   const A = propre470(b.title, b.series), R = propre470(full, b.series), v = +b.volume || 0; if (A.length && R.length) return differe470(A, R) || parties478(b, full) ? 'non' : 'oui';
   if (!v) return A.length ? 'muet' : '';
   const T = tomes470(full), num = T.length || /\d/.test(sansCycle470(full)); if (!num) return R.length ? 'non' : 'muet';

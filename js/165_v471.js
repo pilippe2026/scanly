@@ -3,7 +3,7 @@
 const retirer471 = ids => deleteBooks(ids, T28('Souhait retiré'), false);
 function souhait471(id) {
   const b = books.find(x => x.id === id); if (!b || !b.wish) return;
-  const k = norm(b.series), serie = books.filter(x => x.wish && x.series && norm(x.series) === k);
+  const k = cycle481(b).k, serie = books.filter(x => x.wish && x.series && cycle481(x).k === k);
   const meme = serie.filter(x => Number(x.volume) === Number(b.volume)).map(x => x.id);   // souhaité deux fois : la case doit redevenir grise
   const tous = serie.length > meme.length ? 'Retirer les {0} souhaits de cette série' : '', dit = t => T28(t).replace('{0}', serie.length);
   openModal(`<div class="dhead"><h3>${esc(T28('Votre souhait'))}</h3><button class="x" data-close>×</button></div><div class="mbody" id="m471">

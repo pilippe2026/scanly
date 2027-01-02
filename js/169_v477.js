@@ -79,14 +79,14 @@ const web477 = b => !hasImg360(b, 'cover') && auto476(b) && b.title && !b.unknow
 const relire477 = b => !!(!b.sur478 && (b.spineImg || b.quad) && !validated360(b) && (b.unknown || !b.title || (conf84(b) ?? 1) < .75) && !(b.ai84 && b.ai84.trust && (b.ai84.applied || b.ai84.confirmed)) && b.lu477 !== cle477(b));
 async function applique477(b, r) {
   if (!r || weak365(r) || !relire477(b)) return false; const o = r.o,   // V4.78 : enregistré ou relu entre-temps : on n'y touche plus
-    t = {id: 't477_' + uid(), title: String(o.titre).trim(), author: o.auteur || '', series: o.serie || '', volume: parseInt(o.tome) || null, publisher: o.editeur || '', type: TYPES.includes(o.type) ? o.type : 'Autre', isbn: '', par476: 'titre', non476: b.non476};
+    t = {id: 't477_' + uid(), title: String(o.titre).trim(), author: o.auteur || '', series: o.serie || '', ...avecCycle503(o, r.lu), volume: parseInt(o.tome) || null, publisher: o.editeur || '', type: TYPES.includes(o.type) ? o.type : 'Autre', isbn: '', par476: 'titre', non476: b.non476};
   const meme = b.title && !b.unknown && (sim(b.title, t.title) >= .8 || norm(b.title) === norm(t.title)) && !(+b.volume && t.volume && +b.volume !== t.volume);
   if (!meme && pris478(b, o)) { read84(b, r); return false; }
   if (!meme) { await enrich(t); if (!relire477(b)) return false; if (!(t.bib84 && t.bib84.n > 0) && r.conf < .8) { read84(b, {...r, trust: false}); return false; }   // aucune base ne le connaît : simple proposition
     if (b.title && !b.unknown) b.prevScan84 = {title: b.title, author: b.author, series: b.series, volume: b.volume};
     if (i476(b) && autorite476(b) === 'titre') nettoie476(b, true);
-    Object.assign(b, {title: t.title, author: t.author || b.author, series: t.series, volume: t.volume, unknown: false}); merge365(b, t); if (await prend477(b, t.cover)) { b.cover = t.cover; delete b.coverUrl75; }
-  } else { ['author', 'series', 'volume'].forEach(k => { if (!b[k] && t[k]) b[k] = t[k]; }); }
+    Object.assign(b, {title: t.title, author: t.author || b.author, series: t.series, volume: t.volume, ...(t.cycle ? {cycle: t.cycle} : {}), unknown: false}); merge365(b, t); if (await prend477(b, t.cover)) { b.cover = t.cover; delete b.coverUrl75; }
+  } else { ['author', 'series', 'cycle', 'volume'].forEach(k => { if (!b[k] && t[k]) b[k] = t[k]; }); }
   b.scanConfidence = Math.max(conf84(b) || 0, r.conf, t.bib84 && t.bib84.n > 0 ? .8 : 0);
   b.ai84 = {at: Date.now(), lu: r.lu || '', conf: r.conf, trust: true, titre: o.titre, auteur: o.auteur || null, serie: o.serie || null, tome: t.volume, applied: true}; return true;
 }

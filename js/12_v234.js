@@ -89,7 +89,7 @@ async function analyse34() {
       list.forEach(d => { const box = Array.isArray(d.boite) && d.boite.length === 4 && d.boite.every(v => isFinite(v)) ? d.boite.map(v => clamp(Number(v), 0, 1000)) : null; let sp = null;
         if (box && box[2] - box[0] > 8 && box[3] - box[1] > 2) { try { sp = spineFromDetection(img, box, d.coins); } catch (e) { try { sp = spineData(img, box); } catch (e2) {} } }
         const title = d.titre && !d.illisible ? String(d.titre).trim() : '';
-        det.push({title, author: title ? d.auteur || '' : '', series: d.serie || '', volume: parseInt(d.tome) || null, publisher: d.editeur || '', type: TYPES.includes(d.type) ? d.type : 'Autre',
+        det.push({title, author: title ? d.auteur || '' : '', series: d.serie || '', ...avecCycle503(d), volume: parseInt(d.tome) || null, publisher: d.editeur || '', type: TYPES.includes(d.type) ? d.type : 'Autre',
           haut: d.haut_cm, couche: d.couche, isbn: d.isbn || '', conf: title ? +d.confiance || .6 : 0, rang: parseInt(d.rangee) || 1, row: base + (parseInt(d.rangee) || 1) - 1, shot: si, pos: parseInt(d.position) || 999, sp, box}); });
     }
   } catch (e) { $('#sMsg').textContent = 'Analyse interrompue : ' + e.message; $('#u34Go').disabled = false; modalLeaveGuard = null; return; }

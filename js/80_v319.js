@@ -46,7 +46,7 @@ function parse319(text) {
     const F = [...r.getElementsByTagNameNS('*', 'datafield')];
     const get = (tag, code) => F.filter(f => f.getAttribute('tag') === tag).flatMap(f => [...f.getElementsByTagNameNS('*', 'subfield')].filter(s => s.getAttribute('code') === code).map(s => s.textContent.trim()));
     const ser = [...F.filter(f => ['225', '461', '410'].includes(f.getAttribute('tag')))].map(f => { const g = c => [...f.getElementsByTagNameNS('*', 'subfield')].filter(s => s.getAttribute('code') === c).map(s => s.textContent.trim()).join(' ');
-      return {name: g(f.getAttribute('tag') === '225' ? 'a' : 't') || g('a'), vol: num319(g('v'))}; }).filter(s => s.name);
+      return {tag: f.getAttribute('tag'), name: g(f.getAttribute('tag') === '225' ? 'a' : 't') || g('a'), i: g('i'), v: g('v'), vol: tome503(g('v'))}; }).filter(s => s.name);
     const isbns = get('010', 'a').map(s => s.replace(/[^0-9X]/gi, '')).filter(s => SCANLY_SOURCES.validISBN(s)).map(s => s.length === 10 ? SCANLY_SOURCES.isbn13(s) : s);
     const names = ['700', '701', '702'].flatMap(t => F.filter(f => f.getAttribute('tag') === t).map(f => { const g = c => [...f.getElementsByTagNameNS('*', 'subfield')].filter(s => s.getAttribute('code') === c).map(s => s.textContent.trim()).join(' '); return [g('b'), g('a')].filter(Boolean).join(' '); }));
     const dates = get('210', 'd').concat(get('214', 'd')).join(' '), y = /\b(1[5-9]\d{2}|20\d{2})\b/.exec(dates);
@@ -75,15 +75,17 @@ function titleOk320(r, own) {
   return own.every(p => { const n = norm(p); return nt.includes(n) || sim(r.title, p) >= .75 || (r.part && sim(r.part, p) >= .75); });
 }
 /* la notice BnF de CE livre (ou null) */
-async function isbn319(b) {
-  if (!b || valid319(b)) return null;
+async function isbn319(b, avecIsbn) {   // V5.03 : avecIsbn = la notice d'un livre qui a déjà son ISBN (cycle)
+  if (!b || valid319(b) && !avecIsbn) return null;
   const base = base319(b), vol = vol319(b), au = last319(b.author);
   if (!base || !au) return null;
   const q = s => String(s).replace(/["\\,;:.!?()«»]/g, ' ').split(/\s+/).filter(w => w.length > 2 || /\d/.test(w)).join(' ').slice(0, 120);
   ISBN319.tried++;
   let L = [];
   const own = own320(b);   /* V3.20 : titre propre du tome (« Pour Maria — El Cascador » dans la série XIII) */
-  try { L = await sru319(`bib.title all "${q(own.length ? own[0] : base)}" and bib.author all "${q(au)}"`); } catch (e) { ISBN319.last = {err: String(e.message || e)}; return null; }
+  /* V5.03 : « Minuit » + « Hunter » donne 28 notices, dont les 20 premières de C. C. Hunter : avec la série, puis avec le nom complet, il n'en reste que deux */
+  const plein = q(b.author.split(/[,;&/]| et /)[0]), demandes = own.length ? [b.series && `bib.title all "${q(own[0] + ' ' + base)}" and bib.author all "${q(au)}"`, norm(plein) !== au && `bib.title all "${q(own[0])}" and bib.author all "${plein}"`, `bib.title all "${q(own[0])}" and bib.author all "${q(au)}"`] : [!b.series && norm(plein) !== au && `bib.title all "${q(base)}" and bib.author all "${plein}"`, `bib.title all "${q(base + ' ' + cyc503(b).nom)}" and bib.author all "${q(au)}"`];
+  try { for (const d of demandes.filter(Boolean)) { L = (await sru319(d, own.length || !b.series ? 20 : 50)).filter(r => !homonyme503(b, r.author)); if (L.some(r => r.isbns.length && (!own.length || titleOk320(r, own)))) break; } } catch (e) { ISBN319.last = {err: String(e.message || e)}; return null; }
   const nb = norm(base), auOk = r => norm(r.author).includes(au);
   L = L.filter(r => r.isbns.length && auOk(r));
   let hit = null;
@@ -91,15 +93,19 @@ async function isbn319(b) {
     /* le livre a son propre titre : la notice doit porter CE titre (toutes ses parties pour un album double),
        le numéro de tome de la fiche peut être faux ou celui d'une autre édition */
     const serOk = r => !b.series || r.ser.some(s => norm(s.name).includes(nb) || nb.includes(norm(s.name))) || norm(r.title).includes(nb);
-    const M = genre500(b, L.filter(r => titleOk320(r, own) && serOk(r)));
-    hit = M.find(r => vol != null && r.ser.some(s => s.vol === vol)) || M[0] || null;
+    const M = genre500(b, L.filter(r => titleOk320(r, own) && serOk(r) && (b.series || !court503(b) || memeTitre503(own[0], r.title)))).sort((x, y) => memeTitre503(own[0], y.title) - memeTitre503(own[0], x.title));
+    hit = M.find(r => vol != null && cycleOk503(b, r) && r.ser.some(s => s.vol === vol)) || M.find(r => vol != null && r.ser.some(s => s.vol === vol)) || M[0] || null;
+    if (hit) hit.autres = M.filter(r => r !== hit && r.ark && memeTitre503(r.title, hit.title)).map(r => r.ark).slice(0, 3);   // V5.03 : les autres éditions du même tome, si la première n'a pas d'image
     ISBN319.last = {base, own, vol, n: L.length, hit: hit && hit.isbns[0]};
     return hit;
   }
-  if (vol != null) {
+  /* V5.03 : « Minuit » sans série : la notice au titre exact passe avant une série dont le nom contient ce mot (« Nés à minuit », tome 1) */
+  const long = nb.split(' ').filter(w => w.length > 1).length > 1, deSerie = s => norm(s.name) === nb || (long || b.series) && (norm(s.name).includes(nb) || nb.includes(norm(s.name)));
+  if (!b.series) { const M = genre500(b, L.filter(r => memeTitre503(r.title, base) && serie503(b, r)?.ens && serie503(b, r).tome)); if (M.length && new Set(M.map(r => norm(serie503(b, r).serie))).size === 1) hit = M.find(r => r.ser.some(s => s.vol === vol)) || M[0]; }
+  if (hit) {} else if (vol != null) {
     const un = M => new Set(M.map(r => norm(r.title))).size === 1 ? M[0] : null;   // V4.70 : deux titres pour le même numéro (cycles) : on ne choisit pas au hasard
-    const M = genre500(b, L.filter(r => r.ser.some(s => (norm(s.name).includes(nb) || nb.includes(norm(s.name))) && s.vol === vol)));
-    hit = M.length ? un(M) : un(L.filter(r => (norm(r.title).includes(nb)) && num319(r.part) === vol));
+    const M = genre500(b, L.filter(r => r.ser.some(s => deSerie(s) && s.vol === vol) && cycleOk503(b, r)));
+    hit = M.length ? un(M) : un(L.filter(r => (long || b.series ? norm(r.title).includes(nb) : norm(r.title) === nb) && num319(r.part) === vol));
   } else {
     const M = L.filter(r => sim(r.title, base) >= .8 || norm(r.title) === nb);
     if (M.length === 1) hit = M[0];
@@ -117,12 +123,13 @@ function apply319(b, r) {
   const st = r.title && norm(r.title) !== norm(base319(b)) && !norm(b.title).includes(norm(r.title)) ? r.title : '';
   if (st && !b.subtitle) { b.subtitle = st.slice(0, 120); got.push('sous-titre'); }
   b.bnf319 = {ark: r.ark, at: Date.now()};
+  if (complete503(b, [r])) got.push('série et cycle');
   return got;
 }
 async function cover319(b, r, avoid) {
   const ok = u => u && !(avoid && avoid.has && avoid.has(typeof ckey === 'function' ? ckey(u) : u));
   for (const i of r.isbns) { try { const u = await coverByIsbn80(i); if (ok(u)) return u; } catch (e) {} }
-  if (r.ark) { const u = `https://catalogue.bnf.fr/couverture?&appName=NE&idArk=${r.ark}&couverture=1`; if (ok(u) && typeof imgOk86 === 'function' && await imgOk86(u)) return u; }
+  for (const ark of [r.ark, ...(r.autres || [])].filter(Boolean)) { const u = `https://catalogue.bnf.fr/couverture?&appName=NE&idArk=${ark}&couverture=1`; if (ok(u) && typeof imgOk86 === 'function' && await imgOk86(u)) return u; }
   return null;
 }
 

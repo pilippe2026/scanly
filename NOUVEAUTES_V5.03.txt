@@ -1,0 +1,8 @@
+LibraID V5.03 – Séries à cycles : le bon livre, pas son homonyme
+
+- Nouveau champ « Cycle » dans la fiche, à côté du Tome : son numéro, son nom ou les deux (« 2 – La dernière prophétie »). Il est lu sur la tranche, complété par la notice de la BnF, ou tapé par vous.
+- Un titre court (« Minuit ») n'est plus confondu avec un titre qui le contient (« Nés à minuit »), ni Erin Hunter avec C. C. Hunter. Les livres déjà touchés sont vérifiés et corrigés en arrière-plan.
+- La recherche part de la série, du titre du tome et du nom complet de l'auteur. La notice trouvée remplit aussi la série, le cycle et le tome s'ils manquent.
+- Si la première édition trouvée n'a pas d'image à la BnF, celle d'une autre édition du même tome est proposée.
+- Onglet Séries : un cycle par ligne, même quand vous n'en avez qu'un tome. Un nouveau tome se range après ceux de son cycle.
+- Couverture introuvable : LibraID dit quel champ remplir.

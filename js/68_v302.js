@@ -22,11 +22,11 @@ function collection302(g) {
   if (top > 999) return true;
   return top > 120 && new Set(v).size / top < .15;
 }
-function why302(g) {
+function why302(g, freres = 0) {
   const owned = g.items.filter(b => !b.wish);
   if (!owned.length) return g.items.length ? 'seulement dans vos souhaits' : 'aucun livre';
   const n = new Set(owned.map(b => b.volume > 0 ? 'v' + b.volume : 'i' + b.id)).size;
-  if (n < SER302.MIN) return 'un seul livre possédé';
+  if (n < SER302.MIN && freres < SER302.MIN) return 'un seul livre possédé';
   const nat = nature489(g); if (nat) return nat;   // V4.89
   if ((SMETA[g.key] || {}).natU !== 'oui' && collection302(g)) return 'numéros de collection, pas des tomes';
   return '';
@@ -35,7 +35,8 @@ const seriesGroupsAll302 = seriesGroups;
 seriesGroups = function () {
   const all = seriesGroupsAll302.apply(this, arguments), keep = [];
   SER302.hidden = [];
-  all.forEach(g => { const r = why302(g); if (r) SER302.hidden.push({...g, why: r}); else keep.push(g); });
+  const racine = g => norm(sansCycle503(g.items[0].series)), N = new Map(); all.forEach(g => { const k = racine(g); if (g.items.some(b => !b.wish)) N.set(k, (N.get(k) || 0) + 1); });   // V5.03 : un seul tome d'un cycle, mais d'autres de la même série
+  all.forEach(g => { const r = why302(g, N.get(racine(g)) || 0); if (r) SER302.hidden.push({...g, why: r}); else keep.push(g); });
   return keep;
 };
 

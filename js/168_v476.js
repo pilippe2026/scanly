@@ -29,13 +29,15 @@ function autorite476(b) {
 document.addEventListener('input', e => { if (e.isTrusted && e.target && e.target.id === 'eIsbn') e.target.dataset.main476 = '1'; }, true);
 
 /* ce qui a été vérifié : cet ISBN POUR ce titre (titre corrigé = à revoir) */
-const cle476 = b => i476(b) + '|' + norm(b.title || '') + '|' + (+b.volume || 0);
+const cle476 = b => i476(b) + '|' + norm(b.title || '') + '|' + (+b.volume || 0) + (court503(b) ? '|503' : '');   // V5.03 : les titres courts sont revus une fois
 
 /* ---------- La notice décrit-elle ce livre ? 'bon', 'faux' (un autre titre propre, un autre tome), 'muet' ---------- */
 function notice476(b, title, subtitle, authors) {
   const full = [title, subtitle].filter(Boolean).join(' '), A = propre470(b.title, b.series), R = propre470(full, b.series), v = +b.volume || 0;
-  const cb = cycle470((b.series || '') + ' ' + b.title), cr = cycle470(full); if (cb && cr && cb !== cr) return 'faux';
+  const cb = cyc503(b).n, cr = cycle470(full); if (cb && cr && cb !== cr) return 'faux';
   if (A.length && R.length) { if (differe470(A, R) || parties478(b, full)) return 'faux';
+    if (homonyme503(b, authors)) return b.series || !memeTitre503(b.title, title) ? 'faux' : 'muet';
+    if (A.length === 1 && R.length > 1 && !segment503(full, norm(b.title)) && !segment503(full, A[0])) return 'muet';   // V5.03 : un mot commun ne fait pas le même titre
     const last = norm(String(b.author || '').split(',')[0]).split(' ').pop(), au = String(authors || '').trim(); return last && last.length > 2 && au && !norm(au).includes(last) && sim(b.author, au) < .5 ? 'muet' : 'bon'; }
   if (!A.length && !R.length && v) { const T = tomes470(full); if (T.length) return T.includes(v) ? 'bon' : 'faux'; }
   return 'muet';
@@ -67,7 +69,7 @@ async function notices476(b, isbn) {
 }
 /* la couverture : son adresse dit souvent de quel livre elle vient */
 const urlCov476 = b => { const u = String(b.coverUrl75 || ckey(imgKey360(b, 'cover')) || ''); return /^https?:/.test(u) ? u : ''; };
-const cleCov476 = b => { const u = ckey(urlCov476(b) || imgKey360(b, 'cover')); return (u.length > 400 ? 'img:' + u.length : u) + '|' + norm(b.title || ''); };
+const cleCov476 = b => { const u = ckey(urlCov476(b) || imgKey360(b, 'cover')); return (u.length > 400 ? 'img:' + u.length : u) + '|' + norm(b.title || '') + (court503(b) ? '|503' : ''); };
 const gbId476 = u => { const m = /books\.google\.[^/]+\/books\/(?:content|publisher\/content)\b.*?[?&/]id=([\w-]{6,})/.exec(u) || /books\/(?:publisher\/)?content\/images\/frontcover\/([\w-]{6,})/.exec(u); return m ? m[1] : ''; };
 const isbnUrl476 = u => { const m = /(?:^|[^\d])(97[89]\d{10}|\d{9}[\dX])(?![\d])/.exec(u); return m && SCANLY_SOURCES.validISBN(m[1]) ? SCANLY_SOURCES.isbn13(m[1]) : ''; };
 async function couv476(b, fauxIsbn, fauxGb) {

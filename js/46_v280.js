@@ -123,7 +123,7 @@ function hero80(b, priceVal, src) {
   }
   const h2 = box && box.querySelector('h2');
   if (h2) { let sm = h2.querySelector('.sub80'); const st = ($('#dBody #eSub80') && $('#dBody #eSub80').value.trim()) || b.subtitle || '';
-    if (st) { if (!sm) { sm = document.createElement('small'); sm.className = 'sub80'; sm.setAttribute('data-no-i18n', ''); h2.appendChild(sm); } sm.textContent = st; } else if (sm) sm.remove(); }
+    if (st && norm(st) !== norm(b.title)) { if (!sm) { sm = document.createElement('small'); sm.className = 'sub80'; sm.setAttribute('data-no-i18n', ''); h2.appendChild(sm); } sm.textContent = st; } else if (sm) sm.remove(); }
 }
 function syncForm80(b) {   // après une recherche : remplir les cases vides du formulaire
   const map = {title: '#eTitle', subtitle: '#eSub80', author: '#eAuthor', publisher: '#ePub', year: '#eYear', pages: '#ePages', genre: '#eGenre', price: '#ePrice'};
