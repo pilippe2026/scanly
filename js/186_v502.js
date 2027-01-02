@@ -14,6 +14,8 @@
 function serie502(b, r) {
   const s = r && r.serie ? norm(r.serie) : '', v = +b.volume || tomes470(b.title)[0] || 0; if (!s || !v || !+r.tome) return '';
   if (propre470(b.title, r.serie).length) return '';
+  /* V5.03 : série à cycles : le tome 1 existe plusieurs fois. Autre cycle = autre livre ; cycle de la fiche inconnu = on ne peut rien conclure */
+  const c = cyc503(b), d = serie503(b, r); if (c.n || c.nom) { if (!cycleOk503(b, r)) return 'faux'; } else if (d && (d.n || d.nom)) return 'muet';
   return +r.tome === v ? 'bon' : 'faux';
 }
 /* le livre d'où vient l'image, pour les adresses qui ne portent pas d'ISBN : BnF (ark) et Open Library (numéro de couverture) */

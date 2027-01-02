@@ -51,6 +51,7 @@ function cardBase327(b) {
   const fmtF = b.format323 && typeof FORMATS323 !== 'undefined' ? (FORMATS323.find(f => f[0] === b.format323) || [])[1] : '';
   const info = [
     row('Série', b.series ? esc(b.series) + (collection499(b) ? esc(num499(b)) : b.volume ? ' · ' + t327('tome') + ' ' + esc(b.volume) : '') : ''),
+    row('Cycle', b.series ? esc(ecrit503(cyc503(b))) : ''),
     row('Éditeur', esc(b.publisher || '') + (b.year ? (b.publisher ? ', ' : '') + esc(b.year) : '')),
     row('Pages', b.pages ? esc(b.pages) : ''),
     row('Format', fmtF ? esc(fmtF) : ''),

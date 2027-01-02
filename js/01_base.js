@@ -7,7 +7,7 @@
    Métadonnées Google Books + Open Library
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const VERSION = '5.02';
+const VERSION = '5.03';
 /* V3.61 : journal des erreurs, gardé sur cet appareil seulement (jamais envoyé ni synchronisé), lu dans Paramètres › Aide et à propos
    (js/112_v361.js). Placé ici pour noter aussi les erreurs du démarrage. Les clés et jetons sont masqués avant d'être écrits. */
 const LOG361 = {KEY: 'scanly_journal361', MAX: 60, list: null, busy: false,
@@ -696,7 +696,7 @@ Analyse la ou les photos : tranches de livres sur une étagère, couverture(s) o
 Repère CHAQUE ouvrage visible, sans en oublier aucun. Lis attentivement les textes des tranches (souvent verticaux, parfois à l'envers), les logos d'éditeurs (Gallimard, Folio, Le Livre de Poche, Pocket, J'ai lu, Dargaud, Dupuis, Casterman, Glénat, Delcourt, Soleil, Lombard, Kana, Pika, Ki-oon, Urban Comics, Panini…) et les numéros de tome.
 Corrige l'orthographe et complète l'auteur grâce à tes connaissances lorsque le titre est sans ambiguïté.
 Réponds UNIQUEMENT en JSON :
-{"livres":[{"titre":"… ou null","illisible":false,"auteur":"Prénom Nom ou null","serie":"… ou null","tome":nombre ou null,"editeur":"… ou null","type":"un parmi ${TYPES.join(', ')}","rangee":1,"position":1,"epaisseur":"fine|moyenne|epaisse","hauteur":"petite|normale|grande","haut_cm":nombre ou null,"isbn":"si lisible sinon null","confiance":0.0,"image":0,"boite":[ymin,xmin,ymax,xmax],"coins":[[x,y],[x,y],[x,y],[x,y]],"alternatives":[{"titre":"…","auteur":"…"}]}]}
+{"livres":[{"titre":"… ou null","illisible":false,"auteur":"Prénom Nom ou null","serie":"… ou null","cycle":numéro du cycle s'il est imprimé sinon null,"tome":nombre ou null,"editeur":"… ou null","type":"un parmi ${TYPES.join(', ')}","rangee":1,"position":1,"epaisseur":"fine|moyenne|epaisse","hauteur":"petite|normale|grande","haut_cm":nombre ou null,"isbn":"si lisible sinon null","confiance":0.0,"image":0,"boite":[ymin,xmin,ymax,xmax],"coins":[[x,y],[x,y],[x,y],[x,y]],"alternatives":[{"titre":"…","auteur":"…"}]}]}
 Règles :
 - rangee = numéro d'étagère depuis le HAUT de la photo (1). position = ordre de GAUCHE à DROITE dans la rangée.
 - image = index de la photo (0 = première) ; boite = cadre PRÉCIS de la tranche entière (du haut au bas du livre) sur cette photo, coordonnées normalisées de 0 à 1000.
@@ -810,7 +810,8 @@ function titleMatch21(b, title, subtitle, authors) {
   const s470 = tome470(b, title, subtitle); if (s470 === 'non') return false;   // V4.70 : un autre tome, même s'il porte le même numéro dans un autre cycle
   if (s470 !== 'oui' && other371(b.title, title, subtitle)) return false;
   const short = nb.split(' ').filter(w => w.length > 1).length <= 2;
-  let ok = s470 === 'oui' || (short ? (nt === nb || nt.startsWith(nb + ' ') || nb.startsWith(nt + ' ') && nt.length > 3 || ts >= 1 && norm(full).includes(nb)) : ts >= .7);
+  let ok = s470 === 'oui' || (short ? (nt === nb || nt.startsWith(nb + ' ') || nb.startsWith(nt + ' ') && nt.length > 3 || ts >= 1 && segment503(full, nb)) : ts >= .7);   // V5.03 : « Nés à minuit » n'est pas « Minuit »
+  if (ok && homonyme503(b, authors)) ok = false;
   if (ok && b.author && authors && String(authors).trim()) { const last = norm(b.author.split(',')[0]).split(' ').pop(); if (last && last.length > 2 && !norm(authors).includes(last) && sim(b.author, authors) < .5) ok = false; }
   return ok;
 }
@@ -836,11 +837,12 @@ async function coverFor21(b, avoid) {
   if (b.isbn) { const u = await tryIsbn(b.isbn); if (u) return alt347(u, isbn0); }
   // 2. série + tome / titre dans Google Books
   const vtxt = vi => (vi.title || '') + ' ' + (vi.subtitle || '') + ' ' + (vi.seriesInfo?.bookDisplayNumber || '') + ' ' + (vi.seriesInfo?.volumeSeries?.[0]?.orderNumber || '');
-  const qs = [];
+  const qs = [], propre503 = ser && propre470(b.title, ser).length > 0, max503 = nbMax503(b);
+  if (propre503) qs.push(`${ser} ${cherche500(b)}` + (au ? ' inauthor:' + au : ''));   // V5.03 : série + titre du tome : sans ambiguïté, quel que soit le cycle
   if (ser && v) { qs.push(`${ser} tome ${v}` + (au ? ' inauthor:' + au : '')); qs.push(`intitle:"${ser}" ${v}`); }
   qs.push('intitle:' + cherche500(b) + (au ? ' inauthor:' + au : '')); const sans = [];   // V5.00 : notices au bon titre, sans numéro de tome
   const garde = it => { const ids = it.volumeInfo.industryIdentifiers || []; return alt347(gbCover(it), ids.length ? (ids.find(x => x.type === 'ISBN_13') || ids[0]).identifier : ''); };
-  for (const q of qs) for (const it of await gBooks(q, 10)) { const vi = it.volumeInfo || {}, t = vtxt(vi), u = gbCover(it);
+  for (const q of qs) for (const it of await gBooks(q, max503)) { const vi = it.volumeInfo || {}, t = vtxt(vi), u = gbCover(it);
     if (used(u) || !gbMatch21(b, it)) continue;
     if (!v || volMatch(t, v)) return garde(it);
     if (volMatch(b.title, v) && !tomes470(t).length && sim(b.title, t) >= .8 || volOk500(b, vi.title, vi.subtitle, (vi.authors || []).join(' '))) sans.push(it); }
@@ -912,8 +914,8 @@ async function enrich(b, force = false) {
   if (!b.title) return b;
   let items = [];
   if (b.isbn) items = await gBooks('isbn:' + String(b.isbn).replace(/[^0-9X]/gi, ''));
-  if (!items.length) items = await gBooks('intitle:' + cherche500(b) + (b.author ? ' inauthor:' + b.author.split(',')[0].trim().split(' ').pop() : ''));
-  if (b.series && !items.some(it => gbMatch21(b, it))) items = await gBooks(b.series + ' ' + (b.volume || '') + ' ' + (b.author || ''));
+  if (!items.length) items = await gBooks('intitle:' + cherche500(b) + (b.author ? ' inauthor:' + b.author.split(',')[0].trim().split(' ').pop() : ''), nbMax503(b, 5));
+  if (b.series && !items.some(it => gbMatch21(b, it))) items = await gBooks(b.series + ' ' + (propre470(b.title, b.series).length ? cherche500(b) : b.volume || '') + ' ' + (b.author || ''));
   let best = null, bs = 0;
   for (const it of items) { if (!gbMatch21(b, it)) continue;   // V2.21 : notice d'un autre livre -> ni infos ni couverture ; V4.70 : écartée AVANT de choisir la meilleure
     const v = it.volumeInfo || {}, full = (v.title || '') + ' ' + (v.subtitle || '');

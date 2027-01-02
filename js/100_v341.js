@@ -178,7 +178,7 @@ function card341(it, rk, i) {
 function view341(row) {
   if (row.loc) return (row.shown = row.items.filter(it => { const b = books.find(x => x.id === it.bk); return b && !b.wish && st327(b) === 'À lire'; }).slice(0, SUG341.f === row.k ? 40 : 18));
   const own = owned341(), hid = hidden341(), S = row.k === 'ser', ail = new Set(S ? [] : SUG341.rows.flatMap(r => r.shown && rang458(r) < rang458(row) ? r.shown.map(it => norm(it.t)) : []));   // V4.58 : un livre n'est montré que dans une ligne
-  const items = (row.items || []).filter(it => !skip341(it, own, hid, S || row.k === 'new') && ok458(row, it) && !ail.has(norm(it.t)) && !(S && books.some(b => b.series && norm(b.series) === it.sk && +b.volume === it.sv)));
+  const items = (row.items || []).filter(it => !skip341(it, own, hid, S || row.k === 'new') && ok458(row, it) && !ail.has(norm(it.t)) && !(S && books.some(b => b.series && cycle481(b).k === it.sk && +b.volume === it.sv)));
   const withC = items.filter(it => it.c), list = (withC.length >= 8 && row.k !== 'ser' ? withC : items).slice(0, SUG341.f === row.k ? 40 : 18);
   row.shown = list; return list;
 }
@@ -282,13 +282,13 @@ function serieOf348(it) {
 }
 function type348(row, it) {
   const c = norm((it.cats || [it.cat]).join(' '));
-  const k = kind458(it), kr = it.kd458 || (row && row.kd) || (it.sk ? major458(books.filter(b => !b.wish && b.series && norm(b.series) === it.sk)) : '');   // V4.58 : comics et mangas ne deviennent plus « BD »
+  const k = kind458(it), kr = it.kd458 || (row && row.kd) || (it.sk ? major458(books.filter(b => !b.wish && b.series && cycle481(b).k === it.sk)) : '');   // V4.58 : comics et mangas ne deviennent plus « BD »
   if (dessin458(k)) return k !== 'dessin' ? k : dessin458(kr) ? kr : 'BD'; if (dessin458(kr) && k !== 'texte') return kr;
   if (row && row.g && TYPES.includes(row.g)) return row.g;
   const src = row && row.au && row.au.find(o => o.a && (it.a || '').includes(o.a)); if (src && src.b.type) return src.b.type;
   if (/juvenile|young adult|jeunesse/.test(c)) return 'Jeunesse'; if (/cooking|crafts|self help|health/.test(c)) return 'Pratique';
   if (/fiction|roman|literary|novel/.test(c)) return 'Roman'; if (c) return 'Essai';
-  return row && row.k === 'ser' && it.sk ? ((books.find(b => b.series && norm(b.series) === it.sk) || {}).type || '') : '';
+  return row && row.k === 'ser' && it.sk ? ((books.find(b => b.series && cycle481(b).k === it.sk) || {}).type || '') : '';
 }
 const aTraduire376 = it => !it.d && !!it.od && IA.ready() && !(it.trF376 > Date.now() - 600000);
 async function enrich348(row, it) {
@@ -328,11 +328,11 @@ async function complete348(row, it) {
       const d = typeof o.description === 'string' ? o.description : o.description && o.description.value; desc376(it, d);
       if (!it.cats && Array.isArray(o.subjects)) it.cats = o.subjects.slice(0, 4); } catch (e) {} }
   /* 4. série : nom, tome, nombre de tomes parus (au moins le plus grand trouvé) */
-  const S = serieOf348(it) || (it.sk ? {s: (books.find(b => b.series && norm(b.series) === it.sk) || {}).series || '', v: it.sv} : null);
+  const S = serieOf348(it) || (it.sk ? {s: (books.find(b => b.series && cycle481(b).k === it.sk) || {}).series || '', v: it.sv} : null);
   if (S && S.s) { it.se = S.s; it.sv2 = S.v || it.sv2 || null;
-    const own = books.filter(b => b.series && norm(b.series) === norm(S.s));
+    const own = books.filter(b => b.series && (it.sk ? cycle481(b).k === it.sk : norm(b.series) === norm(S.s)));
     let max = Math.max(0, ...own.map(b => +b.volume || 0), it.sv2 || 0);
-    const meta = typeof SMETA !== 'undefined' && SMETA[norm(S.s)]; if (meta && meta.total) { it.tot = meta.total; it.totSure = true; }
+    const meta = typeof SMETA !== 'undefined' && SMETA[it.sk || norm(S.s)]; if (meta && meta.total) { it.tot = meta.total; it.totSure = true; }
     if (!it.totSure) { try { for (const x of await gb341('intitle:"' + S.s + '"', 40)) { if (!norm(x.t + ' ' + x.st).includes(norm(S.s))) continue;
           const m = serieOf348(x); if (m && m.v && m.v < 200) max = Math.max(max, m.v); } } catch (e) {}
       if (max > 1) it.tot = max; }

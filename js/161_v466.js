@@ -58,7 +58,7 @@ function sansPlats466(L, PL) {
 }
 /* titres non lus : ceux de la lecture d'ensemble ; tranche photographiée à l'envers : remise dans le sens de lecture */
 function lus466(PL) {
-  return PL.filter(s => { if (!s.ok && s.g.t) Object.assign(s, {t: s.g.t, a: s.g.a, se: s.g.s, v: s.g.v, e: s.g.e, ty: s.g.ty, c: Math.min(.6, s.g.c || .6)}); if (s.envers) s.Q = demi466(s.Q); return !(s.notBook && !s.g.t); });
+  return PL.filter(s => { if (!s.ok && s.g.t) Object.assign(s, {t: s.g.t, a: s.g.a, se: s.g.s, cy: s.g.cy, v: s.g.v, e: s.g.e, ty: s.g.ty, c: Math.min(.6, s.g.c || .6)}); if (s.envers) s.Q = demi466(s.Q); return !(s.notBook && !s.g.t); });
 }
 /* étagère et place de chaque livre couché : d'après ce qui le porte (livres debout, autre livre couché, planche). M : livres debout, déjà dans l'ordre */
 function pose466(PL, M) {

@@ -42,7 +42,7 @@ const yr84 = v => { const m = String(v || '').match(/\b(1[4-9]\d{2}|20\d{2})\b/)
 const str84 = v => v == null ? '' : String(Array.isArray(v) ? v.filter(Boolean).join(', ') : v).replace(/\s+/g, ' ').trim();
 const rec84 = o => ({title: str84(o.title).replace(/\s*[/:;]\s*$/, ''), subtitle: str84(o.subtitle), authors: (Array.isArray(o.authors) ? o.authors : str84(o.authors).split(/\s*[;,]\s*(?=[A-ZÀ-Ý])/)).map(str84).filter(Boolean).slice(0, 4),
   publisher: str84(o.publisher), year: yr84(o.year), pages: parseInt(o.pages) || null, isbns: [...new Set((o.isbns || []).map(I84.clean).filter(I84.ok).map(I84.i13))], lang: str84(o.lang).slice(0, 12),
-  series: str84(o.series), volume: parseInt(o.volume) || null, cover: o.cover || null, description: str84(o.description).slice(0, 1200), url: o.url || '', bd: o.bd});
+  series: str84(o.series), volume: parseInt(o.volume) || null, cover: o.cover || null, description: str84(o.description).slice(0, 1200), url: o.url || '', bd: o.bd, ser: o.ser});
 
 /* ---------- 1. Les sources ---------- */
 const BIB84 = {
@@ -97,7 +97,7 @@ const sparql84 = (endpoint, q) => get84(endpoint + '?format=json&query=' + encod
 const SRC84 = [
   {id: 'gb', name: 'Google Books', zone: '*', isbn: true, text: true,
     async byIsbn(i) { if (typeof GB69 !== 'undefined' && GB69.down) throw Object.assign(new Error('Google Books : ' + GB69.why), {http: 429}); return (await gBooks('isbn:' + i, 3)).map(gbRec84); },
-    async byText(q) { if (typeof GB69 !== 'undefined' && GB69.down) throw Object.assign(new Error('Google Books : ' + GB69.why), {http: 429}); const au = q.author ? ' inauthor:' + q.author.split(',')[0].trim().split(' ').pop() : ''; return (await gBooks('intitle:' + (q.title || q.series) + au, 5)).map(gbRec84); }},
+    async byText(q) { if (typeof GB69 !== 'undefined' && GB69.down) throw Object.assign(new Error('Google Books : ' + GB69.why), {http: 429}); const au = q.author ? ' inauthor:' + q.author.split(',')[0].trim().split(' ').pop() : ''; return (await gBooks('intitle:' + (q.title || q.series) + au, nbMax503(q, 5))).map(gbRec84); }},
   {id: 'ol', name: 'Open Library', zone: '*', isbn: true, text: true,
     async byIsbn(i) { const d = (await SCANLY_SOURCES.request(`https://openlibrary.org/api/books?bibkeys=ISBN:${i}&format=json&jscmd=data`))['ISBN:' + i]; if (!d) return [];
       return [rec84({title: d.title, subtitle: d.subtitle, authors: (d.authors || []).map(a => a.name), publisher: (d.publishers || [])[0]?.name, year: d.publish_date, pages: d.number_of_pages,
@@ -319,6 +319,7 @@ function apply84(b, R, over = []) {
   put('title', v.title, 'title', 'titre'); put('subtitle', v.subtitle, 'subtitle', 'sous-titre'); put('author', (v.authors || []).join(', '), 'authors', 'auteur');
   put('publisher', v.publisher, 'publisher', 'éditeur'); put('year', v.year, 'year', 'année'); put('pages', v.pages, 'pages', 'pages');
   put('series', v.series, 'series', 'série'); put('volume', v.volume, 'volume', 'tome'); put('description', v.description, 'description', 'résumé');
+  if (complete503(b, R.pool)) done.push('série et cycle');
   if (v.lang && !b.lang84) b.lang84 = v.lang;
   if (v.cover && (!b.cover || doute) && !b.coverManual && R.exact) { b.cover = v.cover; if (doute) delete b.coverUrl75; done.push('couverture'); (b.prov84 = b.prov84 || {}).cover = (m.prov.cover || []).map(name84); }
   if (b.title && b.unknown && done.includes('titre')) b.unknown = false;
@@ -441,7 +442,7 @@ function read84(b, r) {
   if (!r.trust || !o.titre) return false;
   if (b.sur478) { b.ai84.applied = true; return false; }   // V4.78 : identité confirmée par l'utilisateur
   if (pris478(b, o)) { b.ai84.why = 'double'; return false; }   // un autre livre confirmé porte déjà ce tome : simple proposition
-  const set = () => { b.title = String(o.titre).trim(); if (o.auteur) b.author = o.auteur; if (o.serie) b.series = o.serie; if (parseInt(o.tome)) b.volume = parseInt(o.tome); if (o.editeur && !b.publisher) b.publisher = o.editeur;
+  const set = () => { b.title = String(o.titre).trim(); if (o.auteur) b.author = o.auteur; const s503 = o.serie || serieLue503(r.lu || ''); if (s503) b.series = s503; Object.assign(b, avecCycle503(o, r.lu)); if (parseInt(o.tome)) b.volume = parseInt(o.tome); if (o.editeur && !b.publisher) b.publisher = o.editeur;
     if ((!b.type || b.type === 'Autre') && TYPES.includes(o.type)) b.type = o.type; b.unknown = false; b.scanConfidence = r.conf; b.ai84.applied = true; };
   if (b.unknown || !b.title) set();
   else if (sim(b.title, o.titre) >= .8 || norm(b.title) === norm(o.titre)) { b.scanConfidence = Math.max(conf84(b) || 0, r.conf); b.ai84.confirmed = true; }

@@ -98,7 +98,7 @@ function buy366() {
     const prices = L.map((o, i) => $('#pay366_' + i).value.trim());
     try {
       for (const [i, o] of L.entries()) {
-        const find = () => o.id ? books.find(b => b.id === o.id && b.wish) : books.find(b => b.wish && b.series && norm(b.series) === o.s && Number(b.volume) === o.v);
+        const find = () => o.id ? books.find(b => b.id === o.id && b.wish) : books.find(b => b.wish && b.series && cycle481(b).k === o.s && Number(b.volume) === o.v);
         let b = find(); if (!b && !o.id) { await addWish(o.s, o.v, true); b = find(); } if (!b) continue;
         bought366(b, prices[i]); b.addedAt = Date.now(); await saveBook(b);
         if (!b.caseId) await range351(b); if (!b.caseId) loose++;

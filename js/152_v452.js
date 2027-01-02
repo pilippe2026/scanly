@@ -28,7 +28,7 @@ function joint452(M, L) {   // L : morceaux voisins, de gauche à droite → un 
   const lu = L.filter(s => s.t).sort((a, b) => (b.c || 0) - (a.c || 0))[0];
   const Q = [[at(f.Q[0], f.Q[3], ty), ty], [at(z.Q[1], z.Q[2], ty), ty], [at(z.Q[1], z.Q[2], by), by], [at(f.Q[0], f.Q[3], by), by]];
   Object.assign(f, {Q, Qr: [f.Qr[0], z.Qr[1], z.Qr[2], f.Qr[3]], wImg: L.reduce((n, s) => n + (s.wImg || 0), 0), merged: true, spineQ: null, g: f.g || (L.find(s => s.g) || {}).g});
-  if (lu && lu !== f) Object.assign(f, {t: lu.t, a: lu.a, se: lu.se, v: lu.v, e: lu.e, ty: lu.ty, c: lu.c});
+  if (lu && lu !== f) Object.assign(f, {t: lu.t, a: lu.a, se: lu.se, cy: lu.cy, v: lu.v, e: lu.e, ty: lu.ty, c: lu.c});
   L.slice(1).forEach(s => M.splice(M.indexOf(s), 1));
 }
 const cle452 = s => s.t ? norm(s.t) + '|' + (parseInt(s.v) || '') : '';

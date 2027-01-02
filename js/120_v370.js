@@ -117,7 +117,7 @@ async function gather365(t, onStep, J = {}) {
 function complete365(b, o, box, r) {
   if (!o || !o.titre) return null;
   const v = id => { const e = $('#dBody ' + id); return e ? e.value.trim() : ''; }, isbn = cleanIsbn(v('#eIsbn') || b.isbn || '');
-  const t = {id: 't365_' + uid(), title: String(o.titre).trim(), author: o.auteur || '', series: o.serie || '', volume: parseInt(o.tome) || null, publisher: o.editeur || '', type: TYPES.includes(o.type) ? o.type : 'Autre', isbn: SCANLY_SOURCES.validISBN(isbn) ? isbn : '', par476: $('#eIsbn')?.dataset.main476 ? 'isbn' : autorite476(b)};
+  const t = {id: 't365_' + uid(), title: String(o.titre).trim(), author: o.auteur || '', series: o.serie || '', ...avecCycle503(o, r && r.lu), volume: parseInt(o.tome) || null, publisher: o.editeur || '', type: TYPES.includes(o.type) ? o.type : 'Autre', isbn: SCANLY_SOURCES.validISBN(isbn) ? isbn : '', par476: $('#eIsbn')?.dataset.main476 ? 'isbn' : autorite476(b)};
   const J = {t, lu478: o, done: false, conf: r ? r.conf : null}; PEND365.set(b.id, J); if (PEND365.size > 30) PEND365.delete(PEND365.keys().next().value);
   $$('#dBody .res365').forEach(x => x.remove());
   if (box) box.insertAdjacentHTML('beforeend', '<div class="res365 top365" aria-live="polite"></div>');   // V4.49 : le cadre est en haut de la fiche, et repris dans la vue du livre 3D
@@ -128,7 +128,7 @@ function complete365(b, o, box, r) {
     if (!same365({...cur, isbn: v('#eIsbn')}, t)) return;   // titre changé à la main entre-temps : on ne touche à rien
     const e = $('#dBody #eIsbn'); if (e && (!e.value || refuse476(t, e.value)) && t.isbn) { e.value = t.isbn; LK332.set(b, cleanIsbn(t.isbn)); }   // déjà cherché : pas de deuxième recherche à l'enregistrement
     const g = $('#dBody #eGenre'); if (g && g.tagName === 'SELECT' && t.genre && ![...g.options].some(x => x.value === t.genre)) { const n = document.createElement('option'); n.value = n.textContent = t.genre; g.insertBefore(n, g.querySelector('option[value="__newGenre"]')); }
-    for (const [k, id] of [['series', '#eSeries'], ['volume', '#eVol']]) { const f = $('#dBody ' + id); if (f && !f.value && t[k]) f.value = String(t[k]); }
+    for (const [k, id] of [['series', '#eSeries'], ['cycle', '#eCycle503'], ['volume', '#eVol']]) { const f = $('#dBody ' + id); if (f && !f.value && t[k]) f.value = String(t[k]); }
     syncForm80(t); bookDirty = true; };
   const job = act332('Fiche, couverture et dos', {job: true, hint: 'Vous pouvez enregistrer sans attendre'}); paint();
   const give = async () => { const s = books.find(x => x.id === b.id); if (s && mine() && J.saved && same365(s, t)) await give365(s, J); };

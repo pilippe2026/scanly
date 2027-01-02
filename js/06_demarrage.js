@@ -787,7 +787,7 @@ async function restoreOrigin() {
     try { const o = await gemini([{text: ENS451 + '\n- ' + NOBOOK}, {inlineData: {mimeType: 'image/jpeg', data: url.split(',')[1]}}], {task: 'etagere', json: true, think: scanMode() === 'fast' ? 'off' : 'low', timeout: 240000, vite: vite451('ensemble'), flux: flux459(L => AV451.size || vus459(L))});   // V4.51 : réponse courte, durée bornée
       return asList(o).map(boite452).filter(d => d && Array.isArray(d.boite) && d.boite.length === 4 && d.boite.every(isFinite) && d.boite[2] > d.boite[0] && d.boite[3] > d.boite[1])
         .filter(d => !/sabre|épée|katana|vase|cadre|décor/i.test(d.titre || ''))
-        .map(d => { const [y0, x0, y1, x1] = d.boite.map(Number); return {t: d.illisible ? null : d.titre, a: d.auteur, s: d.serie, v: d.tome, e: d.editeur, ty: d.type, c: +d.confiance || 0, hc: +d.haut_cm || null, pl: d.couche === true, ii, x0: x0 / 1000, x1: x1 / 1000, y0: y0 / 1000, y1: y1 / 1000}; });
+        .map(d => { const [y0, x0, y1, x1] = d.boite.map(Number); return {t: d.illisible ? null : d.titre, a: d.auteur, s: d.serie, cy: d.cycle, v: d.tome, e: d.editeur, ty: d.type, c: +d.confiance || 0, hc: +d.haut_cm || null, pl: d.couche === true, ii, x0: x0 / 1000, x1: x1 / 1000, y0: y0 / 1000, y1: y1 / 1000}; });
     } catch (e) { console.warn('LibraID lecture d\'ensemble', e); LOG361.add('scan', e, 'lecture d’ensemble'); const V = []; V.ko = e; return V; }
   }
   function bandsFrom(G, W, H) {
@@ -810,9 +810,9 @@ Pour chaque tranche k, lis le titre, l'auteur, l'éditeur et le tome (édition f
 Indique "livre": false si l'image n'est pas la tranche d'un livre (mur, planche, objet, ou couverture d'un livre vue de biais), et "suite": true si l'image est un morceau du MÊME livre que la tranche précédente (k-1).
 Regarde bien les bords : une ligne verticale nette, un changement de couleur, de typographie ou deux titres différents signalent DEUX livres. Si l'image contient PLUSIEURS livres côte à côte (souvent des poches très fins), indique "nb" (nombre de livres) et décris le 1er dans les champs normaux, les suivants (de gauche à droite) dans "autres".
 N'invente rien : pas de "titre" si illisible. Le numéro de "tome" doit être LU sur l'image (chiffre ou mention imprimée) : ne le déduis JAMAIS des voisins ; s'il n'est pas visible, pas de "tome".
-Série : "serie" = nom de la série, "titre" = titre propre du tome s'il est imprimé. Certaines séries ont plusieurs cycles, chacun avec son tome 1 : le titre et le numéro d'une tranche se lisent toujours sur la MÊME image.
+Série : "serie" = nom de la série, "titre" = titre propre du tome s'il est imprimé. Certaines séries ont plusieurs cycles, chacun avec son tome 1 (« Cycle II – Livre I » : "cycle":2, "tome":1) : le titre et le numéro d'une tranche se lisent toujours sur la MÊME image.
 Réponds en JSON compact (sans retours à la ligne ni espaces) et omets les champs vides ou habituels : null, "livre":true, "suite":false, "nb":1, "autres" vide.
-JSON : [{"k":1,"livre":true,"suite":false,"titre":"…","auteur":"…","serie":"… ou null","tome":nombre ou null,"editeur":"…","type":"un parmi ${TYPES.join(', ')}","confiance":0-1,"nb":1,"autres":[{"titre":"…","auteur":"…","serie":null,"tome":null,"editeur":"…"}]}]`}];
+JSON : [{"k":1,"livre":true,"suite":false,"titre":"…","auteur":"…","serie":"… ou null","cycle":numéro du cycle imprimé ou null,"tome":nombre ou null,"editeur":"…","type":"un parmi ${TYPES.join(', ')}","confiance":0-1,"nb":1,"autres":[{"titre":"…","auteur":"…","serie":null,"tome":null,"editeur":"…"}]}]`}];
       ch.forEach((s, k) => { parts.push({text: `Tranche k=${k + 1}${s.gap46 ? ' – zone entre deux livres : peut-être un livre oublié, ou seulement une couverture vue de biais ou le fond' : ''}${s.plat ? ' – livre posé à plat : le texte se lit à l’horizontale ; s’il est tête en bas, ajoute "envers":true' : ''}${s.serie470 ? ` – tome d'une série${s.serie470 === true ? '' : ` (« ${s.serie470} »)`}, à côté d'autres tomes qui se ressemblent : lis TOI-MÊME son titre et son numéro sur CETTE image` : s.hint ? ` – titre probable : « ${s.hint} »` : ''}${s.prev && !s.serie470 ? ` – voisin de gauche : « ${s.prev} »` : ''}`},
         {inlineData: {mimeType: 'image/jpeg', data: (s.hd450 || s.read).split(',')[1]}}); });   // V4.50 : tranche prise sur la photo d'origine
       for (let a = 0; a < (FAST ? 1 : 2); a++) { try {   // V4.51 : la durée bornée comprend déjà le second modèle
@@ -820,7 +820,7 @@ JSON : [{"k":1,"livre":true,"suite":false,"titre":"…","auteur":"…","serie":"
         const k0 = rep.some(o => o && +o.k === 0 && o.k != null && o.k !== '') ? 1 : 0;   // V4.70 : réponse comptée à partir de 0 : sinon chaque titre passe au livre voisin
         rep.forEach(o => { const s = ch[(+o.k || 0) - 1 + k0]; if (!s) return;
           s.ok = true; s.envers = !!s.plat && o.envers === true; s.notBook = o.livre === false; s.cont = !!o.suite; s.nb = CL(parseInt(o.nb) || 1, 1, 6); s.more = Array.isArray(o.autres) ? o.autres : [];
-          if (o.titre && (+o.confiance || 0) >= .35) Object.assign(s, {t: o.titre, a: o.auteur, se: o.serie, v: o.tome, e: o.editeur, ty: o.type, c: +o.confiance || .6}); });
+          if (o.titre && (+o.confiance || 0) >= .35) Object.assign(s, {t: o.titre, a: o.auteur, se: o.serie, cy: o.cycle, v: o.tome, e: o.editeur, ty: o.type, c: +o.confiance || .6}); });
         break; } catch (e) { console.warn('LibraID lecture tranches', e); } }
       ch.forEach(s => { delete s.vu459; }); n += ch.length; done(n); lus451(S);
     });
@@ -881,7 +881,7 @@ Si c'est un seul livre, lis son titre, l'auteur, la série et le tome (le tome d
 JSON : [{"k":1,"un_seul":true,"titre":"…","auteur":"…","serie":"… ou null","tome":nombre ou null,"editeur":"…","confiance":0-1}]`}];
       for (let k = 0; k < ch.length; k++) parts.push({text: `Image k=${k + 1}`}, {inlineData: {mimeType: 'image/jpeg', data: (await pic(ch[k])).split(',')[1]}});
       try { asList(await gemini(parts, {task: 'etagere', json: true, think: 'low', timeout: 150000})).forEach(o => { const pr = ch[(+o.k || 0) - 1]; if (!pr || o.un_seul !== true) return;
-          const [p, q] = pr; q.cont = true; if (o.titre) { const t = {t: o.titre, a: o.auteur || p.a || q.a, se: o.serie || null, v: parseInt(o.tome) || null, e: o.editeur || p.e || q.e, c: +o.confiance || .7}; Object.assign(p, t); Object.assign(q, t); } });
+          const [p, q] = pr; q.cont = true; if (o.titre) { const t = {t: o.titre, a: o.auteur || p.a || q.a, se: o.serie || null, cy: o.cycle || null, v: parseInt(o.tome) || null, e: o.editeur || p.e || q.e, c: +o.confiance || .7}; Object.assign(p, t); Object.assign(q, t); } });
       } catch (e) { console.warn('LibraID vérification des paires', e); }
     });
     console.log(`LibraID 1.9.9 : ${cand.length} paire(s) voisine(s) vérifiée(s)`);
@@ -894,7 +894,7 @@ JSON : [{"k":1,"un_seul":true,"titre":"…","auteur":"…","serie":"… ou null"
        livre de biais) est ajouté avec son cadre. */
   const xAtY = (a, b, y) => b[1] === a[1] ? (a[0] + b[0]) / 2 : a[0] + (b[0] - a[0]) * CL((y - a[1]) / (b[1] - a[1]), 0, 1);
   const lerp33 = (p, q, f) => [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f];
-  const gInfo = d => ({t: d.t || null, a: d.a || null, se: d.s || null, v: parseInt(d.v) || null, e: d.e || null, ty: d.ty, hc: d.hc, c: d.t ? Math.min(.75, d.c || .6) : 0});
+  const gInfo = d => ({t: d.t || null, a: d.a || null, se: d.s || null, cy: d.cy || null, v: parseInt(d.v) || null, e: d.e || null, ty: d.ty, hc: d.hc, c: d.t ? Math.min(.75, d.c || .6) : 0});
   const distinctG = (p, q) => !p.t || !q.t || norm(p.t) !== norm(q.t) || (parseInt(p.v) || 0) !== (parseInt(q.v) || 0);
   async function reconcile33(img, M, bands, W, H) {
     let split = 0, added = 0;
@@ -921,7 +921,7 @@ JSON : [{"k":1,"un_seul":true,"titre":"…","auteur":"…","serie":"… ou null"
         const pieces = [];
         for (let j = 0; j < F.length - 1; j++) { const f0 = F[j], f1 = F[j + 1], cx = l + (f0 + f1) / 2 * w;
           const d = D.map((o, k) => [k, Math.abs((o.x0 + o.x1) / 2 * W - cx)]).sort((p, q) => p[1] - q[1])[0][0];
-          const inf = d === keep ? {t: s.t, a: s.a, se: s.se, v: s.v, e: s.e, ty: s.ty, c: s.c} : info[d];
+          const inf = d === keep ? {t: s.t, a: s.a, se: s.se, cy: s.cy, v: s.v, e: s.e, ty: s.ty, c: s.c} : info[d];
           pieces.push({...s, ...inf, Q: [lerp33(s.Q[0], s.Q[1], f0), lerp33(s.Q[0], s.Q[1], f1), lerp33(s.Q[3], s.Q[2], f1), lerp33(s.Q[3], s.Q[2], f0)],
             Qr: [lerp33(s.Qr[0], s.Qr[1], f0), lerp33(s.Qr[0], s.Qr[1], f1), lerp33(s.Qr[3], s.Qr[2], f1), lerp33(s.Qr[3], s.Qr[2], f0)], wImg: w * (f1 - f0), merged: true, spineQ: null}); }
         M.splice(M.indexOf(s), 1, ...pieces); split += pieces.length - 1;
@@ -1056,7 +1056,7 @@ JSON : {"regroupements":[{"bandes":[8,9,10],"tranche":10}],"vides":[]}  (listes 
       setMsg(`Photo ${ii + 1}/${urls.length} : lecture des tranches 0/${S.length}…`);
       { const LS = PL.length ? [...S, ...PL] : S; await readSlices(LS, n => setMsg(`Photo ${ii + 1}/${urls.length} : lecture des tranches ${n}/${LS.length}…`)); }
       S.forEach(s => { delete s.hd450; if (s.gap46 && s.ok && !s.t) s.notBook = true; });   // lue sans titre : côté de couverture ou fond (si la lecture a échoué, on garde le cadre)   // V2.47
-      S.forEach(s => { if (!s.ok && s.g && s.g.t) Object.assign(s, {t: s.g.t, a: s.g.a, se: s.g.s, v: s.g.v, e: s.g.e, ty: s.g.ty, c: Math.min(s.serie470 ? .5 : .6, s.g.c || .6)}); });
+      S.forEach(s => { if (!s.ok && s.g && s.g.t) Object.assign(s, {t: s.g.t, a: s.g.a, se: s.g.s, cy: s.g.cy, v: s.g.v, e: s.g.e, ty: s.g.ty, c: Math.min(s.serie470 ? .5 : .6, s.g.c || .6)}); });
       doute470(S);
       for (const s of S) if (s.nb > 1 && !s.notBook && s.read) s.nbCuts = await snapCuts(s.read, Array.from({length: s.nb - 1}, (_, j) => (j + 1) / s.nb));   // V2.33
       setMsg(`Photo ${ii + 1}/${urls.length} : contrôle des tranches larges…`);
@@ -1065,13 +1065,13 @@ JSON : {"regroupements":[{"bandes":[8,9,10],"tranche":10}],"vides":[]}  (listes 
       const S2 = [];
       S.forEach(s => { if (s.cuts && s.cuts.length) { const lerp = (p, q, f) => [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f], fr = [0, ...s.cuts, 1];
           for (let j = 0; j < fr.length - 1; j++) { const f0 = fr[j], f1 = fr[j + 1], inf = s.parts[j] || {};
-            S2.push({...s, t: inf.titre || null, a: inf.auteur || null, se: inf.serie || null, v: parseInt(inf.tome) || null, e: inf.editeur || null, ty: s.ty, c: +inf.confiance || .6,
+            S2.push({...s, t: inf.titre || null, a: inf.auteur || null, se: inf.serie || null, cy: inf.cycle || null, v: parseInt(inf.tome) || null, e: inf.editeur || null, ty: s.ty, c: +inf.confiance || .6,
               Q: [lerp(s.Q[0], s.Q[1], f0), lerp(s.Q[0], s.Q[1], f1), lerp(s.Q[3], s.Q[2], f1), lerp(s.Q[3], s.Q[2], f0)],
               Qr: [lerp(s.Qr[0], s.Qr[1], f0), lerp(s.Qr[0], s.Qr[1], f1), lerp(s.Qr[3], s.Qr[2], f1), lerp(s.Qr[3], s.Qr[2], f0)],
               wImg: (s.wImg || 0) * (f1 - f0), cont: false, merged: true, nb: 1, cuts: null}); }
           return; }
         if (!(s.nb > 1) || s.notBook) return S2.push(s);
-        const lerp = (p, q, f) => [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f], info = [{t: s.t, a: s.a, se: s.se, v: s.v, e: s.e, ty: s.ty, c: s.c}, ...s.more.map(o => ({t: o.titre, a: o.auteur, se: o.serie, v: o.tome, e: o.editeur, ty: s.ty, c: .6}))];
+        const lerp = (p, q, f) => [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f], info = [{t: s.t, a: s.a, se: s.se, cy: s.cy, v: s.v, e: s.e, ty: s.ty, c: s.c}, ...s.more.map(o => ({t: o.titre, a: o.auteur, se: o.serie, cy: o.cycle, v: o.tome, e: o.editeur, ty: s.ty, c: .6}))];
         const fr = s.nbCuts && s.nbCuts.length === s.nb - 1 ? [0, ...s.nbCuts, 1] : null;   // V2.33 : coupures sur les bords nets
         for (let j = 0; j < s.nb; j++) { const f0 = fr ? fr[j] : j / s.nb, f1 = fr ? fr[j + 1] : (j + 1) / s.nb, Q = [lerp(s.Q[0], s.Q[1], f0), lerp(s.Q[0], s.Q[1], f1), lerp(s.Q[3], s.Q[2], f1), lerp(s.Q[3], s.Q[2], f0)];
           S2.push({...s, ...(info[j] || {t: null}), Q, Qr: [lerp(s.Qr[0], s.Qr[1], f0), lerp(s.Qr[0], s.Qr[1], f1), lerp(s.Qr[3], s.Qr[2], f1), lerp(s.Qr[3], s.Qr[2], f0)], wImg: (s.wImg || 0) * (f1 - f0), cont: j ? false : s.cont, merged: true, nb: 1}); } });
@@ -1083,7 +1083,7 @@ JSON : {"regroupements":[{"bandes":[8,9,10],"tranche":10}],"vides":[]}  (listes 
       const NB44 = S2.filter(s => !s.notBook), locM44 = s => { const i = NB44.indexOf(s), L = NB44.slice(Math.max(0, i - 5), i + 6).filter(o => o.row === s.row && o.wImg).map(o => o.wImg); return L.length >= 4 ? med(L) : 0; };
       const thinPair = (p, s) => { const m = Math.min(mwRow[s.row] || Infinity, locM44(s) || Infinity); return !isFinite(m) || ((p.wImg || 0) + (s.wImg || 0)) <= m * 1.35; };   // V2.33 ; V2.44 : largeur des voisins proches (BD fines à côté de romans larges)
       S2.filter(s => !s.notBook).forEach(s => { const p = M[M.length - 1];
-        if (p && p.row === s.row && ((s.cont && thinPair(p, s)) || (sameBook(p, s) && thinPair(p, s)))) { const ty = Math.min(p.Q[0][1], s.Q[1][1]); p.Q = [[p.Q[0][0], ty], [s.Q[1][0], ty], s.Q[2], p.Q[3]]; if (!p.t && s.t) Object.assign(p, {t: s.t, a: s.a, se: s.se, v: s.v, e: s.e, ty: s.ty, c: s.c}); p.Qr = [p.Qr[0], s.Qr[1], s.Qr[2], p.Qr[3]]; p.wImg = (p.wImg || 0) + (s.wImg || 0); p.merged = true; }
+        if (p && p.row === s.row && ((s.cont && thinPair(p, s)) || (sameBook(p, s) && thinPair(p, s)))) { const ty = Math.min(p.Q[0][1], s.Q[1][1]); p.Q = [[p.Q[0][0], ty], [s.Q[1][0], ty], s.Q[2], p.Q[3]]; if (!p.t && s.t) Object.assign(p, {t: s.t, a: s.a, se: s.se, cy: s.cy, v: s.v, e: s.e, ty: s.ty, c: s.c}); p.Qr = [p.Qr[0], s.Qr[1], s.Qr[2], p.Qr[3]]; p.wImg = (p.wImg || 0) + (s.wImg || 0); p.merged = true; }
         else M.push({...s}); });
       await reconcile33(img, M, bands, W, H);
       const PL2 = lus466(PL); tri452(M, bands, W, PL2.length ? null : lu.ko);   // V4.52 : morceaux recollés, meuble écarté
@@ -1107,7 +1107,7 @@ JSON : {"regroupements":[{"bandes":[8,9,10],"tranche":10}],"vides":[]}  (listes 
         const box = [Math.min(...ys) / H0, Math.min(...xs) / W0, Math.max(...ys) / H0, Math.max(...xs) / W0].map(v => Math.round(CL(v * 1000, 0, 1000)));
         CACHE.set(box.join(','), {crop: sp.crop, color: sp.color, plat: !!s.plat, wpx: sp.wpx, hpx: sp.hpx, ...(R63 ? size363(s.Q) : G63 ? size363(s.Q.map(p => ap363(G63.H, p))) : {}), quad: Qo.map(p => [+(p[0] / W0).toFixed(5), +(p[1] / H0).toFixed(5)]), tilt: s.tilt});
         pos[s.row] = (pos[s.row] || 0) + 1;
-        out.push({couche: s.pose || null, titre: s.t || null, illisible: !s.t, auteur: s.a || null, serie: s.se || null, tome: parseInt(s.v) || null, editeur: s.e || null, type: s.ty, haut_cm: s.hc || (s.g && s.g.hc) || null, rangee: rowMap[s.row], position: pos[s.row],
+        out.push({couche: s.pose || null, titre: s.t || null, illisible: !s.t, auteur: s.a || null, serie: s.se || null, cycle: s.cy || null, tome: parseInt(s.v) || null, editeur: s.e || null, type: s.ty, haut_cm: s.hc || (s.g && s.g.hc) || null, rangee: rowMap[s.row], position: pos[s.row],
           confiance: s.t ? (s.c || .7) : 0, image: ii, boite: box, alternatives: []}); });
       console.log(`LibraID ${VER} : ${S.length} tranches découpées, ${M.length} livres après recollage`);
     }

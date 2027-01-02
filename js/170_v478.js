@@ -14,7 +14,7 @@
 'use strict';
 const ID478 = ['title', 'author', 'series', 'volume'];
 /* tout ce qui parlait de l'ancien livre : effacé quand la fiche devient celle d'un autre (« Séparer ») */
-const REPERES478 = ['cov494', 'sans494', 'sur478', 'cov478', 'subtitle', 'backCover', 'backCoverOriginal', 'backSrc89', 'backUrl300', 'backCand300', 'coverUrl75', 'coverAlt347', 'coverSrc86', 'coverPick87', 'ai84', 'bib84', 'prov84', 'bnf319', 'bnfRef', 'par476', 'non476', 'vu476', 'cov476', 'av476', 'lu477', 'web477', 'isbnVu434', 'prevScan84', 'reviewValidated', 'scanConfidence'];
+const REPERES478 = ['cycle', 'cycVu503', 'cov494', 'sans494', 'sur478', 'cov478', 'subtitle', 'backCover', 'backCoverOriginal', 'backSrc89', 'backUrl300', 'backCand300', 'coverUrl75', 'coverAlt347', 'coverSrc86', 'coverPick87', 'ai84', 'bib84', 'prov84', 'bnf319', 'bnfRef', 'par476', 'non476', 'vu476', 'cov476', 'av476', 'lu477', 'web477', 'isbnVu434', 'prevScan84', 'reviewValidated', 'scanConfidence'];
 const cle478 = b => ID478.map(k => String(b[k] ?? '').trim()).join('|');
 function sur478(b) { b.sur478 = Object.fromEntries(ID478.map(k => [k, b[k] ?? ''])); if (conf84(b) != null) b.scanConfidence = Math.max(conf84(b), .9); }
 /* écriture automatique : un champ vide peut être complété, un champ confirmé ne change pas */

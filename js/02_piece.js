@@ -844,7 +844,7 @@ async function addWish(key, v, batch = false) {
   const s = seriesGroups().find(x => x.key === key); if (!s || s.own.has(v) || s.wish.has(v)) return;
   const lower = s.items.filter(b => b.volume && b.volume < v).sort((a, b) => b.volume - a.volume)[0], upper = s.items.filter(b => b.volume > v).sort((a, b) => a.volume - b.volume)[0];
   const ref = lower || upper || s.items[0];
-  const b = newBook({title: `${s.name} – Tome ${v}`, series: s.name, volume: v, author: ref.author, type: ref.type, publisher: ref.publisher, wish: true, status: 'À lire',
+  const b = newBook({title: `${s.name} – Tome ${v}`, ...(cyc503(ref).n || cyc503(ref).nom ? {series: sansCycle503(ref.series), cycle: ecrit503(cyc503(ref))} : {series: s.name}), volume: v, author: ref.author, type: ref.type, publisher: ref.publisher, wish: true, status: 'À lire',
     color: ref.color, thickness: ref.thickness, height: ref.height, hU: ref.hU, wU: ref.wU, caseId: ref.caseId || null, row: ref.row || 1, position: (ref.position || 0) + (lower ? .5 : -.5)});
   books.push(b); renumber(b.caseId, b.row);
   await DB.putMany('books', books.filter(x => x.caseId === b.caseId && (x.row || 1) === b.row));
