@@ -182,13 +182,25 @@ function quadSvg45(d) {
   const w = Math.max(1, B[3] - B[1]), h = Math.max(1, B[2] - B[0]), pts = q.map(p => `${((p[0] * 1000 - B[1]) / w * 100).toFixed(1)},${((p[1] * 1000 - B[0]) / h * 100).toFixed(1)}`).join(' ');
   return `<svg class="q45" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="${pts}"/></svg>`;
 }
+/* V5.05 : livre peut-être oublié sur la photo si, entre deux cadres d'une même étagère, il reste la place d'un livre ; ou si un cadre est large comme deux
+   tomes à côté d'un tome de la même série (tranches presque identiques prises pour une seule). Rien n'est changé : c'est montré, avec le geste pour corriger. */
+function manque505(si) {
+  const cle = d => norm(d.series || d.title || ''), R = {}, out = [];
+  detected.forEach((d, i) => { if (d._shot !== si || !d._box || d.couche466) return; const q = d.quad, l = q ? (q[0][0] + q[3][0]) / 2 : d._box[1] / 1000, r = q ? (q[1][0] + q[2][0]) / 2 : d._box[3] / 1000; (R[d._prow || d.row] = R[d._prow || d.row] || []).push({i, d, l, r, w: r - l, q}); });
+  for (const L of Object.values(R)) { L.sort((a, b) => a.l + a.r - b.l - b.r); if (L.length < 4) continue;
+    L.forEach((o, k) => { const V = L.map((p, j) => [Math.abs(j - k), p.w, j]).filter(v => v[2] !== k).sort((a, b) => a[0] - b[0]).slice(0, 6).map(v => v[1]).sort((a, b) => a - b), m = V[V.length >> 1], n = L[k + 1], c = cle(o.d);
+      if (c && o.w > m * 1.7 && o.w < m * 3.4 && [L[k - 1], n].some(p => p && cle(p.d) === c && p.w < o.w * .7)) out.push({i: o.i, large: true});
+      if (!n || (o.d.volume && +n.d.volume === +o.d.volume + 1 && cle(n.d) === c)) return; const g = n.l - o.r; if (g > m * .7 && g < m * 2.5) out.push({i: o.i, j: n.i, x0: o.r, x1: n.l, y0: o.q ? o.q[1][1] : o.d._box[0] / 1000, y1: o.q ? o.q[2][1] : o.d._box[2] / 1000}); }); }
+  return out.slice(0, 4);
+}
+const html505 = si => { const L = manque505(si); return L.length ? `<div class="mq505">${L.map((o, k) => `<div><span>${o.large ? `${esc(T28('Cadre large comme deux livres :'))} <b>${o.i + 1}</b>` : `${esc(T28('Livre peut-être oublié entre les cadres :'))} <b>${o.i + 1} – ${o.j + 1}</b>`}</span><button type="button" class="btn s sm" data-mq505="${si}:${k}">${esc(T28(o.large ? 'Voir ce cadre' : 'Ajouter ce livre'))}</button></div>`).join('')}</div>` : ''; };
 function renderReview(scroll = false) {
   const dups = detected.filter(d => d._dup).length, unk = detected.filter(d => d.unknown).length, used = [...new Set(detected.map(d => d._shot).filter(v => v != null && shots[v]))];
   const s1 = $('#sCase').value, nm = $('#sNew').value;
   $('#review').innerHTML = !detected.length ? window.SOUCI459 ? rate459() : `<p class="hint" style="margin-top:14px">Aucun ouvrage repéré. Essayez une photo plus nette, plus proche et bien éclairée (✎ pour recadrer).</p>` : `
     <div class="step" style="margin-top:20px"><i>3</i>Vérifier et ranger</div>
     <div class="hint"><b style="color:var(--navy)">${detected.length}</b> livre(s) repéré(s)${unk ? ` · <span style="color:var(--ko)">${unk} non reconnu(s) : ajoutés avec des champs vides à compléter</span>` : ''}${dups ? ` · ${dups} déjà présent(s) (décochés)` : ''}.</div>
-    ${detected.some(d => d._box) ? `<div class="shots">${used.map(si => `<div class="shotw48"><button type="button" class="btn g sm add48" data-add48="${si}" title="Ajouter un cadre pour un livre oublié par la reconnaissance">＋ Livre oublié</button><div class="shotv"><img src="${shots[si]}" alt="">${detected.map((d, i) => d._shot === si && d._box ? `<div class="bbox${d.unknown ? ' unk' : ''}${d._sel ? '' : ' off'}${num466(d, detected)}" data-bi="${i}" style="top:${d._box[0] / 10}%;left:${d._box[1] / 10}%;height:${Math.max(1, d._box[2] - d._box[0]) / 10}%;width:${Math.max(1, d._box[3] - d._box[1]) / 10}%">${quadSvg45(d)}<span>${i + 1}</span></div>` : '').join('')}</div></div>`).join('')}</div>
+    ${detected.some(d => d._box) ? `<div class="shots">${used.map(si => `<div class="shotw48"><button type="button" class="btn g sm add48" data-add48="${si}" title="Ajouter un cadre pour un livre oublié par la reconnaissance">＋ Livre oublié</button>${html505(si)}<div class="shotv"><img src="${shots[si]}" alt="">${detected.map((d, i) => d._shot === si && d._box ? `<div class="bbox${d.unknown ? ' unk' : ''}${d._sel ? '' : ' off'}${num466(d, detected)}" data-bi="${i}" style="top:${d._box[0] / 10}%;left:${d._box[1] / 10}%;height:${Math.max(1, d._box[2] - d._box[0]) / 10}%;width:${Math.max(1, d._box[3] - d._box[1]) / 10}%">${quadSvg45(d)}<span>${i + 1}</span></div>` : '').join('')}</div></div>`).join('')}</div>
       <p class="hint">Chaque cadre numéroté = une ligne du tableau (pointillés rouges = non reconnu). <b>Touchez un cadre pour le recadrer</b> ; pour un livre oublié : bouton <b>＋ Livre oublié</b> sur la photo.</p>` : ''}
     <table class="rev"><tr><th>#</th><th><input type="checkbox" id="rAll" ${detected.every(d => d._sel) ? 'checked' : ''}></th><th>Tranche</th><th>Titre</th><th>Auteur</th><th>Série / T.</th><th>Type</th><th title="Étagère du meuble (1 = en haut)">Étagère</th><th>Pos.</th><th>Conf.</th></tr>
     ${detected.map((d, i) => `<tr data-i="${i}" class="${d.unknown ? 'unk' : ''}"><td class="hint" style="padding-top:10px"><b>${i + 1}</b></td><td><input type="checkbox" data-k="_sel" ${d._sel ? 'checked' : ''}></td><td style="white-space:nowrap">${d.spineImg ? `<img class="crop" src="${d.spineImg}" alt="" style="display:inline-block;vertical-align:top">` : `<div class="sw" style="background:${colOf(d)};display:inline-block"></div>`}${d._box ? ` <button type="button" class="btn s sm" data-qe="${i}" title="Ajuster le détourage de ce livre (4 coins)" style="padding:3px 7px;vertical-align:top">✎</button>` : ''}</td>
@@ -217,6 +229,7 @@ function renderReview(scroll = false) {
     const al = e.target.closest('[data-alt]'); if (al) { const i = +al.closest('tr').dataset.i, d = detected[i], k = +al.dataset.alt, a = d._alts[k];
       d._alts[k] = {titre: d.title, auteur: d.author}; d.title = a.titre; d.author = a.auteur || ''; d.unknown = false; d._dup = !!deja480(d); d._sel = !d._dup; return renderReview(); }
     const qe = e.target.closest('[data-qe]'); if (qe) return editFrame48(+qe.dataset.qe);
+    const mq = e.target.closest('[data-mq505]'); if (mq) { const [si, k] = mq.dataset.mq505.split(':'), o = manque505(+si)[+k]; if (o) return o.large ? editFrame48(o.i) : addFrame48(+si, o); return; }
     const ad = e.target.closest('[data-add48]'); if (ad) return addFrame48(+ad.dataset.add48);
     const bb = e.target.closest('.bbox'); if (bb) return editFrame48(+bb.dataset.bi);   // V2.48 : un cadre de la photo se recadre directement
   };
@@ -248,14 +261,15 @@ function renumber48(si, row) {   // positions d'une rangée de la photo = ordre 
   const L = detected.filter(d => d._shot === si && (d.row || 1) === row && d._box).sort((p, q) => (p._box[1] + p._box[3]) - (q._box[1] + q._box[3]));
   L.forEach((d, k) => { d.position = k + 1; });
 }
-function addFrame48(si) {
+function addFrame48(si, trou) {
   const B = detected.filter(d => d._shot === si && d._box), md = (a, f) => { const v = a.map(f).sort((p, q) => p - q); return v.length ? v[v.length >> 1] : null; };
   const w = md(B, d => d._box[3] - d._box[1]) || 40, y0 = md(B, d => d._box[0]) ?? 300, y1 = md(B, d => d._box[2]) ?? 700;
   // proposé dans le plus grand trou entre deux cadres de la rangée principale, sinon au centre
   let cx = 500, gBest = w * .5, hole = false; const S = B.filter(d => d._box[0] < y1 && d._box[2] > y0).sort((p, q) => p._box[1] - q._box[1]);
   for (let k = 0; k < S.length - 1; k++) { const g = S[k + 1]._box[1] - S[k]._box[3]; if (g > gBest) { gBest = g; hole = true; cx = (S[k]._box[3] + S[k + 1]._box[1]) / 2; } }
   const ww = Math.max(12, hole ? Math.min(w * 1.5, gBest) : w), x0 = clamp(cx - ww / 2, 0, 1000 - ww), x1 = x0 + ww;
-  const quad = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(p => [p[0] / 1000, p[1] / 1000]);
+  let quad = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(p => [p[0] / 1000, p[1] / 1000]);
+  if (trou) { const a = detected[trou.i].quad, b = detected[trou.j].quad; quad = a && b ? [a[1], b[0], b[3], a[2]] : [[trou.x0, trou.y0], [trou.x1, trou.y0], [trou.x1, trou.y1], [trou.x0, trou.y1]]; }   // V5.05 : le trou signalé
   return quadEdit48(si, quad, 'Ajouter un livre oublié : placez le cadre sur sa tranche', async (qn, sp) => {
     const cxn = (qn[0][0] + qn[1][0] + qn[2][0] + qn[3][0]) * 250, cyn = (qn[0][1] + qn[1][1] + qn[2][1] + qn[3][1]) * 250;
     const dist = o => Math.abs((o._box[1] + o._box[3]) / 2 - cxn) + 3 * Math.abs((o._box[0] + o._box[2]) / 2 - cyn), v466 = sp.plat ? voisin466([Math.min(...qn.map(p => p[1])), Math.min(...qn.map(p => p[0])), Math.max(...qn.map(p => p[1])), Math.max(...qn.map(p => p[0]))].map(v => v * 1000), B) : null, near = (v466 && v466.near) || B.slice().sort((p, q) => dist(p) - dist(q))[0];
