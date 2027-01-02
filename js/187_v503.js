@@ -16,11 +16,43 @@ function parse503(s) {
   const m = /^(?:cycle|saison)?\s*(?:n°\s*)?(\d{1,2}|[ivx]+)(?![0-9a-zà-ÿ])\s*(?:er|e|[èe]me)?\s*[-–—:.,·]*\s*(.*)$/i.exec(s); r = !s ? {n: null, nom: ''} : m ? {n: rom470(m[1]), nom: m[2].trim()} : {n: null, nom: s};
   if (P503.size > 2000) P503.clear(); P503.set(s, r); return r;
 }
+/* V5.05 : une même série s'écrit de dix façons (« Saga - Cycle III : Nom », « Saga - Nom – Cycle 3 », « Saga » + champ Cycle…). Lue d'une seule : {serie, n, nom}.
+   Rien n'est modifié dans les fiches. « Saga - Nom » sans numéro n'est coupé que si le même auteur a ici la série « Saga » */
+const L505 = {g: null, r: new Map(), m: new Map(), c: null}, BORD505 = /^[\s,;:.·–—|(\[-]+|[\s,;:.·–—|)\]-]+$/g, TOME505 = /(?:^|[\s,;:.–—-]+)(?:tome|t|vol|volume|livre|n°)\.?\s*\d+\s*$/i;
+const EDITION505 = /\b(?:collection|[ée]dition|int[ée]grale|collector|hors[ -]s[ée]rie|poche|illustr|color|deluxe|coffret|bd|manga|comics?)/i;
+const nom505 = a => norm(String(a || '').split(/[,;&/]/)[0]).split(' ').pop();
+const article505 = k => k.replace(/^(?:les?|la|l|un|une|des|the) (?=.{4})/, '');
+function morceaux505(s) {
+  CYC470.lastIndex = 0; const t = String(s || '').trim(), m = CYC470.exec(t); CYC470.lastIndex = 0; if (!m) return {serie: t, n: null, nom: ''};
+  const g = t.slice(0, m.index).replace(BORD505, ''), d = t.slice(m.index + m[0].length).replace(TOME505, '').replace(BORD505, ''), n = rom470(m[1] || m[2]); return g ? {serie: g, n, nom: d} : {serie: sansCycle503(t), n, nom: ''};
+}
+/* les séries de la bibliothèque : écriture la plus courante et auteurs */
+function racines505() {
+  const g = groupes499(); if (L505.g === g) return L505.r; const R = new Map(); L505.g = g; L505.r = R; L505.m = new Map(); L505.c = null;
+  for (const L of g.values()) { const s = morceaux505(L[0].series).serie, k = norm(s); if (!k) continue; let r = R.get(k); if (!r) R.set(k, r = {s, n: 0, max: 0, L: []}); r.n += L.length; if (L.length > r.max) { r.max = L.length; r.s = s; } r.L.push(...L.slice(0, 5)); }
+  return R;
+}
+function lire505(b) {
+  const t = String(b && b.series || '').trim(); if (!t) return {serie: '', k: '', n: null, nom: ''}; const R = racines505(), cle = t + '|' + norm(b.author); let r = L505.m.get(cle); if (r) return r;
+  const a = nom505(b.author), meme = o => !!o && a.length > 2 && o.L.some(x => nom505(x.author) === a && !autreAuteur503(b.author, x.author)); let {serie, n, nom} = morceaux505(t);
+  if (!nom) for (const m of serie.matchAll(/\s*[.,:–—]\s+|\s+[-–—·]\s+/g)) { const g = serie.slice(0, m.index), d = serie.slice(m.index + m[0].length); if (!EDITION505.test(d) && meme(R.get(norm(g)))) { serie = g; nom = d; break; } }
+  if (/^(?:tome|t|vol|volume|livre|n°)\.?\s*\d+$/i.test(nom)) nom = '';
+  let k = norm(serie); const nu = article505(k), moi = R.get(k); if (nu.length > 5) for (const [j, o] of R) if (j !== k && article505(j) === nu && meme(o) && (!moi || o.n > moi.n || o.n === moi.n && j < k)) { k = j; serie = o.s; break; }
+  r = {serie, k, n, nom: nom ? nom[0].toUpperCase() + nom.slice(1) : ''}; L505.m.set(cle, r); return r;
+}
+const racine505 = b => lire505(b).k;
+/* numéro <-> nom des cycles d'une série, appris des tomes qui ont les deux */
+function noms505(k) {
+  racines505(); if (!L505.c) { L505.c = new Map(); for (const b of books) { if (!b.series || b.wish) continue; const c = cyc503(b); if (!c.n || !c.nom) continue; const r = racine505(b); let m = L505.c.get(r); if (!m) L505.c.set(r, m = []); m.push(c); } }
+  return L505.c.get(k) || [];
+}
+const cycle505 = b => { const c = cyc503(b); if (!c.n && !c.nom) return c; const d = noms505(racine505(b)).find(d => (!c.n || c.n === d.n) && (!c.nom || norm(c.nom) === norm(d.nom))); return d ? {n: d.n, nom: d.nom} : c; };
 const ecrit503 = c => [c.n || '', c.nom || ''].filter(Boolean).join(' – ');
 /* écrit dans la fiche ; sinon dans la série, le titre ou le sous-titre ; sinon dans le texte lu sur la tranche. « 0 » = l'utilisateur a dit : pas de cycle */
 function cyc503(b) {
-  if (b.cycle) return parse503(b.cycle);
-  return {n: cycle470(b.series) ?? cycle470(b.title) ?? cycle470(b.subtitle) ?? (b.ai84 ? cycle470(b.ai84.lu) : null), nom: ''};
+  if (b.cycle === '0') return parse503('0'); const s = lire505(b), c = b.cycle ? parse503(b.cycle) : null;
+  if (c) return c.n && c.nom || !s.nom && !s.n || c.n && s.n && c.n !== s.n || c.nom && s.nom && norm(c.nom) !== norm(s.nom) ? c : {n: c.n || s.n, nom: c.nom || s.nom};
+  return {n: s.n ?? cycle470(b.title) ?? cycle470(b.subtitle) ?? (b.ai84 ? cycle470(b.ai84.lu) : null), nom: s.nom};
 }
 const sansCycle503 = s => { const t = String(s || ''); return cycle470(t) == null ? t.trim() : sansCycle470(t).replace(/\s+/g, ' ').replace(/^[\s,;:.·–—-]+|[\s,;:.·–—-]+$/g, ''); };
 /* le titre décide ; le cycle départage deux livres dont l'un n'a pas de titre propre */
@@ -53,17 +85,17 @@ const memeTitre503 = (a, b) => norm(a).replace(ARTICLE503, '') === norm(b).repla
 const tome503 = v => { const s = sansCycle470(v), d = /\d+/.exec(s), r = !d && /(?:^|\b(?:livre|tome|t|vol|volume)\.?\s*)([ivx]+)\b/i.exec(s.replace(/^[\s,;:.-]+/, '')); return d ? +d[0] : r ? rom470(r[1]) : null; };
 function decoupe503(name, i, v, b, ens) {
   const n = cycle470(name) ?? cycle470(v) ?? cycle470(i); let serie = sansCycle503(name), nom = sansCycle503(i);
-  if (!nom) { const S = new Set([norm(sansCycle503(b.series)), ...groupes499().keys()]); S.delete('');
+  if (!nom) { const S = new Set([racine505(b), ...racines505().keys()]); S.delete('');
     for (const m of serie.matchAll(/\s*[.,:–—]\s+|\s+-\s+/g)) { const g = serie.slice(0, m.index), d = serie.slice(m.index + m[0].length);
       if (S.has(norm(g)) || ens && m[0].trim() === '.' && g.length > 3) { serie = g; nom = d; break; } } }   // « Série. Cycle » : écriture de la BnF ; « Série, cycle » : seulement si la série est connue
   return {serie, n, nom: nom ? nom[0].toUpperCase() + nom.slice(1) : '', tome: tome503(v), ens};
 }
 function serie503(b, r) {
-  const L = (r.ser || []).filter(s => s.tag === '461' || s.tag === '225').map(s => decoupe503(s.name, s.i, s.v, b, s.tag === '461')), sb = norm(sansCycle503(b.series)), ok = s => !sb || norm(s.serie) === sb || norm(s.serie + ' ' + s.nom) === sb;
+  const L = (r.ser || []).filter(s => s.tag === '461' || s.tag === '225').map(s => decoupe503(s.name, s.i, s.v, b, s.tag === '461')), sb = racine505(b), ok = s => !sb || norm(s.serie) === sb || norm(s.serie + ' ' + s.nom) === sb;
   const e = L.find(s => s.ens && ok(s)), c = L.find(s => !s.ens && (e ? norm(s.serie) === norm(e.serie) : sb && ok(s))); if (!e) return c || null;
   return {...e, n: e.n || c && c.n || null, nom: e.nom || c && c.nom || '', tome: e.tome || c && c.tome || null};
 }
-const freres503 = b => { const k = norm(sansCycle503(b.series)); return k ? books.filter(x => x !== b && x.id !== b.id && x.series && norm(sansCycle503(x.series)) === k) : []; };
+const freres503 = b => { const k = racine505(b); return k ? books.filter(x => x !== b && x.id !== b.id && x.series && racine505(x) === k) : []; };
 /* le numéro vient d'une tranche, le nom d'une notice : un seul tome qui a les deux l'apprend aux autres */
 function complet503(c, L) {
   if (c.n && c.nom || !c.n && !c.nom) return c;
@@ -98,7 +130,7 @@ async function partage503(b) {
 /* la série écrite sur la tranche, si l'IA ne l'a pas donnée mais que la bibliothèque la connaît */
 function serieLue503(lu) {
   const t = ' ' + norm(lu) + ' '; let r = ''; if (t.length < 10) return r;
-  for (const L of groupes499().values()) { const s = L.length > 1 ? sansCycle503(L[0].series) : ''; if (norm(s).length > 7 && s.length > r.length && t.includes(' ' + norm(s) + ' ') && !collection499(L[0])) r = s; } return r;
+  for (const o of racines505().values()) { const L = o.L, s = o.n > 1 ? o.s : ''; if (norm(s).length > 7 && s.length > r.length && t.includes(' ' + norm(s) + ' ') && !collection499(L[0])) r = s; } return r;
 }
 
 /* ---------- Fiche : le champ « Cycle » ---------- */
@@ -106,7 +138,7 @@ function champ503(b) { const c = cyc503(b), v = ecrit503(c);
   return `<div><label class="l" for="eCycle503">Cycle</label><input class="fld" id="eCycle503" value="${esc(v)}" data-ini="${esc(v)}" autocomplete="off" placeholder="${esc(T28('ex. 2, si la série en a plusieurs'))}"></div>`; }
 function lit503(b) {
   const e = $('#eCycle503'); if (!e || e.value.trim() === e.dataset.ini) return {};
-  const c = ecrit503(parse503(e.value)); return {series: sansCycle503($('#eSeries').value), cycle: c || '0'};
+  const c = ecrit503(parse503(e.value)); return {series: lire505({series: $('#eSeries').value, author: $('#eAuthor') ? $('#eAuthor').value : b.author}).serie, cycle: c || '0'};
 }
 /* recherche sans résultat : le champ qui aiderait vraiment */
 function manque503(b) {
@@ -119,15 +151,20 @@ function manque503(b) {
 /* ---------- En arrière-plan : cycle et tome des séries qui recommencent au tome 1 ---------- */
 const C503 = {busy: false, timer: 0};
 function todo503() {
-  const G = new Map(); for (const b of books) { const k = !b.wish && norm(sansCycle503(b.series)); if (k) { const L = G.get(k); L ? L.push(b) : G.set(k, [b]); } }
+  const G = new Map(); for (const b of books) { const k = !b.wish && racine505(b); if (k) { const L = G.get(k); L ? L.push(b) : G.set(k, [b]); } }
   const N = new Map([...G].map(([k, L]) => [k, L.some(b => { const c = cyc503(b); return c.n || c.nom; }) || tomes481(L).cycles > 1]));
-  return pasAutre461(books).filter(b => !b.wish && b.title && !b.unknown && b.author && !b.cycVu503 && b.cycle !== '0' && !cyc503(b).nom && b.series && N.get(norm(sansCycle503(b.series))) && propre470(b.title, b.series).length);
+  return pasAutre461(books).filter(b => !b.wish && b.title && !b.unknown && b.author && !b.cycVu503 && b.cycle !== '0' && !cyc503(b).nom && b.series && N.get(racine505(b)) && propre470(b.title, b.series).length);
 }
 async function run503() {
   if (C503.busy || V476.busy || C494.busy || ISBN319.busy || !ISBN319.on() || typeof books === 'undefined' || !DB.db || EXEMPLE444.on) return 0;
   C503.busy = true; let n = 0;
   try { await pret461();
     for (const b of books.filter(b => !b.series && !b.wish && b.ai84 && b.ai84.lu)) { const s = serieLue503(b.ai84.lu); if (s) { b.series = s; await save84(b); n++; } }
+    /* V5.05 : les livres restés hors de leur série (js/189_v505.js) */
+    for (const b of orphelins505()) {
+      while (!repos476()) { await sleep(1500); if (document.visibilityState === 'hidden' || navigator.onLine === false) return n; }
+      if (books.includes(b) && await serieDe505(b)) n++; if (!navigator.webdriver) await sleep(600);
+    }
     for (const b of todo503()) {
       while (!repos476()) { await sleep(1500); if (document.visibilityState === 'hidden' || navigator.onLine === false) return n; }
       if (!books.includes(b)) continue; let r = null; ISBN319.last = null; try { r = await isbn319(b, true); } catch (e) { continue; } if (ISBN319.last && ISBN319.last.err) continue;
@@ -137,7 +174,7 @@ async function run503() {
   return n;
 }
 C503.run = run503;
-C503.schedule = (ms = 60000) => { clearTimeout(C503.timer); if (!navigator.webdriver) C503.timer = setTimeout(() => IA.inBg(async () => { await run503(); if (todo503().length) C503.schedule(120000); }), ms); };
+C503.schedule = (ms = 60000) => { clearTimeout(C503.timer); if (!navigator.webdriver) C503.timer = setTimeout(() => IA.inBg(async () => { await run503(); if (todo503().length || orphelins505().length) C503.schedule(120000); }), ms); };
 /* une fois : les titres courts et les tomes de série restés sans ISBN ou sans couverture n'attendent pas la fin du délai d'échec */
 function relance503() {
   if (localStorage.getItem('scanly_relance503')) return 0; localStorage.setItem('scanly_relance503', '1'); let n = 0;

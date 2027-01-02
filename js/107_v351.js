@@ -24,8 +24,8 @@ const byPos351 = (a, b) => (a.position ?? 999) - (b.position ?? 999);
    opt.caseId : ne regarder que les tomes de ce meuble ; opt.owned : ignorer les souhaits (livres fantômes). */
 function place351(b, opt = {}) {
   const v = rang503(b); if (!b || !b.series || !v || b.lib338) return null;
-  const k = norm(sansCycle503(b.series)), only = opt.caseId;
-  const sibs = books.filter(x => x !== b && x.id !== b.id && x.caseId && !x.lib338 && rang503(x) && x.series && norm(sansCycle503(x.series)) === k && (!only || x.caseId === only) && !(opt.owned && x.wish));
+  const k = racine505(b), only = opt.caseId;
+  const sibs = books.filter(x => x !== b && x.id !== b.id && x.caseId && !x.lib338 && rang503(x) && x.series && racine505(x) === k && (!only || x.caseId === only) && !(opt.owned && x.wish));
   if (!sibs.length) return null;
   // tome inférieur le plus proche (même tome = exemplaire en double : on se met après) ; à égalité, le plus à droite
   const low = sibs.filter(x => rang503(x) <= v).sort((a, c) => rang503(c) - rang503(a) || byPos351(c, a))[0];
@@ -33,8 +33,8 @@ function place351(b, opt = {}) {
   const ref = low || up, row = ref.row || 1;
   const L = books.filter(x => x !== b && x.id !== b.id && x.caseId === ref.caseId && (x.row || 1) === row && !(opt.owned && x.wish)).sort(byPos351);
   let i = L.indexOf(ref); if (i < 0) return null;
-  if (low) { i++; while (i < L.length && L[i].series && norm(sansCycle503(L[i].series)) === k && rang503(L[i]) && rang503(L[i]) <= v) i++; }   // après les tomes ≤ v qui suivent
-  else { while (i > 0 && L[i - 1].series && norm(sansCycle503(L[i - 1].series)) === k && rang503(L[i - 1]) > v) i--; }                       // avant les tomes > v qui précèdent
+  if (low) { i++; while (i < L.length && L[i].series && racine505(L[i]) === k && rang503(L[i]) && rang503(L[i]) <= v) i++; }   // après les tomes ≤ v qui suivent
+  else { while (i > 0 && L[i - 1].series && racine505(L[i - 1]) === k && rang503(L[i - 1]) > v) i--; }                       // avant les tomes > v qui précèdent
   return {caseId: ref.caseId, row, index: i};
 }
 

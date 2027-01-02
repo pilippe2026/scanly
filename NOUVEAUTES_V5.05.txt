@@ -1,0 +1,8 @@
+LibraID V5.05 – Vérifier une série comme une fiche
+
+- Onglet Séries : une seule carte par série. Ses cycles sont réunis dedans, chacun avec ses tomes et ses manquants, même si les fiches l'écrivent de plusieurs façons (« Cycle III », « Cycle 3 », nom du cycle avant ou après). Vos fiches ne sont pas modifiées et vos nombres de tomes sont gardés.
+- « Vérifier cette série » utilise la même recherche que la fiche d'un livre et part dès l'ouverture : tomes restés hors de la série, cycles, couvertures manquantes.
+- Une couverture n'est plus jamais retirée parce qu'une base de livres n'a pas répondu. Une nouvelle couverture est contrôlée avant de remplacer l'ancienne.
+- La BnF refuse les demandes trop rapprochées : LibraID les espace, patiente et reprend seul. Avant, un refus coupait la recherche à la BnF pendant 6 heures pour tous les livres.
+- La couverture d'un livre audio n'est plus prise pour celle du livre imprimé.
+- En arrière-plan, les livres sans série rejoignent la leur quand la tranche, le titre ou la notice de la BnF la donne.

@@ -70,13 +70,14 @@ async function get84(url, kind = 'json', opt = {}) {
 function mark84(id, e) {
   const s = BIB84.st[id] = BIB84.st[id] || {};
   if (!e) { s.ok = Date.now(); delete s.until; delete s.why; saveSt84(); return; }
-  const m = String(e.message || e), now = Date.now();
+  const m = String(e.message || e), now = Date.now(), http = e.http || +(/HTTP (\d{3})/.exec(m) || [])[1] || 0;   // V5.05 : un refus passager de la BnF l'écartait 6 h
   s.err = now;
-  if (e.http === 429) { s.until = now + 15 * 60000; s.why = 'quota (HTTP 429)'; }
-  else if (e.http === 401 || e.http === 403) { s.until = now + 6 * 3600000; s.why = 'clé requise ou refusée (HTTP ' + e.http + ')'; }
-  else if (e.http >= 500) { s.until = now + 10 * 60000; s.why = 'service indisponible (HTTP ' + e.http + ')'; }
+  if (e.passe || id === 'bnf' && (http === 429 || !http && e.name !== 'AbortError')) { s.until = now + 2 * 60000; s.why = 'occupée'; }
+  else if (http === 429) { s.until = now + 15 * 60000; s.why = 'quota (HTTP 429)'; }
+  else if (http === 401 || http === 403) { s.until = now + 6 * 3600000; s.why = 'clé requise ou refusée (HTTP ' + http + ')'; }
+  else if (http >= 500) { s.until = now + 10 * 60000; s.why = 'service indisponible (HTTP ' + http + ')'; }
   else if (e.name === 'AbortError') { s.until = now + 5 * 60000; s.why = 'trop lent'; }
-  else if (e.http) { s.why = m; }
+  else if (http) { s.why = m; }
   else { s.until = now + 6 * 3600000; s.why = 'inaccessible depuis ce navigateur (CORS ou réseau)'; }
   saveSt84();
 }
@@ -123,7 +124,7 @@ const SRC84 = [
       return wdRecs84(d, ''); }},
   {id: 'bnf', name: 'BnF (catalogue général)', zone: 'fr', isbn: true, text: true,
     async byIsbn(i) { return (await SCANLY_SOURCES.lookup({isbn: i})).map(r => rec84({...r, authors: r.author, isbns: r.isbns})); },
-    async byText(q) { return (await SCANLY_SOURCES.lookup({title: q.title || q.series, author: q.author || ''})).map(r => rec84({...r, authors: r.author, isbns: r.isbns})); }},
+    async byText(q) { return (await SCANLY_SOURCES.lookup({title: q.title || q.series, author: q.author || '', format323: q.format323})).map(r => rec84({...r, authors: r.author, isbns: r.isbns})); }},
   {id: 'databnf', name: 'data.bnf.fr', zone: 'fr', isbn: true, text: false,
     async byIsbn(i) { const v = I84.hyph(i).map(s => `"${s}"`).join(' ');
       const d = await sparql84('https://data.bnf.fr/sparql', `PREFIX bnf-onto: <http://data.bnf.fr/ontology/bnf-onto/> PREFIX dcterms: <http://purl.org/dc/terms/> PREFIX rdarelationships: <http://rdvocab.info/RDARelationshipsWEMI/> PREFIX foaf: <http://xmlns.com/foaf/0.1/>
@@ -283,7 +284,7 @@ async function bib84(b, opt = {}) {
   /* V4.76 : livre reconnu par son titre, et toutes les notices de cet ISBN portent un autre titre : l'ISBN est faux, on cherche par le titre */
   if (opt.titre476 && isbn && exact.length && exact.every(r => notice476(b, r.title, r.subtitle, r.authors.join(' ')) === 'faux')) { faux476 = isbn; isbn = ''; b = {...b, isbn: '', non476: [...(b.non476 || []), faux476]}; exact = []; recs.length = 0; Object.values(st).forEach(s => { delete s.isbn; }); }
   if (!exact.length && (b.title || b.series)) {
-    const T = S.filter(s => s.text), q = {title: b.title ? cherche500(b) : '', author: b.author || '', series: b.series || '', volume: b.volume || null};
+    const T = S.filter(s => s.text), q = {title: b.title ? cherche500(b) : '', author: b.author || '', series: b.series || '', volume: b.volume || null, format323: b.format323};
     const tm = r => typeof titleMatch21 === 'function' ? titleMatch21(b.title ? b : {...b, title: b.series}, r.title, r.subtitle, r.authors.join(' ')) : sim(b.title, r.title) >= .7;
     const good = () => recs.filter(r => r.mode === 'text' && tm(r) && (!b.volume || !r.volume || +r.volume === +b.volume));
     if (full) await pool(T, 3, s => run(s, 'text', q)); else await soon365(T.slice(0, 4).map(s => run(s, 'text', q)), () => false, () => good().some(r => r.isbns.length));   // V3.70 : une base lente ne retient plus les autres

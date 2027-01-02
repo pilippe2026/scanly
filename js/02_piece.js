@@ -801,8 +801,9 @@ $('#q').oninput = e => { F.q = e.target.value; aiHits = null; clearTimeout(windo
    SÉRIES & LISTE DE SOUHAITS
    ===================================================================== */
 function seriesGroups() {
-  const m = new Map();
+  C499.g = null; const m = new Map();
   books.forEach(b => { if (!b.series) return; const {k, nom} = cycle481(b); if (!m.has(k)) m.set(k, {key: k, name: nom, author: '', items: []}); const g = m.get(k); g.items.push(b); if (!g.author && b.author) g.author = b.author; });
+  m.forEach((g, k) => reprend505(k, g.items, m));
   return [...m.values()].map(g => {
     const vn = b => Number(b.volume) || 0; // V3.34 : un tome enregistré en texte (« 3 ») compte comme le tome 3
     const meta = SMETA[g.key] || {}, hs = b => hors489(b, meta, g.name), sans = g.items.filter(b => !b.wish && !b.lib338 && (!vn(b) || hs(b)));   // V4.89 : hors-série et livres sans numéro, à part
@@ -822,29 +823,29 @@ const de489 = s => Math.max(1, Math.max(Math.min(200, s.tot), s.max) - s.non.fil
 function filterOn333() { return !!(aiHits || (F.q || '').trim() || ['type', 'status', 'author', 'genre', 'format'].some(k => F[k])); }
 function pass333(b) { return aiHits ? aiHits.has(b.id) : passF(b) && matchQ(b, F.q); }
 function renderSeries() {
-  const S0 = seriesGroups(), el = $('#v-series'), fon = filterOn333(), S = fon ? S0.filter(s => s.items.some(pass333)) : S0;
+  const S0 = seriesGroups(), el = $('#v-series'), fon = filterOn333(), S = fon ? S0.filter(s => s.items.some(pass333)) : S0, F505 = famille505(S), nb505 = fon ? famille505(S0).length : F505.length;
   const dim333 = b => fon && !pass333(b) ? ' dim333' : '';
-  const bar333 = fon ? `<div class="f333" role="status">Filtre actif : ${S.length} série${S.length > 1 ? 's' : ''} sur ${S0.length} <button class="lnk" data-freset333>Tout afficher</button></div>` : '';
+  const bar333 = fon ? `<div class="f333" role="status">Filtre actif : ${F505.length} série${F505.length > 1 ? 's' : ''} sur ${nb505} <button class="lnk" data-freset333>Tout afficher</button></div>` : '';
   if (!S0.length) { el.innerHTML = books.length ? vide425('Aucune série pour l’instant', 'Une série apparaît dès que vous avez deux tomes : la série et le tome se remplissent avec la fiche.', 'add') : debut425('series'); return; }
   if (!S.length) { el.innerHTML = bar333 + '<div class="empty">Aucune série ne correspond au filtre.</div>'; return; }
   const totalMiss = S.reduce((a, s) => a + s.miss.filter(v => !s.wish.has(v)).length, 0);
-  el.innerHTML = bar333 + `<div class="stats"><div class="stat"><b>${S.length}</b><span>séries</span></div><div class="stat"><b>${S.filter(complete378).length}</b><span>complètes</span></div><div class="stat g"><b>${S.reduce((a, s) => a + s.miss.length, 0)}</b><span>tomes manquants</span></div><div class="stat"><b>${books.filter(b => b.wish).length}</b><span>souhaits</span></div>
+  el.innerHTML = bar333 + `<div class="stats"><div class="stat"><b>${F505.length}</b><span>séries</span></div><div class="stat"><b>${F505.filter(L => L.every(complete378)).length}</b><span>complètes</span></div><div class="stat g"><b>${S.reduce((a, s) => a + s.miss.length, 0)}</b><span>tomes manquants</span></div><div class="stat"><b>${books.filter(b => b.wish).length}</b><span>souhaits</span></div>
     <div style="display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap"><button class="btn s" id="srAI">Nombre de tomes parus (IA)</button><button class="btn s" type="button" data-shop366>En librairie</button><button class="btn g" id="srAllWish" ${totalMiss ? '' : 'disabled'}>Tous les manquants → souhaits (${totalMiss})</button></div></div>
     <p class="hint" style="margin-top:-6px">Clic sur un tome manquant (gris) : ajout à la liste de souhaits. Il apparaît alors en « livre fantôme » à sa place sur l'étagère. Touchez un souhait (doré) pour le retirer.</p>${S.some(s => !s.meta.total) ? `<p class="hint" id="inc378" style="margin-top:-6px">${esc(T28('Une série est dite complète quand son nombre de tomes parus est connu : touchez « ✎ Indiquer » sous son nom.'))}</p>` : ''}
-    <div class="sgrid">${S.map(s => { const pct = Math.min(100, Math.round(s.n / de489(s) * 100));
-      return `<div class="scard"><div class="sh"><div><b>${esc(s.name)}</b><div class="hint">${esc(s.author)} · ${s.meta.total ? `${s.tot} tomes parus${s.meta.status ? ' · ' + esc(s.meta.status) : ''}${s.meta.m378 ? '' : ' <i>(IA)</i>'} <button type="button" class="lnk tot378" data-tot378="${esc(s.key)}" aria-label="${esc(T28('Modifier le nombre de tomes parus'))}">✎</button>` : `<span>nombre de tomes parus inconnu</span> <button type="button" class="lnk tot378" data-tot378="${esc(s.key)}">${esc(T28('✎ Indiquer'))}</button>`}</div></div><span class="pc">${!s.n && s.sans.length ? `${s.sans.length} livre${s.sans.length > 1 ? 's' : ''}` : s.meta.total ? `${s.n}/${de489(s)}` : `${s.n} tome${s.n > 1 ? 's' : ''}`}</span></div>
+    <div class="sgrid">${F505.map(G => carte505(G, (s, cyc) => { const pct = Math.min(100, Math.round(s.n / de489(s) * 100));
+      return `<div class="scard" data-cle505="${esc(s.key)}"><div class="sh"><div><b${cyc ? ' data-no-i18n' : ''}>${esc(cyc || s.name)}</b><div class="hint">${cyc ? '' : esc(s.author) + ' · '}${s.meta.total ? `${s.tot} tomes parus${s.meta.status ? ' · ' + esc(s.meta.status) : ''}${s.meta.m378 ? '' : ' <i>(IA)</i>'} <button type="button" class="lnk tot378" data-tot378="${esc(s.key)}" aria-label="${esc(T28('Modifier le nombre de tomes parus'))}">✎</button>` : `<span>nombre de tomes parus inconnu</span> <button type="button" class="lnk tot378" data-tot378="${esc(s.key)}">${esc(T28('✎ Indiquer'))}</button>`}</div></div><span class="pc">${!s.n && s.sans.length ? `${s.sans.length} livre${s.sans.length > 1 ? 's' : ''}` : s.meta.total ? `${s.n}/${de489(s)}` : `${s.n} tome${s.n > 1 ? 's' : ''}`}</span></div>
         ${s.meta.total ? `<div class="pbar"><i style="width:${pct}%"></i></div>` : ''}
         <div class="vols">${Array.from({length: s.max}, (_, k) => { const v = k + 1, obs = tuiles470(s.items.filter(b => Number(b.volume) === v && !b.wish)), wb = s.items.find(b => Number(b.volume) === v && b.wish);
           return obs.length ? obs.map(ob => `<span class="vol own${dim333(ob)}" data-open="${ob.id}" title="Tome ${v} – ${esc(ob.title)}" style="background:${colOf(ob)};color:${txtCol(colOf(ob))}">${v}</span>`).join('')
             : wb ? `<span class="vol wish${dim333(wb)}" data-open="${wb.id}" title="Tome ${v} – dans votre liste de souhaits">${v}</span>`
             : !s.miss.includes(v) ? '' : `<span class="vol miss" data-addwish="${esc(s.key)}|${v}" title="Tome ${v} manquant – clic : ajouter aux souhaits">${v}</span>`; }).join('')}</div>
-        ${!s.n || s.flou ? '' : s.miss.length ? `<div class="hint" style="margin-top:6px">Manquants : ${s.miss.slice(0, 25).join(', ')}${s.miss.length > 25 ? '…' : ''}</div>` : complete378(s) ? '<div class="hint" style="margin-top:6px;color:var(--ok)">Série complète</div>' : `<div class="hint" style="margin-top:6px">${esc(T28('Aucun tome ne manque jusqu’au tome {0}').replace('{0}', s.max))}</div>`}${s.cycles > 1 ? `<div class="hint cy481">${esc(note481(s))}</div>` : ''}${bas489(s)}<div class="pied489"><button type="button" class="lnk ver470" data-ver470="${esc(s.key)}">${esc(T28('Vérifier cette série'))}</button><button type="button" class="lnk cor489" data-cor489="${esc(s.key)}">${esc(T28('Corriger'))}</button></div></div>`; }).join('')}</div>`;
+        ${!s.n || s.flou ? '' : s.miss.length ? `<div class="hint" style="margin-top:6px">Manquants : ${s.miss.slice(0, 25).join(', ')}${s.miss.length > 25 ? '…' : ''}</div>` : complete378(s) ? '<div class="hint" style="margin-top:6px;color:var(--ok)">Série complète</div>' : `<div class="hint" style="margin-top:6px">${esc(T28('Aucun tome ne manque jusqu’au tome {0}').replace('{0}', s.max))}</div>`}${s.cycles > 1 ? `<div class="hint cy481">${esc(note481(s))}</div>` : ''}${bas489(s)}<div class="pied489">${cyc ? '' : `<button type="button" class="lnk ver470" data-ver470="${esc(s.key)}">${esc(T28('Vérifier cette série'))}</button>`}<button type="button" class="lnk cor489" data-cor489="${esc(s.key)}">${esc(T28('Corriger'))}</button></div></div>`; })).join('')}</div>`;
 }
 async function addWish(key, v, batch = false) {
   const s = seriesGroups().find(x => x.key === key); if (!s || s.own.has(v) || s.wish.has(v)) return;
   const lower = s.items.filter(b => b.volume && b.volume < v).sort((a, b) => b.volume - a.volume)[0], upper = s.items.filter(b => b.volume > v).sort((a, b) => a.volume - b.volume)[0];
   const ref = lower || upper || s.items[0];
-  const b = newBook({title: `${s.name} – Tome ${v}`, ...(cyc503(ref).n || cyc503(ref).nom ? {series: sansCycle503(ref.series), cycle: ecrit503(cyc503(ref))} : {series: s.name}), volume: v, author: ref.author, type: ref.type, publisher: ref.publisher, wish: true, status: 'À lire',
+  const b = newBook({title: `${s.name} – Tome ${v}`, ...(cyc503(ref).n || cyc503(ref).nom ? {series: lire505(ref).serie, cycle: ecrit503(cyc503(ref))} : {series: s.name}), volume: v, author: ref.author, type: ref.type, publisher: ref.publisher, wish: true, status: 'À lire',
     color: ref.color, thickness: ref.thickness, height: ref.height, hU: ref.hU, wU: ref.wU, caseId: ref.caseId || null, row: ref.row || 1, position: (ref.position || 0) + (lower ? .5 : -.5)});
   books.push(b); renumber(b.caseId, b.row);
   await DB.putMany('books', books.filter(x => x.caseId === b.caseId && (x.row || 1) === b.row));

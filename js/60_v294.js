@@ -20,7 +20,7 @@ function fold94() {
     const tiles = vols.children; if (!tiles.length) return;
     const top = tiles[0].offsetTop; let perRow = 0;
     while (perRow < tiles.length && Math.abs(tiles[perRow].offsetTop - top) < 3) perRow++;
-    const key = (sh.querySelector('b') || sh).textContent.trim();
+    const key = card.dataset.cle505 || (sh.querySelector('b') || sh).textContent.trim();
     const long = perRow > 0 && perRow < tiles.length;
     card.classList.toggle('f94', long);
     let more = card.querySelector('.m94');

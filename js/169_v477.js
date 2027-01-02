@@ -27,7 +27,7 @@ async function moteur477(b, avoid) {
   if (R.isbn && !(b.isbn && sameIsbn313(R.isbn, b.isbn))) { const u = await coverByIsbn80(R.isbn); if (bon(u)) return u; }
   for (const u of [...new Set(R.pool.map(r => r.cover).filter(bon))].slice(0, 4)) if (await imgOk80(u)) return u;
   /* V4.96 : la couverture du catalogue de la BnF, jusqu'ici réservée à « Couverture incorrecte ? » (notices qui concordent seulement) */
-  for (const a of [...new Set(R.pool.filter(r => tome470(b, r.title, r.subtitle) !== 'non').map(r => (/ark:\/12148\/cb\w+/.exec(r.url || '') || [])[0]).filter(Boolean))].slice(0, 2)) {
+  for (const a of [...new Set(R.pool.filter(r => tome470(b, r.title, r.subtitle) !== 'non').sort((x, y) => memeTitre503(b.title, y.title) - memeTitre503(b.title, x.title)).map(r => (/ark:\/12148\/cb\w+/.exec(r.url || '') || [])[0]).filter(Boolean))].slice(0, 3)) {   // V5.05 : le titre exact avant une édition illustrée ou une intégrale
     const u = `https://catalogue.bnf.fr/couverture?&appName=NE&idArk=${a}&couverture=1`; if (bon(u) && await imgOk86(u)) return u; }
   return null;
 }
@@ -55,7 +55,7 @@ async function couverture477(b, {force = false, redo = []} = {}) {
     for (const x of books.filter(x => x !== b && x.id !== b.id && hasImg360(x, 'cover') && ckey(imgKey360(x, 'cover')) === ckey(u)))
       if (auto476(x) && await couv476(x, '', '') === 'faux') { x.cover = null; delete x.coverUrl75; await garde477(x); redo.push(x); }
   }
-  if (u && !sibling365(b, u)) { b.cover = u; delete b.coverUrl75; delete b.coverSrc86; return 'neuve'; }
+  if (u && !sibling365(b, u) && (!a || await imgOk80(u))) { b.cover = u; delete b.coverUrl75; delete b.coverSrc86; return 'neuve'; }
   if (r === 'faux' && navigator.onLine !== false) { b.cover = null; delete b.coverUrl75; return 'retiree'; }
   return a ? 'bon' : 'rien';
 }
@@ -90,6 +90,15 @@ async function applique477(b, r) {
   b.scanConfidence = Math.max(conf84(b) || 0, r.conf, t.bib84 && t.bib84.n > 0 ? .8 : 0);
   b.ai84 = {at: Date.now(), lu: r.lu || '', conf: r.conf, trust: true, titre: o.titre, auteur: o.auteur || null, serie: o.serie || null, tome: t.volume, applied: true}; return true;
 }
+/* les couvertures que les bases n'ont pas, cherchées sur le web par l'IA (après accord). Renvoie la raison de l'arrêt, ou '' */
+async function surLeWeb477(M, etat, note) {
+  let k = 0;
+  for (const b of M) { const plein = IA.over('web.auto'); if (plein) return plein; etat(k++, M.length);
+    try { const r = await IA.inBg(() => coverWeb86(b, {engine: false, deep: false, quick: true, throwWeb: true})); if (!books.includes(b) || hasImg360(b, 'cover')) continue;
+      const val = validated360(b); if (r && !sibling365(b, r.url)) { b.cover = r.url; b.coverSrc86 = r.src; note(b, 'neuve'); } else b.web477 = {k: cle477(b), at: Date.now()}; await garde477(b, val);
+    } catch (e) { return e.message; } }
+  return '';
+}
 async function corrigeTout477(btn) {
   if (C477.on) return toast(t477('Correction des couvertures déjà en cours…'));
   if (navigator.onLine === false) return toast(t477('Pas de connexion : les couvertures ne peuvent pas être cherchées.'));
@@ -112,11 +121,7 @@ async function corrigeTout477(btn) {
         try { const R = await identifyMany49(lot, 'tranche.auto');
           for (const b of lot) { const r = R.get(b.id); if (!books.includes(b) || !relire477(b)) continue; if (await applique477(b, r)) note(b, await couverture477(b)); b.lu477 = cle477(b); await garde477(b); }
         } catch (e) { arret = e.message; } }
-      const M = ia && !src379() ? suivi().filter(web477) : []; let k = 0;
-      for (const b of M) { if (arret || (arret = IA.over('web.auto') || '')) break; etat(t477('Couvertures sur le web : {0} / {1}', k++, M.length));
-        try { const r = await IA.inBg(() => coverWeb86(b, {engine: false, deep: false, quick: true, throwWeb: true})); if (!books.includes(b) || hasImg360(b, 'cover')) continue;
-          const val = validated360(b); if (r && !sibling365(b, r.url)) { b.cover = r.url; b.coverSrc86 = r.src; note(b, 'neuve'); } else b.web477 = {k: cle477(b), at: Date.now()}; await garde477(b, val);
-        } catch (e) { arret = e.message; } }
+      if (!arret && ia && !src379()) arret = await surLeWeb477(suivi().filter(web477), (k, n) => etat(t477('Couvertures sur le web : {0} / {1}', k, n)), note);
     }
   } finally { C477.on = false; if (btn) { btn.disabled = false; btn.innerHTML = lbl; } try { bgPill(''); } catch (e) {} }
   renderAll(); const reste = suivi().filter(b => bloquee487(b) || !hasImg360(b, 'cover') && auto476(b)).length;
