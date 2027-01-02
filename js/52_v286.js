@@ -27,7 +27,9 @@ const t86 = s => (typeof T28 === 'function' ? T28(s) : s);
 const COV86 = {manual: null, calls: 0, last: null};
 
 /* une image de couverture : se charge, assez grande, plus haute que large */
-function imgOk86(url, ms = 8000) {
+async function imgOk86(url, ms = 8000) { const v = await essai86(url, ms); return v || !refus506(url) ? v : essai86(url, ms); }
+async function essai86(url, ms) {
+  await SCANLY_SOURCES.place(url || '');
   return new Promise(res => {
     if (!srcOk379(url) || !url || !/^https:\/\//i.test(url) || /\.svg(\?|$)|logo|favicon|sprite|placeholder|no[-_]?image|default[-_]cover/i.test(url)) return res(false);
     const im = new Image(); let done = false; const end = v => { if (!done) { done = true; clearTimeout(t); im.onload = im.onerror = null; res(v); } };

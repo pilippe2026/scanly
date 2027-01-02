@@ -1,4 +1,4 @@
-// V5.05 : tomes voisins presque identiques, creux sombre entre deux livres, objet posé devant, livre peut-être oublié. Étagère dessinée, aucune photo privée.
+// V5.08 : tomes voisins presque identiques, creux sombre entre deux livres, objet posé devant, livre peut-être oublié. Étagère dessinée, aucune photo privée.
 const {start,check,failures}=require('./harness');const APP=process.argv[2];
 const SCENE=()=>{const N=12,W=1500,H=1100,T=150,B=930,w=84,ec=12,X=i=>110+i*(w+ec);
  window.tome=i=>[[X(i),T],[X(i)+w,T],[X(i)+w,B],[X(i),B]];

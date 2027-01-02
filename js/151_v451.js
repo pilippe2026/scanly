@@ -43,7 +43,7 @@ Règles :
 
 /* ---------- Titres affichés pendant la lecture ---------- */
 const LU451 = {avant: [], ici: [], suivi: false};
-/* V5.05 : les titres suivis en direct sont ceux de CETTE photo ; ils étaient rangés avec ceux de la photo d'avant, puis comptés une seconde fois.
+/* V5.08 : les titres suivis en direct sont ceux de CETTE photo ; ils étaient rangés avec ceux de la photo d'avant, puis comptés une seconde fois.
    Une photo n'est rangée dans « avant » qu'au premier titre de la suivante. */
 const range505 = suivi => { if (!LU451.suivi) LU451.avant.push(...LU451.ici.filter(x => x.t)); LU451.suivi = suivi; };
 function zone451() { const m = $('#sMsg'); if (!m) return null; let z = $('#sLive'); if (!z) { z = document.createElement('div'); z.id = 'sLive'; const p = m.closest('.btns') || m; p.after(z); } return z; }

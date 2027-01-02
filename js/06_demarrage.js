@@ -335,7 +335,7 @@ function spineFromDetection(img, box, coins) {
 /* Redressement d'une tranche déjà enregistrée (anciens imports : on repart de la découpe d'origine) */
 const FRAME_GAIN = .3;   // V4.38 : gain de netteté exigé avant de remplacer un cadre enregistré (en dessous, le cadre est déjà bon)
 const frameKept = b => !!b.okQuad && b.okQuad === JSON.stringify(b.quad);   // cadre validé à la main avec « Appliquer »
-/* V5.05 : tranche déjà découpée, sans sa photo d'étagère. Son bord EST le bord du livre : la redécouper rognait le titre (mesuré sur de vraies tranches :
+/* V5.08 : tranche déjà découpée, sans sa photo d'étagère. Son bord EST le bord du livre : la redécouper rognait le titre (mesuré sur de vraies tranches :
    jusqu'à 47 % de la largeur). Elle n'est recadrée que s'il reste à l'évidence du décor autour (gain > 1,1 : jamais atteint par une tranche bien découpée).
    Une tranche dessinée par LibraID (V3.21) n'a rien autour d'elle : jamais recadrée. */
 const COUPE505 = 1.1, plein505 = img => [[0, 0], [imgW(img), 0], [imgW(img), imgH(img)], [0, imgH(img)]];
@@ -360,10 +360,10 @@ async function restraighten(b) {
 }
 /* au démarrage, une fois : tranches dessinées que « Redresser » avait rognées */
 async function repare505() {
-  let n = 0; for (const b of books.filter(b => b.spineGen321 && b.srcRef?.orig && b.quad && !frameKept(b))) { try { if (!await rends505(b)) continue; n++; const J = typeof J70 !== 'undefined' ? J70.J : null; if (J) J.tait(b.id); try { b.updatedAt = Date.now(); await DB.put('books', b); } finally { if (J) J.rend(b.id); } } catch (e) { console.warn('LibraID V5.05 tranche', e); } await sleep(30); }
+  let n = 0; for (const b of books.filter(b => b.spineGen321 && b.srcRef?.orig && b.quad && !frameKept(b))) { try { if (!await rends505(b)) continue; n++; const J = typeof J70 !== 'undefined' ? J70.J : null; if (J) J.tait(b.id); try { b.updatedAt = Date.now(); await DB.put('books', b); } finally { if (J) J.rend(b.id); } } catch (e) { console.warn('LibraID V5.08 tranche', e); } await sleep(30); }
   if (n) renderAll(); return n;
 }
-{ const go = () => { if (typeof books !== 'undefined' && books.length && DB.db) setTimeout(() => repare505().catch(e => console.warn('LibraID V5.05', e)), navigator.webdriver ? 600000 : 9000); else setTimeout(go, 3000); }; setTimeout(go, 2500); }
+{ const go = () => { if (typeof books !== 'undefined' && books.length && DB.db) setTimeout(() => repare505().catch(e => console.warn('LibraID V5.08', e)), navigator.webdriver ? 600000 : 9000); else setTimeout(go, 3000); }; setTimeout(go, 2500); }
 /* V2.24 : taille après un recadrage.
    Avant : hauteur et largeur recalculées en comparant la nouvelle découpe à l'échelle de la photo
    du scan (pxMed). Or un recadrage se fait souvent sur la tranche déjà découpée ou sur la photo HD,
@@ -408,7 +408,7 @@ async function openQuadEditor({src, quad, title = 'Ajuster le détourage', onSav
   const ed = fineEditor20({area: $('#qeArea'), source: img, Q, onChange: q => { Q = q; preview(); }});
   bindFineToolbar20($('#mbox'), ed, () => R);
   ed.fit(R); preview();
-  $('#qeAuto').onclick = async () => { if (coupe) { const d = await dessinee505(toolBook, toolBook.spineOrig ? 'spineOrig' : 'spineImg'); Q = d ? plein505(img) : coupe505(img); ed.setQ(Q); preview();   // V5.05 : tranche déjà découpée
+  $('#qeAuto').onclick = async () => { if (coupe) { const d = await dessinee505(toolBook, toolBook.spineOrig ? 'spineOrig' : 'spineImg'); Q = d ? plein505(img) : coupe505(img); ed.setQ(Q); preview();   // V5.08 : tranche déjà découpée
       if (!loin505(Q, plein505(img), img)) toast(d ? 'Cette tranche est dessinée par LibraID : elle est gardée entière.' : 'Cette tranche est déjà découpée au bord : elle est gardée entière.', 5000); return; }
     const b = quadBox(Q), dy = ((Q[3][1] - Q[0][1]) + (Q[2][1] - Q[1][1])) / 2, dx = ((Q[3][0] - Q[0][0]) + (Q[2][0] - Q[1][0])) / 2; Q = auto415(img, Q, dy > 0 ? clamp(Math.atan(dx / dy) / DEG, -25, 25) : null).quad; ed.setQ(Q); preview(); };
   $('#qeStraight').onclick = () => { const b = quadBox(Q); Q = [[b.x0, b.y0], [b.x1, b.y0], [b.x1, b.y1], [b.x0, b.y1]]; ed.setQ(Q); preview(); };
@@ -419,7 +419,7 @@ async function openQuadEditor({src, quad, title = 'Ajuster le détourage', onSav
   /* V4.38 : un ancien cadre n'est jamais recalculé tout seul. À l'ouverture, un cadre nettement meilleur est proposé (rien n'est enregistré avant « Appliquer »). */
   let proposed = null; const savedQ = Q;
   if (toolBook && quad && (coupe || !toolBook.srcRef?.orig) && !frameKept(toolBook)) setTimeout(async () => { try { if (!$('#qeProp') || JSON.stringify(Q) !== originalQ) return;
-    if (coupe) { const q = await dessinee505(toolBook, 'spineOrig') ? plein505(img) : coupe505(img); if (!$('#qeProp') || JSON.stringify(Q) !== originalQ || !loin505(q, Q, img)) return; Q = q; }   // V5.05 : ancien cadre rogné dans une tranche déjà découpée
+    if (coupe) { const q = await dessinee505(toolBook, 'spineOrig') ? plein505(img) : coupe505(img); if (!$('#qeProp') || JSON.stringify(Q) !== originalQ || !loin505(q, Q, img)) return; Q = q; }   // V5.08 : ancien cadre rogné dans une tranche déjà découpée
     else { const a = auto415(img, Q); if (a.gain <= FRAME_GAIN) return; Q = a.quad; }
      ed.setQ(Q); proposed = JSON.stringify(Q); preview(); $('#qeProp').hidden = false;
     $('#qeBack').onclick = () => { Q = savedQ.map(p => [...p]); ed.setQ(Q); preview(); $('#qeProp').hidden = true; }; } catch (e) { console.warn('LibraID V4.38 cadre proposé', e); } }, 60);

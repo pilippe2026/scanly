@@ -182,7 +182,7 @@ function quadSvg45(d) {
   const w = Math.max(1, B[3] - B[1]), h = Math.max(1, B[2] - B[0]), pts = q.map(p => `${((p[0] * 1000 - B[1]) / w * 100).toFixed(1)},${((p[1] * 1000 - B[0]) / h * 100).toFixed(1)}`).join(' ');
   return `<svg class="q45" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="${pts}"/></svg>`;
 }
-/* V5.05 : livre peut-être oublié sur la photo si, entre deux cadres d'une même étagère, il reste la place d'un livre ; ou si un cadre est large comme deux
+/* V5.08 : livre peut-être oublié sur la photo si, entre deux cadres d'une même étagère, il reste la place d'un livre ; ou si un cadre est large comme deux
    tomes à côté d'un tome de la même série (tranches presque identiques prises pour une seule). Rien n'est changé : c'est montré, avec le geste pour corriger. */
 function manque505(si) {
   const cle = d => norm(d.series || d.title || ''), R = {}, out = [];
@@ -269,7 +269,7 @@ function addFrame48(si, trou) {
   for (let k = 0; k < S.length - 1; k++) { const g = S[k + 1]._box[1] - S[k]._box[3]; if (g > gBest) { gBest = g; hole = true; cx = (S[k]._box[3] + S[k + 1]._box[1]) / 2; } }
   const ww = Math.max(12, hole ? Math.min(w * 1.5, gBest) : w), x0 = clamp(cx - ww / 2, 0, 1000 - ww), x1 = x0 + ww;
   let quad = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(p => [p[0] / 1000, p[1] / 1000]);
-  if (trou) { const a = detected[trou.i].quad, b = detected[trou.j].quad; quad = a && b ? [a[1], b[0], b[3], a[2]] : [[trou.x0, trou.y0], [trou.x1, trou.y0], [trou.x1, trou.y1], [trou.x0, trou.y1]]; }   // V5.05 : le trou signalé
+  if (trou) { const a = detected[trou.i].quad, b = detected[trou.j].quad; quad = a && b ? [a[1], b[0], b[3], a[2]] : [[trou.x0, trou.y0], [trou.x1, trou.y0], [trou.x1, trou.y1], [trou.x0, trou.y1]]; }   // V5.08 : le trou signalé
   return quadEdit48(si, quad, 'Ajouter un livre oublié : placez le cadre sur sa tranche', async (qn, sp) => {
     const cxn = (qn[0][0] + qn[1][0] + qn[2][0] + qn[3][0]) * 250, cyn = (qn[0][1] + qn[1][1] + qn[2][1] + qn[3][1]) * 250;
     const dist = o => Math.abs((o._box[1] + o._box[3]) / 2 - cxn) + 3 * Math.abs((o._box[0] + o._box[2]) / 2 - cyn), v466 = sp.plat ? voisin466([Math.min(...qn.map(p => p[1])), Math.min(...qn.map(p => p[0])), Math.max(...qn.map(p => p[1])), Math.max(...qn.map(p => p[0]))].map(v => v * 1000), B) : null, near = (v466 && v466.near) || B.slice().sort((p, q) => dist(p) - dist(q))[0];

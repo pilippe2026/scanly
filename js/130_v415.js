@@ -185,7 +185,7 @@ function grow415(img, Q, opt = {}) {
     const sureZ = z.map(c => c && c.part > .4 ? c : null), Z = {at: y => sureZ[clamp(Math.floor((y - V.y0) / H * nz), 0, nz - 1)],
       end: dir => (dir > 0 ? z.slice(-6).reverse() : z.slice(0, 6)).find(c => c && c.part > .35 && near(c, all)) || null};
     const g = Math.max(2, Math.round(H * .008)), sharp = e => { let v = 0; for (let t = -2; t <= 2; t++) v = Math.max(v, cross415(V, V.x0, V.x1, e + t, g)); return v; }, past = (e, dir) => { let v = 0; const m = Math.round(H * .04); for (let t = 3; t < 3 + m; t++) if (e + dir * t >= 0 && e + dir * t < V.h) v += flank415(V, V.x0, V.x1, e + dir * t) / 2; return v / m; };
-    const side = dir => { const c = sure415(V, Z, dir), e = dir > 0 ? V.x1 : V.x0; let k = 0; for (let t = -2; t <= 2; t++) k = Math.max(k, grooves415(V).hit[e + t] || 0); return k >= .8 && inner415(V, Z, dir) == null ? Math.max(c, k) : c; };   // V5.05 : le creux sombre entre deux livres ne rend pas juste un cadre qui le contient
+    const side = dir => { const c = sure415(V, Z, dir), e = dir > 0 ? V.x1 : V.x0; let k = 0; for (let t = -2; t <= 2; t++) k = Math.max(k, grooves415(V).hit[e + t] || 0); return k >= .8 && inner415(V, Z, dir) == null ? Math.max(c, k) : c; };   // V5.08 : le creux sombre entre deux livres ne rend pas juste un cadre qui le contient
     score = side(-1) + side(1) + sharp(V.y0) * (1 - .6 * past(V.y0, -1)) + sharp(V.y1) * (1 - .6 * past(V.y1, 1));
     if (!pass) score0 = score; if (pass === 2) break;
     let l = V.x0, r = V.x1, t = V.y0, b = V.y1, v;
@@ -237,8 +237,8 @@ if (typeof sujet51 === 'function') sujet51('add', {k474: true, v: ['4.74'], t: '
     {x: 'Pour tous vos livres d’un coup : Paramètres › Couvertures et fiches › « Redresser toutes les tranches photo ».', prep: () => settings51('#pStraight'), sel: '#pStraight'}]});
 if (typeof visite41 === 'function') visite41(S => { const v = S.find(s => s && s.s415); if (v && !v.s474) { v.s474 = true; v.x = 'Chaque tranche est suivie jusqu’au bout de sa couleur, même dans l’ombre : le titre et les étiquettes ne sont plus coupés. Une couverture vue de biais n’est plus prise pour la tranche.';   // un seul texte : il est traduit d'un bloc
   } return S; });
-/* V5.05 : creux sombre entre deux livres, objet posé devant, tomes presque identiques */
-if (typeof sujet51 === 'function') sujet51('add', {k505: true, v: ['5.05'], t: 'Tomes d’une même série, presque identiques', s: 'Aucun tome oublié, cadres ajustés',
+/* V5.08 : creux sombre entre deux livres, objet posé devant, tomes presque identiques */
+if (typeof sujet51 === 'function') sujet51('add', {k505: true, v: ['5.08'], t: 'Tomes d’une même série, presque identiques', s: 'Aucun tome oublié, cadres ajustés',
   kw: 'detourage cadre tome serie identique semblable oublie manque saute fusion espace sombre ombre album devant', steps: [
     {x: 'Des tranches voisines presque identiques restent des livres distincts, même si l’IA les prend pour un seul. L’ombre entre deux livres n’est plus gardée dans le cadre.'},
     {x: 'Après l’analyse, LibraID signale au-dessus de la photo un espace où un livre a pu être oublié, ou un cadre large comme deux livres. Touchez « Ajouter ce livre » ou « Voir ce cadre ».'},

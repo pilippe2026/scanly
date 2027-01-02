@@ -1,4 +1,4 @@
-LibraID V5.05 – Tomes d'une même série : aucun oublié, cadres plus justes
+LibraID V5.08 – Tomes d'une même série : aucun oublié, cadres plus justes
 
 - Deux tomes voisins presque identiques, pris par l'IA pour un seul livre, restent deux livres.
 - Livre peut-être oublié : après l'analyse, un espace où il reste la place d'un livre, ou un cadre large comme deux livres, est signalé au-dessus de la photo, avec le bouton pour corriger.

@@ -31,7 +31,7 @@ function joint452(M, L) {   // L : morceaux voisins, de gauche à droite → un 
   if (lu && lu !== f) Object.assign(f, {t: lu.t, a: lu.a, se: lu.se, cy: lu.cy, v: lu.v, e: lu.e, ty: lu.ty, c: lu.c});
   L.slice(1).forEach(s => M.splice(M.indexOf(s), 1));
 }
-/* V5.05 : deux tomes voisins de la même série, lus avec le même titre et pris par l'IA pour un seul livre (cadre de la largeur de deux livres).
+/* V5.08 : deux tomes voisins de la même série, lus avec le même titre et pris par l'IA pour un seul livre (cadre de la largeur de deux livres).
    Chaque morceau a été lu pour lui-même, avec son titre, et a la largeur des livres d'à côté : ce sont des livres distincts, jamais recollés. */
 const mediane505 = (R, L) => { const i = R.indexOf(L[0]), A = R.map((o, k) => [Math.abs(k - i), o]).filter(([, o]) => !L.includes(o)).sort((p, q) => p[0] - q[0]).slice(0, 6).map(([, o]) => o.w); return A.length > 1 ? median24(A) : 0; };
 function distincts505(R, L) { const m = mediane505(R, L), w = L.map(o => o.w); return m > 0 && L.every(o => o.s.vu452 && o.s.t && !o.s.cont) && Math.min(...w) >= m * .4 && Math.max(...w) <= m * 1.6 && w.reduce((a, b) => a + b, 0) > m * 1.45; }
@@ -102,11 +102,11 @@ function cale452(px, w, h, Qs) {
       for (let u = Math.round(f.w * .14); u <= f.w * .4; u++) for (const d of [-1, -.5, 0, .5, 1]) { const t = tn + d * .01745, v = cote(f[s] + dir * u, f.ym, t, ya, yb); if (!b || v > b.v) b = {v, u, t}; }
       if (!b || b.v < (joint ? 70 : 60) || b.v < cur * (joint ? P.jr : 1.6)) continue; const x = f[s] + dir * b.u, O = s === 'l' ? pal(f, f.l + 1, x - 1, b.t) : pal(f, x + 1, f.r - 1, b.t), I = s === 'l' ? pal(f, x + 2, f.r - 2, b.t) : pal(f, f.l + 2, x - 2, b.t); let k = 0; for (let i = 0; i < 512; i++) k += Math.min(O[i], I[i]);
       if (k < (joint ? P.pj : P.pal)) { f[s] = x; f['t' + s] = b.t; f.w = f.r - f.l; } } };
-  /* V5.05 : les livres voisins sont posés sur la même planche. Un bas ne descend pas bien plus loin qu'eux si une ligne marque déjà la fin du
+  /* V5.08 : les livres voisins sont posés sur la même planche. Un bas ne descend pas bien plus loin qu'eux si une ligne marque déjà la fin du
      livre à leur hauteur et si ses deux côtés ne continuent pas nettement : c'est un objet de la même couleur posé devant, ou son reflet. */
   const B0 = F.map(f => ({f, x: (f.l + f.r) / 2, b: f.bot, h: f.bot - f.top}));
   const planche505 = f => { const me = B0.find(o => o.f === f), L = B0.filter(o => o !== me && Math.abs(o.b - me.b) < me.h * .5).sort((p, q) => Math.abs(p.x - me.x) - Math.abs(q.x - me.x)).slice(0, 4).map(o => o.b).sort((p, q) => p - q); return L.length > 1 ? L[L.length >> 1] : null; };
-  /* V5.05 : l'intervalle entre deux livres est-il un creux sombre (plus sombre que les deux dos, ligne après ligne) ? */
+  /* V5.08 : l'intervalle entre deux livres est-il un creux sombre (plus sombre que les deux dos, ligne après ligne) ? */
   const lum = i => px[i] * .3 + px[i + 1] * .59 + px[i + 2] * .11, creux505 = (A, B, ar, bl, ya, yb) => { let k = 0, n = 0, t = 0; const H1 = yb - ya;
     for (let y = Math.round(ya + H1 * .05); y < yb - H1 * .05; y += 2) { t++; const m = (a, b) => { let v = 0, c = 0; for (let x = Math.round(a); x <= b; x++) { v += lum((y * w + CLz452(x, w)) * 4); c++; } return c ? v / c : 0; }, a = ar(y), b = bl(y), g = (b - a) * .2;
       const u = Math.min(m(a - A.w * .12, a - 3), m(b + 3, b + B.w * .12)); if (u < 22) continue; n++; if (m(a + g, b - g) < u * .72) k++; }
