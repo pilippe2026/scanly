@@ -5,7 +5,7 @@
    1. une adresse impossible à afficher comptait comme une couverture (masque494, js/01_base.js) ;
    2. rien ne cherchait en arrière-plan une couverture manquante : ni après un changement d'édition, ni après un premier échec (ici) ;
    3. la couverture du catalogue de la BnF ne servait qu'à « Couverture incorrecte ? » (moteur477, js/169_v477.js).
-   Jamais touchés : une couverture visible, une couverture retirée exprès (b.sans494), une fiche validée sans couverture.
+   Jamais touchés : une couverture visible, une couverture retirée exprès (b.sans494), une fiche validée sans couverture ni ISBN (V5.10).
    ===================================================================== */
 'use strict';
 const C494 = {busy: false, timer: 0, n: 0, tot: 0, trouve: 0, FAIL: 'scanly_couv494', RETRY: 7 * 864e5};
@@ -20,7 +20,7 @@ function rate494(id, t) { const f = lire461(C494.FAIL, {}); if (t) f[id] = t; el
 function todo494() {
   const f = lire461(C494.FAIL, {}), now = Date.now();
   return pasAutre461(books).filter(b => b.title && !b.unknown && !b.sans494 && !hasImg360(b, 'cover') && !b.coverManual && !b.coverPick87 && !(f[b.id] && now - f[b.id] < C494.RETRY)
-    && now - (+b.addedAt || 0) > 10 * 60000 && !(validated360(b) && !perdue494(b))).sort((a, b) => !!b.cov494 - !!a.cov494);
+    && now - (+b.addedAt || 0) > 10 * 60000 && !(validated360(b) && !perdue494(b) && !i476(b))).sort((a, b) => !!b.cov494 - !!a.cov494);
 }
 async function run494() {
   if (C494.busy || V476.busy || C477.on || RC95.on || COV69.running || typeof books === 'undefined' || !DB.db || EXEMPLE444.on) return 0;

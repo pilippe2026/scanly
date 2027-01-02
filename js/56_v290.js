@@ -99,7 +99,7 @@ async function open87(b) {
   const box = () => document.getElementById('cov87');
   const status = () => { const s = $('#st87'); if (!s) return;
     s.innerHTML = busy ? `<span class="spin"></span> ${esc(t87(webDone ? 'Recherche de la couverture sur le web (éditeur, auteur, libraires)…' : 'Recherche dans les bases de livres…'))} ${found.length ? '· ' + found.length + ' ' + esc(t87('proposition(s)')) : ''}`
-      : found.length ? esc(found.length + ' ' + t87('proposition(s) : touchez la bonne couverture.')) : esc(t87(cfg.key || src379() ? 'Aucune autre couverture trouvée. Photographiez la couverture ou retirez-la.' : 'Aucune autre couverture dans les bases. Ajoutez votre clé Gemini (Paramètres) pour chercher sur les sites des éditeurs et des libraires, ou photographiez la couverture.'));
+      : found.length ? esc(found.length + ' ' + t87('proposition(s) : touchez la bonne couverture.')) : esc((absente510(b) ? t87('Livre reconnu, mais les sites consultés n’ont pas encore son image. LibraID réessaie seul chaque semaine.') + ' ' : '') + t87(cfg.key || src379() ? 'Aucune autre couverture trouvée. Photographiez la couverture ou retirez-la.' : 'Aucune autre couverture dans les bases. Ajoutez votre clé Gemini (Paramètres) pour chercher sur les sites des éditeurs et des libraires, ou photographiez la couverture.'));
     const w = $('#w87'); if (w) { w.disabled = !!busy || !cfg.key; w.style.display = cfg.key && !src379() ? '' : 'none'; } };
   const add = async (raw, src, info) => {
     if (gen !== CV87.gen || !box()) return false;
