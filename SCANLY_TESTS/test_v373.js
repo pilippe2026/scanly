@@ -30,7 +30,7 @@ const fs=require('fs'),path=require('path');const {start,check,failures}=require
  // CSV
  const csv=await ev(async()=>{const o=saveFile;let t='';saveFile=async(n,d)=>{t=d;return '';};await exportCsv();saveFile=o;return t;});
  const [H,...rows]=csv.replace(/^\ufeff/,'').split('\n');const h=H.split(';'),row=n=>(rows.find(r=>r.startsWith('"'+n+'"')).match(/"(?:[^"]|"")*"/g)||[]).map(x=>x.slice(1,-1).replace(/""/g,'"')),c=(n,k)=>row(n)[h.indexOf(k)];
- check(h.indexOf('Notes')===23&&h.slice(24).join()==='Étiquettes,Citations,Lecture,Médiathèque,Emprunté le,À rendre le,Rendu le','CSV : anciennes colonnes en place, nouvelles à la suite',H);
+ check(h.indexOf('Notes')===23&&h.slice(24).join()==='Étiquettes,Citations,Lecture,Médiathèque,Emprunté le,À rendre le,Rendu le,Cycle','CSV : anciennes colonnes en place, nouvelles à la suite',H);
  check(c('Nana','Étiquettes')==='Classique, À offrir'&&c('Nana','Citations')==='« Une "belle" phrase ; courte » (p. 12) | « Sans page »'&&c('Nana','Statut')==='Prêté'&&c('Nana','Lecture')==='Lu'&&c('Nana','Prix €')==='7,5','CSV : étiquettes, citations, lecture d’un livre prêté',JSON.stringify(row('Nana')));
  check(c('Emprunt','Médiathèque')==='Médiathèque Hugo'&&c('Emprunt','À rendre le')==='2099-01-23'&&c('Souhait','Lecture')===''&&c('Souhait','Souhait')==='oui','CSV : emprunts et souhaits');
  check(await ev(()=>themes51().flatMap(t=>t.topics).some(p=>(p.v||[]).includes('3.73')&&p.steps.some(s=>/étiquettes/.test(s.x)))),'aide à jour');
