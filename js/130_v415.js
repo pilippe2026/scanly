@@ -242,5 +242,6 @@ if (typeof sujet51 === 'function') sujet51('add', {k505: true, v: ['5.05'], t: '
   kw: 'detourage cadre tome serie identique semblable oublie manque saute fusion espace sombre ombre album devant', steps: [
     {x: 'Des tranches voisines presque identiques restent des livres distincts, même si l’IA les prend pour un seul. L’ombre entre deux livres n’est plus gardée dans le cadre.'},
     {x: 'Après l’analyse, LibraID signale au-dessus de la photo un espace où un livre a pu être oublié, ou un cadre large comme deux livres. Touchez « Ajouter ce livre » ou « Voir ce cadre ».'},
+    {x: 'Une tranche déjà découpée, ou dessinée par LibraID, est gardée entière : « Redresser » et « Détection automatique » ne rognent plus son titre. Les tranches dessinées déjà rognées sont réparées toutes seules.'},
     {x: 'Pour les livres déjà enregistrés : Paramètres › Couvertures et fiches › « Redresser toutes les tranches photo ».', prep: () => settings51('#pStraight'), sel: '#pStraight'}]});
 if (typeof visite41 === 'function') visite41(S => { const v = S.find(s => s && s.s415); if (v && !v.s505) { v.s505 = true; v.x = 'Chaque tranche est suivie jusqu’au bout de sa couleur, même dans l’ombre. Les tomes presque identiques restent séparés, et un livre peut-être oublié est signalé au-dessus de la photo.'; } return S; });
