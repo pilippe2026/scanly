@@ -76,9 +76,9 @@ function topics61() {
   const T = touch51();
   return {
     book: {k: 'book', ic: 'tome', t: 'La fiche du livre', topics: [
-      {t: 'Voir le livre en 3D', s: 'Le faire tourner, voir chaque face', v: ['2.55', '2.56', '2.57'], kw: 'zoom3d zoom 3d grand agrandir tourner volume couverture dos tranche pages livre fiche',
+      {t: 'Voir le livre en 3D', s: 'Le faire tourner, voir chaque face', v: ['2.55', '2.56', '2.57', '5.09'], kw: 'zoom3d zoom 3d grand agrandir tourner volume couverture dos tranche pages livre fiche',
         steps: [{x: T ? 'Dans la fiche, touchez le livre en haut : il s’affiche en grand et en volume.' : 'Dans la fiche, cliquez sur le livre en haut : il s’affiche en grand et en volume.', prep: () => fiche61('#b3v'), sel: ['#drawer #b3v', '#drawer']},
-          {x: T ? 'Glissez le doigt pour le faire tourner : couverture, tranche, dos, pages. Un simple toucher ramène à la fiche.' : 'Glissez avec la souris (ou les flèches du clavier) pour le faire tourner : couverture, tranche, dos, pages. Un clic ou Échap ramène à la fiche.', prep: zoom61, sel: ['#zoom55 .z56-stage', '#drawer']}]},
+          {x: T ? 'Glissez le doigt pour le faire tourner : couverture, tranche, dos, pages. Un simple toucher ramène à la fiche.' : 'Glissez avec la souris, sur le livre ou à côté (ou utilisez les flèches du clavier), pour le faire tourner : couverture, tranche, dos, pages. Un clic ou Échap ramène à la fiche.', prep: zoom61, sel: ['#zoom55 .z56-stage', '#drawer']}]},
       {t: 'Outils sous le livre 3D', s: 'Boutons « Tranche » et « Couverture »', v: ['2.58', '2.60'], kw: 'outils barre tranche couverture dos agrandir detourage redresser photo origine zoom 3d',
         steps: [{x: 'Sous le livre agrandi, deux boutons : « Tranche » et « Couverture ». Touchez-en un : la liste de ses outils s’ouvre (agrandir, ajuster, redresser, photo d’origine…). Touchez ailleurs ou Échap pour la refermer.', prep: zoom61, sel: ['#zoom55 .z58-tools', '#zoom55 .z56-stage', '#drawer']}]},
       {t: 'Agrandir la fiche', s: 'La poignée en haut de la fiche (iPhone, iPad)', v: ['2.53'], kw: 'poignee plein ecran fiche grande haut glisser iphone ipad',
