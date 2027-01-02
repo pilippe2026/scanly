@@ -43,7 +43,7 @@ const LAZY74 = {views: {cat: 'renderCat', list: 'renderList', series: 'renderSer
   try { const mo = new MutationObserver(recs => recs.forEach(r => { const id = r.target.id || ''; if (id.startsWith('v-')) LAZY74.flush(id.slice(2)); }));
     Object.keys(LAZY74.views).forEach(v => { const el = document.getElementById('v-' + v); if (el) mo.observe(el, {attributes: true, attributeFilter: ['class']}); }); } catch (e) {}
   // l'impression et l'export lisent parfois les vues : tout est prêt avant
-  addEventListener('beforeprint', () => LAZY74.flushAll());
+  addEventListener('beforeprint', () => { if (!etiquette501()) LAZY74.flushAll(); });
 }
 
 /* ---------- 2. Images : jamais réécrites si elles sont déjà sur l'appareil ; pas de double conversion ---------- */

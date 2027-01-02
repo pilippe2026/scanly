@@ -10,7 +10,7 @@
       nom d'une personne, texte de la dédicace. L'avis (note, humeur, une citation) se retire d'une case. Couverture dessinée
       sauf case « Vraie couverture » (vrai472, V4.75). Coupée comme les autres partages : mode enfant, moins de 15 ans sans accord.
    3. Textes de la marque : dit433 (enregistrement), deja433 (doublon), but433 (objectif atteint).
-   Stockage : carte433 = {h: humeur, q: [début des citations choisies]}, propre à chaque lecteur (PK419, js/98_v339.js).
+   Stockage : carte433 = {h: humeur, q: [début des citations choisies], m: mot de l'étiquette (js/185_v501.js)}, propre à chaque lecteur (PK419, js/98_v339.js).
    ===================================================================== */
 'use strict';
 const t433 = (s, ...a) => a.reduce((r, v, i) => r.split('{' + i + '}').join(v), typeof T28 === 'function' ? T28(s) : s);
@@ -38,7 +38,7 @@ function lire433(livre) {
     ne: ne433(b), signes: signes433(b)};
 }
 async function ecrire433(livre, o) {
-  const c = Object.assign({}, vue419(livre).carte433, o); if (!c.h) delete c.h; if (!c.q || !c.q.length) delete c.q;
+  const c = Object.assign({}, vue419(livre).carte433, o); if (!c.h) delete c.h; if (!c.q || !c.q.length) delete c.q; if (!c.m) delete c.m;   // m : mot de l'étiquette (V5.01)
   setPerso419(livre, who339(), {carte433: Object.keys(c).length ? c : null}); await saveBook(livre);
 }
 
@@ -53,8 +53,7 @@ function recto433(d, livre) {
   const b = d.b, j = ms => ms ? esc(fmt327(new Date(ms).toLocaleDateString('sv-SE'))) : '';
   return `<div class="r433"><span class="cv433">${coverHTML(b)}</span><div class="tx433"><h4 data-no-i18n>${esc(dispTitle(b))}</h4>${b.author ? `<p data-no-i18n>${esc(b.author)}</p>` : ''}${genre433(b) ? `<p class="g433" data-no-i18n>${esc(genre433(b))}</p>` : ''}${b.wish ? '' : `<div class="n433"><span role="img" aria-label="${d.note}/5">${'★'.repeat(d.note)}<i>${'★'.repeat(5 - d.note)}</i></span></div>`}<span class="st433">${esc(d.statut)}</span></div></div>
     ${d.ne ? `<p class="ne433" data-no-i18n>${esc(d.ne)}</p>` : ''}
-    <dl class="dt433">${rang433('Identifié le', j(livre.addedAt))}${rang433('Lu le', st327(b) === 'Lu' && b.readDate ? esc(fmt327(b.readDate)) : '')}</dl>
-    <dl>${rang433('Signes particuliers', esc(d.signes || ''))}${rang433('ISBN', esc(b.isbn || ''))}</dl>`;
+    <div class="bas501"><div><dl class="dt433">${rang433('Identifié le', j(livre.addedAt))}${rang433('Lu le', st327(b) === 'Lu' && b.readDate ? esc(fmt327(b.readDate)) : '')}</dl><dl>${rang433('Signes particuliers', esc(d.signes || ''))}${rang433('ISBN', esc(b.isbn || ''))}</dl></div>${place501(livre)}</div>`;
 }
 function verso433(d, livre) {
   const b = d.b, E = b.ed338 || {}, R = resume433(b);
@@ -72,6 +71,7 @@ function dessine433() {
   m.innerHTML = `<div class="f433">${face(false, 'Recto de la carte', recto433(d, livre))}${face(true, 'Verso de la carte', verso433(d, livre))}</div>
     <div class="btns"><button type="button" class="btn s" id="tour433">↻ ${e433(C433.verso ? 'Voir le recto' : 'Voir le verso')}</button>${partage433() ? `<button type="button" class="btn g" id="part433">${I424('cam')} ${e433('Partager la carte')}</button>` : ''}</div>`;
   const r = $('#re433'); if (r && !C433.lu && r.scrollHeight <= r.clientHeight + 1) $('#ls433').remove();   // résumé court : déjà entier
+  pose501(livre);
 }
 function tete433(t) { return `<div class="dhead"><h3 id="h433">${e433(t)}</h3><button class="x" data-close aria-label="${e433('Fermer')}">×</button></div>`; }
 function openCarte433(id) {
