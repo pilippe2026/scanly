@@ -1,0 +1,5 @@
+LibraID V5.10 – Couverture pas encore en ligne, nom de série sans l'auteur
+
+- « Rogues » (À la recherche de l'esprit renard, tome 2) : le livre est reconnu, mais aucun des sites consultés n'a encore son image. La fenêtre « Couverture incorrecte ? » le dit maintenant.
+- LibraID réessaie chaque semaine, même si la fiche est validée, dès que l'ISBN est connu.
+- Le nom de l'auteur n'est plus collé au nom de la série quand la BnF donne les deux ensemble. Les fiches déjà touchées sont corrigées une fois.
