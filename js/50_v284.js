@@ -42,7 +42,7 @@ const yr84 = v => { const m = String(v || '').match(/\b(1[4-9]\d{2}|20\d{2})\b/)
 const str84 = v => v == null ? '' : String(Array.isArray(v) ? v.filter(Boolean).join(', ') : v).replace(/\s+/g, ' ').trim();
 const rec84 = o => ({title: str84(o.title).replace(/\s*[/:;]\s*$/, ''), subtitle: str84(o.subtitle), authors: (Array.isArray(o.authors) ? o.authors : str84(o.authors).split(/\s*[;,]\s*(?=[A-ZÀ-Ý])/)).map(str84).filter(Boolean).slice(0, 4),
   publisher: str84(o.publisher), year: yr84(o.year), pages: parseInt(o.pages) || null, isbns: [...new Set((o.isbns || []).map(I84.clean).filter(I84.ok).map(I84.i13))], lang: str84(o.lang).slice(0, 12),
-  series: str84(o.series), volume: parseInt(o.volume) || null, cover: o.cover || null, description: str84(o.description).slice(0, 1200), url: o.url || ''});
+  series: str84(o.series), volume: parseInt(o.volume) || null, cover: o.cover || null, description: str84(o.description).slice(0, 1200), url: o.url || '', bd: o.bd});
 
 /* ---------- 1. Les sources ---------- */
 const BIB84 = {
@@ -283,11 +283,11 @@ async function bib84(b, opt = {}) {
   /* V4.76 : livre reconnu par son titre, et toutes les notices de cet ISBN portent un autre titre : l'ISBN est faux, on cherche par le titre */
   if (opt.titre476 && isbn && exact.length && exact.every(r => notice476(b, r.title, r.subtitle, r.authors.join(' ')) === 'faux')) { faux476 = isbn; isbn = ''; b = {...b, isbn: '', non476: [...(b.non476 || []), faux476]}; exact = []; recs.length = 0; Object.values(st).forEach(s => { delete s.isbn; }); }
   if (!exact.length && (b.title || b.series)) {
-    const T = S.filter(s => s.text), q = {title: b.title || '', author: b.author || '', series: b.series || '', volume: b.volume || null};
+    const T = S.filter(s => s.text), q = {title: b.title ? cherche500(b) : '', author: b.author || '', series: b.series || '', volume: b.volume || null};
     const tm = r => typeof titleMatch21 === 'function' ? titleMatch21(b.title ? b : {...b, title: b.series}, r.title, r.subtitle, r.authors.join(' ')) : sim(b.title, r.title) >= .7;
     const good = () => recs.filter(r => r.mode === 'text' && tm(r) && (!b.volume || !r.volume || +r.volume === +b.volume));
     if (full) await pool(T, 3, s => run(s, 'text', q)); else await soon365(T.slice(0, 4).map(s => run(s, 'text', q)), () => false, () => good().some(r => r.isbns.length));   // V3.70 : une base lente ne retient plus les autres
-    matches = good();
+    matches = genre500(b, good());
     // ISBN d'abord : l'ISBN le plus cité par les notices concordantes est revérifié dans toutes les bases
     if (!isbn) { const cnt = new Map(); matches.forEach(r => r.isbns.filter(i => !refuse476(b, i)).slice(0, 6).forEach(i => cnt.set(i, (cnt.get(i) || 0) + (BIB84.W[r.src] || .5))));
       const lang = zone84(b), pref = [...cnt].sort((a, c) => c[1] - a[1] || (zone84({isbn: c[0]}) === lang) - (zone84({isbn: a[0]}) === lang));
