@@ -1,0 +1,4 @@
+LibraID V5.07 – Le livre tourne aussi quand on glisse dessus
+
+- Sur Mac et PC, le livre agrandi en 3D tourne maintenant où que l'on glisse : sur la couverture, le dos, la tranche ou à côté. Avant, le navigateur emportait l'image de couverture, la rotation s'arrêtait et la fenêtre « Scanner des tranches de livres » s'ouvrait.
+- Partout dans l'application, une image de LibraID n'est plus jamais prise pour une photo d'étagère. Déposer une vraie photo depuis l'ordinateur fonctionne comme avant.
