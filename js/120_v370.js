@@ -79,12 +79,12 @@ const same365 = (b, t) => !!(b && t && b.title && (norm(b.title) === norm(t.titl
 const sibling365 = (b, u) => books.some(x => x !== b && x.id !== b.id && x.series && frere470(x, b) && hasImg360(x, 'cover') && ckey(imgKey360(x, 'cover')) === ckey(u));
 /* champs vides seulement ; renvoie ce qui a été ajouté */
 function merge365(b, t) {
-  if (refuse476(t, b.isbn) && autorite476(b) === 'titre') nettoie476(b);   // V4.76 : ISBN d'un autre titre
+  const doute = refuse476(t, b.isbn) && autorite476(b) === 'titre' && nettoie476(b);   // V4.76 : ISBN d'un autre titre
   const done = [], none = v => v == null || v === '';
   for (const k of KEYS365) if (none(b[k]) && !none(t[k])) { b[k] = t[k]; done.push(k); }
   if ((!b.type || b.type === 'Autre') && TYPES.includes(t.type)) b.type = t.type;
   if (none(b.price) && !none(t.price)) { b.price = t.price; b.priceSource = t.priceSource || null; done.push('price'); }
-  if (t.cover && !hasImg360(b, 'cover') && !b.coverManual && !sibling365(b, t.cover)) { b.cover = t.cover; ['coverAlt347', 'coverSrc86'].forEach(k => { if (t[k]) b[k] = t[k]; }); done.push('cover'); }
+  if (t.cover && (doute || !hasImg360(b, 'cover')) && !b.coverManual && !sibling365(b, t.cover)) { b.cover = t.cover; if (doute) delete b.coverUrl75; ['coverAlt347', 'coverSrc86'].forEach(k => { if (t[k]) b[k] = t[k]; }); done.push('cover'); }
   if (t.backCover && !hasImg360(b, 'backCover')) { b.backCover = t.backCover; ['backSrc89', 'backUrl300'].forEach(k => { if (t[k]) b[k] = t[k]; }); done.push('back'); }
   else if (t.backCand300 && !b.backCand300 && !hasImg360(b, 'backCover')) { b.backCand300 = t.backCand300; done.push('cand'); }
   return done;

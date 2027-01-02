@@ -29,6 +29,8 @@ async function run494() {
     for (const b of L) {
       while (!repos476() || C477.on || RC95.on || COV69.running) { await sleep(1500); if (document.visibilityState === 'hidden' || navigator.onLine === false) return C494.trouve; }
       if (books.includes(b) && !hasImg360(b, 'cover')) {
+        /* V5.02 : l'image d'origine répond de nouveau ? Elle revient, avec le choix de l'utilisateur, avant d'en chercher une autre */
+        if (b.cov494 && srcOk379(b.cov494.u)) { await sonde494(b.cov494.u); masque494(b); if (hasImg360(b, 'cover')) { C494.trouve++; rate494(b.id, 0); C494.n++; continue; } }
         const val = validated360(b); let r = 'panne'; try { r = await couverture477(b); } catch (e) { console.warn('LibraID V4.96', e); }
         if (r === 'neuve') { C494.trouve++; rate494(b.id, 0); await garde477(b, val); if (C494.trouve - vus >= 8 && !$('#drawer').classList.contains('on')) { vus = C494.trouve; renderAll(); } }
         else if (r === 'rien' && navigator.onLine !== false && SRC84.some(s => !s.web && !down84(s.id))) rate494(b.id, Date.now());

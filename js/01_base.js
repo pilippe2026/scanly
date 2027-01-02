@@ -33,9 +33,11 @@ document.addEventListener('error', e => { const t = e.target; if (!t || t.tagNam
   // V3.60 : adresse « blob: » perdue (Safari après une longue mise en veille) : l'image est relue une fois sur l'appareil
   if (isBlobImg(t.src) && !t.dataset.relu360) { t.dataset.relu360 = '1'; e.stopImmediatePropagation(); const h = HASHOF.get(t.src), old = t.src;
     IMG74.blob.delete(h); if (IMGCACHE.get(h) === old) IMGCACHE.delete(h); DB.loadImgs([h]).then(() => { t.src = imgURL360(h) || old + '#'; }, () => { t.src = old + '#'; }); return; }
-  echec494(t.getAttribute('src'));
+  echec494(t.getAttribute('src')); reprise502(t.getAttribute('src'));
   if (!t.dataset.oe) return;
   if (t.dataset.oe === 'ph' && t.dataset.ph != null) t.outerHTML = t.dataset.ph; else t.remove(); }, true);
+/* V5.02 : une image d'Internet qui s'affiche est vivante : ses échecs passés sont oubliés */
+document.addEventListener('load', e => { const t = e.target; if (t && t.tagName === 'IMG' && t.naturalWidth >= 20) vivante494(t.getAttribute('src')); }, true);
 /* V3.25 : images des sites marchands (Amazon, E.Leclerc) pour couvertures / dos : désactivées par défaut (conditions d'utilisation
    de ces sites). L'utilisateur peut les activer dans Paramètres › Confidentialité (localStorage scanly_shop325 = '1'). */
 const shopOn325 = () => { try { return !src379() && localStorage.getItem('scanly_shop325') === '1'; } catch (e) { return false; } };
@@ -63,13 +65,14 @@ const bloquee487 = b => b.cov494 ? !hasImg360(b, 'cover') : !refOf360(b, 'cover'
    et un appareil qui a le droit de l'afficher la montre toujours.
    RÈGLE : ne jamais enregistrer cov494 ; une fiche qui entre en mémoire passe par masque494 (load et renderAll). */
 const AVEC494 = ['coverManual', 'coverPick87', 'coverUrl75', 'coverSrc86', 'coverAlt347'];
-const MORT494 = {K: 'scanly_mortes494', m: null, ECART: 6 * 36e5, DUREE: 30 * 864e5};
+const MORT494 = {K: 'scanly_mortes502', m: null, N: 3, ECART: 24 * 36e5, DUREE: 30 * 864e5};
 function mortes494() { if (!MORT494.m) { try { MORT494.m = JSON.parse(localStorage.getItem(MORT494.K) || '{}') || {}; } catch (e) { MORT494.m = {}; } } return MORT494.m; }
 const morte494 = u => { const x = mortes494()[u]; return !!(x && x.b && Date.now() - x.b < MORT494.DUREE); };
-/* adresse morte = deux échecs à 6 h d'écart au moins, en ligne : une panne passagère du site ne compte pas */
+/* V5.02 : adresse morte = trois échecs à un jour d'écart au moins, SANS aucun affichage réussi entre eux (vivante494). Avant : deux échecs à 6 h
+   d'écart, même si l'image s'était affichée entre-temps ; la BnF refuse parfois de répondre, et une couverture retrouvée était perdue un mois */
 function echec494(u) {
   if (!/^https?:/i.test(u || '') || navigator.onLine === false || !srcOk379(u)) return; const m = mortes494(), x = m[u], now = Date.now();
-  if (!x) m[u] = {a: now}; else if (now - x.a >= MORT494.ECART) x.b = now; else return;
+  if (!x) m[u] = {a: now, n: 1}; else if (now - x.a >= MORT494.ECART) { x.a = now; x.n = (x.n || 1) + 1; if (x.n >= MORT494.N) x.b = now; } else return;
   const k = Object.keys(m); if (k.length > 1000) k.slice(0, k.length - 1000).forEach(i => delete m[i]); try { localStorage.setItem(MORT494.K, JSON.stringify(m)); } catch (e) {}
 }
 function vivante494(u) { const m = mortes494(); if (!m[u]) return; delete m[u]; try { localStorage.setItem(MORT494.K, JSON.stringify(m)); } catch (e) {} }
@@ -889,9 +892,10 @@ async function recheckCover21(b, avoid, force = false) {
   const C = window.CV21 = {ok: 0, err: 0, msgs: new Set(), force, wrongIsbn: null}; let u = null;
   try { u = await coverFor(b, avoid); } finally { window.CV21 = null; }
   b._cv21 = {wrongIsbn: C.wrongIsbn, msgs: [...C.msgs]};
-  if (u) { if (ckey(u) === ckey(b.cover)) return 'kept'; b.cover = u; return 'changed'; }
+  if (u) { if (ckey(u) === ckey(b.cover)) return 'kept'; b.cover = u; delete b.coverUrl75; return 'changed'; }
   if (!C.ok && C.err && !C.wrongIsbn) return 'unchecked';
-  b.cover = null; return 'removed';
+  if (!force && !C.wrongIsbn && !await prouvee502(b)) return 'unchecked';   // V5.02 : rien trouvé n'est pas une preuve : la couverture reste
+  b.cover = null; delete b.coverUrl75; return 'removed';
 }
 async function auditCovers21(btn) {
   const todo = books.filter(b => hasImg360(b, 'cover') && !b.coverManual && !b.coverPick87 && b.title && !b.unknown);
@@ -903,7 +907,7 @@ async function auditCovers21(btn) {
     const r = await recheckCover21(b, avoid); delete b._cv21; R[r]++; if (r === 'changed' || r === 'removed') await DB.put('books', b);
     k++; if (btn) btn.innerHTML = `<span class="spin"></span> ${k}/${todo.length}`; });
   if (btn) btn.innerHTML = lbl; renderAll();
-  toast(`Couvertures : ${R.kept} confirmée(s), ${R.changed} remplacée(s), ${R.removed} retirée(s)${R.unchecked ? `, ${R.unchecked} non vérifiée(s) (réseau)` : ''}.`, 9000);
+  toast(`Couvertures : ${R.kept} confirmée(s), ${R.changed} remplacée(s), ${R.removed} retirée(s)${R.unchecked ? `, ${R.unchecked} non vérifiée(s)` : ''}.`, 9000);
 }
 const fixCovers = btn => corrigeTout477(btn);   // V4.77 : js/169_v477.js
 async function enrich(b, force = false) {

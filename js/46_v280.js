@@ -36,7 +36,7 @@ function imgOk80(url, ms = 7000) {
   return new Promise(res => { if (!url || !/^https:\/\//.test(url)) return res(false);
     const im = new Image(); let done = false; const end = v => { if (!done) { done = true; clearTimeout(t); im.onload = im.onerror = null; res(v); } };
     const t = setTimeout(() => end(false), ms);
-    im.onload = () => { end(im.naturalWidth >= 60 && im.naturalHeight >= 80); }; im.onerror = () => { end(false); };
+    im.onload = () => { const v = im.naturalWidth >= 60 && im.naturalHeight >= 80; if (v) vivante494(url); end(v); }; im.onerror = () => { end(false); };
     im.referrerPolicy = 'no-referrer'; im.src = url; });
 }
 async function coverByIsbn80(isbn) {

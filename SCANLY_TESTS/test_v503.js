@@ -36,6 +36,9 @@ const IMG={status:200,contentType:'image/svg+xml',headers:H,body:'<svg xmlns="ht
    return {k:seriesGroups().map(s=>s.name+':'+s.n),i:p&&p.index,c:n.cycle,w:w&&[w.series,w.cycle,w.volume,cycle481(w).k===cycle481(n).k],t:todo503().map(b=>b.title)};},[S,A]);
  check(g.k.length===3&&g.k.some(k=>/Cycle 2 · La dernière prophétie:2/.test(k))&&g.k.some(k=>/Cycle 3:1/.test(k)),'onglet Séries : un cycle par ligne, même avec un seul tome',JSON.stringify(g));check(g.i===3,'le tome 2 du cycle 2 se range après le tome 1 du cycle 2',JSON.stringify(g));check(g.c==='2 – La dernière prophétie','le nom du cycle est donné aux autres tomes',g.c);check(g.w&&g.w[3]&&g.w[0]===S,'souhait : série et cycle',JSON.stringify(g.w));
  /* fiche */
+ /* avec la V5.02 : « La Guerre des Clans » tome 1 et la notice de « Minuit » (cycle 2, tome 1) : seul le cycle permet de juger */
+ const j=await P.evaluate(async([S,A])=>{const r=(await SCANLY_SOURCES.lookup({isbn:'9782266176996'}))[0];return [['2',1],['2',4],['3 – Le pouvoir des étoiles',1],['',1],['',7]].map(([cycle,volume])=>serie502(newBook({title:S,series:S,volume,cycle,author:A}),r)||'-').join();},[S,A]);
+ check(j==='bon,faux,faux,muet,muet','notice d’un autre cycle : refusée ; cycle inconnu : ni ISBN ni couverture retirés sans preuve',j);
  await P.evaluate(()=>{const b=books.find(b=>b.title==='Vision');openBook(b.id);});await P.waitForSelector('#eCycle503');
  const f=await P.evaluate(async()=>{document.querySelectorAll('#dBody details').forEach(d=>d.open=true);const e=$('#eCycle503'),r=e.getBoundingClientRect(),v=$('#eVol').getBoundingClientRect(),ini=e.value;e.value='3 – Le pouvoir des étoiles';e.dispatchEvent(new Event('input',{bubbles:true}));e.scrollIntoView({block:'center'});return {ini,w:r.width,meme:Math.abs(r.top-v.top)<3};});
  if(process.env.SHOT)await P.waitForTimeout(1500),await P.screenshot({path:process.env.SHOT});

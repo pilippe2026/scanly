@@ -311,7 +311,7 @@ async function bib84(b, opt = {}) {
 }
 /* applique le résultat : champs vides seulement (sauf liste « over » choisie par l'utilisateur) */
 function apply84(b, R, over = []) {
-  if (R.faux476 && i476(b) === R.faux476) nettoie476(b);   // V4.76
+  const doute = R.faux476 && i476(b) === R.faux476 && nettoie476(b);   // V4.76
   const m = R.merged || {v: {}, prov: {}}, v = m.v, done = [];
   const put = (k, val, f, lab) => { if (val == null || val === '' || (Array.isArray(val) && !val.length)) return; const empty = b[k] == null || b[k] === '' || (k === 'title' && (b.unknown || !b.title));
     if (!empty && !over.includes(k)) return; if (!empty && String(b[k]) === String(val)) return; b[k] = val; done.push(lab || k); (b.prov84 = b.prov84 || {})[k] = (m.prov[f] || []).map(name84); };
@@ -321,7 +321,7 @@ function apply84(b, R, over = []) {
   put('series', v.series, 'series', 'série'); put('volume', v.volume, 'volume', 'tome'); put('description', v.description, 'description', 'résumé');
   if (complete503(b, R.pool)) done.push('série et cycle');
   if (v.lang && !b.lang84) b.lang84 = v.lang;
-  if (v.cover && !b.cover && !b.coverManual && R.exact) { b.cover = v.cover; done.push('couverture'); (b.prov84 = b.prov84 || {}).cover = (m.prov.cover || []).map(name84); }
+  if (v.cover && (!b.cover || doute) && !b.coverManual && R.exact) { b.cover = v.cover; if (doute) delete b.coverUrl75; done.push('couverture'); (b.prov84 = b.prov84 || {}).cover = (m.prov.cover || []).map(name84); }
   if (b.title && b.unknown && done.includes('titre')) b.unknown = false;
   if (m.authority) b.authority84 = {name: m.authority.name, id: m.authority.id, src: name84(m.authority.src), url: m.authority.url};
   b.bib84 = {at: Date.now(), isbn: R.isbn || null, n: R.pool.length, src: [...new Set(R.pool.map(r => r.src))], ai: !!m.ai, why: m.why || '', exact: R.exact};

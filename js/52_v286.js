@@ -32,7 +32,7 @@ function imgOk86(url, ms = 8000) {
     if (!srcOk379(url) || !url || !/^https:\/\//i.test(url) || /\.svg(\?|$)|logo|favicon|sprite|placeholder|no[-_]?image|default[-_]cover/i.test(url)) return res(false);
     const im = new Image(); let done = false; const end = v => { if (!done) { done = true; clearTimeout(t); im.onload = im.onerror = null; res(v); } };
     const t = setTimeout(() => end(false), ms);
-    im.onload = () => { const w = im.naturalWidth, h = im.naturalHeight; end(w >= 90 && h >= 120 && h / w >= 1.05 && h / w <= 2.3); };
+    im.onload = () => { const w = im.naturalWidth, h = im.naturalHeight; const v = w >= 90 && h >= 120 && h / w >= 1.05 && h / w <= 2.3; if (v) vivante494(url); end(v); };
     im.onerror = () => end(false);
     im.referrerPolicy = 'no-referrer'; im.src = url; });
 }

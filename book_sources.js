@@ -31,7 +31,7 @@ function parseXML(text){const xml=new DOMParser().parseFromString(text,'applicat
  const names=['700','701'].flatMap(t=>fields.filter(f=>f.getAttribute('tag')===t).map(f=>{const g=c=>children(f,'subfield').filter(s=>s.getAttribute('code')===c).map(s=>s.textContent.trim()).join(' ');return [g('b'),g('a')].filter(Boolean).join(' ');}));
  const ids=get('010','a').map(clean).filter(validISBN),dates=get('210','d').concat(get('214','d')),year=dates.join(' ').match(/\b(1[5-9]\d{2}|20\d{2})\b/),pages=get('215','a').join(' ').match(/(\d+)\s*p\b/i);
  const identifier=r.getAttribute('id')||children(r,'controlfield').filter(f=>f.getAttribute('tag')==='003').map(f=>f.textContent).join('');let url='';const m=identifier.match(/ark:\/12148\/cb[\w]+/);if(m)url='https://catalogue.bnf.fr/'+m[0];
- return {title,subtitle,author:names.join(', '),publisher:get('210','c').concat(get('214','c'))[0]||'',year:year?+year[0]:null,pages:pages?+pages[1]:null,isbn:ids.find(s=>s.length===13)||ids[0]||'',isbns:ids,url,source:'BnF',bd:BD500.test(get('200','f').concat(get('200','g')).join(' ')),ser:serV503(fields),tome:+((get('461','v').concat(get('225','v')).join(' ').match(/\d+/)||[])[0]||0)||null};}).filter(r=>r.title);
+ return {title,subtitle,author:names.join(', '),publisher:get('210','c').concat(get('214','c'))[0]||'',year:year?+year[0]:null,pages:pages?+pages[1]:null,isbn:ids.find(s=>s.length===13)||ids[0]||'',isbns:ids,url,source:'BnF',bd:BD500.test(get('200','f').concat(get('200','g')).join(' ')),ser:serV503(fields),serie:get('461','t')[0]||'',tome:+((get('461','v').concat(get('225','v')).join(' ').match(/\d+/)||[])[0]||0)||null};}).filter(r=>r.title);
 }
 /* V5.03 : ensembles (461) et collections (225) de la notice : nom, nom du cycle ($i), numéro tel qu'imprimé ($v) */
 function serV503(fields){return fields.filter(f=>['461','225'].includes(f.getAttribute('tag'))).map(f=>{const tag=f.getAttribute('tag'),g=c=>children(f,'subfield').filter(s=>s.getAttribute('code')===c).map(s=>s.textContent.trim()).join(' ');return {tag,name:g(tag==='225'?'a':'t')||g('a'),i:g('i'),v:g('v')};}).filter(s=>s.name);}
@@ -42,5 +42,7 @@ function exact(b,r){return validISBN(b.isbn)&&r.isbns.some(i=>isbn13(i)===isbn13
 function fill(b,r){const changed=[];for(const k of ['title','author','publisher','year','pages','isbn'])if((b[k]==null||b[k]==='')&&r[k]){b[k]=r[k];changed.push(k);}if(changed.length){b.bnfRef={url:r.url,checkedAt:new Date().toISOString(),isbn:r.isbn,fields:changed};if(b.title)b.unknown=false;}return changed;}
 async function supplement(b){if(localStorage.getItem('scanly_bnf_auto')==='0'||!validISBN(b.isbn)||b.author&&b.publisher&&b.year&&b.pages)return [];
  try{const rows=await lookup(b),r=rows.find(r=>exact(b,r));return r?fill(b,r):[];}catch(e){console.warn('LibraID BnF:',e.message);return [];}}
-window.SCANLY_SOURCES={serV503,BD500,request,lookup,exact,fill,supplement,parseXML,queryURL,validISBN,isbn13,formes,clear:()=>{cache={};failures.clear();localStorage.removeItem(KEY);}};
+/* V5.02 : la notice d'où vient une couverture de la BnF */
+async function parArk(ark,options={}){return parseXML(await request('https://catalogue.bnf.fr/api/SRU?'+new URLSearchParams({version:'1.2',operation:'searchRetrieve',query:'bib.persistentid all "'+ark+'"',recordSchema:'unimarcXchange',maximumRecords:'1'}),'text',options));}
+window.SCANLY_SOURCES={parArk,serV503,BD500,request,lookup,exact,fill,supplement,parseXML,queryURL,validISBN,isbn13,formes,clear:()=>{cache={};failures.clear();localStorage.removeItem(KEY);}};
 })();
