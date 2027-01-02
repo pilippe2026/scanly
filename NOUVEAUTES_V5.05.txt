@@ -5,3 +5,4 @@ LibraID V5.05 – Tomes d'une même série : aucun oublié, cadres plus justes
 - L'ombre entre deux livres n'est plus gardée dans le cadre de la tranche ; « Ajuster le détourage » propose aussi ce cadre plus juste pour les livres déjà enregistrés.
 - Un objet de la même couleur posé devant l'étagère n'allonge plus le cadre vers le bas.
 - « Redresser » et « Détection automatique » ne rognent plus une tranche déjà découpée ou dessinée par LibraID (titre coupé). Les tranches dessinées déjà rognées sont rendues entières toutes seules.
+- Pendant l'analyse d'une photo, le nombre de livres affiché n'est plus le double du nombre réel.
