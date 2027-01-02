@@ -3,7 +3,7 @@
    parois identiques aux tablettes, couleurs selon l'univers, en vue de face, 3D gauche et 3D droite.
    Style retenu par l'utilisateur sur les rendus 3D : n° 3 « Montants éclairés » (LED verticales dans les parois).
    1. meuble356() (appelée par renderRoom, js/02_piece.js, hors vue d'ensemble) ajoute au meuble :
-      - un fond de niche par étagère (.nb356), dans le plan du meuble (sans transform : pas de calque en plus),
+      - un fond de niche par étagère (.nb356), dans le même plan que les livres (.plan504, V5.04),
         bois veiné (assets/bois356.webp multiplié par les teintes --w356a/b/c de l'univers) et lueur des LED
         venant des deux côtés (::after, opacité --ledOn : plus forte en mode Nuit) ;
       - deux parois intérieures (.sw356) en profondeur (rotateY), avec la bande LED verticale près du bord avant ;
@@ -15,10 +15,10 @@
    4. Vue d'ensemble : inchangée (budget de calques, V2.88/V2.98). */
 const M356 = {D: 118};
 function meuble356(Wu, H, TOP, rowH, rowsN, UT) {
-  const T = UT || (typeof U !== 'undefined' ? U.T : 16), D = typeof U !== 'undefined' ? U.D : M356.D; let h = '', y0 = 0;
+  const T = UT || (typeof U !== 'undefined' ? U.T : 16), D = typeof U !== 'undefined' ? U.D : M356.D; let fonds = '', h = '', y0 = 0;
   for (let i = 0; i < rowsN; i++) {
     const y = Math.round(TOP + (i + 1) * rowH - T);
-    h += `<i class="nb356" aria-hidden="true" style="left:0;top:${y0}px;width:${Wu}px;height:${Math.max(0, y - y0)}px"></i>`;
+    fonds += `<i class="nb356" aria-hidden="true" style="left:0;top:${y0}px;width:${Wu}px;height:${Math.max(0, y - y0)}px"></i>`;
     y0 = y + T;
   }
   h += `<i class="sw356" aria-hidden="true" style="left:0;top:0;width:${D}px;height:${H}px"></i>`;
@@ -27,8 +27,14 @@ function meuble356(Wu, H, TOP, rowH, rowsN, UT) {
   h += `<i class="so356" aria-hidden="true" style="left:${Wu + 16}px;top:-12px;width:${D}px;height:${H + 24}px"></i>`;
   h += `<i class="ld356" aria-hidden="true" style="left:4px;top:0;width:6px;height:${H}px"></i><i class="ld356" aria-hidden="true" style="left:${Wu - 10}px;top:0;width:6px;height:${H}px"></i>`;
   h += `<i class="ce356" aria-hidden="true" style="left:0;top:0;width:${Wu}px;height:${D}px"></i>`;
-  return h;
+  return {fonds, parois: h};
 }
+
+/* V5.04 : sur Mac, les livres d'un meuble de plus de 250 livres (mode économie) ont disparu derrière le fond des niches : fonds et étagères
+   étaient deux calques 3D distincts à la MÊME profondeur, et leur ordre dépendait de la carte graphique et du navigateur.
+   RÈGLE : ce qui est à plat dans le meuble va dans .plan504, un seul plan peint dans l'ordre du HTML (fonds, puis étagères et livres).
+   aplat504 retire de ce plan les profondeurs, sans effet dans un plan plat, mais qui créaient un calque chacune. */
+const aplat504 = html => document.documentElement.classList.contains('eco52') ? html.replace(/translateZ\([^()]*\)/g, '') : html;
 
 /* V3.57 : avec le cadre à l'avant des niches, la rotation de la pièce (±7°) ne se voyait presque plus sur iPhone
    (avant, les livres se décalaient par rapport au cadre placé au fond). En 3D gauche / droite devant un meuble à niches,
@@ -109,5 +115,12 @@ if (typeof visite41 === 'function') visite41(function (S) {
 #unit.m356 .sh-bot::after{opacity:0}
 #unit.m356 .sh-front{box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 2px 6px rgba(0,0,0,.35)}
 #unit .ld356{transform:translateZ(104px);border-radius:3px;background:linear-gradient(90deg,var(--glow),var(--led) 35% 65%,var(--glow));box-shadow:0 0 6px 2px var(--led),0 0 16px 6px var(--ledGlow),0 0 44px 18px var(--glow);opacity:calc(.75 + var(--ledOn,.7) * .25)}
-html.eco52 #unit .so356,html.eco52 #unit .ce356{filter:none}`;
+html.eco52 #unit .so356,html.eco52 #unit .ce356{filter:none}
+#unit .plan504{position:absolute;left:0;top:0;width:100%;height:100%;transform-style:preserve-3d}
+html.eco52 #unit .plan504{transform-style:flat;transform:translateZ(.1px)}
+html.eco52 #unit .plan504 .shelf{transform-style:flat}
+html.eco52 #unit .plan504 .sh-top,html.eco52 #unit .plan504 .sh-bot,html.eco52 #unit .plan504 .bookend>i[style*="90deg"]{display:none}
+html.eco52 #unit .plan504 .plaque{transform:translateX(-50%);z-index:1}
+html.eco52 #unit .plan504 .shgrip,html.eco52 #unit .plan504 .rowsel{transform:none}
+html.eco52 #unit .plan504 .shgrip:hover{transform:scale(1.12)}`;
   document.head.appendChild(st); })();
